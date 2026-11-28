@@ -31,7 +31,8 @@ while IFS= read -r page; do
     pages=$((pages + 1))
     # The page as one line, so a tag split over lines still matches.
     html="$(tr '\n' ' ' <"${page}")"
-    first="$(printf '%s' "${html}" | grep -oiE '<head[^>]*>[[:space:]]*<[^>]+>' | sed -E 's/^<head[^>]*>[[:space:]]*//' || true)"
+    # Vite writes the quotes in an attribute as &#39; (and &quot;): decode them before matching.
+    first="$(printf '%s' "${html}" | grep -oiE '<head[^>]*>[[:space:]]*<[^>]+>' | sed -E "s/^<head[^>]*>[[:space:]]*//; s/&#39;/'/g; s/&quot;/\"/g" || true)"
     case "${first}" in
     *'http-equiv="Content-Security-Policy"'*"script-src 'self'"*) ;;
     *) report "csp: ${page}: the first tag in <head> is not the CSP meta (${first:-none})" ;;

@@ -40,7 +40,7 @@
   ],
   "scripts": {
     "typecheck": "vue-tsc --noEmit",
-    "typecheck:ts6": "pnpm dlx typescript@6 tsc --ignoreConfig --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom --types node --typeRoots node_modules/@types src/credentials/generatePassword.ts",
+    "typecheck:ts6": "pnpm --package=typescript@6 dlx tsc --ignoreConfig --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom --types node --typeRoots node_modules/@types src/credentials/generatePassword.ts",
     "test": "vitest run",
     "e2e": "playwright test",
     "e2e:update": "playwright test e2e/visual.spec.ts --update-snapshots"
