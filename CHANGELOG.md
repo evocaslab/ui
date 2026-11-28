@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-11-28
+
 ### Added
 
 - `UiCollapsible` slot `actions` (scoped `open`): buttons or links in the header row beside the trigger, rendered
