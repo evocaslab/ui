@@ -1,0 +1,86 @@
+---
+name: ui
+version: 1
+source: brand/brand.yaml
+tokens:
+  colors: [paper, surface, surface-sunken, ink, muted, border-strong, primary, on-primary, primary-text, focus]
+  font: Inter (Latin and Cyrillic, self-hosted), fallback system-ui
+  radius: --ui-field-radius, --ui-card-radius, --ui-chip-radius
+  sizes: --ui-field-height, --ui-list-control-h, --ui-shell-bar-h, --ui-shell-gutter
+---
+
+# Design: ui
+
+Read this before any UI edit in an app that uses `@evocaslab/ui`. Token values are not copied here: the colour roles
+(light and dark pairs, contrast-tested) live in `brand/brand.yaml`; component variables are the `--ui-*` names in
+`docs/components.md`.
+
+## Overview
+
+- **Product.** Shared screen parts for evocaslab apps: a screen that works in one app is never written twice.
+- **Character.** Plain, exact, quiet. A tool for people doing work, not a showcase.
+- **World.** Ukrainian and English business apps: lists, forms, dialogs, a left rail and a top bar.
+- **Moments.** Finding a row, saving a form, confirming a risky action, recovering from an error.
+- **Signature.** One amber accent (`primary`) on neutral paper and surface; everything else is ink and borders.
+
+## Colors
+
+Use the role names, never a hex value: `paper` (page), `surface` (cards, inputs), `surface-sunken`, `ink` (body),
+`muted` (secondary), `border-strong` (control borders), `primary` (the one accent), `on-primary`, `primary-text`
+(links, accent labels), `focus` (keyboard ring). Both themes are tested pairs; a new pair is added to `brand.yaml`
+first.
+
+## Typography
+
+Inter for everything. One body size, headings by level; the page keeps its own `h1` (the shell title is not a
+heading). No decorative fonts, no letter-spacing tricks.
+
+## Layout
+
+One gap token per component family (`--ui-list-gap`, `--ui-shell-gutter`); controls in a row share one height
+(`--ui-list-control-h`). Page width: `full`, `reading` or `form` through the shell's `contentWidth`.
+Phone (under 600 px): a list table shows as cards, its toolbar folds to search, "Filters (n)" and More, and its
+filters open as a bottom sheet with a Close button; nothing scrolls sideways. Keep a table on a phone only when its
+columns are few and short (`phoneCards: false`).
+
+## Elevation and shapes
+
+Borders first, shadow only on cards (`--ui-card-shadow`). Radii come from the `--ui-*-radius` variables; do not mix
+radii in one view.
+
+## Motion
+
+Short height or fade transitions only, all switched off under `prefers-reduced-motion`.
+
+## Focus
+
+One ring for every control: import `@evocaslab/ui/focus.css` once in the app. It sets `--focus-ring` and
+`--focus-offset` (outline in the `focus` role, 2 px gap, a `surface` halo; `Highlight` in forced colours); the
+components read the same tokens, so change the ring there, not per control. Use `.ui-focus-inset` on a control inside a
+clipped or boxed parent and `.ui-focus-within` on a chip or card label whose input is hidden. Never write a focus
+outline of your own; a selected or active state is not focus and keeps its own style.
+
+## Voice
+
+Plain, short, exact: name what a button does ("Save", "Delete 3 rows"), name the prop or field in an error. No hype,
+no exclamation marks. Ukrainian and English strings come from the component's text props or the shell texts.
+
+## Components
+
+Use the catalog (`docs/components.md`) before writing markup. Pick by job: `UiAppShell` the signed-in frame,
+`UiListView` with `UiListToolbar` for lists, `UiFormDialog` and `UiConfirmDialog` for dialogs, `UiBanner` for notices,
+`UiCollapsible` for disclosure.
+
+## Do and don't
+
+Review a finished screen with the [UX checklist](docs/ux-checklist.md).
+
+| Do | Don't |
+| --- | --- |
+| Use a role or `--ui-*` variable | Write a hex colour or a magic pixel value |
+| Keep one accent and neutral surfaces | Add a second accent, gradients or glow |
+| Keep visible focus and 44 px targets | Remove outlines or shrink hit areas |
+| Reuse a catalog component | Copy a component into the app |
+| Ask for a missing prop in the library | Override `.ui-*` classes with `!important` |
+| Cards only for grouped content | Nest cards in cards, or a card per row |
+| Plain words on buttons and errors | Marketing copy, emoji as icons |

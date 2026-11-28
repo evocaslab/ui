@@ -1,0 +1,175 @@
+// UiTabs: ARIA wiring, click, keyboard (arrows with wrap, Home, End), panels, badge, axe; useTabQuery address contract.
+import axe from "axe-core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { defineComponent, h, nextTick, ref } from "vue";
+import type { PropType } from "vue";
+import { routeLocationKey, routerKey } from "vue-router";
+
+import { UiTabs, useTabQuery } from "../src";
+import type { UiTabItem } from "../src";
+import { axeOptions, cleanup, mountAttached } from "./helpers";
+
+const TABS: UiTabItem[] = [
+  { id: "one", label: "One", icon: "M0 0h1v1z" },
+  { id: "two", label: "Two", badge: "new" },
+  { id: "three", label: "Three" },
+];
+
+/** A host that owns the v-model, like a page does. */
+function make(props: { keep?: boolean } = {}) {
+  const Host = defineComponent({
+    setup() {
+      const tab = ref("one");
+      return () =>
+        h(
+          UiTabs,
+          { tabs: TABS, modelValue: tab.value, label: "Sections", prefix: "t", keep: props.keep ?? false, "onUpdate:modelValue": (v: string) => (tab.value = v) },
+          { default: ({ id }: { id: string }) => h("p", { class: "body" }, `body ${id}`) },
+        );
+    },
+  });
+  return mountAttached(Host);
+}
+
+const Probe = defineComponent({
+  props: { run: { type: Function as PropType<() => void>, required: true } },
+  setup(props) {
+    props.run();
+    return () => h("i");
+  },
+});
+
+afterEach(cleanup);
+
+describe("UiTabs", () => {
+  it("wires tablist, tabs and panels with ARIA and a roving tabindex", () => {
+    const w = make();
+    const list = w.get('[role="tablist"]');
+    expect(list.attributes("aria-label")).toBe("Sections");
+    const tabs = list.findAll('[role="tab"]');
+    expect(tabs.map((t) => t.attributes("aria-selected"))).toEqual(["true", "false", "false"]);
+    expect(tabs.map((t) => t.attributes("tabindex"))).toEqual(["0", "-1", "-1"]);
+    for (const tab of tabs) {
+      const panel = w.get(`#${tab.attributes("aria-controls")}`);
+      expect(panel.attributes("role")).toBe("tabpanel");
+      expect(panel.attributes("aria-labelledby")).toBe(tab.attributes("id"));
+    }
+  });
+
+  it("passes axe", async () => {
+    const w = make();
+    const result = await axe.run(w.element as HTMLElement, axeOptions);
+    expect(result.violations).toEqual([]);
+  });
+
+  it("shows the badge and the icon beside the label", () => {
+    const w = make();
+    expect(w.get('[data-tab-id="two"] .ui-tabs__badge').text()).toBe("new");
+    expect(w.find('[data-tab-id="one"] svg').exists()).toBe(true);
+  });
+
+  it("selects on click and shows only that panel's content", async () => {
+    const w = make();
+    expect(w.findAll(".body").map((b) => b.text())).toEqual(["body one"]);
+    await w.get('[data-tab-id="three"]').trigger("click");
+    expect(w.get('[data-tab-id="three"]').attributes("aria-selected")).toBe("true");
+    expect(w.findAll(".body").map((b) => b.text())).toEqual(["body three"]);
+    expect(w.get("#t-panel-three").attributes("hidden")).toBeUndefined();
+    expect(w.get("#t-panel-one").attributes("hidden")).toBeDefined();
+  });
+
+  it("keeps every panel's content and hides the others with `keep`", async () => {
+    const w = make({ keep: true });
+    expect(w.findAll(".body")).toHaveLength(3);
+    expect(w.get("#t-panel-two").attributes("hidden")).toBeDefined();
+    await w.get('[data-tab-id="two"]').trigger("click");
+    expect(w.get("#t-panel-two").attributes("hidden")).toBeUndefined();
+  });
+
+  it("renders a named slot for one tab id", () => {
+    const w = mountAttached(UiTabs, {
+      props: { tabs: TABS, modelValue: "two", label: "Sections", prefix: "t" },
+      slots: { two: () => h("p", { class: "named" }, "named two") },
+    });
+    expect(w.get(".named").text()).toBe("named two");
+  });
+
+  it("moves and selects with the arrow keys (wrapping), Home and End, and focuses the new tab", async () => {
+    const w = make();
+    const press = async (id: string, key: string) => {
+      await w.get(`[data-tab-id="${id}"]`).trigger("keydown", { key });
+      await nextTick();
+    };
+    await press("one", "ArrowRight");
+    expect(w.get('[data-tab-id="two"]').attributes("aria-selected")).toBe("true");
+    expect(document.activeElement?.id).toBe("t-tab-two");
+    await press("two", "End");
+    expect(w.get('[data-tab-id="three"]').attributes("aria-selected")).toBe("true");
+    await press("three", "ArrowRight");
+    expect(w.get('[data-tab-id="one"]').attributes("aria-selected")).toBe("true");
+    await press("one", "ArrowLeft");
+    expect(w.get('[data-tab-id="three"]').attributes("aria-selected")).toBe("true");
+    await press("three", "Home");
+    expect(w.get('[data-tab-id="one"]').attributes("aria-selected")).toBe("true");
+    expect(document.activeElement?.id).toBe("t-tab-one");
+    await press("one", "ArrowDown");
+    expect(w.get('[data-tab-id="two"]').attributes("aria-selected")).toBe("true");
+  });
+
+  it("ignores other keys and modified arrows", async () => {
+    const w = make();
+    await w.get('[data-tab-id="one"]').trigger("keydown", { key: "ArrowRight", ctrlKey: true });
+    await w.get('[data-tab-id="one"]').trigger("keydown", { key: "a" });
+    expect(w.get('[data-tab-id="one"]').attributes("aria-selected")).toBe("true");
+  });
+
+  it("gives unique ids to two lists without a prefix", () => {
+    const Two = defineComponent({
+      render: () => h("div", [h(UiTabs, { tabs: TABS, modelValue: "one", label: "A" }), h(UiTabs, { tabs: TABS, modelValue: "one", label: "B" })]),
+    });
+    const w = mountAttached(Two);
+    const ids = w.findAll('[role="tab"]').map((t) => t.attributes("id"));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("useTabQuery", () => {
+  const IDS = ["data", "files", "history"] as const;
+  function mountWith(query: Record<string, unknown>) {
+    const route = { name: "x", path: "/x", query };
+    const replace = vi.fn((to: { query: Record<string, unknown> }) => {
+      route.query = to.query;
+      return Promise.resolve();
+    });
+    let tab!: ReturnType<typeof useTabQuery<(typeof IDS)[number]>>;
+    mountAttached(Probe, {
+      props: { run: () => (tab = useTabQuery(IDS)) },
+      global: { provide: { [routeLocationKey as symbol]: route, [routerKey as symbol]: { replace } } },
+    });
+    return { tab, replace };
+  }
+
+  it("reads the tab from ?tab= and falls back to the first on an unknown value", () => {
+    expect(mountWith({ tab: "history" }).tab.value).toBe("history");
+    expect(mountWith({ tab: "nope" }).tab.value).toBe("data");
+    expect(mountWith({}).tab.value).toBe("data");
+  });
+
+  it("writes the tab into the address, keeps other keys, drops the key for the first tab", async () => {
+    const { tab, replace } = mountWith({ q: "x" });
+    tab.value = "files";
+    await nextTick();
+    expect(replace).toHaveBeenLastCalledWith({ path: "/x", query: { q: "x", tab: "files" } });
+    tab.value = "data";
+    await nextTick();
+    expect(replace).toHaveBeenLastCalledWith({ path: "/x", query: { q: "x" } });
+  });
+
+  it("works without a router as plain state", async () => {
+    let tab!: ReturnType<typeof useTabQuery<(typeof IDS)[number]>>;
+    mountAttached(Probe, { props: { run: () => (tab = useTabQuery(IDS)) } });
+    tab.value = "files";
+    await nextTick();
+    expect(tab.value).toBe("files");
+  });
+});

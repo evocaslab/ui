@@ -1,0 +1,16 @@
+.ui-logo-loader { position: relative; display: inline-grid; place-items: center; gap: 0.5rem; padding: 0.75rem; }
+.ui-logo-loader__ring, .ui-logo-loader__logo { grid-area: 1 / 1; }
+.ui-logo-loader__ring {
+  width: calc(var(--ui-logo-size) * 1.5); height: calc(var(--ui-logo-size) * 1.5); border-radius: 50%;
+  border: 3px solid color-mix(in srgb, currentColor 15%, transparent); border-top-color: currentColor;
+  animation: ui-logo-spin 1.2s linear infinite;
+}
+.ui-logo-loader__logo { display: grid; width: var(--ui-logo-size); height: var(--ui-logo-size); animation: ui-logo-pulse 1.6s ease-in-out infinite; }
+.ui-logo-loader__logo > :is(svg, img) { width: 100%; height: 100%; }
+.ui-logo-loader__label { grid-row: 2; font-size: 0.875rem; }
+@keyframes ui-logo-spin { to { transform: rotate(360deg); } }
+@keyframes ui-logo-pulse { 50% { transform: scale(0.88); opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-logo-loader__ring, .ui-logo-loader__logo { animation: none; }
+  .ui-logo-loader__ring { border-top-color: color-mix(in srgb, currentColor 15%, transparent); }
+}

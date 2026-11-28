@@ -1,0 +1,104 @@
+<script setup lang="ts">
+import { computed, useAttrs, useId } from "vue";
+
+import "./forms/fields.css";
+import { FIELD_KINDS } from "./forms/fieldKinds";
+import type { FieldKind } from "./forms/fieldKinds";
+import UiHelpHint from "./UiHelpHint.vue";
+
+defineOptions({ inheritAttrs: false });
+
+/**
+ * A labelled text input with a leading icon that names the kind of content, and the `type`, `inputmode` and
+ * `autocomplete` that go with it (practices/form-fields.md): `kind="email"` gives an envelope and `type="email"`.
+ * The label is always visible (an icon or a placeholder never replaces it). `hint` and `error` are read with the
+ * field (`aria-describedby`, `aria-invalid`); the error is text, never only a colour. Other attributes (`name`,
+ * `required`, `disabled`, `placeholder`, `maxlength`, `autocomplete`, `inputmode`, `type`) go to the `<input>`, and win
+ * over the kind's defaults. `icon="none"` drops the icon, `icon="<svg path>"` swaps it (24x24 viewBox). The `end` slot
+ * adds a control after the input; a decorative icon is hidden from assistive technology.
+ * `variant="filled"` is the Material/Vuetify look: a tinted box with a bottom line and the label inside it, small above
+ * the value while the field is focused or holds a value (it is still always visible); a long one is cut with an
+ * ellipsis before the `end` controls. A host's global `input { … }` or `label { … }` rule restyles the field's own
+ * parts: exclude `.ui-field__input` and `.ui-field__label` there, as for Vuetify's `.v-field__input`.
+ * `multiline` renders a `<textarea>` (`rows`, default 3) with the same label, hint and errors; the kind's `type` is dropped.
+ * `errors` is a list of messages (all shown, all read with the field) and wins over `error`. The hint is always visible.
+ * `help` puts a longer description behind an info button (`UiHelpHint`, named "About <label>") at the end of the box.
+ * Customize with `--ui-field-height`, `--ui-field-radius`, `--ui-field-error`, `--ui-field-bg` and `--ui-field-fg`
+ * (under Vuetify: `--ui-field-bg: rgb(var(--v-theme-surface))`, `--ui-field-fg: rgb(var(--v-theme-on-surface))`,
+ * `--ui-field-error: rgb(var(--v-theme-error))`).
+ */
+const props = withDefaults(
+  defineProps<{
+    label: string;
+    kind?: FieldKind;
+    icon?: string | undefined;
+    hint?: string | undefined;
+    /** A longer description behind an info button (`UiHelpHint`) at the end of the box; `hint` stays always visible. */
+    help?: string | undefined;
+    error?: string | undefined;
+    errors?: string[] | undefined;
+    variant?: "outlined" | "filled";
+    /** A `<textarea>` instead of an `<input>` (several lines); `rows` sets its height. */
+    multiline?: boolean;
+    rows?: number;
+  }>(),
+  { kind: "text", variant: "outlined", rows: 3 },
+);
+const model = defineModel<string>({ default: "" });
+const attrs = useAttrs();
+
+const id = `ui-field-${useId()}`;
+const spec = computed(() => FIELD_KINDS[props.kind]);
+const path = computed(() => (props.icon === "none" ? "" : (props.icon ?? spec.value.icon)));
+const messages = computed(() => (props.errors !== undefined && props.errors.length > 0 ? props.errors : props.error ? [props.error] : []));
+const floated = computed(() => model.value !== "" || attrs.placeholder !== undefined);
+const invalid = computed(() => messages.value.length > 0);
+const describedBy = computed(() => {
+  const own = typeof attrs["aria-describedby"] === "string" ? attrs["aria-describedby"] : "";
+  const ids = [props.hint ? `${id}-hint` : "", invalid.value ? `${id}-error` : "", own].filter(Boolean);
+  return ids.length > 0 ? ids.join(" ") : undefined;
+});
+const inputAttrs = computed<Record<string, unknown>>(() => {
+  const { class: _class, style: _style, ...rest } = attrs;
+  if (props.multiline === true) return { rows: props.rows, ...rest };
+  return {
+    type: spec.value.type,
+    ...(spec.value.inputmode === undefined ? {} : { inputmode: spec.value.inputmode }),
+    ...(spec.value.autocomplete === undefined ? {} : { autocomplete: spec.value.autocomplete }),
+    ...rest,
+  };
+});
+</script>
+
+<template>
+  <div class="ui-field" :class="[{ 'ui-field--invalid': invalid, 'ui-field--filled': variant === 'filled', 'ui-field--icon': path !== '', 'ui-field--floated': floated }, attrs.class]" :style="attrs.style as never">
+    <label :for="id" class="ui-field__label">{{ label }}</label>
+    <div class="ui-field__box">
+      <svg v-if="path !== ''" class="ui-field__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="path" /></svg>
+      <textarea
+        v-if="multiline"
+        :id="id"
+        v-model="model"
+        class="ui-field__input ui-field__input--multiline"
+        v-bind="inputAttrs"
+        :aria-invalid="invalid ? 'true' : undefined"
+        :aria-describedby="describedBy"
+      ></textarea>
+      <input
+        v-else
+        :id="id"
+        v-model="model"
+        class="ui-field__input"
+        v-bind="inputAttrs"
+        :aria-invalid="invalid ? 'true' : undefined"
+        :aria-describedby="describedBy"
+      />
+      <span v-if="help" class="ui-field__end ui-field__help"><UiHelpHint :text="help" :about="label" /></span>
+      <span v-if="$slots.end" class="ui-field__end"><slot name="end" /></span>
+    </div>
+    <p v-if="hint" :id="`${id}-hint`" class="ui-field__hint">{{ hint }}</p>
+    <div v-if="invalid" :id="`${id}-error`" class="ui-field__errors">
+      <p v-for="message in messages" :key="message" class="ui-field__error">{{ message }}</p>
+    </div>
+  </div>
+</template>

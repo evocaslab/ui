@@ -1,0 +1,43 @@
+.ui-nav { display: flex; flex-direction: column; gap: 0.25rem; }
+.ui-nav__list { list-style: none; margin: 0; padding: 0; }
+.ui-nav__link {
+  display: flex; align-items: center; gap: 0.75rem; min-height: 44px; padding: 0 0.75rem; border-radius: 6px;
+  color: inherit; text-decoration: none;
+}
+.ui-nav__link:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.ui-nav__link:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); }
+.ui-nav__link[aria-current="page"] { background: color-mix(in srgb, currentColor 14%, transparent); font-weight: 600; }
+.ui-nav__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-nav__badge { min-width: 1.5rem; padding: 0 0.4rem; border-radius: 999px; text-align: center; font-size: 0.75rem; background: currentColor; }
+.ui-nav__badge > [aria-hidden] { color: Canvas; }
+.ui-nav__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ui-nav--collapsed .ui-nav__label, .ui-nav--collapsed .ui-nav__group-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ui-nav--collapsed .ui-nav__link { justify-content: center; }
+
+.ui-nav-drawer { position: relative; }
+.ui-nav-drawer__scrim { display: none; }
+@media (max-width: 767px) {
+  .ui-nav-drawer__panel {
+    position: fixed; inset: 0 auto 0 0; z-index: 1100; width: min(20rem, 85vw); overflow-y: auto; background: Canvas; color: CanvasText;
+    transform: translateX(-100%); visibility: hidden; transition: transform 0.2s, visibility 0.2s;
+  }
+  .ui-nav-drawer--open .ui-nav-drawer__panel { transform: none; visibility: visible; }
+  .ui-nav-drawer--open .ui-nav-drawer__scrim { display: block; position: fixed; inset: 0; z-index: 1099; background: rgb(0 0 0 / 50%); }
+}
+@media (prefers-reduced-motion: reduce) { .ui-nav-drawer__panel { transition: none; } }
+
+/* The foot of the menu (UiNavFooter): rows with the entries' box, so the icons share one column with UiNav. */
+.ui-shell-icon { width: 1.25rem; height: 1.25rem; flex: none; }
+.ui-nav-footer { display: flex; flex-direction: column; gap: 0.25rem; }
+/* Two classes (0,2,0): apps often style `button` globally (a border, a background), and the rows must not pick that up. */
+.ui-nav-footer .ui-nav-footer__row {
+  display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 44px; padding: 0 0.75rem; border: 0; border-radius: 6px;
+  background: none; color: inherit; font: inherit; font-size: 0.875rem; text-align: start; cursor: pointer;
+}
+.ui-nav-footer__row:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.ui-nav-footer__row:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); }
+.ui-nav-footer__icon { position: relative; display: inline-flex; flex: none; }
+.ui-nav-footer__dot { position: absolute; inset-block-start: -2px; inset-inline-end: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--ui-usermenu-dot, #d32f2f); }
+.ui-nav-footer__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-nav-footer--collapsed .ui-nav-footer__row { justify-content: center; padding: 0; }
+.ui-nav-footer--collapsed .ui-nav-footer__flip { transform: scaleX(-1); }

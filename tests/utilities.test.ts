@@ -1,0 +1,286 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import axe from "axe-core";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick, ref } from "vue";
+import { flushPromises } from "@vue/test-utils";
+
+import { AUTO_REFRESH_OPTIONS, UiCopyButton, UiRecoveryCodes, UiRefreshButton, UiRelativeTime, copyText, recoveryCodesFile, relativeTime, useAutoRefresh } from "../src";
+import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  localStorage.clear();
+});
+
+const mount = (component: object, props: Record<string, unknown>) => mountAttached(component, { props, global: { plugins: [vuetify()] } });
+
+function stubClipboard(writeText: (text: string) => Promise<void>) {
+  Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+}
+
+describe("copyText", () => {
+  it("writes to the clipboard and reports a refusal as false instead of throwing", async () => {
+    const write = vi.fn(() => Promise.resolve());
+    stubClipboard(write);
+    expect(await copyText("abc")).toBe(true);
+    expect(write).toHaveBeenCalledWith("abc");
+    stubClipboard(() => Promise.reject(new Error("denied")));
+    Object.defineProperty(document, "execCommand", { value: () => false, configurable: true });
+    expect(await copyText("abc")).toBe(false);
+  });
+});
+
+describe("UiCopyButton", () => {
+  beforeEach(() => stubClipboard(() => Promise.resolve()));
+
+  it("is a named 44 px button, copies on click and announces Copied, then resets", async () => {
+    vi.useFakeTimers();
+    const write = vi.fn(() => Promise.resolve());
+    stubClipboard(write);
+    const wrapper = mount(UiCopyButton, { value: "secret-1", label: "the token" });
+    const button = wrapper.get("button");
+    expect(button.attributes("aria-label")).toBe("Copy the token");
+    expect(button.attributes("type")).toBe("button");
+    await button.trigger("click");
+    await flushPromises();
+    expect(write).toHaveBeenCalledWith("secret-1");
+    expect(wrapper.get("[role=status]").text()).toBe("Copied");
+    expect(wrapper.emitted("copied")).toHaveLength(1);
+    vi.advanceTimersByTime(1600);
+    await nextTick();
+    expect(wrapper.get("[role=status]").text()).toBe("");
+  });
+
+  it("says so when the copy fails", async () => {
+    stubClipboard(() => Promise.reject(new Error("denied")));
+    Object.defineProperty(document, "execCommand", { value: () => false, configurable: true });
+    const wrapper = mount(UiCopyButton, { value: "x", label: "id" });
+    await wrapper.get("button").trigger("click");
+    await flushPromises();
+    expect(wrapper.get("[role=status]").text()).toContain("Could not copy");
+    expect(wrapper.emitted("failed")).toHaveLength(1);
+  });
+
+  it("has no axe violations and the CSS keeps 44 px targets for every button of the group", async () => {
+    const css = readFileSync(resolve(process.cwd(), "src/shell/shell.css"), "utf8");
+    expect(css).toMatch(/\.ui-copy \{[^}]*min-width: 44px; min-height: 44px/);
+    expect(css).toMatch(/\.ui-refresh__select \{[^}]*min-height: 44px/);
+    const wrapper = mount(UiCopyButton, { value: "x", label: "id" });
+    const result = await axe.run(wrapper.element as HTMLElement, axeOptions);
+    expect(result.violations).toEqual([]);
+  });
+});
+
+describe("UiRelativeTime timeZone", () => {
+  it("shows the exact time in the chosen zone", () => {
+    const at = (timeZone: string) => mount(UiRelativeTime, { value: "2026-11-02T23:30:00Z", locale: "en-GB", timeZone }).attributes("title");
+    expect(at("UTC")).toContain("23:30:00");
+    expect(at("Asia/Tokyo")).toContain("08:30:00");
+  });
+});
+
+describe("relativeTime and UiRelativeTime", () => {
+  const now = Date.parse("2026-11-02T12:00:00Z");
+
+  it("picks the largest unit that fits, in the past and the future, in the locale", () => {
+    expect(relativeTime("2026-11-02T11:59:50Z", "en", now)).toBe("now");
+    expect(relativeTime("2026-11-02T11:55:00Z", "en", now)).toBe("5 minutes ago");
+    expect(relativeTime("2026-10-30T12:00:00Z", "en", now)).toBe("3 days ago");
+    expect(relativeTime("2026-11-02T14:00:00Z", "en", now)).toBe("in 2 hours");
+    expect(relativeTime("2026-11-01T12:00:00Z", "en", now)).toBe("yesterday");
+    expect(relativeTime("2026-10-30T12:00:00Z", "uk", now)).toContain("3 дні");
+  });
+
+  it("renders a focusable <time> whose name has both the relative and the exact time; ageing is live", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(now);
+    const wrapper = mount(UiRelativeTime, { value: "2026-11-02T11:58:00Z", locale: "en" });
+    const time = wrapper.get("time");
+    expect(time.text()).toBe("2 minutes ago");
+    expect(time.attributes("datetime")).toBe("2026-11-02T11:58:00.000Z");
+    expect(time.attributes("tabindex")).toBe("0");
+    expect(time.attributes("aria-label")).toContain("2 minutes ago, ");
+    expect(time.attributes("title")).toBeTruthy();
+    vi.advanceTimersByTime(180_000);
+    await nextTick();
+    expect(wrapper.get("time").text()).toBe("5 minutes ago");
+    vi.useRealTimers();
+    const result = await axe.run(wrapper.element as HTMLElement, axeOptions);
+    expect(result.violations).toEqual([]);
+  });
+
+  it("renders nothing for a value that is not a date", () => {
+    expect(mount(UiRelativeTime, { value: "not a date" }).find("time").exists()).toBe(false);
+  });
+
+  it("shows a short date past absoluteAfterDays, with the year only for another year", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(now);
+    const text = (value: string, days?: number): string => mount(UiRelativeTime, { value, locale: "en", absoluteAfterDays: days }).get("time").text();
+    expect(text("2026-10-12T10:00:00Z", 7)).toBe("Oct 12");
+    expect(text("2026-10-30T12:00:00Z", 7)).toBe("3 days ago");
+    expect(text("2026-10-12T10:00:00Z")).toBe("3 weeks ago");
+    expect(text("2025-03-05T10:00:00Z", 7)).toBe("Mar 5, 2025");
+    vi.useRealTimers();
+  });
+
+  it("treats a day-only value as that day in any zone and ages it in whole days", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(now);
+    const old = mount(UiRelativeTime, { value: "2026-10-12", locale: "en", absoluteAfterDays: 7 }).get("time");
+    expect(old.text()).toBe("Oct 12");
+    expect(old.attributes("datetime")).toBe("2026-10-12");
+    expect(old.attributes("title")).toBe("Oct 12, 2026");
+    const recent = mount(UiRelativeTime, { value: "2026-11-01", locale: "en" }).get("time");
+    expect(recent.text()).toBe("yesterday");
+    expect(recent.attributes("title")).toBe("Nov 1, 2026");
+    expect(mount(UiRelativeTime, { value: "2026-11-02", locale: "en" }).get("time").text()).toBe("today");
+    vi.useRealTimers();
+  });
+
+  it("shows the empty text for an empty or invalid value, nothing without it", () => {
+    for (const value of [undefined, null, "", "nope"]) {
+      expect(mount(UiRelativeTime, { value, empty: "—" }).text()).toBe("—");
+      expect(mount(UiRelativeTime, { value }).text()).toBe("");
+    }
+  });
+});
+
+describe("UiRecoveryCodes", () => {
+  const codes = ["aaaa-1111", "bbbb-2222"];
+
+  it("lists the codes, copies them one per line and offers a download", async () => {
+    const write = vi.fn(() => Promise.resolve());
+    stubClipboard(write);
+    const create = vi.fn(() => "blob:x");
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: create, revokeObjectURL: vi.fn() }));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    const wrapper = mount(UiRecoveryCodes, { codes, title: "Backup codes" });
+    expect(wrapper.findAll("li code").map((code) => code.text())).toEqual(codes);
+    const [copy, download] = wrapper.findAll("button");
+    await copy?.trigger("click");
+    await flushPromises();
+    expect(write).toHaveBeenCalledWith("aaaa-1111\nbbbb-2222");
+    expect(wrapper.get("[role=status]").text()).toBe("Copied");
+    await download?.trigger("click");
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(wrapper.emitted("downloaded")).toHaveLength(1);
+    click.mockRestore();
+  });
+
+  it("writes the file as a title and one code per line", () => {
+    expect(recoveryCodesFile(codes, "T")).toBe("T\n\naaaa-1111\nbbbb-2222\n");
+  });
+
+  it("has no axe violations", async () => {
+    const wrapper = mount(UiRecoveryCodes, { codes });
+    expect((await axe.run(wrapper.element as HTMLElement, axeOptions)).violations).toEqual([]);
+  });
+});
+
+describe("auto-refresh and UiRefreshButton", () => {
+  it("ticks at the chosen interval, remembers the choice, and skips a tick while busy or hidden", () => {
+    vi.useFakeTimers();
+    const refresh = vi.fn();
+    const busy = ref(false);
+    const first = useAutoRefresh("page", refresh, { busy: () => busy.value });
+    expect(first.seconds.value).toBe(0);
+    first.choose(60);
+    vi.advanceTimersByTime(60_000);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    busy.value = true;
+    vi.advanceTimersByTime(60_000);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    busy.value = false;
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    vi.advanceTimersByTime(60_000);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(useAutoRefresh("page", refresh).seconds.value).toBe(60);
+    expect(useAutoRefresh("other", refresh).seconds.value).toBe(0);
+    vi.restoreAllMocks();
+  });
+
+  it("refreshes once when a hidden tab becomes visible, only when asked and an interval is chosen", () => {
+    const refresh = vi.fn();
+    const visibility = vi.spyOn(document, "visibilityState", "get");
+    const show = (): void => {
+      visibility.mockReturnValue("visible");
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+    const plain = useAutoRefresh("vis-plain", refresh);
+    plain.choose(60);
+    show();
+    expect(refresh).not.toHaveBeenCalled();
+    const busy = ref(false);
+    const watched = useAutoRefresh("vis", refresh, { busy: () => busy.value, refreshOnVisible: true });
+    show();
+    expect(refresh).not.toHaveBeenCalled();
+    watched.choose(60);
+    visibility.mockReturnValue("hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(refresh).not.toHaveBeenCalled();
+    show();
+    expect(refresh).toHaveBeenCalledTimes(1);
+    busy.value = true;
+    show();
+    expect(refresh).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
+  });
+
+  it("stores the choice under a custom key", () => {
+    useAutoRefresh("x", vi.fn(), { storageKey: "autoRefresh.x" }).choose(600);
+    expect(localStorage.getItem("autoRefresh.x")).toBe("600");
+    expect(localStorage.getItem("ui.refresh.x.v1")).toBeNull();
+    expect(useAutoRefresh("x", vi.fn(), { storageKey: "autoRefresh.x" }).seconds.value).toBe(600);
+  });
+
+  it("UiRefreshButton compact shows only the icon and keeps the label as its name", async () => {
+    const wrapper = mountAttached(UiRefreshButton, { props: { storageKey: "c", compact: true }, slots: { icon: '<svg data-testid="i" aria-hidden="true" />' }, global: { plugins: [vuetify()] } });
+    const button = wrapper.get("button");
+    expect(button.attributes("aria-label")).toBe("Refresh");
+    expect(button.attributes("title")).toBe("Refresh");
+    expect(button.text()).toBe("");
+    expect(wrapper.find("[data-testid=i]").exists()).toBe(true);
+    const plain = mountAttached(UiRefreshButton, { props: { storageKey: "c" }, slots: { icon: "<svg />" }, global: { plugins: [vuetify()] } });
+    expect(plain.get("button").text()).toBe("Refresh");
+    expect(plain.get("button").attributes("aria-label")).toBeUndefined();
+    expect((await axe.run(wrapper.element as HTMLElement, axeOptions)).violations).toEqual([]);
+  });
+
+  it("UiRefreshButton shows how long ago it was updated, and passes the options through", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.parse("2026-11-02T12:00:00Z"));
+    const wrapper = mount(UiRefreshButton, { storageKey: "u", updatedAt: "2026-11-02T11:55:00Z", storageName: "my.key", refreshOnVisible: true });
+    expect(wrapper.get("[data-testid=refresh-updated]").text()).toBe("Updated 5 minutes ago");
+    vi.advanceTimersByTime(300_000);
+    await nextTick();
+    expect(wrapper.get("[data-testid=refresh-updated]").text()).toBe("Updated 10 minutes ago");
+    await wrapper.get("select").setValue("60");
+    expect(localStorage.getItem("my.key")).toBe("60");
+    expect(mount(UiRefreshButton, { storageKey: "u" }).find("[data-testid=refresh-updated]").exists()).toBe(false);
+    vi.useRealTimers();
+    expect((await axe.run(wrapper.element as HTMLElement, axeOptions)).violations).toEqual([]);
+  });
+
+  it("ignores a stored value that is not an option", () => {
+    localStorage.setItem("ui.refresh.bad.v1", "7");
+    expect(useAutoRefresh("bad", vi.fn()).seconds.value).toBe(0);
+  });
+
+  it("emits refresh on click, disables itself while loading and has a labelled native select", async () => {
+    const wrapper = mount(UiRefreshButton, { storageKey: "list", loading: false });
+    await wrapper.get("button").trigger("click");
+    expect(wrapper.emitted("refresh")).toHaveLength(1);
+    expect(wrapper.get("select").findAll("option")).toHaveLength(AUTO_REFRESH_OPTIONS.length);
+    await wrapper.get("select").setValue("60");
+    expect(localStorage.getItem("ui.refresh.list.v1")).toBe("60");
+    const busy = mount(UiRefreshButton, { storageKey: "list", loading: true });
+    expect(busy.get("button").attributes("disabled")).toBeDefined();
+    expect(busy.get("button").attributes("aria-busy")).toBe("true");
+    expect((await axe.run(wrapper.element as HTMLElement, axeOptions)).violations).toEqual([]);
+  });
+});

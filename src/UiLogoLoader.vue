@@ -1,0 +1,18 @@
+<script setup lang="ts">
+import "./logoLoader.css";
+
+/**
+ * An animated loader around the app's own logo: put the SVG (or any image) in the default slot. It pulses and turns
+ * a faint ring; with `prefers-reduced-motion` it stays still and only the label tells. `label` is announced
+ * (role=status); `size` is the logo box in CSS length.
+ */
+withDefaults(defineProps<{ label?: string; size?: string }>(), { label: "Loading", size: "4rem" });
+</script>
+
+<template>
+  <div class="ui-logo-loader" role="status" :style="{ '--ui-logo-size': size }">
+    <span class="ui-logo-loader__ring" aria-hidden="true" />
+    <span class="ui-logo-loader__logo" aria-hidden="true"><slot /></span>
+    <span class="ui-logo-loader__label">{{ label }}</span>
+  </div>
+</template>

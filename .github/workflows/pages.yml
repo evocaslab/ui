@@ -1,0 +1,68 @@
+# Builds the component docs site (the demo app, demo/: one page per component with a `#/<slug>` deep link) and deploys
+# it to GitHub Pages. Public URL: https://docs.evocaslab.com/ui/, the project site served through the org site's custom
+# domain (HQ practices/public-repo-standard.md rule 12). Repo setting, once:
+#   gh api -X POST repos/evocaslab/ui/pages -f build_type=workflow
+# and the `github-pages` environment limited to `main`. Pull requests only build and check the site.
+# Actions are pinned by commit SHA (the tag in the comment); GitHub-hosted runners only (a public repo).
+name: pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# One deploy at a time; a running deploy is never cancelled half-way.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: lts/*
+          # No dependency cache: this job publishes (zizmor cache-poisoning), as release.yml.
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      # UI_DEMO_SITE_URL adds the meta CSP (first in <head>), the canonical link and the referrer policy
+      # (demo/vite.config.ts); without it the build is the plain local demo.
+      - name: Build the site
+        env:
+          UI_DEMO_SITE_URL: https://docs.evocaslab.com/ui/
+        run: pnpm exec vite build --config demo/vite.config.ts
+      - name: Check the site
+        run: bash scripts/docs/check_site.sh dist-demo https://docs.evocaslab.com/ui/
+      - if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist-demo
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Only this job may deploy: OIDC token, no stored secret.
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

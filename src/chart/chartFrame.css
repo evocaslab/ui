@@ -1,0 +1,14 @@
+/* UiChartFrame: a title row with the buttons, and the plot box under it. Buttons use two classes (0,2,0) so an app's
+   global `button` styles do not leak in; 44 px targets, visible focus, no motion. */
+.ui-chart { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.ui-chart .ui-chart__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.ui-chart .ui-chart__title { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.ui-chart .ui-chart__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-inline-start: auto; }
+.ui-chart .ui-chart__btn {
+  min-height: 44px; min-width: 44px; padding: 0 1rem; border: 1px solid currentColor; border-radius: var(--ui-chip-radius, 6px);
+  background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.ui-chart .ui-chart__btn:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-chart .ui-chart__btn:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-chart .ui-chart__btn[aria-pressed="true"] { background: color-mix(in srgb, currentColor 15%, transparent); font-weight: 600; }
+.ui-chart .ui-chart__plot { position: relative; width: 100%; min-width: 0; overflow: hidden; }

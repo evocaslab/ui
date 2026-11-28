@@ -1,0 +1,134 @@
+import { reactive } from "vue";
+
+export type ToastKind = "info" | "success" | "warning" | "error";
+
+export interface ToastInput {
+  message: string;
+  kind?: ToastKind;
+  /** Auto-dismiss after this many ms; 0 keeps it until closed. Errors always stay. */
+  durationMs?: number;
+}
+
+export interface Toast {
+  id: number;
+  kind: ToastKind;
+  message: string;
+  /** How many identical pushes this toast stands for. */
+  count: number;
+}
+
+export interface ToastOptions {
+  /** Most toasts on screen; the oldest (a non-error first) goes when a new one does not fit. Default 5. */
+  max?: number;
+  /** Default auto-dismiss time in ms. Default 5000. */
+  durationMs?: number;
+}
+
+export interface Toasts {
+  toasts: Toast[];
+  /** Show a toast and return its id. An identical one (same kind and message) is counted instead of repeated. */
+  push: (input: ToastInput) => number;
+  dismiss: (id: number) => void;
+  clear: () => void;
+  /** Hold the auto-dismiss clock (pointer or focus is on the toast). */
+  pause: (id: number) => void;
+  resume: (id: number) => void;
+}
+
+interface Clock {
+  duration: number;
+  remaining: number;
+  started: number | undefined;
+  timer: ReturnType<typeof setTimeout> | undefined;
+}
+
+/** The auto-dismiss timers, one per toast id: start, restart, pause, resume and drop; `expire` runs when one runs out. */
+function createClocks(expire: (id: number) => void) {
+  const clocks = new Map<number, Clock>();
+
+  function arm(id: number): void {
+    const clock = clocks.get(id);
+    if (clock === undefined || clock.duration <= 0) return;
+    if (clock.timer !== undefined) clearTimeout(clock.timer);
+    clock.started = Date.now();
+    clock.timer = setTimeout(() => expire(id), clock.remaining);
+  }
+
+  return {
+    start(id: number, duration: number): void {
+      clocks.set(id, { duration, remaining: duration, started: undefined, timer: undefined });
+      arm(id);
+    },
+    /** A repeat of a toast on screen: the full time again. */
+    restart(id: number): void {
+      const clock = clocks.get(id);
+      if (clock === undefined) return;
+      clock.remaining = clock.duration;
+      arm(id);
+    },
+    drop(id: number): void {
+      const clock = clocks.get(id);
+      if (clock?.timer !== undefined) clearTimeout(clock.timer);
+      clocks.delete(id);
+    },
+    pause(id: number): void {
+      const clock = clocks.get(id);
+      if (clock?.timer === undefined || clock.started === undefined) return;
+      clearTimeout(clock.timer);
+      clock.timer = undefined;
+      clock.remaining = Math.max(0, clock.remaining - (Date.now() - clock.started));
+    },
+    resume(id: number): void {
+      const clock = clocks.get(id);
+      if (clock !== undefined && clock.timer === undefined) arm(id);
+    },
+  };
+}
+
+/** A queue of toasts, independent of any component; `UiToastHost` shows it. `useToasts()` returns the shared one. */
+export function createToasts(options: ToastOptions = {}): Toasts {
+  const max = options.max ?? 5;
+  const defaultDuration = options.durationMs ?? 5000;
+  const toasts = reactive<Toast[]>([]);
+  const clocks = createClocks((id) => dismiss(id));
+  let nextId = 1;
+
+  function dismiss(id: number): void {
+    clocks.drop(id);
+    const index = toasts.findIndex((toast) => toast.id === id);
+    if (index !== -1) toasts.splice(index, 1);
+  }
+
+  function push(input: ToastInput): number {
+    const kind = input.kind ?? "info";
+    const same = toasts.find((toast) => toast.kind === kind && toast.message === input.message);
+    if (same !== undefined) {
+      same.count += 1;
+      clocks.restart(same.id);
+      return same.id;
+    }
+    while (toasts.length >= max) {
+      const oldest = toasts.find((toast) => toast.kind !== "error") ?? toasts[0];
+      if (oldest === undefined) break;
+      dismiss(oldest.id);
+    }
+    const id = nextId;
+    nextId += 1;
+    toasts.push({ id, kind, message: input.message, count: 1 });
+    clocks.start(id, kind === "error" ? 0 : (input.durationMs ?? defaultDuration));
+    return id;
+  }
+
+  function clear(): void {
+    for (const toast of [...toasts]) dismiss(toast.id);
+  }
+
+  return { toasts, push, dismiss, clear, pause: clocks.pause, resume: clocks.resume };
+}
+
+const shared = createToasts();
+
+/** The app-wide toast queue: `useToasts().push({ kind: "success", message: "Saved" })` from any component. */
+export function useToasts(): Toasts {
+  return shared;
+}

@@ -1,0 +1,48 @@
+<script setup lang="ts">
+import { computed } from "vue";
+
+import "./shell/shell.css";
+import { fmt } from "./lists/listText";
+import { useShellText } from "./shell/shellText";
+import { versionsDiffer } from "./shell/version";
+import type { VersionDetail } from "./shell/version";
+
+/**
+ * Which build runs where: the `page` (the code this tab loaded), the `server` and the `api` revision, each its own row
+ * with version, build and date. The API is a separate contract and is never compared with the page. When the page and
+ * the server differ the row says so in words ("Differs from the server"), not by colour.
+ */
+const props = defineProps<{ page?: VersionDetail | undefined; server?: VersionDetail | undefined; api?: VersionDetail | undefined }>();
+const text = useShellText();
+
+const differs = computed(() => props.page !== undefined && props.server !== undefined && versionsDiffer(props.page, props.server));
+const rows = computed(() =>
+  [
+    { key: "page", label: text.versionPage, detail: props.page },
+    { key: "server", label: text.versionServer, detail: props.server },
+    { key: "api", label: text.versionApi, detail: props.api },
+  ].filter((row): row is { key: string; label: string; detail: VersionDetail } => row.detail !== undefined),
+);
+
+function summary(detail: VersionDetail): string {
+  return [detail.version, detail.build === undefined ? undefined : fmt(text.versionBuild, { n: detail.build }), detail.date]
+    .filter((part) => part !== undefined)
+    .join(" · ");
+}
+</script>
+
+<template>
+  <section class="ui-version-info" :aria-label="text.versionHeading">
+    <dl class="ui-version" :data-differs="differs">
+      <div v-for="row in rows" :key="row.key" class="ui-version__row" :data-row="row.key">
+        <dt>{{ row.label }}</dt>
+        <dd>
+          {{ summary(row.detail) }}
+          <span v-if="row.key === 'page' && page !== undefined && server !== undefined" class="ui-version__flag">{{
+            differs ? text.versionDiffers : text.versionMatches
+          }}</span>
+        </dd>
+      </div>
+    </dl>
+  </section>
+</template>

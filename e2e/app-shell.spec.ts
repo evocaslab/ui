@@ -1,0 +1,134 @@
+// UiAppShell in a real browser (R-2611221025-b43e): the menu and the top bar as one frame at 1280 px (rail) and 390 px
+// (drawer), light and dark, expanded and collapsed. jsdom has no layout, so heights, alignment, truncation, focus order
+// and contrast are measured here. Screenshots go to SHELL_SHOTS when it is set (for a human look), not to the repo.
+import { expect, test, type Page } from "@playwright/test";
+
+const shots = process.env["SHELL_SHOTS"];
+
+async function open(page: Page, theme: "light" | "dark"): Promise<void> {
+  await page.goto("/#/app-shell");
+  await expect(page.locator(".v-main")).toBeVisible();
+  if (theme === "dark") {
+    await page.getByLabel("Dark theme").check({ force: true });
+    await expect(page.locator(".v-theme--dark").first()).toBeAttached();
+  }
+  await page.waitForLoadState("networkidle");
+}
+
+async function shoot(page: Page, name: string): Promise<void> {
+  if (shots === undefined) return;
+  // The narrow drawer is fixed to the window, so a phone shot is the whole viewport; the wide shot is the frame.
+  if (name.startsWith("narrow")) await page.screenshot({ path: `${shots}/${name}.png` });
+  else await page.locator(".shell-frame").screenshot({ path: `${shots}/${name}.png` });
+}
+
+for (const theme of ["light", "dark"] as const) {
+  test.describe(`wide 1280, ${theme}`, () => {
+    test.use({ viewport: { width: 1280, height: 900 }, colorScheme: theme });
+
+    test("rail header and bar share one height and line; the foot lines up with the entries", async ({ page }) => {
+      await open(page, theme);
+      const head = await page.locator(".ui-shell__rail-head").boundingBox();
+      const bar = await page.locator(".ui-shell__bar").boundingBox();
+      expect(head?.height).toBe(bar?.height);
+      expect(head?.y).toBe(bar?.y);
+      // The entries' icon column starts at their link box plus 0.75 rem of padding (the demo's icons are letters).
+      const linkBox = await page.locator(".shell-frame .ui-nav__link").first().boundingBox();
+      const link = linkBox === null ? null : { x: linkBox.x + 12 };
+      const about = await page.locator(".shell-frame [data-testid=nav-about] .ui-shell-icon").boundingBox();
+      const toggle = await page.locator(".shell-frame [data-testid=nav-toggle] .ui-shell-icon").boundingBox();
+      expect(about?.x).toBe(link?.x);
+      expect(toggle?.x).toBe(link?.x);
+      const row = await page.locator(".shell-frame [data-testid=nav-about]").boundingBox();
+      expect(row?.height).toBe(44);
+      await expect(page.locator(".shell-frame [data-testid=nav-about] .ui-nav-footer__label")).toHaveText("v0.1.0");
+      expect(await page.locator(".shell-frame [data-testid=nav-about] .ui-nav-footer__label").evaluate((node) => node.getBoundingClientRect().height)).toBeLessThan(24);
+      await expect(page.locator("[data-testid=shell-menu-open]")).toHaveCount(0);
+      await shoot(page, `wide-expanded-${theme}`);
+    });
+
+    test("collapses to icons with names and tooltips, and the expand control keeps its place", async ({ page }) => {
+      await open(page, theme);
+      await page.locator(".shell-frame [data-testid=nav-toggle]").click();
+      await expect(page.locator(".ui-shell")).toHaveClass(/ui-shell--collapsed/);
+      await expect(page.locator(".shell-frame [data-testid=nav-toggle]")).toHaveAttribute("aria-label", "Expand the menu");
+      await expect(page.locator(".shell-frame [data-testid=nav-about]")).toHaveAttribute("title", /37fcda006f39/);
+      const rail = await page.locator(".ui-shell__rail").boundingBox();
+      expect(rail?.width).toBeLessThan(80);
+      await shoot(page, `wide-collapsed-${theme}`);
+      await page.locator(".shell-frame [data-testid=nav-toggle]").click();
+      await expect(page.locator(".ui-shell")).not.toHaveClass(/ui-shell--collapsed/);
+    });
+
+    test("tab order: skip link, bar controls, then the menu", async ({ page }) => {
+      await open(page, theme);
+      await page.locator(".shell-frame").evaluate((node) => (node.querySelector<HTMLElement>(".ui-shell__skip")?.focus(), undefined));
+      const order: string[] = [];
+      for (let step = 0; step < 6; step += 1) {
+        order.push(await page.evaluate(() => document.activeElement?.getAttribute("data-testid") ?? document.activeElement?.className ?? ""));
+        await page.keyboard.press("Tab");
+      }
+      expect(order[0]).toContain("ui-shell__skip");
+      expect(order.indexOf("shell-search")).toBeGreaterThan(0);
+    });
+  });
+
+  test.describe(`narrow 390, ${theme}`, () => {
+    // Reduced motion also checks that path: the drawer is in place at once, so the shot is not taken mid-slide.
+    test.use({ viewport: { width: 390, height: 800 }, colorScheme: theme, reducedMotion: "reduce" });
+
+    test("the menu button in the bar opens a drawer; Esc closes it; nothing overflows", async ({ page }) => {
+      await open(page, theme);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+      await expect(page.locator(".shell-frame [data-testid=nav-toggle]")).toHaveCount(0);
+      const burger = page.locator("[data-testid=shell-menu-open]");
+      await shoot(page, `narrow-closed-${theme}`);
+      await burger.click();
+      await expect(burger).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator(".ui-shell__rail")).toBeVisible();
+      await shoot(page, `narrow-open-${theme}`);
+      await page.keyboard.press("Escape");
+      await expect(burger).toHaveAttribute("aria-expanded", "false");
+      await expect(burger).toBeFocused();
+    });
+
+    test("nothing paints over the open drawer's head (the demo's app bar included), and Tab stays in the drawer", async ({ page }) => {
+      await open(page, theme);
+      await page.locator("[data-testid=shell-menu-open]").click();
+      await expect(page.locator(".ui-shell__rail")).toBeVisible();
+      const onTop = await page.locator(".ui-shell__rail-head").evaluate((head) => {
+        const box = head.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.left + 24, box.top + box.height / 2);
+        return head.closest(".ui-shell__rail")?.contains(hit) === true ? "rail" : `${hit?.tagName ?? ""}.${hit?.className ?? ""}`;
+      });
+      expect(onTop).toBe("rail");
+      // The shell's own bar and page are inert, so Tab never lands there (the demo's chrome around the frame is not
+      // the shell's: in an app the shell is the whole page).
+      for (let step = 0; step < 12; step += 1) {
+        await page.keyboard.press("Tab");
+        const where = await page.evaluate(() => {
+          const active = document.activeElement;
+          return active?.closest(".ui-shell") !== null && active?.closest(".ui-shell__rail") === null ? active?.className : "ok";
+        });
+        expect(where).toBe("ok");
+      }
+    });
+  });
+
+  test.describe(`wide 1280 hidden, ${theme}`, () => {
+    test.use({ viewport: { width: 1280, height: 900 }, colorScheme: theme, reducedMotion: "reduce" });
+
+    test("hidden: no rail, the bar's menu button opens the drawer over the page", async ({ page }) => {
+      await open(page, theme);
+      await page.getByLabel("Menu mode").selectOption("hidden");
+      await expect(page.locator(".shell-frame .ui-shell__rail")).toHaveCount(0);
+      const burger = page.locator("[data-testid=shell-menu-open]");
+      await burger.click();
+      await expect(page.locator(".ui-shell__rail")).toBeVisible();
+      await shoot(page, `wide-hidden-open-${theme}`);
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".shell-frame .ui-shell__rail")).toHaveCount(0);
+      await expect(burger).toBeFocused();
+    });
+  });
+}

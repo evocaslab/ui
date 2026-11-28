@@ -1,0 +1,170 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, watch } from "vue";
+
+import DialogTitle from "./DialogTitle.vue";
+import MovableDialog from "./MovableDialog.vue";
+import { useDialogConfig } from "./dialogs/dialogText";
+import { isSubmitShortcut } from "./dialogs/formKeys";
+import "./dialogActions.css";
+import "./shell/shell.css";
+import { useShellText } from "./shell/shellText";
+
+/**
+ * A confirmation built on `MovableDialog`: a `title`, a `message`, the `target` it acts on (own line, and part of the
+ * confirm button's accessible name: "Delete Report 12"), `confirmLabel`/`cancelLabel`. `v-model` is open. Enter confirms
+ * (the confirm button submits the form), Esc and a click outside cancel. A `destructive` question focuses Cancel
+ * (`data-autofocus`) and paints the confirm button as an error; otherwise the confirm button is focused. Emits
+ * `confirm` or `cancel` (and closes through `v-model`). Use `useConfirm()` with `UiConfirmHost` for the promise form.
+ *
+ * For a confirmation that does work (a delete request, a form with a reason): `busy` disables the buttons, shows a
+ * spinner on the confirm button and blocks every way to close; `error` shows a message (role=alert) under the content;
+ * `closeOnConfirm` false keeps the dialog open after `confirm` so the app closes it (`v-model`) when the work succeeds;
+ * the default slot holds fields (Enter in a field confirms, Ctrl/Cmd+Enter confirms from anywhere, including a
+ * multi-line field). `subtitle` is a second line under the title; `icon` replaces the title icon (a destructive question
+ * has a warning icon otherwise) and `confirmIcon` is shown before the confirm label. `confirmValue` asks the user to
+ * type that exact text (compared after trimming, case-sensitive) in a field labelled `confirmValueLabel` (default from
+ * `uiDialogConfigKey` text); the confirm button stays disabled and Enter does nothing until it matches; the field is
+ * cleared whenever the dialog opens. `guard` is asked before the dialog is cancelled (Cancel, Esc, a click outside):
+ * when it returns (or resolves to) false the dialog stays open and `cancel` is not emitted; use it to ask about unsaved
+ * changes in the slot fields. The action row wraps (labels wrap too, nothing is clipped) and stacks full width under
+ * 480 px; the `alt` slot holds extra alternative actions (a passkey button) before Cancel, primary action last.
+ */
+const props = withDefaults(
+  defineProps<{
+    title?: string | undefined;
+    message?: string | undefined;
+    target?: string | undefined;
+    confirmLabel?: string | undefined;
+    cancelLabel?: string | undefined;
+    destructive?: boolean;
+    busy?: boolean;
+    error?: string | undefined;
+    subtitle?: string | undefined;
+    icon?: string | undefined;
+    confirmIcon?: string | undefined;
+    closeOnConfirm?: boolean;
+    confirmValue?: string | undefined;
+    confirmValueLabel?: string | undefined;
+    guard?: (() => boolean | Promise<boolean>) | undefined;
+  }>(),
+  {
+    title: undefined,
+    message: undefined,
+    target: undefined,
+    confirmLabel: undefined,
+    cancelLabel: undefined,
+    destructive: false,
+    busy: false,
+    error: undefined,
+    subtitle: undefined,
+    icon: undefined,
+    confirmIcon: undefined,
+    closeOnConfirm: true,
+    confirmValue: undefined,
+    confirmValueLabel: undefined,
+    guard: undefined,
+  },
+);
+const open = defineModel<boolean>({ required: true });
+const emit = defineEmits<{ confirm: []; cancel: [] }>();
+const shell = useShellText();
+const { icons, text } = useDialogConfig();
+const typed = ref("");
+const matches = computed(() => props.confirmValue === undefined || typed.value.trim() === props.confirmValue);
+watch(open, (value) => {
+  if (value) typed.value = "";
+}, { immediate: true });
+const cancelButton = ref<{ $el: HTMLElement } | null>(null);
+const confirmButton = ref<{ $el: HTMLElement } | null>(null);
+
+// v-dialog focuses its own content right after `after-enter`; put the focus on the safe or the primary answer after it.
+function focusAnswer(): void {
+  void nextTick(() => (props.destructive ? cancelButton.value : confirmButton.value)?.$el.focus());
+}
+
+function cancel(): void {
+  open.value = false;
+  emit("cancel");
+}
+
+function answer(value: boolean): void {
+  if (props.busy) return;
+  if (value) {
+    if (!matches.value) return;
+    if (props.closeOnConfirm) open.value = false;
+    emit("confirm");
+  } else if (props.guard === undefined) {
+    cancel();
+  } else {
+    void Promise.resolve(props.guard()).then((allowed) => {
+      if (allowed) cancel();
+    });
+  }
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (!isSubmitShortcut(event)) return;
+  event.preventDefault();
+  answer(true);
+}
+</script>
+
+<template>
+  <MovableDialog
+    :model-value="open"
+    name="confirm"
+    :expandable="false"
+    max-width="440"
+    :persistent="busy"
+    @update:model-value="(value: boolean) => value || answer(false)"
+    @after-enter="focusAnswer"
+  >
+    <v-card data-testid="confirm-dialog">
+      <DialogTitle :icon="icon ?? (destructive ? icons.discardWarning : undefined)" :icon-color="icon === undefined ? 'warning' : undefined" :subtitle="subtitle">{{ title ?? shell.confirmTitle }}</DialogTitle>
+      <form :aria-busy="busy" @submit.prevent="answer(true)" @keydown="onKeydown">
+        <v-card-text>
+          <p v-if="message !== undefined" class="ui-confirm__message">{{ message }}</p>
+          <p v-if="target !== undefined" class="ui-confirm__target">
+            <strong>{{ target }}</strong>
+          </p>
+          <v-text-field
+            v-if="confirmValue !== undefined"
+            v-model="typed"
+            :label="confirmValueLabel ?? text.confirmValueLabel"
+            :disabled="busy"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            density="comfortable"
+            variant="outlined"
+            hide-details
+            class="mt-3"
+            data-testid="confirm-value"
+          />
+          <slot />
+          <v-alert v-if="error" type="error" variant="tonal" density="compact" class="mt-4" role="alert" data-testid="confirm-error">{{ error }}</v-alert>
+        </v-card-text>
+        <v-card-actions class="ui-dialog-actions" :class="{ 'ui-dialog-actions--destructive': destructive }">
+          <v-spacer />
+          <slot name="alt" />
+          <v-btn ref="cancelButton" type="button" :disabled="busy" :data-autofocus="destructive ? '' : undefined" data-testid="confirm-cancel" @click="answer(false)">{{
+            cancelLabel ?? shell.cancel
+          }}</v-btn>
+          <v-btn
+            ref="confirmButton"
+            type="submit"
+            variant="flat"
+            :color="destructive ? 'error' : 'primary'"
+            :prepend-icon="confirmIcon"
+            :loading="busy"
+            :disabled="!matches"
+            :aria-label="target === undefined ? undefined : `${confirmLabel ?? shell.confirm} ${target}`"
+            :data-autofocus="destructive ? undefined : ''"
+            data-testid="confirm-ok"
+            >{{ confirmLabel ?? shell.confirm }}</v-btn
+          >
+        </v-card-actions>
+      </form>
+    </v-card>
+  </MovableDialog>
+</template>

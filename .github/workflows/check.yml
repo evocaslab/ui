@@ -1,0 +1,51 @@
+# The same gate as locally (`just q-check`), on every push to main and every pull request (docs-only changes skip it).
+# Actions are pinned by commit SHA (the tag is in the comment); the token is read-only.
+# Runner: GitHub-hosted only. The repo is public, and a fork pull request could run code on a self-hosted runner
+# (HQ practices/github-actions-runners.md, rule 1).
+name: check
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  pull_request:
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # The gate diffs against origin/main.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        # pnpm version comes from `packageManager` in package.json.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: uv sync --all-packages --all-groups
+      - run: uv tool install rust-just
+      - run: pnpm install --frozen-lockfile
+      # --with-deps installs Chromium's system libraries through sudo apt.
+      - run: pnpm exec playwright install --with-deps chromium
+      # e2e/visual.css pins the screenshots' font to DejaVu Sans (needs.yaml, ci context).
+      - run: sudo apt-get install -y --no-install-recommends fonts-dejavu-core
+      - run: pnpm run typecheck:ts6
+      - run: just q-check
+      # Fixers must not change anything in CI: a diff means someone skipped the hooks.
+      - run: git diff --exit-code

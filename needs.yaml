@@ -1,0 +1,41 @@
+# needs.yaml: what this repo needs, by context. Convention: HQ practices/needs-by-context.md (v1).
+# contexts: run | develop | test | ci | release.  level: required | optional.  Never a secret value.
+# A Vue library consumed as a git dependency: nothing to run itself (consumers compile its sources). The demo and the
+# phone-width browser checks need a browser. ci: .github/workflows/check.yml runs the gate and installs Chromium.
+version: 1
+needs:
+  - {kind: tool, name: git, contexts: [develop, release], level: required, why: version control and worktrees,
+     check: command, fix: install git}
+  - {kind: tool, name: just, min: "1.40", contexts: [develop, test, release], level: required,
+     why: every command is a recipe, check: command, fix: "just setup-just (or: bash scripts/setup/setup-just.sh)"}
+  - {kind: tool, name: uv, pinned_by: "pyproject.toml#tool.uv.required-version", contexts: [develop, test],
+     level: required, why: "runs the Python scripts, their tests and the gate hooks", check: command,
+     fix: "install uv: https://docs.astral.sh/uv/getting-started/installation/"}
+  - {kind: tool, name: python, pinned_by: .python-version, contexts: [develop, test], level: required,
+     why: the interpreter uv installs for the scripts and their tests, check: command, fix: installed by uv sync}
+  - {kind: tool, name: node, contexts: [develop, test, release], level: required,
+     why: "Vite, vitest, vue-tsc and Playwright run on Node", check: command, fix: install Node LTS (fnm)}
+  - {kind: tool, name: pnpm, contexts: [develop, test, release], level: required,
+     why: "installs the locked dependencies (version: packageManager in package.json) and runs every tool", check: command,
+     fix: corepack enable pnpm}
+  - {kind: tool, name: prek, contexts: [develop], level: required, why: runs the gate hooks (.pre-commit-config.yaml),
+     check: command, fix: just setup-hooks}
+  - {kind: tool, name: gh, contexts: [develop, release], level: required,
+     why: "pull requests, issues and the tag release", check: command,
+     fix: "install GitHub CLI, then: gh auth login && gh auth setup-git"}
+  - {kind: data, name: chromium, fetched_by: "pnpm exec playwright install chromium", path: ~/.cache/ms-playwright,
+     contexts: [develop, test], part: phone-width, level: required,
+     why: "the phone-width Playwright check (q-check, e2e/) measures the built demo in Chromium", check: file}
+  - {kind: data, name: chromium (ci), fetched_by: "pnpm exec playwright install --with-deps chromium",
+     path: ~/.cache/ms-playwright, contexts: [ci], part: phone-width, level: required,
+     why: "the CI gate runs the phone-width Playwright check; the workflow installs Chromium with its libraries",
+     check: file}
+  - {kind: package, apt: [libnss3, libnspr4, libasound2t64], contexts: [develop, test], part: phone-width,
+     os: [linux], level: required, why: "Chromium's shared libraries (pnpm exec playwright install-deps chromium)",
+     check: package}
+  - {kind: package, apt: [fonts-dejavu-core], contexts: [develop, test, ci], part: phone-width, os: [linux],
+     level: required, why: "e2e/visual.css pins the screenshots' text font to DejaVu Sans; another font fails every baseline",
+     check: package}
+  - {kind: network, hosts: [registry.npmjs.org, pypi.org, github.com, cdn.playwright.dev], contexts: [develop, test, release],
+     level: required, why: "the first install, the hook repos, Chromium and pnpm audit need it; later runs work offline",
+     check: none}

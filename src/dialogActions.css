@@ -1,0 +1,49 @@
+/* Shared action row of the dialogs: wraps, never clips a label. Primary action last (right), `alt` actions first. */
+.ui-dialog-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ui-dialog-actions .v-btn {
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+  text-align: center;
+}
+
+.ui-dialog-actions .v-btn .v-btn__content {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Own type size, not Vuetify's `text-caption` (gone in Vuetify 4), so the hint looks the same on every peer major. */
+.ui-dialog-actions__hint {
+  flex: 1 1 8rem;
+  min-width: 0;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.0333em;
+}
+
+@media (max-width: 480px) {
+  .ui-dialog-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ui-dialog-actions--destructive {
+    flex-direction: column-reverse;
+  }
+
+  .ui-dialog-actions .v-btn,
+  .ui-dialog-actions .v-spacer {
+    width: 100%;
+  }
+
+  .ui-dialog-actions .v-spacer {
+    display: none;
+  }
+}

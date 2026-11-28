@@ -1,0 +1,46 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiCollapsible } from "@evocaslab/ui";
+
+const open = ref(false);
+const hasError = ref(false);
+</script>
+
+<template>
+  <!-- Plain section, closed by default -->
+  <UiCollapsible>
+    <template #title>Plain section</template>
+    The body stays mounted while collapsed, so typed values survive.
+    <label>Name <input name="name" /></label>
+  </UiCollapsible>
+
+  <!-- Variants: card (bordered, tinted header) and link (text-style trigger) -->
+  <UiCollapsible variant="card"><template #title>Card variant</template>A bordered section with a tinted header.</UiCollapsible>
+  <UiCollapsible variant="link"><template #title>Link variant: show more</template>Text-style trigger for small extras.</UiCollapsible>
+
+  <!-- Title is a heading (the button sits inside it); the title slot knows the state -->
+  <UiCollapsible v-model="open" :heading-level="3">
+    <template #title="{ open: isOpen }">Heading level 3 ({{ isOpen ? "open" : "closed" }})</template>
+    v-model: {{ open }}
+  </UiCollapsible>
+
+  <!-- Lazy: the body is not mounted until the first open -->
+  <UiCollapsible lazy>
+    <template #title>Lazy body</template>
+    Mounted on first open.
+  </UiCollapsible>
+
+  <!-- The user's choice is remembered in localStorage under this key -->
+  <!-- storage-prefix keeps the choices an app saved before it adopted the library -->
+  <UiCollapsible persist-key="demo.collapsible.help" storage-prefix="demo.disclosure.v1.">
+    <template #title>Remembered (reload the page)</template>
+    Open or close me, then reload.
+  </UiCollapsible>
+
+  <!-- reveal opens it for the user (an error, a search match) and never closes it -->
+  <UiCollapsible :reveal="hasError">
+    <template #title>Revealed by an error</template>
+    The form below has a problem.
+  </UiCollapsible>
+  <button type="button" @click="hasError = !hasError">Toggle error (reveal={{ hasError }})</button>
+</template>

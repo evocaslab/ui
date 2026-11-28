@@ -1,0 +1,338 @@
+import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
+
+import type { ListDefinition, ListQuery } from "./listDefinition";
+import { cleanQuery, defaultListQuery, isFilterUrlKey, listUrlKey, savedPart, viewQuery } from "./listQuery";
+import { savedOptionsOf, type SavedLayoutOptions } from "./listLayouts";
+import { CARD_SIZES, cleanWidths, defaultPrefs, resetPrefs, ROW_HEIGHTS, viewAllowed, type ListPrefs } from "./listPrefs";
+import { useSavedViews, type SavedLayout, type SavedViews, type SavedViewsStore } from "./savedViews";
+
+/** A saved view (or the default) held filters the definition no longer accepts; the rest was applied. */
+export interface DroppedNotice {
+  view: string;
+  /** Filter values that were left out. */
+  count: number;
+}
+
+export interface ListViews {
+  views: SavedViews;
+  applyView: (name: string) => void;
+  resetToDefault: () => void;
+  canResetToDefault: ComputedRef<boolean>;
+  dropped: Ref<DroppedNotice | null>;
+  /** Re-save the dropped view without the dead filters; the only way a view is ever changed for the user. */
+  updateDroppedView: () => void;
+  dismissDropped: () => void;
+  /** The view last applied or saved, or null; "modified" and "update view" refer to it. */
+  activeView: Ref<string | null>;
+  /** True when the query or the layout differs from the active view. */
+  modified: ComputedRef<boolean>;
+  /** Save the current query and layout over the active view. */
+  updateActiveView: () => void;
+  /** The saved view a shared link named (`sv=` in the URL), until the query changes; null otherwise. */
+  sharedView: Ref<string | null>;
+  /** The full URL of the exact current view; it names the active view when the list is still on it. */
+  shareUrl: () => string;
+}
+
+/** The URL key of a shared link that names the saved view it was copied from. */
+export const SHARED_VIEW_KEY = "sv";
+
+/** The layout a view keeps; with a layout registry also the values of the settings the layout declares. */
+function layoutOf<R>(definition: ListDefinition<R>, prefs: ListPrefs): SavedLayout {
+  const layout: SavedLayout = { view: prefs.view, hidden: [...prefs.hidden], order: [...prefs.order] };
+  // Only when set, so a view saved before widths existed does not show as modified.
+  if (Object.keys(prefs.widths).length > 0) layout.widths = { ...prefs.widths };
+  if (definition.layouts !== undefined) layout.options = savedOptionsOf(definition.layouts, prefs.view, prefs);
+  return layout;
+}
+
+/** Put a saved view's layout settings back; unknown values (from an older or edited store) are ignored. */
+function applyOptions(prefs: ListPrefs, options: SavedLayoutOptions | undefined): void {
+  if (typeof options !== "object" || options === null) return;
+  const density = (["comfortable", "compact"] as const).find((value) => value === options.density);
+  if (density !== undefined) prefs.density = density;
+  const cardSize = CARD_SIZES.find((value) => value === options.cardSize);
+  if (cardSize !== undefined) prefs.cardSize = cardSize;
+  const rowHeight = ROW_HEIGHTS.find((value) => value === options.rowHeight);
+  if (rowHeight !== undefined) prefs.rowHeight = rowHeight;
+}
+
+/** The URL keys that make a query the user's own; `page` alone does not. A shared view's name counts too. */
+function hasOwnKeys<R>(definition: ListDefinition<R>, url: Record<string, unknown>): boolean {
+  const own = ["q", "sort", SHARED_VIEW_KEY].map((name) => listUrlKey(definition, name));
+  return Object.keys(url).some((key) => own.includes(key) || isFilterUrlKey(definition, key));
+}
+
+interface SharedContext<R> {
+  definition: ListDefinition<R>;
+  views: SavedViews;
+  query: ListQuery;
+  prefs: ListPrefs;
+  activeView: Ref<string | null>;
+}
+
+/**
+ * The view name a shared link carries. The URL's query is applied as it is; when this browser has a view of that name
+ * with the same query, it becomes the active view. The name is shown until the query changes.
+ */
+function sharedViewFrom<R>(url: Record<string, unknown>, context: SharedContext<R>): Ref<string | null> {
+  const { definition, views, query, activeView } = context;
+  const raw = url[listUrlKey(definition, SHARED_VIEW_KEY)];
+  const name = typeof raw === "string" && raw.trim() !== "" ? raw.trim().slice(0, 100) : null;
+  const shared = ref<string | null>(name);
+  if (name === null) return shared;
+  const local = views.kind(name) === "view" ? views.query(name) : undefined;
+  if (local !== undefined && JSON.stringify(savedPart(definition, local)) === JSON.stringify(savedPart(definition, query))) {
+    activeView.value = name;
+    const layout = views.layout(name);
+    if (layout !== undefined) applyLayout(definition, context.prefs, layout);
+  }
+  watch(
+    () => [query.q, query.qIn, query.sort, query.then, query.filters, query.exclude],
+    () => {
+      shared.value = null;
+    },
+  );
+  return shared;
+}
+
+function sameView(a: ListQuery, b: ListQuery): boolean {
+  return JSON.stringify([a.q, a.sort, a.then ?? [], a.filters, a.exclude ?? {}]) ===
+    JSON.stringify([b.q, b.sort, b.then ?? [], b.filters, b.exclude ?? {}]);
+}
+
+/** Filters a view never holds keep their current value when a view is applied. */
+function keptFilters<R>(definition: ListDefinition<R>, query: ListQuery): Record<string, string[]> {
+  const kept: Record<string, string[]> = {};
+  for (const filter of definition.filters ?? []) {
+    const values = query.filters[filter.key];
+    if (filter.saveable === false && values !== undefined) kept[filter.key] = values;
+  }
+  return kept;
+}
+
+/** Same for "is not" values: unsaveable filters keep theirs, the view's apply to the rest. */
+function keptExclude<R>(definition: ListDefinition<R>, query: ListQuery, fromView: ListQuery["exclude"]): ListQuery["exclude"] {
+  const merged: Record<string, string[]> = { ...fromView };
+  for (const filter of definition.filters ?? []) {
+    if (filter.saveable !== false) continue;
+    const own = query.exclude?.[filter.key];
+    if (own === undefined) Reflect.deleteProperty(merged, filter.key);
+    else merged[filter.key] = own;
+  }
+  return Object.keys(merged).length > 0 ? merged : undefined;
+}
+
+/** A stored view's filters minus the ones the definition says a view never holds (unknown keys stay, for the notice). */
+function withoutUnsaveable<R>(definition: ListDefinition<R>, filters: Record<string, string[]>): Record<string, string[]> {
+  const never = new Set((definition.filters ?? []).filter((filter) => filter.saveable === false).map((filter) => filter.key));
+  return Object.fromEntries(Object.entries(filters).filter(([key]) => !never.has(key)));
+}
+
+/**
+ * Put a view's query into the live query; returns how many filter values the definition no longer accepts. A saved
+ * filter (`keepSort`) brings only its search and filters: the sort stays as it is.
+ */
+function applyQuery<R>(definition: ListDefinition<R>, query: ListQuery, entry: { next: ListQuery; keepSort: boolean }): number {
+  const { next, keepSort } = entry;
+  const { query: cleaned, dropped: lost } = cleanQuery(definition, { ...next, filters: withoutUnsaveable(definition, next.filters) });
+  query.q = cleaned.q;
+  if (!keepSort && definition.savedView?.sort !== false) {
+    query.sort = cleaned.sort;
+    query.then = next.then?.filter((level) => definition.columns.some((column) => column.key === level.key && column.sortable === true));
+  }
+  query.filters = { ...cleaned.filters, ...keptFilters(definition, query) };
+  query.exclude = keptExclude(definition, query, cleaned.exclude);
+  query.page = 1;
+  return lost.reduce((sum, item) => sum + item.values.length, 0);
+}
+
+/** Re-save view `name` without the filters the definition no longer accepts, keeping its layout. */
+function resaveClean<R>(definition: ListDefinition<R>, views: SavedViews, name: string | undefined): void {
+  const stored = name === undefined ? undefined : views.query(name);
+  if (name === undefined || stored === undefined) return;
+  const clean = cleanQuery(definition, stored).query;
+  if (views.kind(name) === "filters") views.saveFilters(name, clean);
+  else views.save(name, clean, views.layout(name));
+}
+
+/**
+ * The views with `save` and `saveFilters` storing only the saveable part; they throw when the entry is too big for a
+ * server store. Saving a view makes it the active one; saving a filter leaves the active view as it is.
+ */
+function guardedViews<R>(definition: ListDefinition<R>, views: SavedViews, own: { prefs: ListPrefs; activeView: Ref<string | null> }): SavedViews {
+  return {
+    ...views,
+    save(name, next) {
+      viewQuery(definition, next);
+      views.save(name, { ...savedPart(definition, next), page: 1 }, layoutOf(definition, own.prefs));
+      if (name.trim() !== "") own.activeView.value = name.trim();
+    },
+    saveFilters(name, next) {
+      viewQuery(definition, next);
+      views.saveFilters(name, { ...savedPart(definition, next), page: 1 });
+    },
+  };
+}
+
+/** Restore a view's layout; columns and a map or calendar view the definition lacks are left out. */
+function applyLayout<R>(definition: ListDefinition<R>, prefs: ListPrefs, layout: SavedLayout): void {
+  const known = new Set(definition.columns.map((column) => column.key));
+  const pinned = new Set(definition.columns.filter((column) => column.pinned === true).map((column) => column.key));
+  if (viewAllowed(definition, layout.view)) prefs.view = layout.view;
+  prefs.hidden = layout.hidden.filter((key) => known.has(key) && !pinned.has(key));
+  prefs.order = layout.order.filter((key) => known.has(key));
+  prefs.widths = cleanWidths(layout.widths, known);
+  applyOptions(prefs, layout.options);
+}
+
+/** True when the query or the layout differs from the stored view `name`. */
+function differsFrom<R>(definition: ListDefinition<R>, views: SavedViews, current: { name: string; query: ListQuery; prefs: ListPrefs }): boolean {
+  const { name } = current;
+  const stored = views.query(name);
+  if (stored === undefined) return false;
+  const layout = views.layout(name);
+  const same = JSON.stringify(savedPart(definition, stored)) === JSON.stringify(savedPart(definition, current.query));
+  if (same && layout === undefined) return false;
+  const now = layoutOf(definition, current.prefs);
+  // A view saved before its layout settings were kept compares without them.
+  if (layout?.options === undefined) delete now.options;
+  return !same || JSON.stringify(layout) !== JSON.stringify(now);
+}
+
+/** The prefs a reset leads to: the defaults, with the default view's layout over them. */
+function targetPrefs<R>(definition: ListDefinition<R>, views: SavedViews): ListPrefs {
+  const expected = defaultPrefs(definition);
+  const layout = views.defaultName.value === null ? undefined : views.layout(views.defaultName.value);
+  if (layout !== undefined) applyLayout(definition, expected, layout);
+  return expected;
+}
+
+/** True when "Reset to default" would change something: the query (when a default exists) or the layout prefs. */
+function awayFromDefault<R>(context: Omit<SharedContext<R>, "activeView">, target: ListQuery): boolean {
+  const { definition, views, query, prefs } = context;
+  const hasDefault = views.defaultName.value !== null || definition.defaultSort !== undefined || definition.defaultQuery !== undefined;
+  const expected = targetPrefs(definition, views);
+  return (
+    (hasDefault && !sameView(query, target)) ||
+    JSON.stringify(layoutOf(definition, prefs)) !== JSON.stringify(layoutOf(definition, expected)) ||
+    prefs.cardSize !== expected.cardSize ||
+    (query.view !== undefined && query.view !== expected.view) ||
+    prefs.density !== expected.density ||
+    prefs.rowHeight !== expected.rowHeight ||
+    prefs.paging !== expected.paging ||
+    prefs.pageSize !== expected.pageSize ||
+    JSON.stringify(prefs.pins) !== JSON.stringify(expected.pins)
+  );
+}
+
+/** The default prefs, and no layout of its own in the URL (`urlView`). */
+function resetLayout<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }): void {
+  resetPrefs(definition, state.prefs);
+  state.query.view = undefined;
+}
+
+/** `applyLayout`; with `urlView` the URL's layout wins over prefs, so the view's layout goes there too. */
+function applyViewLayout<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }, layout: SavedLayout): void {
+  applyLayout(definition, state.prefs, layout);
+  if (definition.urlView !== undefined && viewAllowed(definition, layout.view)) state.query.view = layout.view;
+}
+
+/**
+ * On a visit without list keys in the URL: the user's default view, else the app's first-visit view. A link's own
+ * layout (the `urlView` key) stays over the default view's. With an async store the default view arrives later: it is
+ * applied when the store has read, unless the user changed the query meanwhile.
+ */
+function applyInitial<R>(definition: ListDefinition<R>, state: { views: SavedViews; query: ListQuery }, apply: (next: ListQuery, name: string | null) => void): void {
+  const { views, query } = state;
+  const linkView = query.view;
+  const own = hasOwnKeys(definition, useRoute().query);
+  const initial = views.defaultQuery() ?? (definition.defaultQuery === undefined ? undefined : defaultListQuery(definition));
+  if (initial !== undefined && !own) apply(initial, views.defaultName.value);
+  if (linkView !== undefined) query.view = linkView;
+  if (views.ready.value || own) return;
+  const before = JSON.stringify(savedPart(definition, query));
+  watch(
+    views.ready,
+    () => {
+      const later = views.defaultQuery();
+      if (later === undefined || JSON.stringify(savedPart(definition, query)) !== before) return;
+      apply(later, views.defaultName.value);
+      if (linkView !== undefined) query.view = linkView;
+    },
+    { once: true },
+  );
+}
+
+/** The share link of the current view and the view name a shared link brought in. */
+function shareApi<R>(context: SharedContext<R>): Pick<ListViews, "sharedView" | "shareUrl"> {
+  const { definition, views, query, prefs, activeView } = context;
+  const route = useRoute();
+  const router = useRouter();
+  return {
+    sharedView: sharedViewFrom(route.query, context),
+    shareUrl() {
+      const active = activeView.value;
+      const name = active !== null && !differsFrom(definition, views, { name: active, query, prefs }) ? active : null;
+      const svKey = listUrlKey(definition, SHARED_VIEW_KEY);
+      const rest = Object.fromEntries(Object.entries(route.query).filter(([key]) => key !== svKey));
+      const href = router.resolve({ path: route.path, hash: route.hash, query: name === null ? rest : { ...rest, [svKey]: name } }).href;
+      return new URL(href, window.location.href).toString();
+    },
+  };
+}
+
+/**
+ * Saved views, the per-user default and the "dropped filters" notice of one list. Applying a view checks it against
+ * the definition: what is no longer accepted is left out and counted, never silently, and the stored view is untouched.
+ */
+export function useListViews<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }, store?: SavedViewsStore): ListViews {
+  const { query, prefs } = state;
+  const views = useSavedViews(definition.id, store);
+  const dropped = ref<DroppedNotice | null>(null);
+  const activeView = ref<string | null>(null);
+
+  function apply(next: ListQuery, name: string | null): void {
+    // A saved filter brings its search and filters only: the sort, the layout and the active view stay.
+    const filtersOnly = name !== null && views.kind(name) === "filters";
+    const count = applyQuery(definition, query, { next, keepSort: filtersOnly });
+    dropped.value = name !== null && count > 0 ? { view: name, count } : null;
+    if (filtersOnly) return;
+    const layout = name === null ? undefined : views.layout(name);
+    if (layout !== undefined) applyViewLayout(definition, state, layout);
+    activeView.value = name;
+  }
+
+  const target = (): ListQuery => views.defaultQuery() ?? defaultListQuery(definition);
+  applyInitial(definition, { views, query }, apply);
+  const share = shareApi({ definition, views, query, prefs, activeView });
+  const guarded = guardedViews(definition, views, { prefs, activeView });
+
+  return {
+    views: guarded,
+    applyView(name) {
+      const next = views.query(name);
+      if (next !== undefined) apply(next, name);
+    },
+    resetToDefault() {
+      resetLayout(definition, state);
+      apply(target(), views.defaultName.value);
+    },
+    canResetToDefault: computed(() => awayFromDefault({ definition, views, query, prefs }, target())),
+    ...share,
+    dropped,
+    updateDroppedView() {
+      resaveClean(definition, views, dropped.value?.view);
+      dropped.value = null;
+    },
+    dismissDropped() {
+      dropped.value = null;
+    },
+    activeView,
+    modified: computed(() => activeView.value !== null && differsFrom(definition, views, { name: activeView.value, ...state })),
+    updateActiveView() {
+      if (activeView.value !== null) guarded.save(activeView.value, query);
+    },
+  };
+}

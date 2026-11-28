@@ -1,0 +1,84 @@
+/*
+ * Theme and language switchers (UiThemeSwitch, UiLanguageSwitch). Colours come from tokens with system-colour fallbacks:
+ *   --ui-choice-fg / --ui-choice-bg            text and surface (CanvasText / Canvas follow <html data-theme> through color-scheme)
+ *   --ui-choice-selected-fg / --ui-choice-selected-bg   the chosen option: filled and checked, neutral, never the accent colour
+ *   --ui-choice-border, --ui-choice-hover, --ui-choice-radius
+ */
+.ui-choice {
+  --_fg: var(--ui-choice-fg, CanvasText);
+  --_bg: var(--ui-choice-bg, Canvas);
+  --_sel-fg: var(--ui-choice-selected-fg, Canvas);
+  --_sel-bg: var(--ui-choice-selected-bg, CanvasText);
+  --_border: var(--ui-choice-border, color-mix(in srgb, var(--_fg) 40%, transparent));
+  --_hover: var(--ui-choice-hover, color-mix(in srgb, var(--_fg) 10%, transparent));
+  --_radius: var(--ui-choice-radius, 8px);
+  --_target: 40px;
+  position: relative; display: inline-block; margin: 0; padding: 0; border: 0; min-width: 0; color: var(--_fg); font: inherit;
+}
+@media (pointer: coarse) { .ui-choice { --_target: 44px; } }
+
+.ui-choice__icon, .ui-choice__check, .ui-choice__chevron { flex: none; width: 1.25rem; height: 1.25rem; fill: currentColor; }
+.ui-choice__chevron { width: 1rem; height: 1rem; opacity: 0.7; }
+
+/* Menu variant */
+.ui-choice__button {
+  display: inline-flex; align-items: center; gap: 0.375rem; box-sizing: border-box; min-width: var(--_target); min-height: var(--_target); padding: 0 0.5rem;
+  font: inherit; color: inherit; background: transparent; border: 1px solid var(--_border); border-radius: var(--_radius); cursor: pointer;
+}
+.ui-choice__button:hover, .ui-choice__item:hover, .ui-choice__item:focus-visible { background: var(--_hover); }
+.ui-choice__button[aria-expanded="true"] { background: var(--_hover); }
+.ui-choice__short { font-weight: 600; white-space: nowrap; }
+.ui-choice__menu {
+  position: absolute; z-index: 1300; inset-block-start: calc(100% + 4px); inset-inline-start: 0; box-sizing: border-box; min-width: 100%; padding: 4px;
+  display: flex; flex-direction: column; background: var(--_bg); color: var(--_fg); border: 1px solid var(--_border); border-radius: var(--_radius);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+}
+.ui-choice__list { display: flex; flex-direction: column; max-height: min(20rem, 60vh); overflow-y: auto; }
+.ui-choice__search {
+  box-sizing: border-box; width: 100%; min-height: var(--_target); margin: 0 0 4px; padding: 0 0.625rem; font: inherit; color: inherit;
+  background: transparent; border: 1px solid var(--_border); border-radius: calc(var(--_radius) - 3px);
+}
+.ui-choice__search:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-choice__empty { margin: 0; padding: 0.5rem 0.625rem; opacity: 0.8; }
+/* A flag is a small decorative picture next to the text, never instead of it */
+.ui-choice__flag { flex: none; width: 1.5rem; height: 1rem; border-radius: 2px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--_fg) 30%, transparent); }
+.ui-choice__menu--end { inset-inline-start: auto; inset-inline-end: 0; }
+.ui-choice__item {
+  display: flex; align-items: center; gap: 0.625rem; box-sizing: border-box; width: 100%; min-height: var(--_target); padding: 0 0.625rem;
+  font: inherit; color: inherit; text-align: start; white-space: nowrap; background: transparent; border: 0; border-radius: calc(var(--_radius) - 3px); cursor: pointer;
+}
+.ui-choice__label { flex: 1; }
+.ui-choice__check--off { visibility: hidden; }
+.ui-choice__button:focus-visible, .ui-choice__item:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-choice__item:focus-visible { outline-offset: calc(var(--focus-offset, 2px) * -1); }
+
+/* Segmented variant: icon, label and a check on the chosen one; the others stay neutral */
+.ui-choice--segmented { display: inline-flex; flex-direction: column; gap: 0.25rem; }
+.ui-choice__legend { padding: 0; font-size: 0.875rem; }
+.ui-choice__legend--sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.ui-choice__group { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--_border); border-radius: calc(var(--_radius) + 2px); background: color-mix(in srgb, var(--_fg) 6%, transparent); }
+.ui-choice__segment {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; box-sizing: border-box; min-width: var(--_target);
+  min-height: calc(var(--_target) - 6px); padding: 0 0.75rem; border-radius: var(--_radius); cursor: pointer; white-space: nowrap;
+}
+.ui-choice__segment input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ui-choice__segment:hover { background: var(--_hover); }
+.ui-choice__segment .ui-choice__check { display: none; }
+.ui-choice__segment:has(input:checked) { background: var(--_sel-bg); color: var(--_sel-fg); font-weight: 600; }
+.ui-choice__segment:has(input:checked) .ui-choice__check { display: block; }
+.ui-choice__segment:has(input:focus-visible) { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-choice__segment:has(input:checked:focus-visible) { outline-color: var(--_fg); }
+
+/* Narrow screens: icon only; the text stays in the DOM as the accessible name */
+@media (max-width: 30rem) {
+  .ui-choice:not(.ui-choice--flags) .ui-choice__segtext { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .ui-choice__segment { padding: 0 0.5rem; }
+  .ui-choice__segment .ui-choice__check { display: none !important; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-choice__button, .ui-choice__segment, .ui-choice__item { transition: background-color 0.12s; }
+}
+
+/* Inside the user menu the panel scrolls, so a menu opens in the flow instead of floating */
+.ui-usermenu__prefs .ui-choice--menu { display: block; }
+.ui-usermenu__prefs .ui-choice__menu { position: static; margin-block-start: 4px; box-shadow: none; }

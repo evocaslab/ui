@@ -1,0 +1,39 @@
+/*
+ * One focus ring for every control (import once per app: `import "@evocaslab/ui/focus.css"`).
+ *   --focus-ring    the outline (default 2px solid in the brand's --color-focus, else the text colour)
+ *   --focus-offset  the gap between control and ring (default 2px)
+ * The ring is an outline plus a halo in the surface colour, so it stays visible on any background and follows the
+ * control's radius. The package's components read the same two tokens (with the same defaults) in their own rules, so
+ * setting them here restyles every ring; the rule below gives the app's own controls the same ring.
+ */
+:root {
+  --focus-ring: 2px solid var(--color-focus, currentColor);
+  --focus-offset: 2px;
+}
+
+/* :where() keeps it a default: a component's own focus rule or shadow wins. */
+:where(:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  box-shadow: 0 0 0 var(--focus-offset) var(--color-surface, Canvas);
+}
+
+/* Inside a clipped or boxed parent (rail links, field toggles): the ring sits inside the control, no halo. */
+:where(.ui-focus-inset:focus-visible) {
+  outline-offset: calc(var(--focus-offset) * -1);
+  box-shadow: none;
+}
+
+/* A chip or setting card whose input is hidden rings once on its label. */
+:where(.ui-focus-within:has(input:focus-visible)) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+@media (forced-colors: active) {
+  /*
+   * Highlight is the system colour users expect for focus. !important: the components' own, more specific focus rules
+   * set the outline shorthand (and with it the colour), and this one must win over all of them.
+   */
+  :focus-visible, .ui-focus-within:has(input:focus-visible) { outline-color: Highlight !important; }
+}

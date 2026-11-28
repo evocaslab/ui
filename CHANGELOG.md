@@ -1,0 +1,69 @@
+# Changelog
+
+All notable changes to this library. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versions: [SemVer](https://semver.org/) (breaking = major, minor while `0.x`).
+Every major version carries a __Migration__ line: what a consumer changes to upgrade.
+
+## [Unreleased]
+
+## [0.56.0] - 2026-11-28
+
+### Changed
+
+- History restarted: this repository starts from one commit with this release. Earlier versions (0.1.0 to
+  0.55.0) and their tags are not in it, so an app that pins an older tag moves its pin to `v0.56.0` (no code
+  change: the package is the same as 0.55.0 plus the entries below). Their notes are folded into
+  "History before 0.56.0" at the end of this file.
+
+### Added
+
+- Public docs site at <https://docs.evocaslab.com/ui/>: the demo, built and deployed to GitHub Pages by
+  `.github/workflows/pages.yml` (SHA-pinned, deploy job only with `pages: write`), with a meta Content-Security-Policy,
+  canonical link and referrer policy added when `UI_DEMO_SITE_URL` is set; `scripts/docs/check_site.sh` checks the
+  output. `SECURITY.md` (private vulnerability reports) and `scripts/boundaries.sh` (the `docs/boundaries.md` rules,
+  run by `dossier check`). CI runs on GitHub-hosted runners only. No change to the package.
+- `useNativeDialog` option `persistent` (a boolean, ref or getter; default false): Escape and a backdrop click no
+  longer close the dialog (it gets `closedby="none"` and its `cancel` event is cancelled); a button, `close` or the
+  flag still do.
+- `installDialogStandIns`: `close` returns focus to the element that had it before `showModal`, as a browser does, and
+  Escape leaves a dialog with `closedby="none"` open.
+- `e2e/native-dialog.spec.ts`: the demo's native dialog in a real browser (focus moves in, Escape closes it, focus goes
+  back to the opener). The demo example's template ref no longer shares its name with a setup binding, which broke
+  the page in the browser.
+- `UiSelectField` takes number values: `UiSelectOption<T extends string | number>`, and the model keeps the option's
+  type (a picked `10` comes back as the number `10`, not `"10"`). Object values are not supported: use an id.
+- `UiDateField` calendar: the days of the months before and after fill the grid's edges, muted, out of the tab order
+  and hidden from screen readers; a click on one shows its month. The doc comment names the Ukrainian shell texts
+  ("Вибрати дату", "Попередній місяць", "Наступний місяць", "Закрити").
+
+### Fixed
+
+- `UiScreenGuide` now reads the stored hide choice on mount instead of in setup. A server-rendered page shows the guide
+  and hydrates without a mismatch, and a hidden choice applies before the first paint. A test that mounts a guide with
+  a stored "hidden" choice now needs `await nextTick()` before it asserts.
+- `UiSelectField` `variant="filled"` with the `end` slot or `help`: the label no longer runs under the chevron.
+- The submit hint of `UiFormDialog` and `UiAuthCard`, and the dialog title's subtitle, now set their own type size.
+  They used Vuetify typography classes: `text-caption` (gone in Vuetify 4) and `text-body-medium` (missing in
+  Vuetify 3). So each was unstyled on one of the two majors in the peer range. A test now fails on any such class in a
+  component. The demo and the tests now run on vuetify 4 and vue-router 5.
+
+## History before 0.56.0
+
+Versions 0.1.0 to 0.55.0 (November 2026) were released from an earlier history that is not part of this
+repository. In short, they built what the library is today:
+
+- Plain HTML and CSS components that work with or without Vuetify: fields (text, number, quantity, date, time,
+  colour, select, password with generator and strength meter), dialogs (form, confirm, typed confirm, native
+  dialog helpers), menus, tabs, chips, avatars, copy buttons, relative time, snackbars and a chart frame.
+- The list engine: data table, pager, load-more, selection bar with bulk actions, filters, grouping, layouts
+  and saved state, with client-side and server-side rows.
+- The app shell: navigation, user menu, theme and locale choice, bottom tab bar, screen guide, keyboard
+  shortcut registry, server-version and stale-tab prompts, and Ukrainian and English shell texts.
+- Credential parts: sign-in card, passkey buttons, TOTP setup, recovery codes and the step-up dialog.
+- Page layouts (list, detail, form, dashboard, settings) and a command palette.
+- Accessibility and keyboard tests for every component (axe on each mount, focus and key handling), the demo
+  app with generated component docs, and visual baselines in a real browser.
+
+Several components were shared from the apps that use the library, which then dropped their local copies.
+
+[0.56.0]: https://github.com/evocaslab/ui/releases/tag/v0.56.0

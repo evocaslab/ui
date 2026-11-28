@@ -1,0 +1,90 @@
+/* UiAppShell. Variables (all optional): --ui-shell-rail-w (14.5rem), --ui-shell-rail-w-collapsed (4.25rem), --ui-shell-bar-h (3.5rem), --ui-shell-h (100vh),
+   --ui-shell-gutter, --ui-shell-bg (bar), --ui-shell-page-bg, --ui-shell-rail-bg, --ui-shell-border. */
+.ui-shell {
+  --ui-shell-bar-h: 3.5rem;
+  --ui-shell-gutter: clamp(0.75rem, 2vw, 2rem);
+  --ui-shell-border-color: var(--ui-shell-border, color-mix(in srgb, currentColor 22%, transparent));
+  min-height: var(--ui-shell-h, 100vh); /* an app fills the window; a demo or a framed tool sets a height */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "bar" "notice" "main" "footer";
+  background: var(--ui-shell-page-bg, transparent);
+  color: CanvasText;
+}
+.ui-shell__skip {
+  position: absolute; z-index: 2000; inset-block-start: 0.5rem; inset-inline-start: 0.5rem; padding: 0.5rem 1rem; border-radius: 6px;
+  background: Canvas; color: CanvasText; border: 2px solid currentColor; transform: translateY(-300%);
+}
+.ui-shell__skip:focus { transform: none; }
+.ui-shell__bar {
+  grid-area: bar; position: sticky; top: 0; z-index: 30; box-sizing: border-box; display: flex; align-items: center; gap: 0.5rem 0.75rem;
+  min-height: var(--ui-shell-bar-h); padding: 0 var(--ui-shell-gutter); background: var(--ui-shell-bg, Canvas);
+  border-bottom: 1px solid var(--ui-shell-border-color);
+}
+.ui-shell__brand { display: flex; align-items: center; flex: none; }
+.ui-shell__heading { flex: 1; min-width: 0; display: flex; align-items: center; }
+.ui-shell__title { margin: 0; min-width: 0; font-size: 1.05rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-shell__actions { display: flex; align-items: center; gap: 0.5rem; flex: none; }
+.ui-shell__tools { display: flex; align-items: center; gap: 0.5rem 0.75rem; margin-inline-start: auto; min-width: 0; }
+.ui-shell__tools > .ui-usermenu { display: flex; } /* an inline-block would add a line-height gap under the avatar */
+.ui-shell__button {
+  flex: none; display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 6px;
+  background: none; color: inherit; cursor: pointer;
+}
+.ui-shell__button:hover, .ui-shell__search:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.ui-shell__button:focus-visible, .ui-shell__search:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-shell__search {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--ui-shell-border-color);
+  border-radius: 6px; background: none; color: inherit; font: inherit; font-size: 0.875rem; cursor: pointer;
+}
+.ui-shell__search-keys { padding: 0 0.35rem; border: 1px solid var(--ui-shell-border-color); border-radius: 4px; font: inherit; font-size: 0.75rem; }
+.ui-shell__notice { grid-area: notice; padding-inline: var(--ui-shell-gutter); }
+.ui-shell__main { grid-area: main; min-width: 0; outline: none; padding: 1rem var(--ui-shell-gutter) 2rem; }
+.ui-shell__main--reading { max-width: var(--ui-shell-reading-width, 48rem); }
+.ui-shell__main--form { max-width: var(--ui-shell-form-width, 36rem); }
+.ui-shell__footer { grid-area: footer; padding: 0 var(--ui-shell-gutter) 1.25rem; }
+
+.ui-shell__rail {
+  position: relative; box-sizing: border-box; display: flex; flex-direction: column; min-height: 100%;
+  background: var(--ui-shell-rail-bg, color-mix(in srgb, CanvasText 4%, Canvas)); color: CanvasText;
+}
+.ui-shell__rail-head {
+  box-sizing: border-box; display: flex; align-items: center; flex: none; min-height: var(--ui-shell-bar-h); padding: 0 0.75rem;
+  border-bottom: 1px solid var(--ui-shell-border-color);
+}
+.ui-shell__rail-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0.5rem; }
+.ui-shell__rail-foot { display: flex; flex-direction: column; gap: 0.25rem; flex: none; padding: 0.5rem; border-top: 1px solid var(--ui-shell-border-color); }
+
+/* Narrow, or wide with the menu hidden (`--drawer`): the rail is an off-canvas drawer. */
+.ui-shell--drawer .ui-shell__nav { display: contents; }
+.ui-shell--drawer .ui-shell__rail {
+  position: fixed; inset: 0 auto 0 0; z-index: 1100; width: min(20rem, 85vw); box-shadow: 0 0 24px rgb(0 0 0 / 30%);
+  transform: translateX(-100%); visibility: hidden; transition: transform 0.2s, visibility 0.2s;
+}
+.ui-shell--open .ui-shell__rail { transform: none; visibility: visible; }
+.ui-shell--drawer .ui-shell__rail-head { padding-inline-end: 3.5rem; }
+.ui-shell__close { position: absolute; inset-block-start: calc((var(--ui-shell-bar-h) - 44px) / 2); inset-inline-end: 0.5rem; }
+.ui-shell__scrim { position: fixed; inset: 0; z-index: 1099; display: block; border: 0; background: rgb(0 0 0 / 50%); }
+
+/* Wide: a left rail; its header lines up with the bar (same height, same border). */
+.ui-shell:not(.ui-shell--drawer, .ui-shell--bare) {
+  grid-template-columns: var(--ui-shell-rail-w, 14.5rem) minmax(0, 1fr);
+  grid-template-areas: "rail bar" "rail notice" "rail main" "rail footer";
+}
+.ui-shell:not(.ui-shell--narrow) .ui-shell__bar { height: var(--ui-shell-bar-h); } /* one fixed height, so the rail header and the bar match to the pixel */
+.ui-shell--collapsed:not(.ui-shell--narrow) { grid-template-columns: var(--ui-shell-rail-w-collapsed, 4.25rem) minmax(0, 1fr); }
+.ui-shell:not(.ui-shell--drawer) .ui-shell__nav { grid-area: rail; border-inline-end: 1px solid var(--ui-shell-border-color); background: var(--ui-shell-rail-bg, color-mix(in srgb, CanvasText 4%, Canvas)); }
+.ui-shell:not(.ui-shell--drawer) .ui-shell__rail { position: sticky; top: 0; height: var(--ui-shell-h, 100vh); min-height: 0; }
+.ui-shell--collapsed:not(.ui-shell--narrow) .ui-shell__rail-head { justify-content: center; padding-inline: 0; }
+/* Narrow with a tab bar: it sticks to the bottom of the window (the page scrolls behind it); the flow keeps its place. */
+.ui-shell__tabbar { position: sticky; bottom: 0; z-index: 30; grid-area: tabbar; }
+.ui-shell:has(.ui-shell__tabbar) { grid-template-rows: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "bar" "notice" "main" "footer" "tabbar"; }
+html { scroll-padding-top: 4.5rem; }
+
+@media (prefers-reduced-motion: reduce) { .ui-shell--narrow .ui-shell__rail { transition: none; } .ui-shell--hidden .ui-shell__rail { transition: none; } }
+/* The label stays in the tree (visually hidden) so the icon-only button keeps its name. */
+@media (max-width: 600px) { .ui-shell__search-keys { display: none; } .ui-shell__search-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .ui-shell__search { padding: 0; min-width: 44px; justify-content: center; } }
+/* The smallest phones (320 px): 12 px between the bar's items pushed the user menu past the edge; the targets stay 44 px. */
+@media (max-width: 359.98px) { .ui-shell__bar, .ui-shell__tools { column-gap: 0.25rem; } }
+@media print { .ui-shell__nav, .ui-shell__bar, .ui-shell__skip { display: none; } .ui-shell { display: block; } }

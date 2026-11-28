@@ -1,0 +1,59 @@
+<script setup lang="ts">
+import { computed, useId, useSlots } from "vue";
+
+import type { PageCrumb, PageDetailStatus, PageHeaderProps, PageSection } from "./pages/pageHeader";
+import PageFrame from "./pages/PageFrame.vue";
+import { usePageText } from "./pages/pageText";
+
+/**
+ * A settings page: `UiPageHeader`, an "On this page" list of `sections` (anchor links that scroll to and focus the
+ * section) and each section in a `<section>` labelled by its heading. Fill section `id` through the slot
+ * `section-<id>`; a section may carry a `description`. Layout and states only. Slots: `actions`, `footer`, `link`,
+ * `section-<id>`, `loading`, `empty`, `error`.
+ */
+const props = defineProps<PageHeaderProps & { status: Exclude<PageDetailStatus, "gone">; sections: readonly PageSection[]; error?: string | undefined; name?: string | undefined }>();
+const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: [] }>();
+const text = usePageText();
+const base = useId();
+const slots = useSlots();
+const passed = computed(() => Object.keys(slots).filter((slot) => !slot.startsWith("section-") && slot !== "default"));
+const frame = computed(() => {
+  const { sections: _sections, ...rest } = props;
+  return rest;
+});
+
+function go(event: MouseEvent, id: string): void {
+  event.preventDefault();
+  const target = document.getElementById(`${base}-${id}`);
+  if (target === null) return;
+  target.scrollIntoView?.({ block: "start" });
+  target.focus();
+}
+</script>
+
+<template>
+  <PageFrame v-bind="frame" @navigate="emit('navigate', $event)" @retry="emit('retry')">
+    <template v-for="slot in passed" :key="slot" #[slot]="scope"><slot :name="slot" v-bind="scope ?? {}" /></template>
+    <div class="ui-page__settings">
+      <nav class="ui-page__sections" :aria-label="text.sections">
+        <ul>
+          <li v-for="section in sections" :key="section.id"><a :href="`#${base}-${section.id}`" @click="go($event, section.id)">{{ section.label }}</a></li>
+        </ul>
+      </nav>
+      <div>
+        <section
+          v-for="section in sections"
+          :id="`${base}-${section.id}`"
+          :key="section.id"
+          class="ui-page__section"
+          tabindex="-1"
+          :aria-labelledby="`${base}-${section.id}-h`"
+        >
+          <h2 :id="`${base}-${section.id}-h`" class="ui-page__section-title">{{ section.label }}</h2>
+          <p v-if="section.description !== undefined" class="ui-page__section-note">{{ section.description }}</p>
+          <slot :name="`section-${section.id}`" />
+        </section>
+      </div>
+    </div>
+  </PageFrame>
+</template>

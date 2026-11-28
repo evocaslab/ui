@@ -1,0 +1,135 @@
+<script setup lang="ts" generic="R">
+import "./lists/lists.css";
+import { nextTick, ref, useTemplateRef } from "vue";
+
+import { describeDateRange, fmt, useListText } from "./lists/listText";
+import type { SavedView } from "./lists/savedViews";
+import type { List } from "./lists/useList";
+import { ICON_FILTER_OUTLINE } from "./theme/icons";
+
+/**
+ * The saved views of a list in one disclosure: apply one, save the current search, sort and filters under a name
+ * ("Save current view") or only the search and filters as a saved filter ("Save current filters"; applying it keeps
+ * the sort and layout), remove one after a confirmation. A saved filter shows a filter icon in its own tone
+ * (`--ui-list-saved-filter-tone`) and is named "Saved filter: <name>". Arrow keys move between the entries, Enter
+ * applies, Delete asks to remove. `UiListToolbar` includes it; it also stands alone for a custom toolbar.
+ */
+const props = defineProps<{ list: List<R> }>();
+const text = useListText();
+const name = ref("");
+const pending = ref<string | null>(null);
+const saveError = ref("");
+const listEl = useTemplateRef<HTMLUListElement>("listEl");
+
+const isFilter = (view: SavedView): boolean => view.kind === "filters";
+
+function save(kind: "filters" | "view" = "view"): void {
+  try {
+    if (kind === "filters") props.list.views.saveFilters(name.value, props.list.query);
+    else props.list.views.save(name.value, props.list.query);
+    name.value = "";
+    saveError.value = "";
+  } catch (error) {
+    saveError.value = error instanceof Error ? error.message : String(error);
+  }
+}
+
+/** The date tokens a view holds, in words ("Created: Last 7 days"). */
+function tokensOf(view: SavedView): string {
+  const parts: string[] = [];
+  for (const filter of props.list.definition.filters ?? []) {
+    const values = filter.kind === "date-range" ? view.query.filters[filter.key] : undefined;
+    if (values !== undefined && values.length > 0) parts.push(`${filter.label}: ${values.map((token) => describeDateRange(token, text)).join(", ")}`);
+  }
+  return parts.join("; ");
+}
+
+function applyButtons(): HTMLButtonElement[] {
+  return [...(listEl.value?.querySelectorAll<HTMLButtonElement>("[data-view-apply]") ?? [])];
+}
+
+function onKey(event: KeyboardEvent, viewName: string): void {
+  const buttons = applyButtons();
+  const at = buttons.indexOf(event.currentTarget as HTMLButtonElement); // reason: the handler is bound to these buttons
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    const next = buttons[(at + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length];
+    next?.focus();
+  } else if (event.key === "Delete") {
+    event.preventDefault();
+    pending.value = viewName;
+    void nextTick(() => listEl.value?.querySelector<HTMLButtonElement>("[data-confirm-remove]")?.focus());
+  }
+}
+
+function confirmRemove(viewName: string): void {
+  props.list.views.remove(viewName);
+  pending.value = null;
+}
+</script>
+
+<template>
+  <details class="ui-list__pop ui-views">
+    <summary class="ui-list__btn">{{ text.views }}</summary>
+    <div>
+      <ul v-if="list.views.views.value.length > 0" ref="listEl" class="ui-views__list" :aria-label="text.savedViews">
+        <li v-for="view in list.views.views.value" :key="view.name">
+          <template v-if="pending === view.name">
+            <span role="alert">{{ fmt(text.confirmRemoveView, { n: view.name }) }}</span>
+            <button type="button" class="ui-list__btn ui-list__btn--danger" data-confirm-remove @click="confirmRemove(view.name)">
+              {{ text.confirmRemove }}
+            </button>
+            <button type="button" class="ui-list__btn" @click="pending = null">{{ text.cancel }}</button>
+          </template>
+          <template v-else>
+            <button
+              v-if="isFilter(view)"
+              type="button"
+              class="ui-list__btn ui-views__filter"
+              data-view-apply
+              data-saved-filter
+              :aria-label="fmt(text.savedFilter, { n: view.name })"
+              @click="list.applyView(view.name)"
+              @keydown="onKey($event, view.name)"
+            >
+              <svg class="ui-views__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="ICON_FILTER_OUTLINE" /></svg>
+              {{ view.name }}
+            </button>
+            <button v-else type="button" class="ui-list__btn" data-view-apply @click="list.applyView(view.name)" @keydown="onKey($event, view.name)">
+              {{ view.name }}
+            </button>
+            <small v-if="tokensOf(view) !== ''" class="ui-views__tokens" data-view-tokens>{{ tokensOf(view) }}</small>
+            <button
+              v-if="!isFilter(view)"
+              type="button"
+              class="ui-list__btn"
+              data-view-default
+              :aria-pressed="list.views.defaultName.value === view.name"
+              :aria-label="fmt(list.views.defaultName.value === view.name ? text.clearDefaultView : text.setDefaultView, { n: view.name })"
+              :title="text.defaultView"
+              @click="list.views.setDefault(list.views.defaultName.value === view.name ? null : view.name)"
+            >
+              {{ list.views.defaultName.value === view.name ? "★" : "☆" }}
+            </button>
+            <button
+              type="button"
+              class="ui-list__btn ui-list__btn--danger"
+              :aria-label="fmt(text.removeView, { n: view.name })"
+              :title="fmt(text.removeView, { n: view.name })"
+              @click="pending = view.name"
+            >
+              ✕
+            </button>
+          </template>
+        </li>
+      </ul>
+      <p v-else>{{ text.noSavedViews }}</p>
+      <form @submit.prevent="save('view')">
+        <input v-model="name" type="text" :aria-label="text.viewName" :placeholder="text.viewName" />
+        <button type="submit" class="ui-list__btn" :disabled="name.trim() === ''">{{ text.saveView }}</button>
+        <button type="button" class="ui-list__btn" data-save-filter :disabled="name.trim() === ''" @click="save('filters')">{{ text.saveFilter }}</button>
+      </form>
+      <p v-if="saveError !== ''" role="alert">{{ saveError }}</p>
+    </div>
+  </details>
+</template>

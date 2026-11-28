@@ -1,0 +1,10 @@
+/*
+ * Applied only while e2e/visual.spec.ts takes a screenshot (`stylePath`). The demo asks for Vuetify's
+ * `Roboto, sans-serif`; Roboto is not installed on the dev machines or the CI image, so the text font was whatever the
+ * machine's fontconfig picks for `sans-serif` (DejaVu Sans on ubuntu-latest, Noto Sans on a dev box since 2026-11),
+ * and every baseline failed on a machine that picked another one. DejaVu Sans is in `fonts-dejavu-core` on both.
+ * Icons (`.mdi::before` sets its own font) and code keep their fonts.
+ */
+*:not(code, kbd, pre, samp, code *, pre *) {
+  font-family: "DejaVu Sans", sans-serif !important;
+}

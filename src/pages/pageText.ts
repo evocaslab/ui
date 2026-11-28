@@ -1,0 +1,45 @@
+import { inject, type InjectionKey } from "vue";
+
+/** Every user-visible string of the page header and templates. `{name}` is the page's entity name (the `name` prop). */
+export interface PageText {
+  breadcrumbs: string;
+  help: string;
+  helpDocs: string;
+  loading: string;
+  empty: string;
+  emptyNamed: string;
+  error: string;
+  retry: string;
+  gone: string;
+  goneNamed: string;
+  goneBody: string;
+  busy: string;
+  sections: string;
+}
+
+export const DEFAULT_PAGE_TEXT: PageText = {
+  breadcrumbs: "Breadcrumbs",
+  help: "Help",
+  helpDocs: "Read the documentation",
+  loading: "Loading",
+  empty: "Ready for your first item.",
+  emptyNamed: "Start by adding {name}.",
+  error: "This page could not be loaded.",
+  retry: "Try again",
+  gone: "This page was not found.",
+  goneNamed: "This {name} was not found.",
+  goneBody: "It may have been deleted or moved, or the link is wrong.",
+  busy: "Working",
+  sections: "On this page",
+};
+
+export interface PageConfig {
+  text?: Partial<PageText>;
+}
+
+/** `app.provide(uiPageConfigKey, { text: { retry: "Спробувати ще" } })` translates the page header and templates. */
+export const uiPageConfigKey: InjectionKey<PageConfig> = Symbol("uiPageConfig");
+
+export function usePageText(): PageText {
+  return { ...DEFAULT_PAGE_TEXT, ...inject(uiPageConfigKey, {}).text };
+}

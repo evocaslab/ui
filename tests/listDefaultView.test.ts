@@ -1,0 +1,148 @@
+import { flushPromises } from "@vue/test-utils";
+import axe from "axe-core";
+import { afterEach, describe, expect, it } from "vitest";
+import { defineComponent, h, ref, type Component } from "vue";
+import { createMemoryHistory, createRouter } from "vue-router";
+
+import {
+  defineList,
+  browserSavedViewsStore,
+  UiListToolbar,
+  UiSavedViewsMenu,
+  useList,
+  useSavedViews,
+  type List,
+  type SavedViewsStore,
+} from "../src";
+import { axeOptions, cleanup, mountAttached } from "./helpers";
+
+interface Row {
+  id: string;
+}
+
+const definition = defineList<Row>({
+  id: "test.default",
+  rowId: (row) => row.id,
+  columns: [{ key: "id", label: "Id", pinned: true, sortable: true }],
+  defaultSort: { key: "id", direction: "asc" },
+  filters: [{ key: "status", label: "Status", kind: "select", options: [{ value: "open", label: "Open" }] }],
+});
+
+const Menu: Component = UiSavedViewsMenu;
+const Toolbar: Component = UiListToolbar;
+
+async function setup(url = "/", options: { seed?: boolean; store?: SavedViewsStore; component?: Component } = {}) {
+  localStorage.clear();
+  if (options.seed !== false) {
+    const views = useSavedViews(definition.id);
+    views.save("Open", { page: 1, q: "", sort: null, filters: { status: ["open"] } });
+    views.setDefault("Open");
+  }
+  const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: { render: () => null } }] });
+  await router.push(url);
+  let list!: List<Row>;
+  const Host = defineComponent({
+    setup() {
+      list = useList(definition, { rows: ref([]), total: ref(0), error: ref<unknown>(null) }, options.store === undefined ? {} : { viewsStore: options.store });
+      return () => h(options.component ?? Menu, { list });
+    },
+  });
+  const wrapper = mountAttached(Host, { global: { plugins: [router] } });
+  await flushPromises();
+  return { wrapper, list };
+}
+
+afterEach(cleanup);
+
+describe("default view", () => {
+  it("is applied when the URL has no list keys", async () => {
+    const { list } = await setup("/");
+    expect(list.query.filters.status).toEqual(["open"]);
+  });
+
+  it("is applied when only page is in the URL", async () => {
+    const { list } = await setup("/?page=2");
+    expect(list.query.filters.status).toEqual(["open"]);
+  });
+
+  it.each(["/?q=abc", "/?sort=-id", "/?f.status=open", "/?sort="])("is not applied for %s", async (url) => {
+    const { list } = await setup(url);
+    if (url === "/?f.status=open") expect(list.query.filters.status).toEqual(["open"]);
+    else expect(list.query.filters.status).toBeUndefined();
+  });
+
+  it("uses a custom viewsStore for views and the default", async () => {
+    const calls: string[] = [];
+    const inner = browserSavedViewsStore();
+    const store: SavedViewsStore = {
+      read: (id) => {
+        calls.push("read");
+        return inner.read(id);
+      },
+      write: (id, views) => inner.write(id, views),
+      readDefault: (id) => {
+        calls.push("readDefault");
+        return inner.readDefault?.(id) ?? null;
+      },
+      writeDefault: (id, name) => inner.writeDefault?.(id, name),
+    };
+    const { list } = await setup("/", { store });
+    expect(calls).toEqual(["read", "readDefault"]);
+    expect(list.query.filters.status).toEqual(["open"]);
+  });
+});
+
+describe("savedViews default", () => {
+  it("round-trips and is cleared when the view is removed", () => {
+    localStorage.clear();
+    const views = useSavedViews("t.rt");
+    views.save("A", { page: 1, q: "x", sort: null, filters: {} });
+    views.setDefault("A");
+    expect(useSavedViews("t.rt").defaultName.value).toBe("A");
+    views.setDefault("missing");
+    expect(views.defaultName.value).toBe("A");
+    views.remove("A");
+    expect(views.defaultName.value).toBeNull();
+    expect(useSavedViews("t.rt").defaultName.value).toBeNull();
+  });
+});
+
+describe("resetToDefault", () => {
+  it("restores the default view and hides the button when there", async () => {
+    const { wrapper, list } = await setup("/", { component: Toolbar });
+    expect(wrapper.find("[data-reset-default]").exists()).toBe(false);
+    list.setFilter("status", []);
+    await flushPromises();
+    expect(wrapper.find("[data-reset-default]").exists()).toBe(true);
+    await wrapper.find("[data-reset-default]").trigger("click");
+    await flushPromises();
+    expect(list.query.filters.status).toEqual(["open"]);
+    expect(wrapper.find("[data-reset-default]").exists()).toBe(false);
+  });
+
+  it("falls back to the definition's defaults without a default view", async () => {
+    const { list } = await setup("/?sort=-id", { seed: false });
+    expect(list.canResetToDefault.value).toBe(true);
+    list.resetToDefault();
+    await flushPromises();
+    expect(list.query.sort).toEqual({ key: "id", direction: "asc" });
+    expect(list.canResetToDefault.value).toBe(false);
+  });
+});
+
+describe("default mark in the menu", () => {
+  it("sets, moves and clears the mark by button, and has no axe violations", async () => {
+    const { wrapper, list } = await setup("/");
+    list.views.save("Two", { page: 1, q: "b", sort: null, filters: {} });
+    await flushPromises();
+    const marks = () => wrapper.findAll("[data-view-default]");
+    expect(marks().map((mark) => mark.attributes("aria-pressed"))).toEqual(["true", "false"]);
+    await marks()[1]?.trigger("click");
+    expect(list.views.defaultName.value).toBe("Two");
+    expect(marks().map((mark) => mark.attributes("aria-pressed"))).toEqual(["false", "true"]);
+    const results = await axe.run(wrapper.element, axeOptions);
+    expect(results.violations).toEqual([]);
+    await marks()[1]?.trigger("click");
+    expect(list.views.defaultName.value).toBeNull();
+  });
+});
