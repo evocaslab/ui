@@ -38,7 +38,7 @@
   .ui-calendar__day[aria-current="date"] { border-color: CanvasText; }
   .ui-calendar__day[aria-selected="true"] { background: SelectedItem; color: SelectedItemText; }
   .ui-calendar__day[aria-disabled="true"] { color: GrayText; }
-  .ui-calendar__day:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .ui-calendar__day:focus-visible { outline-offset: var(--focus-offset, 2px); }
 }
 .ui-calendar__day[aria-disabled="true"]:hover { background: transparent; }
 /* A day of the month before or after: muted, still readable (about 6:1 on the field's background). */
