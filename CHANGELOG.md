@@ -27,6 +27,19 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   allow list), `e2e/forced-colors.spec.ts` (tab bar, tabs and theme choice paint `SelectedItem` in a real browser)
   and `e2e/reduced-motion.spec.ts` (with `prefers-reduced-motion: reduce`, no `ui-` element on any demo page keeps a
   transition or animation over 10 ms).
+### Added
+
+- `UiCollapsible` slot `actions` (scoped `open`): buttons or links in the header row beside the trigger, rendered
+  outside the trigger button and outside the `h<n>` heading, so they never toggle the section and their names are not
+  part of the heading. With the slot, the heading and the actions sit in a `.ui-collapsible__bar` flex row (the
+  trigger takes the free width, the actions keep theirs); the `card` variant tints the whole bar. Without the slot
+  the markup is unchanged.
+- `UiFileInput` prop `dropAnywhere` (default false) and event `dragging` (boolean). With `drop-anywhere`, a file drag
+  anywhere on the page is accepted: `dragover` with files is cancelled (the browser never opens the file in place of
+  the page), a drop outside the zone goes through the same accept, size and count checks, and the zone shows its
+  drop state while files are dragged over the page. Disabled or busy, the drop is still cancelled but adds nothing.
+  `dragging` is true when a file drag enters the page (without `drop-anywhere`: the zone) and false when it leaves the
+  window, is dropped or ends, for an app's own full-page overlay. The document listeners go on unmount.
 
 ## [0.56.0] - 2026-11-28
 

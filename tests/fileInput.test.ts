@@ -180,6 +180,98 @@ describe("UiFileInput", () => {
     expect(w.get(".ui-files__rejects").text()).toContain("c.png: already added");
   });
 
+  it("drop-anywhere: a file dropped on the page goes through the same checks", async () => {
+    const w = mountAttached(UiFileInput, { props: { label: "Data", accept: ".json", multiple: true, dropAnywhere: true } });
+    const drop = fire(document.body, "drop", transfer([file("a.json", 5), file("b.png", 5, "image/png")]), "dataTransfer");
+    await nextTick();
+    expect(drop.defaultPrevented).toBe(true);
+    expect(w.emitted("add")).toEqual([[[expect.objectContaining({ name: "a.json" })]]]);
+    expect(w.emitted("reject")?.[0]?.[0]).toEqual([expect.objectContaining({ reason: "type" })]);
+    expect(w.get("[role=alert]").text()).toContain("b.png");
+  });
+
+  it("drop-anywhere: a drop the zone took is not added twice", () => {
+    const w = mountAttached(UiFileInput, { props: { label: "Data", multiple: true, dropAnywhere: true } });
+    fire(w.get(".ui-files__zone").element, "drop", transfer([file("a.json", 5)]), "dataTransfer");
+    expect(w.emitted("add")).toHaveLength(1);
+  });
+
+  it("drop-anywhere: cancels dragover on the page only for file drags, and shows the drop state", async () => {
+    const w = mountAttached(UiFileInput, { props: { label: "Data", dropAnywhere: true } });
+    expect(fire(document.body, "dragover", transfer([], ["text/plain"]), "dataTransfer").defaultPrevented).toBe(false);
+    expect(fire(document.body, "drop", transfer([], ["text/plain"]), "dataTransfer").defaultPrevented).toBe(false);
+    const data = transfer([file("a.json")]);
+    expect(fire(document.body, "dragover", data, "dataTransfer").defaultPrevented).toBe(true);
+    expect(data.dropEffect).toBe("copy");
+    fire(document.body, "dragenter", transfer([file("a.json")]), "dataTransfer");
+    await nextTick();
+    expect(w.get(".ui-files__zone").classes()).toContain("ui-files__zone--over");
+    expect(w.text()).toContain("Drop to add");
+    expect(w.emitted("add")).toBeUndefined();
+  });
+
+  it("drop-anywhere: emits dragging true on enter and false on leaving the window, a drop or dragend", () => {
+    const w = mountAttached(UiFileInput, { props: { label: "Data", dropAnywhere: true } });
+    const zone = w.get(".ui-files__zone").element;
+    const files = () => transfer([file("a.json")]);
+    fire(document.body, "dragenter", files(), "dataTransfer");
+    fire(zone, "dragenter", files(), "dataTransfer");
+    fire(document.body, "dragleave", files(), "dataTransfer");
+    expect(w.emitted("dragging")).toEqual([[true]]);
+    fire(document.body, "dragleave", files(), "dataTransfer");
+    expect(w.emitted("dragging")).toEqual([[true], [false]]);
+    fire(document.body, "dragenter", files(), "dataTransfer");
+    fire(document.body, "drop", files(), "dataTransfer");
+    expect(w.emitted("dragging")).toEqual([[true], [false], [true], [false]]);
+    fire(document.body, "dragenter", files(), "dataTransfer");
+    fire(document.body, "dragend", null, "dataTransfer");
+    expect(w.emitted("dragging")).toEqual([[true], [false], [true], [false], [true], [false]]);
+    fire(document.body, "dragenter", transfer([], ["text/plain"]), "dataTransfer");
+    expect(w.emitted("dragging")).toHaveLength(6);
+  });
+
+  it("without drop-anywhere, dragging follows the zone and the page is left alone", () => {
+    const w = mountAttached(UiFileInput, { props: { label: "Data" } });
+    const zone = w.get(".ui-files__zone").element;
+    expect(fire(document.body, "dragover", transfer([file("a.json")]), "dataTransfer").defaultPrevented).toBe(false);
+    fire(document.body, "drop", transfer([file("a.json")]), "dataTransfer");
+    expect(w.emitted("add")).toBeUndefined();
+    fire(zone, "dragenter", transfer([file("a.json")]), "dataTransfer");
+    fire(zone, "dragleave", transfer([file("a.json")]), "dataTransfer");
+    expect(w.emitted("dragging")).toEqual([[true], [false]]);
+  });
+
+  it("drop-anywhere: removes its document listeners on unmount", () => {
+    const added: File[][] = [];
+    const w = mountAttached(UiFileInput, { props: { label: "Data", dropAnywhere: true, onAdd: (files: File[]) => added.push(files) } });
+    w.unmount();
+    expect(fire(document.body, "dragover", transfer([file("a.json")]), "dataTransfer").defaultPrevented).toBe(false);
+    expect(fire(document.body, "drop", transfer([file("a.json")]), "dataTransfer").defaultPrevented).toBe(false);
+    expect(added).toHaveLength(0);
+  });
+
+  it("drop-anywhere while disabled or busy: the page is never replaced, nothing is taken", () => {
+    for (const props of [{ disabled: true }, { busy: true }]) {
+      const w = mountAttached(UiFileInput, { props: { label: "Data", dropAnywhere: true, ...props } });
+      const data = transfer([file("a.json")]);
+      expect(fire(document.body, "dragover", data, "dataTransfer").defaultPrevented).toBe(true);
+      expect(data.dropEffect).toBe("none");
+      fire(document.body, "dragenter", transfer([file("a.json")]), "dataTransfer");
+      expect(fire(document.body, "drop", transfer([file("a.json")]), "dataTransfer").defaultPrevented).toBe(true);
+      expect(w.emitted("add")).toBeUndefined();
+      expect(w.emitted("dragging")).toBeUndefined();
+      w.unmount();
+    }
+  });
+
+  it("drop-anywhere: passes axe while a file drag is over the page", async () => {
+    const w = mountAttached(UiFileInput, { props: { label: "Data", dropAnywhere: true } });
+    fire(document.body, "dragenter", transfer([file("a.json")]), "dataTransfer");
+    await nextTick();
+    const result = await axe.run(w.element, axeOptions);
+    expect(result.violations.map((v) => v.id)).toEqual([]);
+  });
+
   it("takes its words from the shell config", () => {
     const w = mountAttached(UiFileInput, {
       props: { label: "Фото", maxSize: 5_000_000 },

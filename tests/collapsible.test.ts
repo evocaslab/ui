@@ -133,6 +133,72 @@ describe("UiCollapsible", () => {
   });
 });
 
+describe("UiCollapsible actions slot", () => {
+  function withActions(props: Record<string, unknown> = {}) {
+    return mountIn(UiCollapsible, {
+      props: { headingLevel: 3, ...props },
+      slots: {
+        title: "Files",
+        actions: '<button type="button" class="act">Add file</button>',
+        default: "Body",
+      },
+    });
+  }
+
+  it("renders the actions in a bar, outside the trigger button and outside the heading", () => {
+    const w = withActions();
+    const bar = w.get(".ui-collapsible__bar");
+    const action = w.get(".act");
+    expect(bar.element.contains(action.element)).toBe(true);
+    expect(w.get(".ui-collapsible__trigger").element.contains(action.element)).toBe(false);
+    expect(w.get("h3").element.contains(action.element)).toBe(false);
+    expect(w.get("h3").text()).toBe("Files");
+    expect(w.get(".ui-collapsible__trigger").attributes("aria-expanded")).toBe("false");
+  });
+
+  it("does not toggle when an action is clicked or pressed from the keyboard", async () => {
+    const w = withActions();
+    const action = w.get(".act");
+    (action.element as HTMLButtonElement).focus();
+    await action.trigger("click");
+    await action.trigger("keydown", { key: "Enter" });
+    await action.trigger("keydown", { key: " " });
+    expect(w.get(".ui-collapsible__trigger").attributes("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(action.element);
+    await w.get(".ui-collapsible__trigger").trigger("click");
+    expect(w.get(".ui-collapsible__trigger").attributes("aria-expanded")).toBe("true");
+  });
+
+  it("passes axe with actions, plain and card, closed and open", async () => {
+    for (const variant of ["plain", "card"] as const) {
+      const w = withActions({ variant });
+      expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
+      await w.get(".ui-collapsible__trigger").trigger("click");
+      expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
+      w.unmount();
+      document.body.innerHTML = "";
+    }
+    wrapper = undefined;
+  });
+
+  it("keeps the markup unchanged when the actions slot is not used", () => {
+    const w = section({ headingLevel: 3 });
+    expect(w.find(".ui-collapsible__bar").exists()).toBe(false);
+    expect(w.find(".ui-collapsible__actions").exists()).toBe(false);
+    const root = w.get(".ui-collapsible").element;
+    expect([...root.children].map((child) => `${child.tagName}.${child.className}`)).toEqual([
+      "H3.ui-collapsible__head",
+      "DIV.ui-collapsible__region",
+    ]);
+  });
+
+  it("styles the bar: flexible trigger, fixed actions, card tint across the bar", () => {
+    expect(css).toMatch(/\.ui-collapsible__bar \{[^}]*display: flex[^}]*align-items: center/);
+    expect(css).toMatch(/\.ui-collapsible__actions \{[^}]*flex: none/);
+    expect(css).toMatch(/\.ui-collapsible--card > \.ui-collapsible__bar \{[^}]*background: color-mix/);
+  });
+});
+
 describe("UiAccordion", () => {
   it("keeps one section open at a time", async () => {
     const App = defineComponent({

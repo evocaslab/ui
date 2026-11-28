@@ -87,10 +87,12 @@ Keyboard:
 
 - Tab reaches the trigger; Enter or Space toggles it.
 - Focus stays on the trigger after toggling.
+- Controls in the actions slot follow the trigger in the tab order and never toggle the section.
 
 Accessibility:
 
 - The trigger is a <button> with aria-expanded and aria-controls; with heading-level it sits inside the heading.
+- The actions slot renders outside the button and the heading, so its controls stay interactive and their names are not part of the heading.
 - A collapsed region is inert, so its fields are out of the tab order but keep typed values (unless lazy).
 - The trigger is at least 44 px high; the height transition is off under prefers-reduced-motion.
 
@@ -103,6 +105,7 @@ import { UiCollapsible } from "@evocaslab/ui";
 
 const open = ref(false);
 const hasError = ref(false);
+const added = ref(0);
 </script>
 
 <template>
@@ -116,6 +119,13 @@ const hasError = ref(false);
   <!-- Variants: card (bordered, tinted header) and link (text-style trigger) -->
   <UiCollapsible variant="card"><template #title>Card variant</template>A bordered section with a tinted header.</UiCollapsible>
   <UiCollapsible variant="link"><template #title>Link variant: show more</template>Text-style trigger for small extras.</UiCollapsible>
+
+  <!-- Actions beside the trigger: outside the button and the heading, so clicking one never toggles the section -->
+  <UiCollapsible variant="card" :heading-level="3">
+    <template #title>Section with actions</template>
+    <template #actions><button type="button" @click="added += 1">Add item</button></template>
+    Items added: {{ added }}
+  </UiCollapsible>
 
   <!-- Title is a heading (the button sits inside it); the title slot knows the state -->
   <UiCollapsible v-model="open" :heading-level="3">
@@ -3070,6 +3080,7 @@ Accessibility:
 - A polite status says what was added; refused files are listed in a role=alert region, each with a reason in words and a Dismiss button.
 - A running upload is a <progress> named "file: 40%"; Cancel, Retry and Remove name the file. All words come from the shell config, so an app translates them once.
 - accept, max-size and max-files are a first filter for the user, not security: the server checks the bytes again.
+- With drop-anywhere a file dropped anywhere on the page is added and never replaces the page; the picker button stays the keyboard path, and the dragging event lets an app show its own overlay.
 
 `demo/examples/FileInputExample.vue`
 
@@ -3080,6 +3091,7 @@ import { UiFileInput } from "@evocaslab/ui";
 import type { UiFileEntry } from "@evocaslab/ui";
 
 const items = ref<UiFileEntry[]>([]);
+const dragging = ref(false);
 const timers = new Map<UiFileEntry["id"], ReturnType<typeof setInterval>>();
 let next = 1;
 
@@ -3121,6 +3133,7 @@ onBeforeUnmount(() => timers.forEach((timer) => clearInterval(timer)));
     accept="image/*,.pdf,.json"
     multiple
     paste-anywhere
+    drop-anywhere
     :max-size="2_000_000"
     :max-files="4"
     :items="items"
@@ -3128,11 +3141,14 @@ onBeforeUnmount(() => timers.forEach((timer) => clearInterval(timer)));
     @cancel="drop"
     @remove="drop"
     @retry="retry"
+    @dragging="dragging = $event"
   >
     <template #preview="{ entry }">
       <span aria-hidden="true">{{ entry.file.type.startsWith("image/") ? "🖼" : "📄" }}</span>
     </template>
   </UiFileInput>
+  <!-- drop-anywhere: a file dropped anywhere on the page is added; `dragging` drives an app's own overlay -->
+  <p v-if="dragging" role="status">Drop the files anywhere on the page.</p>
 </template>
 ```
 
