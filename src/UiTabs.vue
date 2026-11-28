@@ -164,4 +164,19 @@ function onKey(e: KeyboardEvent, id: string): void {
     border-left-color: rgb(var(--v-theme-primary, 25 118 210));
   }
 }
+/* Forced colours paint every tab's border alike and drop the tint: the selected tab takes the system selection
+   colours, and its focus ring moves outside so it never sits on the same colour. */
+@media (forced-colors: active) {
+  .ui-tabs__tab[aria-selected="true"] {
+    forced-color-adjust: none;
+    background: SelectedItem;
+    color: SelectedItemText;
+  }
+  .ui-tabs__tab[aria-selected="true"] .ui-tabs__icon {
+    color: SelectedItemText;
+  }
+  .ui-tabs__tab[aria-selected="true"]:focus-visible {
+    outline-offset: var(--focus-offset, 2px);
+  }
+}
 </style>

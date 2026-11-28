@@ -6,6 +6,28 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-11-28
+
+### Fixed
+
+- Forced colours (Windows contrast themes): a selected, current, pressed or checked state no longer vanishes when the
+  browser replaces its tint with `Canvas`. The current nav and tab-bar link, the selected tab, pressed chart, list,
+  chip and set-as-start-page buttons, the checked choice segment and the selected calendar day paint the system
+  `SelectedItem` colour (with `SelectedItemText`), their focus ring moves outward so it stays visible, today's date
+  keeps a border and a selected table row gets an outline. No change outside forced colours.
+
+### Added
+
+- Elevation variables `--ui-shadow-raised` (tooltip, help hint, toast, error snack, tab-bar action),
+  `--ui-shadow-overlay` (menus, sheets, the app-shell drawer) and `--ui-scrim` (drawer backdrops), and
+  `--ui-avatar-fg` (`UiAvatar` text). Each falls back to the old value, so nothing changes until an app sets them
+  (DESIGN.md "Elevation and shapes").
+- Guards: `tests/forcedColors.test.ts` (every tinted selected-state rule has a forced-colors rule in its file),
+  `tests/rawColours.test.ts` (no raw `#hex`, `rgb()` or `hsl()` outside a `var()` fallback, with a short reasoned
+  allow list), `e2e/forced-colors.spec.ts` (tab bar, tabs and theme choice paint `SelectedItem` in a real browser)
+  and `e2e/reduced-motion.spec.ts` (with `prefers-reduced-motion: reduce`, no `ui-` element on any demo page keeps a
+  transition or animation over 10 ms).
+
 ## [0.56.0] - 2026-11-28
 
 ### Changed

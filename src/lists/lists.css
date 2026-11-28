@@ -9,6 +9,10 @@
 }
 .ui-list__btn { cursor: pointer; }
 .ui-list__btn[aria-pressed="true"] { background: color-mix(in srgb, currentColor 15%, transparent); }
+/* Forced colours drop the tint: a pressed button takes the system selection colours. */
+@media (forced-colors: active) {
+  .ui-list__btn[aria-pressed="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+}
 .ui-list__btn--danger { color: var(--ui-list-danger, var(--ui-danger, #b3261e)); }
 .ui-list__btn:focus-visible, .ui-list__toolbar :focus-visible, .ui-list__row:focus-visible, .ui-list :focus-visible {
   outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px);
@@ -90,6 +94,10 @@
 .ui-datatable__check { width: 2.75rem; text-align: center; }
 .ui-datatable__check input { width: 1.25rem; height: 1.25rem; }
 .ui-datatable__row--selected { background: color-mix(in srgb, currentColor 8%, transparent); }
+/* Forced colours drop the tint: a selected row gets an outline in the text colour (its cells keep their own colours). */
+@media (forced-colors: active) {
+  .ui-datatable__row--selected { outline: 2px solid CanvasText; outline-offset: -2px; }
+}
 .ui-datatable__caption { text-align: start; font-weight: 600; padding: 0.5rem 0.75rem; }
 .ui-datatable__sort { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 .ui-datatable__sort:focus-visible, .ui-datatable__row--click:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); }

@@ -76,6 +76,10 @@ async function toggle(): Promise<void> {
   background: none; color: inherit; font: inherit; cursor: pointer;
 }
 .ui-setstart__button[aria-pressed="true"] { background: color-mix(in srgb, currentColor 14%, transparent); font-weight: 600; }
+/* Forced colours drop the tint: a pressed button takes the system selection colours. */
+@media (forced-colors: active) {
+  .ui-setstart__button[aria-pressed="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+}
 .ui-setstart__button:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-setstart__button:disabled { cursor: progress; opacity: 0.7; }
 .ui-setstart__live:empty { display: none; }

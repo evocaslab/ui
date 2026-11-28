@@ -59,13 +59,13 @@
 /* Narrow, or wide with the menu hidden (`--drawer`): the rail is an off-canvas drawer. */
 .ui-shell--drawer .ui-shell__nav { display: contents; }
 .ui-shell--drawer .ui-shell__rail {
-  position: fixed; inset: 0 auto 0 0; z-index: 1100; width: min(20rem, 85vw); box-shadow: 0 0 24px rgb(0 0 0 / 30%);
+  position: fixed; inset: 0 auto 0 0; z-index: 1100; width: min(20rem, 85vw); box-shadow: var(--ui-shadow-overlay, 0 0 24px rgb(0 0 0 / 30%));
   transform: translateX(-100%); visibility: hidden; transition: transform 0.2s, visibility 0.2s;
 }
 .ui-shell--open .ui-shell__rail { transform: none; visibility: visible; }
 .ui-shell--drawer .ui-shell__rail-head { padding-inline-end: 3.5rem; }
 .ui-shell__close { position: absolute; inset-block-start: calc((var(--ui-shell-bar-h) - 44px) / 2); inset-inline-end: 0.5rem; }
-.ui-shell__scrim { position: fixed; inset: 0; z-index: 1099; display: block; border: 0; background: rgb(0 0 0 / 50%); }
+.ui-shell__scrim { position: fixed; inset: 0; z-index: 1099; display: block; border: 0; background: var(--ui-scrim, rgb(0 0 0 / 50%)); }
 
 /* Wide: a left rail; its header lines up with the bar (same height, same border). */
 .ui-shell:not(.ui-shell--drawer, .ui-shell--bare) {

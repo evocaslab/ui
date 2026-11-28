@@ -41,7 +41,7 @@
 .ui-toasts__list { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .ui-toast {
   display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.5rem 0.5rem 0.5rem 0.75rem; border: 2px solid currentColor; border-radius: 6px;
-  background: Canvas; color: CanvasText; box-shadow: 0 2px 8px rgb(0 0 0 / 25%); animation: ui-toast-in 0.15s ease-out;
+  background: Canvas; color: CanvasText; box-shadow: var(--ui-shadow-raised, 0 2px 8px rgb(0 0 0 / 25%)); animation: ui-toast-in 0.15s ease-out;
 }
 .ui-toast--error { border-style: double; border-width: 4px; }
 .ui-toast__kind { font-weight: 700; margin-right: 0.35rem; }
@@ -97,7 +97,7 @@
 .ui-usermenu__panel {
   position: absolute; z-index: 1200; inset-block-start: 100%; inset-inline-end: 0; box-sizing: border-box; width: min(var(--ui-usermenu-width, 22rem), calc(100vw - 3rem));
   max-height: calc(100vh - 4rem); overflow-y: auto; padding: 0.5rem 0; border: 1px solid currentColor; border-radius: 8px; background: Canvas; color: CanvasText;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+  box-shadow: var(--ui-shadow-overlay, 0 4px 16px rgb(0 0 0 / 25%));
 }
 .ui-usermenu__who { display: flex; flex-direction: column; padding: 0.5rem 1rem; overflow-wrap: anywhere; }
 .ui-usermenu__email { font-size: 0.875rem; opacity: 0.8; }
@@ -135,6 +135,10 @@
 .ui-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .ui-chips .ui-chips__chip { min-height: 44px; padding: 0 1rem; border: var(--ui-chip-border, 1px solid currentColor); border-radius: var(--ui-chip-radius, 999px); background: var(--ui-chip-bg, transparent); color: var(--ui-chip-fg, inherit); font: inherit; cursor: pointer; }
 .ui-chips .ui-chips__chip[aria-pressed="true"] { background: color-mix(in srgb, currentColor 15%, transparent); font-weight: 600; }
+/* Forced colours drop the tint: a pressed chip takes the system selection colours. */
+@media (forced-colors: active) {
+  .ui-chips .ui-chips__chip[aria-pressed="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+}
 .ui-chips .ui-chips__chip:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 .ui-chips .ui-chips__chip:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-chips__count { font-variant-numeric: tabular-nums; opacity: 0.85; }
@@ -153,7 +157,7 @@
 .ui-snack {
   position: fixed; z-index: 2500; inset-block-end: 1rem; inset-inline: 1rem; display: flex; align-items: center; gap: 0.5rem; box-sizing: border-box;
   max-width: 36rem; margin-inline: auto; padding: 0.5rem 0.5rem 0.5rem 1rem; border-radius: 6px; background: var(--ui-snack-bg, #b3261e); color: var(--ui-snack-fg, #fff);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
+  box-shadow: var(--ui-shadow-raised, 0 2px 8px rgb(0 0 0 / 25%));
 }
 .ui-snack__text { flex: 1; overflow-wrap: anywhere; }
 .ui-snack__close { min-width: 44px; min-height: 44px; padding: 0 0.75rem; border: 1px solid currentColor; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
@@ -176,7 +180,7 @@
 .ui-selbar__hint { font-size: 0.9rem; opacity: 0.8; }
 .ui-selbar__stale { flex-basis: 100%; margin: 0; font-size: 0.875rem; font-weight: 600; }
 
-.ui-avatar { position: relative; display: inline-flex; flex: none; width: var(--ui-avatar-size, 40px); height: var(--ui-avatar-size, 40px); border-radius: 50%; background: var(--ui-avatar-color, #555); color: #fff; }
+.ui-avatar { position: relative; display: inline-flex; flex: none; width: var(--ui-avatar-size, 40px); height: var(--ui-avatar-size, 40px); border-radius: 50%; background: var(--ui-avatar-color, #555); color: var(--ui-avatar-fg, #fff); }
 .ui-avatar__img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .ui-avatar__initials { display: flex; align-items: center; justify-content: center; width: 100%; font-weight: 500; font-size: calc(var(--ui-avatar-size, 40px) * 0.4); }
 .ui-avatar__badge { position: absolute; inset-block-end: -4px; inset-inline-end: -4px; box-sizing: border-box; width: 45%; height: 45%; padding: 2px; border-radius: 50%; background: Canvas; fill: CanvasText; }

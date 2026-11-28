@@ -11,4 +11,8 @@
 .ui-chart .ui-chart__btn:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 .ui-chart .ui-chart__btn:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-chart .ui-chart__btn[aria-pressed="true"] { background: color-mix(in srgb, currentColor 15%, transparent); font-weight: 600; }
+/* Forced colours drop the tint: a pressed button takes the system selection colours. */
+@media (forced-colors: active) {
+  .ui-chart .ui-chart__btn[aria-pressed="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+}
 .ui-chart .ui-chart__plot { position: relative; width: 100%; min-width: 0; overflow: hidden; }

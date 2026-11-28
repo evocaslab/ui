@@ -7,6 +7,14 @@
 .ui-nav__link:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 .ui-nav__link:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); }
 .ui-nav__link[aria-current="page"] { background: color-mix(in srgb, currentColor 14%, transparent); font-weight: 600; }
+/* Forced colours (Windows contrast themes) drop the tint: the current link takes the system selection colours, and its
+   focus ring moves outside so it never sits on the same colour. */
+@media (forced-colors: active) {
+  .ui-nav__link[aria-current="page"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+  .ui-nav__link[aria-current="page"]:focus-visible { outline-offset: var(--focus-offset, 2px); }
+  .ui-nav__link[aria-current="page"] .ui-nav__badge { background: SelectedItemText; }
+  .ui-nav__link[aria-current="page"] .ui-nav__badge > [aria-hidden] { color: SelectedItem; }
+}
 .ui-nav__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-nav__badge { min-width: 1.5rem; padding: 0 0.4rem; border-radius: 999px; text-align: center; font-size: 0.75rem; background: currentColor; }
 .ui-nav__badge > [aria-hidden] { color: Canvas; }
@@ -22,7 +30,7 @@
     transform: translateX(-100%); visibility: hidden; transition: transform 0.2s, visibility 0.2s;
   }
   .ui-nav-drawer--open .ui-nav-drawer__panel { transform: none; visibility: visible; }
-  .ui-nav-drawer--open .ui-nav-drawer__scrim { display: block; position: fixed; inset: 0; z-index: 1099; background: rgb(0 0 0 / 50%); }
+  .ui-nav-drawer--open .ui-nav-drawer__scrim { display: block; position: fixed; inset: 0; z-index: 1099; background: var(--ui-scrim, rgb(0 0 0 / 50%)); }
 }
 @media (prefers-reduced-motion: reduce) { .ui-nav-drawer__panel { transition: none; } }
 

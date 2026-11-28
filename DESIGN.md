@@ -7,6 +7,7 @@ tokens:
   font: Inter (Latin and Cyrillic, self-hosted), fallback system-ui
   radius: --ui-field-radius, --ui-card-radius, --ui-chip-radius
   sizes: --ui-field-height, --ui-list-control-h, --ui-shell-bar-h, --ui-shell-gutter
+  elevation: --ui-card-shadow, --ui-shadow-raised, --ui-shadow-overlay, --ui-scrim
 ---
 
 # Design: ui
@@ -46,7 +47,10 @@ columns are few and short (`phoneCards: false`).
 ## Elevation and shapes
 
 Borders first, shadow only on cards (`--ui-card-shadow`). Radii come from the `--ui-*-radius` variables; do not mix
-radii in one view.
+radii in one view. Floating parts take their shadow from a variable too: `--ui-shadow-raised` (tooltips, help hints,
+toasts, the tab bar's action button) and `--ui-shadow-overlay` (menus, sheets, the drawer); `--ui-scrim` dims the page
+behind a drawer. Each keeps its old value as the fallback, so a dark theme can deepen or drop them in one place. No raw
+`#hex`, `rgb()` or `hsl()` outside a `var()` fallback (`tests/rawColours.test.ts`).
 
 ## Motion
 

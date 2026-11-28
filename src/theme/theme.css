@@ -31,7 +31,7 @@
 .ui-choice__menu {
   position: absolute; z-index: 1300; inset-block-start: calc(100% + 4px); inset-inline-start: 0; box-sizing: border-box; min-width: 100%; padding: 4px;
   display: flex; flex-direction: column; background: var(--_bg); color: var(--_fg); border: 1px solid var(--_border); border-radius: var(--_radius);
-  box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+  box-shadow: var(--ui-shadow-overlay, 0 4px 16px rgb(0 0 0 / 25%));
 }
 .ui-choice__list { display: flex; flex-direction: column; max-height: min(20rem, 60vh); overflow-y: auto; }
 .ui-choice__search {
@@ -68,6 +68,10 @@
 .ui-choice__segment:has(input:checked) .ui-choice__check { display: block; }
 .ui-choice__segment:has(input:focus-visible) { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-choice__segment:has(input:checked:focus-visible) { outline-color: var(--_fg); }
+/* Forced colours drop the fill: the checked segment takes the system selection colours. */
+@media (forced-colors: active) {
+  .ui-choice__segment:has(input:checked) { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+}
 
 /* Narrow screens: icon only; the text stays in the DOM as the accessible name */
 @media (max-width: 30rem) {

@@ -31,6 +31,15 @@
 .ui-calendar__day[aria-current="date"] { border-color: currentColor; font-weight: 600; }
 .ui-calendar__day[aria-selected="true"] { background: var(--ui-choice-selected-bg, CanvasText); color: var(--ui-choice-selected-fg, Canvas); font-weight: 600; }
 .ui-calendar__day[aria-disabled="true"] { cursor: default; opacity: 0.4; text-decoration: line-through; }
+/* Forced colours would paint every day's transparent border and drop the selected fill: the days set system colours
+   themselves, so only today keeps a ring, the selected day takes the selection colours and a focus ring sits outside. */
+@media (forced-colors: active) {
+  .ui-calendar__day { forced-color-adjust: none; border-color: Canvas; background: Canvas; color: CanvasText; }
+  .ui-calendar__day[aria-current="date"] { border-color: CanvasText; }
+  .ui-calendar__day[aria-selected="true"] { background: SelectedItem; color: SelectedItemText; }
+  .ui-calendar__day[aria-disabled="true"] { color: GrayText; }
+  .ui-calendar__day:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+}
 .ui-calendar__day[aria-disabled="true"]:hover { background: transparent; }
 /* A day of the month before or after: muted, still readable (about 6:1 on the field's background). */
 .ui-calendar__day--adjacent { color: color-mix(in srgb, currentColor 65%, var(--ui-field-bg, Canvas)); font-weight: 400; }
