@@ -52,6 +52,11 @@ for (const variant of variants) {
         await page.evaluate(async () => {
           await Promise.all(Array.from(document.images, (image) => image.decode()));
         });
+        // A component that focuses its first field on mount (UiAuthCard on form-dialogs) scrolls the page by an
+        // amount that differs by a pixel between machines (the first CI run on GitHub-hosted runners): shoot the top.
+        await page.evaluate(() => {
+          window.scrollTo({ top: 0, behavior: "instant" });
+        });
         // The first screen only (not the full page): full-height shots of 47 pages x 3 variants were 26 MB.
         await expect(page).toHaveScreenshot(`${slug || "home"}-${variant.name}.png`, {
           animations: "disabled",
