@@ -16,6 +16,11 @@ import { useShellText } from "./shell/shellText";
  * progress, Cancel / Remove / Retry (events `cancel`, `remove`, `retry`) and the `preview` slot. `accept` is a hint for
  * the picker and a first filter, never security: the server checks the bytes. At least 44 px targets; texts come
  * from the shell config (`fileChoose`, …), so an app translates them once.
+ * With `drop-anywhere`, a file drag anywhere on the page is accepted: the browser never opens a dropped file in place
+ * of the page, a drop outside the zone goes through the same checks, and the zone shows its drop state while files
+ * are dragged over the page. The `dragging` event (true / false) tells the app when a file drag is over the page (or,
+ * without `drop-anywhere`, over the zone), so it can show its own full-page overlay. Disabled or busy, a drop anywhere
+ * is still swallowed but adds nothing.
  */
 const props = withDefaults(
   defineProps<{
@@ -33,6 +38,8 @@ const props = withDefaults(
     /** Replaces the picker button text (`fileChoose` / `fileChooseMany` by default). */
     buttonLabel?: string;
     pasteAnywhere?: boolean;
+    /** Accept a file drop anywhere on the page, not only on the zone (the page is never replaced by the file). */
+    dropAnywhere?: boolean;
     /** Passed to the picker input: "environment" or "user" opens the camera on phones. */
     capture?: "environment" | "user";
     /** The picker chooses a folder (`webkitdirectory`) and adds every file in it; implies several files. */
@@ -47,6 +54,7 @@ const emit = defineEmits<{
   remove: [id: UiFileEntry["id"]];
   cancel: [id: UiFileEntry["id"]];
   retry: [id: UiFileEntry["id"]];
+  dragging: [active: boolean];
 }>();
 defineSlots<{ preview?: (props: { entry: UiFileEntry }) => unknown }>();
 
@@ -57,7 +65,10 @@ const picker = ref<HTMLInputElement>();
 const over = ref(false);
 const rejects = ref<FileReject[]>([]);
 const status = ref("");
+const pageOver = ref(false);
 let depth = 0;
+let pageDepth = 0;
+let dragging = false;
 
 const several = computed(() => props.multiple || props.directory === true);
 const choose = computed(() => props.buttonLabel ?? (several.value ? text.fileChooseMany : text.fileChoose));
@@ -110,10 +121,17 @@ function onDocumentPaste(event: ClipboardEvent): void {
   onPaste(event);
 }
 
+function setDragging(value: boolean): void {
+  if (dragging === value) return;
+  dragging = value;
+  emit("dragging", value);
+}
+
 function onDragEnter(event: DragEvent): void {
   if (off.value || !dragHasFiles(event.dataTransfer)) return;
   depth += 1;
   over.value = true;
+  if (props.dropAnywhere !== true) setDragging(true);
 }
 function onDragOver(event: DragEvent): void {
   if (off.value || !dragHasFiles(event.dataTransfer)) return;
@@ -122,20 +140,72 @@ function onDragOver(event: DragEvent): void {
 }
 function onDragLeave(): void {
   depth = Math.max(0, depth - 1);
-  if (depth === 0) over.value = false;
+  if (depth > 0) return;
+  over.value = false;
+  if (props.dropAnywhere !== true) setDragging(false);
 }
 function onDrop(event: DragEvent): void {
   depth = 0;
   over.value = false;
+  if (props.dropAnywhere !== true) setDragging(false);
   if (off.value || !dragHasFiles(event.dataTransfer)) return;
   event.preventDefault();
   take(filesOf(event.dataTransfer));
 }
 
+// drop-anywhere: the same counting on the document, so leaving the window (depth back to 0) ends the drag.
+function endPageDrag(): void {
+  pageDepth = 0;
+  pageOver.value = false;
+  setDragging(false);
+}
+function onDocumentDragEnter(event: DragEvent): void {
+  if (off.value || !dragHasFiles(event.dataTransfer)) return;
+  pageDepth += 1;
+  pageOver.value = true;
+  setDragging(true);
+}
+function onDocumentDragLeave(): void {
+  if (pageDepth === 0) return;
+  pageDepth -= 1;
+  if (pageDepth === 0) endPageDrag();
+}
+function onDocumentDragOver(event: DragEvent): void {
+  if (!dragHasFiles(event.dataTransfer)) return;
+  // Cancelled even when off, so the browser never opens the file in place of the page.
+  event.preventDefault();
+  if (event.dataTransfer) event.dataTransfer.dropEffect = off.value ? "none" : "copy";
+}
+function onDocumentDrop(event: DragEvent): void {
+  endPageDrag();
+  depth = 0;
+  over.value = false;
+  if (!dragHasFiles(event.dataTransfer)) return;
+  // Another file input keeps its own native drop; a zone (this one or another) that took the drop cancelled it.
+  if (event.target instanceof HTMLInputElement && event.target.type === "file") return;
+  if (event.defaultPrevented) return;
+  event.preventDefault();
+  take(filesOf(event.dataTransfer));
+}
+
+const documentDragListeners = [
+  ["dragenter", onDocumentDragEnter],
+  ["dragleave", onDocumentDragLeave],
+  ["dragover", onDocumentDragOver],
+  ["drop", onDocumentDrop],
+  ["dragend", endPageDrag],
+] as const;
+
 onMounted(() => {
   if (props.pasteAnywhere === true) document.addEventListener("paste", onDocumentPaste);
+  if (props.dropAnywhere === true) for (const [type, listener] of documentDragListeners) document.addEventListener(type, listener);
 });
-if (getCurrentScope() !== undefined) onBeforeUnmount(() => document.removeEventListener("paste", onDocumentPaste));
+if (getCurrentScope() !== undefined) {
+  onBeforeUnmount(() => {
+    document.removeEventListener("paste", onDocumentPaste);
+    for (const [type, listener] of documentDragListeners) document.removeEventListener(type, listener);
+  });
+}
 
 function percent(entry: UiFileEntry): number {
   return Math.round(Math.min(1, Math.max(0, entry.progress ?? 0)) * 100);
@@ -147,7 +217,7 @@ function percent(entry: UiFileEntry): number {
     <span :id="`${id}-label`" class="ui-files__label">{{ label }}</span>
     <div
       class="ui-files__zone"
-      :class="{ 'ui-files__zone--over': over, 'ui-files__zone--disabled': off }"
+      :class="{ 'ui-files__zone--over': over || pageOver, 'ui-files__zone--disabled': off }"
       :aria-busy="busy ? 'true' : undefined"
       role="group"
       :aria-labelledby="`${id}-label`"
@@ -158,7 +228,7 @@ function percent(entry: UiFileEntry): number {
       @drop="onDrop"
     >
       <button type="button" class="ui-btn" :disabled="off" @click="picker?.click()">{{ choose }}</button>
-      <span class="ui-files__hint">{{ over ? text.fileDropActive : `${several ? text.fileDropHintMany : text.fileDropHint}, ${text.filePasteHint}` }}</span>
+      <span class="ui-files__hint">{{ over || pageOver ? text.fileDropActive : `${several ? text.fileDropHintMany : text.fileDropHint}, ${text.filePasteHint}` }}</span>
       <input
         ref="picker"
         class="ui-files__input"

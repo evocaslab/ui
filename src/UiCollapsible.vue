@@ -11,7 +11,10 @@ import { useDisclosure } from "./useDisclosure";
  * unless `lazy`; a collapsed region is `inert`. `reveal` opens it when it turns true and never closes it.
  * `headingLevel` wraps the button in an `h<n>` when the title is a heading. Inside a `UiAccordion`, `name` identifies
  * the section and only one is open. `variant`: `plain` (default), `card` (bordered, tinted header) or `link` (a text-style
- * trigger with a small chevron). `storagePrefix` overrides the key prefix of `persistKey`. Slots: `title` (scoped `open`) and the default body.
+ * trigger with a small chevron). `storagePrefix` overrides the key prefix of `persistKey`. Slots: `title` (scoped `open`),
+ * the default body, and `actions` (scoped `open`): buttons or links shown in the header row beside the trigger, outside
+ * the button and the heading, so they never toggle the section or become part of its name; with it, the heading and the
+ * actions sit in a `.ui-collapsible__bar` flex row. Without `actions` the markup is unchanged.
  */
 const props = withDefaults(
   defineProps<{
@@ -77,7 +80,16 @@ function toggle(): void {
 
 <template>
   <div class="ui-collapsible" :class="[`ui-collapsible--${variant}`, { 'ui-collapsible--open': disclosure.open.value }]">
-    <component :is="headingLevel ? `h${String(headingLevel)}` : 'div'" class="ui-collapsible__head">
+    <div v-if="$slots.actions" class="ui-collapsible__bar">
+      <component :is="headingLevel ? `h${String(headingLevel)}` : 'div'" class="ui-collapsible__head">
+        <button type="button" class="ui-collapsible__trigger" v-bind="disclosure.triggerAttrs.value" @click="toggle">
+          <span class="ui-collapsible__title"><slot name="title" :open="disclosure.open.value" /></span>
+          <span class="ui-collapsible__chevron" aria-hidden="true" />
+        </button>
+      </component>
+      <div class="ui-collapsible__actions"><slot name="actions" :open="disclosure.open.value" /></div>
+    </div>
+    <component :is="headingLevel ? `h${String(headingLevel)}` : 'div'" v-else class="ui-collapsible__head">
       <button type="button" class="ui-collapsible__trigger" v-bind="disclosure.triggerAttrs.value" @click="toggle">
         <span class="ui-collapsible__title"><slot name="title" :open="disclosure.open.value" /></span>
         <span class="ui-collapsible__chevron" aria-hidden="true" />

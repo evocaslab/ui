@@ -10,7 +10,7 @@ A disclosure section: a real button, the region it controls, optional heading, l
 
 ### UiCollapsible
 
-A collapsible section by HQ practices/collapsibles.md (WAI-ARIA APG disclosure): a real button with `aria-expanded` and `aria-controls`, and the region it controls. The body stays mounted while collapsed (typed values survive) unless `lazy`; a collapsed region is `inert`. `reveal` opens it when it turns true and never closes it. `headingLevel` wraps the button in an `h<n>` when the title is a heading. Inside a `UiAccordion`, `name` identifies the section and only one is open. `variant`: `plain` (default), `card` (bordered, tinted header) or `link` (a text-style trigger with a small chevron). `storagePrefix` overrides the key prefix of `persistKey`. Slots: `title` (scoped `open`) and the default body.
+A collapsible section by HQ practices/collapsibles.md (WAI-ARIA APG disclosure): a real button with `aria-expanded` and `aria-controls`, and the region it controls. The body stays mounted while collapsed (typed values survive) unless `lazy`; a collapsed region is `inert`. `reveal` opens it when it turns true and never closes it. `headingLevel` wraps the button in an `h<n>` when the title is a heading. Inside a `UiAccordion`, `name` identifies the section and only one is open. `variant`: `plain` (default), `card` (bordered, tinted header) or `link` (a text-style trigger with a small chevron). `storagePrefix` overrides the key prefix of `persistKey`. Slots: `title` (scoped `open`), the default body, and `actions` (scoped `open`): buttons or links shown in the header row beside the trigger, outside the button and the heading, so they never toggle the section or become part of its name; with it, the heading and the actions sit in a `.ui-collapsible__bar` flex row. Without `actions` the markup is unchanged.
 
 Usage: `<UiCollapsible>` (demo page: [UiCollapsible](examples.md#uicollapsible)).
 
@@ -27,16 +27,18 @@ Usage: `<UiCollapsible>` (demo page: [UiCollapsible](examples.md#uicollapsible))
 
 Events: `update:modelValue`
 
-Slots: `title`, `default`
+Slots: `title`, `actions`, `default`
 
 Keyboard:
 
 - Tab reaches the trigger; Enter or Space toggles it.
 - Focus stays on the trigger after toggling.
+- Controls in the actions slot follow the trigger in the tab order and never toggle the section.
 
 Accessibility:
 
 - The trigger is a <button> with aria-expanded and aria-controls; with heading-level it sits inside the heading.
+- The actions slot renders outside the button and the heading, so its controls stay interactive and their names are not part of the heading.
 - A collapsed region is inert, so its fields are out of the tab order but keep typed values (unless lazy).
 - The trigger is at least 44 px high; the height transition is off under prefers-reduced-motion.
 
@@ -1442,7 +1444,7 @@ Add files by picker, drag and drop or paste with one set of checks (type, size, 
 
 ### UiFileInput
 
-Adds files three ways with the same checks: a real "Choose files" button (picker), drag and drop onto the zone, and paste (Ctrl+V while focus is in the zone, or anywhere on the page with `paste-anywhere`). Files that pass `accept`, `max-size` and `max-files` are emitted as `add`; each refused file is listed with its reason (also emitted as `reject`) until dismissed. The app owns the files: pass them back as `items` to get the list with progress, Cancel / Remove / Retry (events `cancel`, `remove`, `retry`) and the `preview` slot. `accept` is a hint for the picker and a first filter, never security: the server checks the bytes. At least 44 px targets; texts come from the shell config (`fileChoose`, …), so an app translates them once.
+Adds files three ways with the same checks: a real "Choose files" button (picker), drag and drop onto the zone, and paste (Ctrl+V while focus is in the zone, or anywhere on the page with `paste-anywhere`). Files that pass `accept`, `max-size` and `max-files` are emitted as `add`; each refused file is listed with its reason (also emitted as `reject`) until dismissed. The app owns the files: pass them back as `items` to get the list with progress, Cancel / Remove / Retry (events `cancel`, `remove`, `retry`) and the `preview` slot. `accept` is a hint for the picker and a first filter, never security: the server checks the bytes. At least 44 px targets; texts come from the shell config (`fileChoose`, …), so an app translates them once. With `drop-anywhere`, a file drag anywhere on the page is accepted: the browser never opens a dropped file in place of the page, a drop outside the zone goes through the same checks, and the zone shows its drop state while files are dragged over the page. The `dragging` event (true / false) tells the app when a file drag is over the page (or, without `drop-anywhere`, over the zone), so it can show its own full-page overlay. Disabled or busy, a drop anywhere is still swallowed but adds nothing.
 
 Usage: `<UiFileInput>` (demo page: [UiFileInput](examples.md#uifileinput)).
 
@@ -1459,11 +1461,12 @@ Usage: `<UiFileInput>` (demo page: [UiFileInput](examples.md#uifileinput)).
 | `compact` | `boolean` | `false` |  |
 | `button-label` | `string` |  |  |
 | `paste-anywhere` | `boolean` | `false` |  |
+| `drop-anywhere` | `boolean` | `false` |  |
 | `capture` | `"environment" \| "user"` |  |  |
 | `directory` | `boolean` | `false` |  |
 | `hint` | `string` |  |  |
 
-Events: `add`, `reject`, `remove`, `cancel`, `retry`
+Events: `add`, `reject`, `remove`, `cancel`, `retry`, `dragging`
 
 Slots: `preview`
 
@@ -1478,6 +1481,7 @@ Accessibility:
 - A polite status says what was added; refused files are listed in a role=alert region, each with a reason in words and a Dismiss button.
 - A running upload is a <progress> named "file: 40%"; Cancel, Retry and Remove name the file. All words come from the shell config, so an app translates them once.
 - accept, max-size and max-files are a first filter for the user, not security: the server checks the bytes again.
+- With drop-anywhere a file dropped anywhere on the page is added and never replaces the page; the picker button stays the keyboard path, and the dragging event lets an app show its own overlay.
 
 ## UiCredentialList
 

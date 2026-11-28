@@ -22,9 +22,14 @@ export const pages: readonly DemoPage[] = [
     summary: "A disclosure section: a real button, the region it controls, optional heading, lazy body and memory.",
     exports: ["UiCollapsible"],
     examples: ["CollapsibleExample.vue"],
-    keyboard: ["Tab reaches the trigger; Enter or Space toggles it.", "Focus stays on the trigger after toggling."],
+    keyboard: [
+      "Tab reaches the trigger; Enter or Space toggles it.",
+      "Focus stays on the trigger after toggling.",
+      "Controls in the actions slot follow the trigger in the tab order and never toggle the section.",
+    ],
     a11y: [
       "The trigger is a <button> with aria-expanded and aria-controls; with heading-level it sits inside the heading.",
+      "The actions slot renders outside the button and the heading, so its controls stay interactive and their names are not part of the heading.",
       "A collapsed region is inert, so its fields are out of the tab order but keep typed values (unless lazy).",
       "The trigger is at least 44 px high; the height transition is off under prefers-reduced-motion.",
     ],
@@ -829,6 +834,7 @@ export const pages: readonly DemoPage[] = [
       "A polite status says what was added; refused files are listed in a role=alert region, each with a reason in words and a Dismiss button.",
       "A running upload is a <progress> named \"file: 40%\"; Cancel, Retry and Remove name the file. All words come from the shell config, so an app translates them once.",
       "accept, max-size and max-files are a first filter for the user, not security: the server checks the bytes again.",
+      "With drop-anywhere a file dropped anywhere on the page is added and never replaces the page; the picker button stays the keyboard path, and the dragging event lets an app show its own overlay.",
     ],
   },
   {

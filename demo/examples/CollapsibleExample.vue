@@ -4,6 +4,7 @@ import { UiCollapsible } from "@evocaslab/ui";
 
 const open = ref(false);
 const hasError = ref(false);
+const added = ref(0);
 </script>
 
 <template>
@@ -17,6 +18,13 @@ const hasError = ref(false);
   <!-- Variants: card (bordered, tinted header) and link (text-style trigger) -->
   <UiCollapsible variant="card"><template #title>Card variant</template>A bordered section with a tinted header.</UiCollapsible>
   <UiCollapsible variant="link"><template #title>Link variant: show more</template>Text-style trigger for small extras.</UiCollapsible>
+
+  <!-- Actions beside the trigger: outside the button and the heading, so clicking one never toggles the section -->
+  <UiCollapsible variant="card" :heading-level="3">
+    <template #title>Section with actions</template>
+    <template #actions><button type="button" @click="added += 1">Add item</button></template>
+    Items added: {{ added }}
+  </UiCollapsible>
 
   <!-- Title is a heading (the button sits inside it); the title slot knows the state -->
   <UiCollapsible v-model="open" :heading-level="3">

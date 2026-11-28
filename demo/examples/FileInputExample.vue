@@ -4,6 +4,7 @@ import { UiFileInput } from "@evocaslab/ui";
 import type { UiFileEntry } from "@evocaslab/ui";
 
 const items = ref<UiFileEntry[]>([]);
+const dragging = ref(false);
 const timers = new Map<UiFileEntry["id"], ReturnType<typeof setInterval>>();
 let next = 1;
 
@@ -45,6 +46,7 @@ onBeforeUnmount(() => timers.forEach((timer) => clearInterval(timer)));
     accept="image/*,.pdf,.json"
     multiple
     paste-anywhere
+    drop-anywhere
     :max-size="2_000_000"
     :max-files="4"
     :items="items"
@@ -52,9 +54,12 @@ onBeforeUnmount(() => timers.forEach((timer) => clearInterval(timer)));
     @cancel="drop"
     @remove="drop"
     @retry="retry"
+    @dragging="dragging = $event"
   >
     <template #preview="{ entry }">
       <span aria-hidden="true">{{ entry.file.type.startsWith("image/") ? "🖼" : "📄" }}</span>
     </template>
   </UiFileInput>
+  <!-- drop-anywhere: a file dropped anywhere on the page is added; `dragging` drives an app's own overlay -->
+  <p v-if="dragging" role="status">Drop the files anywhere on the page.</p>
 </template>
