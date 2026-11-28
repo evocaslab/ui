@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.58.0] - 2026-11-28
+
 ### Fixed
 
 - Forced colours (Windows contrast themes): a selected, current, pressed or checked state no longer vanishes when the
