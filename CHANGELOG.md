@@ -6,8 +6,6 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
-## [0.57.0] - 2026-11-28
-
 ### Fixed
 
 - Forced colours (Windows contrast themes): a selected, current, pressed or checked state no longer vanishes when the
@@ -27,6 +25,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   allow list), `e2e/forced-colors.spec.ts` (tab bar, tabs and theme choice paint `SelectedItem` in a real browser)
   and `e2e/reduced-motion.spec.ts` (with `prefers-reduced-motion: reduce`, no `ui-` element on any demo page keeps a
   transition or animation over 10 ms).
+
+## [0.57.0] - 2026-11-28
+
 ### Added
 
 - `UiCollapsible` slot `actions` (scoped `open`): buttons or links in the header row beside the trigger, rendered
