@@ -260,6 +260,12 @@ Short binding versions of three HQ practices.
 - No Vuetify typography class (`text-caption`, `text-h6`, `text-body-medium`, ...) in a component. Vuetify 3 and 4
   share none of them and the peer range allows both, so a component sets its type size in its own CSS
   (`tests/vuetifyTypography.test.ts`). The demo runs on the dev major (4) and uses its MD3 names.
+- Forced colours drop backgrounds and shadows, so a selected, current or pressed state drawn as a tint needs a
+  `@media (forced-colors: active)` rule with `SelectedItem`/`SelectedItemText` (`tests/forcedColors.test.ts` fails
+  without one). `focus.css` forces `outline-color: Highlight !important` there, so a selected item's focus ring moves
+  outward (`outline-offset: var(--focus-offset, 2px)`) instead of changing colour. Shadows and scrims read
+  `--ui-shadow-raised`, `--ui-shadow-overlay` and `--ui-scrim`; a raw colour outside a `var()` fallback fails
+  `tests/rawColours.test.ts`.
 - Components use `useId` for `aria-controls` ids: keep it inside `setup` (SSR-safe), never a module counter.
 - No Vuetify import yet: components are plain HTML + CSS so they work with or without Vuetify; `vuetify` stays a peer
   for components that will wrap it.
