@@ -8,6 +8,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Pins: `usePins(store?, { max })` keeps the pages a user pinned (toggle, rename, move, remove, `canPinMore`, `ready`,
+  `busy`, `error`) over a `PinsStore` (`browserPinsStore` by default, the app's server store for every device); a
+  failed write puts back the last list the store accepted. `UiPinToggle` is the pin button (`aria-pressed`; when full
+  it is `aria-disabled` and its tooltip says why).
+
 - `encodeLocation` / `decodeLocation` and the `StoredLocation` type: the stored-location codec (a page id plus sorted,
   allow-listed query keys) for the start page, pins and saved-view links. `encodeStartPage`, `decodeStartPage` and
   `StartPageValue` stay as the same functions and type under their old names.

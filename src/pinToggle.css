@@ -1,0 +1,27 @@
+.ui-pin-toggle {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ui-pin-toggle[aria-disabled="true"] {
+  cursor: not-allowed;
+  /* Still focusable and named, so it keeps AA contrast (tests/mutedContrast.test.ts floor). */
+  opacity: 0.6;
+}
+
+.ui-pin-toggle[aria-busy="true"] {
+  cursor: progress;
+}
+
+.ui-pin-toggle__icon {
+  width: 20px;
+  height: 20px;
+}
