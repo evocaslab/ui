@@ -28,6 +28,8 @@ const sort = ref<SortLevel<"name" | "role" | "age">[]>([
   { field: "name", desc: false },
 ]);
 const opened = ref("");
+// The app owns the selection: the row keys of the checked rows.
+const picked = ref<string[]>([]);
 
 const columns = computed(() => defs.filter((column) => visible.value.includes(column.key)).map((column) => ({ ...column, sortable: true })));
 const rows = computed(() =>
@@ -67,6 +69,8 @@ function actionsOf(person: Person) {
     :rows="rows"
     :row-key="(person) => person.id"
     clickable
+    selectable
+    v-model:selected="picked"
     :sort="current"
     @sort="sortBy"
     @row-click="(person) => (opened = person.name)"
