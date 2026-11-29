@@ -138,6 +138,41 @@ import { installDialogStandIns } from "@evocaslab/ui/testing";
 const uninstall = installDialogStandIns(); // Escape on the document then fires cancel and closes the top dialog
 ```
 
+`expectLocaleParity(en, { uk, ru })` throws when a locale lacks a key of `en`, has an extra one, or uses other
+`{placeholders}` (`localeParityProblems` returns the same lines as a list).
+
+## Desktop app pieces (Tauri or browser)
+
+For an app whose page runs both inside a desktop shell and in a browser or dev server. No Tauri package is needed:
+the shell's bridge is found on `window`, and Tauri-only events come in through a function the app passes.
+
+```ts
+import { BackendError, createBackendCall, createTranslator, useFileDrop, usePersistedRef } from "@evocaslab/ui";
+import { getCurrentWebview } from "@tauri-apps/api/webview"; // only in the desktop build
+
+// Tauri `invoke` in the shell, else POST /api/<command> with the args as JSON; failures are BackendError
+// (kind: command | http | network | decode).
+const call = createBackendCall<{ list_items: { args: { folder: string }; result: string[] } }>({ baseUrl: "/api" });
+const items = await call("list_items", { folder: "inbox" });
+
+// Dropped or picked files (browser), or paths (shell), checked by the same rules as UiFileInput.
+const { dragging, take } = useFileDrop({
+  accept: ".csv",
+  onDrop: ({ files, paths, rejected, rejectedPaths }) => { /* ... */ },
+  shell: (handler) => getCurrentWebview().onDragDropEvent(({ payload }) => handler(payload)),
+});
+
+// Remembered between visits; memory only when storage is blocked; a stored value that fails `validate` is dropped.
+const density = usePersistedRef<"compact" | "comfortable">("density", "comfortable", {
+  prefix: "app.",
+  validate: (value): value is "compact" | "comfortable" => value === "compact" || value === "comfortable",
+});
+
+// `t()` takes only the keys of `en`; a text missing in `uk` falls back to `en`.
+const t = createTranslator({ defaults: en, locales: { uk }, locale }); // locale: a ref, e.g. useLocale().locale
+t("filesTaken", { count: 3 }); // "{count} files taken"
+```
+
 ## Look: `--ui-*` variables
 
 No Vuetify dependency; fields, stat cards and load-section errors follow variables: `--ui-field-border`,

@@ -610,6 +610,21 @@ export const pages: readonly DemoPage[] = [
     a11y: ["Nothing is announced or shown by the helpers; a refused write only means the choice is not remembered."],
   },
   {
+    slug: "desktop-app",
+    title: "createBackendCall, useFileDrop, usePersistedRef, createTranslator",
+    summary:
+      "Building blocks for an app that runs both in a desktop shell (Tauri) and in a browser: one typed backend call (shell invoke or HTTP POST, a BackendError with a kind), file drop and pick (browser files or shell paths, checked by the file rules), a remembered ref that drops bad stored values, and texts typed by the default locale with a parity check.",
+    exports: ["createBackendCall", "BackendError", "shellInvoke", "inDesktopShell", "useFileDrop", "checkPaths", "pathMatchesAccept", "usePersistedRef", "createTranslator", "fillPlaceholders", "localeParityProblems"],
+    advanced: ["shellInvoke", "inDesktopShell", "checkPaths", "pathMatchesAccept", "fillPlaceholders", "localeParityProblems"],
+    examples: ["DesktopAppExample.vue"],
+    keyboard: ["No UI of its own: a file drop is only an enhancement, so the app keeps a file picker (a real input or button) as the keyboard path."],
+    a11y: [
+      "useFileDrop gives a dragging flag for the app's own overlay; it announces nothing, so the app says what was taken in a status region.",
+      "A BackendError's message is the backend's text when it sent one; show it in words, never by colour alone.",
+      "createTranslator falls back to the default text per key, so a missing translation shows English, never an empty label.",
+    ],
+  },
+  {
     slug: "user-menu",
     title: "UiUserMenu",
     summary:

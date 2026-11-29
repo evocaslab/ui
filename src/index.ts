@@ -307,6 +307,14 @@ export { createPasskey, getPasskey, passkeyPromptCancelled } from "./credentials
 export type { PasskeyCredentialJSON } from "./credentials/webauthn";
 export { browserStorage, readChoice, writeChoice } from "./browserStorage";
 export type { ChoiceOptions } from "./browserStorage";
+export { usePersistedRef } from "./usePersistedRef";
+export type { PersistedRefOptions } from "./usePersistedRef";
+export { BackendError, createBackendCall, inDesktopShell, shellInvoke } from "./app/backendCall";
+export type { BackendArgs, BackendCallOptions, BackendCommands, BackendErrorKind, BackendInvoke } from "./app/backendCall";
+export { checkPaths, pathMatchesAccept, useFileDrop } from "./files/useFileDrop";
+export type { FileDrop, FileDropState, PathReject, ShellDragEvent, UseFileDropOptions } from "./files/useFileDrop";
+export { createTranslator, fillPlaceholders, localeParityProblems } from "./locale/translate";
+export type { Messages, TranslateParams, TranslatorOptions } from "./locale/translate";
 export { DEFAULT_PLURAL_FORMS, pluralFormProblems, uiPlural } from "./locale/plural";
 export { fromMilli, parseQuantity, quantityStep, toMilli } from "./forms/quantity";
 export { default as UiChartFrame } from "./UiChartFrame.vue";
