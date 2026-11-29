@@ -89,13 +89,26 @@ function isPromiseLike<T>(value: MaybePromise<T>): value is PromiseLike<T> {
 }
 
 /**
+ * What a store's `write` may return: nothing (last write wins), or `{ version }`, which the composable passes back
+ * on the next write so the server can refuse a stale one (another device changed the list) by throwing.
+ */
+export type StoreWriteResult = { version?: string | undefined } | void;
+
+/** The version a store's write returned, if any. */
+export function versionOf(result: unknown): string | undefined {
+  return typeof result === "object" && result !== null && "version" in result && typeof result.version === "string" ? result.version : undefined;
+}
+
+/**
  * Where a list's saved views live. The default keeps them in this browser; an app that wants them on the server
  * (shared across devices) passes its own store. Every method may return a promise: until `read` resolves the list
  * shows no views (`SavedViews.ready` is false), and a failed read or write sets `SavedViews.error` instead of throwing.
+ * `write` may return `{ version }` (`StoreWriteResult`): the next write gets it back, and when the store refuses such a
+ * versioned write by rejecting, the list is read again so the other device's change shows instead of being lost.
  */
 export interface SavedViewsStore {
   read: (id: string) => MaybePromise<SavedView[]>;
-  write: (id: string, views: SavedView[]) => MaybePromise<void>;
+  write: (id: string, views: SavedView[], version?: string) => MaybePromise<StoreWriteResult>;
   /** The name of this user's default view, or null. A store without it keeps no default. */
   readDefault?: (id: string) => MaybePromise<string | null>;
   /** Set the default view's name, or null to clear it. */
@@ -142,15 +155,16 @@ function filtersPart(query: Omit<ListQuery, "page">): Omit<ListQuery, "page"> {
  * Runs the store's writes. A synchronous store is called directly, as before (a throw reaches the caller); once a
  * write returned a promise, later writes wait for the earlier ones, so they land in order, and failures go to `error`.
  */
-function writer(error: Ref<unknown>): (call: () => MaybePromise<void>) => void {
+function writer(error: Ref<unknown>): (call: () => MaybePromise<unknown>, refused?: () => void) => void {
   let chain: Promise<void> | null = null;
   const done = (): void => {
     error.value = null;
   };
-  const failed = (reason: unknown): void => {
-    error.value = reason;
-  };
-  return (call) => {
+  return (call, refused) => {
+    const failed = (reason: unknown): void => {
+      error.value = reason;
+      refused?.();
+    };
     if (chain !== null) {
       chain = chain.then(call).then(done, failed);
       return;
@@ -193,6 +207,17 @@ interface Persist {
 /** Writes to the store: at once when it has read, after the read while it reads, never after a failed read. */
 function persister(id: string, store: SavedViewsStore, state: ViewsState): Persist {
   const write = writer(state.error);
+  // The version the store's last write returned; passed back on the next write, dropped when a write is refused.
+  let version: string | undefined;
+  const keep = (result: StoreWriteResult): void => {
+    version = versionOf(result) ?? version;
+  };
+  const reread = (): void => {
+    version = undefined;
+    void Promise.resolve(store.read(id)).then((list) => {
+      if (Array.isArray(list)) state.views.value = list;
+    }, () => undefined);
+  };
   return {
     persist() {
       if (state.readFailed) return;
@@ -201,7 +226,20 @@ function persister(id: string, store: SavedViewsStore, state: ViewsState): Persi
         return;
       }
       const snapshot = state.views.value;
-      write(() => store.write(id, snapshot));
+      let sent: string | undefined;
+      write(
+        () => {
+          sent = version;
+          const result = store.write(id, snapshot, version);
+          if (isPromiseLike(result)) return Promise.resolve(result).then(keep);
+          keep(result);
+          return result;
+        },
+        () => {
+          // Only a refused versioned write re-reads; without versions the views stay in memory, as before.
+          if (sent !== undefined) reread();
+        },
+      );
     },
     persistDefault(name) {
       if (state.readFailed) return;

@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Stores: `SavedViewsStore.write` and `PinsStore.write` take an optional `version` and may return `{ version }`
+  (`StoreWriteResult`). `useSavedViews` and `usePins` pass the last returned version on the next write; when the store
+  refuses a stale write by rejecting, they set `error` and read the list again, so another device's change shows
+  instead of being lost. A store that returns nothing works as before.
 - Lists: "Shown filters" in `UiListToolbar` (with two or more filters) picks which filters the filters panel lists
   and in what order; a filter holding a value always shows. The choice is `ListPrefs.filters` (persisted, null = every
   filter), exposed as `list.shownFilters`, and a saved view keeps it in `SavedLayout.filters` (a view saved before
