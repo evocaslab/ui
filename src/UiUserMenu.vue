@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
 
 import "./shell/shell.css";
 import UiLanguageSwitch from "./UiLanguageSwitch.vue";
@@ -59,6 +59,14 @@ const initials = computed(
       .map((word) => word.charAt(0).toUpperCase())
       .join("") || "?",
 );
+// An image that fails to load (a moved file, an expired link) falls back to the initials, as UiAvatar does.
+const avatarBroken = ref(false);
+watch(
+  () => props.avatarUrl,
+  () => {
+    avatarBroken.value = false;
+  },
+);
 const hasVersions = computed(() => props.page !== undefined || props.server !== undefined || props.api !== undefined);
 
 function close(returnFocus: boolean): void {
@@ -96,7 +104,14 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointer));
       aria-haspopup="dialog"
       @click="open = !open"
     >
-      <img v-if="avatarUrl !== undefined" class="ui-usermenu__avatar" referrerpolicy="no-referrer" :src="avatarUrl" alt="" />
+      <img
+        v-if="avatarUrl !== undefined && !avatarBroken"
+        class="ui-usermenu__avatar"
+        referrerpolicy="no-referrer"
+        :src="avatarUrl"
+        alt=""
+        @error="avatarBroken = true"
+      />
       <span v-else class="ui-usermenu__avatar ui-usermenu__initials" aria-hidden="true">{{ initials }}</span>
       <span v-if="updateAvailable" class="ui-usermenu__dot" aria-hidden="true" />
       <span class="ui-sr">{{ name }}<template v-if="updateAvailable">, {{ text.userMenuUpdate }}</template></span>

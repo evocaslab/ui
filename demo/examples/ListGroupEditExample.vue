@@ -3,6 +3,8 @@ import { ref } from "vue";
 
 import { defineList, UiListToolbar, UiListView, UserFacingError, useList, type BulkResult } from "@evocaslab/ui";
 
+import { demoData } from "../data";
+
 interface Order {
   id: string;
   customer: string;
@@ -12,22 +14,13 @@ interface Order {
   total: number;
 }
 
-const CITIES = ["Kyiv", "Lviv", "Odesa"];
 const STATUSES = [
   { value: "new", label: "New" },
   { value: "packed", label: "Packed" },
   { value: "sent", label: "Sent" },
 ];
-const rows = ref<Order[]>(
-  Array.from({ length: 12 }, (_, index) => ({
-    id: `O-${String(index + 1).padStart(3, "0")}`,
-    customer: `Customer ${String(index + 1)}`,
-    city: CITIES[index % 3] ?? "Kyiv",
-    status: STATUSES[index % 3]?.value ?? "new",
-    paid: index % 2 === 0,
-    total: 100 + index * 15,
-  })),
-);
+// 12 orders from the demo's data: O-001 to O-012 in Kyiv, Lviv and Odesa.
+const rows = ref<Order[]>([...demoData.orders]);
 
 /** The page's save: replace the row (a real page sends it to the server). An empty name is refused with a reason. */
 function update(row: Order, patch: Partial<Order>): Promise<void> {
@@ -80,7 +73,7 @@ const definition = defineList<Order>({
   ],
 });
 
-const list = useList(definition, { rows, total: ref(12) });
+const list = useList(definition, { rows, total: ref(rows.value.length) });
 </script>
 
 <template>

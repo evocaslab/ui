@@ -3,13 +3,12 @@ import { ref } from "vue";
 
 import { UiBusyOverlay, UiStatCard, UiSummaryChips } from "@evocaslab/ui";
 
+import { demoData } from "../data";
+
 const filter = ref<string | undefined>("failed");
 const busy = ref(false);
-const items = [
-  { key: "failed", label: "Failed", count: 3 },
-  { key: "waiting", label: "Waiting", count: 7 },
-  { key: "done", label: "Done", count: 120 },
-];
+// Failed 3, Waiting 7, Done 120 from the demo's data.
+const items = demoData.stats;
 function save(): void {
   busy.value = true;
   setTimeout(() => {

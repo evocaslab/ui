@@ -73,11 +73,11 @@ const examples = computed(() =>
 
   <section class="mb-6">
     <h2 class="text-title-large mb-2">Keyboard</h2>
-    <ul class="ml-6"><li v-for="note in page.keyboard" :key="note">{{ note }}</li></ul>
+    <ul class="ml-6 notes"><li v-for="note in page.keyboard" :key="note">{{ note }}</li></ul>
   </section>
   <section class="mb-6">
     <h2 class="text-title-large mb-2">Accessibility</h2>
-    <ul class="ml-6"><li v-for="note in page.a11y" :key="note">{{ note }}</li></ul>
+    <ul class="ml-6 notes"><li v-for="note in page.a11y" :key="note">{{ note }}</li></ul>
   </section>
 
   <nav class="pager" aria-label="More pages">
@@ -118,6 +118,10 @@ const examples = computed(() =>
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+/* A note may name a long call (`useBusy().trackRouter(router)`): it breaks inside the word on a 320 px phone. */
+.notes li {
+  overflow-wrap: anywhere;
 }
 .table-scroll {
   overflow: auto;
