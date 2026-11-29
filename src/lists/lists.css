@@ -29,6 +29,9 @@
 /* A closed <details> gives its body no intrinsic size, so the table column fits only the summary: the open panel
    sizes to its labels (a long one wraps at the cap) instead of squeezing them past their buttons at 200 % text. */
 .ui-list__pop > div { padding: 0.5rem; display: grid; gap: 0.25rem; }
+/* A column row: the checkbox label takes the space, the up/down buttons sit at its end. */
+.ui-columns__row { display: flex; align-items: center; gap: 0.25rem; }
+.ui-columns__row > label { flex: 1; }
 .ui-rowactions.ui-list__pop > div { width: max-content; max-width: min(20rem, 90vw); }
 .ui-list__bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem;
   border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 4px; margin-block-end: 0.5rem; }

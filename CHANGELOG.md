@@ -6,6 +6,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `UiColumnsMenu` reorders columns: each shown column has "up" and "down" buttons (named "Move {column} up/down",
+  focus follows the moved column), and `v-model` now holds the shown keys in the user's order; render the table's
+  columns in that order. A hidden column is listed after the one before it in `columns`, so showing it puts it back
+  there. New text keys `columnMoveUp` and `columnMoveDown` (en, ru, uk). A consumer whose model is already in
+  `columns` order sees no change until the user moves a column.
+
 ### Fixed
 
 - Repo tooling: `just release` accepts HQ's gate pass for the exact tree (`hq q-gate-cached`, the pass a

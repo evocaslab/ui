@@ -2256,7 +2256,7 @@ Slots: ``cell-${column.key}``, `actions`, `empty`
 
 ### UiColumnsMenu
 
-A menu to pick which table columns show: a checkbox per column (a `locked` one stays on) and a reset to the defaults. `v-model` holds the visible keys in the order of `columns`. For a list built on `useList`, `UiListToolbar` already has this chooser; use this one for a table the page manages itself.
+A menu to pick which table columns show and in what order: a checkbox per column (a `locked` one stays on), "up" and "down" buttons on each shown column, and a reset to the defaults. `v-model` holds the visible keys in display order: render the table's columns in that order. A hidden column is listed after the column before it in `columns`. For a list built on `useList`, `UiListToolbar` already has a chooser; use this one for a table the page manages itself.
 
 Usage: `<UiColumnsMenu>` (demo page: [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](examples.md#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection)).
 

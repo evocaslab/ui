@@ -49,6 +49,8 @@ export const LIST_TEXT_UK: ListText = {
   noLane: "(немає)",
   widgetFilteredBy: "Відфільтровано: {filters}",
   columnsReset: "Скинути стовпці",
+  columnMoveUp: "Перемістити {n} вище",
+  columnMoveDown: "Перемістити {n} нижче",
   sortBy: "Сортувати за",
   sortAdd: "Додати рівень сортування",
   groupFind: "Пошук",

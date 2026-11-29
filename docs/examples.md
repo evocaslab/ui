@@ -4434,7 +4434,8 @@ const opened = ref("");
 // The app owns the selection: the row keys of the checked rows.
 const picked = ref<string[]>([]);
 
-const columns = computed(() => defs.filter((column) => visible.value.includes(column.key)).map((column) => ({ ...column, sortable: true })));
+// The menu's model is the shown keys in the user's order: the table follows it.
+const columns = computed(() => visible.value.flatMap((key) => defs.filter((column) => column.key === key)).map((column) => ({ ...column, sortable: true })));
 const rows = computed(() =>
   [...people].sort((a, b) => {
     for (const level of sort.value) {
