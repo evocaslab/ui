@@ -49,6 +49,9 @@ export interface ListText {
   noLane: string;
   widgetFilteredBy: string;
   columnsReset: string;
+  /** Names of the buttons that move a shown column one place up or down in `UiColumnsMenu` (`{n}` is the column). */
+  columnMoveUp: string;
+  columnMoveDown: string;
   sortBy: string;
   sortAdd: string;
   groupFind: string;
@@ -264,6 +267,8 @@ export const DEFAULT_LIST_TEXT: ListText = {
   noLane: "(none)",
   widgetFilteredBy: "Filtered by {filters}",
   columnsReset: "Reset columns",
+  columnMoveUp: "Move {n} up",
+  columnMoveDown: "Move {n} down",
   sortBy: "Sort by",
   sortAdd: "Add sort level",
   groupFind: "Find",

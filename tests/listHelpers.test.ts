@@ -110,9 +110,67 @@ describe("UiColumnsMenu", () => {
     expect(boxes[0]?.attributes("disabled")).toBeDefined();
     await boxes[1]?.setValue(true);
     expect(w.emitted("update:modelValue")?.[0]).toEqual([["a", "b", "c"]]);
-    await w.find("button").trigger("click");
+    await w.findAll("button").find((button) => button.text() === "Reset columns")?.trigger("click");
     expect(w.emitted("reset")).toHaveLength(1);
     expect((await axe.run(w.element, axeOptions)).violations).toEqual([]);
+  });
+
+  const abc = [
+    { key: "a", label: "A" },
+    { key: "b", label: "B" },
+    { key: "c", label: "C" },
+    { key: "d", label: "D" },
+  ];
+  function menu(initial: string[]) {
+    const visible = ref(initial);
+    const w = mountAttached(
+      defineComponent({
+        setup: () => () => h(UiColumnsMenu, { columns: abc, modelValue: visible.value, "onUpdate:modelValue": (keys: string[]) => (visible.value = keys) }),
+      }),
+      { global },
+    );
+    const rows = () => w.findAll(".ui-columns__row").map((row) => row.attributes("data-column"));
+    return { w, visible, rows };
+  }
+
+  it("moves a column up and down, emits the new order, and keeps focus on the moved column", async () => {
+    const { w, visible, rows } = menu(["a", "b", "c"]);
+    // Only shown columns move; the first has no "up", the last shown no "down".
+    expect(w.find("[aria-label='Move A up']").exists()).toBe(false);
+    expect(w.find("[aria-label='Move C down']").exists()).toBe(false);
+    expect(w.find("[aria-label='Move D up']").exists()).toBe(false);
+    await w.find("[aria-label='Move C up']").trigger("click");
+    expect(visible.value).toEqual(["a", "c", "b"]);
+    // Hidden D stays after C, the column before it in `columns`.
+    expect(rows()).toEqual(["a", "c", "d", "b"]);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Move C up");
+    // C reaches the top, so its "up" goes away and focus moves to its other button.
+    await w.find("[aria-label='Move C up']").trigger("click");
+    expect(visible.value).toEqual(["c", "a", "b"]);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Move C down");
+    await w.find("[aria-label='Move A down']").trigger("click");
+    expect(visible.value).toEqual(["c", "b", "a"]);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Move A up");
+    expect((await axe.run(w.element, axeOptions)).violations).toEqual([]);
+  });
+
+  it("keeps the user's order when a column is shown or hidden, a hidden one after its neighbour", async () => {
+    const { w, visible, rows } = menu(["c", "a"]);
+    // B follows A and D follows C, the column before each in `columns`.
+    expect(rows()).toEqual(["c", "d", "a", "b"]);
+    await w.find("[data-column='b'] input").setValue(true);
+    expect(visible.value).toEqual(["c", "a", "b"]);
+    await w.find("[data-column='c'] input").setValue(false);
+    expect(visible.value).toEqual(["a", "b"]);
+    expect(rows()).toEqual(["a", "b", "c", "d"]);
+  });
+});
+
+describe("UiDataTable column order", () => {
+  it("renders the columns in the order it is given", () => {
+    const w = table({ columns: [columns[1], columns[0]] });
+    expect(w.findAll("th").map((th) => th.text().replace(/[↑↓↕]/g, "").trim())).toEqual(["Age", "Name"]);
+    expect(w.find("tbody tr").findAll("td").map((td) => td.text())).toEqual(["41", "Alex"]);
   });
 });
 

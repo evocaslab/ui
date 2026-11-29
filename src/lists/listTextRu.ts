@@ -49,6 +49,8 @@ export const LIST_TEXT_RU: ListText = {
   noLane: "(нет)",
   widgetFilteredBy: "Отфильтровано: {filters}",
   columnsReset: "Сбросить столбцы",
+  columnMoveUp: "Переместить {n} выше",
+  columnMoveDown: "Переместить {n} ниже",
   sortBy: "Сортировать по",
   sortAdd: "Добавить уровень сортировки",
   groupFind: "Поиск",
