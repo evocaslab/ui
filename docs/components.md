@@ -1174,7 +1174,7 @@ Accessibility:
 
 ## UiCopyButton, UiRelativeTime
 
-Copy a value with one real button that says what happened, and show when something happened as "5 minutes ago" with the exact time one hover or focus away.
+Copy a value with one real button that says what happened, and show when something happened as "5 minutes ago" with the exact time one hover, focus or tap away.
 
 ### UiCopyButton
 
@@ -1191,7 +1191,7 @@ Events: `copied`, `failed`
 
 ### UiRelativeTime
 
-"3 days ago" for the time of an event, in a real `<time datetime>`. The exact date and time are the tooltip and part of the accessible name ("3 days ago, 2 Nov 2026, 10:15"), and the element is focusable so a keyboard user reaches them. Not for business dates (a report date): keep those absolute. `locale` defaults to the page language. `absoluteAfterDays` (off by default) shows a short date ("12 Oct", with the year when it is another year) once the value is further than that many days from now, in either direction; the text before and after stays in `aria-label`. A day-only value (`YYYY-MM-DD`) is that calendar day in every time zone: it ages in whole days and its exact form is the date alone. `empty` is the text for an empty or invalid value; without it nothing is rendered. `timeZone` (an IANA name such as "Europe/Kyiv") is the zone of the exact date and time in the tooltip and the accessible name; without it the viewer's own zone. A day-only value ignores it.
+"3 days ago" for the time of an event, in a real `<time datetime>`. The exact date and time are part of the accessible name ("3 days ago, 2 Nov 2026, 10:15") and show in a bubble on hover, on keyboard focus and on a tap (touch), closed by Escape, blur or leaving; the bubble is `aria-hidden` because the name already carries it. Not for business dates (a report date): keep those absolute. `locale` defaults to the page language. `absoluteAfterDays` (off by default) shows a short date ("12 Oct", with the year when it is another year) once the value is further than that many days from now, in either direction; the text before and after stays in `aria-label`. A day-only value (`YYYY-MM-DD`) is that calendar day in every time zone: it ages in whole days and its exact form is the date alone. `empty` is the text for an empty or invalid value; without it nothing is rendered. `timeZone` (an IANA name such as "Europe/Kyiv") is the zone of the exact date and time in the tooltip and the accessible name; without it the viewer's own zone. A day-only value ignores it.
 
 Usage: `<UiRelativeTime>` (demo page: [UiCopyButton, UiRelativeTime](examples.md#uicopybutton-uirelativetime)).
 
@@ -1206,6 +1206,7 @@ Usage: `<UiRelativeTime>` (demo page: [UiCopyButton, UiRelativeTime](examples.md
 Keyboard:
 
 - The copy button and the time are in the tab order; Enter or Space copies. Focus stays where it was.
+- Focusing the time (or tapping it) shows the exact date and time in a bubble; Escape or moving focus away hides it.
 
 Accessibility:
 

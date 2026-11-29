@@ -76,7 +76,7 @@ describe("UiCopyButton", () => {
 
 describe("UiRelativeTime timeZone", () => {
   it("shows the exact time in the chosen zone", () => {
-    const at = (timeZone: string) => mount(UiRelativeTime, { value: "2026-11-02T23:30:00Z", locale: "en-GB", timeZone }).attributes("title");
+    const at = (timeZone: string) => mount(UiRelativeTime, { value: "2026-11-02T23:30:00Z", locale: "en-GB", timeZone }).get(".ui-tooltip__bubble").text();
     expect(at("UTC")).toContain("23:30:00");
     expect(at("Asia/Tokyo")).toContain("08:30:00");
   });
@@ -103,13 +103,42 @@ describe("relativeTime and UiRelativeTime", () => {
     expect(time.attributes("datetime")).toBe("2026-11-02T11:58:00.000Z");
     expect(time.attributes("tabindex")).toBe("0");
     expect(time.attributes("aria-label")).toContain("2 minutes ago, ");
-    expect(time.attributes("title")).toBeTruthy();
+    expect(wrapper.get(".ui-tooltip__bubble").text()).toBeTruthy();
     vi.advanceTimersByTime(180_000);
     await nextTick();
     expect(wrapper.get("time").text()).toBe("5 minutes ago");
     vi.useRealTimers();
     const result = await axe.run(wrapper.element as HTMLElement, axeOptions);
     expect(result.violations).toEqual([]);
+  });
+
+  it("shows the exact time on keyboard focus and on a tap, hides it on blur and Escape; axe stays clean", async () => {
+    const wrapper = mount(UiRelativeTime, { value: "2026-11-02T23:30:00Z", locale: "en-GB", timeZone: "UTC" });
+    const time = wrapper.get("time");
+    const bubble = () => wrapper.get(".ui-tooltip__bubble");
+    expect(bubble().isVisible()).toBe(false);
+    expect(bubble().attributes("aria-hidden")).toBe("true");
+    (time.element as HTMLElement).focus();
+    await nextTick();
+    expect(bubble().attributes("hidden")).toBeUndefined();
+    expect(bubble().text()).toContain("23:30:00");
+    const escape = new KeyboardEvent("keydown", { key: "Escape", bubbles: true });
+    const parentHeard = vi.fn();
+    wrapper.element.parentElement?.addEventListener("keydown", parentHeard);
+    time.element.dispatchEvent(escape);
+    await nextTick();
+    expect(bubble().attributes("hidden")).toBeDefined();
+    expect(parentHeard).not.toHaveBeenCalled();
+    time.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(parentHeard).toHaveBeenCalledOnce();
+    await time.trigger("click");
+    expect(bubble().attributes("hidden")).toBeUndefined();
+    const result = await axe.run(wrapper.element as HTMLElement, axeOptions);
+    expect(result.violations).toEqual([]);
+    (time.element as HTMLElement).blur();
+    await nextTick();
+    expect(bubble().attributes("hidden")).toBeDefined();
+    expect(time.attributes("datetime")).toBe("2026-11-02T23:30:00.000Z");
   });
 
   it("renders nothing for a value that is not a date", () => {
@@ -130,13 +159,14 @@ describe("relativeTime and UiRelativeTime", () => {
   it("treats a day-only value as that day in any zone and ages it in whole days", () => {
     vi.useFakeTimers();
     vi.setSystemTime(now);
-    const old = mount(UiRelativeTime, { value: "2026-10-12", locale: "en", absoluteAfterDays: 7 }).get("time");
+    const oldWrapper = mount(UiRelativeTime, { value: "2026-10-12", locale: "en", absoluteAfterDays: 7 });
+    const old = oldWrapper.get("time");
     expect(old.text()).toBe("Oct 12");
     expect(old.attributes("datetime")).toBe("2026-10-12");
-    expect(old.attributes("title")).toBe("Oct 12, 2026");
-    const recent = mount(UiRelativeTime, { value: "2026-11-01", locale: "en" }).get("time");
-    expect(recent.text()).toBe("yesterday");
-    expect(recent.attributes("title")).toBe("Nov 1, 2026");
+    expect(oldWrapper.get(".ui-tooltip__bubble").text()).toBe("Oct 12, 2026");
+    const recentWrapper = mount(UiRelativeTime, { value: "2026-11-01", locale: "en" });
+    expect(recentWrapper.get("time").text()).toBe("yesterday");
+    expect(recentWrapper.get(".ui-tooltip__bubble").text()).toBe("Nov 1, 2026");
     expect(mount(UiRelativeTime, { value: "2026-11-02", locale: "en" }).get("time").text()).toBe("today");
     vi.useRealTimers();
   });
