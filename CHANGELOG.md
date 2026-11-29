@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.60.0] - 2026-11-29
+
 ### Added
 
 - `UiColumnsMenu` reorders columns: each shown column has "up" and "down" buttons (named "Move {column} up/down",
