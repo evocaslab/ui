@@ -22,7 +22,8 @@ export interface Pin {
  * Where the pins live. Both methods may return a promise: until `read` resolves `usePins` shows no pins (`ready` is
  * false) and ignores changes, and a failed read or write sets `error` instead of throwing. `write` gets the whole list,
  * in order, every time. `write` may return `{ version }` (`StoreWriteResult`): the next write gets it back, and when
- * the store refuses a stale write by rejecting, the pins are read again so the other device's change shows.
+ * the store refuses such a versioned write by rejecting, the pins are read again so the other device's change shows
+ * (a rejected write without a version puts back the last accepted list, as before).
  */
 export interface PinsStore {
   read: () => MaybePromise<Pin[]>;
@@ -85,6 +86,7 @@ function pinWriter(store: PinsStore, pins: Ref<readonly Pin[]>, error: Ref<unkno
   let accepted: readonly Pin[] = [];
   // The version the store's last write returned; passed back on the next write, dropped when a write is refused.
   let version: string | undefined;
+  let sent: string | undefined;
   let chain: Promise<void> = Promise.resolve();
   const loaded = (list: readonly Pin[]): void => {
     accepted = list;
@@ -99,6 +101,7 @@ function pinWriter(store: PinsStore, pins: Ref<readonly Pin[]>, error: Ref<unkno
       chain = chain
         .then(async () => {
           const snapshot = pins.value;
+          sent = version;
           version = versionOf(await store.write([...snapshot], version)) ?? version;
           accepted = snapshot;
           error.value = null;
@@ -106,8 +109,9 @@ function pinWriter(store: PinsStore, pins: Ref<readonly Pin[]>, error: Ref<unkno
         .catch(async (reason: unknown) => {
           error.value = reason;
           pins.value = accepted;
+          if (sent === undefined) return;
+          // A versioned write refused (stale): show what the store holds now, so another device's change is kept.
           version = undefined;
-          // Refused (stale, or the server failed): show what the store holds now, so another device's change is kept.
           await Promise.resolve(store.read()).then((list) => {
             loaded(list.filter(isPin));
           }, () => undefined);

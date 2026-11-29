@@ -103,8 +103,8 @@ export function versionOf(result: unknown): string | undefined {
  * Where a list's saved views live. The default keeps them in this browser; an app that wants them on the server
  * (shared across devices) passes its own store. Every method may return a promise: until `read` resolves the list
  * shows no views (`SavedViews.ready` is false), and a failed read or write sets `SavedViews.error` instead of throwing.
- * `write` may return `{ version }` (`StoreWriteResult`): the next write gets it back, and when the store refuses a
- * stale write by rejecting, the list is read again so the other device's change shows instead of being lost.
+ * `write` may return `{ version }` (`StoreWriteResult`): the next write gets it back, and when the store refuses such a
+ * versioned write by rejecting, the list is read again so the other device's change shows instead of being lost.
  */
 export interface SavedViewsStore {
   read: (id: string) => MaybePromise<SavedView[]>;
@@ -226,12 +226,20 @@ function persister(id: string, store: SavedViewsStore, state: ViewsState): Persi
         return;
       }
       const snapshot = state.views.value;
-      write(() => {
-        const result = store.write(id, snapshot, version);
-        if (isPromiseLike(result)) return Promise.resolve(result).then(keep);
-        keep(result);
-        return result;
-      }, reread);
+      let sent: string | undefined;
+      write(
+        () => {
+          sent = version;
+          const result = store.write(id, snapshot, version);
+          if (isPromiseLike(result)) return Promise.resolve(result).then(keep);
+          keep(result);
+          return result;
+        },
+        () => {
+          // Only a refused versioned write re-reads; without versions the views stay in memory, as before.
+          if (sent !== undefined) reread();
+        },
+      );
     },
     persistDefault(name) {
       if (state.readFailed) return;
