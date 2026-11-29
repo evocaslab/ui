@@ -543,19 +543,21 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "pins",
-    title: "UiPinToggle, usePins",
+    title: "UiPinToggle, UiPinnedLinks, usePins",
     summary:
       "Pins: the pages a user keeps one click away. usePins holds the list over a store (this browser by default, the app's server store for every device) and UiPinToggle is the pin button of a page or a saved view.",
-    exports: ["UiPinToggle", "usePins", "browserPinsStore"],
+    exports: ["UiPinToggle", "UiPinnedLinks", "usePins", "browserPinsStore"],
     advanced: ["browserPinsStore"],
     examples: ["PinsExample.vue"],
     keyboard: [
       "UiPinToggle is one native button: Tab reaches it, Enter or Space pins or unpins. When the pins are full it stays in the Tab order and its tooltip says why.",
+      "UiPinnedLinks: Tab goes link, menu button, next link. The menu opens with Enter or Space; Escape closes it and returns focus to its button. After a move focus stays on the moved pin's move button; after unpin it goes to the next pin's menu. Rename: Enter saves, Escape cancels.",
     ],
     a11y: [
       "A toggle button (aria-pressed) whose name says the action and the page ('Pin Orders: board'); the icon is decorative and fills when pinned, so the state is not colour alone.",
       "When full it is aria-disabled, not disabled, so it keeps focus and hover and the reason in its tooltip can be read; aria-busy while the store writes. The target is 44 px.",
       "A change shows at once; a failed write puts back the last list the store accepted and sets error for the app to show.",
+      "UiPinnedLinks is a nav landmark named 'Pinned pages'; the current page's chip has aria-current=page (bold, underlined, SelectedItem in forced colours). A pin the user may not open is hidden; one that no longer exists is struck through, is not a link, and a notice offers to remove them: nothing is removed until the user says so.",
     ],
   },
   {

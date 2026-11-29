@@ -6,7 +6,6 @@ request: R-2611271219-ef21
 area: components
 size: s
 priority: 8
-depends_on: [B-261129-pins-store-and-toggle]
 outcome: a server store can refuse a stale write of pins or saved views from another device, and the composables read again instead of losing the other change
 ---
 

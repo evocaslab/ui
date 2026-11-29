@@ -246,6 +246,7 @@ Short binding versions of three HQ practices.
 - The visual baselines allow a 1 % pixel diff, and `--update-snapshots` rewrites only failing shots: a small text
   change on a page passes and keeps the old PNG. Regenerate a page you changed with
   `npx playwright test e2e/visual.spec.ts --grep='<slug> matches' --update-snapshots=all` (B-261127-list-text-demo-provide).
+  A new demo page needs the same command before the ship: without its baselines the ship's phone-width stage fails.
 - A test that renders a generic component (`UiDataTable`, `generic="T"`) through `h()` gets `T = unknown` and fails
   vue-tsc: write that consumer as a small SFC fixture under `tests/fixtures/` (the template infers `T`), never a cast.
   To fake the clipboard, define only `navigator.clipboard` (`Object.defineProperty`, removed in `afterEach`): a

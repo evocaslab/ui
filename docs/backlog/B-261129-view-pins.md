@@ -6,7 +6,6 @@ request: R-2611271219-ef21
 area: components
 size: s
 priority: 10
-depends_on: [B-261129-pins-store-and-toggle]
 outcome: a pin keeps a page's filters and sort by pointing at a saved view, so the pin stays small and follows edits of the view
 ---
 

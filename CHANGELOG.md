@@ -13,6 +13,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   failed write puts back the last list the store accepted. `UiPinToggle` is the pin button (`aria-pressed`; when full
   it is `aria-disabled` and its tooltip says why).
 
+- `UiPinnedLinks`: the pins bar (a "Pinned pages" nav of link chips, each with a menu to rename, move earlier or
+  later, and unpin; `aria-current` on the page shown now). With `isAccessible`, a forbidden pin is hidden and a gone
+  one greyed with a "Remove them" notice; nothing is removed until the user says so. Ten new list texts (`pinsBar`,
+  `pinMenu`, `pinRename`, ...) in English, Ukrainian and Russian.
+
 - `encodeLocation` / `decodeLocation` and the `StoredLocation` type: the stored-location codec (a page id plus sorted,
   allow-listed query keys) for the start page, pins and saved-view links. `encodeStartPage`, `decodeStartPage` and
   `StartPageValue` stay as the same functions and type under their old names.

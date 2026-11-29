@@ -228,6 +228,8 @@ export type { StartPageChoice, StartPageOptions, StartPageRoute, StartPageValue 
 export { decodeLocation, encodeLocation } from "./shell/location";
 export type { StoredLocation } from "./shell/location";
 export { default as UiPinToggle } from "./UiPinToggle.vue";
+export { default as UiPinnedLinks } from "./UiPinnedLinks.vue";
+export type { PinAccess } from "./UiPinnedLinks.vue";
 export { browserPinsStore, usePins } from "./shell/pins";
 export type { Pin, Pins, PinsOptions, PinsStore } from "./shell/pins";
 export { default as UiCopyButton } from "./UiCopyButton.vue";
