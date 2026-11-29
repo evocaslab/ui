@@ -1,7 +1,7 @@
 import { flushPromises, type VueWrapper } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
-import { defineComponent, h, ref } from "vue";
+import { defineComponent, h, ref, type Component } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
 import { defineList, UiListToolbar, useList, type List } from "../src";
@@ -25,6 +25,9 @@ const definition = defineList<Row>({
   ],
 });
 
+// A generic SFC through h() infers R = unknown; the plain Component type takes any list (as in listToolbar.test.ts).
+const Toolbar: Component = UiListToolbar;
+
 async function setup(): Promise<{ wrapper: VueWrapper; list: List<Row> }> {
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: { render: () => null } }] });
   await router.push("/");
@@ -33,7 +36,7 @@ async function setup(): Promise<{ wrapper: VueWrapper; list: List<Row> }> {
   const Host = defineComponent({
     setup() {
       list = useList(definition, { rows: ref([]), total: ref(0), error: ref<unknown>(null) });
-      return () => h(UiListToolbar, { list });
+      return () => h(Toolbar, { list });
     },
   });
   const wrapper = mountAttached(Host, { global: { plugins: [router] } });
