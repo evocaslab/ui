@@ -1,7 +1,7 @@
 ---
 id: B-261122-app-shell-adoption
 status: blocked
-blocked_by: evocaslab/ui#28
+blocked_by: evocaslab/hq#253
 requested: 2026-11-22
 area: review
 size: m
@@ -17,7 +17,7 @@ swap) and `B-261123-shell-bare-and-bar-token` (landed, `21f9973`, before the fre
 
 - The client app: done on branch `feat/app-shell-adoption` in its repo (gate passed, no browser check), NOT
   landed: it drops the Alt+M hidden-menu mode (the lib has no hidden state, `B-261122-shell-hidden-menu`). Waiting for
-  the answer to [evocaslab/ui#28](https://github.com/evocaslab/ui/issues/28); then land it in that app by its rules
+  the answer to [evocaslab/hq#253](https://github.com/evocaslab/hq/issues/253); then land it in that app by its rules
   (full gate on the merged tree, `just a11y`, smoke). Lib gaps: `B-261123-shell-content-width-and-missing-text`.
 - linguasensei: registered as `disabled` (R-2611221332-887c, not worked on); replace the hand-rolled rail footer and top bar with the shell; keep the app's nav entries and brand in
   the `nav` and `brand` slots (teleporto's `web/src/App.vue` and optiomni's are the reference).

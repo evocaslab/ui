@@ -30,4 +30,4 @@ Nothing is left for an agent here:
   `ui-demo-build.timer` in `infra/services.yaml`. It needs the maintainer's tag-bound auth key, installing the units and
   `enabled: true`: manual action evocaslab/hq#49. Delete this item when that is done and the demo answers on
   its private tailnet URL (HQ `infra/web-apps.yaml`).
-- Step 2 (public hosting) is asked as maintainer-question evocaslab/ui#18; act on the answer on a branch.
+- Step 2 (public hosting) is asked as maintainer-question evocaslab/hq#252 (moved from the archived ui-history); act on the answer on a branch.

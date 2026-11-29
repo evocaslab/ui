@@ -63,9 +63,9 @@ README. HQ's pin is v0.25.0. Kept, because the look still differs from Vuetify a
 - Done in v0.32.0: `UiLoadSection` `testid` (`-skeleton` / `-error`) and `icon` slot; `UiRelativeTime` `timeZone`.
 - Earlier (v0.30.0-0.31.0): day-only, `absoluteAfterDays`, `empty`; `UiConfirmDialog` busy, error, field slot, subtitle, icons;
   `useAutoRefresh` options; `UiRefreshButton` `updatedAt`; `usePageTitle` parts and the owner-restore fix.
-- Asked (safe default taken: nothing built): [#5](https://github.com/evocaslab/ui/issues/5) `UiConfirmDialog` close guard,
-  [#6](https://github.com/evocaslab/ui/issues/6) `UiStatCard` header variant,
-  [#7](https://github.com/evocaslab/ui/issues/7) tap-to-open exact time in `UiRelativeTime`.
+- Asked (safe default taken: nothing built): [hq#248](https://github.com/evocaslab/hq/issues/248) `UiConfirmDialog` close guard,
+  [hq#249](https://github.com/evocaslab/hq/issues/249) `UiStatCard` header variant,
+  [hq#250](https://github.com/evocaslab/hq/issues/250) tap-to-open exact time in `UiRelativeTime`.
 - Still open without a question yet: a Vuetify look for `UiPasswordField` / `UiTextField` (floating label, filled),
   shell rail mode and nav badges, `UiRefreshButton` and `UiPageHeader` Vuetify-style views.
 
