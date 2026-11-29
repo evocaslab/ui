@@ -26,7 +26,7 @@ SUPPRESSION: Final = re.compile(
     r"noqa|type:\s*ignore|pyright:\s*ignore|eslint-disable|@ts-ignore|@ts-expect-error|#\[allow\(",
 )
 REASON: Final = re.compile(r"\s(--|-|—)\s+\S|\sbecause\s|\sreason:")
-ASSERTION: Final = re.compile(r"\bassert\b|\bassert_\w*!?\(|\bexpect\(|\bassert[A-Z]\w*\(")
+ASSERTION: Final = re.compile(r"\bassert\b|\bassert_\w*!?\(|\bexpect(?:\.(?:poll|soft|element))?\(|\bassert[A-Z]\w*\(")
 TEST_CASE: Final = re.compile(r"^\s*(def test_|async def test_|#\[test\]|#\[tokio::test\]|\s*(it|test)\()")
 TIMEOUT: Final = re.compile(r"timeout\w*\W{1,4}(\d+)", re.IGNORECASE)
 GATE_FILES: Final = re.compile(r"(^|/)(\.pre-commit-config\.yaml|justfile|[\w-]+\.just|gate\.sh|\.github/.*\.ya?ml)$")
