@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.61.0] - 2026-11-29
+
 ### Added
 
 - Desktop app pieces (B-261129-app-generic-pieces), for a page that runs in a Tauri shell or a browser:
