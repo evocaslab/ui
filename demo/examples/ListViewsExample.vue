@@ -3,17 +3,16 @@ import { computed, ref, watchEffect } from "vue";
 
 import { defineList, UiListToolbar, UiListView, useList } from "@evocaslab/ui";
 
+import { demoData } from "../data";
+
 interface Task {
   id: string;
   title: string;
   status: string;
 }
 
-const all: Task[] = Array.from({ length: 23 }, (_, index) => ({
-  id: String(index + 1),
-  title: `Task ${index + 1}`,
-  status: ["open", "doing", "done"][index % 3] ?? "open",
-}));
+// 23 tasks from the demo's data: "Task 1" to "Task 23", open, doing and done in turn.
+const all: Task[] = [...demoData.tasks];
 
 const definition = defineList<Task>({
   id: "demo.views",

@@ -11,18 +11,10 @@ import {
   type SortLevel,
 } from "@evocaslab/ui";
 
-interface Person {
-  id: string;
-  name: string;
-  role: string;
-  age: number;
-}
+// People (id, name, role, age) from the demo's data: Alex Kim, Sam Lee, Robin Ode.
+import { demoData, type DemoPerson as Person } from "../data";
 
-const people: Person[] = [
-  { id: "1", name: "Alex Kim", role: "Admin", age: 41 },
-  { id: "2", name: "Sam Lee", role: "Editor", age: 29 },
-  { id: "3", name: "Robin Ode", role: "Editor", age: 35 },
-];
+const people = demoData.people;
 const defs = [
   { key: "name", label: "Name", locked: true },
   { key: "role", label: "Role" },

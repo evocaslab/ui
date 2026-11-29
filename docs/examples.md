@@ -485,18 +485,10 @@ import { computed, ref } from "vue";
 
 import { defineList, selectedIds, UiListToolbar, UiListView, useList } from "@evocaslab/ui";
 
-interface Place {
-  id: string;
-  name: string;
-  country: string;
-}
+// Places (id, name, country) from the demo's data: Kyiv, Lviv, Kraków, Vienna.
+import { demoData, type DemoPlace as Place } from "../data";
 
-const places: Place[] = [
-  { id: "kyiv", name: "Kyiv", country: "Ukraine" },
-  { id: "lviv", name: "Lviv", country: "Ukraine" },
-  { id: "krakow", name: "Kraków", country: "Poland" },
-  { id: "vienna", name: "Vienna", country: "Austria" },
-];
+const places = demoData.places;
 
 // `selectable` shows the row checkboxes and the selection bar without bulk actions: the page acts on the picked rows
 // itself (here an export button outside the list) and reads them with `selectedIds(list)`.
@@ -690,17 +682,16 @@ import { computed, ref, watchEffect } from "vue";
 
 import { defineList, UiListToolbar, UiListView, useList } from "@evocaslab/ui";
 
+import { demoData } from "../data";
+
 interface Task {
   id: string;
   title: string;
   status: string;
 }
 
-const all: Task[] = Array.from({ length: 23 }, (_, index) => ({
-  id: String(index + 1),
-  title: `Task ${index + 1}`,
-  status: ["open", "doing", "done"][index % 3] ?? "open",
-}));
+// 23 tasks from the demo's data: "Task 1" to "Task 23", open, doing and done in turn.
+const all: Task[] = [...demoData.tasks];
 
 const definition = defineList<Task>({
   id: "demo.views",
@@ -1168,25 +1159,10 @@ import { ref, watchEffect } from "vue";
 
 import { defineList, UiConfirmHost, UiListPaging, UiListToolbar, UiListView, useList } from "@evocaslab/ui";
 
-interface Ticket {
-  id: string;
-  title: string;
-  owner: string;
-  status: string;
-  team: string;
-  opened: string;
-}
+// 1,000 tickets (id, title, owner, status, team, opened) from the demo's data (`?data=worst` swaps them).
+import { demoData, type DemoTicket as Ticket } from "../data";
 
-const STATUSES = ["open", "waiting", "closed"];
-const TEAMS = ["Billing", "Platform", "Mobile", "Support"];
-const all: Ticket[] = Array.from({ length: 1000 }, (_, index) => ({
-  id: `T-${String(index + 1).padStart(4, "0")}`,
-  title: `Ticket ${String(index + 1)}: ${index % 3 === 0 ? "export fails for a large report with many filters" : "login page slow"}`,
-  owner: `Person ${String((index % 23) + 1)}`,
-  status: STATUSES[index % 3] ?? "open",
-  team: TEAMS[index % 4] ?? "Support",
-  opened: `2026-${String((index % 12) + 1).padStart(2, "0")}-${String((index % 28) + 1).padStart(2, "0")}`,
-}));
+const all = demoData.tickets;
 const log: string[] = [];
 
 const definition = defineList<Ticket>({
@@ -1399,6 +1375,8 @@ import { ref } from "vue";
 
 import { defineList, UiListToolbar, UiListView, UserFacingError, useList, type BulkResult } from "@evocaslab/ui";
 
+import { demoData } from "../data";
+
 interface Order {
   id: string;
   customer: string;
@@ -1408,22 +1386,13 @@ interface Order {
   total: number;
 }
 
-const CITIES = ["Kyiv", "Lviv", "Odesa"];
 const STATUSES = [
   { value: "new", label: "New" },
   { value: "packed", label: "Packed" },
   { value: "sent", label: "Sent" },
 ];
-const rows = ref<Order[]>(
-  Array.from({ length: 12 }, (_, index) => ({
-    id: `O-${String(index + 1).padStart(3, "0")}`,
-    customer: `Customer ${String(index + 1)}`,
-    city: CITIES[index % 3] ?? "Kyiv",
-    status: STATUSES[index % 3]?.value ?? "new",
-    paid: index % 2 === 0,
-    total: 100 + index * 15,
-  })),
-);
+// 12 orders from the demo's data: O-001 to O-012 in Kyiv, Lviv and Odesa.
+const rows = ref<Order[]>([...demoData.orders]);
 
 /** The page's save: replace the row (a real page sends it to the server). An empty name is refused with a reason. */
 function update(row: Order, patch: Partial<Order>): Promise<void> {
@@ -1476,7 +1445,7 @@ const definition = defineList<Order>({
   ],
 });
 
-const list = useList(definition, { rows, total: ref(12) });
+const list = useList(definition, { rows, total: ref(rows.value.length) });
 </script>
 
 <template>
@@ -2384,6 +2353,10 @@ import { ref } from "vue";
 import { UiUserMenu } from "@evocaslab/ui";
 import type { ThemePreference } from "@evocaslab/ui";
 
+// The signed-in account from the demo's data: Alex Example, alex@example.com, no photo.
+import { demoData } from "../data";
+
+const account = demoData.account;
 const theme = ref<ThemePreference>("system");
 const locale = ref("en");
 const locales = [
@@ -2400,8 +2373,9 @@ const log = ref("Nothing happened.");
     <UiUserMenu
       v-model:theme="theme"
       v-model:locale="locale"
-      name="Alex Example"
-      email="alex@example.com"
+      :name="account.name"
+      :email="account.email"
+      :avatar-url="account.avatarUrl"
       :locales="locales"
       :page="{ version: '1.2.0', build: 'a1b2c3' }"
       :server="{ version: update ? '1.3.0' : '1.2.0', build: 'd4e5f6' }"
@@ -3375,13 +3349,12 @@ import { ref } from "vue";
 
 import { UiBusyOverlay, UiStatCard, UiSummaryChips } from "@evocaslab/ui";
 
+import { demoData } from "../data";
+
 const filter = ref<string | undefined>("failed");
 const busy = ref(false);
-const items = [
-  { key: "failed", label: "Failed", count: 3 },
-  { key: "waiting", label: "Waiting", count: 7 },
-  { key: "done", label: "Done", count: 120 },
-];
+// Failed 3, Waiting 7, Done 120 from the demo's data.
+const items = demoData.stats;
 function save(): void {
   busy.value = true;
   setTimeout(() => {
@@ -4440,18 +4413,10 @@ import {
   type SortLevel,
 } from "@evocaslab/ui";
 
-interface Person {
-  id: string;
-  name: string;
-  role: string;
-  age: number;
-}
+// People (id, name, role, age) from the demo's data: Alex Kim, Sam Lee, Robin Ode.
+import { demoData, type DemoPerson as Person } from "../data";
 
-const people: Person[] = [
-  { id: "1", name: "Alex Kim", role: "Admin", age: 41 },
-  { id: "2", name: "Sam Lee", role: "Editor", age: 29 },
-  { id: "3", name: "Robin Ode", role: "Editor", age: 35 },
-];
+const people = demoData.people;
 const defs = [
   { key: "name", label: "Name", locked: true },
   { key: "role", label: "Role" },

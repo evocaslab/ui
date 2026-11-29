@@ -241,6 +241,19 @@ describe("UiUserMenu", () => {
     expect(photo.find("img.ui-usermenu__avatar").attributes("alt")).toBe("");
   });
 
+  it("shows the initials when the avatar image fails to load, and tries a new URL again", async () => {
+    const url = ref("/missing.png");
+    const host = defineComponent({ setup: () => () => h(UiUserMenu, { name: "Alex Kim", avatarUrl: url.value }) });
+    const photo = mountAttached(host);
+    await photo.find("img.ui-usermenu__avatar").trigger("error");
+    expect(photo.find("img").exists()).toBe(false);
+    expect(photo.find(".ui-usermenu__initials").text()).toBe("AK");
+    url.value = "/other.png";
+    await nextTick();
+    expect(photo.find("img.ui-usermenu__avatar").exists()).toBe(true);
+    expect((await axe.run(photo.element, axeOptions)).violations).toEqual([]);
+  });
+
   it("has the 44 px button, a phone-safe panel width and CSS variables to customize", async () => {
     const { readFileSync } = await import("node:fs");
     const { resolve } = await import("node:path");

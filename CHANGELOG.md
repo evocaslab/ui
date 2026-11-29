@@ -14,8 +14,16 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   undefined for a plain label). Shows the time in a given zone (`<time datetime>`), who, action and item, details on
   demand per row, facet filters with counts (actor, action, item type) and a time range, Load older entries, and the
   loading, empty and error states. New shell texts `audit*` (English defaults) (B-261127-ui-audit-log-component).
+- Demo: one data boundary (`demo/data/`) and a dev-only `?data=worst|empty|one` switch that swaps every example's
+  records for the worst-case fixture (catalogue: `docs/worst-case-data.md`), off in the public docs build; the
+  `e2e/worst-case.spec.ts` check opens every page with it at 320 px and 200 % text (B-261128-ui-worst-case-demo-data).
 
 ### Fixed
+
+- `UiUserMenu` shows the initials when the avatar image fails to load, like `UiAvatar`, and tries a new `avatarUrl`
+  again; it showed a broken image before.
+- The row actions menu (`UiRowActions` as a menu) sizes its open panel to its labels (capped at 20rem): at 200 % text
+  it stayed as narrow as the table column and cut "Assign to me", "Close" and "Delete" past their buttons.
 
 - `UiErrorSnack` and `UiBanner` keep their live region (`role="alert"` / `role="status"`) in the page while empty or
   hidden and fill it, so screen readers that skip a region inserted with its text announce the first message too

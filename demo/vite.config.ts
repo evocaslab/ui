@@ -51,7 +51,8 @@ export default defineConfig({
   root: here("."),
   base: "./",
   plugins: [vue(), stamp.plugin, siteHead],
-  define: stamp.define,
+  // The `?data=worst|empty|one` switch (demo/data/index.ts) is a dev and test aid: the public site is built without it.
+  define: { ...stamp.define, __DEMO_DATA_SWITCH__: JSON.stringify(siteUrl === "") },
   resolve: { alias: { "@evocaslab/ui": here("../src/index.ts") } },
   // A worktree's node_modules may be a link into another checkout: let the dev server serve the real path
   // (the icon font is a file there), or Vite answers 403 and every icon is blank.

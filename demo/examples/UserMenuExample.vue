@@ -4,6 +4,10 @@ import { ref } from "vue";
 import { UiUserMenu } from "@evocaslab/ui";
 import type { ThemePreference } from "@evocaslab/ui";
 
+// The signed-in account from the demo's data: Alex Example, alex@example.com, no photo.
+import { demoData } from "../data";
+
+const account = demoData.account;
 const theme = ref<ThemePreference>("system");
 const locale = ref("en");
 const locales = [
@@ -20,8 +24,9 @@ const log = ref("Nothing happened.");
     <UiUserMenu
       v-model:theme="theme"
       v-model:locale="locale"
-      name="Alex Example"
-      email="alex@example.com"
+      :name="account.name"
+      :email="account.email"
+      :avatar-url="account.avatarUrl"
       :locales="locales"
       :page="{ version: '1.2.0', build: 'a1b2c3' }"
       :server="{ version: update ? '1.3.0' : '1.2.0', build: 'd4e5f6' }"

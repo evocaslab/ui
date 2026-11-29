@@ -3,25 +3,10 @@ import { ref, watchEffect } from "vue";
 
 import { defineList, UiConfirmHost, UiListPaging, UiListToolbar, UiListView, useList } from "@evocaslab/ui";
 
-interface Ticket {
-  id: string;
-  title: string;
-  owner: string;
-  status: string;
-  team: string;
-  opened: string;
-}
+// 1,000 tickets (id, title, owner, status, team, opened) from the demo's data (`?data=worst` swaps them).
+import { demoData, type DemoTicket as Ticket } from "../data";
 
-const STATUSES = ["open", "waiting", "closed"];
-const TEAMS = ["Billing", "Platform", "Mobile", "Support"];
-const all: Ticket[] = Array.from({ length: 1000 }, (_, index) => ({
-  id: `T-${String(index + 1).padStart(4, "0")}`,
-  title: `Ticket ${String(index + 1)}: ${index % 3 === 0 ? "export fails for a large report with many filters" : "login page slow"}`,
-  owner: `Person ${String((index % 23) + 1)}`,
-  status: STATUSES[index % 3] ?? "open",
-  team: TEAMS[index % 4] ?? "Support",
-  opened: `2026-${String((index % 12) + 1).padStart(2, "0")}-${String((index % 28) + 1).padStart(2, "0")}`,
-}));
+const all = demoData.tickets;
 const log: string[] = [];
 
 const definition = defineList<Ticket>({

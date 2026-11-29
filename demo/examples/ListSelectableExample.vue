@@ -3,18 +3,10 @@ import { computed, ref } from "vue";
 
 import { defineList, selectedIds, UiListToolbar, UiListView, useList } from "@evocaslab/ui";
 
-interface Place {
-  id: string;
-  name: string;
-  country: string;
-}
+// Places (id, name, country) from the demo's data: Kyiv, Lviv, Kraków, Vienna.
+import { demoData, type DemoPlace as Place } from "../data";
 
-const places: Place[] = [
-  { id: "kyiv", name: "Kyiv", country: "Ukraine" },
-  { id: "lviv", name: "Lviv", country: "Ukraine" },
-  { id: "krakow", name: "Kraków", country: "Poland" },
-  { id: "vienna", name: "Vienna", country: "Austria" },
-];
+const places = demoData.places;
 
 // `selectable` shows the row checkboxes and the selection bar without bulk actions: the page acts on the picked rows
 // itself (here an export button outside the list) and reads them with `selectedIds(list)`.
