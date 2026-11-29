@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-11-29
+
 ### Added
 
 - `UiAuditLog` and `useAuditLog`: the activity log every app shares, built on the list parts (`UiListToolbar`,
