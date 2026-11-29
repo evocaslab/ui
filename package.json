@@ -5,7 +5,9 @@
   "description": "evocaslab shared Vue components: ui",
   "private": true,
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "types": "./src/index.ts",
   "exports": {
     ".": {
