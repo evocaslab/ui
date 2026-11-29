@@ -234,6 +234,13 @@ export interface ListText {
   pinGone: string;
   pinsGone: string;
   pinsRemoveGone: string;
+  /** The saved views menu's pin button of a view ({n}: the view's name). */
+  pinView: string;
+  unpinView: string;
+  /** Saves the current search, sort and filters as a view and pins it. */
+  saveViewAndPin: string;
+  /** Why no pin can be added ({n}: the most pins a user may keep). */
+  pinsFull: string;
 }
 
 export const DEFAULT_LIST_TEXT: ListText = {
@@ -431,6 +438,10 @@ export const DEFAULT_LIST_TEXT: ListText = {
   pinGone: "{n} can no longer open",
   pinsGone: "Pins that can no longer open: {n}",
   pinsRemoveGone: "Remove them",
+  pinView: "Pin view {n}",
+  unpinView: "Unpin view {n}",
+  saveViewAndPin: "Save view and pin",
+  pinsFull: "You can keep up to {n} pins",
 };
 
 const DATE_TEXT_FIELD: Record<string, keyof ListText> = {

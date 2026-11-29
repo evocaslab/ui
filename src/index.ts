@@ -232,6 +232,8 @@ export { default as UiPinnedLinks } from "./UiPinnedLinks.vue";
 export type { PinAccess } from "./UiPinnedLinks.vue";
 export { browserPinsStore, usePins } from "./shell/pins";
 export type { Pin, Pins, PinsOptions, PinsStore } from "./shell/pins";
+export { applyViewPin, parseViewPin, viewPinAccess, viewPinLocation } from "./shell/viewPins";
+export type { ViewPin } from "./shell/viewPins";
 export { default as UiCopyButton } from "./UiCopyButton.vue";
 export { default as UiExternalLink } from "./UiExternalLink.vue";
 export { default as UiTooltip } from "./UiTooltip.vue";

@@ -546,8 +546,8 @@ export const pages: readonly DemoPage[] = [
     title: "UiPinToggle, UiPinnedLinks, usePins",
     summary:
       "Pins: the pages a user keeps one click away. usePins holds the list over a store (this browser by default, the app's server store for every device) and UiPinToggle is the pin button of a page or a saved view.",
-    exports: ["UiPinToggle", "UiPinnedLinks", "usePins", "browserPinsStore"],
-    advanced: ["browserPinsStore"],
+    exports: ["UiPinToggle", "UiPinnedLinks", "usePins", "browserPinsStore", "viewPinLocation", "parseViewPin", "viewPinAccess", "applyViewPin"],
+    advanced: ["browserPinsStore", "viewPinLocation", "parseViewPin", "viewPinAccess", "applyViewPin"],
     examples: ["PinsExample.vue"],
     keyboard: [
       "UiPinToggle is one native button: Tab reaches it, Enter or Space pins or unpins. When the pins are full it stays in the Tab order and its tooltip says why.",

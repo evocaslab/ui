@@ -3,6 +3,7 @@ import "./lists/lists.css";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 
 import type { List } from "./lists/useList";
+import type { Pins } from "./shell/pins";
 import { fmt, useListText } from "./lists/listText";
 import { useRovingGroups } from "./lists/useRovingGroup";
 import { copyText } from "./shell/clipboard";
@@ -27,7 +28,8 @@ import UiViewMenu from "./UiViewMenu.vue";
  * opened from such a link shows "View: <name>" until the query changes. "Reset to default" shows while the query or the
  * layout differs from the default. While `useList` refreshes rows already on screen it shows "Refreshing…", and after
  * a skipped or failed automatic refresh "May be out of date" with a Refresh button; both are announced politely.
- * With `list.exports` it shows `UiListExport` (Export CSV dialog, Exports menu, Copy rows).
+ * With `list.exports` it shows `UiListExport` (Export CSV dialog, Exports menu, Copy rows). With `pins` (from
+ * `usePins`) the saved views menu can pin a view.
  * A bulk action runs through `list.runBulk`: its buttons are disabled while it runs ("Working…"), and a `BulkResult`
  * it returns shows in `UiListView`'s notice (done, failed and why, Undo).
  * Keyboard (WAI-ARIA toolbar pattern, one roving tab stop per group): Tab and Shift+Tab move from group to group, each
@@ -35,7 +37,10 @@ import UiViewMenu from "./UiViewMenu.vue";
  * controls of a group and Home/End go to its first and last. Arrows stay with the search box (caret), a select, and an
  * open panel such as the filters panel or saved views, which keep their own keys.
  */
-const props = withDefaults(defineProps<{ list: List<R>; searchDelay?: number; share?: boolean }>(), { searchDelay: 250, share: true });
+const props = withDefaults(defineProps<{ list: List<R>; searchDelay?: number; share?: boolean; pins?: Pins | undefined }>(), {
+  searchDelay: 250,
+  share: true,
+});
 defineSlots<{ order?: () => unknown }>();
 const text = useListText();
 const ROVING_GROUPS = '[data-group="find"], [data-group="order"], [data-group="layout"], [data-group="options"]';
@@ -139,7 +144,7 @@ useRovingGroups(toolbar, ROVING_GROUPS);
         {{ text.moreControls }}
       </button>
       <div class="ui-toolbar__extra">
-        <UiSavedViewsMenu :list="list" />
+        <UiSavedViewsMenu :list="list" :pins="pins" />
         <button v-if="list.canResetToDefault.value" type="button" class="ui-list__btn" data-reset-default @click="list.resetToDefault()">
           {{ text.resetToDefault }}
         </button>

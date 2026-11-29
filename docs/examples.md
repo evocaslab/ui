@@ -2179,7 +2179,7 @@ const deepLink = () => startPageTarget({ path: "/", query: { redirect: "/records
 
 Pins: the pages a user keeps one click away. usePins holds the list over a store (this browser by default, the app's server store for every device) and UiPinToggle is the pin button of a page or a saved view.
 
-Exports: `UiPinToggle`, `UiPinnedLinks`, `usePins`, `browserPinsStore`
+Exports: `UiPinToggle`, `UiPinnedLinks`, `usePins`, `browserPinsStore`, `viewPinLocation`, `parseViewPin`, `viewPinAccess`, `applyViewPin`
 
 Keyboard:
 

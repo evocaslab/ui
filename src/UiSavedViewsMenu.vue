@@ -5,16 +5,21 @@ import { nextTick, ref, useTemplateRef } from "vue";
 import { describeDateRange, fmt, useListText } from "./lists/listText";
 import type { SavedView } from "./lists/savedViews";
 import type { List } from "./lists/useList";
+import type { Pins } from "./shell/pins";
+import { viewPinLocation } from "./shell/viewPins";
 import { ICON_FILTER_OUTLINE } from "./theme/icons";
+import UiPinToggle from "./UiPinToggle.vue";
 
 /**
  * The saved views of a list in one disclosure: apply one, save the current search, sort and filters under a name
  * ("Save current view") or only the search and filters as a saved filter ("Save current filters"; applying it keeps
  * the sort and layout), remove one after a confirmation. A saved filter shows a filter icon in its own tone
  * (`--ui-list-saved-filter-tone`) and is named "Saved filter: <name>". Arrow keys move between the entries, Enter
- * applies, Delete asks to remove. `UiListToolbar` includes it; it also stands alone for a custom toolbar.
+ * applies, Delete asks to remove. With `pins` (from `usePins`), each view gets a pin button and the form a "Save view
+ * and pin" button: the pin is `view:<list id>/<name>`, so it keeps the view's name, never its filters.
+ * `UiListToolbar` includes it; it also stands alone for a custom toolbar.
  */
-const props = defineProps<{ list: List<R> }>();
+const props = defineProps<{ list: List<R>; pins?: Pins | undefined }>();
 const text = useListText();
 const name = ref("");
 const pending = ref<string | null>(null);
@@ -22,11 +27,16 @@ const saveError = ref("");
 const listEl = useTemplateRef<HTMLUListElement>("listEl");
 
 const isFilter = (view: SavedView): boolean => view.kind === "filters";
+const pinOf = (viewName: string): string => viewPinLocation(props.list.definition.id, viewName);
+// Empty without a limit: the pin button's tooltip then shows its label.
+const fullText = (): string => (props.pins?.max === undefined ? "" : fmt(text.pinsFull, { n: props.pins.max }));
 
-function save(kind: "filters" | "view" = "view"): void {
+function save(kind: "filters" | "view" | "pin" = "view"): void {
   try {
+    const saved = name.value.trim();
     if (kind === "filters") props.list.views.saveFilters(name.value, props.list.query);
     else props.list.views.save(name.value, props.list.query);
+    if (kind === "pin" && props.pins?.isPinned(pinOf(saved)) === false) props.pins.toggle(pinOf(saved));
     name.value = "";
     saveError.value = "";
   } catch (error) {
@@ -111,6 +121,16 @@ function confirmRemove(viewName: string): void {
             >
               {{ list.views.defaultName.value === view.name ? "★" : "☆" }}
             </button>
+            <UiPinToggle
+              v-if="pins && !isFilter(view)"
+              data-view-pin
+              :label="fmt(pins.isPinned(pinOf(view.name)) ? text.unpinView : text.pinView, { n: view.name })"
+              :pinned="pins.isPinned(pinOf(view.name))"
+              :full="!pins.canPinMore.value"
+              :full-text="fullText()"
+              :busy="pins.busy.value"
+              @toggle="pins.toggle(pinOf(view.name))"
+            />
             <button
               type="button"
               class="ui-list__btn ui-list__btn--danger"
@@ -128,6 +148,16 @@ function confirmRemove(viewName: string): void {
         <input v-model="name" type="text" :aria-label="text.viewName" :placeholder="text.viewName" />
         <button type="submit" class="ui-list__btn" :disabled="name.trim() === ''">{{ text.saveView }}</button>
         <button type="button" class="ui-list__btn" data-save-filter :disabled="name.trim() === ''" @click="save('filters')">{{ text.saveFilter }}</button>
+        <button
+          v-if="pins"
+          type="button"
+          class="ui-list__btn"
+          data-save-pin
+          :disabled="name.trim() === '' || !pins.canPinMore.value"
+          @click="save('pin')"
+        >
+          {{ text.saveViewAndPin }}
+        </button>
       </form>
       <p v-if="saveError !== ''" role="alert">{{ saveError }}</p>
     </div>
