@@ -6,6 +6,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- Repo tooling: `just release` accepts HQ's gate pass for the exact tree (`hq q-gate-cached`, the pass a
+  `repos-ship` left) when this checkout has no local record, so a release after a ship no longer needs a second
+  `just q-check` (`scripts/release/gate_passed.sh`).
+
 ## [0.59.0] - 2026-11-29
 
 ### Added
