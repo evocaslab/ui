@@ -76,7 +76,7 @@ describe("UiStartPageSetting", () => {
     const group = wrapper.get("fieldset");
     expect(group.classes()).toContain("ui-startpage--embedded");
     expect(group.get("legend").text()).toBe("Start page");
-    const css = readFileSync(resolve(process.cwd(), "src/UiStartPageSetting.vue"), "utf8");
+    const css = readFileSync(resolve(process.cwd(), "src/startPageSetting.css"), "utf8");
     expect(css).toContain(".ui-startpage--embedded { border: 0; padding: 0; }");
     expect(css).toContain(".ui-startpage--embedded > .ui-startpage__title { position: absolute; width: 1px; height: 1px;");
     const results = await axe.run(wrapper.element as HTMLElement, axeOptions);

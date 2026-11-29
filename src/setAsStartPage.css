@@ -1,0 +1,14 @@
+.ui-setstart { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.ui-setstart__button {
+  min-height: 44px; padding: 0 0.75rem; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 6px;
+  background: none; color: inherit; font: inherit; cursor: pointer;
+}
+.ui-setstart__button[aria-pressed="true"] { background: color-mix(in srgb, currentColor 14%, transparent); font-weight: 600; }
+/* Forced colours drop the tint: a pressed button takes the system selection colours. */
+@media (forced-colors: active) {
+  .ui-setstart__button[aria-pressed="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+}
+.ui-setstart__button:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-setstart__button:disabled { cursor: progress; opacity: 0.7; }
+.ui-setstart__live:empty { display: none; }
+.ui-setstart__error { color: var(--ui-error, #b3261e); }
