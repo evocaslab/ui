@@ -1,5 +1,6 @@
 import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
+import { h, nextTick, ref } from "vue";
 
 import { UiBanner } from "../src";
 import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
@@ -27,11 +28,28 @@ describe("UiBanner", () => {
   });
 
   it("is a status for info and an alert for warning and error", () => {
-    expect(mount().get(".ui-banner").attributes("role")).toBe("status");
+    expect(mount().get(".ui-banner-region").attributes("role")).toBe("status");
     cleanup();
-    expect(mount({ tone: "warning" }).get(".ui-banner").attributes("role")).toBe("alert");
+    expect(mount({ tone: "warning" }).get(".ui-banner-region").attributes("role")).toBe("alert");
     cleanup();
-    expect(mount({ tone: "error" }).get(".ui-banner").attributes("role")).toBe("alert");
+    expect(mount({ tone: "error" }).get(".ui-banner-region").attributes("role")).toBe("alert");
+  });
+
+  it("keeps its live region in the page while hidden, and the banner lands inside it", async () => {
+    const expires = "2026-12-01T00:00:00Z";
+    const now = ref(new Date("2026-12-02T00:00:00Z"));
+    const wrapper = mountAttached(
+      { setup: () => () => h(UiBanner, { tone: "warning", expires, now: now.value, class: "extra" }, () => "Maintenance on Sunday.") },
+      { global: { plugins: [vuetify()] } },
+    );
+    const region = wrapper.get("[role=alert]");
+    expect(region.find(".ui-banner").exists()).toBe(false);
+    expect(region.classes()).not.toContain("extra");
+    now.value = new Date("2026-11-30T00:00:00Z");
+    await nextTick();
+    expect(wrapper.get("[role=alert]").element).toBe(region.element);
+    expect(region.get(".ui-banner").classes()).toContain("extra");
+    expect(region.text()).toContain("Maintenance on Sunday.");
   });
 
   it("has no Dismiss button unless dismissible", () => {

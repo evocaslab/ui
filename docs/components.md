@@ -1411,7 +1411,7 @@ A notice with a tone, a title, an action and an optional dismissal that is remem
 
 ### UiBanner
 
-A notice with a tone (info, warning, error), an optional title, text in the default slot and an action in the `action` slot. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info is `role="status"`, warning and error are `role="alert"`. The Dismiss text comes from `uiShellConfigKey`.
+A notice with a tone (info, warning, error), an optional title, text in the default slot and an action in the `action` slot. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info is `role="status"`, warning and error are `role="alert"`. The Dismiss text comes from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a banner that appears later is announced (some screen readers skip a region inserted with its text).
 
 Usage: `<UiBanner>` (demo page: [UiBanner](examples.md#uibanner)).
 
@@ -1906,7 +1906,7 @@ One error message at the bottom of the screen that stays until the user closes i
 
 ### UiErrorSnack
 
-One error message pinned to the bottom of the screen. It stays until it is closed: a timed message can vanish before a screen reader or a slow reader gets to it. `v-model` is the message; an empty string hides it, and the Close button (at least 44 px) sets it back to `""`. It is an `alert`, so it is announced at once. Customize with `--ui-snack-bg` and `--ui-snack-fg`. For messages that may expire use the toast host instead.
+One error message pinned to the bottom of the screen. It stays until it is closed: a timed message can vanish before a screen reader or a slow reader gets to it. `v-model` is the message; an empty string hides it, and the Close button (at least 44 px) sets it back to `""`. It is an `alert`, so it is announced at once. Customize with `--ui-snack-bg` and `--ui-snack-fg`. For messages that may expire use the toast host instead. The `alert` region stays in the page while empty, so the first message is announced too (some screen readers skip a region inserted with its text).
 
 Usage: `<UiErrorSnack>` (demo page: [UiErrorSnack](examples.md#uierrorsnack)).
 

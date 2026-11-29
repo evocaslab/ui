@@ -6,6 +6,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- `UiErrorSnack` and `UiBanner` keep their live region (`role="alert"` / `role="status"`) in the page while empty or
+  hidden and fill it, so screen readers that skip a region inserted with its text announce the first message too
+  (B-261128-persistent-live-regions). No API change; the region is a new outer `.ui-snack-region` /
+  `.ui-banner-region` element, and attributes such as `class` still go to the visible `.ui-snack` / `.ui-banner` box.
+
 ## [0.58.0] - 2026-11-28
 
 ### Fixed
