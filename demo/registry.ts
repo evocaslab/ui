@@ -526,8 +526,8 @@ export const pages: readonly DemoPage[] = [
     title: "UiStartPageSetting, UiSetAsStartPage, startPageTarget",
     summary:
       "The personal 'Start page' setting: a card with a radio group of the pages the app opens after login, a 'Make this my start page' button for any page (it can keep allow-listed filters), plus the routing contract that applies the saved value only at the app root.",
-    exports: ["UiStartPageSetting", "UiSetAsStartPage", "startPageTarget", "effectiveStartPage", "encodeStartPage", "decodeStartPage"],
-    advanced: ["effectiveStartPage", "encodeStartPage", "decodeStartPage"],
+    exports: ["UiStartPageSetting", "UiSetAsStartPage", "startPageTarget", "effectiveStartPage", "encodeStartPage", "decodeStartPage", "encodeLocation", "decodeLocation"],
+    advanced: ["effectiveStartPage", "encodeStartPage", "decodeStartPage", "encodeLocation", "decodeLocation"],
     examples: ["StartPageExample.vue"],
     keyboard: [
       "Tab reaches the group once; the arrow keys move and select; Space or Enter selects. A disabled choice is skipped.",
