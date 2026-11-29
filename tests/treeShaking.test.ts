@@ -5,7 +5,7 @@
 // `"sideEffects": false` the bundler drops it, so package.json lists `**/*.css` (B-261127-ui-tree-shaking-check).
 // @vitest-environment node
 import vue from "@vitejs/plugin-vue";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { build, type Rollup } from "vite";
@@ -73,8 +73,17 @@ describe("tree shaking of the public barrel", () => {
     expect(css).toContain(".ui-external-link");
   });
 
-  it("keeps the CSS of a used component's <style> block", () => {
+  it("keeps the CSS of a used component's own stylesheet", () => {
     expect(css).toContain(".ui-tabs__list");
+  });
+
+  // webpack matches `sideEffects` against the path without the query, so `UiTabs.vue?vue&type=style` counts as the
+  // side-effect-free `UiTabs.vue` and its <style> block may be dropped: components import a .css file instead.
+  it("no component has a <style> block", () => {
+    const withStyle = readdirSync(resolve(repo, "src"), { recursive: true, encoding: "utf8" })
+      .filter((file) => file.endsWith(".vue"))
+      .filter((file) => readFileSync(resolve(repo, "src", file), "utf8").includes("<style"));
+    expect(withStyle).toEqual([]);
   });
 
   it("drops the CSS of unused components", () => {

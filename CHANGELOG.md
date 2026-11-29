@@ -37,6 +37,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   allow-listed query keys) for the start page, pins and saved-view links. `encodeStartPage`, `decodeStartPage` and
   `StartPageValue` stay as the same functions and type under their old names.
 
+### Fixed
+
+- `UiTabs`, `UiStartPageSetting`, `UiSetAsStartPage` and `RouteAnnouncer` import their CSS from a file
+  (`tabs.css`, `startPageSetting.css`, `setAsStartPage.css`, `routeAnnouncer.css`) instead of a `<style>` block, so a
+  webpack build (which reads `sideEffects` without the `?vue&type=style` query) no longer drops their styles. No
+  component keeps a `<style>` block (`tests/treeShaking.test.ts`).
+
 ## [0.60.0] - 2026-11-29
 
 ### Added

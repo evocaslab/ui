@@ -2,6 +2,7 @@
 import { nextTick, useId, useTemplateRef } from "vue";
 
 import type { UiTabItem } from "./tabs";
+import "./tabs.css";
 
 /**
  * Tabs that switch a view of one page (never navigation: a tab has no path or permission of its own). The WAI-ARIA tabs
@@ -93,90 +94,3 @@ function onKey(e: KeyboardEvent, id: string): void {
     </div>
   </div>
 </template>
-
-<style>
-.ui-tabs__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 25%, transparent);
-}
-.ui-tabs__tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  min-height: 2.75rem;
-  padding: 0.5rem 1rem;
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  border-bottom: 4px solid transparent;
-  border-radius: 0.5rem 0.5rem 0 0;
-  cursor: pointer;
-  opacity: 0.85;
-}
-.ui-tabs__tab:hover {
-  background: color-mix(in srgb, currentColor 8%, transparent);
-  opacity: 1;
-}
-.ui-tabs__tab:focus-visible {
-  outline: var(--focus-ring, 2px solid currentColor);
-  outline-offset: calc(var(--focus-offset, 2px) * -1);
-}
-/* Readable without colour: bold text and a thick underline as well as the accent. */
-.ui-tabs__tab[aria-selected="true"] {
-  font-weight: 700;
-  opacity: 1;
-  background: color-mix(in srgb, currentColor 10%, transparent);
-  border-bottom-color: rgb(var(--v-theme-primary, 25 118 210));
-}
-.ui-tabs__tab[aria-selected="true"] .ui-tabs__icon {
-  color: rgb(var(--v-theme-primary, 25 118 210));
-}
-.ui-tabs__badge {
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0 0.5rem;
-  border: 1px solid currentColor;
-  border-radius: 999px;
-}
-.ui-tabs__panel {
-  padding-top: 0.75rem;
-}
-.ui-tabs__panel[hidden] {
-  display: none;
-}
-@media (max-width: 559.98px) {
-  .ui-tabs__list {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    box-shadow: none;
-  }
-  .ui-tabs__tab {
-    width: 100%;
-    border-bottom-width: 1px;
-    border-left: 4px solid transparent;
-    border-radius: 0.5rem;
-  }
-  .ui-tabs__tab[aria-selected="true"] {
-    border-bottom-color: transparent;
-    border-left-color: rgb(var(--v-theme-primary, 25 118 210));
-  }
-}
-/* Forced colours paint every tab's border alike and drop the tint: the selected tab takes the system selection
-   colours, and its focus ring moves outside so it never sits on the same colour. */
-@media (forced-colors: active) {
-  .ui-tabs__tab[aria-selected="true"] {
-    forced-color-adjust: none;
-    background: SelectedItem;
-    color: SelectedItemText;
-  }
-  .ui-tabs__tab[aria-selected="true"] .ui-tabs__icon {
-    color: SelectedItemText;
-  }
-  .ui-tabs__tab[aria-selected="true"]:focus-visible {
-    outline-offset: var(--focus-offset, 2px);
-  }
-}
-</style>

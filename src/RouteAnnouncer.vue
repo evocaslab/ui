@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
+import "./routeAnnouncer.css";
 
 /**
  * Screen readers read the title on a full page load, not on a client-side route change: after each navigation
@@ -41,15 +42,3 @@ watch(
     {{ message }}
   </p>
 </template>
-
-<style scoped>
-.ui-route-announcer {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-</style>
