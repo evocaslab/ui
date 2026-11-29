@@ -1,10 +1,10 @@
 import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
 
-import type { ColumnPin, ListDefinition, ListQuery, QuickFilter, RowAction } from "./listDefinition";
+import type { ColumnPin, ListDefinition, ListFilter, ListQuery, QuickFilter, RowAction } from "./listDefinition";
 import { loadFilterOptions } from "./filterOptions";
 import { activeFilters, isListUrlKey, isNamedSort, listUrlKey, queryFromUrl, queryToUrl, emptyQuery, type ActiveFilter } from "./listQuery";
 import { listKeyAction, type ListKeyAction } from "./listKeys";
-import { useListPrefs, viewAllowed, type ListPrefs, type ListPrefsStore, type ViewMode } from "./listPrefs";
+import { shownFilterKeys, useListPrefs, viewAllowed, type ListPrefs, type ListPrefsStore, type ViewMode } from "./listPrefs";
 import { SHARED_VIEW_KEY, useListViews, type DroppedNotice } from "./listViews";
 import type { SavedViews, SavedViewsStore } from "./savedViews";
 import { createSelection, hasSelection, type ListSelection } from "./selection";
@@ -163,6 +163,8 @@ export interface List<R> extends ListChanges<R> {
   /** Choose a layout: remembered in `prefs.view`, and written to the URL with `definition.urlView`. */
   setView: (view: ViewMode) => void;
   visibleColumns: ComputedRef<ListDefinition<R>["columns"][number][]>;
+  /** The filters the filters panel shows, in order (`prefs.filters`, plus any filter holding a value). */
+  shownFilters: ComputedRef<ListFilter[]>;
   actionsFor: (row: R) => RowAction<R>[];
   /** Index of the keyboard-focused row (-1 for none) and its id. */
   focusIndex: Ref<number>;
@@ -211,9 +213,18 @@ function columnsApi<R>(definition: ListDefinition<R>, prefs: ListPrefs): Pick<Li
 }
 
 /** The layout shown (the URL's, else the remembered one) and the choice that sets both. */
-function layoutApi<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }): Pick<List<R>, "view" | "setView"> {
+/** The filters the filters panel shows: the user's choice (`prefs.filters`) plus any filter holding a value. */
+function filtersApi<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }): Pick<List<R>, "shownFilters"> {
+  const byKey = new Map((definition.filters ?? []).map((filter) => [filter.key, filter]));
+  return {
+    shownFilters: computed(() => shownFilterKeys(definition, state.prefs.filters, state.query).flatMap((key) => byKey.get(key) ?? [])),
+  };
+}
+
+function layoutApi<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }): Pick<List<R>, "view" | "setView" | "shownFilters"> {
   const { query, prefs } = state;
   return {
+    ...filtersApi(definition, state),
     view: computed(() => query.view ?? prefs.view),
     setView(view) {
       if (!viewAllowed(definition, view)) return;

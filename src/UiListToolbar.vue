@@ -7,6 +7,7 @@ import type { Pins } from "./shell/pins";
 import { fmt, useListText } from "./lists/listText";
 import { useRovingGroups } from "./lists/useRovingGroup";
 import { copyText } from "./shell/clipboard";
+import UiColumnsMenu from "./UiColumnsMenu.vue";
 import UiFiltersPanel from "./UiFiltersPanel.vue";
 import UiListExport from "./UiListExport.vue";
 import UiQuickFilters from "./UiQuickFilters.vue";
@@ -29,7 +30,8 @@ import UiViewMenu from "./UiViewMenu.vue";
  * layout differs from the default. While `useList` refreshes rows already on screen it shows "Refreshing…", and after
  * a skipped or failed automatic refresh "May be out of date" with a Refresh button; both are announced politely.
  * With `list.exports` it shows `UiListExport` (Export CSV dialog, Exports menu, Copy rows). With `pins` (from
- * `usePins`) the saved views menu can pin a view.
+ * `usePins`) the saved views menu can pin a view. With two or more filters, "Shown filters" (`UiColumnsMenu`) picks
+ * which filters the panel lists and in what order (`prefs.filters`, kept by a saved view); a filter holding a value stays on.
  * A bulk action runs through `list.runBulk`: its buttons are disabled while it runs ("Working…"), and a `BulkResult`
  * it returns shows in `UiListView`'s notice (done, failed and why, Undo).
  * Keyboard (WAI-ARIA toolbar pattern, one roving tab stop per group): Tab and Shift+Tab move from group to group, each
@@ -98,6 +100,16 @@ function setSearchIn(event: Event): void {
   props.list.query.qIn = value === "" ? undefined : value;
 }
 
+// "Shown filters": which filters the filters panel lists, in order (`prefs.filters`); one holding a value stays on.
+const holdsValue = (key: string): boolean => (props.list.query.filters[key]?.length ?? 0) > 0 || (props.list.query.exclude?.[key]?.length ?? 0) > 0;
+const filterChoices = computed(() => (props.list.definition.filters ?? []).map((filter) => ({ key: filter.key, label: filter.label, locked: holdsValue(filter.key) })));
+const shownKeys = computed({
+  get: () => props.list.shownFilters.value.map((filter) => filter.key),
+  set: (keys: string[]) => {
+    props.list.prefs.filters = keys;
+  },
+});
+
 // Phone (under 600 px, lists.css): only search, Filters (n) and "More" show; "More" unfolds the rest.
 const more = ref(false);
 
@@ -144,6 +156,15 @@ useRovingGroups(toolbar, ROVING_GROUPS);
         {{ text.moreControls }}
       </button>
       <div class="ui-toolbar__extra">
+        <UiColumnsMenu
+          v-if="filterChoices.length > 1"
+          v-model="shownKeys"
+          data-shown-filters
+          :columns="filterChoices"
+          :title="text.shownFilters"
+          :reset-text="text.shownFiltersReset"
+          @reset="list.prefs.filters = null"
+        />
         <UiSavedViewsMenu :list="list" :pins="pins" />
         <button v-if="list.canResetToDefault.value" type="button" class="ui-list__btn" data-reset-default @click="list.resetToDefault()">
           {{ text.resetToDefault }}

@@ -18,7 +18,9 @@ export interface ColumnsMenuColumn {
 
 type Direction = "up" | "down";
 
-const props = defineProps<{ columns: readonly ColumnsMenuColumn[] }>();
+// `title` and `resetText` rename the menu and its reset (default "Columns", "Reset columns"); `UiListToolbar` uses
+// them for its "Shown filters" chooser.
+const props = defineProps<{ columns: readonly ColumnsMenuColumn[]; title?: string | undefined; resetText?: string | undefined }>();
 const visible = defineModel<string[]>({ required: true });
 const emit = defineEmits<{ reset: [] }>();
 const text = useListText();
@@ -61,7 +63,7 @@ async function move(key: string, direction: Direction): Promise<void> {
 
 <template>
   <details ref="root" class="ui-list__pop ui-columns">
-    <summary class="ui-list__btn">{{ text.columns }}</summary>
+    <summary class="ui-list__btn">{{ title ?? text.columns }}</summary>
     <div>
       <div v-for="column in ordered" :key="column.key" class="ui-columns__row" :data-column="column.key">
         <label>
@@ -96,7 +98,7 @@ async function move(key: string, direction: Direction): Promise<void> {
           <span aria-hidden="true">↓</span>
         </button>
       </div>
-      <button type="button" class="ui-list__btn" @click="emit('reset')">{{ text.columnsReset }}</button>
+      <button type="button" class="ui-list__btn" @click="emit('reset')">{{ resetText ?? text.columnsReset }}</button>
     </div>
   </details>
 </template>

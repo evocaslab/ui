@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Lists: "Shown filters" in `UiListToolbar` (with two or more filters) picks which filters the filters panel lists
+  and in what order; a filter holding a value always shows. The choice is `ListPrefs.filters` (persisted, null = every
+  filter), exposed as `list.shownFilters`, and a saved view keeps it in `SavedLayout.filters` (a view saved before
+  shows every filter). `UiColumnsMenu` takes optional `title` and `resetText` props.
 - Pins: `usePins(store?, { max })` keeps the pages a user pinned (toggle, rename, move, remove, `canPinMore`, `ready`,
   `busy`, `error`) over a `PinsStore` (`browserPinsStore` by default, the app's server store for every device); a
   failed write puts back the last list the store accepted. `UiPinToggle` is the pin button (`aria-pressed`; when full

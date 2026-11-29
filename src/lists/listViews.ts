@@ -4,7 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import type { ListDefinition, ListQuery } from "./listDefinition";
 import { cleanQuery, defaultListQuery, isFilterUrlKey, listUrlKey, savedPart, viewQuery } from "./listQuery";
 import { savedOptionsOf, type SavedLayoutOptions } from "./listLayouts";
-import { CARD_SIZES, cleanWidths, defaultPrefs, resetPrefs, ROW_HEIGHTS, viewAllowed, type ListPrefs } from "./listPrefs";
+import { CARD_SIZES, cleanFilterKeys, cleanWidths, defaultPrefs, resetPrefs, ROW_HEIGHTS, viewAllowed, type ListPrefs } from "./listPrefs";
 import { useSavedViews, type SavedLayout, type SavedViews, type SavedViewsStore } from "./savedViews";
 
 /** A saved view (or the default) held filters the definition no longer accepts; the rest was applied. */
@@ -44,6 +44,7 @@ function layoutOf<R>(definition: ListDefinition<R>, prefs: ListPrefs): SavedLayo
   // Only when set, so a view saved before widths existed does not show as modified.
   if (Object.keys(prefs.widths).length > 0) layout.widths = { ...prefs.widths };
   if (definition.layouts !== undefined) layout.options = savedOptionsOf(definition.layouts, prefs.view, prefs);
+  if (prefs.filters !== null) layout.filters = [...prefs.filters];
   return layout;
 }
 
@@ -184,6 +185,7 @@ function applyLayout<R>(definition: ListDefinition<R>, prefs: ListPrefs, layout:
   prefs.hidden = layout.hidden.filter((key) => known.has(key) && !pinned.has(key));
   prefs.order = layout.order.filter((key) => known.has(key));
   prefs.widths = cleanWidths(layout.widths, known);
+  prefs.filters = cleanFilterKeys(definition, layout.filters);
   applyOptions(prefs, layout.options);
 }
 

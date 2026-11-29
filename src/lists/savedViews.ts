@@ -21,6 +21,11 @@ export interface SavedLayout {
    * without a layout registry and in views saved before it existed (applying such a view leaves them as they are).
    */
   options?: SavedLayoutOptions;
+  /**
+   * The filter keys the filters panel shows, in order (`ListPrefs.filters`); absent when the user kept the
+   * definition's set, and in views saved before it was kept: applying such a view shows every filter.
+   */
+  filters?: string[];
 }
 
 /**

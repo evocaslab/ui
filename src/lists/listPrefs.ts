@@ -33,6 +33,34 @@ export interface ListPrefs {
   pageSize: number | null;
   /** Numbered pages, or "Load more" under the rows (`definition.loadMore`). */
   paging: PagingMode;
+  /**
+   * Keys of the filters the filters panel shows, in order; null shows every filter of the definition. A filter that
+   * holds a value shows anyway (`shownFilterKeys`).
+   */
+  filters: string[] | null;
+}
+
+/**
+ * The filter keys the filters panel shows, in order: the chosen ones (every filter when `chosen` is null), then any
+ * other filter that holds a value, in the definition's order, so a hidden filter never narrows the rows unseen.
+ */
+export function shownFilterKeys<R>(
+  definition: ListDefinition<R>,
+  chosen: readonly string[] | null,
+  values: { filters: Readonly<Record<string, readonly string[]>>; exclude?: Readonly<Record<string, readonly string[]>> | undefined },
+): string[] {
+  const all = (definition.filters ?? []).map((filter) => filter.key);
+  if (chosen === null) return all;
+  const holds = (key: string): boolean => (values.filters[key]?.length ?? 0) > 0 || (values.exclude?.[key]?.length ?? 0) > 0;
+  const shown = chosen.filter((key) => all.includes(key));
+  return [...shown, ...all.filter((key) => !shown.includes(key) && holds(key))];
+}
+
+/** The usable keys of a stored or saved filter list: known filters, each once; null when it is not a list. */
+export function cleanFilterKeys<R>(definition: ListDefinition<R>, keys: unknown): string[] | null {
+  if (!Array.isArray(keys)) return null;
+  const known = new Set((definition.filters ?? []).map((filter) => filter.key));
+  return [...new Set(keys.filter((key): key is string => typeof key === "string" && known.has(key)))];
 }
 
 /** `compact` keeps each cell on one line, `relaxed` adds space; `normal` is the table as it was. */
@@ -129,6 +157,7 @@ export function defaultPrefs<R>(definition: ListDefinition<R>): ListPrefs {
     cardSize: "medium",
     pageSize: null,
     paging: "pages",
+    filters: null,
   };
 }
 
@@ -148,6 +177,7 @@ const plainPrefs = (prefs: ListPrefs): ListPrefs => ({
   cardSize: prefs.cardSize,
   pageSize: prefs.pageSize,
   paging: prefs.paging,
+  filters: prefs.filters,
 });
 
 /** True when the preferences are the defaults. */
@@ -221,6 +251,7 @@ export function useListPrefs<R>(definition: ListDefinition<R>, storageOrStore?: 
     cardSize: CARD_SIZES.find((size) => size === stored?.cardSize) ?? "medium",
     pageSize: cleanPageSize(definition, stored?.pageSize),
     paging: stored?.paging === "more" && definition.loadMore === true ? "more" : "pages",
+    filters: cleanFilterKeys(definition, stored?.filters),
   });
   watch(
     prefs,
