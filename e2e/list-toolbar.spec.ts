@@ -3,14 +3,16 @@
 // layout, so the boxes are measured here.
 import { expect, test, type Page } from "@playwright/test";
 
+import { openStyled } from "./styled";
+
 async function open(page: Page, theme: "light" | "dark"): Promise<void> {
-  await page.goto("/#/list-toolbar-parts");
+  await openStyled(page, "/#/list-toolbar-parts");
   await expect(page.locator(".ui-toolbar__find").first()).toBeVisible();
   if (theme === "dark") {
     await page.getByLabel("Dark theme").check({ force: true });
     await expect(page.locator(".v-theme--dark").first()).toBeAttached();
   }
-  await page.waitForLoadState("networkidle");
+  await page.evaluate(async () => document.fonts.ready.then(() => undefined));
 }
 
 type Edge = { name: string; top: number; bottom: number };
@@ -29,20 +31,25 @@ async function edges(page: Page): Promise<Edge[]> {
   });
 }
 
+/** Pairs on the same wrapped line (tops within half a control height) whose top or bottom differ. */
+function misaligned(all: Edge[]): string[] {
+  const show = (e: Edge): string => `${e.name} ${String(e.top)}-${String(e.bottom)}`;
+  return all.flatMap((a) =>
+    all.filter((b) => Math.abs(a.top - b.top) < 20 && (b.top !== a.top || b.bottom !== a.bottom)).map((b) => `${show(a)} vs ${show(b)}`),
+  );
+}
+
 for (const theme of ["light", "dark"] as const) {
   for (const width of [360, 1280]) {
     test(`find group: buttons and menus share one top and bottom edge at ${String(width)} px, ${theme}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ colorScheme: theme });
       await open(page, theme);
-      const all = await edges(page);
-      expect(all.some((e) => e.name !== "")).toBe(true);
-      // Controls on the same wrapped line (their tops within half a control height) must match exactly.
-      for (const a of all) {
-        for (const b of all) {
-          if (Math.abs(a.top - b.top) < 20) expect([b.name, b.top, b.bottom]).toEqual([b.name, a.top, a.bottom]);
-        }
-      }
+      expect((await edges(page)).some((e) => e.name !== "")).toBe(true);
+      // Controls on the same wrapped line (their tops within half a control height) must match exactly. Polled: on a
+      // loaded machine one read came before the layout settled ("More" 299 against 318,
+      // B-261129-e2e-flaky-under-load); a real misalignment still fails when the poll times out.
+      await expect.poll(async () => misaligned(await edges(page))).toEqual([]);
     });
   }
 }

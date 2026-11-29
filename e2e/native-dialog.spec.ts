@@ -10,13 +10,15 @@ test("the native dialog takes focus, closes with Escape and gives focus back to 
 
   const dialog = page.getByRole("dialog", { name: "Native dialog" });
   await expect(dialog).toBeVisible();
-  expect(await dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
-  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("hidden");
+  // Polled, not read once: focus and the scroll lock follow the dialog's open by a tick, and on a loaded machine a
+  // single read came too early (B-261129-e2e-flaky-under-load).
+  await expect.poll(async () => dialog.evaluate((node) => node.contains(document.activeElement))).toBe(true);
+  await expect.poll(async () => page.evaluate(() => document.documentElement.style.overflow)).toBe("hidden");
 
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
-  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+  await expect.poll(async () => page.evaluate(() => document.documentElement.style.overflow)).toBe("");
 });
 
 test("a button of the dialog's form closes it with its value", async ({ page }) => {
