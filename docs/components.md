@@ -2428,3 +2428,30 @@ Accessibility:
 - Dialogs are labelled role=dialog (the title); the unsaved state is a badge with text, and an error is a role=alert.
 - Details sections are headed groups with a description list; an empty value reads Not set, not a blank.
 - UiAuthCard is a labelled group with the page's h1 inside; the layout works at 375 px.
+
+## UiAuditLog, useAuditLog
+
+The activity log every app shares, fed by a small cursor-based adapter: time in a given zone, who, action and item (a link when the app has a page for it), details on demand, facet filters with counts and a time range, and Load older entries.
+
+### UiAuditLog
+
+The activity log every app shares: who did what to which item, and when, newest first. Built on the list parts: `UiListToolbar` (search and the filters panel), `UiListView` (the table, the loading, empty and error states, and a details disclosure per row) and a "Load older entries" button for the cursor pages. Feed it with `useAuditLog(adapter, { timeZone, locale, pageSize })`. The adapter is small, plain and cursor based: - `fetch({ q, filters, exclude, from?, to?, cursor, limit })` returns `{ rows, facets?, next }`. `filters` and `exclude` hold actor ids, action keys and entity types; `from`/`to` are the chosen time range's first and last day ("YYYY-MM-DD", inclusive, in the log's zone); `cursor` is null for the newest page, else the last `next`. A row is `{ id, at (ISO instant), actor { id, label }, action, entity { type, id, label }, details? }`; `details` is a sentence or field -> value pairs. `facets` per field is `[{ value, label?, count }]`: the filter options with counts within the other filters. - `actionLabel` and `entityTypeLabel`: a function or a map from the app's i18n; an unknown key shows as itself. - `itemHref(entityType, entityId)`: the item's link, or undefined for a plain label (deleted, not viewable). Times show with `Intl.DateTimeFormat` in the given zone inside `<time datetime>`. Filters: actor, action, item type (facets with counts, each click cycles off, is, is not) and the time range (relative presets or From/To). Texts (auditLabel, auditTime, auditActor, auditAction, auditEntity, auditEntityType, auditDetails, auditNoDetails, auditEmpty, auditLoadMore, auditLoadingMore, auditShown, auditEnd) come from `uiShellConfigKey`.
+
+Usage: `<UiAuditLog>` (demo page: [UiAuditLog, useAuditLog](examples.md#uiauditlog-useauditlog)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `log` | `AuditLog` |  | yes |
+| `label` | `string` |  |  |
+
+Keyboard:
+
+- Tab reaches the search box, the Filters button, each facet option (Enter or Space cycles is, is not, off), the time range, then each row's details button and item link.
+- A details button opens the row under it (aria-expanded); Load older entries keeps focus on itself while the next page loads.
+- While focus is in the table: j / k move from row to row (the list shortcuts).
+
+Accessibility:
+
+- The log is a labelled region; times are <time datetime> elements, so the exact instant is in the markup whatever the display zone.
+- Loading, empty, no results and error come from UiListState (status and alert roles, Try again on an error); the count line under the rows is a polite status.
+- Texts (auditLabel, auditTime, auditActor, auditAction, auditEntity, auditEntityType, auditDetails, auditNoDetails, auditEmpty, auditLoadMore, auditLoadingMore, auditShown, auditEnd) come from uiShellConfigKey; Ukrainian: Журнал дій, Час, Хто, Дія, Об'єкт, Тип об'єкта, Подробиці, Подробиць немає., Ще нічого не записано., Завантажити старіші записи, Завантаження старіших записів, Показано записів: {n}, Показано записів: {n}, старіших немає.

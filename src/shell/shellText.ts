@@ -218,6 +218,23 @@ export interface ShellText {
   chartLabel: string;
   chartFit: string;
   chartResetZoom: string;
+  /**
+   * `UiAuditLog`: the log's name, its columns and filters, the details of a row, the button that loads older entries
+   * and the line under the rows (`{n}` is the number of entries shown).
+   */
+  auditLabel: string;
+  auditTime: string;
+  auditActor: string;
+  auditAction: string;
+  auditEntity: string;
+  auditEntityType: string;
+  auditDetails: string;
+  auditNoDetails: string;
+  auditEmpty: string;
+  auditLoadMore: string;
+  auditLoadingMore: string;
+  auditShown: string;
+  auditEnd: string;
 }
 
 // bulwark:ignore js-hardcoded-secret UI labels ("Show the password", "Secret"), not credentials
@@ -430,6 +447,19 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   chartLabel: "Chart",
   chartFit: "Fit to screen",
   chartResetZoom: "Reset zoom",
+  auditLabel: "Activity log",
+  auditTime: "Time",
+  auditActor: "Who",
+  auditAction: "Action",
+  auditEntity: "Item",
+  auditEntityType: "Item type",
+  auditDetails: "Details",
+  auditNoDetails: "No details recorded.",
+  auditEmpty: "Nothing recorded yet.",
+  auditLoadMore: "Load older entries",
+  auditLoadingMore: "Loading older entries",
+  auditShown: "{n} entries shown",
+  auditEnd: "{n} entries shown, no older ones",
 };
 
 export interface ShellConfig {

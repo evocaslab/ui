@@ -117,6 +117,19 @@ export { default as UiQuickFilters } from "./UiQuickFilters.vue";
 export { default as UiViewMenu } from "./UiViewMenu.vue";
 export { default as UiListView } from "./UiListView.vue";
 export { default as UiListPaging } from "./UiListPaging.vue";
+export { default as UiAuditLog } from "./UiAuditLog.vue";
+export { useAuditLog } from "./lists/auditLog";
+export type {
+  AuditEntry,
+  AuditFacet,
+  AuditFacetKey,
+  AuditLabels,
+  AuditLog,
+  AuditLogAdapter,
+  AuditLogOptions,
+  AuditLogPage,
+  AuditLogRequest,
+} from "./lists/auditLog";
 export { default as UiListDashboard } from "./UiListDashboard.vue";
 export { default as UiListWidget } from "./UiListWidget.vue";
 export { DEFAULT_LIST_TEXT, describeDateRange, fmt, uiListConfigKey, useListText } from "./lists/listText";

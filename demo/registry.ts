@@ -1200,4 +1200,22 @@ export const pages: readonly DemoPage[] = [
       "The scroll lock pads the body by the scrollbar width, so the page does not shift when a dialog opens.",
     ],
   },
+  {
+    slug: "audit-log",
+    title: "UiAuditLog, useAuditLog",
+    summary:
+      "The activity log every app shares, fed by a small cursor-based adapter: time in a given zone, who, action and item (a link when the app has a page for it), details on demand, facet filters with counts and a time range, and Load older entries.",
+    exports: ["UiAuditLog", "useAuditLog"],
+    examples: ["AuditLogExample.vue"],
+    keyboard: [
+      "Tab reaches the search box, the Filters button, each facet option (Enter or Space cycles is, is not, off), the time range, then each row's details button and item link.",
+      "A details button opens the row under it (aria-expanded); Load older entries keeps focus on itself while the next page loads.",
+      "While focus is in the table: j / k move from row to row (the list shortcuts).",
+    ],
+    a11y: [
+      "The log is a labelled region; times are <time datetime> elements, so the exact instant is in the markup whatever the display zone.",
+      "Loading, empty, no results and error come from UiListState (status and alert roles, Try again on an error); the count line under the rows is a polite status.",
+      "Texts (auditLabel, auditTime, auditActor, auditAction, auditEntity, auditEntityType, auditDetails, auditNoDetails, auditEmpty, auditLoadMore, auditLoadingMore, auditShown, auditEnd) come from uiShellConfigKey; Ukrainian: Журнал дій, Час, Хто, Дія, Об'єкт, Тип об'єкта, Подробиці, Подробиць немає., Ще нічого не записано., Завантажити старіші записи, Завантаження старіших записів, Показано записів: {n}, Показано записів: {n}, старіших немає.",
+    ],
+  },
 ];

@@ -1,0 +1,12 @@
+/* UiAuditLog: the list parts bring the table and the toolbar; this adds the item cell, the details and "Load more". */
+.ui-audit { display: flex; flex-direction: column; gap: 0.5rem; }
+.ui-audit__type { display: block; font-size: 0.8125em; opacity: 0.8; }
+.ui-audit__link { color: var(--color-primary-text, LinkText); }
+.ui-audit__details { padding: 0.25rem 0; }
+.ui-audit__details p { margin: 0; }
+.ui-audit__details dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0; }
+.ui-audit__details dt { font-weight: 600; }
+.ui-audit__details dd { margin: 0; overflow-wrap: anywhere; }
+.ui-audit__more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.ui-audit__count { margin: 0; }
+.ui-audit .ui-audit__loadmore { min-height: 44px; min-width: 44px; }

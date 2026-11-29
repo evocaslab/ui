@@ -6,6 +6,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `UiAuditLog` and `useAuditLog`: the activity log every app shares, built on the list parts (`UiListToolbar`,
+  `UiListView`, `UiListState`). An app adapter gives a cursor-based `fetch` (filters, time range and cursor in; rows,
+  facets and the next cursor out), action and item-type labels (a function or a map) and `itemHref` (a link, or
+  undefined for a plain label). Shows the time in a given zone (`<time datetime>`), who, action and item, details on
+  demand per row, facet filters with counts (actor, action, item type) and a time range, Load older entries, and the
+  loading, empty and error states. New shell texts `audit*` (English defaults) (B-261127-ui-audit-log-component).
+
 ### Fixed
 
 - `UiErrorSnack` and `UiBanner` keep their live region (`role="alert"` / `role="status"`) in the page while empty or
