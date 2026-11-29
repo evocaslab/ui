@@ -2113,7 +2113,7 @@ const tab = useTabQuery(["data", "history", "files"] as const);
 
 The personal 'Start page' setting: a card with a radio group of the pages the app opens after login, a 'Make this my start page' button for any page (it can keep allow-listed filters), plus the routing contract that applies the saved value only at the app root.
 
-Exports: `UiStartPageSetting`, `UiSetAsStartPage`, `startPageTarget`, `effectiveStartPage`, `encodeStartPage`, `decodeStartPage`
+Exports: `UiStartPageSetting`, `UiSetAsStartPage`, `startPageTarget`, `effectiveStartPage`, `encodeStartPage`, `decodeStartPage`, `encodeLocation`, `decodeLocation`
 
 Keyboard:
 

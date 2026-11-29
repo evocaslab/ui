@@ -6,6 +6,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `encodeLocation` / `decodeLocation` and the `StoredLocation` type: the stored-location codec (a page id plus sorted,
+  allow-listed query keys) for the start page, pins and saved-view links. `encodeStartPage`, `decodeStartPage` and
+  `StartPageValue` stay as the same functions and type under their old names.
+
 ## [0.60.0] - 2026-11-29
 
 ### Added

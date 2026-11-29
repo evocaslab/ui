@@ -1,5 +1,7 @@
 /** The "start page" contract: which page an app opens after login when the user did not ask for one. */
 
+import { decodeLocation, encodeLocation, type StoredLocation } from "./location";
+
 export interface StartPageChoice {
   id: string;
   label: string;
@@ -26,39 +28,13 @@ export interface StartPageOptions {
 }
 
 /** A stored start page: a choice id and the allow-listed query keys the user saved with it (a calendar's filters). */
-export interface StartPageValue {
-  id: string;
-  query: Record<string, string>;
-}
+export type StartPageValue = StoredLocation;
 
-/**
- * The stored string for a page: the choice `id`, then `?key=value` pairs for the `allowedKeys` that the page has
- * (sorted, so equal filters give an equal string). Other keys and non-scalar values are dropped; it is never a URL.
- */
-export function encodeStartPage(id: string, query: Record<string, unknown> | undefined, allowedKeys: readonly string[] = []): string {
-  const params = new URLSearchParams();
-  for (const key of [...allowedKeys].sort()) {
-    const value = query?.[key];
-    if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") params.set(key, String(value));
-  }
-  const text = params.toString();
-  return text === "" ? id : `${id}?${text}`;
-}
+/** The start page's name for `encodeLocation` (src/shell/location.ts); kept so existing apps need no change. */
+export const encodeStartPage = encodeLocation;
 
-/** Reads a stored string back: the id and only the `allowedKeys` of its query (the rest is ignored, never applied). */
-export function decodeStartPage(saved: string | null | undefined, allowedKeys: readonly string[] = []): StartPageValue | null {
-  if (saved === null || saved === undefined || saved === "") return null;
-  const cut = saved.indexOf("?");
-  const id = cut === -1 ? saved : saved.slice(0, cut);
-  if (id === "") return null;
-  const query: Record<string, string> = {};
-  if (cut !== -1) {
-    for (const [key, value] of new URLSearchParams(saved.slice(cut + 1))) {
-      if (allowedKeys.includes(key)) query[key] = value;
-    }
-  }
-  return { id, query };
-}
+/** The start page's name for `decodeLocation` (src/shell/location.ts); kept so existing apps need no change. */
+export const decodeStartPage = decodeLocation;
 
 /** The choice that is allowed right now: `saved` (its id) when it is a known, enabled choice, else `fallback`. */
 export function effectiveStartPage(options: StartPageOptions): string {

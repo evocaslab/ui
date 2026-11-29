@@ -225,6 +225,8 @@ export { default as UiStartPageSetting } from "./UiStartPageSetting.vue";
 export { default as UiSetAsStartPage } from "./UiSetAsStartPage.vue";
 export { decodeStartPage, effectiveStartPage, encodeStartPage, startPageTarget } from "./shell/startPage";
 export type { StartPageChoice, StartPageOptions, StartPageRoute, StartPageValue } from "./shell/startPage";
+export { decodeLocation, encodeLocation } from "./shell/location";
+export type { StoredLocation } from "./shell/location";
 export { default as UiCopyButton } from "./UiCopyButton.vue";
 export { default as UiExternalLink } from "./UiExternalLink.vue";
 export { default as UiTooltip } from "./UiTooltip.vue";
