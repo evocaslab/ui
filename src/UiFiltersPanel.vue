@@ -12,7 +12,7 @@ import { describeDateRange, fmt, useListText } from "./lists/listText";
 import type { List } from "./lists/useList";
 
 /**
- * Every filter of a list in one disclosure with a count badge, plus the active filters as removable chips and a
+ * The shown filters of a list (`list.shownFilters`: all of them unless the user chose fewer) in one disclosure with a count badge, plus the active filters as removable chips and a
  * "clear all" button. Fields follow the filter kind: choice (checkboxes or radios), text, yes/no and date range
  * (relative presets or a custom From/To). A `facet` filter lists its options with counts, most first, and each click
  * cycles off, is, is not, off. A filter whose `options` is a loader fetches them when the panel first opens, showing a
@@ -32,7 +32,8 @@ defineSlots<{
 const text = useListText();
 // A filter with `help` names its group by the label alone (`aria-labelledby`), so the info button's name stays out of it.
 const uid = useId();
-const filters =computed(() => props.list.definition.filters ?? []);
+// The shown filters (`list.shownFilters`): the user's choice in `UiListToolbar`'s "Shown filters", plus any holding a value.
+const filters = computed(() => props.list.shownFilters.value);
 const withoutSearch = computed(() => props.list.active.value.filter((chip) => chip.key !== "q"));
 const count = computed(() => withoutSearch.value.length);
 

@@ -49,6 +49,9 @@ export interface ListText {
   noLane: string;
   widgetFilteredBy: string;
   columnsReset: string;
+  /** The toolbar's chooser of the filters the filters panel shows, and its reset. */
+  shownFilters: string;
+  shownFiltersReset: string;
   /** Names of the buttons that move a shown column one place up or down in `UiColumnsMenu` (`{n}` is the column). */
   columnMoveUp: string;
   columnMoveDown: string;
@@ -288,6 +291,8 @@ export const DEFAULT_LIST_TEXT: ListText = {
   noLane: "(none)",
   widgetFilteredBy: "Filtered by {filters}",
   columnsReset: "Reset columns",
+  shownFilters: "Shown filters",
+  shownFiltersReset: "Reset shown filters",
   columnMoveUp: "Move {n} up",
   columnMoveDown: "Move {n} down",
   sortBy: "Sort by",
