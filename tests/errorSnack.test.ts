@@ -34,6 +34,16 @@ describe("UiErrorSnack", () => {
     expect(w.emitted("update:modelValue")?.at(-1)).toEqual([""]);
   });
 
+  it("keeps its alert region in the page while empty, and the message lands inside it", async () => {
+    const w = mount("");
+    const region = w.get("[role=alert]");
+    expect(region.text()).toBe("");
+    expect(region.find(".ui-snack").exists()).toBe(false);
+    await w.setProps({ modelValue: "Boom" });
+    expect(w.get("[role=alert]").element).toBe(region.element);
+    expect(region.get(".ui-snack").text()).toContain("Boom");
+  });
+
   it("keeps a 44 px close button", () => {
     const css = readFileSync(resolve(process.cwd(), "src/shell/shell.css"), "utf8");
     expect(css).toMatch(/\.ui-snack__close \{ min-width: 44px; min-height: 44px/u);

@@ -11,8 +11,10 @@ import { useShellText } from "./shell/shellText";
  * slot. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage
  * (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again.
  * `expires` (an ISO date) hides it from that moment on. Info is `role="status"`, warning and error are `role="alert"`.
- * The Dismiss text comes from `uiShellConfigKey`.
+ * The Dismiss text comes from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a
+ * banner that appears later is announced (some screen readers skip a region inserted with its text).
  */
+defineOptions({ inheritAttrs: false });
 const props = withDefaults(
   defineProps<{
     tone?: "info" | "warning" | "error";
@@ -44,14 +46,16 @@ function dismiss(): void {
 </script>
 
 <template>
-  <div v-if="!dismissed && !expired" :class="['ui-banner', `ui-banner--${tone}`]" :role="tone === 'info' ? 'status' : 'alert'">
-    <div class="ui-banner__body">
-      <strong v-if="title !== undefined" class="ui-banner__title">{{ title }}</strong>
-      <span class="ui-banner__text"><slot /></span>
-    </div>
-    <div class="ui-banner__actions">
-      <slot name="action" />
-      <button v-if="dismissible" type="button" class="ui-btn" @click="dismiss">{{ text.bannerDismiss }}</button>
+  <div class="ui-banner-region" :role="tone === 'info' ? 'status' : 'alert'">
+    <div v-if="!dismissed && !expired" v-bind="$attrs" :class="['ui-banner', `ui-banner--${tone}`]">
+      <div class="ui-banner__body">
+        <strong v-if="title !== undefined" class="ui-banner__title">{{ title }}</strong>
+        <span class="ui-banner__text"><slot /></span>
+      </div>
+      <div class="ui-banner__actions">
+        <slot name="action" />
+        <button v-if="dismissible" type="button" class="ui-btn" @click="dismiss">{{ text.bannerDismiss }}</button>
+      </div>
     </div>
   </div>
 </template>

@@ -27,11 +27,23 @@ describe("UiBanner", () => {
   });
 
   it("is a status for info and an alert for warning and error", () => {
-    expect(mount().get(".ui-banner").attributes("role")).toBe("status");
+    expect(mount().get(".ui-banner-region").attributes("role")).toBe("status");
     cleanup();
-    expect(mount({ tone: "warning" }).get(".ui-banner").attributes("role")).toBe("alert");
+    expect(mount({ tone: "warning" }).get(".ui-banner-region").attributes("role")).toBe("alert");
     cleanup();
-    expect(mount({ tone: "error" }).get(".ui-banner").attributes("role")).toBe("alert");
+    expect(mount({ tone: "error" }).get(".ui-banner-region").attributes("role")).toBe("alert");
+  });
+
+  it("keeps its live region in the page while hidden, and the banner lands inside it", async () => {
+    const expires = "2026-12-01T00:00:00Z";
+    const wrapper = mount({ tone: "warning", expires, now: new Date("2026-12-02T00:00:00Z"), class: "extra" });
+    const region = wrapper.get("[role=alert]");
+    expect(region.find(".ui-banner").exists()).toBe(false);
+    expect(region.classes()).not.toContain("extra");
+    await wrapper.setProps({ now: new Date("2026-11-30T00:00:00Z") });
+    expect(wrapper.get("[role=alert]").element).toBe(region.element);
+    expect(region.get(".ui-banner").classes()).toContain("extra");
+    expect(region.text()).toContain("Maintenance on Sunday.");
   });
 
   it("has no Dismiss button unless dismissible", () => {

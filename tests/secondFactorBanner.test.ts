@@ -21,7 +21,7 @@ describe("UiSecondFactorBanner", () => {
     const wrapper = mount({ deadline: "2026-12-31", locale: "en-GB" });
     const banner = wrapper.get(".ui-banner");
     expect(banner.classes()).toContain("ui-banner--warning");
-    expect(banner.attributes("role")).toBe("alert");
+    expect(wrapper.get(".ui-banner-region").attributes("role")).toBe("alert");
     expect(banner.text()).toContain(DEFAULT_SHELL_TEXT.factorSoonTitle);
     expect(banner.text()).toContain(formatCredentialDate("2026-12-31", "en-GB"));
     expect(banner.text()).not.toContain("{n}");
