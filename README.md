@@ -124,6 +124,22 @@ const uninstall = installDialogStandIns(); // Escape on the document then fires 
 `expectLocaleParity(en, { uk, ru })` throws when a locale lacks a key of `en`, has an extra one, or uses other
 `{placeholders}` (`localeParityProblems` returns the same lines as a list).
 
+## Without Vuetify (`@evocaslab/ui/activity`)
+
+An app with plain Vue 3 (no Vuetify, no vue-router), such as a Tauri desktop app, imports from this entry:
+`UiStatusBar`, `UiActivityLog`, `createActivityLog`, `activityText`, `DEFAULT_ACTIVITY_LABELS`, `UiToastHost`,
+`createToasts`, `useToasts`, `UiCopyButton`, `copyText` and their types. `tests/activityEntry.test.ts` fails when any
+file it reaches imports `vuetify` or `vue-router`.
+
+```ts
+import { createActivityLog, UiActivityLog, UiStatusBar } from "@evocaslab/ui/activity";
+
+const log = createActivityLog();
+log.push({ level: "error", source: "Login", message: "Could not sign in", detail: "TOKEN_EXPIRED 401" });
+```
+
+The status bar is not pinned by itself: put it in a wrapper with `position: sticky; bottom: 0` where the app wants it.
+
 ## Desktop app pieces (Tauri or browser)
 
 For an app whose page runs both inside a desktop shell and in a browser or dev server. No Tauri package is needed:

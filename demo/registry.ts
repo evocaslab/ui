@@ -725,6 +725,24 @@ export const pages: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "activity",
+    title: "UiStatusBar, UiActivityLog",
+    summary: "Tell the user what the app is doing: a status bar of \"label: value\" items with tone icons and two live regions, and a log of what happened with a level filter, details and Copy log. No Vuetify: also at @evocaslab/ui/activity.",
+    exports: ["UiStatusBar", "UiActivityLog", "createActivityLog", "activityText", "DEFAULT_ACTIVITY_LABELS"],
+    advanced: ["activityText", "DEFAULT_ACTIVITY_LABELS"],
+    examples: ["ActivityExample.vue"],
+    keyboard: [
+      "Tab reaches the level filter (one stop; arrow keys move between levels, native radio buttons), then Copy log, Dismiss all errors and Clear, then each open error's Dismiss button and each Details summary (Enter or Space opens it).",
+      "The status bar has no stops of its own; the controls in its end slot are in the tab order.",
+    ],
+    a11y: [
+      "The status bar is a named region with a polite role=status (announcement) and a role=alert (alert), both present from the first render; set those props to speak. The log itself is not a live region.",
+      "Levels and tones are a word or an icon of their own shape (check, triangle, cross, dot, spinner), never colour alone; an open error has a double border and a thick bar.",
+      "Times are <time datetime> in ISO; the filter is a fieldset with a legend; Dismiss buttons are named \"Dismiss: <message>\". Targets are at least 44 px, rows wrap at 320 px, a long status value is cut with its full text in title and the accessible text.",
+      "The busy spinner stops under prefers-reduced-motion; forced colours keep borders, icons and the checked filter.",
+    ],
+  },
+  {
     slug: "error-pages",
     title: "UiErrorPage, UiOfflineBanner, useOnline",
     summary: "Full-page states for not found, offline, error and forbidden with plain words and retry/home actions, a banner while offline, and the online/offline state as a composable.",
