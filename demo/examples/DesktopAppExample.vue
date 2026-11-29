@@ -53,7 +53,7 @@ function onPick(event: Event): void {
     <p>
       <label>
         {{ t("title") }}
-        <input type="file" accept=".csv" multiple @change="onPick">
+        <input type="file" accept=".csv" multiple style="max-width: 100%" @change="onPick">
       </label>
     </p>
     <p role="status">{{ status }}</p>
