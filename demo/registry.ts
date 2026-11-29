@@ -705,11 +705,14 @@ export const pages: readonly DemoPage[] = [
   {
     slug: "copy-time",
     title: "UiCopyButton, UiRelativeTime",
-    summary: "Copy a value with one real button that says what happened, and show when something happened as \"5 minutes ago\" with the exact time one hover or focus away.",
+    summary: "Copy a value with one real button that says what happened, and show when something happened as \"5 minutes ago\" with the exact time one hover, focus or tap away.",
     exports: ["UiCopyButton", "copyText", "UiRelativeTime", "relativeTime", "shortDate", "isDayOnly", "useNow"],
     advanced: ["copyText", "relativeTime", "shortDate", "isDayOnly", "useNow"],
     examples: ["CopyAndTimeExample.vue"],
-    keyboard: ["The copy button and the time are in the tab order; Enter or Space copies. Focus stays where it was."],
+    keyboard: [
+      "The copy button and the time are in the tab order; Enter or Space copies. Focus stays where it was.",
+      "Focusing the time (or tapping it) shows the exact date and time in a bubble; Escape or moving focus away hides it.",
+    ],
     a11y: [
       "The copy button is named \"Copy <label>\" (at least 44 px) and a polite status says Copied or why it failed; the icon is decorative.",
       "The clipboard API is tried first, then a hidden textarea for plain http; a refusal never throws.",

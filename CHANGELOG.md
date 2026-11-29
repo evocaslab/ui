@@ -20,6 +20,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiRelativeTime` shows the exact date and time in a bubble on keyboard focus and on a tap, not only as a hover
+  `title`; Escape closes it (only while open). The `title` attribute is gone: the accessible name keeps both forms
+  (B-261128-relative-time-keyboard).
 - `UiUserMenu` shows the initials when the avatar image fails to load, like `UiAvatar`, and tries a new `avatarUrl`
   again; it showed a broken image before.
 - The row actions menu (`UiRowActions` as a menu) sizes its open panel to its labels (capped at 20rem): at 200 % text
