@@ -220,6 +220,20 @@ export interface ListText {
   changeUndone: string;
   undoFailed: string;
   changeFailed: string;
+  /**
+   * The pins bar (`UiPinnedLinks`): its name; a pin's menu, rename field, moves and unpin (`{n}` is the pin); a pin
+   * that can no longer open (`{n}` is the pin); the notice (`{n}` is how many) and its action.
+   */
+  pinsBar: string;
+  pinMenu: string;
+  pinRename: string;
+  pinRenameField: string;
+  pinMoveEarlier: string;
+  pinMoveLater: string;
+  pinUnpin: string;
+  pinGone: string;
+  pinsGone: string;
+  pinsRemoveGone: string;
 }
 
 export const DEFAULT_LIST_TEXT: ListText = {
@@ -407,7 +421,16 @@ export const DEFAULT_LIST_TEXT: ListText = {
   undo: "Undo",
   changeUndone: "Undone.",
   undoFailed: "Undo failed: {error}",
-  changeFailed: "The change could not be saved.",
+  changeFailed: "The change could not be saved.",  pinsBar: "Pinned pages",
+  pinMenu: "Options: {n}",
+  pinRename: "Rename",
+  pinRenameField: "New name for {n}",
+  pinMoveEarlier: "Move {n} earlier",
+  pinMoveLater: "Move {n} later",
+  pinUnpin: "Unpin {n}",
+  pinGone: "{n} can no longer open",
+  pinsGone: "Pins that can no longer open: {n}",
+  pinsRemoveGone: "Remove them",
 };
 
 const DATE_TEXT_FIELD: Record<string, keyof ListText> = {

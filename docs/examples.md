@@ -35,7 +35,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiLanguageSwitch, useLocale](#uilanguageswitch-uselocale) | Pick the language: the stored choice, else the best browser match (uk-UA gives uk), else a fallback; remembered per browser (and per account through save/load) and written to <html lang>. | `UiLanguageSwitch`, `useLocale`, `pickLocale` |
 | [UiTabs, useTabQuery](#uitabs-usetabquery) | Tabs that switch a view of one page (the WAI-ARIA tabs pattern): icon, label and badge per tab, a panel slot per tab, a vertical list under 560 px, and the selected tab kept in the address as ?tab=. | `UiTabs` |
 | [UiStartPageSetting, UiSetAsStartPage, startPageTarget](#uistartpagesetting-uisetasstartpage-startpagetarget) | The personal 'Start page' setting: a card with a radio group of the pages the app opens after login, a 'Make this my start page' button for any page (it can keep allow-listed filters), plus the routing contract that applies the saved value only at the app root. | `UiStartPageSetting`, `UiSetAsStartPage`, `startPageTarget` |
-| [UiPinToggle, usePins](#uipintoggle-usepins) | Pins: the pages a user keeps one click away. usePins holds the list over a store (this browser by default, the app's server store for every device) and UiPinToggle is the pin button of a page or a saved view. | `UiPinToggle`, `usePins` |
+| [UiPinToggle, UiPinnedLinks, usePins](#uipintoggle-uipinnedlinks-usepins) | Pins: the pages a user keeps one click away. usePins holds the list over a store (this browser by default, the app's server store for every device) and UiPinToggle is the pin button of a page or a saved view. | `UiPinToggle`, `UiPinnedLinks`, `usePins` |
 | [UiBrand](#uibrand) | The app's mark for the header or menu: logo, name and an environment badge in words; collapses to the logo; the logo loader shows busy. | `UiBrand` |
 | [UiVersionInfo, UiUpdatePrompt, UiWhatsNew, useUpdateCheck](#uiversioninfo-uiupdateprompt-uiwhatsnew-useupdatecheck) | Page build, server build and API revision kept apart, a poll that notices a new server version without reloading, a Reload prompt, and the changelog entries since the version this browser last saw. | `UiVersionInfo`, `UiUpdatePrompt`, `UiWhatsNew`, `useUpdateCheck`, `parseChangelog` |
 | [browserStorage, readChoice, writeChoice](#browserstorage-readchoice-writechoice) | A remembered choice (page size, density) that survives private mode: localStorage with an in-memory fallback, a key prefix the app passes in, and a value checked against the allowed list. | `readChoice`, `writeChoice` |
@@ -2175,48 +2175,68 @@ const deepLink = () => startPageTarget({ path: "/", query: { redirect: "/records
 </template>
 ```
 
-## UiPinToggle, usePins
+## UiPinToggle, UiPinnedLinks, usePins
 
 Pins: the pages a user keeps one click away. usePins holds the list over a store (this browser by default, the app's server store for every device) and UiPinToggle is the pin button of a page or a saved view.
 
-Exports: `UiPinToggle`, `usePins`, `browserPinsStore`
+Exports: `UiPinToggle`, `UiPinnedLinks`, `usePins`, `browserPinsStore`
 
 Keyboard:
 
 - UiPinToggle is one native button: Tab reaches it, Enter or Space pins or unpins. When the pins are full it stays in the Tab order and its tooltip says why.
+- UiPinnedLinks: Tab goes link, menu button, next link. The menu opens with Enter or Space; Escape closes it and returns focus to its button. After a move focus stays on the moved pin's move button; after unpin it goes to the next pin's menu. Rename: Enter saves, Escape cancels.
 
 Accessibility:
 
 - A toggle button (aria-pressed) whose name says the action and the page ('Pin Orders: board'); the icon is decorative and fills when pinned, so the state is not colour alone.
 - When full it is aria-disabled, not disabled, so it keeps focus and hover and the reason in its tooltip can be read; aria-busy while the store writes. The target is 44 px.
 - A change shows at once; a failed write puts back the last list the store accepted and sets error for the app to show.
+- UiPinnedLinks is a nav landmark named 'Pinned pages'; the current page's chip has aria-current=page (bold, underlined, SelectedItem in forced colours). A pin the user may not open is hidden; one that no longer exists is struck through, is not a link, and a notice offers to remove them: nothing is removed until the user says so.
 
 `demo/examples/PinsExample.vue`
 
 ```vue
 <script setup lang="ts">
 import { computed } from "vue";
-import { encodeLocation, UiPinToggle, usePins } from "@evocaslab/ui";
+import { encodeLocation, type PinAccess, type PinsStore, UiPinnedLinks, UiPinToggle, usePins } from "@evocaslab/ui";
 
-// The browser store keeps pins in localStorage; an app passes its own store to keep them per user on the server.
-const pins = usePins(undefined, { max: 3 });
+// An app passes its own store to keep pins per user on the server; this one starts with three pins in memory
+// (browserPinsStore(), the default, keeps them in localStorage).
+let saved = [{ location: "reports" }, { location: "users", label: "Team" }, { location: "archive" }];
+const store: PinsStore = {
+  read: () => saved,
+  write: (list) => {
+    saved = list;
+  },
+};
+const pins = usePins(store, { max: 4 });
 const here = encodeLocation("orders", { view: "board", q: "late" }, ["view"]);
 const pinned = computed(() => pins.isPinned(here));
+const names: Record<string, string> = { reports: "Reports", users: "Users", archive: "Archive" };
+const labelOf = (location: string): string => names[location] ?? "Orders: board";
+// The archive page was removed: its pin is greyed and the bar offers to remove it.
+const isAccessible = (location: string): PinAccess => (location === "archive" ? "gone" : "ok");
 </script>
 
 <template>
+  <UiPinnedLinks
+    :pins="pins"
+    :resolve="(location) => `#${location}`"
+    :label-of="labelOf"
+    :is-accessible="isAccessible"
+    current="reports"
+  />
   <p>
     Orders: board
     <UiPinToggle
       :label="pinned ? 'Unpin Orders: board' : 'Pin Orders: board'"
       :pinned="pinned"
       :full="!pins.canPinMore.value"
-      full-text="You can keep up to 3 pins"
+      full-text="You can keep up to 4 pins"
       :busy="pins.busy.value"
       @toggle="pins.toggle(here)"
     />
   </p>
-  <p>Pinned: {{ pins.pins.value.map((pin) => pin.location).join(", ") || "none" }}</p>
 </template>
 ```
 

@@ -1,0 +1,159 @@
+<script setup lang="ts">
+import "./lists/lists.css";
+import "./pinnedLinks.css";
+import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from "vue";
+
+import { fmt, useListText } from "./lists/listText";
+import type { Pin, Pins } from "./shell/pins";
+
+/** Whether a pin can still open: the page exists and the user may open it (`gone`: no longer exists). */
+export type PinAccess = "ok" | "gone" | "forbidden";
+
+/**
+ * The pins bar for the top bar or the nav drawer: one link chip per pin of `usePins`, each with a menu to rename,
+ * move earlier or later, and unpin. `resolve` turns a stored location into the link's `href`, `labelOf` gives the
+ * page's own name when the user has not renamed the pin. With `isAccessible`, a `forbidden` pin is hidden (a role can
+ * come back) and a `gone` pin is greyed with a notice that offers to remove them; nothing is removed until the user
+ * says so. A pin shows once its check is in. Texts come from the list texts (`pinsBar`, `pinMenu`, ...).
+ */
+const props = defineProps<{
+  pins: Pins;
+  resolve: (location: string) => string;
+  labelOf: (location: string) => string;
+  isAccessible?: (location: string) => PinAccess | PromiseLike<PinAccess>;
+  /** The location of the page shown now; its chip gets `aria-current="page"`. */
+  current?: string;
+}>();
+const text = useListText();
+const root = useTemplateRef<HTMLElement>("root");
+const access = shallowRef(new Map<string, PinAccess>());
+const editing = ref<string | null>(null);
+const draft = ref("");
+
+function learn(location: string, result: PinAccess): void {
+  access.value = new Map(access.value).set(location, result);
+}
+watch(
+  () => props.pins.pins.value,
+  (list) => {
+    for (const { location } of list) {
+      if (access.value.has(location)) continue;
+      const result = props.isAccessible?.(location) ?? "ok";
+      if (typeof result === "string") learn(location, result);
+      else
+        Promise.resolve(result).then(
+          (value) => {
+            learn(location, value);
+          },
+          () => {
+            learn(location, "forbidden");
+          },
+        );
+    }
+  },
+  { immediate: true },
+);
+
+const shown = computed(() => props.pins.pins.value.filter((pin) => ["ok", "gone"].includes(access.value.get(pin.location) ?? "")));
+const gone = computed(() => shown.value.filter((pin) => access.value.get(pin.location) === "gone"));
+const name = (pin: Pin): string => pin.label ?? props.labelOf(pin.location);
+const item = (location: string): HTMLElement | null | undefined => root.value?.querySelector<HTMLElement>(`[data-pin="${CSS.escape(location)}"]`);
+
+function closeMenu(location: string): void {
+  const details = item(location)?.querySelector("details");
+  if (details) details.open = false;
+}
+function escape(event: KeyboardEvent, location: string): void {
+  const details = item(location)?.querySelector("details");
+  if (details?.open !== true) return;
+  event.preventDefault();
+  details.open = false;
+  details.querySelector("summary")?.focus();
+}
+
+async function move(location: string, direction: "earlier" | "later"): Promise<void> {
+  // Step past pins that are hidden here, so the chip always changes place on the bar.
+  const at = shown.value.findIndex((pin) => pin.location === location);
+  const neighbour = shown.value[direction === "earlier" ? at - 1 : at + 1]?.location;
+  if (neighbour === undefined) return;
+  const order = (): string[] => props.pins.pins.value.map((pin) => pin.location);
+  const before = (): boolean => order().indexOf(location) < order().indexOf(neighbour);
+  const wanted = direction === "earlier";
+  for (let step = 0; before() !== wanted && step < order().length; step += 1) props.pins.move(location, direction);
+  await nextTick();
+  const menu = item(location);
+  (menu?.querySelector<HTMLElement>(`[data-move="${direction}"]:not(:disabled)`) ?? menu?.querySelector<HTMLElement>("[data-move]:not(:disabled)"))?.focus();
+}
+
+async function startRename(pin: Pin): Promise<void> {
+  closeMenu(pin.location);
+  draft.value = name(pin);
+  editing.value = pin.location;
+  await nextTick();
+  item(pin.location)?.querySelector("input")?.select();
+}
+async function finishRename(save: boolean): Promise<void> {
+  const location = editing.value;
+  if (location === null) return;
+  editing.value = null;
+  if (save) props.pins.rename(location, draft.value === props.labelOf(location) ? "" : draft.value);
+  await nextTick();
+  item(location)?.querySelector<HTMLElement>(".ui-pins__link")?.focus();
+}
+
+async function unpin(location: string): Promise<void> {
+  const at = shown.value.findIndex((pin) => pin.location === location);
+  props.pins.remove(location);
+  await nextTick();
+  const next = shown.value[Math.min(at, shown.value.length - 1)];
+  if (next) item(next.location)?.querySelector("summary")?.focus();
+}
+function removeGone(): void {
+  for (const pin of gone.value) props.pins.remove(pin.location);
+}
+</script>
+
+<template>
+  <nav v-if="shown.length > 0" ref="root" class="ui-pins" :aria-label="text.pinsBar">
+    <ul class="ui-pins__list">
+      <li v-for="(pin, index) in shown" :key="pin.location" class="ui-pins__item" :data-pin="pin.location">
+        <input
+          v-if="editing === pin.location"
+          v-model="draft"
+          class="ui-pins__input"
+          :aria-label="fmt(text.pinRenameField, { n: name(pin) })"
+          @keydown.enter.prevent="finishRename(true)"
+          @keydown.esc.prevent="finishRename(false)"
+          @blur="finishRename(true)"
+        />
+        <a
+          v-else-if="access.get(pin.location) === 'ok'"
+          class="ui-pins__link"
+          :href="resolve(pin.location)"
+          :aria-current="current === pin.location ? 'page' : undefined"
+          >{{ name(pin) }}</a
+        >
+        <span v-else class="ui-pins__link ui-pins__link--gone"
+          >{{ name(pin) }}<span class="ui-sr"> ({{ fmt(text.pinGone, { n: name(pin) }) }})</span></span
+        >
+        <details class="ui-list__pop ui-pins__menu" @keydown.esc="escape($event, pin.location)">
+          <summary class="ui-list__btn" :aria-label="fmt(text.pinMenu, { n: name(pin) })" :title="fmt(text.pinMenu, { n: name(pin) })">⋮</summary>
+          <div>
+            <button v-if="access.get(pin.location) === 'ok'" type="button" class="ui-list__btn" @click="startRename(pin)">{{ text.pinRename }}</button>
+            <button type="button" class="ui-list__btn" data-move="earlier" :disabled="index === 0" @click="move(pin.location, 'earlier')">
+              {{ fmt(text.pinMoveEarlier, { n: name(pin) }) }}
+            </button>
+            <button type="button" class="ui-list__btn" data-move="later" :disabled="index === shown.length - 1" @click="move(pin.location, 'later')">
+              {{ fmt(text.pinMoveLater, { n: name(pin) }) }}
+            </button>
+            <button type="button" class="ui-list__btn ui-list__btn--danger" @click="unpin(pin.location)">{{ fmt(text.pinUnpin, { n: name(pin) }) }}</button>
+          </div>
+        </details>
+      </li>
+    </ul>
+    <p v-if="gone.length > 0" class="ui-pins__notice">
+      {{ fmt(text.pinsGone, { n: gone.length }) }}
+      <button type="button" class="ui-list__btn" @click="removeGone">{{ text.pinsRemoveGone }}</button>
+    </p>
+  </nav>
+</template>
