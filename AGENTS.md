@@ -247,6 +247,8 @@ Short binding versions of three HQ practices.
   change on a page passes and keeps the old PNG. Regenerate a page you changed with
   `npx playwright test e2e/visual.spec.ts --grep='<slug> matches' --update-snapshots=all` (B-261127-list-text-demo-provide).
   A new demo page needs the same command before the ship: without its baselines the ship's phone-width stage fails.
+  Run its `e2e/worst-case.spec.ts --grep='<slug>'` too: a native `<input type="file">` is wider than 320 px and fails
+  "control outside" unless it gets `max-width: 100%` (B-261129-app-generic-pieces).
 - A test that renders a generic component (`UiDataTable`, `generic="T"`) through `h()` gets `T = unknown` and fails
   vue-tsc: write that consumer as a small SFC fixture under `tests/fixtures/` (the template infers `T`), never a cast.
   To fake the clipboard, define only `navigator.clipboard` (`Object.defineProperty`, removed in `afterEach`): a
