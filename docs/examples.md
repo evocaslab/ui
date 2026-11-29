@@ -45,6 +45,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiCommandPalette, UiShortcutsHelp, useShortcuts](#uicommandpalette-uishortcutshelp-useshortcuts) | One keyboard registry: bind shortcuts with useShortcuts, search them and any other command in the palette (Ctrl/Cmd+K), and list them in the help dialog (?). Nothing to keep in a second list. | `UiCommandPalette`, `UiShortcutsHelp`, `useShortcuts` |
 | [UiConfirmDialog, UiConfirmHost, useConfirm](#uiconfirmdialog-uiconfirmhost-useconfirm) | A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive question focuses Cancel and names its target. | `UiConfirmDialog`, `UiConfirmHost`, `useConfirm` |
 | [UiToastHost, useToasts](#uitoasthost-usetoasts) | A queue of short notices: info, success and warning disappear, errors stay until closed; identical ones are counted, at most five show. | `UiToastHost`, `useToasts` |
+| [UiStatusBar, UiActivityLog](#uistatusbar-uiactivitylog) | Tell the user what the app is doing: a status bar of "label: value" items with tone icons and two live regions, and a log of what happened with a level filter, details and Copy log. No Vuetify: also at @evocaslab/ui/activity. | `UiStatusBar`, `UiActivityLog`, `createActivityLog` |
 | [UiErrorPage, UiOfflineBanner, useOnline](#uierrorpage-uiofflinebanner-useonline) | Full-page states for not found, offline, error and forbidden with plain words and retry/home actions, a banner while offline, and the online/offline state as a composable. | `UiErrorPage`, `UiOfflineBanner`, `useOnline` |
 | [UiCopyButton, UiRelativeTime](#uicopybutton-uirelativetime) | Copy a value with one real button that says what happened, and show when something happened as "5 minutes ago" with the exact time one hover, focus or tap away. | `UiCopyButton`, `UiRelativeTime` |
 | [UiExternalLink](#uiexternallink) | A link to another site that opens in a new tab with noopener noreferrer, shows a ↗ indicator and says "(opens in a new tab)" to a screen reader. | `UiExternalLink` |
@@ -2792,6 +2793,79 @@ const toasts = useToasts();
   <button type="button" @click="toasts.clear()">Clear all</button>
   <!-- Once, near the root of a real app. -->
   <UiToastHost />
+</template>
+```
+
+## UiStatusBar, UiActivityLog
+
+Tell the user what the app is doing: a status bar of "label: value" items with tone icons and two live regions, and a log of what happened with a level filter, details and Copy log. No Vuetify: also at @evocaslab/ui/activity.
+
+Exports: `UiStatusBar`, `UiActivityLog`, `createActivityLog`, `activityText`, `DEFAULT_ACTIVITY_LABELS`
+
+Keyboard:
+
+- Tab reaches the level filter (one stop; arrow keys move between levels, native radio buttons), then Copy log, Dismiss all errors and Clear, then each open error's Dismiss button and each Details summary (Enter or Space opens it).
+- The status bar has no stops of its own; the controls in its end slot are in the tab order.
+
+Accessibility:
+
+- The status bar is a named region with a polite role=status (announcement) and a role=alert (alert), both present from the first render; set those props to speak. The log itself is not a live region.
+- Levels and tones are a word or an icon of their own shape (check, triangle, cross, dot, spinner), never colour alone; an open error has a double border and a thick bar.
+- Times are <time datetime> in ISO; the filter is a fieldset with a legend; Dismiss buttons are named "Dismiss: <message>". Targets are at least 44 px, rows wrap at 320 px, a long status value is cut with its full text in title and the accessible text.
+- The busy spinner stops under prefers-reduced-motion; forced colours keep borders, icons and the checked filter.
+
+`demo/examples/ActivityExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { createActivityLog, UiActivityLog, UiStatusBar } from "@evocaslab/ui";
+import type { StatusBarItem } from "@evocaslab/ui";
+
+// In a real app: one log for the whole app, fed by the code that connects, fetches and retries.
+const log = createActivityLog();
+const start = Date.UTC(2026, 10, 29, 9, 0, 0);
+log.push({ level: "info", source: "Connection", message: "Connecting to the server", time: start });
+log.push({ level: "error", source: "Login", message: "Could not sign in", detail: "auth: TOKEN_EXPIRED 401", time: start + 4000 });
+const connection = ref<StatusBarItem>({ id: "conn", label: "Connection", value: "Offline", tone: "neutral" });
+const announcement = ref("");
+const alert = ref("");
+const logOpen = ref(true);
+
+const items = computed<StatusBarItem[]>(() => [connection.value, { id: "errors", label: "Errors", value: String(log.openErrors.length), tone: log.openErrors.length > 0 ? "error" : "ok" }]);
+
+function connect(): void {
+  connection.value = { ...connection.value, value: "Online", tone: "ok" };
+  log.push({ level: "success", source: "Connection", message: "Connected to the server" });
+  announcement.value = "Connected to the server";
+}
+function retry(): void {
+  connection.value = { ...connection.value, value: "Retrying in 5 s", tone: "busy" };
+  log.push({ level: "warning", source: "Connection", message: "No reply, retrying in 5 seconds", detail: "timeout after 10000 ms" });
+  announcement.value = "No reply, retrying in 5 seconds";
+}
+function fail(): void {
+  connection.value = { ...connection.value, value: "Failed", tone: "error" };
+  log.push({ level: "error", source: "Transfer", message: "Could not send the file", detail: "flood_wait: FLOOD_WAIT_X 42" });
+  alert.value = "Could not send the file";
+}
+</script>
+
+<template>
+  <button type="button" @click="connect">Connect</button>
+  <button type="button" @click="retry">Retry</button>
+  <button type="button" @click="fail">Error</button>
+  <!-- Pinned to the bottom is the app's choice: wrap it in an element with position: sticky; bottom: 0. -->
+  <UiStatusBar :items="items" :announcement="announcement" :alert="alert" label="App status">
+    <template #end>
+      <button type="button" :aria-expanded="logOpen" aria-controls="activity-log" @click="logOpen = !logOpen">
+        Activity ({{ log.openErrors.length }} errors)
+      </button>
+    </template>
+  </UiStatusBar>
+  <div v-show="logOpen" id="activity-log">
+    <UiActivityLog :entries="log.entries" clearable @dismiss="log.dismiss" @dismiss-all="log.dismissAll()" @clear="log.clear()" />
+  </div>
 </template>
 ```
 

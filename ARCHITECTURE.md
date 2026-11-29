@@ -1,6 +1,6 @@
 # Architecture
 
-Reviewed against the code on 2026-11-28.
+Reviewed against the code on 2026-11-29.
 
 `@evocaslab/ui` is the shared Vue/Vuetify component package of the evocaslab apps (HQ web, teleporto and others). It
 ships TypeScript and `.vue` sources from a git tag; consumers compile them. A demo app shows every export; its build is the public docs site
@@ -83,6 +83,10 @@ flowchart TB
 - `src/credentials/` (`credentials.ts`: sign-in method types and the last-way-in rule behind `UiCredentialList`, plus
   `credentials.css`) and `src/files/` (`fileRules.ts`: size and type checks behind `UiFileInput`, plus `fileInput.css`).
 - `src/vite/`: the second public entry `@evocaslab/ui/vite` (`index.js`, `buildInfo.js`, with `.d.ts` types); build-time code, not imported by components.
+- `src/activity/`: the activity log store (`activityLog.ts`, an in-memory list, nothing persisted), labels, status bar
+  types, icons and `activity.css` behind `UiActivityLog` and `UiStatusBar`; `index.ts` is the public entry
+  `@evocaslab/ui/activity` for apps without Vuetify or vue-router (also re-exports the toast queue and copy button), and
+  `tests/activityEntry.test.ts` keeps its import graph free of both.
 - `src/theme/`, `src/locale/`: the app-shell theme and language state. `theme.ts` (preference, resolve, apply
   `data-theme`/`color-scheme`, `themeInitScript` for the inline head script, `useTheme` with `matchMedia` and optional
   `save`/`load` callbacks) and `locale.ts` (`pickLocale`, `useLocale`, sets `<html lang>`); versioned `localStorage` keys

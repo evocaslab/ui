@@ -1177,6 +1177,52 @@ Accessibility:
 - The kind is written (Success:, Error:) and errors have a double border: not colour alone. Close buttons name their message.
 - The entrance animation is off under prefers-reduced-motion.
 
+## UiStatusBar, UiActivityLog
+
+Tell the user what the app is doing: a status bar of "label: value" items with tone icons and two live regions, and a log of what happened with a level filter, details and Copy log. No Vuetify: also at @evocaslab/ui/activity.
+
+### UiStatusBar
+
+A row of "label: value" items that says what the app is doing (Connection: online, Sync: retrying in 5 s), each with a tone icon (busy spins unless reduced motion is asked for; ok, warning, error and neutral have different shapes). It wraps on a narrow screen, and a long value is cut with an ellipsis but kept whole in its title and accessible text. Two visually hidden live regions exist from the first render: `role=status` reads `announcement` politely and `role=alert` reads `alert` at once, so change those props to speak. The `end` slot holds actions (an "Activity (2 errors)" button that opens `UiActivityLog`). Where it sits is up to the app: for a bar pinned to the bottom put it in a wrapper with `position: sticky; bottom: 0` (or the last row of a grid layout).
+
+Usage: `<UiStatusBar>` (demo page: [UiStatusBar, UiActivityLog](examples.md#uistatusbar-uiactivitylog)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `items` | `readonly StatusBarItem[]` |  | yes |
+| `announcement` | `string \| undefined` | `""` |  |
+| `alert` | `string \| undefined` | `""` |  |
+| `label` | `string \| undefined` | `"Status"` |  |
+
+Slots: `end`
+
+### UiActivityLog
+
+What the app did, newest first: each entry shows its level as a word and an icon, the time, the source, the message, and the technical detail under a Details disclosure. A level filter (a radio group with counts), Copy log (the filtered entries as text for a bug report), Dismiss all errors while any is open, and Clear with `clearable`. An open error has a thick bar and its own Dismiss button; dismissed errors stay in the log. Not a live region: pair it with `UiStatusBar`, which announces. Feed it `createActivityLog().entries`; the events tell the store what to change.
+
+Usage: `<UiActivityLog>` (demo page: [UiStatusBar, UiActivityLog](examples.md#uistatusbar-uiactivitylog)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `entries` | `readonly ActivityEntry[]` |  | yes |
+| `labels` | `Partial<ActivityLogLabels> \| undefined` |  |  |
+| `locale` | `string \| undefined` |  |  |
+| `clearable` | `boolean \| undefined` | `false` |  |
+
+Events: `dismiss`, `dismissAll`, `clear`
+
+Keyboard:
+
+- Tab reaches the level filter (one stop; arrow keys move between levels, native radio buttons), then Copy log, Dismiss all errors and Clear, then each open error's Dismiss button and each Details summary (Enter or Space opens it).
+- The status bar has no stops of its own; the controls in its end slot are in the tab order.
+
+Accessibility:
+
+- The status bar is a named region with a polite role=status (announcement) and a role=alert (alert), both present from the first render; set those props to speak. The log itself is not a live region.
+- Levels and tones are a word or an icon of their own shape (check, triangle, cross, dot, spinner), never colour alone; an open error has a double border and a thick bar.
+- Times are <time datetime> in ISO; the filter is a fieldset with a legend; Dismiss buttons are named "Dismiss: <message>". Targets are at least 44 px, rows wrap at 320 px, a long status value is cut with its full text in title and the accessible text.
+- The busy spinner stops under prefers-reduced-motion; forced colours keep borders, icons and the checked filter.
+
 ## UiErrorPage, UiOfflineBanner, useOnline
 
 Full-page states for not found, offline, error and forbidden with plain words and retry/home actions, a banner while offline, and the online/offline state as a composable.
