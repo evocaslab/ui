@@ -199,4 +199,8 @@ export const LIST_TEXT_RU: ListText = {
   pinGone: "{n} больше не открывается",
   pinsGone: "Закрепления, которые больше не открываются: {n}",
   pinsRemoveGone: "Удалить их",
+  pinView: "Закрепить вид {n}",
+  unpinView: "Открепить вид {n}",
+  saveViewAndPin: "Сохранить вид и закрепить",
+  pinsFull: "Можно иметь не больше {n} закреплений",
 };

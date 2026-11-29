@@ -42,6 +42,8 @@ export interface Pins {
   /** The last failed read or write, or null; cleared by the next write that succeeds. */
   error: Readonly<Ref<unknown>>;
   canPinMore: ComputedRef<boolean>;
+  /** The most pins a user may keep (`options.max`), or undefined without a limit. */
+  max: number | undefined;
   isPinned: (location: string) => boolean;
   /** Pin the location at the end, or unpin it when it is pinned. False when nothing changed (full, or not ready). */
   toggle: (location: string, label?: string) => boolean;
@@ -164,6 +166,7 @@ export function usePins(store: PinsStore = browserPinsStore(), options: PinsOpti
     busy: writer.busy,
     error,
     canPinMore,
+    max: options.max,
     isPinned: (location) => indexOf(location) !== -1,
     toggle(location, label) {
       if (!ready.value) return false;

@@ -13,6 +13,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   failed write puts back the last list the store accepted. `UiPinToggle` is the pin button (`aria-pressed`; when full
   it is `aria-disabled` and its tooltip says why).
 
+- View pins: `viewPinLocation(list, name)` gives `view:<list id>/<name>`, a pin that keeps a saved view's name, not its
+  filters, so an edit of the view reaches the pin; `parseViewPin`, `applyViewPin(location, list)` (opens it on its
+  list) and `viewPinAccess(location, list, views)` (`gone` once the view was removed, for `UiPinnedLinks`'s
+  `isAccessible`). `UiSavedViewsMenu` and `UiListToolbar` take `pins`: each saved view gets a pin button and the form a
+  "Save view and pin" button. `Pins.max` exposes the limit; new list texts `pinView`, `unpinView`, `saveViewAndPin`,
+  `pinsFull` (en, uk, ru).
+
 - `UiPinnedLinks`: the pins bar (a "Pinned pages" nav of link chips, each with a menu to rename, move earlier or
   later, and unpin; `aria-current` on the page shown now). With `isAccessible`, a forbidden pin is hidden and a gone
   one greyed with a "Remove them" notice; nothing is removed until the user says so. Ten new list texts (`pinsBar`,
