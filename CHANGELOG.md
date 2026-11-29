@@ -8,6 +8,16 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Desktop app pieces (B-261129-app-generic-pieces), for a page that runs in a Tauri shell or a browser:
+  `createBackendCall` (`call(command, args)`: the shell's `invoke`, else an HTTP POST to `<baseUrl>/<command>`;
+  command names, args and results typed by a map; failures are `BackendError` with `kind` command, http, network or
+  decode; `shellInvoke`, `inDesktopShell`), `useFileDrop` (browser drop and picker files, or shell paths through a
+  `shell` subscription, checked by the file rules; `checkPaths`, `pathMatchesAccept`), `usePersistedRef` (JSON in
+  `browserStorage()`, memory when blocked, a value failing `validate` dropped), `createTranslator` (`t()` typed by the
+  default locale's keys, per-key fallback, `{name}` placeholders; `fillPlaceholders`, `localeParityProblems`) and
+  `expectLocaleParity` in `@evocaslab/ui/testing`. No Tauri package is a dependency: the bridge is read from
+  `window.__TAURI_INTERNALS__`, or the app passes `invoke`.
+
 - Stores: `SavedViewsStore.write` and `PinsStore.write` take an optional `version` and may return `{ version }`
   (`StoreWriteResult`). `useSavedViews` and `usePins` pass the last returned version on the next write; when the store
   refuses a stale write by rejecting, they set `error` and read the list again, so another device's change shows

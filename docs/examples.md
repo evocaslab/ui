@@ -39,6 +39,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiBrand](#uibrand) | The app's mark for the header or menu: logo, name and an environment badge in words; collapses to the logo; the logo loader shows busy. | `UiBrand` |
 | [UiVersionInfo, UiUpdatePrompt, UiWhatsNew, useUpdateCheck](#uiversioninfo-uiupdateprompt-uiwhatsnew-useupdatecheck) | Page build, server build and API revision kept apart, a poll that notices a new server version without reloading, a Reload prompt, and the changelog entries since the version this browser last saw. | `UiVersionInfo`, `UiUpdatePrompt`, `UiWhatsNew`, `useUpdateCheck`, `parseChangelog` |
 | [browserStorage, readChoice, writeChoice](#browserstorage-readchoice-writechoice) | A remembered choice (page size, density) that survives private mode: localStorage with an in-memory fallback, a key prefix the app passes in, and a value checked against the allowed list. | `readChoice`, `writeChoice` |
+| [createBackendCall, useFileDrop, usePersistedRef, createTranslator](#createbackendcall-usefiledrop-usepersistedref-createtranslator) | Building blocks for an app that runs both in a desktop shell (Tauri) and in a browser: one typed backend call (shell invoke or HTTP POST, a BackendError with a kind), file drop and pick (browser files or shell paths, checked by the file rules), a remembered ref that drops bad stored values, and texts typed by the default locale with a parity check. | `createBackendCall`, `BackendError`, `useFileDrop`, `usePersistedRef`, `createTranslator` |
 | [UiUserMenu](#uiusermenu) | The account button of the app bar: avatar or initials, an update dot, and a panel with the account, theme, language, build versions, the update prompt and Sign out. | `UiUserMenu` |
 | [UiTextField, UiPasswordField](#uitextfield-uipasswordfield) | Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button. | `UiTextField`, `UiPasswordField` |
 | [UiCommandPalette, UiShortcutsHelp, useShortcuts](#uicommandpalette-uishortcutshelp-useshortcuts) | One keyboard registry: bind shortcuts with useShortcuts, search them and any other command in the palette (Ctrl/Cmd+K), and list them in the help dialog (?). Nothing to keep in a second list. | `UiCommandPalette`, `UiShortcutsHelp`, `useShortcuts` |
@@ -2389,6 +2390,89 @@ watch(pageSize, (size) => { writeChoice("pageSize", size, options); });
     </select>
   </label>
   <p>Reload the page: the choice is still {{ pageSize }}. In a private window it lasts until the tab closes.</p>
+</template>
+```
+
+## createBackendCall, useFileDrop, usePersistedRef, createTranslator
+
+Building blocks for an app that runs both in a desktop shell (Tauri) and in a browser: one typed backend call (shell invoke or HTTP POST, a BackendError with a kind), file drop and pick (browser files or shell paths, checked by the file rules), a remembered ref that drops bad stored values, and texts typed by the default locale with a parity check.
+
+Exports: `createBackendCall`, `BackendError`, `shellInvoke`, `inDesktopShell`, `useFileDrop`, `checkPaths`, `pathMatchesAccept`, `usePersistedRef`, `createTranslator`, `fillPlaceholders`, `localeParityProblems`
+
+Keyboard:
+
+- No UI of its own: a file drop is only an enhancement, so the app keeps a file picker (a real input or button) as the keyboard path.
+
+Accessibility:
+
+- useFileDrop gives a dragging flag for the app's own overlay; it announces nothing, so the app says what was taken in a status region.
+- A BackendError's message is the backend's text when it sent one; show it in words, never by colour alone.
+- createTranslator falls back to the default text per key, so a missing translation shows English, never an empty label.
+
+`demo/examples/DesktopAppExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { BackendError, createBackendCall, createTranslator, useFileDrop, usePersistedRef } from "@evocaslab/ui";
+
+// Texts: `t()` takes only the keys of `en`; `uk` may lack one (it falls back), and a parity test catches that.
+const en = { title: "Import", dropHint: "Drop .csv files anywhere on this page", picked: "{count} file(s) taken", count: "Calls made: {n}" };
+const uk = { title: "Імпорт", dropHint: "Перетягніть файли .csv будь-куди на сторінку", picked: "Узято файлів: {count}", count: "Викликів: {n}" };
+const lang = usePersistedRef<"en" | "uk">("lang", "en", { prefix: "demo.app.", validate: (value): value is "en" | "uk" => value === "en" || value === "uk" });
+const t = createTranslator({ defaults: en, locales: { uk }, locale: lang });
+
+// The backend: Tauri's invoke inside the desktop shell, an HTTP POST here (a stand-in fetch keeps the demo offline).
+const call = createBackendCall<{ import_files: { args: { names: string[] }; result: { count: number } } }>({
+  fetch: async (_url, init) => Promise.resolve(new Response(JSON.stringify({ count: (JSON.parse(String(init?.body)) as { names: string[] }).names.length }))),
+});
+const calls = usePersistedRef("calls", 0, { prefix: "demo.app." });
+const status = ref("");
+
+const { dragging, take } = useFileDrop({
+  accept: ".csv",
+  onDrop: (drop) => {
+    const names = [...drop.files.map((file) => file.name), ...drop.paths];
+    void call("import_files", { names })
+      .then((result) => {
+        calls.value += 1;
+        status.value = t("picked", { count: result.count });
+      })
+      .catch((error: unknown) => {
+        status.value = error instanceof BackendError ? `${error.kind}: ${error.message}` : String(error);
+      });
+  },
+});
+
+function onPick(event: Event): void {
+  const input = event.target;
+  if (input instanceof HTMLInputElement) take(input.files);
+}
+</script>
+
+<template>
+  <section :aria-label="t('title')">
+    <p v-if="dragging"><strong>Drop to import</strong></p>
+    <p>
+      <label>
+        Language
+        <select v-model="lang">
+          <option value="en">English</option>
+          <option value="uk">Українська</option>
+        </select>
+      </label>
+    </p>
+    <p>{{ t("dropHint") }}</p>
+    <p>
+      <label>
+        {{ t("title") }}
+        <input type="file" accept=".csv" multiple style="max-width: 100%" @change="onPick">
+      </label>
+    </p>
+    <p role="status">{{ status }}</p>
+    <p>{{ t("count", { n: calls }) }}</p>
+  </section>
 </template>
 ```
 

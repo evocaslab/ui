@@ -1,5 +1,16 @@
 // Helpers for consumers' tests (`@evocaslab/ui/testing`); never imported by the library itself.
 
+import { localeParityProblems } from "../locale/translate";
+
+/**
+ * Throw when a locale lacks a key of `defaults`, has a key it does not, or uses other `{placeholders}`; the message
+ * lists every problem. In a test: `expectLocaleParity(en, { uk, ru })`.
+ */
+export function expectLocaleParity(defaults: Readonly<Record<string, string>>, locales: Readonly<Record<string, Readonly<Record<string, string>>>>): void {
+  const problems = localeParityProblems(defaults, locales);
+  if (problems.length > 0) throw new Error(`Locales differ from the default:\n${problems.join("\n")}`);
+}
+
 const opened: HTMLDialogElement[] = [];
 // The element focused before each dialog's showModal, focused again on close (a browser does the same).
 const openers = new WeakMap<HTMLDialogElement, HTMLElement>();
