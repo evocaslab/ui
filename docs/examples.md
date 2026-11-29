@@ -44,7 +44,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiConfirmDialog, UiConfirmHost, useConfirm](#uiconfirmdialog-uiconfirmhost-useconfirm) | A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive question focuses Cancel and names its target. | `UiConfirmDialog`, `UiConfirmHost`, `useConfirm` |
 | [UiToastHost, useToasts](#uitoasthost-usetoasts) | A queue of short notices: info, success and warning disappear, errors stay until closed; identical ones are counted, at most five show. | `UiToastHost`, `useToasts` |
 | [UiErrorPage, UiOfflineBanner, useOnline](#uierrorpage-uiofflinebanner-useonline) | Full-page states for not found, offline, error and forbidden with plain words and retry/home actions, a banner while offline, and the online/offline state as a composable. | `UiErrorPage`, `UiOfflineBanner`, `useOnline` |
-| [UiCopyButton, UiRelativeTime](#uicopybutton-uirelativetime) | Copy a value with one real button that says what happened, and show when something happened as "5 minutes ago" with the exact time one hover or focus away. | `UiCopyButton`, `UiRelativeTime` |
+| [UiCopyButton, UiRelativeTime](#uicopybutton-uirelativetime) | Copy a value with one real button that says what happened, and show when something happened as "5 minutes ago" with the exact time one hover, focus or tap away. | `UiCopyButton`, `UiRelativeTime` |
 | [UiExternalLink](#uiexternallink) | A link to another site that opens in a new tab with noopener noreferrer, shows a ↗ indicator and says "(opens in a new tab)" to a screen reader. | `UiExternalLink` |
 | [UiTooltip](#uitooltip) | A short description of a control in a small bubble: opens on hover and keyboard focus, closes on Escape, tied to the control by aria-describedby. | `UiTooltip` |
 | [UiHelpHint](#uihelphint) | A small info button next to a filter, sort or field label that shows a short description: hover, focus or tap; `help` on list filters, quick filters, columns, named sorts, UiSortChips and UiTextField renders it. | `UiHelpHint` |
@@ -2692,13 +2692,14 @@ const log = ref("");
 
 ## UiCopyButton, UiRelativeTime
 
-Copy a value with one real button that says what happened, and show when something happened as "5 minutes ago" with the exact time one hover or focus away.
+Copy a value with one real button that says what happened, and show when something happened as "5 minutes ago" with the exact time one hover, focus or tap away.
 
 Exports: `UiCopyButton`, `copyText`, `UiRelativeTime`, `relativeTime`, `shortDate`, `isDayOnly`, `useNow`
 
 Keyboard:
 
 - The copy button and the time are in the tab order; Enter or Space copies. Focus stays where it was.
+- Focusing the time (or tapping it) shows the exact date and time in a bubble; Escape or moving focus away hides it.
 
 Accessibility:
 
