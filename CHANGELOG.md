@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.62.0] - 2026-11-29
+
 ### Added
 
 - `UiStatusBar` and `UiActivityLog` (R-2611291501-efba), plain Vue without Vuetify, to show what an app is doing.
