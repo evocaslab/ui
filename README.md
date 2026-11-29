@@ -25,6 +25,23 @@ pnpm add github:evocaslab/ui#v0.49.2
 CI runs the gate (`.github/workflows/check.yml`), a tag build (`.github/workflows/release.yml`, no publish step) and
 the docs site (`.github/workflows/pages.yml`, below).
 
+## Where it runs
+
+The components are Vue 3 SFCs compiled by the consumer's Vite: anything that runs a Vite + Vue 3 build can use them.
+No CDN or network is needed at run time, but the consumer bundles its own fonts and icons (`@mdi/font` in the demo).
+
+| Place | Constraints | Example or test |
+| --- | --- | --- |
+| Web pages and apps (Vite + Vue 3) | Pin a tag (Install); `vue` and `vuetify` are the app's single copies. | The demo and [docs site](https://docs.evocaslab.com/ui/); the HQ web app (`web/hq` in [evocaslab/hq](https://github.com/evocaslab/hq)) |
+| Tauri 2 desktop GUI | WebKitGTK (Linux), WebView2 (Windows), WKWebView (macOS): no CDN, fonts bundled; the backend is the shell's `invoke`. | A private desktop app pins a tag; `createBackendCall` and `useFileDrop` (Desktop app pieces below), `tests/appPieces.test.ts` |
+| Offline single-file HTML (reports, generated sites) | No Vue at all: the framework-free language picker, its CSS and JS inlined, under 2 KB of script. | [docs/static-language-picker.md](docs/static-language-picker.md), `tests/staticLanguagePicker.test.ts` |
+| Offline single-file HTML with Vue components | One inlined bundle (a single-file Vite plugin); fonts and icons as data URLs. | Not tried yet |
+| WXT browser extensions (MV3) | The extension CSP forbids remote code and `eval`: SFCs are precompiled, so the runtime-only Vue build is enough; popups are narrow. | Not tried yet |
+| Tauri mobile or Capacitor | A phone-width layout and 44 px targets are tested; no device run yet. | `e2e/phone-width.spec.ts`; a device: not tried yet |
+| VitePress docs sites | Server rendering: `useId` ids are SSR-safe, the rest of the browser access is not checked under SSR. | Not tried yet |
+| Embeddable widgets (custom elements) | Component CSS is imported into the document, so a shadow root does not get it. | Not tried yet |
+| Electron | The Chromium renderer, as in a web app. | Not tried yet |
+
 ## Find a component
 
 Run `just demo` to click through every component and helper (60 pages, light/dark switch), or read
