@@ -542,6 +542,23 @@ export const pages: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "pins",
+    title: "UiPinToggle, usePins",
+    summary:
+      "Pins: the pages a user keeps one click away. usePins holds the list over a store (this browser by default, the app's server store for every device) and UiPinToggle is the pin button of a page or a saved view.",
+    exports: ["UiPinToggle", "usePins", "browserPinsStore"],
+    advanced: ["browserPinsStore"],
+    examples: ["PinsExample.vue"],
+    keyboard: [
+      "UiPinToggle is one native button: Tab reaches it, Enter or Space pins or unpins. When the pins are full it stays in the Tab order and its tooltip says why.",
+    ],
+    a11y: [
+      "A toggle button (aria-pressed) whose name says the action and the page ('Pin Orders: board'); the icon is decorative and fills when pinned, so the state is not colour alone.",
+      "When full it is aria-disabled, not disabled, so it keeps focus and hover and the reason in its tooltip can be read; aria-busy while the store writes. The target is 44 px.",
+      "A change shows at once; a failed write puts back the last list the store accepted and sets error for the app to show.",
+    ],
+  },
+  {
     slug: "brand",
     title: "UiBrand",
     summary: "The app's mark for the header or menu: logo, name and an environment badge in words; collapses to the logo; the logo loader shows busy.",

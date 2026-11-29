@@ -816,6 +816,36 @@ Accessibility:
 - A failed save returns the previous choice and shows a role=alert message. Targets are at least 40 px (44 px on coarse pointers); focus is a visible outline; theme colours follow currentColor.
 - Contract: the saved value applies only when the app root is opened with no query and no hash; a deep link, a return-to URL after login and a refresh on a page always win; an unknown or no longer allowed value falls back to the app default; store it per user on the server.
 
+## UiPinToggle, usePins
+
+Pins: the pages a user keeps one click away. usePins holds the list over a store (this browser by default, the app's server store for every device) and UiPinToggle is the pin button of a page or a saved view.
+
+### UiPinToggle
+
+The pin button of a page, a saved view or anything else a user can keep one click away (see `usePins`). It only shows state and emits `toggle`; the owner saves. `label` is the button's name and already says the action and the target ("Pin Orders: board", "Unpin Orders: board"); `pinned` sets `aria-pressed` and fills the icon. When the pins are `full` and this one is not pinned, the button stays focusable but is `aria-disabled`, ignores clicks and says `fullText` in its tooltip (a disabled button gets no focus or hover, so its reason could never be read). `busy` marks it `aria-busy` while the store writes. Texts come from the app's own i18n.
+
+Usage: `<UiPinToggle>` (demo page: [UiPinToggle, usePins](examples.md#uipintoggle-usepins)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `pinned` | `boolean` | `false` | yes |
+| `full` | `boolean` | `false` |  |
+| `full-text` | `string` |  |  |
+| `busy` | `boolean` | `false` |  |
+
+Events: `toggle`
+
+Keyboard:
+
+- UiPinToggle is one native button: Tab reaches it, Enter or Space pins or unpins. When the pins are full it stays in the Tab order and its tooltip says why.
+
+Accessibility:
+
+- A toggle button (aria-pressed) whose name says the action and the page ('Pin Orders: board'); the icon is decorative and fills when pinned, so the state is not colour alone.
+- When full it is aria-disabled, not disabled, so it keeps focus and hover and the reason in its tooltip can be read; aria-busy while the store writes. The target is 44 px.
+- A change shows at once; a failed write puts back the last list the store accepted and sets error for the app to show.
+
 ## UiBrand
 
 The app's mark for the header or menu: logo, name and an environment badge in words; collapses to the logo; the logo loader shows busy.
