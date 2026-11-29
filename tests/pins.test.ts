@@ -66,7 +66,8 @@ describe("usePins", () => {
     let fail = false;
     const written: Pin[][] = [];
     const store: PinsStore = {
-      read: async () => [{ location: "a" }],
+      // Reads back what the last accepted write stored, as a real store does (a refused write re-reads).
+      read: async () => written.at(-1) ?? [{ location: "a" }],
       write: async (list) => {
         if (fail) throw new Error("offline");
         written.push(list);

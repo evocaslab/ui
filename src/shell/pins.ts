@@ -7,6 +7,7 @@
 
 import { computed, ref, shallowRef, type ComputedRef, type Ref } from "vue";
 
+import { versionOf, type StoreWriteResult } from "../lists/savedViews";
 import { readJson, writeJson, type KeyValueStorage } from "../lists/storage";
 
 type MaybePromise<T> = T | PromiseLike<T>;
@@ -20,11 +21,12 @@ export interface Pin {
 /**
  * Where the pins live. Both methods may return a promise: until `read` resolves `usePins` shows no pins (`ready` is
  * false) and ignores changes, and a failed read or write sets `error` instead of throwing. `write` gets the whole list,
- * in order, every time.
+ * in order, every time. `write` may return `{ version }` (`StoreWriteResult`): the next write gets it back, and when
+ * the store refuses a stale write by rejecting, the pins are read again so the other device's change shows.
  */
 export interface PinsStore {
   read: () => MaybePromise<Pin[]>;
-  write: (pins: Pin[]) => MaybePromise<void>;
+  write: (pins: Pin[], version?: string) => MaybePromise<StoreWriteResult>;
 }
 
 export interface PinsOptions {
@@ -81,26 +83,34 @@ export function browserPinsStore(key = DEFAULT_KEY, storage?: KeyValueStorage): 
 function pinWriter(store: PinsStore, pins: Ref<readonly Pin[]>, error: Ref<unknown>) {
   const pending = ref(0);
   let accepted: readonly Pin[] = [];
+  // The version the store's last write returned; passed back on the next write, dropped when a write is refused.
+  let version: string | undefined;
   let chain: Promise<void> = Promise.resolve();
+  const loaded = (list: readonly Pin[]): void => {
+    accepted = list;
+    pins.value = list;
+  };
   return {
     busy: computed(() => pending.value > 0),
-    loaded(list: readonly Pin[]): void {
-      accepted = list;
-      pins.value = list;
-    },
+    loaded,
     set(next: readonly Pin[]): void {
       pins.value = next;
       pending.value += 1;
       chain = chain
         .then(async () => {
           const snapshot = pins.value;
-          await store.write([...snapshot]);
+          version = versionOf(await store.write([...snapshot], version)) ?? version;
           accepted = snapshot;
           error.value = null;
         })
-        .catch((reason: unknown) => {
+        .catch(async (reason: unknown) => {
           error.value = reason;
           pins.value = accepted;
+          version = undefined;
+          // Refused (stale, or the server failed): show what the store holds now, so another device's change is kept.
+          await Promise.resolve(store.read()).then((list) => {
+            loaded(list.filter(isPin));
+          }, () => undefined);
         })
         .finally(() => {
           pending.value -= 1;

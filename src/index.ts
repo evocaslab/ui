@@ -95,7 +95,7 @@ export type { DateRange, ResolveOptions, WeekStart } from "./lists/relativeDates
 export { createSelection, selectedIds } from "./lists/selection";
 export type { ListSelection } from "./lists/selection";
 export { browserSavedViewsStore, useSavedViews } from "./lists/savedViews";
-export type { MaybePromise, SavedView, SavedViewKind, SavedViews, SavedViewsStore, SyncSavedViewsStore } from "./lists/savedViews";
+export type { MaybePromise, SavedView, SavedViewKind, SavedViews, SavedViewsStore, StoreWriteResult, SyncSavedViewsStore } from "./lists/savedViews";
 export { browserListPrefsStore, defaultPrefs, useListPrefs, viewAllowed } from "./lists/listPrefs";
 export type { BuiltinViewMode, CardSize, Density, ListPrefs, ListPrefsStore, PagingMode, RowHeight, ViewMode } from "./lists/listPrefs";
 export { cardsLayout, defaultListLayouts, defineListLayout, layoutOptions, tableLayout } from "./lists/listLayouts";
