@@ -21,6 +21,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   hidden and fill it, so screen readers that skip a region inserted with its text announce the first message too
   (B-261128-persistent-live-regions). No API change; the region is a new outer `.ui-snack-region` /
   `.ui-banner-region` element, and attributes such as `class` still go to the visible `.ui-snack` / `.ui-banner` box.
+- `package.json` `sideEffects` is `["**/*.css"]` instead of `false`: the CSS files a component imports for their side
+  effect (`import "./shell/shell.css"`) are marked as side effects, so a bundler that honours the field for CSS
+  (webpack, esbuild) keeps them; Vite already kept them. A new check, `tests/treeShaking.test.ts`, bundles a consumer
+  that imports two components from `@evocaslab/ui` with Vite and asserts that the unused components and their CSS are
+  dropped and the used components' CSS (an imported file and an SFC `<style>` block) stays
+  (B-261127-ui-tree-shaking-check).
 
 ## [0.58.0] - 2026-11-28
 
