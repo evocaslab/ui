@@ -147,7 +147,7 @@ just q-fast      # edit loop
 just q-check     # full gate: vue-tsc, ESLint smell rules, Vitest (with axe a11y checks), script checks
 just q-changelog-tags     # released CHANGELOG sections equal their tags (new entries go under Unreleased)
 just q-perf      # list performance: the 10 000-row demo's scroll fps and filter re-render ms (not in the gate)
-just release 0.2.0        # on a clean main with a green gate: tag v0.2.0 (add `push` to push it)
+just release 0.2.0        # on a clean main with a gate pass (local or HQ's ship): tag v0.2.0 (add `push` to push it)
 ```
 
 The public API is what `src/index.ts` exports. Tags are never moved or deleted.
