@@ -13,3 +13,6 @@ export { createToasts, useToasts } from "../shell/toasts";
 export type { Toast, ToastInput, ToastKind, ToastOptions, Toasts } from "../shell/toasts";
 export { default as UiCopyButton } from "../UiCopyButton.vue";
 export { copyText } from "../shell/clipboard";
+// The toast host and copy button read their texts from this config; provide it to translate them.
+export { DEFAULT_SHELL_TEXT, uiShellConfigKey } from "../shell/shellText";
+export type { ShellConfig, ShellText } from "../shell/shellText";

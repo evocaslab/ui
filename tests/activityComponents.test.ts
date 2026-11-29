@@ -203,7 +203,11 @@ describe("UiStatusBar", () => {
     const css = readFileSync(resolve(process.cwd(), "src/activity/activity.css"), "utf8");
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.ui-status-bar__item--busy \.ui-status-bar__icon \{ animation: none; \}/u);
     expect(css).toMatch(/\.ui-status-bar \{[^}]*flex-wrap: wrap/u);
-    expect(css).toMatch(/\.ui-status-bar__value \{[^}]*text-overflow: ellipsis/u);
+    // A long label or value wraps instead of being cut, so 200 % text on a phone shows the whole state.
+    expect(css).toMatch(/\.ui-status-bar__item \{[^}]*flex-wrap: wrap/u);
+    expect(css).toMatch(/\.ui-status-bar__value \{[^}]*overflow-wrap: anywhere/u);
+    expect(css).not.toMatch(/text-overflow: ellipsis/u);
+    expect(css).not.toMatch(/\.ui-status-bar__label \{[^}]*flex: none/u);
   });
 
   it("is axe clean", async () => {

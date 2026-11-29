@@ -6,19 +6,24 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
-## [0.61.0] - 2026-11-29
-
 ### Added
 
 - `UiStatusBar` and `UiActivityLog` (R-2611291501-efba), plain Vue without Vuetify, to show what an app is doing.
   `UiStatusBar`: a row of "label: value" items with a tone icon each (busy spins unless reduced motion; ok, warning,
   error and neutral differ in shape), an `end` slot, and a polite `role=status` (`announcement`) and a `role=alert`
-  (`alert`) present from the first render. `UiActivityLog`: entries newest first with the level as a word and an icon,
+  (`alert`) present from the first render; a long label or value wraps instead of being cut, so the bar fits a phone
+  at 200 % text. `UiActivityLog`: entries newest first with the level as a word and an icon,
   the time, source, message and a Details disclosure; a level filter radio group with counts, Copy log, Dismiss all
   errors and optional Clear; texts through `labels` over `DEFAULT_ACTIVITY_LABELS`. The store `createActivityLog`
   (push with replace by id, dismiss, `openErrors`, a `max` that never drops an open error) and `activityText` (the log
   as text for a bug report). New entry `@evocaslab/ui/activity` with these and `UiToastHost`, `createToasts`,
-  `useToasts`, `UiCopyButton` and `copyText`: none of its imports reaches `vuetify` or `vue-router` (a test walks them).
+  `useToasts`, `UiCopyButton`, `copyText`, and `uiShellConfigKey` with `DEFAULT_SHELL_TEXT` (to translate the toast
+  and copy texts): none of its imports reaches `vuetify` or `vue-router` (a test walks them), and both are now
+  optional peers, so an app on this entry alone does not install them.
+
+## [0.61.0] - 2026-11-29
+
+### Added
 
 - Desktop app pieces (B-261129-app-generic-pieces), for a page that runs in a Tauri shell or a browser:
   `createBackendCall` (`call(command, args)`: the shell's `invoke`, else an HTTP POST to `<baseUrl>/<command>`;

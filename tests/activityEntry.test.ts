@@ -55,6 +55,14 @@ describe("@evocaslab/ui/activity", () => {
     for (const [name, value] of Object.entries(activity)) expect(Reflect.get(main, name), name).toBe(value);
   });
 
+  it("exports the shell text config, and its consumers need neither vuetify nor vue-router installed", () => {
+    expect(activity.uiShellConfigKey).toBe(main.uiShellConfigKey);
+    expect(activity.DEFAULT_SHELL_TEXT).toBe(main.DEFAULT_SHELL_TEXT);
+    const pkg = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8")) as { peerDependenciesMeta?: Record<string, { optional?: boolean }> };
+    expect(pkg.peerDependenciesMeta?.vuetify?.optional).toBe(true);
+    expect(pkg.peerDependenciesMeta?.["vue-router"]?.optional).toBe(true);
+  });
+
   it("is listed in package.json exports", () => {
     const pkg: unknown = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8"));
     const exportsMap: unknown = typeof pkg === "object" && pkg !== null ? Reflect.get(pkg, "exports") : undefined;
