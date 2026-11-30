@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.63.0] - 2026-11-30
+
 ### Added
 
 - Toast actions: `useToasts().push({ message, actions: [{ label: "Undo", run }] })` shows a button per action before
