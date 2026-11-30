@@ -1159,7 +1159,7 @@ A queue of short notices: info, success and warning disappear, errors stay until
 
 ### UiToastHost
 
-Shows the toast queue (`useToasts()`, or a private `createToasts()` passed as `toasts`) in the corner. Two live regions that exist before any toast: a polite `role=status` for info, success and warning, and `role=alert` for errors, which stay until closed. Each toast names its kind in words (not colour alone), has a labelled close button, and holds its auto-dismiss clock while the pointer or keyboard focus is on it. Mount once near the root of the app.
+Shows the toast queue (`useToasts()`, or a private `createToasts()` passed as `toasts`) in the corner. Two live regions that exist before any toast: a polite `role=status` for info, success and warning, and `role=alert` for errors, which stay until closed. Each toast names its kind in words (not colour alone), shows a button per action (`push({ message, actions: [{ label: "Undo", run }] })`; a click closes the toast and runs it), has a labelled close button, and holds its auto-dismiss clock while the pointer or keyboard focus is on it. Mount once near the root of the app.
 
 Usage: `<UiToastHost>` (demo page: [UiToastHost, useToasts](examples.md#uitoasthost-usetoasts)).
 

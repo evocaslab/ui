@@ -7,6 +7,14 @@ export interface ToastInput {
   kind?: ToastKind;
   /** Auto-dismiss after this many ms; 0 keeps it until closed. Errors always stay. */
   durationMs?: number;
+  /** Buttons before the close button ("Undo"); a click runs the action and closes the toast. */
+  actions?: readonly ToastAction[];
+}
+
+/** A button on a toast: its label and what a click does. */
+export interface ToastAction {
+  label: string;
+  run: () => void;
 }
 
 export interface Toast {
@@ -15,6 +23,8 @@ export interface Toast {
   message: string;
   /** How many identical pushes this toast stands for. */
   count: number;
+  /** Its buttons; empty for a plain toast. A toast with actions is never merged with a repeat. */
+  actions: readonly ToastAction[];
 }
 
 export interface ToastOptions {
@@ -29,6 +39,8 @@ export interface Toasts {
   /** Show a toast and return its id. An identical one (same kind and message) is counted instead of repeated. */
   push: (input: ToastInput) => number;
   dismiss: (id: number) => void;
+  /** Close the toast, then run one of its actions (once: a second click finds the toast gone). */
+  act: (id: number, action: ToastAction) => void;
   clear: () => void;
   /** Hold the auto-dismiss clock (pointer or focus is on the toast). */
   pause: (id: number) => void;
@@ -101,7 +113,11 @@ export function createToasts(options: ToastOptions = {}): Toasts {
 
   function push(input: ToastInput): number {
     const kind = input.kind ?? "info";
-    const same = toasts.find((toast) => toast.kind === kind && toast.message === input.message);
+    const actions = input.actions ?? [];
+    const same =
+      actions.length > 0
+        ? undefined
+        : toasts.find((toast) => toast.kind === kind && toast.message === input.message && toast.actions.length === 0);
     if (same !== undefined) {
       same.count += 1;
       clocks.restart(same.id);
@@ -114,16 +130,22 @@ export function createToasts(options: ToastOptions = {}): Toasts {
     }
     const id = nextId;
     nextId += 1;
-    toasts.push({ id, kind, message: input.message, count: 1 });
+    toasts.push({ id, kind, message: input.message, count: 1, actions: [...actions] });
     clocks.start(id, kind === "error" ? 0 : (input.durationMs ?? defaultDuration));
     return id;
+  }
+
+  function act(id: number, action: ToastAction): void {
+    if (!toasts.some((toast) => toast.id === id)) return;
+    dismiss(id);
+    action.run();
   }
 
   function clear(): void {
     for (const toast of [...toasts]) dismiss(toast.id);
   }
 
-  return { toasts, push, dismiss, clear, pause: clocks.pause, resume: clocks.resume };
+  return { toasts, push, dismiss, act, clear, pause: clocks.pause, resume: clocks.resume };
 }
 
 const shared = createToasts();

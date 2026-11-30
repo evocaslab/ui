@@ -578,6 +578,27 @@ describe("toasts", () => {
     expect(toasts.toasts).toEqual([]);
   });
 
+  it("a toast with actions shows a button per action; a click runs it once and closes the toast", async () => {
+    const toasts = createToasts({ durationMs: 1000 });
+    const host = mountAttached(UiToastHost, { props: { toasts } });
+    const undo = vi.fn();
+    const spoiled = vi.fn();
+    toasts.push({ message: "Deleted", actions: [{ label: "It spoiled", run: spoiled }, { label: "Undo", run: undo }] });
+    // A toast with actions stands for its own callbacks: an identical push is a second toast, not a count.
+    toasts.push({ message: "Deleted", actions: [{ label: "Undo", run: undo }] });
+    await nextTick();
+    expect(toasts.toasts).toHaveLength(2);
+    const first = host.findAll("[role=status] li")[0];
+    const labels = first?.findAll("button").map((b) => b.text());
+    expect(labels).toEqual(["It spoiled", "Undo", "×"]);
+    await first?.findAll("button")[1]?.trigger("click");
+    expect(undo).toHaveBeenCalledTimes(1);
+    expect(spoiled).not.toHaveBeenCalled();
+    expect(toasts.toasts).toHaveLength(1);
+    vi.advanceTimersByTime(1100);
+    expect(toasts.toasts).toEqual([]);
+  });
+
   it("UiToastHost passes axe with every kind on screen", async () => {
     vi.useRealTimers();
     const toasts = createToasts();
