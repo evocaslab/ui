@@ -8,7 +8,8 @@ import type { Toast, ToastKind, Toasts } from "./shell/toasts";
 /**
  * Shows the toast queue (`useToasts()`, or a private `createToasts()` passed as `toasts`) in the corner. Two live
  * regions that exist before any toast: a polite `role=status` for info, success and warning, and `role=alert` for
- * errors, which stay until closed. Each toast names its kind in words (not colour alone), has a labelled close button,
+ * errors, which stay until closed. Each toast names its kind in words (not colour alone), shows a button per action
+ * (`push({ message, actions: [{ label: "Undo", run }] })`; a click closes the toast and runs it), has a labelled close button,
  * and holds its auto-dismiss clock while the pointer or keyboard focus is on it. Mount once near the root of the app.
  */
 const props = defineProps<{ toasts?: Toasts | undefined }>();
@@ -44,6 +45,9 @@ const alerts = (): Toast[] => queue.toasts.filter((toast) => toast.kind === "err
             <span class="ui-toast__kind">{{ KIND_TEXT[toast.kind]() }}:</span>{{ toast.message }}
             <span v-if="toast.count > 1"> ({{ fmt(text.toastRepeated, { n: toast.count }) }})</span>
           </span>
+          <button v-for="action in toast.actions" :key="action.label" type="button" class="ui-toast__action" @click="queue.act(toast.id, action)">
+            {{ action.label }}
+          </button>
           <button type="button" class="ui-toast__close" :aria-label="fmt(text.toastClose, { n: toast.message })" :title="fmt(text.toastClose, { n: toast.message })" @click="queue.dismiss(toast.id)">
             <span aria-hidden="true">×</span>
           </button>
