@@ -44,7 +44,8 @@ No CDN or network is needed at run time, but the consumer bundles its own fonts 
 
 ## Find a component
 
-Run `just demo` to click through every component and helper (60 pages, light/dark switch), or read
+Run `just demo` to click through every component and helper (60 pages, a light/dark/system theme menu), or open the
+public docs site <https://docs.evocaslab.com/ui/> (start with `#/getting-started`), or read
 [docs/components.md](docs/components.md), the catalog: for every component what it is for, its props (type, default,
 required), events and slots, and the keyboard and accessibility notes. Copy-paste snippets are in
 [docs/examples.md](docs/examples.md): an index of every page with its exports, then a usage snippet for each. Both are
@@ -235,9 +236,15 @@ app.provide(uiDialogConfigKey, { text: { close: "Закрити" }, icons: { clo
 
 ## Demo and examples
 
-`just demo` runs a visual demo (Vite + Vuetify, `demo/`): a home page (`#/`) with a search box and a card per page, then
-one page per export with live examples, a usage snippet, keyboard and accessibility notes, previous/next links, and a
-light/dark switch. `just demo-build` builds it into `dist-demo/`, a static site (relative base, hash routes) that any file server can host:
+`just demo` runs a visual demo (Vite + Vuetify, `demo/`): a home page (`#/`) with a search box and a card per page, a
+getting-started guide (`#/getting-started`: install line of this build, setup, first component, AI agents, upgrading),
+then one page per export with live examples, a usage snippet with a Copy button and a "View source on GitHub" link,
+the props with a link to each component's source, keyboard and accessibility notes, an "Edit this page on GitHub" link
+(its entry in `demo/registry.ts`) and previous/next links. The header has the library's theme menu (light, dark or the
+system's, remembered per browser as `ui-demo.theme.v1`) and a link to the GitHub repository; the drawer has the
+component filter (`/` jumps to it), the changelog and source links and the build stamp; a skip link is the first Tab
+stop. Sections have ids for deep links (`#/collapsible#keyboard`; also `example-N`, `api`, `accessibility`); the site
+links in one place are `demo/site.ts`. `just demo-build` builds it into `dist-demo/`, a static site (relative base, hash routes) that any file server can host:
 `python3 -m http.server -d dist-demo` and open `http://localhost:8000/#/collapsible`; every page has that deep link
 (`#/<slug>`, slugs in `demo/registry.ts`). A dev-only `?data=worst` (or `empty`, `one`) before the hash swaps the
 examples' records for the worst-case fixture, `http://localhost:8000/?data=worst#/list-table`; the catalogue and the

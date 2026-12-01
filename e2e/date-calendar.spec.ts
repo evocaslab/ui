@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { openStyled } from "./styled";
+import { openStyled, pickDarkTheme } from "./styled";
 
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 
@@ -34,7 +34,7 @@ for (const theme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: theme });
     await openStyled(page, "/#/date-color-fields");
     if (theme === "dark") {
-      await page.getByLabel("Dark theme").check({ force: true });
+      await pickDarkTheme(page);
       await expect(page.locator(".v-theme--dark").first()).toBeAttached();
     }
     await page.getByRole("button", { name: "Choose a date" }).click();

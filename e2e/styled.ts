@@ -42,9 +42,15 @@ const DARK_BACKGROUND = "rgb(18, 18, 18)";
 
 /** Turn on the demo's dark theme and wait until it is painted: the root has the dark class and the dark background
  * (a class alone can be in place before the theme's stylesheet is; B-261126-visual-dark-user-menu-flaky). */
+/** Picks "Dark" in the site header's theme menu (the library's UiThemeSwitch), at any width. */
+export async function pickDarkTheme(page: Page): Promise<void> {
+  const header = page.locator("header");
+  await header.getByRole("button", { name: /^Theme:/u }).click();
+  await page.getByRole("menuitemradio", { name: /^Dark/u }).click();
+}
+
 export async function switchToDark(page: Page): Promise<void> {
-  // The demo's own switch (hidden in the app bar on a phone is still a checkbox in the DOM).
-  await page.getByLabel("Dark theme").check({ force: true });
+  await pickDarkTheme(page);
   await expect(root(page)).toHaveClass(/\bv-theme--dark\b/);
   await expect(root(page)).toHaveCSS("background-color", DARK_BACKGROUND);
 }

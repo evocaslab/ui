@@ -3,13 +3,15 @@
 // and contrast are measured here. Screenshots go to SHELL_SHOTS when it is set (for a human look), not to the repo.
 import { expect, test, type Page } from "@playwright/test";
 
+import { pickDarkTheme } from "./styled";
+
 const shots = process.env["SHELL_SHOTS"];
 
 async function open(page: Page, theme: "light" | "dark"): Promise<void> {
   await page.goto("/#/app-shell");
   await expect(page.locator(".v-main")).toBeVisible();
   if (theme === "dark") {
-    await page.getByLabel("Dark theme").check({ force: true });
+    await pickDarkTheme(page);
     await expect(page.locator(".v-theme--dark").first()).toBeAttached();
   }
   await page.waitForLoadState("networkidle");

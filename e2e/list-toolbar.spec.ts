@@ -3,13 +3,13 @@
 // layout, so the boxes are measured here.
 import { expect, test, type Page } from "@playwright/test";
 
-import { openStyled } from "./styled";
+import { openStyled, pickDarkTheme } from "./styled";
 
 async function open(page: Page, theme: "light" | "dark"): Promise<void> {
   await openStyled(page, "/#/list-toolbar-parts");
   await expect(page.locator(".ui-toolbar__find").first()).toBeVisible();
   if (theme === "dark") {
-    await page.getByLabel("Dark theme").check({ force: true });
+    await pickDarkTheme(page);
     await expect(page.locator(".v-theme--dark").first()).toBeAttached();
   }
   await page.evaluate(async () => document.fonts.ready.then(() => undefined));

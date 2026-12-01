@@ -3,6 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { pages } from "../demo/registry";
+import { guides } from "../demo/site";
 import { openStyled, root, switchToDark } from "./styled";
 
 const widths = [360, 412];
@@ -33,7 +34,7 @@ for (const width of widths) {
     test.describe(`${String(width)} px, ${theme}`, () => {
       test.use({ viewport: { width, height: 800 }, colorScheme: theme });
 
-      for (const slug of ["", "no-such-page", ...pages.map((entry) => entry.slug)]) {
+      for (const slug of ["", "no-such-page", ...guides.map((entry) => entry.slug), ...pages.map((entry) => entry.slug)]) {
         test(`${slug} fits the viewport`, async ({ page }) => {
           await openStyled(page, `/#/${slug}`);
           if (theme === "dark") await switchToDark(page);
