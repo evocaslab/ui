@@ -6,7 +6,7 @@ import { useDisplay, useTheme as useVuetifyTheme } from "vuetify";
 import { RouteAnnouncer, UiExternalLink, UiThemeSwitch, UiTooltip, useTheme } from "@evocaslab/ui";
 import { pages } from "../registry";
 import { filterPages } from "../search";
-import { CHANGELOG_URL, guides, REPO_URL } from "../site";
+import { guides, REPO_URL, THEME_KEY } from "../site";
 
 const buildLabel = `v${__BUILD_VERSION__} (${__BUILD_COMMIT__.slice(0, 7)}${__BUILD_DIRTY__ ? "-dirty" : ""})`;
 const route = useRoute();
@@ -18,7 +18,7 @@ const listed = computed(() => filterPages(pages, filter.value));
 
 // The library's own theme state (light, dark or the system's, remembered per browser) drives Vuetify's theme. Its own
 // storage key, apart from the theme page's example ("demo.theme") and from an app's default key.
-const theme = useTheme({ storageKey: "ui-demo.theme.v1" });
+const theme = useTheme({ storageKey: THEME_KEY });
 const vuetifyTheme = useVuetifyTheme();
 watch(theme.resolved, (resolved) => vuetifyTheme.change(resolved), { immediate: true });
 
@@ -83,7 +83,6 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
       </v-list>
       <template #append>
         <ul class="pa-3 drawer-links">
-          <li><UiExternalLink :href="CHANGELOG_URL">Changelog</UiExternalLink></li>
           <li><UiExternalLink :href="REPO_URL">Source on GitHub</UiExternalLink></li>
         </ul>
         <p class="px-3 pb-3 text-body-small build-stamp">{{ buildLabel }}</p>

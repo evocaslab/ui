@@ -2,6 +2,7 @@ import { createRouter, createWebHashHistory, type Router, type RouterHistory, ty
 
 import { pages } from "../registry";
 import { guides } from "../site";
+import ChangelogPage from "./ChangelogPage.vue";
 import DemoPage from "./DemoPage.vue";
 import GettingStartedPage from "./GettingStartedPage.vue";
 import HomePage from "./HomePage.vue";
@@ -33,6 +34,7 @@ export function createDemoRouter(history: RouterHistory = createWebHashHistory()
     routes: [
       { path: "/", component: HomePage, meta: { title: "Components" } },
       { path: `/${guides[0].slug}`, component: GettingStartedPage, meta: { title: guides[0].title } },
+      { path: `/${guides[1].slug}`, component: ChangelogPage, meta: { title: guides[1].title } },
       ...pages.map((page) => ({
         path: `/${page.slug}`,
         component: DemoPage,

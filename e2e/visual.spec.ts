@@ -67,7 +67,8 @@ for (const variant of variants) {
           maxDiffPixelRatio: 0.01,
           // The build stamp changes with every commit (it sits in the drawer, outside `.v-main`, but is masked should
           // the layout move it in); dates and relative times are fixed by the installed clock.
-          mask: [page.locator(".build-stamp")],
+          // The changelog's entries change with every release and every Unreleased line: only its frame is compared.
+          mask: [page.locator(".build-stamp"), page.locator(".changelog-version")],
           // One text font on every machine: see visual.css.
           stylePath: fontPin,
         });

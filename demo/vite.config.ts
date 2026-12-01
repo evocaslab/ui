@@ -3,9 +3,29 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 
+import { themeInitScript } from "../src/theme/theme";
 import { buildInfo } from "../src/vite";
+import { THEME_KEY } from "./site";
 
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
+
+// The remembered theme is set before the first paint, so a dark reader sees no light frame while the app loads: the
+// library's `themeInitScript` as a plain (blocking, non-module) script in <head>. It is a file, not an inline script,
+// so the public site's `script-src 'self'` allows it with no hash (scripts/docs/check_site.sh rejects inline scripts).
+const themeInit = themeInitScript(THEME_KEY);
+const themeInitPlugin: Plugin = {
+  name: "ui-demo-theme-init",
+  transformIndexHtml: () => [{ tag: "script", attrs: { src: "./theme-init.js" }, injectTo: "head" }],
+  configureServer(server) {
+    server.middlewares.use("/theme-init.js", (_request, response) => {
+      response.setHeader("Content-Type", "text/javascript");
+      response.end(themeInit);
+    });
+  },
+  generateBundle() {
+    this.emitFile({ type: "asset", fileName: "theme-init.js", source: themeInit });
+  },
+};
 
 // Build stamp (version from package.json, git sha, dirty flag): `__BUILD_*__` defines for the drawer footer and a
 // `build.json` next to index.html. A Docker build without git passes UI_DEMO_BUILD_COMMIT / UI_DEMO_BUILD_DIRTY.
@@ -50,7 +70,7 @@ const siteHead: Plugin = {
 export default defineConfig({
   root: here("."),
   base: "./",
-  plugins: [vue(), stamp.plugin, siteHead],
+  plugins: [vue(), stamp.plugin, siteHead, themeInitPlugin],
   // The `?data=worst|empty|one` switch (demo/data/index.ts) is a dev and test aid: the public site is built without it.
   define: { ...stamp.define, __DEMO_DATA_SWITCH__: JSON.stringify(siteUrl === "") },
   resolve: { alias: { "@evocaslab/ui": here("../src/index.ts") } },

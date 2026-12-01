@@ -5,6 +5,7 @@ import axe from "axe-core";
 import { createMemoryHistory } from "vue-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { inline, versions } from "../demo/changelog";
 import { pages } from "../demo/registry";
 import { CHANGELOG_URL, guides, REPO_URL, registryLine, sourceUrl } from "../demo/site";
 import App from "../demo/src/App.vue";
@@ -57,7 +58,33 @@ describe("docs site shell", () => {
     // The icon-only link names itself in a tooltip that opens on focus too (UiTooltip, not a native title).
     const tip = github.attributes("aria-describedby") ?? "";
     expect(wrapper.find(`header [id='${tip}']`).text()).toBe("evocaslab/ui on GitHub");
-    expect(wrapper.find(`nav a[href='${CHANGELOG_URL}']`).exists()).toBe(true);
+    expect(wrapper.find("nav a[href='/changelog']").exists()).toBe(true);
+  });
+
+  it("shows the changelog inside the site, an id per version, entries' code as code", async () => {
+    const { router, wrapper } = await open("/changelog#unreleased");
+    expect(router.currentRoute.value.meta.title).toBe("Changelog");
+    expect(wrapper.get("main h1").text()).toBe("Changelog");
+    expect(wrapper.get("main h2#unreleased").text()).toBe("Unreleased");
+    const released = versions.find((version) => !version.unreleased);
+    expect(released).toBeDefined();
+    if (released === undefined) return;
+    expect(wrapper.get(`main [id='${released.version}']`).text()).toContain(released.version);
+    expect(wrapper.find("main li code").exists()).toBe(true);
+    expect(wrapper.find("main script").exists()).toBe(false);
+    expect((await axe.run(wrapper.get("main").element, axeOptions)).violations).toEqual([]);
+  });
+
+  it("splits an entry's inline Markdown into code, bold and links, keeping the rest as text", () => {
+    expect(inline("Use `a__b__c` and __Migration__, see [docs](https://example.com/x) or [bad](javascript:x).")).toEqual([
+      { kind: "text", text: "Use " },
+      { kind: "code", text: "a__b__c" },
+      { kind: "text", text: " and " },
+      { kind: "strong", text: "Migration" },
+      { kind: "text", text: ", see " },
+      { kind: "link", text: "docs", href: "https://example.com/x" },
+      { kind: "text", text: " or [bad](javascript:x)." },
+    ]);
   });
 
   it("switches the theme with the library's switch and remembers it", async () => {

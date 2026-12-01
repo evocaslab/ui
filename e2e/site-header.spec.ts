@@ -38,6 +38,17 @@ test("the skip link is the first Tab stop and moves focus to the content", async
   await expect(page.locator("#main-content")).toBeFocused();
 });
 
+test("a remembered dark theme is set before the app runs, so the first frame is dark", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ui-demo.theme.v1", "dark"));
+  // The app's own bundle never loads: what the reader sees is the frame before the app mounts.
+  await page.route("**/assets/*.js", (route) => route.abort());
+  await page.goto("/#/collapsible");
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  expect(await root.evaluate((element) => getComputedStyle(element).colorScheme)).toBe("dark");
+  expect(await page.locator("#app").innerHTML()).toBe("");
+});
+
 test("a section deep link scrolls the heading clear of the app bar", async ({ page }) => {
   await openStyled(page, "/#/collapsible#keyboard");
   const heading = page.locator("#keyboard");

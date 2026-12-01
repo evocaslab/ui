@@ -15,9 +15,18 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   The theme switch is now the library's `UiThemeSwitch` with `useTheme` (light, dark or system, remembered), the
   tooltip the library's `UiTooltip`. `e2e/site-header.spec.ts` checks the theme menu opens in full below the app bar,
   the skip link and a section deep link.
+- Docs site: the changelog as a page, `#/changelog` (CHANGELOG.md read at build time and parsed by the library's
+  `parseChangelog`, no runtime fetch), with an id per version (`#/changelog#0.63.0`); the drawer links it beside the
+  guides (B-261201-docs-changelog-page, R-2612011438-572f).
 - Docs site: a "#" link beside each section heading of a component page ("Link to Keyboard"), so a section link can be
   copied; the home search also matches prop names (kebab or camelCase, "headingLevel" finds UiCollapsible) and event
   names, and lists matching guides (B-261201-docs-section-links-and-search, R-2612011438-572f).
+
+### Fixed
+
+- Docs site: a reader who chose dark no longer sees a light frame while the site loads: `theme-init.js` (the library's
+  `themeInitScript`, served as a file so the site's `script-src 'self'` allows it) sets the theme in `<head>` before
+  the first paint (B-261201-docs-theme-flash-and-changelog-page, R-2612011438-572f).
 
 ## [0.63.0] - 2026-11-30
 
