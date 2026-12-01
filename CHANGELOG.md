@@ -6,6 +6,16 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- Docs site (the demo, not the package; R-2612011241-a810): a getting-started guide at `#/getting-started`, a GitHub
+  link in the header, "View source on GitHub" per example and per component, "Edit this page on GitHub" per page, a
+  changelog link, a Copy button on every code sample (`UiCopyButton`), section ids for deep links
+  (`#/<slug>#keyboard`) with scroll restore on back and forward, a skip link, and `/` to jump to the component filter.
+  The theme switch is now the library's `UiThemeSwitch` with `useTheme` (light, dark or system, remembered), the
+  tooltip the library's `UiTooltip`. `e2e/site-header.spec.ts` checks the theme menu opens in full below the app bar,
+  the skip link and a section deep link.
+
 ## [0.63.0] - 2026-11-30
 
 ### Added
