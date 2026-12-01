@@ -18,7 +18,13 @@ export function registryLine(source: string, slug: string): number | undefined {
  * Guide pages beside the component pages, each at `#/<slug>`; their slugs never clash with a registry slug
  * (tests/demoSite.test.ts). Plain data here, not in the router, so the e2e specs can loop over them too.
  */
-export const guides = [{ slug: "getting-started", title: "Getting started" }] as const;
+export const guides = [
+  {
+    slug: "getting-started",
+    title: "Getting started",
+    summary: "Install the package, add the focus ring CSS, use a first component, set up AI agents and upgrade.",
+  },
+] as const;
 
 /** The release notes: what changed in each version. */
 export const CHANGELOG_URL = sourceUrl("CHANGELOG.md");
