@@ -16,6 +16,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   tooltip the library's `UiTooltip`. `e2e/site-header.spec.ts` checks the theme menu opens in full below the app bar,
   the skip link and a section deep link.
 
+### Fixed
+
+- Docs site: a reader who chose dark no longer sees a light frame while the site loads: `theme-init.js` (the library's
+  `themeInitScript`, served as a file so the site's `script-src 'self'` allows it) sets the theme in `<head>` before
+  the first paint (B-261201-docs-theme-flash-and-changelog-page, R-2612011438-572f).
+
 ## [0.63.0] - 2026-11-30
 
 ### Added

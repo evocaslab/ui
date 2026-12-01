@@ -20,5 +20,8 @@ export function registryLine(source: string, slug: string): number | undefined {
  */
 export const guides = [{ slug: "getting-started", title: "Getting started" }] as const;
 
+/** Where the site remembers the reader's theme: `useTheme` in App.vue and the pre-paint `theme-init.js` read it. */
+export const THEME_KEY = "ui-demo.theme.v1";
+
 /** The release notes: what changed in each version. */
 export const CHANGELOG_URL = sourceUrl("CHANGELOG.md");
