@@ -128,6 +128,20 @@ describe("docs site shell", () => {
     for (const id of ["example-1", "api", "keyboard", "accessibility"]) expect(wrapper.find(`main #${id}`).exists()).toBe(true);
   });
 
+  it("gives each section heading a named link to itself", async () => {
+    const { router, wrapper } = await open("/collapsible");
+    const sections = { "example-1": "Live example 1", api: "Props, events and slots", keyboard: "Keyboard", accessibility: "Accessibility" };
+    for (const [id, label] of Object.entries(sections)) {
+      const link = wrapper.get(`main h2#${id} a`);
+      expect(link.attributes("aria-label")).toBe(`Link to ${label}`);
+      expect(link.attributes("href")).toBe(`/collapsible#${id}`);
+    }
+    await wrapper.get("main h2#keyboard a").trigger("click");
+    await flushPromises();
+    expect(router.currentRoute.value.fullPath).toBe("/collapsible#keyboard");
+    expect((await axe.run(wrapper.get("main").element, axeOptions)).violations).toEqual([]);
+  });
+
   it("focuses the component filter on / outside a field, never inside one", async () => {
     const { wrapper } = await open("/collapsible");
     const filter = wrapper.get<HTMLInputElement>("nav input[type=search]").element;

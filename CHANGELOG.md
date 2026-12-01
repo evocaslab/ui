@@ -18,6 +18,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - Docs site: the changelog as a page, `#/changelog` (CHANGELOG.md read at build time and parsed by the library's
   `parseChangelog`, no runtime fetch), with an id per version (`#/changelog#0.63.0`); the drawer links it beside the
   guides (B-261201-docs-changelog-page, R-2612011438-572f).
+- Docs site: a "#" link beside each section heading of a component page ("Link to Keyboard"), so a section link can be
+  copied; the home search also matches prop names (kebab or camelCase, "headingLevel" finds UiCollapsible) and event
+  names, and lists matching guides (B-261201-docs-section-links-and-search, R-2612011438-572f).
 
 ### Fixed
 

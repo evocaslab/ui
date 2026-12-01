@@ -7,6 +7,7 @@ import { pages, type DemoPage } from "../registry";
 import { neighbours } from "../search";
 import { registryLine, sourceUrl } from "../site";
 import CodeBlock from "./CodeBlock.vue";
+import SectionHeading from "./SectionHeading.vue";
 
 const props = defineProps<{ page: DemoPage }>();
 
@@ -43,7 +44,9 @@ const examples = computed(() =>
   </p>
 
   <section v-for="(example, index) in examples" :key="example.file" class="mb-6" :aria-label="`Example ${example.file}`">
-    <h2 :id="`example-${index + 1}`" class="text-title-large mb-2">Live example</h2>
+    <SectionHeading :id="`example-${index + 1}`" :label="`Live example ${index + 1}`" class="text-title-large mb-2">
+      Live example
+    </SectionHeading>
     <v-card variant="outlined" class="pa-4 mb-3">
       <component :is="example.component" />
     </v-card>
@@ -55,7 +58,9 @@ const examples = computed(() =>
   </section>
 
   <section v-if="docs.length > 0" class="mb-6" aria-label="Props, events and slots">
-    <h2 id="api" class="text-title-large mb-2">Props, events and slots</h2>
+    <SectionHeading id="api" label="Props, events and slots" class="text-title-large mb-2">
+      Props, events and slots
+    </SectionHeading>
     <div v-for="doc in docs" :key="doc.name" class="mb-4" :data-catalog="doc.name">
       <h3 class="text-body-large mb-1 usage">
         <code>{{ doc.name }}</code>
@@ -88,11 +93,11 @@ const examples = computed(() =>
   </section>
 
   <section class="mb-6">
-    <h2 id="keyboard" class="text-title-large mb-2">Keyboard</h2>
+    <SectionHeading id="keyboard" label="Keyboard" class="text-title-large mb-2">Keyboard</SectionHeading>
     <ul class="ml-6 notes"><li v-for="note in page.keyboard" :key="note">{{ note }}</li></ul>
   </section>
   <section class="mb-6">
-    <h2 id="accessibility" class="text-title-large mb-2">Accessibility</h2>
+    <SectionHeading id="accessibility" label="Accessibility" class="text-title-large mb-2">Accessibility</SectionHeading>
     <ul class="ml-6 notes"><li v-for="note in page.a11y" :key="note">{{ note }}</li></ul>
   </section>
 
