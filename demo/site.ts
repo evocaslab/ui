@@ -18,7 +18,18 @@ export function registryLine(source: string, slug: string): number | undefined {
  * Guide pages beside the component pages, each at `#/<slug>`; their slugs never clash with a registry slug
  * (tests/demoSite.test.ts). Plain data here, not in the router, so the e2e specs can loop over them too.
  */
-export const guides = [{ slug: "getting-started", title: "Getting started" }] as const;
+export const guides = [
+  {
+    slug: "getting-started",
+    title: "Getting started",
+    summary: "Install the package, add the focus ring CSS, use a first component, set up AI agents and upgrade.",
+  },
+  {
+    slug: "changelog",
+    title: "Changelog",
+    summary: "What changed in each version, with a link per version and the migration line of a breaking change.",
+  },
+] as const;
 
 /** Where the site remembers the reader's theme: `useTheme` in App.vue and the pre-paint `theme-init.js` read it. */
 export const THEME_KEY = "ui-demo.theme.v1";

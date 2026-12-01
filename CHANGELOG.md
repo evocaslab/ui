@@ -15,6 +15,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   The theme switch is now the library's `UiThemeSwitch` with `useTheme` (light, dark or system, remembered), the
   tooltip the library's `UiTooltip`. `e2e/site-header.spec.ts` checks the theme menu opens in full below the app bar,
   the skip link and a section deep link.
+- Docs site: the changelog as a page, `#/changelog` (CHANGELOG.md read at build time and parsed by the library's
+  `parseChangelog`, no runtime fetch), with an id per version (`#/changelog#0.63.0`); the drawer links it beside the
+  guides (B-261201-docs-changelog-page, R-2612011438-572f).
 
 ### Fixed
 

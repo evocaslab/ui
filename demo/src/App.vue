@@ -6,7 +6,7 @@ import { useDisplay, useTheme as useVuetifyTheme } from "vuetify";
 import { RouteAnnouncer, UiExternalLink, UiThemeSwitch, UiTooltip, useTheme } from "@evocaslab/ui";
 import { pages } from "../registry";
 import { filterPages } from "../search";
-import { CHANGELOG_URL, guides, REPO_URL, THEME_KEY } from "../site";
+import { guides, REPO_URL, THEME_KEY } from "../site";
 
 const buildLabel = `v${__BUILD_VERSION__} (${__BUILD_COMMIT__.slice(0, 7)}${__BUILD_DIRTY__ ? "-dirty" : ""})`;
 const route = useRoute();
@@ -83,7 +83,6 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
       </v-list>
       <template #append>
         <ul class="pa-3 drawer-links">
-          <li><UiExternalLink :href="CHANGELOG_URL">Changelog</UiExternalLink></li>
           <li><UiExternalLink :href="REPO_URL">Source on GitHub</UiExternalLink></li>
         </ul>
         <p class="px-3 pb-3 text-body-small build-stamp">{{ buildLabel }}</p>
