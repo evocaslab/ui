@@ -5,7 +5,7 @@ import { loadFilterOptions } from "./filterOptions";
 import { activeFilters, isListUrlKey, isNamedSort, listUrlKey, queryFromUrl, queryToUrl, emptyQuery, type ActiveFilter } from "./listQuery";
 import { listKeyAction, type ListKeyAction } from "./listKeys";
 import { shownFilterKeys, useListPrefs, viewAllowed, type ListPrefs, type ListPrefsStore, type ViewMode } from "./listPrefs";
-import { SHARED_VIEW_KEY, useListViews, type DroppedNotice } from "./listViews";
+import { SHARED_VIEW_KEY, useListViews, type DroppedNotice, type ViewChange } from "./listViews";
 import type { SavedViews, SavedViewsStore } from "./savedViews";
 import { createSelection, hasSelection, type ListSelection } from "./selection";
 import { pageCount } from "./paging";
@@ -156,6 +156,9 @@ export interface List<R> extends ListChanges<R> {
   /** The view last applied or saved, whether the query or layout moved off it, and a save over it. */
   activeView: Ref<string | null>;
   modified: ComputedRef<boolean>;
+  /** What differs from the active view, and a way back to it. */
+  changes: ComputedRef<ViewChange[]>;
+  revertActiveView: () => void;
   updateActiveView: () => void;
   prefs: ListPrefs;
   /** The layout shown: the `definition.urlView` key in the URL, else the remembered `prefs.view`. */
@@ -165,6 +168,8 @@ export interface List<R> extends ListChanges<R> {
   visibleColumns: ComputedRef<ListDefinition<R>["columns"][number][]>;
   /** The filters the filters panel shows, in order (`prefs.filters`, plus any filter holding a value). */
   shownFilters: ComputedRef<ListFilter[]>;
+  /** False when the filter's `modes` leave out the layout shown: the app then leaves its value out of the query. */
+  filterApplies: (key: string) => boolean;
   actionsFor: (row: R) => RowAction<R>[];
   /** Index of the keyboard-focused row (-1 for none) and its id. */
   focusIndex: Ref<number>;
@@ -214,14 +219,20 @@ function columnsApi<R>(definition: ListDefinition<R>, prefs: ListPrefs): Pick<Li
 
 /** The layout shown (the URL's, else the remembered one) and the choice that sets both. */
 /** The filters the filters panel shows: the user's choice (`prefs.filters`) plus any filter holding a value. */
-function filtersApi<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }): Pick<List<R>, "shownFilters"> {
+function filtersApi<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }): Pick<List<R>, "shownFilters" | "filterApplies"> {
   const byKey = new Map((definition.filters ?? []).map((filter) => [filter.key, filter]));
+  const view = computed(() => state.query.view ?? state.prefs.view);
+  const filterApplies = (key: string): boolean => {
+    const modes = byKey.get(key)?.modes;
+    return modes === undefined || modes.includes(view.value);
+  };
   return {
-    shownFilters: computed(() => shownFilterKeys(definition, state.prefs.filters, state.query).flatMap((key) => byKey.get(key) ?? [])),
+    filterApplies,
+    shownFilters: computed(() => shownFilterKeys(definition, state.prefs.filters, state.query).filter(filterApplies).flatMap((key) => byKey.get(key) ?? [])),
   };
 }
 
-function layoutApi<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }): Pick<List<R>, "view" | "setView" | "shownFilters"> {
+function layoutApi<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }): Pick<List<R>, "view" | "setView" | "shownFilters" | "filterApplies"> {
   const { query, prefs } = state;
   return {
     ...filtersApi(definition, state),
@@ -505,6 +516,12 @@ function keysApi<R>(context: Omit<KeydownContext<R>, "focusIndex" | "helpOpen">)
   return { focusIndex, focusedId, helpOpen, onKeydown: keydownHandler({ ...context, focusIndex, helpOpen }) };
 }
 
+/** The active filter chips, without those of a filter that does not apply in the current layout. */
+function activeChips<R>(definition: ListDefinition<R>, query: ListQuery, filterApplies: (key: string) => boolean): ComputedRef<ActiveFilter[]> {
+  const text = useListText();
+  return computed(() => activeFilters(definition, query, { search: text.search, not: text.filterNot, none: text.filterNone }).filter((chip) => filterApplies(chip.key)));
+}
+
 /** The state of one list page from its definition. Pass the server data in `source`. */
 export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>, options: UseListOptions<R> = {}): List<R> {
   const query = useUrlState<ListQuery>(
@@ -517,15 +534,15 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
     },
   );
   const selection = createSelection();
-  const rows = source.rows;
+  const { rows } = source;
   const keys = keysApi({ definition, rows, selection, options });
   resetOnQueryChange(query, selection, keys.focusIndex);
   loadActiveOptions(definition, query as ListQuery);
 
-  const text = useListText();
-  const active = computed(() => activeFilters(definition, query, { search: text.search, not: text.filterNot, none: text.filterNone }));
-  const status = computed<ListStatus>(() => statusOf(source, active.value));
   const prefs = useListPrefs(definition, options.prefsStore);
+  const layout = layoutApi(definition, { query: query as ListQuery, prefs });
+  const active = activeChips(definition, query as ListQuery, layout.filterApplies);
+  const status = computed<ListStatus>(() => statusOf(source, active.value));
   const listViews = useListViews(definition, { query: query as ListQuery, prefs }, options.viewsStore);
   const { pinOf, visibleColumns } = columnsApi(definition, prefs);
   const paging = pagingApi(definition, source, { query: query as ListQuery, prefs });
@@ -548,11 +565,11 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
     selection,
     ...listViews,
     prefs,
-    ...layoutApi(definition, { query: query as ListQuery, prefs }),
+    ...layout,
     visibleColumns,
     ...optionalExports({ definition, query: query as ListQuery, selection, columns: () => visibleColumns.value }, source, options),
     actionsFor: (row) => (definition.rowActions ?? []).filter((action) => action.when?.(row) ?? true),
     ...keys,
-    ...createListChanges({ definition, rows, query: query as ListQuery, selection, text }),
+    ...createListChanges({ definition, rows, query: query as ListQuery, selection, text: useListText() }),
   };
 }

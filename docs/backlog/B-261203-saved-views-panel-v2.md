@@ -67,6 +67,13 @@ The filter builder with any combination of conditions (`B-261126-list-filter-bui
   `feat/saved-views-default-toast`. Left: "opening without a chosen view applies the default" check against the remembered last used view,
   the three zones, per-view `visibleFilters` and "More filters", filter `modes`, the changed badge with revert, demo
   page, visual tests, and the report-bot adoption item.
+- 2026-12-03 slice 3 (filter `modes` and `list.filterApplies`; hidden in other layouts, value kept; test
+  `tests/filterModes.test.ts`): done on `feat/filter-modes`. Left: the rest of the list in slice 2's line, minus `modes`.
+
+- 2026-12-03 slice 4 (the modified badge lists the changes and has Revert: `list.changes`, `revertActiveView`): done
+  on `claude/fill-261203-saved-views-panel-v2`. Left: the "last used vs default" check, the three labelled zones
+  (Views / Filters / Display), a "More filters (n)" dropdown (today's "Shown filters" menu already stores the
+  per-view set), demo page, visual tests, report-bot adoption, views management.
 
 ## Slice: views management (added R-2612031451-84f9)
 
