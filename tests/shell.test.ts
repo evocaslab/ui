@@ -522,6 +522,39 @@ describe("toasts", () => {
     expect(toasts.toasts).toHaveLength(2);
   });
 
+  it("pushUndo: an Undo button that runs once and closes the toast; it stays 10 s", () => {
+    const toasts = createToasts({ durationMs: 1000 });
+    const undo = vi.fn();
+    const id = toasts.pushUndo("Milk deleted", undo);
+    vi.advanceTimersByTime(9000);
+    expect(toasts.toasts).toHaveLength(1);
+    const action = toasts.toasts[0]?.actions[0];
+    expect(action?.label).toBe("Undo");
+    if (action === undefined) throw new Error("no action");
+    toasts.act(id, action);
+    toasts.act(id, action);
+    expect(undo).toHaveBeenCalledTimes(1);
+    expect(toasts.toasts).toEqual([]);
+    toasts.pushUndo("Weg", undo, { label: "Скасувати" });
+    expect(toasts.toasts[0]?.actions[0]?.label).toBe("Скасувати");
+    vi.advanceTimersByTime(10_000);
+    expect(toasts.toasts).toEqual([]);
+  });
+
+  it("history: keeps closed toasts, counts repeats, is capped and clearable", () => {
+    const toasts = createToasts({ durationMs: 1000, historyMax: 2 });
+    toasts.push({ message: "a" });
+    toasts.push({ message: "a" });
+    vi.advanceTimersByTime(2000);
+    expect(toasts.toasts).toEqual([]);
+    expect(toasts.history.map((r) => [r.message, r.count])).toEqual([["a", 2]]);
+    toasts.push({ message: "b", kind: "error" });
+    toasts.push({ message: "c" });
+    expect(toasts.history.map((r) => r.message)).toEqual(["b", "c"]);
+    toasts.clearHistory();
+    expect(toasts.history).toEqual([]);
+  });
+
   it("keeps at most max toasts, dropping the oldest non-error first", () => {
     const toasts = createToasts({ max: 2 });
     toasts.push({ message: "bad", kind: "error" });

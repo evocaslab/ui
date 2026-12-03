@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Toasts (B-261203-toast-adoption-in-apps, slice 1): `pushUndo(message, undo, { label, durationMs })` for a delete
+  that can be reverted (10 s, one Undo), `history` and `clearHistory()` (the last 50 toasts, `historyMax`, kept after
+  they close), the exported type `ToastRecord`, and the rules in `docs/design/toasts.md`.
 - `UiSavedViewsMenu` says in a toast when removing the default view made another one the default (text key
   `defaultMoved`, English, Ukrainian and Russian; B-261203-saved-views-panel-v2, slice 2). The default's star is now
   disabled (it is "the default"), since a default can no longer be cleared.
