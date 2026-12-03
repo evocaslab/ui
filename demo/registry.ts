@@ -715,11 +715,15 @@ export const pages: readonly DemoPage[] = [
     slug: "toasts",
     title: "UiToastHost, useToasts",
     summary: "A queue of short notices: info, success and warning disappear, errors stay until closed; identical ones are counted, at most five show.",
-    exports: ["UiToastHost", "useToasts", "createToasts"],
+    exports: ["UiToastHost", "UiToastHistory", "useToasts", "createToasts"],
     advanced: ["createToasts"],
     examples: ["ToastsExample.vue"],
-    keyboard: ["Each toast has a close button in the tab order; the time to dismiss is held while the pointer or focus is on a toast."],
+    keyboard: [
+      "Each toast has a close button in the tab order; the time to dismiss is held while the pointer or focus is on a toast.",
+      "UiToastHistory: Enter or Space on the Notifications button opens the list; Escape closes it and returns focus to the button.",
+    ],
     a11y: [
+      "UiToastHistory is a button with aria-expanded and aria-controls; the list names each kind in words and the time is a real time element.",
       "Two live regions that exist before any toast: role=status for info, success and warning, role=alert for errors.",
       "The kind is written (Success:, Error:) and errors have a double border: not colour alone. Close buttons name their message.",
       "The entrance animation is off under prefers-reduced-motion.",
