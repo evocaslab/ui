@@ -1,0 +1,57 @@
+---
+id: B-261203-saved-views-panel-v2
+status: todo
+requested: 2026-12-03
+request: R-2612031433-8fbf
+area: components
+priority: 27
+size: l
+outcome: on a list page a user sees at a glance what is a view, what is a filter and what belongs to the saved view, always has one default view when any exists, and sees only the filters that apply to the current view
+---
+
+# Saved views v2: visual grouping, default-view rules, hidden and per-view filters
+
+Maintainer request R-2612031433-8fbf (translated), with a screenshot of the JAS Bot targets page: the view picker
+("View: Week"), view chips (`Week`, `test`, a "changed" badge), "Update" and "Save as new view" buttons, then a wide
+filter row, where filters that only work in the calendar show the greyed hint "this filter works only in the
+calendar". The page mixes four kinds of control at one level (page mode, saved views, filters, sort), with no border,
+card or background to tell them apart. Wanted: group them visually; configure a view (hide some filters behind a
+dropdown); hide filters that do not apply to the view; use the saved default view when the page opens; the first
+saved view becomes the default; with at least one saved view there is always a default (auto-select another when the
+default is removed). Applies first to the shared UI, then to JAS Bot
+([B-261203-jasbot-saved-views-v2-adoption](https://github.com/auto-joint-lab/report-bot) in report-bot).
+
+## Done when
+
+- **Grouping:** the list header has three labelled zones with a border or card each: *Views* (picker, chips, changed
+  badge, update and save-as), *Filters* (the active set, count of active filters, clear all) and *Display* (page
+  mode, sort, columns). A user test: three people name which zone holds "saved views" and "filters" without help.
+- **Default rule, in the component, not in the app:** the first saved view of a list is the default; when at least
+  one view exists, exactly one is default; removing the default selects the next one (oldest first) and says so in a
+  toast; the default is marked in the picker. Opening the list without a chosen view applies the default (also from the
+  menu; supersedes the remembered "last used" only when no last used view exists).
+- **Per-view filter set:** a view stores which filters are visible; "Configure view" opens a dropdown with check boxes;
+  hidden filters sit under a "More filters (n)" dropdown, and a hidden filter that has a value still counts in the
+  badge, so a value is never invisible.
+- **Applicable filters:** a filter declares the page modes it supports; in other modes it is hidden (not greyed with a
+  hint) and does not apply; the mode switch keeps its value for when the user returns.
+- **Changed state:** the "changed" badge lists what differs from the saved view (hover) and has a "revert" action.
+- Keyboard and tooltips by the repo's rules; the demo page shows all three zones with a long and a short filter set;
+  unit tests for the default rules (first view, delete the default, no views) and a visual test per zone.
+
+## Plan
+
+1. Component and data model: `defaultViewId`, `visibleFilters`, filter `modes` (types and a migration note for apps).
+2. Default rules with unit tests.
+3. The three zones, "Configure view", "More filters", the changed badge.
+4. Demo page, docs and the changelog; hand the adoption to report-bot.
+
+## Not in scope
+
+The filter builder with any combination of conditions (`B-261126-list-filter-builder`); sharing views between users.
+
+## Open
+
+- Does "hidden" belong to the view (shared) or to the user (personal)? Default: the view, because the screenshot's
+  users switch views to switch their filter set.
+- The zone names in Ukrainian and English (copy review).
