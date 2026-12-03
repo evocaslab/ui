@@ -135,6 +135,16 @@ describe("saved view layout", () => {
     await flushPromises();
     expect(list.modified.value).toBe(true);
     expect(wrapper.get("[data-modified]").text()).toContain("mine");
+    expect(list.changes.value).toEqual(["layout"]);
+    expect(wrapper.get("[data-modified-changes]").text()).toContain("layout");
+    await wrapper.get("[data-modified-revert]").trigger("click");
+    await flushPromises();
+    expect(list.modified.value).toBe(false);
+    expect(list.prefs.view).toBe("cards");
+    list.prefs.view = "table";
+    list.prefs.hidden = [];
+    list.prefs.order = [];
+    await flushPromises();
 
     list.applyView("mine");
     await flushPromises();

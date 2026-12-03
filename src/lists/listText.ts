@@ -99,6 +99,13 @@ export interface ListText {
   droppedFilters: string;
   updateView: string;
   viewModified: string;
+  /** "Revert" on the modified badge: put the saved view back. */
+  revertView: string;
+  /** What differs from the saved view, listed in the modified badge. */
+  changeSearch: string;
+  changeSort: string;
+  changeFilters: string;
+  changeLayout: string;
   moveColumnUp: string;
   moveColumnDown: string;
   columnWidth: string;
@@ -334,6 +341,11 @@ export const DEFAULT_LIST_TEXT: ListText = {
   droppedFilters: "{count} filter value(s) from {n} no longer exist and were left out.",
   updateView: "Update view",
   viewModified: "Modified",
+  revertView: "Revert",
+  changeSearch: "search",
+  changeSort: "sort",
+  changeFilters: "filters",
+  changeLayout: "layout",
   moveColumnUp: "Move {n} up",
   moveColumnDown: "Move {n} down",
   columnWidth: "Width of {n} in pixels (empty: automatic)",
