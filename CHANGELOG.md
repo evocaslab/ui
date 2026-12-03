@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiPinnedLinks` collapses on a phone (R-2612031110-9ef1, B-261203-ui-pinned-pages-component): under 40rem wide, or with
+  the new `compact` prop, the chips become one 44 px button named by the current pin (it truncates) that opens the list;
+  Escape closes it. Wider screens are unchanged.
 - Docs site (the demo, not the package; R-2612011241-a810): a getting-started guide at `#/getting-started`, a GitHub
   link in the header, "View source on GitHub" per example and per component, "Edit this page on GitHub" per page, a
   changelog link, a Copy button on every code sample (`UiCopyButton`), section ids for deep links

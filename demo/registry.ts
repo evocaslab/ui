@@ -552,6 +552,7 @@ export const pages: readonly DemoPage[] = [
     keyboard: [
       "UiPinToggle is one native button: Tab reaches it, Enter or Space pins or unpins. When the pins are full it stays in the Tab order and its tooltip says why.",
       "UiPinnedLinks: Tab goes link, menu button, next link. The menu opens with Enter or Space; Escape closes it and returns focus to its button. After a move focus stays on the moved pin's move button; after unpin it goes to the next pin's menu. Rename: Enter saves, Escape cancels.",
+      "Compact (a viewport under 40rem, or the compact prop): the bar is one button with the current pin's name; Enter or Space opens the list, Escape closes it (an open pin menu first) and returns focus to the button. Empty bar: nothing is drawn. The most pins is the max option of usePins.",
     ],
     a11y: [
       "A toggle button (aria-pressed) whose name says the action and the page ('Pin Orders: board'); the icon is decorative and fills when pinned, so the state is not colour alone.",
