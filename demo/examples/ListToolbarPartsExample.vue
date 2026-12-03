@@ -43,17 +43,20 @@ const longDefinition = defineList<Item>({
 });
 const longList = useList(longDefinition, { rows: ref<readonly Item[]>([]), total: ref(0), error: ref<unknown>(null) });
 longList.prefs.filters = ["status", "owner", "team", "region"];
+// One toolbar on the page (a second would repeat the "Find" landmark): this switch shows the long set in it.
+const showLong = ref(false);
 </script>
 
 <template>
-  <UiListToolbar :list="list">
+  <label>
+    <input v-model="showLong" type="checkbox" />
+    A long filter set: the chooser counts the filters that are tucked away
+  </label>
+  <UiListToolbar :list="showLong ? longList : list">
     <template #order>
       <UiSortChips v-model="levels" :fields="['title', 'status']" :label="(field) => field" />
     </template>
   </UiListToolbar>
-
-  <p>A long filter set: the chooser counts the filters that are tucked away.</p>
-  <UiListToolbar :list="longList" />
 
   <p>The two parts on their own, in a custom toolbar:</p>
   <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
