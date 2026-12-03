@@ -116,14 +116,37 @@ function createClocks(expire: (id: number) => void) {
   };
 }
 
-/** A queue of toasts, independent of any component; `UiToastHost` shows it. `useToasts()` returns the shared one. */
-export function createToasts(options: ToastOptions = {}): Toasts {
-  const max = options.max ?? 5;
-  const defaultDuration = options.durationMs ?? 5000;
-  const historyMax = options.historyMax ?? 50;
-  const toasts = reactive<Toast[]>([]);
+/** The history lines, one per toast id, capped at `max`: `add` a new toast, `repeat` a counted one, `clear` all. */
+function createHistory(max: number) {
   const history = reactive<ToastRecord[]>([]);
   const records = new Map<number, ToastRecord>();
+  return {
+    history,
+    add(id: number, kind: ToastKind, message: string): void {
+      const record = reactive<ToastRecord>({ kind, message, at: Date.now(), count: 1 });
+      records.set(id, record);
+      history.push(record);
+      while (history.length > max) {
+        const gone = history.shift();
+        for (const [key, value] of records) if (value === gone) records.delete(key);
+      }
+    },
+    repeat(id: number, count: number): void {
+      const record = records.get(id);
+      if (record !== undefined) record.count = count;
+    },
+    clear(): void {
+      history.splice(0);
+      records.clear();
+    },
+  };
+}
+
+/** A queue of toasts, independent of any component; `UiToastHost` shows it. `useToasts()` returns the shared one. */
+export function createToasts(options: ToastOptions = {}): Toasts {
+  const [max, defaultDuration] = [options.max ?? 5, options.durationMs ?? 5000];
+  const log = createHistory(options.historyMax ?? 50);
+  const toasts = reactive<Toast[]>([]);
   const clocks = createClocks((id) => dismiss(id));
   let nextId = 1;
 
@@ -142,26 +165,15 @@ export function createToasts(options: ToastOptions = {}): Toasts {
         : toasts.find((toast) => toast.kind === kind && toast.message === input.message && toast.actions.length === 0);
     if (same !== undefined) {
       same.count += 1;
-      const record = records.get(same.id);
-      if (record !== undefined) record.count = same.count;
+      log.repeat(same.id, same.count);
       clocks.restart(same.id);
       return same.id;
     }
-    while (toasts.length >= max) {
-      const oldest = toasts.find((toast) => toast.kind !== "error") ?? toasts[0];
-      if (oldest === undefined) break;
-      dismiss(oldest.id);
-    }
+    while (toasts.length >= max && toasts.length > 0) dismiss((toasts.find((toast) => toast.kind !== "error") ?? toasts[0])?.id ?? -1);
     const id = nextId;
     nextId += 1;
     toasts.push({ id, kind, message: input.message, count: 1, actions: [...actions] });
-    const record = reactive<ToastRecord>({ kind, message: input.message, at: Date.now(), count: 1 });
-    records.set(id, record);
-    history.push(record);
-    while (history.length > historyMax) {
-      const gone = history.shift();
-      for (const [key, value] of records) if (value === gone) records.delete(key);
-    }
+    log.add(id, kind, input.message);
     clocks.start(id, kind === "error" ? 0 : (input.durationMs ?? defaultDuration));
     return id;
   }
@@ -176,16 +188,10 @@ export function createToasts(options: ToastOptions = {}): Toasts {
     for (const toast of [...toasts]) dismiss(toast.id);
   }
 
-  function pushUndo(message: string, undo: () => void, opts: { label?: string; durationMs?: number } = {}): number {
-    return push({ message, durationMs: opts.durationMs ?? 10_000, actions: [{ label: opts.label ?? "Undo", run: undo }] });
-  }
+  const pushUndo: Toasts["pushUndo"] = (message, undo, opts = {}) =>
+    push({ message, durationMs: opts.durationMs ?? 10_000, actions: [{ label: opts.label ?? "Undo", run: undo }] });
 
-  function clearHistory(): void {
-    history.splice(0);
-    records.clear();
-  }
-
-  return { toasts, push, dismiss, act, clear, pushUndo, history, clearHistory, pause: clocks.pause, resume: clocks.resume };
+  return { toasts, push, dismiss, act, clear, pushUndo, history: log.history, clearHistory: log.clear, pause: clocks.pause, resume: clocks.resume };
 }
 
 const shared = createToasts();
