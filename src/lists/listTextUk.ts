@@ -57,6 +57,7 @@ export const LIST_TEXT_UK: ListText = {
   sortAdd: "Додати рівень сортування",
   groupFind: "Пошук",
   groupOrder: "Порядок",
+  groupViews: "Подання",
   groupLayout: "Розкладка",
   groupLayoutOptions: "Параметри розкладки",
   viewMenu: "Вигляд",

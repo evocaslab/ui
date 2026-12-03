@@ -75,6 +75,11 @@ The filter builder with any combination of conditions (`B-261126-list-filter-bui
   (Views / Filters / Display), a "More filters (n)" dropdown (today's "Shown filters" menu already stores the
   per-view set), demo page, visual tests, report-bot adoption, views management.
 
+- 2026-12-03 slice 5 (the toolbar's bordered "Views" group: saved views menu, reset, copy link; Find keeps search and
+  filters): done on `feat/saved-views-zones`. Left: the "last used vs default" check (the toolbar keeps no last-used view
+  today, so only the default applies), the "More filters (n)" dropdown, demo page for the long and short filter sets,
+  per-zone visual tests, report-bot adoption, views management.
+
 ## Slice: views management (added R-2612031451-84f9)
 
 A "Manage views" dialog from the Views zone: rename, reorder, set default, duplicate, delete (with undo toast), and a
