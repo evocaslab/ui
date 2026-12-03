@@ -52,6 +52,17 @@ The filter builder with any combination of conditions (`B-261126-list-filter-bui
 
 ## Open
 
-- Does "hidden" belong to the view (shared) or to the user (personal)? Default: the view, because the screenshot's
-  users switch views to switch their filter set.
+- Decided (maintainer, R-2612031451-84f9, 2026-12-03): hidden filters belong to the view. The store already keeps
+  "visible filters" in a view's `layout` (`src/lists/savedViews.ts`), so no new column.
+- Where views live today: on the server, private to one user (report-bot `saved_views`: `query` and `layout` kept
+  opaque, 50 views per list, no sharing). The maintainer asks whether views should be shared and managed: add a
+  management slice (below) and decide the sharing scope there.
 - The zone names in Ukrainian and English (copy review).
+
+## Slice: views management (added R-2612031451-84f9)
+
+A "Manage views" dialog from the Views zone: rename, reorder, set default, duplicate, delete (with undo toast), and a
+scope per view: *private* (today), *shared with the team* (read-only for others, a copy to edit), later *by role*.
+Needs a server contract change (`SavedViewsStore`: `scope`, owner, `defaultViewId` per user and list) and a
+report-bot migration; ask the maintainer one question on sharing scope with the default "private plus team-shared,
+edit by the owner only".
