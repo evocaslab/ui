@@ -244,7 +244,9 @@ describe("UiAppShell menu modes", () => {
     expect(rail.element.contains(document.activeElement)).toBe(true);
     expect(wrapper.get(".ui-nav").classes()).not.toContain("ui-nav--collapsed");
     expect(wrapper.find("[data-testid=nav-toggle]").exists()).toBe(false);
-    expect(wrapper.get(".ui-shell__main").attributes("inert")).toBeDefined();
+    // Wide and hidden the panel is an overlay, not a modal: the page stays reachable and no scrim is drawn.
+    expect(wrapper.get(".ui-shell__main").attributes("inert")).toBeUndefined();
+    expect(wrapper.find(".ui-shell__scrim").exists()).toBe(false);
     await wrapper.get(".ui-shell").trigger("keydown", { key: "Escape" });
     await nextTick();
     expect(wrapper.find(".ui-shell__rail").exists()).toBe(false);

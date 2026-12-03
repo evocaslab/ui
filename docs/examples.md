@@ -1696,7 +1696,7 @@ Keyboard:
 - The first Tab stop is the skip link, then the bar (menu button when narrow, actions, search, status, tools, account), then the menu, then the page.
 - Narrow: Enter or Space on the menu button opens the drawer and moves focus into it; Esc or a tap on the scrim closes it and focus returns to the button.
 - While the drawer is open the bar, the page and the skip link are inert, so Tab and Shift+Tab stay in the drawer (its close button is the last stop).
-- Wide: the collapse control at the foot of the menu switches expanded and icon rail; it is the only menu toggle. In hidden mode (menu = 'hidden') the menu button is in the bar and opens the drawer as on a narrow screen.
+- Wide: the collapse control at the foot of the menu switches expanded and icon rail; it is the only menu toggle. In hidden mode (menu = 'hidden') the menu button is in the bar; hover (150 ms in, 300 ms out) or keyboard focus on it reveals the full menu as an overlay that does not push or lock the page, a click or tap toggles it, Enter on the revealed panel keeps it open and moves in, Esc or a press outside closes it, and no focus is trapped.
 
 Accessibility:
 

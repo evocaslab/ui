@@ -83,6 +83,8 @@
 html { scroll-padding-top: 4.5rem; }
 
 @media (prefers-reduced-motion: reduce) { .ui-shell--narrow .ui-shell__rail { transition: none; } .ui-shell--hidden .ui-shell__rail { transition: none; } }
+/* Forced colours drop the shadow that sets the overlay panel apart from the page: draw its edge. */
+@media (forced-colors: active) { .ui-shell--drawer .ui-shell__rail { border-inline-end: 1px solid CanvasText; } }
 /* The label stays in the tree (visually hidden) so the icon-only button keeps its name. */
 @media (max-width: 600px) { .ui-shell__search-keys { display: none; } .ui-shell__search-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .ui-shell__search { padding: 0; min-width: 44px; justify-content: center; } }
 /* The smallest phones (320 px): 12 px between the bar's items pushed the user menu past the edge; the targets stay 44 px. */

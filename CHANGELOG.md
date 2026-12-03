@@ -8,6 +8,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiAppShell` hidden menu mode, reveal on hover (B-261203-ui-nav-hover-reveal-mode): wide, `menu="hidden"` leaves one
+  menu button in the bar; hover (opens after 150 ms, closes 300 ms after the pointer left the button and the panel) or
+  keyboard focus on it opens the full menu as an overlay that neither pushes nor locks the page. A tap or click
+  toggles it (no hover on touch), Enter on a revealed panel keeps it open and moves in, Esc and a press outside close
+  it, and no focus is trapped. Narrow it stays the modal drawer. Same `menu` value and stored setting as before.
+  __Behaviour change:__ the wide hidden panel no longer draws a scrim or makes the page inert.
 - Toasts (B-261203-toast-adoption-in-apps, slice 1): `pushUndo(message, undo, { label, durationMs })` for a delete
   that can be reverted (10 s, one Undo), `history` and `clearHistory()` (the last 50 toasts, `historyMax`, kept after
   they close), the exported type `ToastRecord`, and the rules in `docs/design/toasts.md`.
