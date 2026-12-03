@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiListToolbar` "More filters (n)" (B-261203-saved-views-panel-v2, slice 6): once some filters are hidden through the
+  shown-filters chooser, its button reads "More filters (n)" with the number of hidden ones, else "Shown filters". A
+  filter holding a value stays on, so a value is never invisible. New text key `moreFilters` (English, Ukrainian,
+  Russian).
 - `UiAppShell` hidden menu mode, reveal on hover (B-261203-ui-nav-hover-reveal-mode): wide, `menu="hidden"` leaves one
   menu button in the bar; hover (opens after 150 ms, closes 300 ms after the pointer left the button and the panel) or
   keyboard focus on it opens the full menu as an overlay that neither pushes nor locks the page. A tap or click
