@@ -93,6 +93,8 @@ export interface ListText {
   setDefaultView: string;
   clearDefaultView: string;
   defaultView: string;
+  /** Toast after removing the default view; `{from}` is the removed one, `{to}` the new default. */
+  defaultMoved: string;
   resetToDefault: string;
   droppedFilters: string;
   updateView: string;
@@ -327,6 +329,7 @@ export const DEFAULT_LIST_TEXT: ListText = {
   setDefaultView: "Set {n} as default",
   clearDefaultView: "Stop using {n} as default",
   defaultView: "Default view",
+  defaultMoved: "{from} was the default view; {to} is now the default",
   resetToDefault: "Reset to default",
   droppedFilters: "{count} filter value(s) from {n} no longer exist and were left out.",
   updateView: "Update view",
