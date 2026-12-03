@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiToastHistory` (B-261203-toast-history-popover): a "Notifications" button with a popover over `toasts.history`,
+  newest first (kind in words, message, relative time, repeats), a Clear button, Escape closes and returns focus;
+  shell text keys `toastHistoryEmpty` and `toastHistoryClear`.
 - Toasts (B-261203-toast-adoption-in-apps, slice 1): `pushUndo(message, undo, { label, durationMs })` for a delete
   that can be reverted (10 s, one Undo), `history` and `clearHistory()` (the last 50 toasts, `historyMax`, kept after
   they close), the exported type `ToastRecord`, and the rules in `docs/design/toasts.md`.

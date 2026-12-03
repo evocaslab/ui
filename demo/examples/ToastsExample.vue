@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { UiToastHost, useToasts } from "@evocaslab/ui";
+import { UiToastHistory, UiToastHost, useToasts } from "@evocaslab/ui";
 
 const toasts = useToasts();
 </script>
@@ -12,6 +12,8 @@ const toasts = useToasts();
   <button type="button" @click="toasts.push({ message: 'Milk deleted', actions: [{ label: 'Undo', run: () => toasts.push({ kind: 'success', message: 'Milk is back' }) }] })">With an Undo action</button>
   <button type="button" @click="toasts.pushUndo('Milk deleted', () => toasts.push({ kind: 'success', message: 'Milk is back' }))">pushUndo (stays 10 s)</button>
   <button type="button" @click="toasts.clear()">Clear all</button>
+  <!-- Reads again what was missed: the last toasts, newest first. -->
+  <UiToastHistory />
   <!-- Once, near the root of a real app. -->
   <UiToastHost />
 </template>
