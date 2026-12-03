@@ -14,6 +14,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   toggles it (no hover on touch), Enter on a revealed panel keeps it open and moves in, Esc and a press outside close
   it, and no focus is trapped. Narrow it stays the modal drawer. Same `menu` value and stored setting as before.
   __Behaviour change:__ the wide hidden panel no longer draws a scrim or makes the page inert.
+- `UiToastHistory` (B-261203-toast-history-popover): a "Notifications" button with a popover over `toasts.history`,
+  newest first (kind in words, message, relative time, repeats), a Clear button, Escape closes and returns focus;
+  shell text keys `toastHistoryEmpty` and `toastHistoryClear`.
 - Toasts (B-261203-toast-adoption-in-apps, slice 1): `pushUndo(message, undo, { label, durationMs })` for a delete
   that can be reverted (10 s, one Undo), `history` and `clearHistory()` (the last 50 toasts, `historyMax`, kept after
   they close), the exported type `ToastRecord`, and the rules in `docs/design/toasts.md`.

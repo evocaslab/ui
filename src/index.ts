@@ -181,6 +181,7 @@ export { default as UiConfirmHost } from "./UiConfirmHost.vue";
 export { createConfirm, sharedConfirm, useConfirm } from "./shell/confirm";
 export type { Confirm, ConfirmRequest, ConfirmState } from "./shell/confirm";
 export { default as UiToastHost } from "./UiToastHost.vue";
+export { default as UiToastHistory } from "./UiToastHistory.vue";
 export { createToasts, useToasts } from "./shell/toasts";
 export type { Toast, ToastAction, ToastInput, ToastKind, ToastOptions, ToastRecord, Toasts } from "./shell/toasts";
 export { default as UiStatusBar } from "./UiStatusBar.vue";
