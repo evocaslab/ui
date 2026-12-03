@@ -134,3 +134,74 @@ for (const theme of ["light", "dark"] as const) {
     });
   });
 }
+
+// The hidden menu's reveal (B-261203-ui-nav-hover-reveal-mode): hover, keyboard and touch on the bar's menu button.
+async function hidden(page: Page): Promise<void> {
+  await open(page, "light");
+  await page.getByLabel("Menu mode").selectOption("hidden");
+  await expect(page.locator(".shell-frame .ui-shell__rail")).toHaveCount(0);
+}
+
+test.describe("wide 1280 hidden menu reveal", () => {
+  test.use({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+
+  test("hover opens it over the page without pushing it; the way into the panel keeps it; leaving closes it", async ({ page }) => {
+    await hidden(page);
+    const before = await page.locator(".ui-shell__main").boundingBox();
+    const burger = page.locator("[data-testid=shell-menu-open]");
+    await burger.hover();
+    await expect(page.locator(".ui-shell__rail")).toBeVisible();
+    await expect(burger).toHaveAttribute("aria-expanded", "true");
+    expect(await page.locator(".ui-shell__main").boundingBox()).toEqual(before);
+    await page.locator(".ui-shell__rail .ui-nav__link").first().hover();
+    await page.waitForTimeout(600); // longer than the close delay
+    await expect(page.locator(".ui-shell__rail")).toBeVisible();
+    await page.locator(".ui-shell__main").hover({ position: { x: 600, y: 200 } });
+    await expect(page.locator(".shell-frame .ui-shell__rail")).toHaveCount(0);
+  });
+
+  test("a click outside closes it; Escape closes it from the page too", async ({ page }) => {
+    await hidden(page);
+    const burger = page.locator("[data-testid=shell-menu-open]");
+    await burger.hover();
+    await expect(page.locator(".ui-shell__rail")).toBeVisible();
+    await page.locator(".ui-shell__main").click({ position: { x: 600, y: 200 } });
+    await expect(page.locator(".shell-frame .ui-shell__rail")).toHaveCount(0);
+    await burger.hover();
+    await expect(page.locator(".ui-shell__rail")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".shell-frame .ui-shell__rail")).toHaveCount(0);
+  });
+
+  test("keyboard: focus opens it, Enter moves in, nothing is trapped, Escape returns to the icon", async ({ page }) => {
+    await hidden(page);
+    const burger = page.locator("[data-testid=shell-menu-open]");
+    await burger.focus();
+    await expect(page.locator(".ui-shell__rail")).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".ui-shell__rail .ui-nav__link").first()).toBeFocused();
+    await expect(page.locator(".ui-shell__main")).not.toHaveAttribute("inert", /.*/);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".shell-frame .ui-shell__rail")).toHaveCount(0);
+    await expect(burger).toBeFocused();
+  });
+});
+
+test.describe("hidden menu reveal on touch", () => {
+  test.use({ viewport: { width: 1280, height: 900 }, hasTouch: true, reducedMotion: "reduce" });
+
+  test("a tap toggles the panel; there is no hover", async ({ page }) => {
+    await hidden(page);
+    const burger = page.locator("[data-testid=shell-menu-open]");
+    await burger.tap();
+    await expect(page.locator(".ui-shell__rail")).toBeVisible();
+    await page.waitForTimeout(600);
+    await expect(page.locator(".ui-shell__rail")).toBeVisible();
+    await page.locator(".ui-shell__main").tap({ position: { x: 600, y: 200 } });
+    await expect(page.locator(".shell-frame .ui-shell__rail")).toHaveCount(0);
+    await burger.tap();
+    await expect(burger).toHaveAttribute("aria-expanded", "true");
+    await page.locator("[data-testid=shell-menu-close]").tap(); // the open panel covers the icon
+    await expect(burger).toHaveAttribute("aria-expanded", "false");
+  });
+});
