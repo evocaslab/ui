@@ -5,7 +5,7 @@ import { loadFilterOptions } from "./filterOptions";
 import { activeFilters, isListUrlKey, isNamedSort, listUrlKey, queryFromUrl, queryToUrl, emptyQuery, type ActiveFilter } from "./listQuery";
 import { listKeyAction, type ListKeyAction } from "./listKeys";
 import { shownFilterKeys, useListPrefs, viewAllowed, type ListPrefs, type ListPrefsStore, type ViewMode } from "./listPrefs";
-import { SHARED_VIEW_KEY, useListViews, type DroppedNotice } from "./listViews";
+import { SHARED_VIEW_KEY, useListViews, type DroppedNotice, type ViewChange } from "./listViews";
 import type { SavedViews, SavedViewsStore } from "./savedViews";
 import { createSelection, hasSelection, type ListSelection } from "./selection";
 import { pageCount } from "./paging";
@@ -156,6 +156,9 @@ export interface List<R> extends ListChanges<R> {
   /** The view last applied or saved, whether the query or layout moved off it, and a save over it. */
   activeView: Ref<string | null>;
   modified: ComputedRef<boolean>;
+  /** What differs from the active view, and a way back to it. */
+  changes: ComputedRef<ViewChange[]>;
+  revertActiveView: () => void;
   updateActiveView: () => void;
   prefs: ListPrefs;
   /** The layout shown: the `definition.urlView` key in the URL, else the remembered `prefs.view`. */

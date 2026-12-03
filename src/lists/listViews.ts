@@ -27,6 +27,10 @@ export interface ListViews {
   activeView: Ref<string | null>;
   /** True when the query or the layout differs from the active view. */
   modified: ComputedRef<boolean>;
+  /** What differs from the active view (search, sort, filters, layout); empty when `modified` is false. */
+  changes: ComputedRef<ViewChange[]>;
+  /** Put the active view's query and layout back, dropping the changes. */
+  revertActiveView: () => void;
   /** Save the current query and layout over the active view. */
   updateActiveView: () => void;
   /** The saved view a shared link named (`sv=` in the URL), until the query changes; null otherwise. */
@@ -189,18 +193,36 @@ function applyLayout<R>(definition: ListDefinition<R>, prefs: ListPrefs, layout:
   applyOptions(prefs, layout.options);
 }
 
-/** True when the query or the layout differs from the stored view `name`. */
-function differsFrom<R>(definition: ListDefinition<R>, views: SavedViews, current: { name: string; query: ListQuery; prefs: ListPrefs }): boolean {
+/** What of the current list differs from a saved view: its search, sort, filters or layout (empty when nothing). */
+export type ViewChange = "search" | "sort" | "filters" | "layout";
+
+/** What differs between the stored view `name` and the current query and layout. */
+function changesFrom<R>(definition: ListDefinition<R>, views: SavedViews, current: { name: string; query: ListQuery; prefs: ListPrefs }): ViewChange[] {
   const { name } = current;
   const stored = views.query(name);
-  if (stored === undefined) return false;
+  if (stored === undefined) return [];
+  const was = savedPart(definition, stored);
+  const now = savedPart(definition, current.query);
+  const differs = (a: unknown, b: unknown): boolean => JSON.stringify(a) !== JSON.stringify(b);
+  const changes: ViewChange[] = [];
+  if (differs([was.q, was.qIn], [now.q, now.qIn])) changes.push("search");
+  if (differs(was.sort, now.sort)) changes.push("sort");
+  if (differs([was.filters, was.exclude], [now.filters, now.exclude])) changes.push("filters");
   const layout = views.layout(name);
-  const same = JSON.stringify(savedPart(definition, stored)) === JSON.stringify(savedPart(definition, current.query));
-  if (same && layout === undefined) return false;
-  const now = layoutOf(definition, current.prefs);
-  // A view saved before its layout settings were kept compares without them.
-  if (layout?.options === undefined) delete now.options;
-  return !same || JSON.stringify(layout) !== JSON.stringify(now);
+  if (layout !== undefined) {
+    const layoutNow = layoutOf(definition, current.prefs);
+    // A view saved before its layout settings were kept compares without them.
+    if (layout.options === undefined) delete layoutNow.options;
+    if (differs(layout, layoutNow)) changes.push("layout");
+  }
+  // Anything else in the saved part (a key this list added) still counts as a change, under "filters".
+  if (changes.length === 0 && differs(was, now)) changes.push("filters");
+  return changes;
+}
+
+/** True when the query or the layout differs from the stored view `name`. */
+function differsFrom<R>(definition: ListDefinition<R>, views: SavedViews, current: { name: string; query: ListQuery; prefs: ListPrefs }): boolean {
+  return changesFrom(definition, views, current).length > 0;
 }
 
 /** The prefs a reset leads to: the defaults, with the default view's layout over them. */
@@ -333,6 +355,11 @@ export function useListViews<R>(definition: ListDefinition<R>, state: { query: L
     },
     activeView,
     modified: computed(() => activeView.value !== null && differsFrom(definition, views, { name: activeView.value, ...state })),
+    changes: computed(() => (activeView.value === null ? [] : changesFrom(definition, views, { name: activeView.value, ...state }))),
+    revertActiveView() {
+      const next = activeView.value === null ? undefined : views.query(activeView.value);
+      if (next !== undefined && activeView.value !== null) apply(next, activeView.value);
+    },
     updateActiveView() {
       if (activeView.value !== null) guarded.save(activeView.value, query);
     },

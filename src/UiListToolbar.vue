@@ -110,6 +110,9 @@ const shownKeys = computed({
   },
 });
 
+// What differs from the active view, in words ("search, filters"): the badge text and its tooltip.
+const changeText = computed(() => props.list.changes.value.map((change) => ({ search: text.changeSearch, sort: text.changeSort, filters: text.changeFilters, layout: text.changeLayout })[change]).join(", "));
+
 // Phone (under 600 px, lists.css): only search, Filters (n) and "More" show; "More" unfolds the rest.
 const more = ref(false);
 
@@ -190,8 +193,9 @@ useRovingGroups(toolbar, ROVING_GROUPS);
     <div class="ui-toolbar__extra"><UiListExport :list="list" /></div>
 
     <p v-if="list.activeView.value !== null && list.modified.value" class="ui-list__dropped" role="status" data-modified>
-      {{ text.viewModified }}: {{ list.activeView.value }}
+      <span data-modified-changes :title="changeText">{{ text.viewModified }}: {{ list.activeView.value }} ({{ changeText }})</span>
       <button type="button" class="ui-list__btn" data-modified-update @click="list.updateActiveView()">{{ text.updateView }}</button>
+      <button type="button" class="ui-list__btn" data-modified-revert @click="list.revertActiveView()">{{ text.revertView }}</button>
     </p>
 
     <p v-if="list.dropped.value" class="ui-list__dropped" role="status" data-dropped>
