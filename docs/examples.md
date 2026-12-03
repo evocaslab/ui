@@ -574,10 +574,30 @@ const definition = defineList<Item>({
 
 const list = useList(definition, { rows: ref<readonly Item[]>([]), total: ref(0), error: ref<unknown>(null) });
 const levels = ref<SortLevel<"title" | "status">[]>([{ field: "title", desc: false }]);
+
+// A long filter set: eight filters, four of them tucked away, so the chooser reads "More filters (4)".
+const longDefinition = defineList<Item>({
+  id: "demo.toolbar-long",
+  rowId: (row) => row.id,
+  columns: [{ key: "title", label: "Title", pinned: true, sortable: true }],
+  filters: ["Status", "Owner", "Team", "Region", "Priority", "Label", "Created", "Updated"].map((label) => ({
+    key: label.toLowerCase(),
+    label,
+    kind: "text" as const,
+  })),
+});
+const longList = useList(longDefinition, { rows: ref<readonly Item[]>([]), total: ref(0), error: ref<unknown>(null) });
+longList.prefs.filters = ["status", "owner", "team", "region"];
+// One toolbar on the page (a second would repeat the "Find" landmark): this switch shows the long set in it.
+const showLong = ref(false);
 </script>
 
 <template>
-  <UiListToolbar :list="list">
+  <label>
+    <input v-model="showLong" type="checkbox" />
+    A long filter set: the chooser counts the filters that are tucked away
+  </label>
+  <UiListToolbar :list="showLong ? longList : list">
     <template #order>
       <UiSortChips v-model="levels" :fields="['title', 'status']" :label="(field) => field" />
     </template>
