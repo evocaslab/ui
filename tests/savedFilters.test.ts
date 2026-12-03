@@ -138,8 +138,10 @@ describe("saved filters", () => {
     expect(views.kind("Old")).toBe("view");
     views.saveFilters("F", { page: 3, q: "x", sort: { key: "id", direction: "asc" }, filters: {} });
     expect(views.query("F")).toEqual({ page: 1, q: "x", sort: null, filters: {} });
+    // The only view is the default from the start; a saved filter cannot take the mark.
+    expect(views.defaultName.value).toBe("Old");
     views.setDefault("F");
-    expect(views.defaultName.value).toBeNull();
+    expect(views.defaultName.value).toBe("Old");
     views.setDefault("Old");
     expect(views.defaultName.value).toBe("Old");
     // Saving a filter over the default's name clears the default.

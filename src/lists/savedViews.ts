@@ -44,6 +44,12 @@ export interface SavedView {
   query: Omit<ListQuery, "page">;
 }
 
+/** The default view moved from `from` (removed) to `to`. */
+export interface DefaultChange {
+  from: string;
+  to: string;
+}
+
 export interface SavedViews {
   views: Ref<SavedView[]>;
   /** Save under a name; an existing name is replaced. */
@@ -53,8 +59,17 @@ export interface SavedViews {
   remove: (name: string) => void;
   /** Name of the default view (applied when the list opens without query keys), or null. */
   defaultName: Ref<string | null>;
-  /** Mark a view as the default, or null to clear; an unknown name or a saved filter is ignored. */
+  /**
+   * Mark a view as the default; an unknown name or a saved filter is ignored. With at least one view there is always
+   * exactly one default: the first view saved becomes it, and `null` is ignored until no view is left.
+   */
   setDefault: (name: string | null) => void;
+  /**
+   * Set when removing the default view made another one the default (the next in saved order): the app shows it, for
+   * example as a toast. Cleared by the next change or by `dismissDefaultChange`.
+   */
+  defaultChange: Ref<DefaultChange | null>;
+  dismissDefaultChange: () => void;
   /** The default view's query, or undefined without a default. */
   defaultQuery: () => ListQuery | undefined;
   /** The query a view stands for, from the first page. */
@@ -189,6 +204,7 @@ function isViewName(views: SavedView[], name: string | null): boolean {
 interface ViewsState {
   views: Ref<SavedView[]>;
   defaultName: Ref<string | null>;
+  defaultChange: Ref<DefaultChange | null>;
   ready: Ref<boolean>;
   error: Ref<unknown>;
   /** Names removed while an async read runs, so the read does not bring them back. */
@@ -262,6 +278,7 @@ function load(state: ViewsState, out: Persist, reads: [MaybePromise<SavedView[]>
       state.ready.value = true;
       if (state.pending.views) out.persist();
       if (state.pending.default) out.persistDefault(state.defaultName.value);
+      ensureDefault(state, out);
     },
     (reason: unknown) => {
       state.readFailed = true;
@@ -271,6 +288,18 @@ function load(state: ViewsState, out: Persist, reads: [MaybePromise<SavedView[]>
   );
 }
 
+/**
+ * The rule "with a view there is a default": when none is set, the first view (not a saved filter) in saved order
+ * becomes it. Does nothing before the read ends or after it failed (the store's real list is unknown then).
+ */
+function ensureDefault(state: ViewsState, out: Persist): void {
+  if (!state.ready.value || state.readFailed || state.defaultName.value !== null) return;
+  const first = state.views.value.find((view) => view.kind !== "filters");
+  if (first === undefined) return;
+  state.defaultName.value = first.name;
+  out.persistDefault(first.name);
+}
+
 /** Read the store: a synchronous store fills the state at once, an async one when its read resolves. */
 function open(id: string, store: SavedViewsStore): { state: ViewsState; out: Persist } {
   const read = store.read(id);
@@ -278,6 +307,7 @@ function open(id: string, store: SavedViewsStore): { state: ViewsState; out: Per
   const state: ViewsState = {
     views: ref<SavedView[]>(isPromiseLike(read) ? [] : read),
     defaultName: ref<string | null>(null),
+    defaultChange: ref<DefaultChange | null>(null),
     ready: ref(false),
     error: ref<unknown>(null),
     removed: new Set<string>(),
@@ -288,6 +318,7 @@ function open(id: string, store: SavedViewsStore): { state: ViewsState; out: Per
   if (!isPromiseLike(read) && !isPromiseLike(readDefault)) {
     state.defaultName.value = isViewName(read, readDefault) ? readDefault : null;
     state.ready.value = true;
+    ensureDefault(state, out);
   } else {
     load(state, out, [read, readDefault]);
   }
@@ -305,10 +336,12 @@ function changes(state: ViewsState, out: Persist): Pick<SavedViews, "save" | "sa
       out.persistDefault(null);
     }
     out.persist();
+    ensureDefault(state, out);
   };
   return {
     setDefault(name) {
-      if (name !== null && !isViewName(views.value, name)) return;
+      if (name === null ? views.value.some((view) => view.kind !== "filters") : !isViewName(views.value, name)) return;
+      state.defaultChange.value = null;
       defaultName.value = name;
       out.persistDefault(name);
     },
@@ -326,10 +359,13 @@ function changes(state: ViewsState, out: Persist): Pick<SavedViews, "save" | "sa
       views.value = views.value.filter((view) => view.name !== name);
       if (!state.ready.value) state.removed.add(name);
       out.persist();
-      if (defaultName.value === name) {
-        defaultName.value = null;
-        out.persistDefault(null);
-      }
+      state.defaultChange.value = null;
+      if (defaultName.value !== name) return;
+      // The oldest view left (saved order) takes over.
+      defaultName.value = null;
+      out.persistDefault(null);
+      ensureDefault(state, out);
+      if (defaultName.value !== null) state.defaultChange.value = { from: name, to: defaultName.value };
     },
   };
 }
@@ -338,7 +374,7 @@ function changes(state: ViewsState, out: Persist): Pick<SavedViews, "save" | "sa
 export function useSavedViews(id: string, storageOrStore?: KeyValueStorage | SavedViewsStore): SavedViews {
   const store = storageOrStore !== undefined && "read" in storageOrStore ? storageOrStore : browserSavedViewsStore(storageOrStore);
   const { state, out } = open(id, store);
-  const { views, defaultName, ready, error } = state;
+  const { views, defaultName, defaultChange, ready, error } = state;
   const find = (name: string): SavedView | undefined => views.value.find((candidate) => candidate.name === name);
   const queryOf = (name: string): ListQuery | undefined => {
     const view = find(name);
@@ -347,6 +383,10 @@ export function useSavedViews(id: string, storageOrStore?: KeyValueStorage | Sav
   return {
     views,
     defaultName,
+    defaultChange,
+    dismissDefaultChange: () => {
+      defaultChange.value = null;
+    },
     ready,
     error,
     ...changes(state, out),

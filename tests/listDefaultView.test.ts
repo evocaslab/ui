@@ -107,6 +107,69 @@ describe("savedViews default", () => {
   });
 });
 
+describe("savedViews default rules", () => {
+  const q = { page: 1, q: "", sort: null, filters: {} };
+
+  it("makes the first saved view the default and keeps it when more are saved", () => {
+    localStorage.clear();
+    const views = useSavedViews("t.first");
+    expect(views.defaultName.value).toBeNull();
+    views.save("A", q);
+    expect(views.defaultName.value).toBe("A");
+    views.save("B", q);
+    expect(views.defaultName.value).toBe("A");
+    expect(useSavedViews("t.first").defaultName.value).toBe("A");
+  });
+
+  it("ignores a clear while views exist, and a saved filter never becomes the default", () => {
+    localStorage.clear();
+    const views = useSavedViews("t.clear");
+    views.saveFilters("F", q);
+    expect(views.defaultName.value).toBeNull();
+    views.save("A", q);
+    views.setDefault(null);
+    expect(views.defaultName.value).toBe("A");
+  });
+
+  it("moves the default to the oldest view left when the default is removed, and says so", () => {
+    localStorage.clear();
+    const views = useSavedViews("t.del");
+    views.save("A", q);
+    views.save("B", q);
+    views.save("C", q);
+    views.setDefault("B");
+    views.remove("B");
+    expect(views.defaultName.value).toBe("A");
+    expect(views.defaultChange.value).toEqual({ from: "B", to: "A" });
+    expect(useSavedViews("t.del").defaultName.value).toBe("A");
+    views.dismissDefaultChange();
+    expect(views.defaultChange.value).toBeNull();
+    views.remove("C");
+    expect(views.defaultChange.value).toBeNull();
+  });
+
+  it("has no default once the last view is removed", () => {
+    localStorage.clear();
+    const views = useSavedViews("t.none");
+    views.save("A", q);
+    views.remove("A");
+    expect(views.defaultName.value).toBeNull();
+    expect(views.defaultChange.value).toBeNull();
+  });
+
+  it("picks the first view of an async store once it has read", async () => {
+    const store = {
+      read: () => Promise.resolve([{ name: "A", query: { q: "", sort: null, filters: {} } }]),
+      write: () => undefined,
+      readDefault: () => Promise.resolve(null),
+      writeDefault: () => undefined,
+    };
+    const views = useSavedViews("t.async", store);
+    await flushPromises();
+    expect(views.defaultName.value).toBe("A");
+  });
+});
+
 describe("resetToDefault", () => {
   it("restores the default view and hides the button when there", async () => {
     const { wrapper, list } = await setup("/", { component: Toolbar });
@@ -142,7 +205,8 @@ describe("default mark in the menu", () => {
     expect(marks().map((mark) => mark.attributes("aria-pressed"))).toEqual(["false", "true"]);
     const results = await axe.run(wrapper.element, axeOptions);
     expect(results.violations).toEqual([]);
+    // Pressing the mark of the default does not clear it: with a view there is always one default.
     await marks()[1]?.trigger("click");
-    expect(list.views.defaultName.value).toBeNull();
+    expect(list.views.defaultName.value).toBe("Two");
   });
 });
