@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiSavedViewsMenu` says in a toast when removing the default view made another one the default (text key
+  `defaultMoved`, English, Ukrainian and Russian; B-261203-saved-views-panel-v2, slice 2). The default's star is now
+  disabled (it is "the default"), since a default can no longer be cleared.
 - Saved views always have a default (B-261203-saved-views-panel-v2, slice 1): `useSavedViews` makes the first saved
   view the default, and removing the default makes the oldest view left the default and sets `defaultChange`
   (the old and the new name, cleared by `dismissDefaultChange()`) so the app can say so.

@@ -62,8 +62,9 @@ The filter builder with any combination of conditions (`B-261126-list-filter-bui
 ## Progress
 
 - 2026-12-03 slice 1 (default rules in `useSavedViews`: first view is the default, always one, removal moves it to the
-  oldest left and sets `defaultChange`, unit tests): landed with this item left open. Left: the toast that shows
-  `defaultChange`, "opening without a chosen view applies the default" check against the remembered last used view,
+  oldest left and sets `defaultChange`, unit tests): landed with this item left open.
+- 2026-12-03 slice 2 (the toast that shows `defaultChange` in `UiSavedViewsMenu`, the default's star disabled): done on
+  `feat/saved-views-default-toast`. Left: "opening without a chosen view applies the default" check against the remembered last used view,
   the three zones, per-view `visibleFilters` and "More filters", filter `modes`, the changed badge with revert, demo
   page, visual tests, and the report-bot adoption item.
 

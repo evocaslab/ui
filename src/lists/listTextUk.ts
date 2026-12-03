@@ -85,6 +85,7 @@ export const LIST_TEXT_UK: ListText = {
   setDefaultView: "Зробити {n} типовим",
   clearDefaultView: "Не використовувати {n} як типовий",
   defaultView: "Типовий вигляд",
+  defaultMoved: "{from} був типовим виглядом; тепер типовий — {to}",
   resetToDefault: "Повернути типовий",
   droppedFilters: "Значень фільтрів із {n}, яких уже немає, пропущено: {count}.",
   updateView: "Оновити вигляд",

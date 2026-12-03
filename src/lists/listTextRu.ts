@@ -85,6 +85,7 @@ export const LIST_TEXT_RU: ListText = {
   setDefaultView: "Сделать {n} видом по умолчанию",
   clearDefaultView: "Не использовать {n} по умолчанию",
   defaultView: "Вид по умолчанию",
+  defaultMoved: "{from} был видом по умолчанию; теперь по умолчанию — {to}",
   resetToDefault: "Вернуть вид по умолчанию",
   droppedFilters: "Значений фильтров из {n}, которых больше нет, пропущено: {count}.",
   updateView: "Обновить вид",
