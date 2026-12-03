@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `ListFilter.modes` and `list.filterApplies(key)`: a filter that names the layouts it works in is hidden from the
+  filters panel and the chips in the others (not greyed), and the app leaves it out of its query while
+  `filterApplies` is false; its value is kept for when the user returns (B-261203-saved-views-panel-v2, slice 3).
 - `UiSavedViewsMenu` says in a toast when removing the default view made another one the default (text key
   `defaultMoved`, English, Ukrainian and Russian; B-261203-saved-views-panel-v2, slice 2). The default's star is now
   disabled (it is "the default"), since a default can no longer be cleared.
