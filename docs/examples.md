@@ -44,7 +44,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiTextField, UiPasswordField](#uitextfield-uipasswordfield) | Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button. | `UiTextField`, `UiPasswordField` |
 | [UiCommandPalette, UiShortcutsHelp, useShortcuts](#uicommandpalette-uishortcutshelp-useshortcuts) | One keyboard registry: bind shortcuts with useShortcuts, search them and any other command in the palette (Ctrl/Cmd+K), and list them in the help dialog (?). Nothing to keep in a second list. | `UiCommandPalette`, `UiShortcutsHelp`, `useShortcuts` |
 | [UiConfirmDialog, UiConfirmHost, useConfirm](#uiconfirmdialog-uiconfirmhost-useconfirm) | A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive question focuses Cancel and names its target. | `UiConfirmDialog`, `UiConfirmHost`, `useConfirm` |
-| [UiToastHost, useToasts](#uitoasthost-usetoasts) | A queue of short notices: info, success and warning disappear, errors stay until closed; identical ones are counted, at most five show. | `UiToastHost`, `useToasts` |
+| [UiToastHost, useToasts](#uitoasthost-usetoasts) | A queue of short notices: info, success and warning disappear, errors stay until closed; identical ones are counted, at most five show. | `UiToastHost`, `UiToastHistory`, `useToasts` |
 | [UiStatusBar, UiActivityLog](#uistatusbar-uiactivitylog) | Tell the user what the app is doing: a status bar of "label: value" items with tone icons and two live regions, and a log of what happened with a level filter, details and Copy log. No Vuetify: also at @evocaslab/ui/activity. | `UiStatusBar`, `UiActivityLog`, `createActivityLog` |
 | [UiErrorPage, UiOfflineBanner, useOnline](#uierrorpage-uiofflinebanner-useonline) | Full-page states for not found, offline, error and forbidden with plain words and retry/home actions, a banner while offline, and the online/offline state as a composable. | `UiErrorPage`, `UiOfflineBanner`, `useOnline` |
 | [UiCopyButton, UiRelativeTime](#uicopybutton-uirelativetime) | Copy a value with one real button that says what happened, and show when something happened as "5 minutes ago" with the exact time one hover, focus or tap away. | `UiCopyButton`, `UiRelativeTime` |
@@ -2765,14 +2765,16 @@ async function publish(): Promise<void> {
 
 A queue of short notices: info, success and warning disappear, errors stay until closed; identical ones are counted, at most five show.
 
-Exports: `UiToastHost`, `useToasts`, `createToasts`
+Exports: `UiToastHost`, `UiToastHistory`, `useToasts`, `createToasts`
 
 Keyboard:
 
 - Each toast has a close button in the tab order; the time to dismiss is held while the pointer or focus is on a toast.
+- UiToastHistory: Enter or Space on the Notifications button opens the list; Escape closes it and returns focus to the button.
 
 Accessibility:
 
+- UiToastHistory is a button with aria-expanded and aria-controls; the list names each kind in words and the time is a real time element.
 - Two live regions that exist before any toast: role=status for info, success and warning, role=alert for errors.
 - The kind is written (Success:, Error:) and errors have a double border: not colour alone. Close buttons name their message.
 - The entrance animation is off under prefers-reduced-motion.
@@ -2781,7 +2783,7 @@ Accessibility:
 
 ```vue
 <script setup lang="ts">
-import { UiToastHost, useToasts } from "@evocaslab/ui";
+import { UiToastHistory, UiToastHost, useToasts } from "@evocaslab/ui";
 
 const toasts = useToasts();
 </script>
@@ -2794,6 +2796,8 @@ const toasts = useToasts();
   <button type="button" @click="toasts.push({ message: 'Milk deleted', actions: [{ label: 'Undo', run: () => toasts.push({ kind: 'success', message: 'Milk is back' }) }] })">With an Undo action</button>
   <button type="button" @click="toasts.pushUndo('Milk deleted', () => toasts.push({ kind: 'success', message: 'Milk is back' }))">pushUndo (stays 10 s)</button>
   <button type="button" @click="toasts.clear()">Clear all</button>
+  <!-- Reads again what was missed: the last toasts, newest first. -->
+  <UiToastHistory />
   <!-- Once, near the root of a real app. -->
   <UiToastHost />
 </template>

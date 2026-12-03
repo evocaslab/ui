@@ -1169,12 +1169,24 @@ Usage: `<UiToastHost>` (demo page: [UiToastHost, useToasts](examples.md#uitoasth
 | --- | --- | --- | --- |
 | `toasts` | `Toasts \| undefined` |  |  |
 
+### UiToastHistory
+
+A "Notifications" button that opens a popover with the last toasts (`history` of `useToasts()`, or a private `createToasts()` passed as `toasts`), newest first, so a user who missed one can read it again. Each line names its kind in words, shows the message, how long ago it was shown and how often it repeated; a Clear button empties the history. Escape closes the popover and returns focus to the button. Place it in a toolbar or the app bar, next to the `UiToastHost` that shows the live toasts.
+
+Usage: `<UiToastHistory>` (demo page: [UiToastHost, useToasts](examples.md#uitoasthost-usetoasts)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `toasts` | `Toasts \| undefined` |  |  |
+
 Keyboard:
 
 - Each toast has a close button in the tab order; the time to dismiss is held while the pointer or focus is on a toast.
+- UiToastHistory: Enter or Space on the Notifications button opens the list; Escape closes it and returns focus to the button.
 
 Accessibility:
 
+- UiToastHistory is a button with aria-expanded and aria-controls; the list names each kind in words and the time is a real time element.
 - Two live regions that exist before any toast: role=status for info, success and warning, role=alert for errors.
 - The kind is written (Success:, Error:) and errors have a double border: not colour alone. Close buttons name their message.
 - The entrance animation is off under prefers-reduced-motion.
