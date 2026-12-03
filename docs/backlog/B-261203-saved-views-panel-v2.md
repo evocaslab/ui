@@ -89,6 +89,10 @@ The filter builder with any combination of conditions (`B-261126-list-filter-bui
   visual tests (the page shot clips at 800x560, so a zone needs its own clipped shot), report-bot adoption, views
   management.
 
+- 2026-12-03 slice 8 (`e2e/list-toolbar-zones.spec.ts`: one clipped shot per toolbar zone, find / views / order, light
+  and dark, 1280 px): done on `feat/toolbar-zone-shots`. Left: the "last used vs default" check (only the default
+  applies today), report-bot adoption, views management.
+
 ## Slice: views management (added R-2612031451-84f9)
 
 A "Manage views" dialog from the Views zone: rename, reorder, set default, duplicate, delete (with undo toast), and a
