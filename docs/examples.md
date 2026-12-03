@@ -15,7 +15,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [pageCount, pageOffset](#pagecount-pageoffset) | The arithmetic of a paged list; pages count from 1 and an empty list still has page 1. | `pageCount`, `pageOffset` |
 | [useUrlState](#useurlstate) | A list screen's filters and page kept in the URL query: reloads, shared links and Back/Forward work. | `useUrlState` |
 | [defineList, useList](#definelist-uselist) | One list definition (columns, filters, sort, actions) and the state of a list page: query in the URL, selection with all matching, saved views, preferences and j/k/x/Enter keys. With selectable the rows get checkboxes without bulk actions, and selectedIds(list) returns the picked ids. | `defineList`, `useList` |
-| [UiFiltersPanel, UiQuickFilters, UiViewMenu](#uifilterspanel-uiquickfilters-uiviewmenu) | The list toolbar in four labelled groups (find, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px. | `UiFiltersPanel`, `UiQuickFilters`, `UiViewMenu` |
+| [UiFiltersPanel, UiQuickFilters, UiViewMenu](#uifilterspanel-uiquickfilters-uiviewmenu) | The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px. | `UiFiltersPanel`, `UiQuickFilters`, `UiViewMenu` |
 | [Layout registry](#layout-registry) | Layouts as data (definition.layouts): each declares the settings it supports, so the layout options group shows only those (table: columns and density; cards: card size), and a saved view keeps the layout with its settings. | `defineListLayout`, `tableLayout`, `cardsLayout` |
 | [UiListToolbar, UiListView](#uilisttoolbar-uilistview) | Table, cards and board over one list definition, with search, filter chips, saved views, density, column chooser, bulk bar and the empty, no-results and error states. | `UiListToolbar`, `UiListView` |
 | [useClientList, applyListQuery, listOptionsOf](#useclientlist-applylistquery-listoptionsof) | A list over rows the page already holds: search, filters (is, is not, none), multi-level sort and paging applied in the browser, with facet counts and Export. A column can sort by sortValue (an ISO date shown formatted) and filter by filterValue (ids in the URL, names on screen). | `useClientList`, `applyListQuery`, `listOptionsOf` |
@@ -524,7 +524,7 @@ const exported = ref("");
 
 ## UiFiltersPanel, UiQuickFilters, UiViewMenu
 
-The list toolbar in four labelled groups (find, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px.
+The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px.
 
 Exports: `UiFiltersPanel`, `UiQuickFilters`, `UiViewMenu`
 

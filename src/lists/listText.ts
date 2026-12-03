@@ -59,6 +59,7 @@ export interface ListText {
   sortAdd: string;
   groupFind: string;
   groupOrder: string;
+  groupViews: string;
   groupLayout: string;
   groupLayoutOptions: string;
   viewMenu: string;
@@ -308,6 +309,7 @@ export const DEFAULT_LIST_TEXT: ListText = {
   sortAdd: "Add sort level",
   groupFind: "Find",
   groupOrder: "Order",
+  groupViews: "Views",
   groupLayout: "Layout",
   groupLayoutOptions: "Layout options",
   viewMenu: "View",
