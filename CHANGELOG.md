@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Toasts (B-261203-toast-adoption-in-apps, slice 1): `pushUndo(message, undo, { label, durationMs })` for a delete
+  that can be reverted (10 s, one Undo), `history` and `clearHistory()` (the last 50 toasts, `historyMax`, kept after
+  they close), the exported type `ToastRecord`, and the rules in `docs/design/toasts.md`.
 - The "Modified" badge of a saved view lists what differs (search, sort, filters, layout) and has a "Revert" button;
   `list.changes` and `list.revertActiveView()` (B-261203-saved-views-panel-v2, slice 4).
 - `ListFilter.modes` and `list.filterApplies(key)`: a filter that names the layouts it works in is hidden from the

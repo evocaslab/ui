@@ -32,6 +32,12 @@ hover and focus, errors stay until closed, a demo `ToastsExample.vue`). Neither 
   per-page check), HQ web the same; a lint rule or test fails a new bare `v-snackbar`.
 - The hand-back per app lists the screens changed and one screenshot of a toast.
 
+## Progress
+
+2026-12-03, slice 1 (branch `claude/fill-261203-toast-adoption-in-apps`): `docs/design/toasts.md`, `pushUndo`,
+`history`. The popover is `B-261203-toast-history-popover`. Left: adoption in report-bot and HQ web (own repos), a
+lint rule against a bare `v-snackbar`.
+
 ## Plan
 
 1. Consult (Opus with web, `/consult toast notifications, cheap`), note in `docs/design/`.
