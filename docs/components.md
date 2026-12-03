@@ -851,7 +851,7 @@ Usage: `<UiPinnedLinks>` (demo page: [UiPinToggle, UiPinnedLinks, usePins](examp
 | `label-of` | `(location: string) => string` |  | yes |
 | `is-accessible` | `(location: string) => PinAccess \| PromiseLike<PinAccess>` |  |  |
 | `current` | `string` |  |  |
-| `compact` | `boolean` |  |  |
+| `compact` | `boolean \| "auto"` | `"auto"` |  |
 
 Keyboard:
 

@@ -16,7 +16,7 @@ export type PinAccess = "ok" | "gone" | "forbidden";
  * come back) and a `gone` pin is greyed with a notice that offers to remove them; nothing is removed until the user
  * says so. A pin shows once its check is in. Texts come from the list texts (`pinsBar`, `pinMenu`, ...).
  */
-// `compact: undefined` keeps "absent" apart from `false` (Vue turns an absent boolean prop into `false`).
+// `"auto"` keeps "absent" apart from `false` (Vue turns an absent boolean prop into `false`).
 const props = withDefaults(defineProps<{
   pins: Pins;
   resolve: (location: string) => string;
@@ -28,8 +28,8 @@ const props = withDefaults(defineProps<{
    * Collapse the chips into one button (the current pin's name, or "Pinned pages") that opens the list. Absent: it
    * collapses by itself on a viewport under 40rem wide (a phone), so the bar never takes a second row there.
    */
-  compact?: boolean;
-}>(), { compact: undefined });
+  compact?: boolean | "auto";
+}>(), { compact: "auto" });
 const narrow = ref(false);
 let query: MediaQueryList | undefined;
 const onQuery = (event: MediaQueryListEvent): void => {
@@ -42,7 +42,7 @@ onMounted(() => {
   query.addEventListener("change", onQuery);
 });
 onBeforeUnmount(() => query?.removeEventListener("change", onQuery));
-const collapsed = computed(() => props.compact ?? narrow.value);
+const collapsed = computed(() => props.compact === "auto" ? narrow.value : props.compact);
 const text = useListText();
 const root = useTemplateRef<HTMLElement>("root");
 const access = shallowRef(new Map<string, PinAccess>());
