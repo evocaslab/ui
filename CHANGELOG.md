@@ -8,6 +8,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Saved views always have a default (B-261203-saved-views-panel-v2, slice 1): `useSavedViews` makes the first saved
+  view the default, and removing the default makes the oldest view left the default and sets `defaultChange`
+  (the old and the new name, cleared by `dismissDefaultChange()`) so the app can say so.
+  __Migration:__ `setDefault(null)` is ignored while a view exists, so an app that offered "no default" must drop
+  that action; a list with views but no stored default now gets its first view as default when it opens.
+
 - `UiPinnedLinks` collapses on a phone (R-2612031110-9ef1, B-261203-ui-pinned-pages-component): under 40rem wide, or with
   the new `compact` prop, the chips become one 44 px button named by the current pin (it truncates) that opens the list;
   Escape closes it. Wider screens are unchanged.

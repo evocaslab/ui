@@ -59,6 +59,14 @@ The filter builder with any combination of conditions (`B-261126-list-filter-bui
   management slice (below) and decide the sharing scope there.
 - The zone names in Ukrainian and English (copy review).
 
+## Progress
+
+- 2026-12-03 slice 1 (default rules in `useSavedViews`: first view is the default, always one, removal moves it to the
+  oldest left and sets `defaultChange`, unit tests): landed with this item left open. Left: the toast that shows
+  `defaultChange`, "opening without a chosen view applies the default" check against the remembered last used view,
+  the three zones, per-view `visibleFilters` and "More filters", filter `modes`, the changed badge with revert, demo
+  page, visual tests, and the report-bot adoption item.
+
 ## Slice: views management (added R-2612031451-84f9)
 
 A "Manage views" dialog from the Views zone: rename, reorder, set default, duplicate, delete (with undo toast), and a
