@@ -516,6 +516,12 @@ function keysApi<R>(context: Omit<KeydownContext<R>, "focusIndex" | "helpOpen">)
   return { focusIndex, focusedId, helpOpen, onKeydown: keydownHandler({ ...context, focusIndex, helpOpen }) };
 }
 
+/** The active filter chips, without those of a filter that does not apply in the current layout. */
+function activeChips<R>(definition: ListDefinition<R>, query: ListQuery, filterApplies: (key: string) => boolean): ComputedRef<ActiveFilter[]> {
+  const text = useListText();
+  return computed(() => activeFilters(definition, query, { search: text.search, not: text.filterNot, none: text.filterNone }).filter((chip) => filterApplies(chip.key)));
+}
+
 /** The state of one list page from its definition. Pass the server data in `source`. */
 export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>, options: UseListOptions<R> = {}): List<R> {
   const query = useUrlState<ListQuery>(
@@ -528,17 +534,14 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
     },
   );
   const selection = createSelection();
-  const rows = source.rows;
+  const { rows } = source;
   const keys = keysApi({ definition, rows, selection, options });
   resetOnQueryChange(query, selection, keys.focusIndex);
   loadActiveOptions(definition, query as ListQuery);
 
-  const text = useListText();
   const prefs = useListPrefs(definition, options.prefsStore);
   const layout = layoutApi(definition, { query: query as ListQuery, prefs });
-  const active = computed(() =>
-    activeFilters(definition, query, { search: text.search, not: text.filterNot, none: text.filterNone }).filter((chip) => layout.filterApplies(chip.key)),
-  );
+  const active = activeChips(definition, query as ListQuery, layout.filterApplies);
   const status = computed<ListStatus>(() => statusOf(source, active.value));
   const listViews = useListViews(definition, { query: query as ListQuery, prefs }, options.viewsStore);
   const { pinOf, visibleColumns } = columnsApi(definition, prefs);
@@ -567,6 +570,6 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
     ...optionalExports({ definition, query: query as ListQuery, selection, columns: () => visibleColumns.value }, source, options),
     actionsFor: (row) => (definition.rowActions ?? []).filter((action) => action.when?.(row) ?? true),
     ...keys,
-    ...createListChanges({ definition, rows, query: query as ListQuery, selection, text }),
+    ...createListChanges({ definition, rows, query: query as ListQuery, selection, text: useListText() }),
   };
 }

@@ -307,6 +307,24 @@ function shareApi<R>(context: SharedContext<R>): Pick<ListViews, "sharedView" | 
   };
 }
 
+/** What differs from the active view, whether anything does, and the way back to it. */
+function changesApi<R>(
+  context: { definition: ListDefinition<R>; views: SavedViews; state: { query: ListQuery; prefs: ListPrefs }; activeView: Ref<string | null> },
+  apply: (next: ListQuery, name: string | null) => void,
+): Pick<ListViews, "changes" | "modified" | "revertActiveView"> {
+  const { definition, views, state, activeView } = context;
+  const changes = computed(() => (activeView.value === null ? [] : changesFrom(definition, views, { name: activeView.value, ...state })));
+  return {
+    changes,
+    modified: computed(() => changes.value.length > 0),
+    revertActiveView() {
+      const name = activeView.value;
+      const next = name === null ? undefined : views.query(name);
+      if (name !== null && next !== undefined) apply(next, name);
+    },
+  };
+}
+
 /**
  * Saved views, the per-user default and the "dropped filters" notice of one list. Applying a view checks it against
  * the definition: what is no longer accepted is left out and counted, never silently, and the stored view is untouched.
@@ -354,12 +372,7 @@ export function useListViews<R>(definition: ListDefinition<R>, state: { query: L
       dropped.value = null;
     },
     activeView,
-    modified: computed(() => activeView.value !== null && differsFrom(definition, views, { name: activeView.value, ...state })),
-    changes: computed(() => (activeView.value === null ? [] : changesFrom(definition, views, { name: activeView.value, ...state }))),
-    revertActiveView() {
-      const next = activeView.value === null ? undefined : views.query(activeView.value);
-      if (next !== undefined && activeView.value !== null) apply(next, activeView.value);
-    },
+    ...changesApi({ definition, views, state, activeView }, apply),
     updateActiveView() {
       if (activeView.value !== null) guarded.save(activeView.value, query);
     },
