@@ -117,6 +117,38 @@ describe("UiPinnedLinks", () => {
     expect(document.activeElement).toBe(summary.element);
   });
 
+  it("collapses to one button named by the current pin, closes on Escape and passes axe", async () => {
+    const store = memoryStore(["orders", "reports"]);
+    const pins = usePins(store);
+    const wrapper = mountAttached(UiPinnedLinks, {
+      props: { pins, resolve: (location: string) => `/${location}`, labelOf: (location: string) => LABELS[location] ?? location, current: "reports", compact: true },
+    });
+    await flushPromises();
+    const outer = wrapper.get<HTMLDetailsElement>("details.ui-pins__collapse");
+    const button = outer.get(":scope > summary");
+    expect(button.text()).toContain("Reports");
+    expect(chips(wrapper)).toEqual(["Orders", "Reports"]);
+    outer.element.open = true;
+    // An open item menu takes Escape first; the list stays open.
+    const menu = wrapper.get<HTMLDetailsElement>('[data-pin="orders"] details');
+    menu.element.open = true;
+    await menu.get("button").trigger("keydown", { key: "Escape" });
+    expect(menu.element.open).toBe(false);
+    expect(outer.element.open).toBe(true);
+    await outer.get("a").trigger("keydown", { key: "Escape" });
+    expect(outer.element.open).toBe(false);
+    expect(document.activeElement).toBe(button.element);
+    const results = await axe.run(wrapper.element, axeOptions);
+    expect(results.violations).toEqual([]);
+  });
+
+  it("is not collapsed by default where there is no media query, and keeps a 44 px collapsed button", () => {
+    const { wrapper } = mountBar(["orders"]);
+    expect(wrapper.find(".ui-pins__collapse").exists()).toBe(false);
+    const css = readFileSync(resolvePath(process.cwd(), "src/pinnedLinks.css"), "utf8");
+    expect(css).toMatch(/\.ui-pins__collapse-btn \{[^}]*min-height: 44px/);
+  });
+
   it("gives the current pin a forced-colours rule", () => {
     const css = readFileSync(resolvePath(process.cwd(), "src/pinnedLinks.css"), "utf8");
     expect(css).toMatch(/@media \(forced-colors: active\)[\s\S]*aria-current="page"[\s\S]*SelectedItem/);

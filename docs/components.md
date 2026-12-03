@@ -851,11 +851,13 @@ Usage: `<UiPinnedLinks>` (demo page: [UiPinToggle, UiPinnedLinks, usePins](examp
 | `label-of` | `(location: string) => string` |  | yes |
 | `is-accessible` | `(location: string) => PinAccess \| PromiseLike<PinAccess>` |  |  |
 | `current` | `string` |  |  |
+| `compact` | `boolean \| "auto"` | `"auto"` |  |
 
 Keyboard:
 
 - UiPinToggle is one native button: Tab reaches it, Enter or Space pins or unpins. When the pins are full it stays in the Tab order and its tooltip says why.
 - UiPinnedLinks: Tab goes link, menu button, next link. The menu opens with Enter or Space; Escape closes it and returns focus to its button. After a move focus stays on the moved pin's move button; after unpin it goes to the next pin's menu. Rename: Enter saves, Escape cancels.
+- Compact (a viewport under 40rem, or the compact prop): the bar is one button with the current pin's name; Enter or Space opens the list, Escape closes it (an open pin menu first) and returns focus to the button. Empty bar: nothing is drawn. The most pins is the max option of usePins.
 
 Accessibility:
 

@@ -20,6 +20,22 @@
   list-style: none; cursor: pointer;
 }
 .ui-pins__menu > div { width: max-content; max-width: min(20rem, 90vw); }
+/* Compact (a phone): one 44 px button with the current pin's name (it truncates), the list in a panel under it. */
+.ui-pins__collapse { max-width: 100%; }
+.ui-pins__collapse-btn {
+  display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; min-width: 44px; max-width: 100%;
+  list-style: none; cursor: pointer;
+}
+.ui-pins__collapse-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-pins__collapse > .ui-pins__list {
+  position: absolute; inset-inline-start: 0; top: 100%; z-index: 5; flex-direction: column; flex-wrap: nowrap;
+  width: max-content; min-width: 12rem; max-width: min(20rem, calc(100vw - 2rem)); padding: 0.5rem;
+  background: var(--ui-surface, Canvas); color: var(--ui-on-surface, CanvasText);
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 0.5rem;
+  box-shadow: var(--ui-shadow-overlay, 0 4px 16px rgb(0 0 0 / 0.25));
+}
+.ui-pins__collapse .ui-pins__item { justify-content: space-between; border-radius: 0.5rem; }
+.ui-pins__collapse .ui-pins__link { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 /* Forced colours drop the tint: the current pin takes the system selection colours. */
 @media (forced-colors: active) {
   .ui-pins__link[aria-current="page"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
