@@ -51,6 +51,7 @@ export const LIST_TEXT_RU: ListText = {
   columnsReset: "Сбросить столбцы",
   shownFilters: "Показанные фильтры",
   shownFiltersReset: "Сбросить показанные фильтры",
+  moreFilters: "Ещё фильтры ({n})",
   columnMoveUp: "Переместить {n} выше",
   columnMoveDown: "Переместить {n} ниже",
   sortBy: "Сортировать по",

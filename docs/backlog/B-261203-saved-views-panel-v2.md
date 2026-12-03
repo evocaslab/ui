@@ -80,6 +80,10 @@ The filter builder with any combination of conditions (`B-261126-list-filter-bui
   today, so only the default applies), the "More filters (n)" dropdown, demo page for the long and short filter sets,
   per-zone visual tests, report-bot adoption, views management.
 
+- 2026-12-03 slice 6 (the shown-filters chooser reads "More filters (n)" while some are hidden; a filter with a value
+  stays on): done on `feat/more-filters`. Left: the "last used vs default" check (only the default applies today), demo
+  page for the long and short filter sets, per-zone visual tests, report-bot adoption, views management.
+
 ## Slice: views management (added R-2612031451-84f9)
 
 A "Manage views" dialog from the Views zone: rename, reorder, set default, duplicate, delete (with undo toast), and a

@@ -51,6 +51,7 @@ export const LIST_TEXT_UK: ListText = {
   columnsReset: "Скинути стовпці",
   shownFilters: "Показані фільтри",
   shownFiltersReset: "Скинути показані фільтри",
+  moreFilters: "Ще фільтри ({n})",
   columnMoveUp: "Перемістити {n} вище",
   columnMoveDown: "Перемістити {n} нижче",
   sortBy: "Сортувати за",

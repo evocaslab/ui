@@ -99,6 +99,16 @@ describe("shown filters", () => {
     expect(shownKeys(list)).toEqual(["status", "owner", "team"]);
   });
 
+  it("the chooser counts the hidden filters: 'More filters (n)', else 'Shown filters'", async () => {
+    const { wrapper } = await setup();
+    const title = () => wrapper.get("[data-shown-filters] summary").text();
+    expect(title()).toBe("Shown filters");
+    await row(wrapper, "owner").get("input").setValue(false);
+    expect(title()).toBe("More filters (1)");
+    await row(wrapper, "team").get("input").setValue(false);
+    expect(title()).toBe("More filters (2)");
+  });
+
   it("the open chooser passes axe and names its menu and reset", async () => {
     const { wrapper } = await setup();
     const chooser = wrapper.get("[data-shown-filters]");

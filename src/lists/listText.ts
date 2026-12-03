@@ -52,6 +52,8 @@ export interface ListText {
   /** The toolbar's chooser of the filters the filters panel shows, and its reset. */
   shownFilters: string;
   shownFiltersReset: string;
+  /** The chooser's name while some filters are hidden (`{n}` is how many). */
+  moreFilters: string;
   /** Names of the buttons that move a shown column one place up or down in `UiColumnsMenu` (`{n}` is the column). */
   columnMoveUp: string;
   columnMoveDown: string;
@@ -303,6 +305,7 @@ export const DEFAULT_LIST_TEXT: ListText = {
   columnsReset: "Reset columns",
   shownFilters: "Shown filters",
   shownFiltersReset: "Reset shown filters",
+  moreFilters: "More filters ({n})",
   columnMoveUp: "Move {n} up",
   columnMoveDown: "Move {n} down",
   sortBy: "Sort by",

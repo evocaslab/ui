@@ -110,6 +110,10 @@ const shownKeys = computed({
   },
 });
 
+// The chooser says how many filters are tucked away ("More filters (2)"), else "Shown filters".
+const hiddenCount = computed(() => filterChoices.value.length - shownKeys.value.length);
+const filtersTitle = computed(() => (hiddenCount.value > 0 ? fmt(text.moreFilters, { n: String(hiddenCount.value) }) : text.shownFilters));
+
 // What differs from the active view, in words ("search, filters"): the badge text and its tooltip.
 const changeText = computed(() => props.list.changes.value.map((change) => ({ search: text.changeSearch, sort: text.changeSort, filters: text.changeFilters, layout: text.changeLayout })[change]).join(", "));
 
@@ -164,7 +168,7 @@ useRovingGroups(toolbar, ROVING_GROUPS);
           v-model="shownKeys"
           data-shown-filters
           :columns="filterChoices"
-          :title="text.shownFilters"
+          :title="filtersTitle"
           :reset-text="text.shownFiltersReset"
           @reset="list.prefs.filters = null"
         />
