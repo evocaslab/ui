@@ -8,6 +8,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiPinnedLinks`: arrow keys, Home and End step between the pin links (B-261203-ui-pinned-pages-component).
 - `UiListToolbar` "More filters (n)" (B-261203-saved-views-panel-v2, slice 6): once some filters are hidden through the
   shown-filters chooser, its button reads "More filters (n)" with the number of hidden ones, else "Shown filters". A
   filter holding a value stays on, so a value is never invisible. New text key `moreFilters` (English, Ukrainian,
