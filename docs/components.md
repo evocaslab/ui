@@ -363,11 +363,11 @@ Accessibility:
 
 ## UiNav, UiNavDrawer
 
-The app menu from a definition: groups, badges, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.
+The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.
 
 ### UiNav
 
-The menu of an app, from a definition. `url` is the current route (`route.fullPath`): an entry is current for its whole subtree and with any query string (`/lists` is current on `/lists?status=x` and `/lists/42/edit`), or where its `activeFor` patterns say; the most specific entry wins and carries `aria-current="page"`. Entries the `can` callback refuses are hidden. Groups are collapsible (the one holding the current entry opens; with `persistKey` each is remembered); `collapsed` is the icon rail: labels stay for assistive tech and as the tooltip. Router-agnostic: a plain link emits `navigate` for a normal click; the `link` slot swaps in the router's own link. Up/Down/Home/End move between entries. Slots: `icon` (scoped `item`), `link` (scoped `item`, `current`, `href`).
+The menu of an app, from a definition. `url` is the current route (`route.fullPath`): an entry is current for its whole subtree and with any query string (`/lists` is current on `/lists?status=x` and `/lists/42/edit`), or where its `activeFor` patterns say; the most specific entry wins and carries `aria-current="page"`. Entries the `can` callback refuses are hidden (a refused child adds nothing to a count). Groups are collapsible (the one holding the current entry opens; with `persistKey` each is remembered); `collapsed` is the icon rail: labels stay for assistive tech and as the tooltip. An item may have one level of `items` (children): the link keeps navigating and a button beside it opens the children (disclosure links, not an ARIA menu); the parent of the current child opens. Counts roll up: a closed group, a parent with closed children and every group in the rail show the sum of the counts inside (capped `99+`, a dot when only dots are inside); the full number is in the accessible name, there is no live region; `rollUp: false` on an entry opts it out. Router-agnostic: a plain link emits `navigate` for a normal click; the `link` slot swaps in the router's own link. Up/Down/Home/End move between the visible links. Slots: `icon` (scoped `item`, also for children), `group-icon` (scoped `group`), `link` (scoped `item`, `current`, `href`).
 
 Usage: `<UiNav>` (demo page: [UiNav, UiNavDrawer](examples.md#uinav-uinavdrawer)).
 
@@ -382,7 +382,7 @@ Usage: `<UiNav>` (demo page: [UiNav, UiNavDrawer](examples.md#uinav-uinavdrawer)
 
 Events: `navigate`
 
-Slots: `link`, `icon`
+Slots: `group-icon`, `link`, `icon`
 
 ### UiNavDrawer
 
@@ -408,6 +408,7 @@ Accessibility:
 
 - A <nav> with a label; the current entry has aria-current="page". Groups are disclosure buttons inside headings.
 - The visible badge is aria-hidden and a screen reader hears badgeLabel instead; the icon rail keeps the label for screen readers and as the tooltip.
+- Children are links under a parent link with a toggle button (aria-expanded, aria-controls), not an ARIA menu or tree. A closed group, a parent with closed children and every group in the rail show the summed count (99+ above 99; a dot when only dots are inside); the full number is in the accessible name ("Work, 5 new inside") and there is no live region. rollUp: false keeps an entry out of the sums.
 - Entries are at least 44 px high; the drawer slide is off under prefers-reduced-motion.
 
 ## UiAppShell, UiNavFooter
@@ -539,15 +540,15 @@ Accessibility:
 - usePageTitle sets document.title (parts joined by the separator, empty ones left out, "(2) " in front for a count); currentPageTitle().announce is empty while loading, so pass it to RouteAnnouncer.
 - The help choice is kept in versioned localStorage (ui.pagehelp.v1.<helpKey>) behind try/catch: blocked storage just means it opens each time.
 
-## UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings
+## UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard
 
-Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching.
+Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
 
 ### UiPageList
 
 A list page: `UiPageHeader`, a `toolbar` slot (search, filters, saved views: `UiListToolbar` fits) and the list in the default slot, which shows only when `status` is `ready`. `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it "Start by adding {name}."; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry (`retry` event). Replace a state with the slot of the same name. Layout and states only: the list engine (`useList`, `UiListView`) and the data stay in the app. Slots: `actions`, `footer`, `link`, `toolbar`, `loading`, `empty`, `error`.
 
-Usage: `<UiPageList>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings)).
+Usage: `<UiPageList>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -568,7 +569,7 @@ Slots: `slot`, `default`
 
 A detail page: `UiPageHeader`, the record in the default slot and an optional `aside` slot beside it (below on a phone). Besides loading, empty and error it has `gone`: the record does not exist or was deleted ("This {name} was not found."); replace it with the `gone` slot, e.g. a link back to the list. Layout and states only. Slots: `actions`, `footer`, `link`, `aside`, `loading`, `empty`, `error`, `gone`.
 
-Usage: `<UiPageDetail>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings)).
+Usage: `<UiPageDetail>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -589,7 +590,7 @@ Slots: `slot`, `default`, `aside`
 
 A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar (`actions-bar` slot, scoped `busy`) that stays in view on a long form. Enter in a field emits `submit` (the form is not sent to the server). While `busy` the fields are disabled and the form is `aria-busy`; the bar's buttons are yours to disable from the slot's `busy`. The header's own `actions` slot is separate. Pair it with `useUnsavedGuard`. Layout and states only. Slots: `actions`, `footer`, `link`, `actions-bar`, `loading`, `empty`, `error`, `gone`.
 
-Usage: `<UiPageForm>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings)).
+Usage: `<UiPageForm>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -611,7 +612,7 @@ Slots: `slot`, `default`, `actions-bar`
 
 A dashboard page: `UiPageHeader` and a responsive grid for the widgets in the default slot (one column on a phone, as many 16 rem columns as fit above it; `UiListWidget` or any card fits). With no widgets `status="empty"` says so. Layout and states only. Slots: `actions`, `footer`, `link`, `loading`, `empty`, `error`.
 
-Usage: `<UiPageDashboard>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings)).
+Usage: `<UiPageDashboard>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -630,9 +631,9 @@ Slots: `slot`, `default`
 
 ### UiPageSettings
 
-A settings page: `UiPageHeader`, an "On this page" list of `sections` (anchor links that scroll to and focus the section) and each section in a `<section>` labelled by its heading. Fill section `id` through the slot `section-<id>`; a section may carry a `description`. Layout and states only. Slots: `actions`, `footer`, `link`, `section-<id>`, `loading`, `empty`, `error`.
+A settings page: `UiPageHeader`, an "On this page" list of `sections` (anchor links that scroll to and focus the section) and each section in a `<section>` labelled by its heading. Fill section `id` through the slot `section-<id>`; a section may carry a `description`. Layout and states only. One saving rule per page: build the sections from `UiSettingsCard` (autosave on change with a visible "Saved", or one explicit Save for a secret); for a long form that saves as a whole set `dirty` instead, which shows an "Unsaved changes" bar with Save and Discard (events `save`, `discard`). The cards of a section sit in two columns above 1000 px; the section list wraps long labels instead of cutting them. Slots: `actions`, `footer`, `link`, `section-<id>`, `loading`, `empty`, `error`.
 
-Usage: `<UiPageSettings>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings)).
+Usage: `<UiPageSettings>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -645,10 +646,31 @@ Usage: `<UiPageSettings>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiP
 | `sections` | `readonly PageSection[]` |  | yes |
 | `error` | `string \| undefined` |  |  |
 | `name` | `string \| undefined` |  |  |
+| `dirty` | `boolean` | `false` |  |
 
-Events: `navigate`, `retry`
+Events: `navigate`, `retry`, `save`, `discard`
 
 Slots: `slot`, ``section-${section.id}``
+
+### UiSettingsCard
+
+One card of a settings page and the page's one saving rule (see `UiPageSettings`). `mode="auto"` (the default) has no Save button: the app saves when a value changes and sets `status` to `saving`, then `saved` (a visible "Saved" line, with an "Undo" button when `undoable`; Undo emits `undo`) or `error`. `mode="explicit"` is for a card that needs a secret (a password, an email change): a `<form autocomplete="off">` with one Save button that emits `save`, so the browser does not fill the fields and a stray click saves nothing. A card is one mode or the other, never both, and the card draws a Save button in explicit mode only. The title is an h3 that labels the card; a `description` is read with it. `wide` spans both columns of the two-column layout (above 1000 px). Slots: default (the fields). Texts come from `uiPageConfigKey`.
+
+Usage: `<UiSettingsCard>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `title` | `string` |  | yes |
+| `description` | `string \| undefined` |  |  |
+| `mode` | `"auto" \| "explicit"` | `"auto"` |  |
+| `status` | `"idle" \| "saving" \| "saved" \| "error"` | `"idle"` |  |
+| `error` | `string \| undefined` |  |  |
+| `undoable` | `boolean` | `false` |  |
+| `wide` | `boolean` | `false` |  |
+
+Events: `save`, `undo`
+
+Slots: `default`
 
 Keyboard:
 
@@ -1003,7 +1025,7 @@ Labelled inputs with a leading icon that names the kind of content (user name, e
 
 ### UiTextField
 
-A labelled text input with a leading icon that names the kind of content, and the `type`, `inputmode` and `autocomplete` that go with it (practices/form-fields.md): `kind="email"` gives an envelope and `type="email"`. The label is always visible (an icon or a placeholder never replaces it). `hint` and `error` are read with the field (`aria-describedby`, `aria-invalid`); the error is text, never only a colour. Other attributes (`name`, `required`, `disabled`, `placeholder`, `maxlength`, `autocomplete`, `inputmode`, `type`) go to the `<input>`, and win over the kind's defaults. `icon="none"` drops the icon, `icon="<svg path>"` swaps it (24x24 viewBox). The `end` slot adds a control after the input; a decorative icon is hidden from assistive technology. `variant="filled"` is the Material/Vuetify look: a tinted box with a bottom line and the label inside it, small above the value while the field is focused or holds a value (it is still always visible); a long one is cut with an ellipsis before the `end` controls. A host's global `input { … }` or `label { … }` rule restyles the field's own parts: exclude `.ui-field__input` and `.ui-field__label` there, as for Vuetify's `.v-field__input`. `multiline` renders a `<textarea>` (`rows`, default 3) with the same label, hint and errors; the kind's `type` is dropped. `errors` is a list of messages (all shown, all read with the field) and wins over `error`. The hint is always visible. `help` puts a longer description behind an info button (`UiHelpHint`, named "About <label>") at the end of the box. Customize with `--ui-field-height`, `--ui-field-radius`, `--ui-field-error`, `--ui-field-bg` and `--ui-field-fg` (under Vuetify: `--ui-field-bg: rgb(var(--v-theme-surface))`, `--ui-field-fg: rgb(var(--v-theme-on-surface))`, `--ui-field-error: rgb(var(--v-theme-error))`).
+`kind="newEmail"` is a change-address field (`type="email"`, `autocomplete="off"`) so a password manager never fills it with the login name; `kind="username"` (a name or an email) gives `autocomplete="username"`, `email` gives `email`. A labelled text input with a leading icon that names the kind of content, and the `type`, `inputmode` and `autocomplete` that go with it (practices/form-fields.md): `kind="email"` gives an envelope and `type="email"`. The label is always visible (an icon or a placeholder never replaces it). `hint` and `error` are read with the field (`aria-describedby`, `aria-invalid`); the error is text, never only a colour. Other attributes (`name`, `required`, `disabled`, `placeholder`, `maxlength`, `autocomplete`, `inputmode`, `type`) go to the `<input>`, and win over the kind's defaults. `icon="none"` drops the icon, `icon="<svg path>"` swaps it (24x24 viewBox). The `end` slot adds a control after the input; a decorative icon is hidden from assistive technology. `variant="filled"` is the Material/Vuetify look: a tinted box with a bottom line and the label inside it, small above the value while the field is focused or holds a value (it is still always visible); a long one is cut with an ellipsis before the `end` controls. A host's global `input { … }` or `label { … }` rule restyles the field's own parts: exclude `.ui-field__input` and `.ui-field__label` there, as for Vuetify's `.v-field__input`. `multiline` renders a `<textarea>` (`rows`, default 3) with the same label, hint and errors; the kind's `type` is dropped. `errors` is a list of messages (all shown, all read with the field) and wins over `error`. The hint is always visible. `help` puts a longer description behind an info button (`UiHelpHint`, named "About <label>") at the end of the box. Customize with `--ui-field-height`, `--ui-field-radius`, `--ui-field-error`, `--ui-field-bg` and `--ui-field-fg` (under Vuetify: `--ui-field-bg: rgb(var(--v-theme-surface))`, `--ui-field-fg: rgb(var(--v-theme-on-surface))`, `--ui-field-error: rgb(var(--v-theme-error))`).
 
 Usage: `<UiTextField>` (demo page: [UiTextField, UiPasswordField](examples.md#uitextfield-uipasswordfield)).
 
@@ -1816,7 +1838,7 @@ A figure with its label, counts that also filter, and a cover for a region that 
 
 ### UiStatCard
 
-One figure on a dashboard: a label, a big value and an optional note under it (a period, a change). By default it is a plain labelled group, so a screen reader hears "Open orders, 12, since Monday" in order. `attention` marks a figure that needs a look (a thicker, bold border; the state is also text for assistive technology), `loading` shows a placeholder for the value, `error` replaces it with the message. Slots: `icon` (beside the label), `caption` (replaces `note`; chips, a sparkline) and `default` (below the caption; chips) and `actions` (a footer row). `valueTestid` sets a `data-testid` on the value. Customize with `--ui-stat-radius`. Interactive: `href` makes the whole card a link (`<a>`); a `click` listener or `pressed` makes it a button (`<button type="button">`), and `pressed` adds `aria-pressed` for a card that filters a list (the active card gets an inset border and a tint, not only a colour). The name is read from the content: label, value, note. In these modes the `actions` slot is not rendered (a link or button inside another is invalid: put actions beside the card) and `caption` and `default` must hold plain text only, no links or buttons. There is no `to`: for a router link, pass the resolved URL as `href` and handle the click.
+One figure on a dashboard: a label, a big value and an optional note under it (a period, a change). By default it is a plain labelled group, so a screen reader hears "Open orders, 12, since Monday" in order. `attention` marks a figure that needs a look (a thicker, bold border; the state is also text for assistive technology), `loading` shows a placeholder for the value, `error` replaces it with the message. Slots: `icon` (beside the label), `caption` (replaces `note`; chips, a sparkline) and `default` (below the caption; chips) and `actions` (a footer row). `valueTestid` sets a `data-testid` on the value. Customize with `--ui-stat-radius`. `variant="header"`: the `icon` slot is a tonal avatar and the label a title row above the value. The accent comes from `--ui-stat-accent` (default: the text colour); `attention` switches it to `--ui-stat-attention-accent` (default `--ui-error`), and an `error` message uses `--ui-stat-error-accent`. In forced colours the avatar gets a border. Interactive: `href` makes the whole card a link (`<a>`); a `click` listener or `pressed` makes it a button (`<button type="button">`), and `pressed` adds `aria-pressed` for a card that filters a list (the active card gets an inset border and a tint, not only a colour). The name is read from the content: label, value, note. In these modes the `actions` slot is not rendered (a link or button inside another is invalid: put actions beside the card) and `caption` and `default` must hold plain text only, no links or buttons. There is no `to`: for a router link, pass the resolved URL as `href` and handle the click.
 
 Usage: `<UiStatCard>` (demo page: [UiStatCard, UiSummaryChips, UiBusyOverlay](examples.md#uistatcard-uisummarychips-uibusyoverlay)).
 
@@ -1826,6 +1848,7 @@ Usage: `<UiStatCard>` (demo page: [UiStatCard, UiSummaryChips, UiBusyOverlay](ex
 | `value` | `string \| number \| undefined` |  |  |
 | `note` | `string \| undefined` |  |  |
 | `attention` | `boolean` | `false` |  |
+| `variant` | `"default" \| "header"` |  |  |
 | `loading` | `boolean` | `false` |  |
 | `error` | `string \| undefined` |  |  |
 | `value-testid` | `string \| undefined` |  |  |
@@ -2441,6 +2464,69 @@ Accessibility:
 - The table is a real table with column headers; a sortable header carries aria-sort and a button. The columns menu is a details disclosure of checkboxes.
 - The layout switch is a group of aria-pressed buttons; a sort chip's direction is text for screen readers, not only an arrow.
 - An inline row action is named by its tooltip text (the target), the menu trigger by the menu label. Targets are at least 44 px. The lazy section's placeholder is hidden from assistive technology.
+
+## UiContextActions, UiContextMenu, useContextActions, UiClusterBadge
+
+An extra actions menu on the right mouse button, a long press and the context-menu key, always with a visible "more" button as well; and a map cluster badge that shows the count only. Fits table rows, cards, map points and tags.
+
+### UiContextActions
+
+Wraps a table row, card, map point or tag so that an extra actions menu opens on the right mouse button, a long press (about 500 ms on touch, cancelled by movement) and the context-menu key or Shift+F10 on the focused wrapper (give it `tabindex="0"` through the `focusable` prop when its content is not focusable already). The browser menu is suppressed on this element only. A menu is never the only path: a visible "more" button (`more`, on by default; turn it off only when an existing control opens the same menu through `open()`) reaches the same menu. `items` are `RowActionItem`s; the menu follows `UiContextMenu`'s keyboard rules. `as` picks the wrapper tag (default `div`). Slot: the wrapped content.
+
+Usage: `<UiContextActions>` (demo page: [UiContextActions, UiContextMenu, useContextActions, UiClusterBadge](examples.md#uicontextactions-uicontextmenu-usecontextactions-uiclusterbadge)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `items` | `readonly RowActionItem[]` |  | yes |
+| `as` | `string` | `"div"` |  |
+| `more` | `boolean` | `true` |  |
+| `focusable` | `boolean` | `false` |  |
+| `label` | `string \| undefined` |  |  |
+| `long-press-ms` | `number \| undefined` |  |  |
+| `disabled` | `boolean` | `false` |  |
+
+Slots: `default`
+
+### UiContextMenu
+
+A menu of actions at a point (`point`, viewport coordinates), opened by `UiContextActions` or by your own trigger through `useContextActions`. `v-model:open` shows it; `items` are the same `RowActionItem`s as `UiRowActions` (a `destructive` one is last, after a separator). role=menu with role=menuitem buttons and links; focus moves to the first enabled item when it opens. Arrow keys, Home and End move (wrapping), Escape closes and returns focus to the element that was focused before, Tab closes (focus never leaves into the page behind it), a press outside closes, choosing an item runs it and closes. The panel stays inside the viewport. `label` names the menu.
+
+Usage: `<UiContextMenu>` (demo page: [UiContextActions, UiContextMenu, useContextActions, UiClusterBadge](examples.md#uicontextactions-uicontextmenu-usecontextactions-uiclusterbadge)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `items` | `readonly RowActionItem[]` |  | yes |
+| `point` | `ContextPoint` |  | yes |
+| `label` | `string` |  | yes |
+| `open` | `boolean` | `false` |  |
+
+Events: `close`, `update:open`
+
+### UiClusterBadge
+
+A map cluster badge: the number only ("99+" above 99), never a sentence. The sentence is the tooltip and the accessible name, with the plural form of `locale` (default the page language; shell text `clusterBadge`, a `|`-separated list of forms). It is a button (emits `click`, for example to zoom in); `disabled` dims it and stops the click. At least 44 px square; the colours are the page's own inverted (`--ui-cluster-bg`, `--ui-cluster-fg`, `--ui-cluster-ring`), so they hold on a dark and a light map.
+
+Usage: `<UiClusterBadge>` (demo page: [UiContextActions, UiContextMenu, useContextActions, UiClusterBadge](examples.md#uicontextactions-uicontextmenu-usecontextactions-uiclusterbadge)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `count` | `number` |  | yes |
+| `locale` | `string \| undefined` |  |  |
+| `disabled` | `boolean` | `false` |  |
+
+Events: `click`
+
+Keyboard:
+
+- On a focused wrapper the context-menu key or Shift+F10 opens the menu under it; the "more" button opens the same menu with Enter or Space.
+- In the menu: Arrow Down and Up move (wrapping), Home and End jump, Enter or Space runs the item, Escape closes and returns focus, Tab closes (focus never leaves into the page behind it).
+
+Accessibility:
+
+- The menu is role=menu with role=menuitem items, named by its label; a disabled item has aria-disabled and is skipped by the arrow keys. Items are at least 44 px high.
+- A long press (about 500 ms on touch or pen) opens it and is cancelled by movement, release or a second finger; the press does not also click. The browser menu is suppressed only on the wrapper that opts in.
+- The right button and the long press are shortcuts: the visible "more" button (or your own control calling `open()`) always reaches the same menu.
+- The cluster badge shows the number (99+ above 99); its tooltip and accessible name are the sentence with the plural form of the locale (`clusterBadge` shell text, `one | few | many` for uk). At least 44 px, inverted page colours with a ring, system colours in forced-colors mode.
 
 ## UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAuthCard
 

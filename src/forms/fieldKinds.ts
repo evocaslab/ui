@@ -1,5 +1,5 @@
 /** The kind of content a field holds: it picks the icon and the `type`, `inputmode` and `autocomplete` attributes. */
-export type FieldKind = "text" | "username" | "email" | "password" | "code" | "search" | "tel" | "url";
+export type FieldKind = "text" | "username" | "email" | "newEmail" | "password" | "code" | "search" | "tel" | "url";
 
 export interface FieldKindSpec {
   /** SVG path (24x24 viewBox) of the leading icon; empty for none. */
@@ -21,6 +21,12 @@ export const FIELD_KINDS: Record<FieldKind, FieldKindSpec> = {
     icon: "M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2zm-2 0-8 5-8-5zm0 12H4V8l8 5 8-5z",
     type: "email",
     autocomplete: "email",
+  },
+  // A "change my address" field: an address, but never the login name, so the browser must not fill it.
+  newEmail: {
+    icon: "M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2zm-2 0-8 5-8-5zm0 12H4V8l8 5 8-5z",
+    type: "email",
+    autocomplete: "off",
   },
   password: {
     icon: "M12 17a2 2 0 0 0 2-2 2 2 0 0 0-2-2 2 2 0 0 0-2 2 2 2 0 0 0 2 2m6-9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h1V6a5 5 0 0 1 5-5 5 5 0 0 1 5 5v2zm-6-5a3 3 0 0 0-3 3v2h6V6a3 3 0 0 0-3-3m-6 7v10h12V10z",

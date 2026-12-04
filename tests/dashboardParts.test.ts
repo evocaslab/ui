@@ -146,6 +146,48 @@ describe("UiStatCard interactive", () => {
   });
 });
 
+describe("UiStatCard header variant", () => {
+  const css = readFileSync(resolve(process.cwd(), "src/shell/shell.css"), "utf8");
+  const slots = { icon: "<i class='ic'>!</i>" };
+
+  it("draws the icon slot as the avatar and puts the title above the value", () => {
+    const w = mount(UiStatCard, { label: "Open orders", value: 12, variant: "header" }, slots);
+    expect(w.classes()).toContain("ui-stat--header");
+    const children = [...w.element.children];
+    const head = children[0];
+    expect(head?.classList.contains("ui-stat__head")).toBe(true);
+    expect(head?.querySelector(".ui-stat__icon .ic")).not.toBeNull();
+    expect(head?.querySelector(".ui-stat__label")?.textContent).toBe("Open orders");
+    expect(children.indexOf(w.find(".ui-stat__value").element)).toBeGreaterThan(0);
+    expect(css).toMatch(/\.ui-stat--header \.ui-stat__icon \{[^}]*border-radius: 50%/u);
+  });
+
+  it("renders the default variant as before", () => {
+    const w = mount(UiStatCard, { label: "Open orders", value: 12 }, slots);
+    expect(w.classes()).not.toContain("ui-stat--header");
+    expect(w.classes()).toEqual(["ui-stat"]);
+  });
+
+  it("reads the accent from --ui-* variables", () => {
+    expect(css).toMatch(/\.ui-stat--header \{[^}]*--ui-stat-tone: var\(--ui-stat-accent, currentColor\)/u);
+    expect(css).toMatch(/\.ui-stat--header\.ui-stat--attention \{[^}]*var\(--ui-stat-attention-accent, var\(--ui-error,/u);
+    expect(css).toMatch(/\.ui-stat--header \.ui-stat__error \{[^}]*var\(--ui-stat-error-accent/u);
+  });
+
+  it("keeps the avatar and the attention border visible in forced colours", () => {
+    const forced = css.slice(css.indexOf("@media (forced-colors: active)", css.indexOf(".ui-stat--header")));
+    expect(forced).toMatch(/\.ui-stat--header \.ui-stat__icon \{[^}]*border: 1px solid CanvasText/u);
+    expect(forced).toMatch(/\.ui-stat--header\.ui-stat--attention \{[^}]*border-color: Highlight/u);
+  });
+
+  it("is axe clean, also with attention and an error", async () => {
+    const w = mount(UiStatCard, { label: "Failed", value: 3, variant: "header", attention: true }, slots);
+    expect((await axe.run(w.element, axeOptions)).violations).toEqual([]);
+    const bad = mount(UiStatCard, { label: "Failed", variant: "header", error: "No data" }, slots);
+    expect((await axe.run(bad.element, axeOptions)).violations).toEqual([]);
+  });
+});
+
 describe("look variables", () => {
   it("fields, cards and errors read --ui-* variables and a material preset exists", () => {
     const css = readFileSync(resolve(process.cwd(), "src/shell/shell.css"), "utf8") + readFileSync(resolve(process.cwd(), "src/forms/fields.css"), "utf8");

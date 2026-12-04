@@ -129,7 +129,7 @@
 .ui-copy:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-copy svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
 
-.ui-time { text-decoration: underline dotted; text-underline-offset: 0.2em; cursor: help; }
+.ui-time { display: inline-block; padding-block: 0.8rem; margin-block: -0.8rem; text-decoration: underline dotted; text-underline-offset: 0.2em; cursor: help; }
 .ui-time--empty { text-decoration: none; cursor: auto; }
 .ui-time { position: relative; }
 /* A 44 px touch target without changing the line: an invisible box centred on the text (coarse pointers only). */
@@ -258,6 +258,17 @@
 .ui-stat.ui-stat--interactive:hover { background: color-mix(in srgb, currentColor 6%, var(--ui-card-bg, transparent)); }
 .ui-stat.ui-stat--interactive:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-stat.ui-stat--pressed { box-shadow: inset 0 0 0 2px currentColor; background: color-mix(in srgb, currentColor 12%, var(--ui-card-bg, transparent)); }
+/* Header variant: a title row (tonal avatar + label) above the figure; the accent is --ui-stat-accent. */
+.ui-stat--header { --ui-stat-tone: var(--ui-stat-accent, currentColor); gap: 0.5rem; }
+.ui-stat--header.ui-stat--attention { --ui-stat-tone: var(--ui-stat-attention-accent, var(--ui-error, #b3261e)); border-color: var(--ui-stat-tone); }
+.ui-stat--header .ui-stat__head { gap: 0.75rem; }
+.ui-stat--header .ui-stat__icon { align-items: center; justify-content: center; flex: none; box-sizing: border-box; width: 2.5rem; height: 2.5rem; border-radius: 50%; color: var(--ui-stat-tone); background: color-mix(in srgb, var(--ui-stat-tone) 14%, transparent); }
+.ui-stat--header .ui-stat__error { color: var(--ui-stat-error-accent, var(--ui-error, #b3261e)); }
+@media (forced-colors: active) {
+  .ui-stat--header .ui-stat__icon { border: 1px solid CanvasText; color: CanvasText; }
+  .ui-stat--header.ui-stat--attention { border-color: Highlight; }
+  .ui-stat--header .ui-stat__error { color: CanvasText; }
+}
 .ui-pager__pages { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; }
 .ui-pager__num { min-width: 44px; min-height: 44px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .ui-pager__num[aria-current="page"] { border-color: currentColor; font-weight: 700; }

@@ -82,6 +82,47 @@ describe("UiRelativeTime timeZone", () => {
   });
 });
 
+describe("UiRelativeTime tap", () => {
+  const touch = async (el: Element): Promise<void> => {
+    el.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+    el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await nextTick();
+  };
+  it("opens on a tap and Enter, closes on a second tap, Escape and a tap outside; the click stays inside", async () => {
+    const rowClick = vi.fn();
+    const wrapper = mount(UiRelativeTime, { value: "2026-11-02T23:30:00Z", locale: "en-GB", timeZone: "UTC" });
+    wrapper.element.parentElement?.addEventListener("click", rowClick);
+    const time = wrapper.get("time");
+    const bubble = () => wrapper.get(".ui-tooltip__bubble");
+    expect(time.attributes("title")).toContain("23:30:00");
+    expect(bubble().attributes("role")).toBe("tooltip");
+    await touch(time.element);
+    expect(bubble().attributes("hidden")).toBeUndefined();
+    expect(bubble().text()).toContain("23:30:00");
+    await touch(time.element);
+    expect(bubble().attributes("hidden")).toBeDefined();
+    await time.trigger("keydown", { key: "Enter" });
+    expect(bubble().attributes("hidden")).toBeUndefined();
+    await time.trigger("keydown", { key: " " });
+    expect(bubble().attributes("hidden")).toBeDefined();
+    await touch(time.element);
+    document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+    await nextTick();
+    expect(bubble().attributes("hidden")).toBeDefined();
+    await touch(time.element);
+    await time.trigger("keydown", { key: "Escape" });
+    expect(bubble().attributes("hidden")).toBeDefined();
+    expect(rowClick).not.toHaveBeenCalled();
+    const result = await axe.run(wrapper.element as HTMLElement, axeOptions);
+    expect(result.violations).toEqual([]);
+  });
+  it("shows a day-only value as the date alone", async () => {
+    const wrapper = mount(UiRelativeTime, { value: "2026-11-02", locale: "en-GB" });
+    await touch(wrapper.get("time").element);
+    expect(wrapper.get(".ui-tooltip__bubble").text()).toBe("2 Nov 2026");
+  });
+});
+
 describe("relativeTime and UiRelativeTime", () => {
   const now = Date.parse("2026-11-02T12:00:00Z");
 

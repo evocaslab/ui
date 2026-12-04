@@ -65,6 +65,22 @@ export interface ShellText {
   opensInNewTab: string;
   /** `UiHelpHint`: the info button's name, "About {n}" with the filter, sort or field it describes; `help` without one. */
   helpAbout: string;
+  /** `UiContextActions`: the menu's name and the visible "more" button's name. */
+  contextMenu: string;
+  contextMore: string;
+  /**
+   * `UiClusterBadge`: the sentence for a count, `|`-separated plural forms (`one | other`, or `one | few | many` for
+   * `uk` and `ru`), `{n}` is the count.
+   */
+  clusterBadge: string;
+  /**
+   * `UiNav`: what a closed group or parent adds to its name for the count inside, `|`-separated plural forms
+   * (`{n}` is the full sum, not the capped one); `navRolledDot` when only a mark is inside; `navToggle` names the
+   * button that opens a parent's children (`{n}` is the parent's label).
+   */
+  navRolledUp: string;
+  navRolledDot: string;
+  navToggle: string;
   help: string;
   /** `UiScreenGuide`: the show button, the Hide button and its name ("{n}" is the guide's title), the link text. */
   guideShow: string;
@@ -302,6 +318,12 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   copyFailed: "Could not copy. Select the text and copy it by hand.",
   opensInNewTab: "(opens in a new tab)",
   helpAbout: "About {n}",
+  contextMenu: "Actions",
+  contextMore: "More actions",
+  clusterBadge: "{n} item in this group | {n} items in this group",
+  navRolledUp: "{n} new inside | {n} new inside",
+  navRolledDot: "something new inside",
+  navToggle: "Sub-pages of {n}",
   help: "Help",
   guideShow: "Show the guide",
   guideHide: "Hide",

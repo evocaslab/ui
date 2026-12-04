@@ -1,6 +1,6 @@
 .ui-field { display: flex; flex-direction: column; gap: 0.25rem; }
 .ui-field__label { font-weight: 600; }
-.ui-field__hint { margin: 0; font-size: 0.875rem; }
+.ui-field__hint { margin: 0; font-size: 0.875rem; color: var(--ui-muted, color-mix(in srgb, currentColor 80%, Canvas)); }
 .ui-field__errors { display: flex; flex-direction: column; gap: 0.125rem; }
 .ui-field__error { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--ui-field-error, #b3261e); }
 .ui-field__box {

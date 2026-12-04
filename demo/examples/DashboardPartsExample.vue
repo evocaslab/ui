@@ -23,6 +23,14 @@ function save(): void {
       <UiStatCard label="Open orders" :value="12" note="since Monday" />
       <UiStatCard label="Revenue" value="4 210 €" />
     </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem">
+      <UiStatCard variant="header" label="Open orders" :value="12" note="since Monday">
+        <template #icon><span>#</span></template>
+      </UiStatCard>
+      <UiStatCard variant="header" label="Failed" :value="3" attention note="needs a look">
+        <template #icon><span>!</span></template>
+      </UiStatCard>
+    </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem">
       <UiStatCard
         v-for="item in items"

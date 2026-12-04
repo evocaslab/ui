@@ -349,9 +349,9 @@ export const pages: readonly DemoPage[] = [
   {
     slug: "nav",
     title: "UiNav, UiNavDrawer",
-    summary: "The app menu from a definition: groups, badges, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.",
-    exports: ["UiNav", "UiNavDrawer", "defineNav", "visibleNav", "activeNavId", "activeNavGroupId", "pathOf", "useRailMode"],
-    advanced: ["activeNavGroupId", "pathOf", "useRailMode"],
+    summary: "The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.",
+    exports: ["UiNav", "UiNavDrawer", "defineNav", "visibleNav", "activeNavId", "activeNavGroupId", "activeNavParentId", "rollUpBadges", "capBadge", "pathOf", "useRailMode"],
+    advanced: ["activeNavGroupId", "activeNavParentId", "rollUpBadges", "capBadge", "pathOf", "useRailMode"],
     examples: ["NavExample.vue"],
     keyboard: [
       "Tab reaches each group button and link; Up/Down/Home/End move between links.",
@@ -360,6 +360,7 @@ export const pages: readonly DemoPage[] = [
     a11y: [
       "A <nav> with a label; the current entry has aria-current=\"page\". Groups are disclosure buttons inside headings.",
       "The visible badge is aria-hidden and a screen reader hears badgeLabel instead; the icon rail keeps the label for screen readers and as the tooltip.",
+      "Children are links under a parent link with a toggle button (aria-expanded, aria-controls), not an ARIA menu or tree. A closed group, a parent with closed children and every group in the rail show the summed count (99+ above 99; a dot when only dots are inside); the full number is in the accessible name (\"Work, 5 new inside\") and there is no live region. rollUp: false keeps an entry out of the sums.",
       "Entries are at least 44 px high; the drawer slide is off under prefers-reduced-motion.",
     ],
   },
@@ -426,10 +427,10 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "page-templates",
-    title: "UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings",
-    summary: "Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching.",
-    exports: ["UiPageList", "UiPageDetail", "UiPageForm", "UiPageDashboard", "UiPageSettings"],
-    examples: ["PageTemplatesExample.vue"],
+    title: "UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard",
+    summary: "Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.",
+    exports: ["UiPageList", "UiPageDetail", "UiPageForm", "UiPageDashboard", "UiPageSettings", "UiSettingsCard"],
+    examples: ["PageTemplatesExample.vue", "AccountSettingsExample.vue"],
     keyboard: [
       "Enter in a form field emits submit; the sticky action bar stays reachable on a long form.",
       "The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.",
@@ -1208,6 +1209,25 @@ export const pages: readonly DemoPage[] = [
       "The table is a real table with column headers; a sortable header carries aria-sort and a button. The columns menu is a details disclosure of checkboxes.",
       "The layout switch is a group of aria-pressed buttons; a sort chip's direction is text for screen readers, not only an arrow.",
       "An inline row action is named by its tooltip text (the target), the menu trigger by the menu label. Targets are at least 44 px. The lazy section's placeholder is hidden from assistive technology.",
+    ],
+  },
+  {
+    slug: "context-actions",
+    title: "UiContextActions, UiContextMenu, useContextActions, UiClusterBadge",
+    summary:
+      "An extra actions menu on the right mouse button, a long press and the context-menu key, always with a visible \"more\" button as well; and a map cluster badge that shows the count only. Fits table rows, cards, map points and tags.",
+    exports: ["UiContextActions", "UiContextMenu", "useContextActions", "UiClusterBadge"],
+    advanced: ["UiContextMenu", "useContextActions", "ContextActionsHandlers", "ContextActionsOptions", "ContextPoint"],
+    examples: ["ContextActionsExample.vue"],
+    keyboard: [
+      "On a focused wrapper the context-menu key or Shift+F10 opens the menu under it; the \"more\" button opens the same menu with Enter or Space.",
+      "In the menu: Arrow Down and Up move (wrapping), Home and End jump, Enter or Space runs the item, Escape closes and returns focus, Tab closes (focus never leaves into the page behind it).",
+    ],
+    a11y: [
+      "The menu is role=menu with role=menuitem items, named by its label; a disabled item has aria-disabled and is skipped by the arrow keys. Items are at least 44 px high.",
+      "A long press (about 500 ms on touch or pen) opens it and is cancelled by movement, release or a second finger; the press does not also click. The browser menu is suppressed only on the wrapper that opts in.",
+      "The right button and the long press are shortcuts: the visible \"more\" button (or your own control calling `open()`) always reaches the same menu.",
+      "The cluster badge shows the number (99+ above 99); its tooltip and accessible name are the sentence with the plural form of the locale (`clusterBadge` shell text, `one | few | many` for uk). At least 44 px, inverted page colours with a ring, system colours in forced-colors mode.",
     ],
   },
   {

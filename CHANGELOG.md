@@ -14,6 +14,36 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `title` while the bubble is closed, and coarse pointers get a 44 px touch target without a layout change.
   __Behaviour change:__ the bubble is no longer `aria-hidden` (it is `role="tooltip"`, linked by `aria-describedby`
   while open).
+- `UiStatCard` `variant="header"` (B-261130-stat-card-header-variant): the `icon` slot becomes a tonal avatar in a title
+  row above the value; the accent reads `--ui-stat-accent`, `--ui-stat-attention-accent` (default `--ui-error`) and
+  `--ui-stat-error-accent`; the avatar gets a border in forced colours. The default variant is unchanged (additive).
+- Nav icons, children and badge roll-up (B-261204-nav-icons-nesting-rollup, shell v2 slice 3): `NavGroup` and
+  `NavItem` take `icon` (a key for the new `group-icon` slot and the existing `icon` slot); an item takes one level of
+  `items` (a link plus a toggle button with `aria-expanded`, not an ARIA menu; the parent of the current child opens).
+  Badges have a `badgeKind` (`count` for a number, `dot` for text) and `rollUp: false` opts an entry out. A closed
+  group, a parent with closed children and every group in the rail show the summed count (`99+` above 99, a dot when
+  only dots are inside); the full number is in the accessible name ("Work, 5 new inside"), no live region. A child the
+  user may not see adds nothing. New `rollUpBadges`, `capBadge`, `activeNavParentId` and shell text `navRolledUp`,
+  `navRolledDot`, `navToggle`. A text badge without `badgeKind` is now shown as a dot (its text stays the screen-reader
+  name); set `badgeKind: "count"` to keep showing it. Badges now have a border, so they stay visible in forced colours.
+- `UiRelativeTime` shows the exact time on tap (B-261130-relative-time-tap-exact): a tap or Enter/Space toggles the
+  `role=tooltip` bubble, a second tap, Escape or a tap outside closes it, `title` stays, the touch target is 44 px high
+  and a click on the time does not reach a clickable row.
+- Extra actions menu and cluster badge (B-261204-ui-extra-menu-on-right-click-and-long-press): `UiContextActions`
+  (wrapper), `UiContextMenu` (role=menu at a point) and `useContextActions` (the triggers) open a menu of
+  `RowActionItem`s on the right mouse button, a 500 ms touch long press (cancelled by movement) and the context-menu
+  key or Shift+F10, with a visible "more" button as the always-available path; the browser menu is suppressed only on
+  the opted-in element. `UiClusterBadge` shows a count (99+ cap) with the plural-aware sentence as its name and
+  tooltip. New shell text keys `contextMenu`, `contextMore`, `clusterBadge`. Catalog page `context-actions`. Fits
+  table rows, cards, map points and tags.
+- `UiConfirmDialog` `guard` (B-261130-confirm-dialog-close-guard): an async guard is asked only once while it is pending;
+  tests for every cancel path and a demo example (unsaved changes that ask a second question).
+- Settings pages (B-261204-ui-settings-page-layout-and-saving): `UiSettingsCard` carries the one saving rule (`mode="auto"`
+  saves on change with a visible "Saved" and Undo; `mode="explicit"` is an `autocomplete="off"` form with one Save, for a
+  secret); `UiPageSettings` gains `dirty` with an "Unsaved changes" bar (`save`, `discard`), two columns of cards above
+  1000 px and a section list that wraps long labels; `UiTextField` kind `newEmail` (`autocomplete="off"`); help text
+  uses a muted colour at 14 px, no opacity; an "Account" example on the page-templates page. New text keys `save`,
+  `saving`, `saved`, `undo`, `unsaved`, `discard` in `uiPageConfigKey`.
 - `UiPinnedLinks`: arrow keys, Home and End step between the pin links (B-261203-ui-pinned-pages-component); a test
   that Enter is left to the link, and tablet-width (768 px) baselines in light and dark (B-261204-pinned-links-arrows-tablet).
 - Brand kit (B-261203-ui-brandkit-readme-docs-registry, slice 1): a dark-theme full logo used by the README through
