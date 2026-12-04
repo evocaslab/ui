@@ -6,6 +6,77 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `UiPinnedLinks`: arrow keys, Home and End step between the pin links (B-261203-ui-pinned-pages-component); a test
+  that Enter is left to the link, and tablet-width (768 px) baselines in light and dark (B-261204-pinned-links-arrows-tablet).
+- Brand kit (B-261203-ui-brandkit-readme-docs-registry, slice 1): a dark-theme full logo used by the README through
+  `<picture>` (the wordmark was dark on dark), and an animated logo that honours `prefers-reduced-motion`.
+
+## [0.64.0] - 2026-12-04
+
+### Added
+
+- Concentric radii rule (B-261201-ui-nested-radius-tokens, first slice): `DESIGN.md` names the nested-corner formula
+  and its floor; `tests/radiusLiterals.test.ts` keeps the count of literal radii in `src/` from growing; the card
+  variant of `UiCollapsible` reads `--ui-card-radius` (fallback 8px, no visual change).
+- `UiListToolbar` "More filters (n)" (B-261203-saved-views-panel-v2, slice 6): once some filters are hidden through the
+  shown-filters chooser, its button reads "More filters (n)" with the number of hidden ones, else "Shown filters". A
+  filter holding a value stays on, so a value is never invisible. New text key `moreFilters` (English, Ukrainian,
+  Russian).
+- `UiAppShell` hidden menu mode, reveal on hover (B-261203-ui-nav-hover-reveal-mode): wide, `menu="hidden"` leaves one
+  menu button in the bar; hover (opens after 150 ms, closes 300 ms after the pointer left the button and the panel) or
+  keyboard focus on it opens the full menu as an overlay that neither pushes nor locks the page. A tap or click
+  toggles it (no hover on touch), Enter on a revealed panel keeps it open and moves in, Esc and a press outside close
+  it, and no focus is trapped. Narrow it stays the modal drawer. Same `menu` value and stored setting as before.
+  __Behaviour change:__ the wide hidden panel no longer draws a scrim or makes the page inert.
+- `UiToastHistory` (B-261203-toast-history-popover): a "Notifications" button with a popover over `toasts.history`,
+  newest first (kind in words, message, relative time, repeats), a Clear button, Escape closes and returns focus;
+  shell text keys `toastHistoryEmpty` and `toastHistoryClear`.
+- Toasts (B-261203-toast-adoption-in-apps, slice 1): `pushUndo(message, undo, { label, durationMs })` for a delete
+  that can be reverted (10 s, one Undo), `history` and `clearHistory()` (the last 50 toasts, `historyMax`, kept after
+  they close), the exported type `ToastRecord`, and the rules in `docs/design/toasts.md`.
+- `UiListToolbar` has a bordered, labelled "Views" group (B-261203-saved-views-panel-v2, slice 5): the saved views menu,
+  "Reset to default" and "Copy link" moved out of the Find group into `data-group="views"` with its own roving tab
+  stop; Find keeps search, filters and chips. Shell text key `groupViews`. __Behaviour change:__ a test or app CSS that
+  looked for those buttons inside `[data-group="find"]` now finds them in `[data-group="views"]`.
+- The "Modified" badge of a saved view lists what differs (search, sort, filters, layout) and has a "Revert" button;
+  `list.changes` and `list.revertActiveView()` (B-261203-saved-views-panel-v2, slice 4).
+- `ListFilter.modes` and `list.filterApplies(key)`: a filter that names the layouts it works in is hidden from the
+  filters panel and the chips in the others (not greyed), and the app leaves it out of its query while
+  `filterApplies` is false; its value is kept for when the user returns (B-261203-saved-views-panel-v2, slice 3).
+- `UiSavedViewsMenu` says in a toast when removing the default view made another one the default (text key
+  `defaultMoved`, English, Ukrainian and Russian; B-261203-saved-views-panel-v2, slice 2). The default's star is now
+  disabled (it is "the default"), since a default can no longer be cleared.
+- Saved views always have a default (B-261203-saved-views-panel-v2, slice 1): `useSavedViews` makes the first saved
+  view the default, and removing the default makes the oldest view left the default and sets `defaultChange`
+  (the old and the new name, cleared by `dismissDefaultChange()`) so the app can say so.
+  __Migration:__ `setDefault(null)` is ignored while a view exists, so an app that offered "no default" must drop
+  that action; a list with views but no stored default now gets its first view as default when it opens.
+
+- `UiPinnedLinks` collapses on a phone (R-2612031110-9ef1, B-261203-ui-pinned-pages-component): under 40rem wide, or with
+  the new `compact` prop, the chips become one 44 px button named by the current pin (it truncates) that opens the list;
+  Escape closes it. Wider screens are unchanged.
+- Docs site (the demo, not the package; R-2612011241-a810): a getting-started guide at `#/getting-started`, a GitHub
+  link in the header, "View source on GitHub" per example and per component, "Edit this page on GitHub" per page, a
+  changelog link, a Copy button on every code sample (`UiCopyButton`), section ids for deep links
+  (`#/<slug>#keyboard`) with scroll restore on back and forward, a skip link, and `/` to jump to the component filter.
+  The theme switch is now the library's `UiThemeSwitch` with `useTheme` (light, dark or system, remembered), the
+  tooltip the library's `UiTooltip`. `e2e/site-header.spec.ts` checks the theme menu opens in full below the app bar,
+  the skip link and a section deep link.
+- Docs site: the changelog as a page, `#/changelog` (CHANGELOG.md read at build time and parsed by the library's
+  `parseChangelog`, no runtime fetch), with an id per version (`#/changelog#0.63.0`); the drawer links it beside the
+  guides (B-261201-docs-changelog-page, R-2612011438-572f).
+- Docs site: a "#" link beside each section heading of a component page ("Link to Keyboard"), so a section link can be
+  copied; the home search also matches prop names (kebab or camelCase, "headingLevel" finds UiCollapsible) and event
+  names, and lists matching guides (B-261201-docs-section-links-and-search, R-2612011438-572f).
+
+### Fixed
+
+- Docs site: a reader who chose dark no longer sees a light frame while the site loads: `theme-init.js` (the library's
+  `themeInitScript`, served as a file so the site's `script-src 'self'` allows it) sets the theme in `<head>` before
+  the first paint (B-261201-docs-theme-flash-and-changelog-page, R-2612011438-572f).
+
 ## [0.63.0] - 2026-11-30
 
 ### Added

@@ -111,11 +111,12 @@
 .ui-datatable__row--click:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 .ui-datatable__empty { text-align: center; opacity: 0.8; padding: 1.5rem; }
 
-/* UiListToolbar: four labelled groups, one control height (--ui-list-control-h) and one gap (--ui-list-gap). */
+/* UiListToolbar: five labelled groups, one control height (--ui-list-control-h) and one gap (--ui-list-gap). */
 .ui-toolbar { --ui-list-control-h: 2.5rem; --ui-list-gap: 0.5rem; display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--ui-list-gap); }
 .ui-toolbar__group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-list-gap); padding: 0.25rem var(--ui-list-gap) var(--ui-list-gap);
   border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; position: relative; }
 .ui-toolbar__find { flex: 1 1 24rem; }
+.ui-toolbar__views { flex: 0 1 auto; }
 .ui-toolbar__title { flex: 0 0 100%; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.85; }
 .ui-toolbar input:not([type="checkbox"], [type="radio"]), .ui-toolbar select, .ui-toolbar .ui-list__btn { min-height: var(--ui-list-control-h); box-sizing: border-box; }
 .ui-toolbar summary.ui-list__btn { display: inline-flex; align-items: center; gap: 0.375rem; }

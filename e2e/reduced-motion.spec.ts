@@ -5,12 +5,13 @@
 import { expect, test } from "@playwright/test";
 
 import { pages } from "../demo/registry";
+import { guides } from "../demo/site";
 import { openStyled } from "./styled";
 
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
-  for (const slug of ["", ...pages.map((entry) => entry.slug)]) {
+  for (const slug of ["", ...guides.map((entry) => entry.slug), ...pages.map((entry) => entry.slug)]) {
     test(`${slug || "home"}: no ui- element moves`, async ({ page }) => {
       await openStyled(page, `/#/${slug}`);
       expect(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);

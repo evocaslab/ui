@@ -132,6 +132,12 @@ export interface ListFilter {
   none?: boolean;
   /** `false` keeps this filter out of saved views (and ignores it when one is applied); default true. */
   saveable?: boolean;
+  /**
+   * The layouts (`list.view`) this filter works in; absent means every layout. In another layout the filter is hidden
+   * from the panel and the chips (not greyed), `list.filterApplies(key)` is false so the app leaves it out of its
+   * query, and its value is kept for when the user comes back.
+   */
+  modes?: readonly string[];
   /** `date-range` only: the relative tokens the menu offers; default the nine of `DEFAULT_DATE_PRESETS`. */
   presets?: readonly string[];
 }

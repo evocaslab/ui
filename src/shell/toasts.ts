@@ -27,7 +27,17 @@ export interface Toast {
   actions: readonly ToastAction[];
 }
 
+/** One line of the history: what was shown, and when (epoch ms); a repeat of a toast on screen adds no line, only a count. */
+export interface ToastRecord {
+  kind: ToastKind;
+  message: string;
+  at: number;
+  count: number;
+}
+
 export interface ToastOptions {
+  /** Lines the history keeps. Default 50. */
+  historyMax?: number;
   /** Most toasts on screen; the oldest (a non-error first) goes when a new one does not fit. Default 5. */
   max?: number;
   /** Default auto-dismiss time in ms. Default 5000. */
@@ -42,6 +52,15 @@ export interface Toasts {
   /** Close the toast, then run one of its actions (once: a second click finds the toast gone). */
   act: (id: number, action: ToastAction) => void;
   clear: () => void;
+  /**
+   * Confirm a destructive action that already happened, with an Undo button (`label`, default "Undo"; pass the
+   * translated word). The toast stays 10 s by default (`durationMs`), long enough to notice and reach it; `undo` runs
+   * once, on click, and the toast closes. Returns the toast id.
+   */
+  pushUndo: (message: string, undo: () => void, options?: { label?: string; durationMs?: number }) => number;
+  /** The last `historyMax` toasts pushed (newest last), kept after they close so a missed one can be read again. */
+  history: ToastRecord[];
+  clearHistory: () => void;
   /** Hold the auto-dismiss clock (pointer or focus is on the toast). */
   pause: (id: number) => void;
   resume: (id: number) => void;
@@ -97,10 +116,36 @@ function createClocks(expire: (id: number) => void) {
   };
 }
 
+/** The history lines, one per toast id, capped at `max`: `add` a new toast, `repeat` a counted one, `clear` all. */
+function createHistory(max: number) {
+  const history = reactive<ToastRecord[]>([]);
+  const records = new Map<number, ToastRecord>();
+  return {
+    history,
+    add(id: number, kind: ToastKind, message: string): void {
+      const record = reactive<ToastRecord>({ kind, message, at: Date.now(), count: 1 });
+      records.set(id, record);
+      history.push(record);
+      while (history.length > max) {
+        const gone = history.shift();
+        for (const [key, value] of records) if (value === gone) records.delete(key);
+      }
+    },
+    repeat(id: number, count: number): void {
+      const record = records.get(id);
+      if (record !== undefined) record.count = count;
+    },
+    clear(): void {
+      history.splice(0);
+      records.clear();
+    },
+  };
+}
+
 /** A queue of toasts, independent of any component; `UiToastHost` shows it. `useToasts()` returns the shared one. */
 export function createToasts(options: ToastOptions = {}): Toasts {
-  const max = options.max ?? 5;
-  const defaultDuration = options.durationMs ?? 5000;
+  const [max, defaultDuration] = [options.max ?? 5, options.durationMs ?? 5000];
+  const log = createHistory(options.historyMax ?? 50);
   const toasts = reactive<Toast[]>([]);
   const clocks = createClocks((id) => dismiss(id));
   let nextId = 1;
@@ -120,17 +165,15 @@ export function createToasts(options: ToastOptions = {}): Toasts {
         : toasts.find((toast) => toast.kind === kind && toast.message === input.message && toast.actions.length === 0);
     if (same !== undefined) {
       same.count += 1;
+      log.repeat(same.id, same.count);
       clocks.restart(same.id);
       return same.id;
     }
-    while (toasts.length >= max) {
-      const oldest = toasts.find((toast) => toast.kind !== "error") ?? toasts[0];
-      if (oldest === undefined) break;
-      dismiss(oldest.id);
-    }
+    while (toasts.length >= max && toasts.length > 0) dismiss((toasts.find((toast) => toast.kind !== "error") ?? toasts[0])?.id ?? -1);
     const id = nextId;
     nextId += 1;
     toasts.push({ id, kind, message: input.message, count: 1, actions: [...actions] });
+    log.add(id, kind, input.message);
     clocks.start(id, kind === "error" ? 0 : (input.durationMs ?? defaultDuration));
     return id;
   }
@@ -145,7 +188,10 @@ export function createToasts(options: ToastOptions = {}): Toasts {
     for (const toast of [...toasts]) dismiss(toast.id);
   }
 
-  return { toasts, push, dismiss, act, clear, pause: clocks.pause, resume: clocks.resume };
+  const pushUndo: Toasts["pushUndo"] = (message, undo, opts = {}) =>
+    push({ message, durationMs: opts.durationMs ?? 10_000, actions: [{ label: opts.label ?? "Undo", run: undo }] });
+
+  return { toasts, push, dismiss, act, clear, pushUndo, history: log.history, clearHistory: log.clear, pause: clocks.pause, resume: clocks.resume };
 }
 
 const shared = createToasts();

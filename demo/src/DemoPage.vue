@@ -1,16 +1,29 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
+import { UiExternalLink } from "@evocaslab/ui";
 import { pageComponents } from "../catalog";
 import { pages, type DemoPage } from "../registry";
 import { neighbours } from "../search";
+import { registryLine, sourceUrl } from "../site";
+import CodeBlock from "./CodeBlock.vue";
+import SectionHeading from "./SectionHeading.vue";
 
 const props = defineProps<{ page: DemoPage }>();
 
 const components = import.meta.glob<{ default: object }>("../examples/*.vue", { eager: true });
 const sources = import.meta.glob<string>("../examples/*.vue", { eager: true, query: "?raw", import: "default" });
+const registrySource = Object.values(
+  import.meta.glob<string>("../registry.ts", { eager: true, query: "?raw", import: "default" }),
+)[0] ?? "";
 
 const around = computed(() => neighbours(pages, props.page.slug));
+
+/** The page's entry in demo/registry.ts, at its line when the slug is found. */
+const editUrl = computed(() => {
+  const line = registryLine(registrySource, props.page.slug);
+  return `${sourceUrl("demo/registry.ts")}${line === undefined ? "" : `#L${String(line)}`}`;
+});
 
 const docs = computed(() => pageComponents(props.page));
 
@@ -30,20 +43,28 @@ const examples = computed(() =>
     Exports: <code v-for="name in page.exports" :key="name">{{ name }}</code>
   </p>
 
-  <section v-for="example in examples" :key="example.file" class="mb-6" :aria-label="`Example ${example.file}`">
-    <h2 class="text-title-large mb-2">Live example</h2>
+  <section v-for="(example, index) in examples" :key="example.file" class="mb-6" :aria-label="`Example ${example.file}`">
+    <SectionHeading :id="`example-${index + 1}`" :label="`Live example ${index + 1}`" class="text-title-large mb-2">
+      Live example
+    </SectionHeading>
     <v-card variant="outlined" class="pa-4 mb-3">
       <component :is="example.component" />
     </v-card>
-    <p class="text-body-large mb-1">Usage <code>demo/examples/{{ example.file }}</code></p>
-    <pre class="snippet" tabindex="0"><code>{{ example.source }}</code></pre>
+    <p class="text-body-large mb-1 usage">
+      <span>Usage <code>demo/examples/{{ example.file }}</code></span>
+      <UiExternalLink :href="sourceUrl(`demo/examples/${example.file}`)">View source on GitHub</UiExternalLink>
+    </p>
+    <CodeBlock :code="example.source" :label="`${example.file} source`" />
   </section>
 
   <section v-if="docs.length > 0" class="mb-6" aria-label="Props, events and slots">
-    <h2 class="text-title-large mb-2">Props, events and slots</h2>
+    <SectionHeading id="api" label="Props, events and slots" class="text-title-large mb-2">
+      Props, events and slots
+    </SectionHeading>
     <div v-for="doc in docs" :key="doc.name" class="mb-4" :data-catalog="doc.name">
-      <h3 class="text-body-large mb-1">
+      <h3 class="text-body-large mb-1 usage">
         <code>{{ doc.name }}</code>
+        <UiExternalLink :href="sourceUrl(`src/${doc.name}.vue`)" class="source-link">Source</UiExternalLink>
       </h3>
       <p v-if="doc.purpose" class="mb-2">{{ doc.purpose }}</p>
       <div v-if="doc.props.length > 0" class="table-scroll" tabindex="0" role="region" :aria-label="`${doc.name} props`">
@@ -72,13 +93,18 @@ const examples = computed(() =>
   </section>
 
   <section class="mb-6">
-    <h2 class="text-title-large mb-2">Keyboard</h2>
+    <SectionHeading id="keyboard" label="Keyboard" class="text-title-large mb-2">Keyboard</SectionHeading>
     <ul class="ml-6 notes"><li v-for="note in page.keyboard" :key="note">{{ note }}</li></ul>
   </section>
   <section class="mb-6">
-    <h2 class="text-title-large mb-2">Accessibility</h2>
+    <SectionHeading id="accessibility" label="Accessibility" class="text-title-large mb-2">Accessibility</SectionHeading>
     <ul class="ml-6 notes"><li v-for="note in page.a11y" :key="note">{{ note }}</li></ul>
   </section>
+
+  <p class="mb-4">
+    <UiExternalLink :href="editUrl">Edit this page on GitHub</UiExternalLink>
+    (the summary and the notes are in <code>demo/registry.ts</code>, the props come from the component's source).
+  </p>
 
   <nav class="pager" aria-label="More pages">
     <v-btn v-if="around.previous" :to="`/${around.previous.slug}`" variant="outlined" min-height="44" prepend-icon="mdi-chevron-left">
@@ -137,11 +163,16 @@ const examples = computed(() =>
   vertical-align: top;
   border-bottom: 1px solid rgba(var(--v-theme-on-surface), 0.12);
 }
-.snippet {
-  overflow: auto;
-  padding: 12px;
-  border-radius: 4px;
-  background: rgba(var(--v-theme-on-surface), 0.06);
-  font-size: 0.85rem;
+/* The file name and its source link on one line when there is room, the link below it on a phone. */
+.usage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+.source-link {
+  font-size: 0.875rem;
+  font-weight: 400;
 }
 </style>

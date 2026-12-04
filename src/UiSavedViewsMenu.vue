@@ -6,6 +6,7 @@ import { describeDateRange, fmt, useListText } from "./lists/listText";
 import type { SavedView } from "./lists/savedViews";
 import type { List } from "./lists/useList";
 import type { Pins } from "./shell/pins";
+import { useToasts } from "./shell/toasts";
 import { viewPinLocation } from "./shell/viewPins";
 import { ICON_FILTER_OUTLINE } from "./theme/icons";
 import UiPinToggle from "./UiPinToggle.vue";
@@ -75,6 +76,11 @@ function onKey(event: KeyboardEvent, viewName: string): void {
 function confirmRemove(viewName: string): void {
   props.list.views.remove(viewName);
   pending.value = null;
+  const change = props.list.views.defaultChange.value;
+  if (change !== null) {
+    useToasts().push({ kind: "info", message: fmt(text.defaultMoved, { from: change.from, to: change.to }) });
+    props.list.views.dismissDefaultChange();
+  }
 }
 </script>
 
@@ -115,9 +121,10 @@ function confirmRemove(viewName: string): void {
               class="ui-list__btn"
               data-view-default
               :aria-pressed="list.views.defaultName.value === view.name"
-              :aria-label="fmt(list.views.defaultName.value === view.name ? text.clearDefaultView : text.setDefaultView, { n: view.name })"
+              :aria-label="list.views.defaultName.value === view.name ? text.defaultView : fmt(text.setDefaultView, { n: view.name })"
+              :disabled="list.views.defaultName.value === view.name"
               :title="text.defaultView"
-              @click="list.views.setDefault(list.views.defaultName.value === view.name ? null : view.name)"
+              @click="list.views.setDefault(view.name)"
             >
               {{ list.views.defaultName.value === view.name ? "★" : "☆" }}
             </button>

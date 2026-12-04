@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, ref, type Component } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
-import { defineList, describeDateRange, DEFAULT_LIST_TEXT, UiListToolbar, UiSavedViewsMenu, useList, type List } from "../src";
+import { defineList, describeDateRange, DEFAULT_LIST_TEXT, UiListToolbar, UiSavedViewsMenu, useList, useToasts, type List } from "../src";
 import { axeOptions, cleanup, mountAttached } from "./helpers";
 
 interface Row {
@@ -78,6 +78,24 @@ describe("UiSavedViewsMenu", () => {
     await wrapper.find("[data-view-apply]").trigger("keydown", { key: "Delete" });
     await wrapper.find("[data-confirm-remove]").trigger("click");
     expect(list.views.views.value).toEqual([]);
+  });
+
+  it("says in a toast that removing the default view moved the default, and disables the default's star", async () => {
+    const toasts = useToasts();
+    toasts.clear();
+    const { wrapper, list } = await setup(Menu);
+    list.views.save("One", list.query);
+    list.views.save("Two", list.query);
+    await flushPromises();
+    const stars = wrapper.findAll("[data-view-default]");
+    expect(stars[0]?.attributes("disabled")).toBeDefined();
+    expect(stars[1]?.attributes("disabled")).toBeUndefined();
+    await wrapper.find("[data-view-apply]").trigger("keydown", { key: "Delete" });
+    await wrapper.find("[data-confirm-remove]").trigger("click");
+    expect(list.views.defaultName.value).toBe("Two");
+    expect(toasts.toasts.map((toast) => toast.message)).toEqual(["One was the default view; Two is now the default"]);
+    expect(list.views.defaultChange.value).toBeNull();
+    toasts.clear();
   });
 
   it("has no axe violations, open with a view and while asking", async () => {

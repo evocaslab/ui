@@ -12,6 +12,7 @@ import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 
 import { pages } from "../demo/registry";
+import { guides } from "../demo/site";
 import { openStyled, switchToDark } from "./styled";
 
 // A failing run keeps its trace next to the diff image: "dark › user-menu" once differed by 5 % under gate load and
@@ -38,7 +39,7 @@ for (const variant of variants) {
       timezoneId: "UTC",
     });
 
-    for (const slug of ["", ...pages.map((entry) => entry.slug)]) {
+    for (const slug of ["", ...guides.map((entry) => entry.slug), ...pages.map((entry) => entry.slug)]) {
       test(`${slug || "home"} matches the baseline`, async ({ page }) => {
         await page.clock.install({ time: NOW });
         // Styled root and, for dark, the dark background painted: a class or a visible `.v-main` alone can come first.
@@ -66,7 +67,8 @@ for (const variant of variants) {
           maxDiffPixelRatio: 0.01,
           // The build stamp changes with every commit (it sits in the drawer, outside `.v-main`, but is masked should
           // the layout move it in); dates and relative times are fixed by the installed clock.
-          mask: [page.locator(".build-stamp")],
+          // The changelog's entries change with every release and every Unreleased line: only its frame is compared.
+          mask: [page.locator(".build-stamp"), page.locator(".changelog-version")],
           // One text font on every machine: see visual.css.
           stylePath: fontPin,
         });

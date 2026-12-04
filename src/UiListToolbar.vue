@@ -15,9 +15,9 @@ import UiSavedViewsMenu from "./UiSavedViewsMenu.vue";
 import UiViewMenu from "./UiViewMenu.vue";
 
 /**
- * The controls of a list in four labelled groups, all driven by the `list` from `useList`: FIND (search, the
- * filters panel with its count badge, saved views, and the active filters as removable chips with "clear all"),
- * ORDER (the `order` slot, for example `UiSortChips`; absent without the slot), LAYOUT (table, cards, board) and
+ * The controls of a list in five labelled groups, all driven by the `list` from `useList`: FIND (search, the
+ * filters panel with its count badge and the active filters as removable chips with "clear all"), VIEWS (the saved
+ * views menu, "Reset to default" and "Copy link"; the modified badge follows), ORDER (the `order` slot, for example `UiSortChips`; absent without the slot), LAYOUT (table, cards, board) and
  * LAYOUT OPTIONS (density, columns), the last two folded into one "View" menu below 820 px. Equal control height and
  * one gap come from the `--ui-list-control-h` and `--ui-list-gap` tokens. The bulk bar shows while rows are
  * selected. The search box carries `data-list-search="<list id>"` and `name` (`definition.searchName`, default
@@ -45,7 +45,7 @@ const props = withDefaults(defineProps<{ list: List<R>; searchDelay?: number; sh
 });
 defineSlots<{ order?: () => unknown }>();
 const text = useListText();
-const ROVING_GROUPS = '[data-group="find"], [data-group="order"], [data-group="layout"], [data-group="options"]';
+const ROVING_GROUPS = '[data-group="find"], [data-group="views"], [data-group="order"], [data-group="layout"], [data-group="options"]';
 const pageIds = computed(() => props.list.rows.value.map((row) => props.list.definition.rowId(row)));
 const offerAll = computed(
   () =>
@@ -110,6 +110,13 @@ const shownKeys = computed({
   },
 });
 
+// The chooser says how many filters are tucked away ("More filters (2)"), else "Shown filters".
+const hiddenCount = computed(() => filterChoices.value.length - shownKeys.value.length);
+const filtersTitle = computed(() => (hiddenCount.value > 0 ? fmt(text.moreFilters, { n: String(hiddenCount.value) }) : text.shownFilters));
+
+// What differs from the active view, in words ("search, filters"): the badge text and its tooltip.
+const changeText = computed(() => props.list.changes.value.map((change) => ({ search: text.changeSearch, sort: text.changeSort, filters: text.changeFilters, layout: text.changeLayout })[change]).join(", "));
+
 // Phone (under 600 px, lists.css): only search, Filters (n) and "More" show; "More" unfolds the rest.
 const more = ref(false);
 
@@ -161,17 +168,23 @@ useRovingGroups(toolbar, ROVING_GROUPS);
           v-model="shownKeys"
           data-shown-filters
           :columns="filterChoices"
-          :title="text.shownFilters"
+          :title="filtersTitle"
           :reset-text="text.shownFiltersReset"
           @reset="list.prefs.filters = null"
         />
+      </div>
+    </div>
+
+    <div class="ui-toolbar__extra">
+      <div class="ui-toolbar__group ui-toolbar__views" role="group" :aria-label="text.groupViews" data-group="views">
+        <span class="ui-toolbar__title" aria-hidden="true">{{ text.groupViews }}</span>
         <UiSavedViewsMenu :list="list" :pins="pins" />
         <button v-if="list.canResetToDefault.value" type="button" class="ui-list__btn" data-reset-default @click="list.resetToDefault()">
           {{ text.resetToDefault }}
         </button>
         <button v-if="share" type="button" class="ui-list__btn" data-copy-link @click="copyLink()">{{ text.copyLink }}</button>
+        <span v-if="copied !== ''" data-copy-status aria-hidden="true">{{ copied }}</span>
       </div>
-      <span v-if="copied !== ''" data-copy-status aria-hidden="true">{{ copied }}</span>
     </div>
 
     <p v-if="list.sharedView.value !== null" class="ui-list__dropped" data-shared-view>
@@ -190,8 +203,9 @@ useRovingGroups(toolbar, ROVING_GROUPS);
     <div class="ui-toolbar__extra"><UiListExport :list="list" /></div>
 
     <p v-if="list.activeView.value !== null && list.modified.value" class="ui-list__dropped" role="status" data-modified>
-      {{ text.viewModified }}: {{ list.activeView.value }}
+      <span data-modified-changes :title="changeText">{{ text.viewModified }}: {{ list.activeView.value }} ({{ changeText }})</span>
       <button type="button" class="ui-list__btn" data-modified-update @click="list.updateActiveView()">{{ text.updateView }}</button>
+      <button type="button" class="ui-list__btn" data-modified-revert @click="list.revertActiveView()">{{ text.revertView }}</button>
     </p>
 
     <p v-if="list.dropped.value" class="ui-list__dropped" role="status" data-dropped>

@@ -63,12 +63,19 @@ afterEach(() => {
 });
 
 describe("list toolbar groups", () => {
-  it("toolbar_has_four_named_groups", async () => {
+  it("toolbar_has_five_named_groups", async () => {
     const { wrapper } = await setup(Toolbar);
     const groups = wrapper.findAll("[data-group]");
-    expect(groups.map((group) => group.attributes("data-group"))).toEqual(["find", "order", "layout", "options"]);
-    expect(groups.map((group) => group.attributes("aria-label"))).toEqual(["Find", "Order", "Layout", "Layout options"]);
+    expect(groups.map((group) => group.attributes("data-group"))).toEqual(["find", "views", "order", "layout", "options"]);
+    expect(groups.map((group) => group.attributes("aria-label"))).toEqual(["Find", "Views", "Order", "Layout", "Layout options"]);
     expect(wrapper.get('[data-group="find"]').attributes("role")).toBe("search");
+  });
+
+  it("saved_views_live_in_their_own_views_group_not_in_find", async () => {
+    const { wrapper } = await setup(Toolbar);
+    expect(wrapper.find('[data-group="views"] [data-copy-link]').exists()).toBe(true);
+    expect(wrapper.find('[data-group="find"] [data-copy-link]').exists()).toBe(false);
+    expect(wrapper.find('[data-group="views"] .ui-viewmenu, [data-group="views"] details').exists()).toBe(true);
   });
 
   it("active_chips_live_in_find_group", async () => {
@@ -107,7 +114,7 @@ describe("list toolbar groups", () => {
 
   it("omits the order group without the slot and names the add-sort control", async () => {
     const { wrapper } = await setup(Toolbar, false);
-    expect(wrapper.findAll("[data-group]").map((group) => group.attributes("data-group"))).toEqual(["find", "layout", "options"]);
+    expect(wrapper.findAll("[data-group]").map((group) => group.attributes("data-group"))).toEqual(["find", "views", "layout", "options"]);
     const ordered = await setup(Toolbar);
     const add = ordered.wrapper.get('[data-group="order"] select');
     expect(add.attributes("aria-label")).toBe("Add sort level");

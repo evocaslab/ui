@@ -52,6 +52,8 @@ export interface ListText {
   /** The toolbar's chooser of the filters the filters panel shows, and its reset. */
   shownFilters: string;
   shownFiltersReset: string;
+  /** The chooser's name while some filters are hidden (`{n}` is how many). */
+  moreFilters: string;
   /** Names of the buttons that move a shown column one place up or down in `UiColumnsMenu` (`{n}` is the column). */
   columnMoveUp: string;
   columnMoveDown: string;
@@ -59,6 +61,7 @@ export interface ListText {
   sortAdd: string;
   groupFind: string;
   groupOrder: string;
+  groupViews: string;
   groupLayout: string;
   groupLayoutOptions: string;
   viewMenu: string;
@@ -93,10 +96,19 @@ export interface ListText {
   setDefaultView: string;
   clearDefaultView: string;
   defaultView: string;
+  /** Toast after removing the default view; `{from}` is the removed one, `{to}` the new default. */
+  defaultMoved: string;
   resetToDefault: string;
   droppedFilters: string;
   updateView: string;
   viewModified: string;
+  /** "Revert" on the modified badge: put the saved view back. */
+  revertView: string;
+  /** What differs from the saved view, listed in the modified badge. */
+  changeSearch: string;
+  changeSort: string;
+  changeFilters: string;
+  changeLayout: string;
   moveColumnUp: string;
   moveColumnDown: string;
   columnWidth: string;
@@ -293,12 +305,14 @@ export const DEFAULT_LIST_TEXT: ListText = {
   columnsReset: "Reset columns",
   shownFilters: "Shown filters",
   shownFiltersReset: "Reset shown filters",
+  moreFilters: "More filters ({n})",
   columnMoveUp: "Move {n} up",
   columnMoveDown: "Move {n} down",
   sortBy: "Sort by",
   sortAdd: "Add sort level",
   groupFind: "Find",
   groupOrder: "Order",
+  groupViews: "Views",
   groupLayout: "Layout",
   groupLayoutOptions: "Layout options",
   viewMenu: "View",
@@ -327,10 +341,16 @@ export const DEFAULT_LIST_TEXT: ListText = {
   setDefaultView: "Set {n} as default",
   clearDefaultView: "Stop using {n} as default",
   defaultView: "Default view",
+  defaultMoved: "{from} was the default view; {to} is now the default",
   resetToDefault: "Reset to default",
   droppedFilters: "{count} filter value(s) from {n} no longer exist and were left out.",
   updateView: "Update view",
   viewModified: "Modified",
+  revertView: "Revert",
+  changeSearch: "search",
+  changeSort: "sort",
+  changeFilters: "filters",
+  changeLayout: "layout",
   moveColumnUp: "Move {n} up",
   moveColumnDown: "Move {n} down",
   columnWidth: "Width of {n} in pixels (empty: automatic)",

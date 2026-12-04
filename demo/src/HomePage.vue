@@ -2,10 +2,12 @@
 import { computed, ref } from "vue";
 
 import { pages } from "../registry";
-import { filterPages } from "../search";
+import { filterGuides, filterPages } from "../search";
+import { guides } from "../site";
 
 const query = ref("");
 const shown = computed(() => filterPages(pages, query.value));
+const shownGuides = computed(() => filterGuides(guides, query.value));
 </script>
 
 <template>
@@ -19,16 +21,27 @@ const shown = computed(() => filterPages(pages, query.value));
     v-model="query"
     type="search"
     label="Search components"
-    hint="Title, name, summary or export"
+    hint="Title, summary, export, prop or event name, or a guide"
     persistent-hint
     clearable
     prepend-inner-icon="mdi-magnify"
     class="mb-4"
   />
-  <p class="mb-2" role="status">{{ shown.length }} of {{ pages.length }} pages</p>
+  <p class="mb-2" role="status">
+    {{ shown.length }} of {{ pages.length }} pages<template v-if="shownGuides.length > 0">, {{ shownGuides.length }}
+      {{ shownGuides.length === 1 ? "guide" : "guides" }}</template>
+  </p>
 
-  <p v-if="shown.length === 0" class="mb-4">No page matches "{{ query }}". Clear the search to see all pages.</p>
-  <ul v-else class="grid" aria-label="Pages">
+  <ul v-if="shownGuides.length > 0" class="grid mb-3" aria-label="Guides">
+    <li v-for="guide in shownGuides" :key="guide.slug">
+      <v-card variant="outlined" class="card" :to="`/${guide.slug}`" :title="guide.title" :subtitle="guide.summary" />
+    </li>
+  </ul>
+
+  <p v-if="shown.length === 0 && shownGuides.length === 0" class="mb-4">
+    No page matches "{{ query }}". Clear the search to see all pages.
+  </p>
+  <ul v-if="shown.length > 0" class="grid" aria-label="Pages">
     <li v-for="page in shown" :key="page.slug">
       <v-card variant="outlined" class="card" :to="`/${page.slug}`" :title="page.title" :subtitle="page.summary" />
     </li>

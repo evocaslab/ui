@@ -173,7 +173,7 @@ export const pages: readonly DemoPage[] = [
     slug: "list-toolbar-parts",
     title: "UiFiltersPanel, UiQuickFilters, UiViewMenu",
     summary:
-      "The list toolbar in four labelled groups (find, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px.",
+      "The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px.",
     exports: ["UiFiltersPanel", "UiQuickFilters", "UiViewMenu"],
     examples: ["ListToolbarPartsExample.vue"],
     keyboard: [
@@ -374,7 +374,7 @@ export const pages: readonly DemoPage[] = [
       "The first Tab stop is the skip link, then the bar (menu button when narrow, actions, search, status, tools, account), then the menu, then the page.",
       "Narrow: Enter or Space on the menu button opens the drawer and moves focus into it; Esc or a tap on the scrim closes it and focus returns to the button.",
       "While the drawer is open the bar, the page and the skip link are inert, so Tab and Shift+Tab stay in the drawer (its close button is the last stop).",
-      "Wide: the collapse control at the foot of the menu switches expanded and icon rail; it is the only menu toggle. In hidden mode (menu = 'hidden') the menu button is in the bar and opens the drawer as on a narrow screen.",
+      "Wide: the collapse control at the foot of the menu switches expanded and icon rail; it is the only menu toggle. In hidden mode (menu = 'hidden') the menu button is in the bar; hover (150 ms in, 300 ms out) or keyboard focus on it reveals the full menu as an overlay that does not push or lock the page, a click or tap toggles it, Enter on the revealed panel keeps it open and moves in, Esc or a press outside closes it, and no focus is trapped.",
     ],
     a11y: [
       "Landmarks: banner (the bar), complementary named by menuLabel holding the nav, and main (focusable, the skip link target). The embedded prop drops them for a preview inside another page.",
@@ -552,6 +552,7 @@ export const pages: readonly DemoPage[] = [
     keyboard: [
       "UiPinToggle is one native button: Tab reaches it, Enter or Space pins or unpins. When the pins are full it stays in the Tab order and its tooltip says why.",
       "UiPinnedLinks: Tab goes link, menu button, next link. The menu opens with Enter or Space; Escape closes it and returns focus to its button. After a move focus stays on the moved pin's move button; after unpin it goes to the next pin's menu. Rename: Enter saves, Escape cancels.",
+      "Compact (a viewport under 40rem, or the compact prop): the bar is one button with the current pin's name; Enter or Space opens the list, Escape closes it (an open pin menu first) and returns focus to the button. Empty bar: nothing is drawn. The most pins is the max option of usePins.",
     ],
     a11y: [
       "A toggle button (aria-pressed) whose name says the action and the page ('Pin Orders: board'); the icon is decorative and fills when pinned, so the state is not colour alone.",
@@ -714,11 +715,15 @@ export const pages: readonly DemoPage[] = [
     slug: "toasts",
     title: "UiToastHost, useToasts",
     summary: "A queue of short notices: info, success and warning disappear, errors stay until closed; identical ones are counted, at most five show.",
-    exports: ["UiToastHost", "useToasts", "createToasts"],
+    exports: ["UiToastHost", "UiToastHistory", "useToasts", "createToasts"],
     advanced: ["createToasts"],
     examples: ["ToastsExample.vue"],
-    keyboard: ["Each toast has a close button in the tab order; the time to dismiss is held while the pointer or focus is on a toast."],
+    keyboard: [
+      "Each toast has a close button in the tab order; the time to dismiss is held while the pointer or focus is on a toast.",
+      "UiToastHistory: Enter or Space on the Notifications button opens the list; Escape closes it and returns focus to the button.",
+    ],
     a11y: [
+      "UiToastHistory is a button with aria-expanded and aria-controls; the list names each kind in words and the time is a real time element.",
       "Two live regions that exist before any toast: role=status for info, success and warning, role=alert for errors.",
       "The kind is written (Success:, Error:) and errors have a double border: not colour alone. Close buttons name their message.",
       "The entrance animation is off under prefers-reduced-motion.",

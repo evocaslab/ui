@@ -4,7 +4,10 @@ import { createRequire } from "node:module";
 
 import { expect, test, type Page } from "@playwright/test";
 
+import { pickDarkTheme } from "./styled";
+
 import { pages } from "../demo/registry";
+import { guides } from "../demo/site";
 
 const themes = ["light", "dark"] as const;
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
@@ -63,12 +66,12 @@ for (const theme of themes) {
   test.describe(`axe, ${theme}`, () => {
     test.use({ viewport: { width: 1280, height: 900 }, colorScheme: theme });
 
-    for (const slug of ["", ...pages.map((entry) => entry.slug)]) {
+    for (const slug of ["", ...guides.map((entry) => entry.slug), ...pages.map((entry) => entry.slug)]) {
       test(`${slug || "home"} has no violations`, async ({ page }) => {
         await page.goto(`/#/${slug}`);
         await expect(page.locator(".v-main")).toBeVisible();
         if (theme === "dark") {
-          await page.getByLabel("Dark theme").check({ force: true });
+          await pickDarkTheme(page);
           await expect(page.locator(".v-theme--dark").first()).toBeAttached();
         }
         await page.waitForLoadState("networkidle");

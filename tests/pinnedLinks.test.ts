@@ -46,6 +46,29 @@ describe("UiPinnedLinks", () => {
     expect(results.violations).toEqual([]);
   });
 
+  it("steps between the pin links with the arrow keys, Home and End", async () => {
+    const { wrapper } = mountBar(["orders", "reports", "users"]);
+    await flushPromises();
+    const links = wrapper.findAll("a.ui-pins__link");
+    (links[0]?.element as HTMLElement).focus();
+    await links[0]?.trigger("keydown", { key: "ArrowDown" });
+    expect(document.activeElement).toBe(links[1]?.element);
+    await links[1]?.trigger("keydown", { key: "End" });
+    expect(document.activeElement).toBe(links[2]?.element);
+    await links[2]?.trigger("keydown", { key: "ArrowUp" });
+    expect(document.activeElement).toBe(links[1]?.element);
+    await links[1]?.trigger("keydown", { key: "Home" });
+    expect(document.activeElement).toBe(links[0]?.element);
+  });
+
+  it("leaves Enter to the link, so it opens the page", async () => {
+    const { wrapper } = mountBar(["orders", "reports"]);
+    await flushPromises();
+    const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    wrapper.get("a.ui-pins__link").element.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it("moves a pin through its menu, writes the store and keeps focus on the moved chip", async () => {
     const { wrapper, store } = mountBar(["orders", "reports", "users"]);
     await flushPromises();
@@ -115,6 +138,38 @@ describe("UiPinnedLinks", () => {
     await details.get("button").trigger("keydown", { key: "Escape" });
     expect(details.element.open).toBe(false);
     expect(document.activeElement).toBe(summary.element);
+  });
+
+  it("collapses to one button named by the current pin, closes on Escape and passes axe", async () => {
+    const store = memoryStore(["orders", "reports"]);
+    const pins = usePins(store);
+    const wrapper = mountAttached(UiPinnedLinks, {
+      props: { pins, resolve: (location: string) => `/${location}`, labelOf: (location: string) => LABELS[location] ?? location, current: "reports", compact: true },
+    });
+    await flushPromises();
+    const outer = wrapper.get<HTMLDetailsElement>("details.ui-pins__collapse");
+    const button = outer.get(":scope > summary");
+    expect(button.text()).toContain("Reports");
+    expect(chips(wrapper)).toEqual(["Orders", "Reports"]);
+    outer.element.open = true;
+    // An open item menu takes Escape first; the list stays open.
+    const menu = wrapper.get<HTMLDetailsElement>('[data-pin="orders"] details');
+    menu.element.open = true;
+    await menu.get("button").trigger("keydown", { key: "Escape" });
+    expect(menu.element.open).toBe(false);
+    expect(outer.element.open).toBe(true);
+    await outer.get("a").trigger("keydown", { key: "Escape" });
+    expect(outer.element.open).toBe(false);
+    expect(document.activeElement).toBe(button.element);
+    const results = await axe.run(wrapper.element, axeOptions);
+    expect(results.violations).toEqual([]);
+  });
+
+  it("is not collapsed by default where there is no media query, and keeps a 44 px collapsed button", () => {
+    const { wrapper } = mountBar(["orders"]);
+    expect(wrapper.find(".ui-pins__collapse").exists()).toBe(false);
+    const css = readFileSync(resolvePath(process.cwd(), "src/pinnedLinks.css"), "utf8");
+    expect(css).toMatch(/\.ui-pins__collapse-btn \{[^}]*min-height: 44px/);
   });
 
   it("gives the current pin a forced-colours rule", () => {

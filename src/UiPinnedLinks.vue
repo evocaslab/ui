@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import "./lists/lists.css";
 import "./pinnedLinks.css";
-import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from "vue";
 
 import { fmt, useListText } from "./lists/listText";
 import type { Pin, Pins } from "./shell/pins";
@@ -16,14 +16,33 @@ export type PinAccess = "ok" | "gone" | "forbidden";
  * come back) and a `gone` pin is greyed with a notice that offers to remove them; nothing is removed until the user
  * says so. A pin shows once its check is in. Texts come from the list texts (`pinsBar`, `pinMenu`, ...).
  */
-const props = defineProps<{
+// `"auto"` keeps "absent" apart from `false` (Vue turns an absent boolean prop into `false`).
+const props = withDefaults(defineProps<{
   pins: Pins;
   resolve: (location: string) => string;
   labelOf: (location: string) => string;
   isAccessible?: (location: string) => PinAccess | PromiseLike<PinAccess>;
   /** The location of the page shown now; its chip gets `aria-current="page"`. */
   current?: string;
-}>();
+  /**
+   * Collapse the chips into one button (the current pin's name, or "Pinned pages") that opens the list. Absent: it
+   * collapses by itself on a viewport under 40rem wide (a phone), so the bar never takes a second row there.
+   */
+  compact?: boolean | "auto";
+}>(), { compact: "auto" });
+const narrow = ref(false);
+let query: MediaQueryList | undefined;
+const onQuery = (event: MediaQueryListEvent): void => {
+  narrow.value = event.matches;
+};
+onMounted(() => {
+  if (typeof window.matchMedia !== "function") return;
+  query = window.matchMedia("(max-width: 40rem)");
+  narrow.value = query.matches;
+  query.addEventListener("change", onQuery);
+});
+onBeforeUnmount(() => query?.removeEventListener("change", onQuery));
+const collapsed = computed(() => props.compact === "auto" ? narrow.value : props.compact);
 const text = useListText();
 const root = useTemplateRef<HTMLElement>("root");
 const access = shallowRef(new Map<string, PinAccess>());
@@ -57,11 +76,37 @@ watch(
 const shown = computed(() => props.pins.pins.value.filter((pin) => ["ok", "gone"].includes(access.value.get(pin.location) ?? "")));
 const gone = computed(() => shown.value.filter((pin) => access.value.get(pin.location) === "gone"));
 const name = (pin: Pin): string => pin.label ?? props.labelOf(pin.location);
+const summaryText = computed(() => {
+  const here = shown.value.find((pin) => pin.location === props.current);
+  return here ? name(here) : text.pinsBar;
+});
 const item = (location: string): HTMLElement | null | undefined => root.value?.querySelector<HTMLElement>(`[data-pin="${CSS.escape(location)}"]`);
 
 function closeMenu(location: string): void {
   const details = item(location)?.querySelector("details");
   if (details) details.open = false;
+}
+/** Escape on the collapsed list closes it with focus back on its button (an open item menu takes the key first). */
+function collapseEscape(event: KeyboardEvent): void {
+  const outer = root.value?.querySelector<HTMLDetailsElement>("details.ui-pins__collapse");
+  if (!outer?.open || event.defaultPrevented) return;
+  event.preventDefault();
+  outer.open = false;
+  outer.querySelector<HTMLElement>(":scope > summary")?.focus();
+}
+/** Arrow keys, Home and End step between the pin links; Tab order stays as it was (every link is still a tab stop). */
+function arrows(event: KeyboardEvent): void {
+  const target = event.target;
+  if (!(target instanceof HTMLElement) || !target.classList.contains("ui-pins__link")) return;
+  const links = [...(root.value?.querySelectorAll<HTMLElement>("a.ui-pins__link") ?? [])];
+  const at = links.indexOf(target);
+  if (at < 0) return;
+  const last = links.length - 1;
+  const keys: Record<string, number> = { ArrowDown: Math.min(at + 1, last), ArrowRight: Math.min(at + 1, last), ArrowUp: Math.max(at - 1, 0), ArrowLeft: Math.max(at - 1, 0), Home: 0, End: last };
+  const to = keys[event.key];
+  if (to === undefined) return;
+  event.preventDefault();
+  links[to]?.focus();
 }
 function escape(event: KeyboardEvent, location: string): void {
   const details = item(location)?.querySelector("details");
@@ -115,7 +160,12 @@ function removeGone(): void {
 
 <template>
   <nav v-if="shown.length > 0" ref="root" class="ui-pins" :aria-label="text.pinsBar">
-    <ul class="ui-pins__list">
+    <component :is="collapsed ? 'details' : 'div'" :class="collapsed ? 'ui-list__pop ui-pins__collapse' : 'ui-pins__wrap'" @keydown.esc="collapsed && collapseEscape($event)">
+      <summary v-if="collapsed" class="ui-list__btn ui-pins__collapse-btn" :title="text.pinsBar">
+        <span class="ui-pins__collapse-name">{{ summaryText }}</span>
+        <span aria-hidden="true">▾</span>
+      </summary>
+    <ul class="ui-pins__list" @keydown="arrows">
       <li v-for="(pin, index) in shown" :key="pin.location" class="ui-pins__item" :data-pin="pin.location">
         <input
           v-if="editing === pin.location"
@@ -151,6 +201,7 @@ function removeGone(): void {
         </details>
       </li>
     </ul>
+    </component>
     <p v-if="gone.length > 0" class="ui-pins__notice">
       {{ fmt(text.pinsGone, { n: gone.length }) }}
       <button type="button" class="ui-list__btn" @click="removeGone">{{ text.pinsRemoveGone }}</button>

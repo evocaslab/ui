@@ -34,6 +34,8 @@ export interface ShellText {
   toastSuccess: string;
   toastWarning: string;
   toastError: string;
+  toastHistoryEmpty: string;
+  toastHistoryClear: string;
   retry: string;
   home: string;
   notFoundTitle: string;
@@ -270,6 +272,8 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   toastSuccess: "Success",
   toastWarning: "Warning",
   toastError: "Error",
+  toastHistoryEmpty: "No notifications yet.",
+  toastHistoryClear: "Clear",
   retry: "Try again",
   home: "Go to the home page",
   notFoundTitle: "Page not found",
