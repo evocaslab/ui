@@ -1,11 +1,11 @@
-import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
+import { computed, isRef, ref, watch, type ComputedRef, type Ref } from "vue";
 
 import type { ColumnPin, ListDefinition, ListFilter, ListQuery, QuickFilter, RowAction } from "./listDefinition";
 import { loadFilterOptions } from "./filterOptions";
 import { activeFilters, isListUrlKey, isNamedSort, listUrlKey, queryFromUrl, queryToUrl, emptyQuery, type ActiveFilter } from "./listQuery";
 import { listKeyAction, type ListKeyAction } from "./listKeys";
 import { shownFilterKeys, useListPrefs, viewAllowed, type ListPrefs, type ListPrefsStore, type ViewMode } from "./listPrefs";
-import { SHARED_VIEW_KEY, useListViews, type DroppedNotice, type ViewChange } from "./listViews";
+import { SHARED_VIEW_KEY, useListViews, type DroppedNotice, type ListViews, type ViewChange } from "./listViews";
 import type { SavedViews, SavedViewsStore } from "./savedViews";
 import { createSelection, hasSelection, type ListSelection } from "./selection";
 import { pageCount } from "./paging";
@@ -112,6 +112,11 @@ export interface List<R> extends ListChanges<R> {
   editing: Ref<boolean>;
   /** When `refresh` last finished well; null before. */
   updatedAt: Ref<Date | null>;
+  /**
+   * The auto-refresh interval in seconds (0 is off); `UseListOptions.autoRefresh` when it is a ref. With `refresh` it is
+   * part of a saved view: saving keeps it, applying a view that has one sets it. Bind it as the `v-model` of `UiRefreshButton`.
+   */
+  autoRefresh: Ref<number>;
   /** The saved view a shared link named, shown until the query changes. */
   sharedView: Ref<string | null>;
   /** The full URL of the exact current view, for "Copy link". */
@@ -485,23 +490,34 @@ function keydownHandler<R>(context: KeydownContext<R>): (event: KeyboardEvent) =
   };
 }
 
-type SourceApi = Pick<List<unknown>, "total" | "pages" | "error"> & Omit<ListRefresh, "refresh"> & { refresh?: () => Promise<void> };
+type SourceApi = Pick<List<unknown>, "total" | "pages" | "error" | "autoRefresh"> & Omit<ListRefresh, "refresh"> & { refresh?: () => Promise<void> };
 
 /** Totals, the error, refresh, auto-refresh and their markers; `refresh` is only there when the app passed one. */
-function sourceApi<R>(source: ListSource<R>, options: UseListOptions<R>, pageSize: () => number): SourceApi {
+function sourceApi<R>(source: ListSource<R>, options: UseListOptions<R>, own: { pageSize: () => number; every: Ref<number> }): SourceApi {
   const { refresh, ...state } = useListRefresh({
     refresh: options.refresh ?? (() => undefined),
-    ...(options.autoRefresh === undefined || options.refresh === undefined ? {} : { every: options.autoRefresh }),
+    ...(options.refresh === undefined ? {} : { every: own.every }),
     ...(source.loading === undefined ? {} : { loading: source.loading }),
     hasRows: () => source.rows.value.length > 0,
   });
-  const own = {
+  const api = {
     ...state,
+    autoRefresh: own.every,
     total: source.total,
-    pages: computed(() => pageCount(source.total.value, pageSize())),
+    pages: computed(() => pageCount(source.total.value, own.pageSize())),
     error: source.error ?? ref<unknown>(null),
   };
-  return options.refresh === undefined ? own : { ...own, refresh };
+  return options.refresh === undefined ? api : { ...api, refresh };
+}
+
+/** The auto-refresh interval: one ref the list, a saved view and the refresh control share. */
+function intervalOf<R>(options: UseListOptions<R>): Ref<number> {
+  return isRef(options.autoRefresh) ? options.autoRefresh : ref(options.autoRefresh ?? 0);
+}
+
+/** Saved views of the list; with a `refresh` function they keep the auto-refresh interval too. */
+function viewsApi<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }, own: { options: UseListOptions<R>; every: Ref<number> }): ListViews {
+  return useListViews(definition, { ...state, ...(own.options.refresh === undefined ? {} : { refresh: own.every }) }, own.options.viewsStore);
 }
 
 /** The keyboard part of a list: the focused row, the shortcut list and the key handler. */
@@ -542,16 +558,16 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
   const prefs = useListPrefs(definition, options.prefsStore);
   const layout = layoutApi(definition, { query: query as ListQuery, prefs });
   const active = activeChips(definition, query as ListQuery, layout.filterApplies);
-  const status = computed<ListStatus>(() => statusOf(source, active.value));
-  const listViews = useListViews(definition, { query: query as ListQuery, prefs }, options.viewsStore);
+  const every = intervalOf(options);
+  const listViews = viewsApi(definition, { query: query as ListQuery, prefs }, { options, every });
   const { pinOf, visibleColumns } = columnsApi(definition, prefs);
   const paging = pagingApi(definition, source, { query: query as ListQuery, prefs });
   return {
     definition,
     query: query as ListQuery,
     rows,
-    status,
-    ...sourceApi(source, options, () => paging.pageSize.value),
+    status: computed<ListStatus>(() => statusOf(source, active.value)),
+    ...sourceApi(source, options, { pageSize: () => paging.pageSize.value, every }),
     ...paging,
     pinOf,
     active,

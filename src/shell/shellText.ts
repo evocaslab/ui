@@ -121,6 +121,9 @@ export interface ShellText {
   autoRefreshHour: string;
   /** "Updated {when}" next to the refresh button; `{when}` is a relative time ("5 minutes ago"). */
   refreshUpdated: string;
+  /** Shown beside the refresh control when an error stopped auto-refresh, and the button that tries again. */
+  autoRefreshPaused: string;
+  autoRefreshRetry: string;
   colorLabel: string;
   colorPick: string;
   colorCustom: string;
@@ -356,6 +359,8 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   autoRefreshTenMinutes: "Every 10 minutes",
   autoRefreshHour: "Every hour",
   refreshUpdated: "Updated {when}",
+  autoRefreshPaused: "Auto-refresh paused after an error",
+  autoRefreshRetry: "Retry",
   colorLabel: "Colour",
   colorPick: "Colour {n}",
   colorCustom: "Any colour",

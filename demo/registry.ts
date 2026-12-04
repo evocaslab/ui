@@ -214,6 +214,7 @@ export const pages: readonly DemoPage[] = [
     examples: ["ListViewsExample.vue"],
     keyboard: [
       "Saved views: ArrowDown/ArrowUp move between the views and saved filters, Enter applies one, Delete asks to remove it (Remove or Cancel).",
+      "Saved views keep the auto-refresh interval (list.autoRefresh, with a refresh function): applying a view sets it, changing it marks the view changed, and a view saved before has none and leaves the current interval.",
       "Saved views: Enter in the name field saves the current view; the Save current filters button saves only the search and filters (applying one keeps the sort and layout).",
       "A date-range filter is a select of relative ranges plus a custom From/To pair of date inputs.",
       "Tab to the list, then j/k move the focus from row to row, x selects, Enter opens, Shift+click on a checkbox selects a range, Ctrl/Cmd+A selects the page (not while typing in a field; off with `shortcuts: false`).",
@@ -956,6 +957,9 @@ export const pages: readonly DemoPage[] = [
       "While loading the button is disabled and aria-busy; a timer tick is skipped while loading or while the tab is hidden.",
       "The choice is a labelled native select (phone pickers and keyboard for free); the interval is stored as ui.refresh.<key>.v1 (storageName replaces the whole key).",
       "updated-at adds \"Updated 5 minutes ago\" (it ages by itself); refresh-on-visible refreshes once when a hidden tab is shown again.",
+      "updated-at renders a time element (machine value, full date as title), plain text that is not a live region, so a screen reader is not interrupted on every tick.",
+      "v-model (for example list.autoRefresh) makes the host own the interval and the timer: the button shows and sets it, runs no timer and stores nothing. A saved view of a list with a refresh function keeps the interval; a view saved before has none and leaves the current one.",
+      "error stops the button's own timer and shows a status \"Auto-refresh paused after an error\" with a Retry button.",
     ],
   },
   {

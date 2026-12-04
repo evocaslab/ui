@@ -3,6 +3,7 @@ import { useRoute, useRouter } from "vue-router";
 
 import type { ListDefinition, ListQuery } from "./listDefinition";
 import { cleanQuery, defaultListQuery, isFilterUrlKey, listUrlKey, savedPart, viewQuery } from "./listQuery";
+import { isAutoRefreshSeconds } from "../shell/autoRefresh";
 import { savedOptionsOf, type SavedLayoutOptions } from "./listLayouts";
 import { CARD_SIZES, cleanFilterKeys, cleanWidths, defaultPrefs, resetPrefs, ROW_HEIGHTS, viewAllowed, type ListPrefs } from "./listPrefs";
 import { useSavedViews, type SavedLayout, type SavedViews, type SavedViewsStore } from "./savedViews";
@@ -43,12 +44,13 @@ export interface ListViews {
 export const SHARED_VIEW_KEY = "sv";
 
 /** The layout a view keeps; with a layout registry also the values of the settings the layout declares. */
-function layoutOf<R>(definition: ListDefinition<R>, prefs: ListPrefs): SavedLayout {
+function layoutOf<R>(definition: ListDefinition<R>, prefs: ListPrefs, refresh?: Ref<number>): SavedLayout {
   const layout: SavedLayout = { view: prefs.view, hidden: [...prefs.hidden], order: [...prefs.order] };
   // Only when set, so a view saved before widths existed does not show as modified.
   if (Object.keys(prefs.widths).length > 0) layout.widths = { ...prefs.widths };
   if (definition.layouts !== undefined) layout.options = savedOptionsOf(definition.layouts, prefs.view, prefs);
   if (prefs.filters !== null) layout.filters = [...prefs.filters];
+  if (refresh !== undefined) layout.refresh = refresh.value;
   return layout;
 }
 
@@ -75,6 +77,7 @@ interface SharedContext<R> {
   query: ListQuery;
   prefs: ListPrefs;
   activeView: Ref<string | null>;
+  refresh?: Ref<number>;
 }
 
 /**
@@ -91,7 +94,7 @@ function sharedViewFrom<R>(url: Record<string, unknown>, context: SharedContext<
   if (local !== undefined && JSON.stringify(savedPart(definition, local)) === JSON.stringify(savedPart(definition, query))) {
     activeView.value = name;
     const layout = views.layout(name);
-    if (layout !== undefined) applyLayout(definition, context.prefs, layout);
+    if (layout !== undefined) applyLayout(definition, context, layout);
   }
   watch(
     () => [query.q, query.qIn, query.sort, query.then, query.filters, query.exclude],
@@ -166,12 +169,12 @@ function resaveClean<R>(definition: ListDefinition<R>, views: SavedViews, name: 
  * The views with `save` and `saveFilters` storing only the saveable part; they throw when the entry is too big for a
  * server store. Saving a view makes it the active one; saving a filter leaves the active view as it is.
  */
-function guardedViews<R>(definition: ListDefinition<R>, views: SavedViews, own: { prefs: ListPrefs; activeView: Ref<string | null> }): SavedViews {
+function guardedViews<R>(definition: ListDefinition<R>, views: SavedViews, own: { prefs: ListPrefs; activeView: Ref<string | null>; refresh?: Ref<number> }): SavedViews {
   return {
     ...views,
     save(name, next) {
       viewQuery(definition, next);
-      views.save(name, { ...savedPart(definition, next), page: 1 }, layoutOf(definition, own.prefs));
+      views.save(name, { ...savedPart(definition, next), page: 1 }, layoutOf(definition, own.prefs, own.refresh));
       if (name.trim() !== "") own.activeView.value = name.trim();
     },
     saveFilters(name, next) {
@@ -182,7 +185,8 @@ function guardedViews<R>(definition: ListDefinition<R>, views: SavedViews, own: 
 }
 
 /** Restore a view's layout; columns and a map or calendar view the definition lacks are left out. */
-function applyLayout<R>(definition: ListDefinition<R>, prefs: ListPrefs, layout: SavedLayout): void {
+function applyLayout<R>(definition: ListDefinition<R>, target: { prefs: ListPrefs; refresh?: Ref<number> }, layout: SavedLayout): void {
+  const { prefs, refresh } = target;
   const known = new Set(definition.columns.map((column) => column.key));
   const pinned = new Set(definition.columns.filter((column) => column.pinned === true).map((column) => column.key));
   if (viewAllowed(definition, layout.view)) prefs.view = layout.view;
@@ -191,13 +195,15 @@ function applyLayout<R>(definition: ListDefinition<R>, prefs: ListPrefs, layout:
   prefs.widths = cleanWidths(layout.widths, known);
   prefs.filters = cleanFilterKeys(definition, layout.filters);
   applyOptions(prefs, layout.options);
+  // A view saved before the interval was kept has none: the user's current interval stays (no surprise polling).
+  if (refresh !== undefined && isAutoRefreshSeconds(layout.refresh)) refresh.value = layout.refresh;
 }
 
 /** What of the current list differs from a saved view: its search, sort, filters or layout (empty when nothing). */
 export type ViewChange = "search" | "sort" | "filters" | "layout";
 
 /** What differs between the stored view `name` and the current query and layout. */
-function changesFrom<R>(definition: ListDefinition<R>, views: SavedViews, current: { name: string; query: ListQuery; prefs: ListPrefs }): ViewChange[] {
+function changesFrom<R>(definition: ListDefinition<R>, views: SavedViews, current: { name: string; query: ListQuery; prefs: ListPrefs; refresh?: Ref<number> }): ViewChange[] {
   const { name } = current;
   const stored = views.query(name);
   if (stored === undefined) return [];
@@ -210,9 +216,11 @@ function changesFrom<R>(definition: ListDefinition<R>, views: SavedViews, curren
   if (differs([was.filters, was.exclude], [now.filters, now.exclude])) changes.push("filters");
   const layout = views.layout(name);
   if (layout !== undefined) {
-    const layoutNow = layoutOf(definition, current.prefs);
+    const layoutNow = layoutOf(definition, current.prefs, current.refresh);
     // A view saved before its layout settings were kept compares without them.
     if (layout.options === undefined) delete layoutNow.options;
+    // Same for the interval: a view without one is not "changed" by the user's own.
+    if (layout.refresh === undefined) delete layoutNow.refresh;
     if (differs(layout, layoutNow)) changes.push("layout");
   }
   // Anything else in the saved part (a key this list added) still counts as a change, under "filters".
@@ -221,7 +229,7 @@ function changesFrom<R>(definition: ListDefinition<R>, views: SavedViews, curren
 }
 
 /** True when the query or the layout differs from the stored view `name`. */
-function differsFrom<R>(definition: ListDefinition<R>, views: SavedViews, current: { name: string; query: ListQuery; prefs: ListPrefs }): boolean {
+function differsFrom<R>(definition: ListDefinition<R>, views: SavedViews, current: { name: string; query: ListQuery; prefs: ListPrefs; refresh?: Ref<number> }): boolean {
   return changesFrom(definition, views, current).length > 0;
 }
 
@@ -229,7 +237,7 @@ function differsFrom<R>(definition: ListDefinition<R>, views: SavedViews, curren
 function targetPrefs<R>(definition: ListDefinition<R>, views: SavedViews): ListPrefs {
   const expected = defaultPrefs(definition);
   const layout = views.defaultName.value === null ? undefined : views.layout(views.defaultName.value);
-  if (layout !== undefined) applyLayout(definition, expected, layout);
+  if (layout !== undefined) applyLayout(definition, { prefs: expected }, layout);
   return expected;
 }
 
@@ -258,8 +266,8 @@ function resetLayout<R>(definition: ListDefinition<R>, state: { query: ListQuery
 }
 
 /** `applyLayout`; with `urlView` the URL's layout wins over prefs, so the view's layout goes there too. */
-function applyViewLayout<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }, layout: SavedLayout): void {
-  applyLayout(definition, state.prefs, layout);
+function applyViewLayout<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs; refresh?: Ref<number> }, layout: SavedLayout): void {
+  applyLayout(definition, state, layout);
   if (definition.urlView !== undefined && viewAllowed(definition, layout.view)) state.query.view = layout.view;
 }
 
@@ -291,14 +299,14 @@ function applyInitial<R>(definition: ListDefinition<R>, state: { views: SavedVie
 
 /** The share link of the current view and the view name a shared link brought in. */
 function shareApi<R>(context: SharedContext<R>): Pick<ListViews, "sharedView" | "shareUrl"> {
-  const { definition, views, query, prefs, activeView } = context;
+  const { definition, views, query, prefs, activeView, refresh } = context;
   const route = useRoute();
   const router = useRouter();
   return {
     sharedView: sharedViewFrom(route.query, context),
     shareUrl() {
       const active = activeView.value;
-      const name = active !== null && !differsFrom(definition, views, { name: active, query, prefs }) ? active : null;
+      const name = active !== null && !differsFrom(definition, views, { name: active, query, prefs, ...(refresh === undefined ? {} : { refresh }) }) ? active : null;
       const svKey = listUrlKey(definition, SHARED_VIEW_KEY);
       const rest = Object.fromEntries(Object.entries(route.query).filter(([key]) => key !== svKey));
       const href = router.resolve({ path: route.path, hash: route.hash, query: name === null ? rest : { ...rest, [svKey]: name } }).href;
@@ -309,7 +317,7 @@ function shareApi<R>(context: SharedContext<R>): Pick<ListViews, "sharedView" | 
 
 /** What differs from the active view, whether anything does, and the way back to it. */
 function changesApi<R>(
-  context: { definition: ListDefinition<R>; views: SavedViews; state: { query: ListQuery; prefs: ListPrefs }; activeView: Ref<string | null> },
+  context: { definition: ListDefinition<R>; views: SavedViews; state: { query: ListQuery; prefs: ListPrefs; refresh?: Ref<number> }; activeView: Ref<string | null> },
   apply: (next: ListQuery, name: string | null) => void,
 ): Pick<ListViews, "changes" | "modified" | "revertActiveView"> {
   const { definition, views, state, activeView } = context;
@@ -329,8 +337,8 @@ function changesApi<R>(
  * Saved views, the per-user default and the "dropped filters" notice of one list. Applying a view checks it against
  * the definition: what is no longer accepted is left out and counted, never silently, and the stored view is untouched.
  */
-export function useListViews<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }, store?: SavedViewsStore): ListViews {
-  const { query, prefs } = state;
+export function useListViews<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs; refresh?: Ref<number> }, store?: SavedViewsStore): ListViews {
+  const { query, prefs, refresh } = state;
   const views = useSavedViews(definition.id, store);
   const dropped = ref<DroppedNotice | null>(null);
   const activeView = ref<string | null>(null);
@@ -348,8 +356,8 @@ export function useListViews<R>(definition: ListDefinition<R>, state: { query: L
 
   const target = (): ListQuery => views.defaultQuery() ?? defaultListQuery(definition);
   applyInitial(definition, { views, query }, apply);
-  const share = shareApi({ definition, views, query, prefs, activeView });
-  const guarded = guardedViews(definition, views, { prefs, activeView });
+  const share = shareApi({ definition, views, query, prefs, activeView, ...(refresh === undefined ? {} : { refresh }) });
+  const guarded = guardedViews(definition, views, { prefs, activeView, ...(refresh === undefined ? {} : { refresh }) });
 
   return {
     views: guarded,

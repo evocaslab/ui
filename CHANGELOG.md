@@ -8,6 +8,17 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Saved view keeps the auto-refresh interval (B-261204-ui-saved-view-auto-refresh): `SavedLayout.refresh`; `useList`
+  returns `list.autoRefresh` (a ref, the `autoRefresh` option when that is one); with a `refresh` function a saved view
+  stores it, applying a view sets it and changing it marks the view changed. A view saved before has none and keeps the
+  user's current interval. `UiRefreshButton` gets `v-model` (the host owns interval and timer, no storage), `error`
+  (own timer stops; status "Auto-refresh paused after an error" with Retry; text keys `autoRefreshPaused`,
+  `autoRefreshRetry`) and its updated text is a `<time>` with a machine value and full date as title.
+  Decisions: pausing a hidden tab, refreshing once on return and skipping ticks while a request runs or a row is edited
+  already existed (`useAutoRefresh`, `useListRefresh`; tests in `utilities.test.ts`, `listShareResetStates.test.ts`).
+  Skipped: a live region for "updated" (it would announce on every tick; the text stays plain, not `aria-live`); new
+  intervals (15 s, 5 min) and longer option names, since the options already read as words ("Every minute") and the
+  list is a native select; a Playwright hidden-tab spec, since jsdom tests cover it deterministically.
 - `UiPinnedLinks`: arrow keys, Home and End step between the pin links (B-261203-ui-pinned-pages-component); a test
   that Enter is left to the link, and tablet-width (768 px) baselines in light and dark (B-261204-pinned-links-arrows-tablet).
 - Brand kit (B-261203-ui-brandkit-readme-docs-registry, slice 1): a dark-theme full logo used by the README through

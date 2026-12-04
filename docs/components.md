@@ -193,6 +193,7 @@ Usage: `<UiSavedViewsMenu>` (demo page: [UiListToolbar, UiListView](examples.md#
 Keyboard:
 
 - Saved views: ArrowDown/ArrowUp move between the views and saved filters, Enter applies one, Delete asks to remove it (Remove or Cancel).
+- Saved views keep the auto-refresh interval (list.autoRefresh, with a refresh function): applying a view sets it, changing it marks the view changed, and a view saved before has none and leaves the current interval.
 - Saved views: Enter in the name field saves the current view; the Save current filters button saves only the search and filters (applying one keeps the sort and layout).
 - A date-range filter is a select of relative ranges plus a custom From/To pair of date inputs.
 - Tab to the list, then j/k move the focus from row to row, x selects, Enter opens, Shift+click on a checkbox selects a range, Ctrl/Cmd+A selects the page (not while typing in a field; off with `shortcuts: false`).
@@ -1782,7 +1783,7 @@ A Refresh button with an auto-refresh choice (off, minute, 10 minutes, hour) rem
 
 ### UiRefreshButton
 
-A screen's "Refresh" button with an auto-refresh choice beside it (off, every minute, 10 minutes, hour). `storageKey` names the screen: the choice is remembered per screen in this browser. `loading` sets `aria-busy`, disables the button and pauses the timer, so requests never stack. The select is a native one: keyboard and phone pickers for free. `updatedAt` (a date, timestamp or ISO string) adds "Updated 5 minutes ago", which ages by itself; `refreshOnVisible` refreshes once when a hidden tab is shown again; `storageName` is the whole localStorage key of the choice. The `icon` slot puts an icon before the label; with `compact` the label becomes the button's `aria-label` and `title` and only the icon shows (the icon slot is then needed, and the 44 px target stays).
+A screen's "Refresh" button with an auto-refresh choice beside it (off, every minute, 10 minutes, hour). `storageKey` names the screen: the choice is remembered per screen in this browser. `loading` sets `aria-busy`, disables the button and pauses the timer, so requests never stack. The select is a native one: keyboard and phone pickers for free. `updatedAt` (a date, timestamp or ISO string) adds "Updated 5 minutes ago", which ages by itself; `refreshOnVisible` refreshes once when a hidden tab is shown again; `storageName` is the whole localStorage key of the choice. With `v-model` the interval is the host's (for example `list.autoRefresh`, which a saved view keeps): the button then shows and sets it but runs no timer, stores nothing and leaves the refreshing to the host. `error` stops the button's own timer and shows "Auto-refresh paused" with a retry button until the next good refresh. The `icon` slot puts an icon before the label; with `compact` the label becomes the button's `aria-label` and `title` and only the icon shows (the icon slot is then needed, and the 44 px target stays).
 
 Usage: `<UiRefreshButton>` (demo page: [UiRefreshButton, useAutoRefresh](examples.md#uirefreshbutton-useautorefresh)).
 
@@ -1795,8 +1796,10 @@ Usage: `<UiRefreshButton>` (demo page: [UiRefreshButton, useAutoRefresh](example
 | `refresh-on-visible` | `boolean` | `false` |  |
 | `storage-name` | `string \| undefined` |  |  |
 | `compact` | `boolean` | `false` |  |
+| `model-value` | `number \| undefined` |  |  |
+| `error` | `boolean` | `false` |  |
 
-Events: `refresh`
+Events: `refresh`, `update:modelValue`
 
 Slots: `icon`
 
@@ -1809,6 +1812,9 @@ Accessibility:
 - While loading the button is disabled and aria-busy; a timer tick is skipped while loading or while the tab is hidden.
 - The choice is a labelled native select (phone pickers and keyboard for free); the interval is stored as ui.refresh.<key>.v1 (storageName replaces the whole key).
 - updated-at adds "Updated 5 minutes ago" (it ages by itself); refresh-on-visible refreshes once when a hidden tab is shown again.
+- updated-at renders a time element (machine value, full date as title), plain text that is not a live region, so a screen reader is not interrupted on every tick.
+- v-model (for example list.autoRefresh) makes the host own the interval and the timer: the button shows and sets it, runs no timer and stores nothing. A saved view of a list with a refresh function keeps the interval; a view saved before has none and leaves the current one.
+- error stops the button's own timer and shows a status "Auto-refresh paused after an error" with a Retry button.
 
 ## UiStatCard, UiSummaryChips, UiBusyOverlay
 
