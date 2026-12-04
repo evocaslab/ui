@@ -8,6 +8,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Extra actions menu and cluster badge (B-261204-ui-extra-menu-on-right-click-and-long-press): `UiContextActions`
+  (wrapper), `UiContextMenu` (role=menu at a point) and `useContextActions` (the triggers) open a menu of
+  `RowActionItem`s on the right mouse button, a 500 ms touch long press (cancelled by movement) and the context-menu
+  key or Shift+F10, with a visible "more" button as the always-available path; the browser menu is suppressed only on
+  the opted-in element. `UiClusterBadge` shows a count (99+ cap) with the plural-aware sentence as its name and
+  tooltip. New shell text keys `contextMenu`, `contextMore`, `clusterBadge`. Catalog page `context-actions`. Fits
+  table rows, cards, map points and tags.
 - `UiConfirmDialog` `guard` (B-261130-confirm-dialog-close-guard): an async guard is asked only once while it is pending;
   tests for every cancel path and a demo example (unsaved changes that ask a second question).
 - Settings pages (B-261204-ui-settings-page-layout-and-saving): `UiSettingsCard` carries the one saving rule (`mode="auto"`

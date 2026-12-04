@@ -2463,6 +2463,69 @@ Accessibility:
 - The layout switch is a group of aria-pressed buttons; a sort chip's direction is text for screen readers, not only an arrow.
 - An inline row action is named by its tooltip text (the target), the menu trigger by the menu label. Targets are at least 44 px. The lazy section's placeholder is hidden from assistive technology.
 
+## UiContextActions, UiContextMenu, useContextActions, UiClusterBadge
+
+An extra actions menu on the right mouse button, a long press and the context-menu key, always with a visible "more" button as well; and a map cluster badge that shows the count only. Fits table rows, cards, map points and tags.
+
+### UiContextActions
+
+Wraps a table row, card, map point or tag so that an extra actions menu opens on the right mouse button, a long press (about 500 ms on touch, cancelled by movement) and the context-menu key or Shift+F10 on the focused wrapper (give it `tabindex="0"` through the `focusable` prop when its content is not focusable already). The browser menu is suppressed on this element only. A menu is never the only path: a visible "more" button (`more`, on by default; turn it off only when an existing control opens the same menu through `open()`) reaches the same menu. `items` are `RowActionItem`s; the menu follows `UiContextMenu`'s keyboard rules. `as` picks the wrapper tag (default `div`). Slot: the wrapped content.
+
+Usage: `<UiContextActions>` (demo page: [UiContextActions, UiContextMenu, useContextActions, UiClusterBadge](examples.md#uicontextactions-uicontextmenu-usecontextactions-uiclusterbadge)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `items` | `readonly RowActionItem[]` |  | yes |
+| `as` | `string` | `"div"` |  |
+| `more` | `boolean` | `true` |  |
+| `focusable` | `boolean` | `false` |  |
+| `label` | `string \| undefined` |  |  |
+| `long-press-ms` | `number \| undefined` |  |  |
+| `disabled` | `boolean` | `false` |  |
+
+Slots: `default`
+
+### UiContextMenu
+
+A menu of actions at a point (`point`, viewport coordinates), opened by `UiContextActions` or by your own trigger through `useContextActions`. `v-model:open` shows it; `items` are the same `RowActionItem`s as `UiRowActions` (a `destructive` one is last, after a separator). role=menu with role=menuitem buttons and links; focus moves to the first enabled item when it opens. Arrow keys, Home and End move (wrapping), Escape closes and returns focus to the element that was focused before, Tab closes (focus never leaves into the page behind it), a press outside closes, choosing an item runs it and closes. The panel stays inside the viewport. `label` names the menu.
+
+Usage: `<UiContextMenu>` (demo page: [UiContextActions, UiContextMenu, useContextActions, UiClusterBadge](examples.md#uicontextactions-uicontextmenu-usecontextactions-uiclusterbadge)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `items` | `readonly RowActionItem[]` |  | yes |
+| `point` | `ContextPoint` |  | yes |
+| `label` | `string` |  | yes |
+| `open` | `boolean` | `false` |  |
+
+Events: `close`, `update:open`
+
+### UiClusterBadge
+
+A map cluster badge: the number only ("99+" above 99), never a sentence. The sentence is the tooltip and the accessible name, with the plural form of `locale` (default the page language; shell text `clusterBadge`, a `|`-separated list of forms). It is a button (emits `click`, for example to zoom in); `disabled` dims it and stops the click. At least 44 px square; the colours are the page's own inverted (`--ui-cluster-bg`, `--ui-cluster-fg`, `--ui-cluster-ring`), so they hold on a dark and a light map.
+
+Usage: `<UiClusterBadge>` (demo page: [UiContextActions, UiContextMenu, useContextActions, UiClusterBadge](examples.md#uicontextactions-uicontextmenu-usecontextactions-uiclusterbadge)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `count` | `number` |  | yes |
+| `locale` | `string \| undefined` |  |  |
+| `disabled` | `boolean` | `false` |  |
+
+Events: `click`
+
+Keyboard:
+
+- On a focused wrapper the context-menu key or Shift+F10 opens the menu under it; the "more" button opens the same menu with Enter or Space.
+- In the menu: Arrow Down and Up move (wrapping), Home and End jump, Enter or Space runs the item, Escape closes and returns focus, Tab closes (focus never leaves into the page behind it).
+
+Accessibility:
+
+- The menu is role=menu with role=menuitem items, named by its label; a disabled item has aria-disabled and is skipped by the arrow keys. Items are at least 44 px high.
+- A long press (about 500 ms on touch or pen) opens it and is cancelled by movement, release or a second finger; the press does not also click. The browser menu is suppressed only on the wrapper that opts in.
+- The right button and the long press are shortcuts: the visible "more" button (or your own control calling `open()`) always reaches the same menu.
+- The cluster badge shows the number (99+ above 99); its tooltip and accessible name are the sentence with the plural form of the locale (`clusterBadge` shell text, `one | few | many` for uk). At least 44 px, inverted page colours with a ring, system colours in forced-colors mode.
+
 ## UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAuthCard
 
 The ready dialogs and card of an app: a form dialog with Cancel, one primary action and an unsaved-changes guard; a read-only details view in sections; an About dialog with the build rows; the card of a sign-in page.

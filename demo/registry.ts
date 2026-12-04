@@ -1211,6 +1211,25 @@ export const pages: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "context-actions",
+    title: "UiContextActions, UiContextMenu, useContextActions, UiClusterBadge",
+    summary:
+      "An extra actions menu on the right mouse button, a long press and the context-menu key, always with a visible \"more\" button as well; and a map cluster badge that shows the count only. Fits table rows, cards, map points and tags.",
+    exports: ["UiContextActions", "UiContextMenu", "useContextActions", "UiClusterBadge"],
+    advanced: ["UiContextMenu", "useContextActions", "ContextActionsHandlers", "ContextActionsOptions", "ContextPoint"],
+    examples: ["ContextActionsExample.vue"],
+    keyboard: [
+      "On a focused wrapper the context-menu key or Shift+F10 opens the menu under it; the \"more\" button opens the same menu with Enter or Space.",
+      "In the menu: Arrow Down and Up move (wrapping), Home and End jump, Enter or Space runs the item, Escape closes and returns focus, Tab closes (focus never leaves into the page behind it).",
+    ],
+    a11y: [
+      "The menu is role=menu with role=menuitem items, named by its label; a disabled item has aria-disabled and is skipped by the arrow keys. Items are at least 44 px high.",
+      "A long press (about 500 ms on touch or pen) opens it and is cancelled by movement, release or a second finger; the press does not also click. The browser menu is suppressed only on the wrapper that opts in.",
+      "The right button and the long press are shortcuts: the visible \"more\" button (or your own control calling `open()`) always reaches the same menu.",
+      "The cluster badge shows the number (99+ above 99); its tooltip and accessible name are the sentence with the plural form of the locale (`clusterBadge` shell text, `one | few | many` for uk). At least 44 px, inverted page colours with a ring, system colours in forced-colors mode.",
+    ],
+  },
+  {
     slug: "plural-quantity",
     title: "uiPlural, pluralFormProblems, parseQuantity",
     summary:

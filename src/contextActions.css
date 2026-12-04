@@ -1,0 +1,45 @@
+/* UiContextActions, UiContextMenu, UiClusterBadge. Colours are the system colours or --ui-* variables, so the menu
+   and the badge follow the theme and forced colours; the 44 px touch targets hold on every screen. */
+.ui-ctx { position: relative; display: block; }
+/* Touch: no browser callout or text selection on a long press of an opted-in element. */
+.ui-ctx:not(.ui-ctx--disabled) { -webkit-touch-callout: none; user-select: none; }
+.ui-ctx:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-ctx__more {
+  position: absolute; inset-block-start: 0; inset-inline-end: 0; min-inline-size: 44px; min-block-size: 44px;
+  margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font: inherit;
+  cursor: pointer;
+}
+.ui-ctx__more:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-ctx__more:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+
+.ui-ctxmenu {
+  position: fixed; z-index: 2400; display: flex; flex-direction: column; min-inline-size: 11rem;
+  max-inline-size: min(20rem, 90vw); padding: 0.25rem; background: var(--ui-surface, Canvas);
+  color: var(--ui-on-surface, CanvasText); border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: var(--ui-card-radius, 0.5rem); box-shadow: var(--ui-shadow-overlay, 0 4px 16px rgb(0 0 0 / 0.25)); font-size: 0.875rem;
+}
+.ui-ctxmenu__item {
+  display: flex; align-items: center; min-block-size: 44px; padding: 0 0.75rem; border: 0; border-radius: var(--ui-chip-radius, 0.25rem);
+  background: transparent; color: inherit; font: inherit; text-align: start; text-decoration: none; cursor: pointer;
+}
+.ui-ctxmenu__item:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-ctxmenu__item:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: -2px; background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-ctxmenu__item[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.ui-ctxmenu__item--danger { color: var(--ui-list-danger, var(--ui-danger, #b3261e)); }
+.ui-ctxmenu__sep { inline-size: 100%; margin: 0.25rem 0; border: 0; border-block-start: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+
+.ui-cluster {
+  display: inline-grid; place-items: center; min-inline-size: 44px; min-block-size: 44px; margin: 0; padding: 0 0.5rem;
+  border: 2px solid var(--ui-cluster-ring, Canvas); border-radius: 999px; background: var(--ui-cluster-bg, CanvasText);
+  color: var(--ui-cluster-fg, Canvas); box-shadow: var(--ui-shadow-raised, 0 2px 8px rgb(0 0 0 / 0.3));
+  font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.ui-cluster:hover:not(:disabled) { filter: brightness(1.15); }
+.ui-cluster:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-cluster:disabled { opacity: 0.55; cursor: not-allowed; }
+
+@media (forced-colors: active) {
+  .ui-cluster { forced-color-adjust: none; background: ButtonText; color: ButtonFace; border-color: ButtonFace; }
+  .ui-cluster:disabled { background: GrayText; }
+  .ui-ctxmenu__item:hover, .ui-ctxmenu__item:focus-visible { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+}
