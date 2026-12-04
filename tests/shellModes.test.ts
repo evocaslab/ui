@@ -28,7 +28,7 @@ const key = (init: KeyboardEventInit, target: EventTarget = document.body): void
 
 beforeEach(() => {
   localStorage.clear();
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "", addEventListener() {}, removeEventListener() {} }));
 });
 afterEach(() => {
