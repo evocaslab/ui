@@ -144,6 +144,23 @@ export interface ShellText {
   colorNone: string;
   colorInvalid: string;
   aboutTitle: string;
+  /** `UiProblemReport` ("Report a problem") and the "Report" button of the error screens. */
+  report: string;
+  problemTitle: string;
+  problemHappened: string;
+  problemExpected: string;
+  problemRequired: string;
+  problemDetails: string;
+  problemErrors: string;
+  problemSend: string;
+  problemSending: string;
+  problemSent: string;
+  /** "{n}" is the reference the app's `submit` returned. */
+  problemReference: string;
+  problemFailed: string;
+  problemCopy: string;
+  problemOpenIssue: string;
+  problemCut: string;
   /** Names of the menu controls of `UiNavFooter` and `UiAppShell`. */
   navAbout: string;
   navCollapse: string;
@@ -388,6 +405,21 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   colorNone: "No colour",
   colorInvalid: "Enter a colour like #3D5A80.",
   aboutTitle: "About",
+  report: "Report",
+  problemTitle: "Report a problem",
+  problemHappened: "What happened?",
+  problemExpected: "What did you expect?",
+  problemRequired: "Describe what happened.",
+  problemDetails: "Information sent with the report",
+  problemErrors: "Recent errors",
+  problemSend: "Send report",
+  problemSending: "Sending the report",
+  problemSent: "Thank you, the report was sent.",
+  problemReference: "Reference: {n}",
+  problemFailed: "The report could not be sent. Try again, or copy it as text.",
+  problemCopy: "Copy as text",
+  problemOpenIssue: "Open a new issue",
+  problemCut: "The text was cut to fit the link. Copy it as text to keep all of it.",
   navAbout: "About",
   navCollapse: "Collapse the menu",
   navExpand: "Expand the menu",

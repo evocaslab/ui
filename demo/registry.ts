@@ -1062,6 +1062,25 @@ export const pages: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "problem-report",
+    title: "UiProblemReport, buildProblemReport",
+    summary: "A \"Report a problem\" dialog prefilled with version, page, user, browser and recent errors (every field can be unticked, secrets are redacted); the app sends it through its own submit callback, or the user copies it or opens a prefilled issue link.",
+    exports: ["UiProblemReport", "buildProblemReport", "problemReportFields", "problemReportAvailable", "tickedErrors", "redactSecrets", "issueLink"],
+    advanced: ["buildProblemReport", "problemReportFields", "problemReportAvailable", "tickedErrors", "redactSecrets", "issueLink"],
+    examples: ["ProblemReportExample.vue"],
+    keyboard: [
+      "Tab: What happened, What did you expect, the disclosure (Enter or Space opens it), each tick box (Space toggles), Copy as text, Close, Send report.",
+      "The focus starts in What happened. Esc closes (not while sending) and focus returns to the opener.",
+      "A shortcut (useShortcuts, for example Alt+Shift+R) and a command palette entry open it; UiErrorSnack reportable and UiErrorPage actions \"report\" emit report.",
+    ],
+    a11y: [
+      "A labelled role=dialog; the two text areas have visible labels; a missing description is an error text on the field, focus moves to it.",
+      "Every prefilled field is a real checkbox in a disclosure (details/summary), so what is sent is readable and optional.",
+      "A failed send is a role=alert and keeps the text; a sent report and the copy result are announced in a role=status region.",
+      "The dialog never posts anything itself and adds no email unless the app passes one.",
+    ],
+  },
+  {
     slug: "totp-setup",
     title: "UiTotpSetup, UiServerOlderNotice",
     summary: "The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page.",
