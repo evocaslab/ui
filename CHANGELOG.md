@@ -8,6 +8,18 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Shell menu modes and preferences (B-261204-shell-menu-modes-and-prefs, shell v2 slice 2): `UiAppShell` has four menu
+  modes: `full`, `compact`, `hover` (icons that widen over the page after 150 ms of hover or at once on keyboard focus,
+  with a pin that switches to `full`) and `hidden`. The foot's collapse row becomes a mode chooser (a disclosure over
+  four radio buttons); `[` switches between the last two modes. The mode is remembered through a new `prefs` prop, a
+  `ShellPrefsStore` (`read`, `write(value, version?)`, optionally async like `PinsStore`); the default
+  `browserShellPrefsStore` uses `ui.shell.<key>.v2` and reads the v1 key `ui.rail.<key>.v1` once. New exports
+  `useShellPrefs`, `browserShellPrefsStore`, `normalizeMode`, `DEFAULT_SHELL_PREFS`, the types `ShellMode`, `ShellSide`,
+  `ShellPrefs`, `ShellPrefsStore`, `UseShellPrefs`, and shell text `navModeButton`, `navModeGroup`, `navModeFull`,
+  `navModeCompact`, `navModeHover`, `navModeHidden`, `navPin`, `navModeShortcut`. __Migration__: `menu="expanded"` and
+  `menu="rail"` still work but are deprecated aliases of `full` and `compact` (removed in a later minor); the shell's
+  own collapse row (`data-testid="nav-toggle"`) is replaced by the chooser (`nav-mode`) when the shell is used.
+
 - `UiStatCard` `variant="header"` (B-261130-stat-card-header-variant): the `icon` slot becomes a tonal avatar in a title
   row above the value; the accent reads `--ui-stat-accent`, `--ui-stat-attention-accent` (default `--ui-error`) and
   `--ui-stat-error-accent`; the avatar gets a border in forced colours. The default variant is unchanged (additive).

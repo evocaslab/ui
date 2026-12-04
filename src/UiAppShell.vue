@@ -3,10 +3,12 @@ import { computed, nextTick, ref, useId, watch } from "vue";
 
 import "./nav/nav.css";
 import ShellIcon from "./nav/ShellIcon.vue";
-import { useRailMode, type MenuMode } from "./nav/rail";
+import { normalizeMode, type MenuMode } from "./nav/rail";
 import "./shell/appShell.css";
 import { useShellText } from "./shell/shellText";
 import { useNavReveal, type RevealSource } from "./shell/navReveal";
+import { browserShellPrefsStore, useShellPrefs, type ShellPrefsStore } from "./shell/shellPrefs";
+import { useShortcuts } from "./shell/shortcuts";
 import { useNarrow } from "./shell/useNarrow";
 import type { VersionDetail } from "./shell/version";
 import UiNavFooter from "./UiNavFooter.vue";
@@ -28,15 +30,18 @@ import UiNavFooter from "./UiNavFooter.vue";
  * link, the bar, `main` and the rest of the page are `inert`, so Tab stays in the drawer (its close button and Esc
  * close it). Why 1024 px and not `UiNavDrawer`'s 768 px: the shell puts a rail and a full top bar (title, actions,
  * search, status, account) side by side, which needs more width than a page with a bare drawer; set `breakpoint` for
- * another split. The wide menu has three modes (`menu`: `expanded`, `rail` the icon rail, `hidden`): `hidden` takes the
- * menu out of the page and puts the menu button in the bar. Wide, that button reveals the full menu as an overlay that
+ * another split. The wide menu has four modes (`menu`: `full`, `compact` the icon rail, `hover`, `hidden`; the v1
+ * names `expanded` and `rail` still work as aliases for one more minor version). `hover` keeps the icon rail in the
+ * page and widens it over the page, never pushing the content, when the pointer rests on it (open after 150 ms, close
+ * 300 ms after it left) or a keyboard focus enters it; its pin button (top of the widened menu) switches to `full`.
+ * `hidden` takes the menu out of the page and puts the menu button in the bar. Wide, that button reveals the full menu as an overlay that
  * does not push or lock the page: hover (open after 150 ms, close 300 ms after the pointer left the button and the
  * panel) or keyboard focus opens it, a click or tap toggles it (no hover on touch), Enter on a revealed panel keeps it
  * open and moves in, Esc and a press outside close it, and no focus is trapped. Narrow it is the modal drawer. The mode is
- * remembered in this browser under `persistKey` (an older stored collapsed state reads as `rail` or `expanded`), or
- * controlled with `v-model:menu` (or the older `collapsed`, which knows only rail and expanded). The foot control
- * switches expanded and rail; `hidden` is the app's choice (a shortcut or a setting: `v-model:menu` or the exposed
- * `setMenu`). `bare` is the signed-out frame:
+ * remembered in this browser under `persistKey` (key `ui.shell.<persistKey>.v2`; the v1 key is read once), in the
+ * store you pass as `prefs` (`ShellPrefsStore`, for example per user on a server), or controlled with `v-model:menu`
+ * (or the older `collapsed`, which knows only compact and full). The foot has the mode chooser (four radio buttons in
+ * a disclosure named "Menu: Compact"); the `[` key switches between the last two modes used (wide screens only). `bare` is the signed-out frame:
  * no menu, the bar keeps the brand and the tools, and the title when you give a `title` or the `title` slot (so a
  * narrow page can drop the menu and keep its heading). The page behind the bar is transparent: `--ui-shell-bg` colours
  * the bar only, `--ui-shell-page-bg` the page (default transparent, so a gradient body shows and axe sees the real
@@ -58,6 +63,7 @@ const props = withDefaults(
     collapsed?: boolean | undefined;
     menu?: MenuMode | undefined;
     persistKey?: string;
+    prefs?: ShellPrefsStore | undefined;
     version?: VersionDetail | undefined;
     aboutButton?: boolean | undefined;
     updateAvailable?: boolean;
@@ -76,6 +82,7 @@ const props = withDefaults(
     collapsed: undefined,
     menu: undefined,
     persistKey: "nav",
+    prefs: undefined,
     version: undefined,
     aboutButton: undefined,
     updateAvailable: false,
@@ -105,24 +112,32 @@ defineSlots<{
 }>();
 const text = useShellText();
 const narrow = useNarrow(props.breakpoint);
-const rail = useRailMode(props.persistKey);
+const prefs = useShellPrefs(props.prefs ?? browserShellPrefsStore(props.persistKey));
 const railId = `ui-shell-rail-${useId()}`;
 const open = ref(false);
 const main = ref<HTMLElement | null>(null);
 const panel = ref<HTMLElement | null>(null);
 const burger = ref<HTMLButtonElement | null>(null);
 
-/** `menu` wins, then the older `collapsed`, then the remembered mode. */
-const mode = computed<MenuMode>(() => {
-  if (props.menu !== undefined) return props.menu;
-  if (props.collapsed !== undefined) return props.collapsed ? "rail" : "expanded";
-  return rail.mode.value;
+/** `menu` wins, then the older `collapsed`, then the remembered mode; the v1 names are mapped to the new ones. */
+const mode = computed(() => {
+  if (props.menu !== undefined) return normalizeMode(props.menu);
+  if (props.collapsed !== undefined) return props.collapsed ? "compact" : "full";
+  return prefs.prefs.value.mode;
 });
+/** The mode before this one, for the `[` key (null until the mode changed once). */
+const previous = ref<"full" | "compact" | "hover" | "hidden" | null>(null);
+watch(mode, (_now, before) => void (previous.value = before));
 /** The menu is an off-canvas drawer: always when narrow, and when wide in `hidden` mode. */
 const hiddenWide = computed(() => mode.value === "hidden" && !narrow.value);
 const drawer = computed(() => narrow.value || hiddenWide.value);
-/** The icon rail applies to the wide menu only; the drawer is always the full menu. */
-const railCollapsed = computed(() => mode.value === "rail" && !narrow.value);
+/** `compact` and `hover` keep the narrow icon column in the page; the drawer is always the full menu. */
+const iconColumn = computed(() => (mode.value === "compact" || mode.value === "hover") && !narrow.value);
+const hoverWide = computed(() => mode.value === "hover" && !narrow.value);
+/** Hover mode: the icon rail is widened over the page by the pointer resting on it or by keyboard focus. */
+const peek = ref(false);
+/** What the menu shows now: icons only, unless the hover mode widened it. */
+const railCollapsed = computed(() => iconColumn.value && !peek.value);
 const showAbout = computed(() => props.aboutButton ?? props.version !== undefined);
 /** While the modal drawer is open (narrow), everything outside it is inert, so Tab stays in the drawer. */
 const outside = computed(() => (open.value && !hiddenWide.value ? true : undefined));
@@ -135,14 +150,44 @@ const reveal = useNavReveal({
   inside: (node) => node instanceof Node && (panel.value?.contains(node) === true || burger.value?.contains(node) === true),
 });
 
+function hidePeek(): void {
+  peek.value = false;
+  peeker.source.value = null;
+}
+const peeker = useNavReveal({
+  active: hoverWide,
+  open: peek,
+  show: (source) => {
+    peek.value = true;
+    peeker.source.value = source;
+  },
+  hide: hidePeek,
+  inside: (node) => node instanceof Node && panel.value?.contains(node) === true,
+});
+watch(hoverWide, (on) => {
+  if (!on) hidePeek();
+});
+
 function setMenu(next: MenuMode): void {
-  rail.mode.value = next;
-  emit("update:menu", next);
-  if (next !== "hidden") emit("update:collapsed", next === "rail");
+  const value = normalizeMode(next);
+  prefs.set({ mode: value });
+  emit("update:menu", value);
+  if (value !== "hidden") emit("update:collapsed", value !== "full");
 }
-function toggleRail(): void {
-  setMenu(mode.value === "rail" ? "expanded" : "rail");
+/** The pin of the widened hover menu: it stays open and pushes the page. */
+function pinMenu(): void {
+  setMenu("full");
 }
+useShortcuts([
+  {
+    id: "shell-menu-mode",
+    label: text.navModeShortcut,
+    group: text.navMenu,
+    keys: "[",
+    when: () => !narrow.value && !props.bare,
+    run: () => setMenu(previous.value ?? (mode.value === "full" ? "compact" : "full")),
+  },
+]);
 async function openDrawer(source: RevealSource = "click", focusIn = true): Promise<void> {
   open.value = true;
   reveal.source.value = source;
@@ -174,13 +219,16 @@ function onKey(event: KeyboardEvent): void {
 // A move to another page and a wider window close the drawer (without taking the focus from the new page).
 watch(
   () => props.path,
-  () => closeDrawer(false),
+  () => {
+    closeDrawer(false);
+    hidePeek();
+  },
 );
 // A controlled mode is remembered too, so the app's own switch (a shortcut, a setting) survives a reload.
 watch(
   () => props.menu,
   (value) => {
-    if (value !== undefined) rail.mode.value = value;
+    if (value !== undefined) prefs.set({ mode: normalizeMode(value) });
   },
 );
 watch(drawer, (isDrawer) => {
@@ -196,7 +244,7 @@ defineExpose({ focusMain, closeDrawer, setMenu });
 <template>
   <div
     class="ui-shell"
-    :class="{ 'ui-shell--narrow': narrow, 'ui-shell--drawer': drawer, 'ui-shell--hidden': hiddenWide, 'ui-shell--bare': bare, 'ui-shell--collapsed': railCollapsed, 'ui-shell--open': open }"
+    :class="{ 'ui-shell--narrow': narrow, 'ui-shell--drawer': drawer, 'ui-shell--hidden': hiddenWide, 'ui-shell--bare': bare, 'ui-shell--collapsed': iconColumn, 'ui-shell--hover': hoverWide, 'ui-shell--peek': peek && hoverWide, 'ui-shell--open': open }"
     @keydown="onKey">
     <a class="ui-shell__skip" :href="`#${mainId}`" :inert="outside" @click.prevent="focusMain">{{ text.skipToContent }}</a>
     <component :is="embedded ? 'div' : 'header'" class="ui-shell__bar" :inert="outside">
@@ -242,14 +290,29 @@ defineExpose({ focusMain, closeDrawer, setMenu });
         :role="embedded ? 'group' : undefined"
         :aria-label="menuLabel ?? text.navMenu"
         :inert="drawer && !open ? true : undefined"
-        @pointerenter="reveal.enter"
-        @pointerleave="reveal.leave"
-        @focusout="reveal.focusout">
-        <div class="ui-shell__rail-head"><slot name="brand" :variant="railCollapsed ? 'mark' : 'full'" /></div>
+        @pointerenter="reveal.enter($event); peeker.enter($event)"
+        @pointerleave="reveal.leave($event); peeker.leave($event)"
+        @pointerdown="peeker.press()"
+        @focusin="peeker.focus()"
+        @focusout="reveal.focusout($event); peeker.focusout($event)">
+        <div class="ui-shell__rail-head">
+          <slot name="brand" :variant="railCollapsed ? 'mark' : 'full'" />
+          <button v-if="peek && hoverWide" type="button" class="ui-shell__button ui-shell__pin" data-testid="shell-pin" :aria-label="text.navPin" :title="text.navPin" @click="pinMenu">
+            <ShellIcon name="pin" />
+          </button>
+        </div>
         <div class="ui-shell__rail-body"><slot name="nav" :collapsed="railCollapsed" /></div>
         <div class="ui-shell__rail-foot">
           <slot name="rail" :collapsed="railCollapsed" />
-          <UiNavFooter :version="version" :about="showAbout" :collapsed="railCollapsed" :collapsible="!drawer" :update-available="updateAvailable" @about="emit('about')" @toggle="toggleRail" />
+          <UiNavFooter
+            :version="version"
+            :about="showAbout"
+            :collapsed="railCollapsed"
+            :collapsible="false"
+            :mode="narrow ? undefined : mode"
+            :update-available="updateAvailable"
+            @about="emit('about')"
+            @update:mode="setMenu" />
         </div>
         <!-- Last in the DOM: the first Tab stop of an opened drawer is the menu; CSS places the button at the top. -->
         <button v-if="drawer" type="button" class="ui-shell__button ui-shell__close" data-testid="shell-menu-close" :aria-label="text.navClose" @click="closeDrawer()">
