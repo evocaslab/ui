@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.64.0] - 2026-12-04
+
 ### Added
 
 - Concentric radii rule (B-261201-ui-nested-radius-tokens, first slice): `DESIGN.md` names the nested-corner formula
