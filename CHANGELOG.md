@@ -18,6 +18,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   button, emits `report`) and `UiErrorPage` takes `"report"` in `actions` (emits `report`); both are off by default.
   New shell text `report`, `problemTitle` ... `problemCut` (override `problemTitle` to rename the dialog).
 
+- `UiRelativeTime` shows the exact time on tap (B-261130-relative-time-tap-exact): a toggletip, so a phone, which has no
+  hover, gets it. A tap or Enter/Space opens a `role="tooltip"` bubble in the given `timeZone`; a second tap, Escape or
+  a tap outside closes it; a tap never reaches a clickable row around the time. The exact time is also the native
+  `title` while the bubble is closed, and coarse pointers get a 44 px touch target without a layout change.
+  __Behaviour change:__ the bubble is no longer `aria-hidden` (it is `role="tooltip"`, linked by `aria-describedby`
+  while open).
 - `UiStatCard` `variant="header"` (B-261130-stat-card-header-variant): the `icon` slot becomes a tonal avatar in a title
   row above the value; the accent reads `--ui-stat-accent`, `--ui-stat-attention-accent` (default `--ui-error`) and
   `--ui-stat-error-accent`; the avatar gets a border in forced colours. The default variant is unchanged (additive).
@@ -48,6 +54,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   1000 px and a section list that wraps long labels; `UiTextField` kind `newEmail` (`autocomplete="off"`); help text
   uses a muted colour at 14 px, no opacity; an "Account" example on the page-templates page. New text keys `save`,
   `saving`, `saved`, `undo`, `unsaved`, `discard` in `uiPageConfigKey`.
+- `UiRelativeTime` shows the exact time on tap (B-261130-relative-time-tap-exact): a toggletip, so a phone, which has no
+  hover, gets it. A tap or Enter/Space opens a `role="tooltip"` bubble in the given `timeZone`; a second tap, Escape or
+  a tap outside closes it; a tap never reaches a clickable row around the time. The exact time is also the native
+  `title` while the bubble is closed, and coarse pointers get a 44 px touch target without a layout change.
+  __Behaviour change:__ the bubble is no longer `aria-hidden` (it is `role="tooltip"`, linked by `aria-describedby`
+  while open).
 - `UiPinnedLinks`: arrow keys, Home and End step between the pin links (B-261203-ui-pinned-pages-component); a test
   that Enter is left to the link, and tablet-width (768 px) baselines in light and dark (B-261204-pinned-links-arrows-tablet).
 - Brand kit (B-261203-ui-brandkit-readme-docs-registry, slice 1): a dark-theme full logo used by the README through
