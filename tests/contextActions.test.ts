@@ -40,6 +40,12 @@ function setup(props: Record<string, unknown> = {}) {
   });
   return { wrapper, run, archived, root: wrapper.element as HTMLElement };
 }
+/** Vue ignores an event stamped at or before the moment its listener was attached: let the clock move on. */
+function clockMoves(): void {
+  for (const start = performance.now(); performance.now() - start < 5; ) {
+    /* wait */
+  }
+}
 const menu = (): HTMLElement | null => document.querySelector<HTMLElement>("[role=menu]");
 const labels = (): string[] => [...document.querySelectorAll("[role=menuitem]")].map((item) => item.textContent?.trim() ?? "");
 function key(target: Element, name: string, init: KeyboardEventInit = {}): KeyboardEvent {
@@ -145,6 +151,7 @@ describe("UiContextActions: triggers", () => {
     const more = root.querySelector<HTMLButtonElement>(".ui-ctx__more");
     expect(more?.getAttribute("aria-label")).toBe("More actions");
     expect(more?.getAttribute("aria-haspopup")).toBe("menu");
+    clockMoves();
     more?.click();
     await nextTick();    expect(labels()).toEqual(["Open", "Archive", "Copy", "Delete"]);
     expect(menu()).not.toBeNull();
@@ -160,6 +167,7 @@ describe("UiContextActions: the menu", () => {
     key(made.root, "ContextMenu");
     await nextTick();
     await nextTick();
+    clockMoves();
     return made;
   }
 

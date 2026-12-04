@@ -37,8 +37,44 @@ export function useContextActions(
   open: (point: ContextPoint, trigger: HTMLElement) => void,
   options: ContextActionsOptions = {},
 ): ContextActionsHandlers {
-  const holdMs = options.longPressMs ?? 500;
-  const tolerance = options.moveTolerance ?? 10;
+  const press = useLongPress(open, options.longPressMs ?? 500, options.moveTolerance ?? 10);
+  return {
+    onContextmenu(event) {
+      const target = triggerOf(event);
+      if (target === null) return;
+      // The long press of a touch screen also raises `contextmenu` on some browsers: one menu, not two.
+      event.preventDefault();
+      const already = press.fired();
+      press.cancel();
+      if (already) return;
+      open({ x: event.clientX, y: event.clientY }, target);
+    },
+    onKeydown(event) {
+      const target = triggerOf(event);
+      if (target === null || event.target !== target) return;
+      if (event.key !== "ContextMenu" && !(event.key === "F10" && event.shiftKey)) return;
+      event.preventDefault();
+      const box = target.getBoundingClientRect();
+      open({ x: box.left + Math.min(24, box.width / 2), y: box.bottom }, target);
+    },
+    onPointerdown: press.down,
+    onPointermove: press.move,
+    onPointerup: press.cancel,
+    onPointercancel: press.cancel,
+    onClickCapture(event) {
+      if (!press.consume()) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },
+  };
+}
+
+function triggerOf(event: Event): HTMLElement | null {
+  return event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+}
+
+/** The long-press state machine: one timer, cancelled by movement, release, cancel or a second pointer. */
+function useLongPress(open: (point: ContextPoint, trigger: HTMLElement) => void, holdMs: number, tolerance: number) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let start: ContextPoint | undefined;
   let pointerId: number | undefined;
@@ -52,29 +88,16 @@ export function useContextActions(
   }
   onBeforeUnmount(cancel);
 
-  function trigger(event: Event): HTMLElement | null {
-    return event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
-  }
-
   return {
-    onContextmenu(event) {
-      const target = trigger(event);
-      if (target === null) return;
-      // The long press of a touch screen also raises `contextmenu` on some browsers: one menu, not two.
-      event.preventDefault();
-      cancel();
-      if (fired) return;
-      open({ x: event.clientX, y: event.clientY }, target);
+    cancel,
+    fired: (): boolean => fired,
+    /** True once after a long press fired: the click that follows it is to be swallowed. */
+    consume(): boolean {
+      const was = fired;
+      fired = false;
+      return was;
     },
-    onKeydown(event) {
-      const target = trigger(event);
-      if (target === null || event.target !== target) return;
-      if (event.key !== "ContextMenu" && !(event.key === "F10" && event.shiftKey)) return;
-      event.preventDefault();
-      const box = target.getBoundingClientRect();
-      open({ x: box.left + Math.min(24, box.width / 2), y: box.bottom }, target);
-    },
-    onPointerdown(event) {
+    down(event: PointerEvent): void {
       fired = false;
       if (event.pointerType === "mouse") return;
       if (timer !== undefined) {
@@ -82,7 +105,7 @@ export function useContextActions(
         cancel();
         return;
       }
-      const target = trigger(event);
+      const target = triggerOf(event);
       if (target === null) return;
       start = { x: event.clientX, y: event.clientY };
       pointerId = event.pointerId;
@@ -94,21 +117,9 @@ export function useContextActions(
         open(point, target);
       }, holdMs);
     },
-    onPointermove(event) {
+    move(event: PointerEvent): void {
       if (start === undefined || event.pointerId !== pointerId) return;
       if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > tolerance) cancel();
-    },
-    onPointerup() {
-      cancel();
-    },
-    onPointercancel() {
-      cancel();
-    },
-    onClickCapture(event) {
-      if (!fired) return;
-      fired = false;
-      event.preventDefault();
-      event.stopImmediatePropagation();
     },
   };
 }

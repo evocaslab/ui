@@ -94,6 +94,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPress, true)
     ref="panel"
     class="ui-ctxmenu"
     role="menu"
+    tabindex="-1"
     :aria-label="label"
     :style="{ left: `${point.x + shift.x}px`, top: `${point.y + shift.y}px` }"
     @keydown="onKey"
