@@ -8,7 +8,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
-- `UiPinnedLinks`: arrow keys, Home and End step between the pin links (B-261203-ui-pinned-pages-component).
+- `UiPinnedLinks`: arrow keys, Home and End step between the pin links (B-261203-ui-pinned-pages-component); a test
+  that Enter is left to the link, and tablet-width (768 px) baselines in light and dark (B-261204-pinned-links-arrows-tablet).
 - Brand kit (B-261203-ui-brandkit-readme-docs-registry, slice 1): a dark-theme full logo used by the README through
   `<picture>` (the wordmark was dark on dark), and an animated logo that honours `prefers-reduced-motion`.
 
