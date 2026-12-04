@@ -630,7 +630,7 @@ export const pages: readonly DemoPage[] = [
     slug: "user-menu",
     title: "UiUserMenu",
     summary:
-      "The account button of the app bar: avatar or initials, an update dot, and a panel with the account, theme, language, build versions, the update prompt and Sign out.",
+      "The account button of the app bar: avatar or initials, an update dot, and a panel with the identity, an access summary (group chips, a \"N permissions\" disclosure), account links, theme, language, Help rows (shortcuts, about, report), build versions, the update prompt and Sign out. `UiAppShell` `userPlacement=\"menu\"` moves it to the menu foot on desktop.",
     exports: ["UiUserMenu"],
     examples: ["UserMenuExample.vue"],
     keyboard: [

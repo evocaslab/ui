@@ -49,6 +49,13 @@ export interface ShellText {
   offlineBanner: string;
   userMenu: string;
   userMenuUpdate: string;
+  userAccess: string;
+  userGroups: string;
+  userPermissions: string;
+  userHelp: string;
+  userShortcuts: string;
+  userAbout: string;
+  userReport: string;
   signOut: string;
   paletteTitle: string;
   palettePlaceholder: string;
@@ -303,6 +310,13 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   offlineBanner: "You are offline. Changes cannot be saved until the connection is back.",
   userMenu: "Account menu",
   userMenuUpdate: "Update available",
+  userAccess: "Access",
+  userGroups: "Groups",
+  userPermissions: "{n} permissions",
+  userHelp: "Help",
+  userShortcuts: "Keyboard shortcuts",
+  userAbout: "About and version",
+  userReport: "Report a problem",
   signOut: "Sign out",
   paletteTitle: "Command palette",
   palettePlaceholder: "Type a command",

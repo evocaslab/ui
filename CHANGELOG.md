@@ -8,6 +8,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- User panel v2 (B-261204-user-panel-v2, shell v2 slice 5): `UiUserMenu` panel sections follow the design order (identity,
+  access summary, account links, preferences, Help, update prompt, Sign out). New props: `access` (`groups` as chips, a
+  "N permissions" disclosure; type `UserAccess`), `shortcuts`, `about`, `report` (a Help row each, emitting the event of
+  the same name), `placement` (`bar` | `menu`) and `compact`. `UiAppShell` takes `userPlacement="menu"`: the `user` slot
+  (now scoped `placement`, `collapsed`) moves to the menu foot on desktop and the panel opens upward; the default stays
+  the bar. On a phone the panel spans the bar's width. Additive.
 - `UiStatCard` `variant="header"` (B-261130-stat-card-header-variant): the `icon` slot becomes a tonal avatar in a title
   row above the value; the accent reads `--ui-stat-accent`, `--ui-stat-attention-accent` (default `--ui-error`) and
   `--ui-stat-error-accent`; the avatar gets a border in forced colours. The default variant is unchanged (additive).

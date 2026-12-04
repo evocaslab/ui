@@ -40,7 +40,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiVersionInfo, UiUpdatePrompt, UiWhatsNew, useUpdateCheck](#uiversioninfo-uiupdateprompt-uiwhatsnew-useupdatecheck) | Page build, server build and API revision kept apart, a poll that notices a new server version without reloading, a Reload prompt, and the changelog entries since the version this browser last saw. | `UiVersionInfo`, `UiUpdatePrompt`, `UiWhatsNew`, `useUpdateCheck`, `parseChangelog` |
 | [browserStorage, readChoice, writeChoice](#browserstorage-readchoice-writechoice) | A remembered choice (page size, density) that survives private mode: localStorage with an in-memory fallback, a key prefix the app passes in, and a value checked against the allowed list. | `readChoice`, `writeChoice` |
 | [createBackendCall, useFileDrop, usePersistedRef, createTranslator](#createbackendcall-usefiledrop-usepersistedref-createtranslator) | Building blocks for an app that runs both in a desktop shell (Tauri) and in a browser: one typed backend call (shell invoke or HTTP POST, a BackendError with a kind), file drop and pick (browser files or shell paths, checked by the file rules), a remembered ref that drops bad stored values, and texts typed by the default locale with a parity check. | `createBackendCall`, `BackendError`, `useFileDrop`, `usePersistedRef`, `createTranslator` |
-| [UiUserMenu](#uiusermenu) | The account button of the app bar: avatar or initials, an update dot, and a panel with the account, theme, language, build versions, the update prompt and Sign out. | `UiUserMenu` |
+| [UiUserMenu](#uiusermenu) | The account button of the app bar: avatar or initials, an update dot, and a panel with the identity, an access summary (group chips, a "N permissions" disclosure), account links, theme, language, Help rows (shortcuts, about, report), build versions, the update prompt and Sign out. `UiAppShell` `userPlacement="menu"` moves it to the menu foot on desktop. | `UiUserMenu` |
 | [UiTextField, UiPasswordField](#uitextfield-uipasswordfield) | Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button. | `UiTextField`, `UiPasswordField` |
 | [UiCommandPalette, UiShortcutsHelp, useShortcuts](#uicommandpalette-uishortcutshelp-useshortcuts) | One keyboard registry: bind shortcuts with useShortcuts, search them and any other command in the palette (Ctrl/Cmd+K), and list them in the help dialog (?). Nothing to keep in a second list. | `UiCommandPalette`, `UiShortcutsHelp`, `useShortcuts` |
 | [UiConfirmDialog, UiConfirmHost, useConfirm](#uiconfirmdialog-uiconfirmhost-useconfirm) | A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive question focuses Cancel and names its target. | `UiConfirmDialog`, `UiConfirmHost`, `useConfirm` |
@@ -2561,7 +2561,7 @@ function onPick(event: Event): void {
 
 ## UiUserMenu
 
-The account button of the app bar: avatar or initials, an update dot, and a panel with the account, theme, language, build versions, the update prompt and Sign out.
+The account button of the app bar: avatar or initials, an update dot, and a panel with the identity, an access summary (group chips, a "N permissions" disclosure), account links, theme, language, Help rows (shortcuts, about, report), build versions, the update prompt and Sign out. `UiAppShell` `userPlacement="menu"` moves it to the menu foot on desktop.
 
 Exports: `UiUserMenu`
 
@@ -2612,8 +2612,15 @@ const log = ref("Nothing happened.");
       :locales="locales"
       :page="{ version: '1.2.0', build: 'a1b2c3' }"
       :server="{ version: update ? '1.3.0' : '1.2.0', build: 'd4e5f6' }"
+      :access="{ groups: ['Editors', 'Reviewers'], permissions: ['orders.read', 'orders.write', 'users.read'] }"
+      shortcuts
+      about
+      report
       :update-available="update"
       update-version="1.3.0"
+      @shortcuts="log = 'shortcuts help'"
+      @about="log = 'about'"
+      @report="log = 'report a problem'"
       @reload="log = 'reload requested'"
       @sign-out="log = 'signed out'"
     >
