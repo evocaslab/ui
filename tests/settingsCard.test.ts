@@ -46,6 +46,7 @@ describe("UiPageSettings dirty bar", () => {
   it("shows Unsaved changes with Save and Discard only while dirty", async () => {
     const page = mountAttached(UiPageSettings, { props });
     expect(page.text()).not.toContain("Unsaved changes");
+    page.unmount();
     const dirty = mountAttached(UiPageSettings, { props: { ...props, dirty: true } });
     expect(dirty.text()).toContain("Unsaved changes");
     const buttons = dirty.findAll(".ui-page__actionbar button");
@@ -53,7 +54,7 @@ describe("UiPageSettings dirty bar", () => {
     await buttons[1]?.trigger("click");
     expect(dirty.emitted("discard")).toHaveLength(1);
     expect(dirty.emitted("save")).toHaveLength(1);
-    expect(await axe.run(document.body, axeOptions).then((r) => r.violations)).toEqual([]);
+    expect(await axe.run(dirty.element as HTMLElement, axeOptions).then((r) => r.violations)).toEqual([]);
   });
 });
 
