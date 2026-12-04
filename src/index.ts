@@ -138,8 +138,8 @@ export { LIST_TEXT_UK } from "./lists/listTextUk";
 export type { ListConfig, ListText } from "./lists/listText";
 export { default as UiListSkeleton } from "./UiListSkeleton.vue";
 export { default as UiLogoLoader } from "./UiLogoLoader.vue";
-export { activeNavGroupId, activeNavId, defineNav, pathOf, visibleNav } from "./nav/navDefinition";
-export type { NavGroup, NavItem } from "./nav/navDefinition";
+export { activeNavGroupId, activeNavId, activeNavParentId, capBadge, defineNav, pathOf, rollUpBadges, visibleNav } from "./nav/navDefinition";
+export type { BadgeKind, NavChild, NavGroup, NavItem, RolledBadge, RolledBadges } from "./nav/navDefinition";
 export { default as UiNav } from "./UiNav.vue";
 export { default as UiNavDrawer } from "./UiNavDrawer.vue";
 export { default as UiNavFooter } from "./UiNavFooter.vue";
@@ -205,6 +205,7 @@ export { default as UiPageDetail } from "./UiPageDetail.vue";
 export { default as UiPageForm } from "./UiPageForm.vue";
 export { default as UiPageDashboard } from "./UiPageDashboard.vue";
 export { default as UiPageSettings } from "./UiPageSettings.vue";
+export { default as UiSettingsCard } from "./UiSettingsCard.vue";
 export {
   applyTheme,
   DEFAULT_THEME_KEY,
@@ -291,6 +292,11 @@ export { default as UiSortChips } from "./UiSortChips.vue";
 export type { SortLevel } from "./UiSortChips.vue";
 export { default as UiRowActions } from "./UiRowActions.vue";
 export type { RowActionItem } from "./UiRowActions.vue";
+export { default as UiContextActions } from "./UiContextActions.vue";
+export { default as UiContextMenu } from "./UiContextMenu.vue";
+export { default as UiClusterBadge } from "./UiClusterBadge.vue";
+export { useContextActions } from "./contextActions";
+export type { ContextActionsHandlers, ContextActionsOptions, ContextPoint } from "./contextActions";
 export { default as UiDataTable } from "./UiDataTable.vue";
 export type { DataTableColumn } from "./UiDataTable.vue";
 export { default as UiAboutDialog } from "./UiAboutDialog.vue";
