@@ -67,8 +67,8 @@ watch(
 );
 
 const title = computed(() => props.report?.title ?? text.reportTitle);
-const report = computed(() => assembleReport(title.value, what.value, expected.value, fields.value));
-const link = computed(() => (props.issueUrl === undefined ? undefined : issueLink(props.issueUrl, title.value, report.value.text)));
+const report = computed(() => assembleReport({ title: title.value, what: what.value, expected: expected.value }, fields.value));
+const link = computed(() => (props.issueUrl === undefined ? undefined : issueLink(props.issueUrl, { title: title.value, body: report.value.text })));
 
 async function send(): Promise<void> {
   if (props.submit === undefined || state.value === "sending") return;

@@ -128,7 +128,7 @@ describe("assembleReport", () => {
     const fields = buildProblemReport(base);
     const language = fields.find((field) => field.key === "language");
     if (language !== undefined) language.included = false;
-    const report = assembleReport("T", "It broke", "It works", fields);
+    const report = assembleReport({ title: "T", what: "It broke", expected: "It works" }, fields);
     expect(report.fields.some((field) => field.key === "language")).toBe(false);
     expect(report.text).toContain("What happened:\nIt broke");
     expect(report.text).toContain("What I expected:\nIt works");
@@ -139,7 +139,7 @@ describe("assembleReport", () => {
 
 describe("issueLink", () => {
   it("fills title and body", () => {
-    const link = issueLink("https://github.com/o/r/issues/new", "T", "body text");
+    const link = issueLink("https://github.com/o/r/issues/new", { title: "T", body: "body text" });
     const url = new URL(link.url);
     expect(url.searchParams.get("title")).toBe("T");
     expect(url.searchParams.get("body")).toBe("body text");
@@ -147,7 +147,7 @@ describe("issueLink", () => {
   });
 
   it("cuts a long body to the limit and marks it", () => {
-    const link = issueLink("https://github.com/o/r/issues/new", "T", "x".repeat(20_000), 3000);
+    const link = issueLink("https://github.com/o/r/issues/new", { title: "T", body: "x".repeat(20_000) }, 3000);
     expect(link.cut).toBe(true);
     expect(link.url.length).toBeLessThanOrEqual(3000);
     expect(new URL(link.url).searchParams.get("body")?.endsWith("[cut]")).toBe(true);

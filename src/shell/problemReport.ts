@@ -99,17 +99,26 @@ const LABELS: Record<string, string> = {
   error: "Recent error",
 };
 
-function readEnvironment(env: ProblemReportEnvironment): Required<Omit<ProblemReportEnvironment, "now">> & { now: Date } {
+type Facts = Required<Omit<ProblemReportEnvironment, "now">> & { now: Date };
+
+/** The browser's own facts (user agent, brands, language); each is the given value when there is one. */
+function readBrowser(env: ProblemReportEnvironment): Pick<Facts, "userAgent" | "brands" | "language"> {
   const nav = typeof navigator === "undefined" ? undefined : navigator;
-  const win = typeof window === "undefined" ? undefined : window;
-  const media = (query: string): boolean => typeof win?.matchMedia === "function" && win.matchMedia(query).matches;
   const data = (nav as (Navigator & { userAgentData?: { brands?: { brand: string; version: string }[] } }) | undefined)?.userAgentData;
-  const ratio = win?.devicePixelRatio ?? 1;
   return {
     userAgent: env.userAgent ?? nav?.userAgent ?? "",
     brands: env.brands ?? (data?.brands ?? []).map((entry) => `${entry.brand} ${entry.version}`).join(", "),
-    viewport: env.viewport ?? (win === undefined ? "" : `${win.innerWidth}x${win.innerHeight} at ${ratio}x`),
     language: env.language ?? nav?.language ?? "",
+  };
+}
+
+/** The screen, time zone, preferences and clock. */
+function readDisplay(env: ProblemReportEnvironment): Pick<Facts, "viewport" | "timeZone" | "colorScheme" | "reducedMotion" | "now"> {
+  const win = typeof window === "undefined" ? undefined : window;
+  const media = (query: string): boolean => typeof win?.matchMedia === "function" && win.matchMedia(query).matches;
+  const size = win === undefined ? "" : `${win.innerWidth}x${win.innerHeight} at ${win.devicePixelRatio}x`;
+  return {
+    viewport: env.viewport ?? size,
     timeZone: env.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
     colorScheme: env.colorScheme ?? (media("(prefers-color-scheme: dark)") ? "dark" : "light"),
     reducedMotion: env.reducedMotion ?? media("(prefers-reduced-motion: reduce)"),
@@ -122,11 +131,12 @@ function readEnvironment(env: ProblemReportEnvironment): Required<Omit<ProblemRe
  * the allow-listed query keys; the email is a field only when the app passed one; errors start unticked.
  */
 export function buildProblemReport(options: ProblemReportOptions = {}): ProblemReportField[] {
-  const env = readEnvironment(options.env ?? {});
+  const env = { ...readBrowser(options.env ?? {}), ...readDisplay(options.env ?? {}) };
   const fields: ProblemReportField[] = [];
-  const add = (key: string, value: string | undefined, included = true, labelKey = key): void => {
+  const add = (key: string, value: string | undefined, error = false): void => {
     if (value === undefined || value === "") return;
-    fields.push({ key, label: options.labels?.[labelKey] ?? LABELS[labelKey] ?? labelKey, value: redactSecrets(value), included });
+    const labelKey = error ? "error" : key;
+    fields.push({ key, label: options.labels?.[labelKey] ?? LABELS[labelKey] ?? labelKey, value: redactSecrets(value), included: !error });
   };
   add("app", options.app);
   add("version", [options.version, options.build === undefined ? undefined : `build ${options.build}`].filter(Boolean).join(", "));
@@ -147,7 +157,7 @@ export function buildProblemReport(options: ProblemReportOptions = {}): ProblemR
   add("time", env.now.toISOString());
   for (const [index, error] of (options.errors ?? []).entries()) {
     const at = error.at === undefined ? "" : `${new Date(error.at).toISOString()} `;
-    add(`error-${index}`, `${at}${error.message}`, false, "error");
+    add(`error-${index}`, `${at}${error.message}`, true);
   }
   return fields;
 }
@@ -163,7 +173,8 @@ export function reportText(what: string, expected: string, fields: readonly Prob
 }
 
 /** The report to send: ticked fields only, and their text. */
-export function assembleReport(title: string, what: string, expected: string, fields: readonly ProblemReportField[]): ProblemReport {
+export function assembleReport(words: { title: string; what: string; expected: string }, fields: readonly ProblemReportField[]): ProblemReport {
+  const { title, what, expected } = words;
   const ticked = fields.filter((field) => field.included).map(({ key, label, value }) => ({ key, label, value }));
   return { title, what, expected, fields: ticked, text: reportText(what, expected, fields) };
 }
@@ -179,7 +190,8 @@ export interface IssueLink {
  * `base` plus `?title=...&body=...` (GitHub's new-issue form). The whole address stays within `maxLength` characters
  * (default 6000, under what servers and browsers accept): a longer body is cut and ends with "[cut]".
  */
-export function issueLink(base: string, title: string, body: string, maxLength = 6000): IssueLink {
+export function issueLink(base: string, content: { title: string; body: string }, maxLength = 6000): IssueLink {
+  const { title, body } = content;
   const build = (text: string): string => {
     const url = new URL(base);
     url.searchParams.set("title", title);
