@@ -9,6 +9,8 @@ import UiHelpHint from "./UiHelpHint.vue";
 defineOptions({ inheritAttrs: false });
 
 /**
+ * `kind="newEmail"` is a change-address field (`type="email"`, `autocomplete="off"`) so a password manager never fills it
+ * with the login name; `kind="username"` (a name or an email) gives `autocomplete="username"`, `email` gives `email`.
  * A labelled text input with a leading icon that names the kind of content, and the `type`, `inputmode` and
  * `autocomplete` that go with it (practices/form-fields.md): `kind="email"` gives an envelope and `type="email"`.
  * The label is always visible (an icon or a placeholder never replaces it). `hint` and `error` are read with the

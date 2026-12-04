@@ -15,6 +15,12 @@ export interface PageText {
   goneBody: string;
   busy: string;
   sections: string;
+  save: string;
+  saving: string;
+  saved: string;
+  undo: string;
+  unsaved: string;
+  discard: string;
 }
 
 export const DEFAULT_PAGE_TEXT: PageText = {
@@ -31,6 +37,12 @@ export const DEFAULT_PAGE_TEXT: PageText = {
   goneBody: "It may have been deleted or moved, or the link is wrong.",
   busy: "Working",
   sections: "On this page",
+  save: "Save",
+  saving: "Saving",
+  saved: "Saved",
+  undo: "Undo",
+  unsaved: "Unsaved changes",
+  discard: "Discard",
 };
 
 export interface PageConfig {

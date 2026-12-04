@@ -205,6 +205,7 @@ export { default as UiPageDetail } from "./UiPageDetail.vue";
 export { default as UiPageForm } from "./UiPageForm.vue";
 export { default as UiPageDashboard } from "./UiPageDashboard.vue";
 export { default as UiPageSettings } from "./UiPageSettings.vue";
+export { default as UiSettingsCard } from "./UiSettingsCard.vue";
 export {
   applyTheme,
   DEFAULT_THEME_KEY,
