@@ -239,7 +239,7 @@ app.provide(uiDialogConfigKey, { text: { close: "Закрити" }, icons: { clo
 
 `just demo` runs a visual demo (Vite + Vuetify, `demo/`): a home page (`#/`) with a search box and a card per page, a
 getting-started guide (`#/getting-started`: install line of this build, setup, first component, AI agents, upgrading),
-the changelog (`#/changelog`, `CHANGELOG.md` read at build time, an id per version: `#/changelog#0.63.0`), then one page per export with live examples, a usage snippet with a Copy button and a "View source on GitHub" link,
+the changelog (`#/changelog`, `CHANGELOG.md` read at build time, an id per version: `#/changelog#0.63.0`), then one page per export with live examples, a usage snippet (syntax-highlighted at build time by Shiki, a dev dependency; the demo ships no highlighter; the Copy button copies the plain text) and a "View source on GitHub" link,
 the props with a link to each component's source, keyboard and accessibility notes, an "Edit this page on GitHub" link
 (its entry in `demo/registry.ts`) and previous/next links. The header has the library's theme menu (light, dark or the
 system's, remembered per browser as `ui-demo.theme.v1`) and a link to the GitHub repository; the drawer has the

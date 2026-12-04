@@ -1,0 +1,13 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiCollapsible } from "@evocaslab/ui";
+
+const open = ref(false);
+</script>
+
+<template>
+  <UiCollapsible v-model="open" :heading-level="2">
+    <template #title>Details</template>
+    Body text.
+  </UiCollapsible>
+</template>

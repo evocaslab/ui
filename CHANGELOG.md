@@ -8,6 +8,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Demo and docs site: example sources and the Getting started snippets are syntax-highlighted at build time
+  (B-261129-docs-code-highlight; Shiki in the demo's Vite build, a dev dependency only, no runtime highlighter and no
+  change to the package's `dependencies`). Token colours meet AA contrast in light and dark and follow the system
+  colours in forced-colours mode (`e2e/code-highlight.spec.ts`); the Copy button still copies plain text.
+
 - Shell menu modes and preferences (B-261204-shell-menu-modes-and-prefs, shell v2 slice 2): `UiAppShell` has four menu
   modes: `full`, `compact`, `hover` (icons that widen over the page after 150 ms of hover or at once on keyboard focus,
   with a pin that switches to `full`) and `hidden`. The foot's collapse row becomes a mode chooser (a disclosure over
