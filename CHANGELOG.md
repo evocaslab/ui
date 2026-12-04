@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Docs site (B-261129-docs-nav-menu): the drawer groups the pages by the new `group` field of `demo/registry.ts`
+  (collapsible groups, the current page's group open, search opens every matching group); the desktop drawer, hidden
+  by a Vuetify `v-model` default, is shown again. No library change.
 - Demo and docs site: example sources and the Getting started snippets are syntax-highlighted at build time
   (B-261129-docs-code-highlight; Shiki in the demo's Vite build, a dev dependency only, no runtime highlighter and no
   change to the package's `dependencies`). Token colours meet AA contrast in light and dark and follow the system

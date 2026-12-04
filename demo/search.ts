@@ -41,6 +41,17 @@ export function filterGuides<T extends { slug: string; title: string; summary: s
   return guides.filter((guide) => matches([guide.title, guide.slug, guide.summary], wanted));
 }
 
+/** The pages split by `group`, in the order the groups first appear (empty groups are left out). */
+export function groupPages(pages: readonly DemoPage[]): { group: string; pages: DemoPage[] }[] {
+  const result: { group: string; pages: DemoPage[] }[] = [];
+  for (const page of pages) {
+    const found = result.find((entry) => entry.group === page.group);
+    if (found) found.pages.push(page);
+    else result.push({ group: page.group, pages: [page] });
+  }
+  return result;
+}
+
 /** The page before and after `slug` in registry order (undefined at the ends or for an unknown slug). */
 export function neighbours(
   pages: readonly DemoPage[],
