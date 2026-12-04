@@ -28,6 +28,13 @@ for (const scheme of ["light", "dark"] as const) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
       await expect(bar).toHaveScreenshot(`pins-phone-${scheme}.png`, { maxDiffPixelRatio: 0.01 });
     });
+
+    test("768 px: the chips stay in a row, no sideways scroll", async ({ page }) => {
+      await open(page, 768);
+      await expect(page.locator(".ui-pins__collapse-btn")).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+      await expect(page.locator(".ui-pins").first()).toHaveScreenshot(`pins-tablet-${scheme}.png`, { maxDiffPixelRatio: 0.01 });
+    });
   });
 }
 

@@ -1,4 +1,5 @@
-# The same gate as locally (`just q-check`), on every push to main and every pull request (docs-only changes skip it).
+# The same gate as locally (`just q-check`), on every push to main and every pull request. A docs-only change passes
+# in seconds: the job always runs so the required `gate` check always reports (a skipped workflow leaves it BLOCKED).
 # Actions are pinned by commit SHA (the tag is in the comment); the token is read-only.
 # Runner: GitHub-hosted only. The repo is public, and a fork pull request could run code on a self-hosted runner
 # (HQ practices/github-actions-runners.md, rule 1).
@@ -7,9 +8,7 @@ name: check
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "docs/**"]
   pull_request:
-    paths-ignore: ["**.md", "docs/**"]
   workflow_dispatch:
 
 concurrency:
@@ -29,30 +28,52 @@ jobs:
           # The gate diffs against origin/main.
           fetch-depth: 0
           persist-credentials: false
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - id: scope
+        # Docs-only diff (only *.md and docs/**): the steps below are skipped and `gate` still reports success.
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          docs_only=false
+          if [ -n "$BASE" ] && git rev-parse -q --verify "$BASE^{commit}" >/dev/null; then
+            other=$(git diff --name-only "$BASE...HEAD" | grep -v -E '(\.md$|^docs/)' || true)
+            [ -z "$other" ] && docs_only=true
+          fi
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+      - if: steps.scope.outputs.docs_only != 'true'
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: true
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - if: steps.scope.outputs.docs_only != 'true'
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         # pnpm version comes from `packageManager` in package.json.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - if: steps.scope.outputs.docs_only != 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: lts/*
           cache: pnpm
-      - run: uv sync --all-packages --all-groups
-      - run: uv tool install rust-just
-      - run: pnpm install --frozen-lockfile
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: uv sync --all-packages --all-groups
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: uv tool install rust-just
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: pnpm install --frozen-lockfile
       # --with-deps installs Chromium's system libraries through sudo apt.
-      - run: pnpm exec playwright install --with-deps chromium
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: pnpm exec playwright install --with-deps chromium
       # e2e/visual.css pins the screenshots' font to DejaVu Sans (needs.yaml, ci context).
-      - run: sudo apt-get install -y --no-install-recommends fonts-dejavu-core
-      - run: pnpm run typecheck:ts6
-      - run: just q-check
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: sudo apt-get install -y --no-install-recommends fonts-dejavu-core
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: pnpm run typecheck:ts6
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: just q-check
       # A failed Playwright test keeps its diff images and trace: a CI-only visual diff cannot be read otherwise.
-      - if: failure()
+      - if: failure() && steps.scope.outputs.docs_only != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-results
           path: test-results/
           retention-days: 7
       # Fixers must not change anything in CI: a diff means someone skipped the hooks.
-      - run: git diff --exit-code
+      - if: steps.scope.outputs.docs_only != 'true'
+        run: git diff --exit-code
