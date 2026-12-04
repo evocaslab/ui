@@ -66,6 +66,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiQuadrantBoard](#uiquadrantboard) | Tasks sorted into named quadrants (an Eisenhower matrix) with move buttons, done checkboxes and optional drag and drop. | `UiQuadrantBoard`, `useQuadrantItems` |
 | [UiNewPasswordField](#uinewpasswordfield) | Choose a password: the field, its rules as a text checklist and a repeat field that says when they differ. | `UiNewPasswordField` |
 | [UiErrorSnack](#uierrorsnack) | One error message at the bottom of the screen that stays until the user closes it. | `UiErrorSnack` |
+| [UiProblemReport, buildProblemReport](#uiproblemreport-buildproblemreport) | A "Report a problem" dialog prefilled with version, page, user, browser and recent errors (every field can be unticked, secrets are redacted); the app sends it through its own submit callback, or the user copies it or opens a prefilled issue link. | `UiProblemReport` |
 | [UiTotpSetup, UiServerOlderNotice](#uitotpsetup-uiserveroldernotice) | The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page. | `UiTotpSetup`, `UiServerOlderNotice` |
 | [UiDateField, UiTimeField, UiDateTimeField, UiColorField](#uidatefield-uitimefield-uidatetimefield-uicolorfield) | A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting. | `UiDateField`, `UiTimeField`, `UiDateTimeField`, `UiColorField`, `formatTime`, `formatDate`, `formatDateTime`, `parseTime` |
 | [UiSelectionBar, UiAvatar](#uiselectionbar-uiavatar) | The header of a list with bulk selection (page checkbox, count, select all matching, bulk actions) and a round avatar of an image or initials. | `UiSelectionBar`, `UiAvatar` |
@@ -3065,7 +3066,7 @@ const longAgo = new Date(Date.now() - 40 * 86_400_000);
     Older than a week as a short date: <UiRelativeTime :value="longAgo" :absolute-after-days="7" /> · a day-only value:
     <UiRelativeTime value="2026-10-12" :absolute-after-days="7" /> · no value: <UiRelativeTime :value="null" empty="—" />
   </p>
-  <p>Exact time in a chosen zone (hover or focus): <UiRelativeTime :value="fiveMinutesAgo" time-zone="Asia/Tokyo" /></p>
+  <p>Exact time in a chosen zone (hover, focus or tap): <UiRelativeTime :value="fiveMinutesAgo" time-zone="Asia/Tokyo" /></p>
 </template>
 ```
 
@@ -4082,6 +4083,78 @@ const error = ref("");
 <template>
   <button type="button" class="ui-btn" @click="error = 'The order could not be saved: the server did not answer.'">Cause an error</button>
   <UiErrorSnack v-model="error" />
+</template>
+```
+
+## UiProblemReport, buildProblemReport
+
+A "Report a problem" dialog prefilled with version, page, user, browser and recent errors (every field can be unticked, secrets are redacted); the app sends it through its own submit callback, or the user copies it or opens a prefilled issue link.
+
+Exports: `UiProblemReport`, `buildProblemReport`, `problemReportFields`, `problemReportAvailable`, `tickedErrors`, `redactSecrets`, `issueLink`
+
+Keyboard:
+
+- Tab: What happened, What did you expect, the disclosure (Enter or Space opens it), each tick box (Space toggles), Copy as text, Close, Send report.
+- The focus starts in What happened. Esc closes (not while sending) and focus returns to the opener.
+- A shortcut (useShortcuts, for example Alt+Shift+R) and a command palette entry open it; UiErrorSnack reportable and UiErrorPage actions "report" emit report.
+
+Accessibility:
+
+- A labelled role=dialog; the two text areas have visible labels; a missing description is an error text on the field, focus moves to it.
+- Every prefilled field is a real checkbox in a disclosure (details/summary), so what is sent is readable and optional.
+- A failed send is a role=alert and keeps the text; a sent report and the copy result are announced in a role=status region.
+- The dialog never posts anything itself and adds no email unless the app passes one.
+
+`demo/examples/ProblemReportExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiErrorSnack, UiProblemReport, problemReportAvailable, useShortcuts } from "@evocaslab/ui";
+import type { ProblemReport, ProblemReportError, ProblemReportSource } from "@evocaslab/ui";
+
+const open = ref(false);
+const snack = ref("");
+const failNext = ref(false);
+const sentText = ref("Nothing sent yet.");
+const errors = ref<ProblemReportError[]>([{ message: "GET /api/orders failed: 500 (token=abc123def456)", at: Date.parse("2026-11-01T09:58:00Z") }]);
+
+// The app gives what it knows; the browser fields are read from the page. Only `view` of the query may appear.
+const source = ref<ProblemReportSource>({
+  app: "Orders",
+  version: "1.4.2",
+  build: "a1b2c3d",
+  page: { path: "/orders/42", query: { view: "board", search: "private text" }, title: "Order 42" },
+  allowedQueryKeys: ["view"],
+  user: { id: "u-17", name: "Dana", role: "manager" },
+  errors: errors.value,
+});
+
+// The library never posts: this callback is the app's own (a backlog item, a ticket, a GitHub issue).
+async function submit(report: ProblemReport): Promise<{ id: string }> {
+  await new Promise((done) => setTimeout(done, 400));
+  if (failNext.value) throw new Error("server said no");
+  sentText.value = `Sent ${report.fields.length} fields and ${report.errors.length} errors.`;
+  return { id: "R-1042" };
+}
+
+const entry = problemReportAvailable({ submit, issueUrl: undefined });
+useShortcuts([{ id: "report-problem", label: "Report a problem", group: "Help", keys: "alt+shift+r", run: () => void (open.value = true) }]);
+
+function report(message: string): void {
+  source.value = { ...source.value, errors: [...errors.value, { message, ticked: true }] };
+  open.value = true;
+}
+</script>
+
+<template>
+  <button v-if="entry" type="button" class="ui-btn" @click="open = true">Report a problem</button>
+  <button type="button" class="ui-btn" @click="snack = 'The order could not be saved.'">Cause an error</button>
+  <label><input v-model="failNext" type="checkbox" /> make the next send fail</label>
+  <p>{{ sentText }} Shortcut: Alt+Shift+R.</p>
+  <UiProblemReport v-model="open" :source="source" :submit="submit" issue-url="https://github.com/example/orders/issues/new" />
+  <UiErrorSnack v-model="snack" reportable @report="report" />
 </template>
 ```
 

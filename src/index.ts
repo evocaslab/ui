@@ -339,3 +339,21 @@ export { default as UiZoomBox } from "./UiZoomBox.vue";
 export { clampZoom, DIAGRAM_ZOOM_MAX, DIAGRAM_ZOOM_MIN, DIAGRAM_ZOOM_STEP, useDiagramZoom, wheelZoomFactor, zoomScroll } from "./zoom/diagramZoom";
 export type { DiagramZoom, DiagramZoomHandlers, DiagramZoomOptions } from "./zoom/diagramZoom";
 export type { QuantityParse } from "./forms/quantity";
+export { default as UiProblemReport } from "./UiProblemReport.vue";
+export {
+  buildProblemReport,
+  issueLink,
+  problemReportAvailable,
+  problemReportFields,
+  redactSecrets,
+  tickedErrors,
+} from "./shell/problemReport";
+export type {
+  IssueLink,
+  ProblemReport,
+  ProblemReportChoices,
+  ProblemReportEnvironment,
+  ProblemReportError,
+  ProblemReportField,
+  ProblemReportSource,
+} from "./shell/problemReport";
