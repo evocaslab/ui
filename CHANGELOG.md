@@ -8,6 +8,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiConfirmDialog` `guard` (B-261130-confirm-dialog-close-guard): an async guard is asked only once while it is pending;
+  tests for every cancel path and a demo example (unsaved changes that ask a second question).
 - `UiPinnedLinks`: arrow keys, Home and End step between the pin links (B-261203-ui-pinned-pages-component); a test
   that Enter is left to the link, and tablet-width (768 px) baselines in light and dark (B-261204-pinned-links-arrows-tablet).
 - Brand kit (B-261203-ui-brandkit-readme-docs-registry, slice 1): a dark-theme full logo used by the README through

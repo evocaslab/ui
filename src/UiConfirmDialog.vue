@@ -87,6 +87,9 @@ function cancel(): void {
   emit("cancel");
 }
 
+// True while an async `guard` is pending: a second close attempt must not ask again.
+let asking = false;
+
 function answer(value: boolean): void {
   if (props.busy) return;
   if (value) {
@@ -95,10 +98,15 @@ function answer(value: boolean): void {
     emit("confirm");
   } else if (props.guard === undefined) {
     cancel();
-  } else {
-    void Promise.resolve(props.guard()).then((allowed) => {
-      if (allowed) cancel();
-    });
+  } else if (!asking) {
+    asking = true;
+    void Promise.resolve(props.guard())
+      .then((allowed) => {
+        if (allowed) cancel();
+      })
+      .finally(() => {
+        asking = false;
+      });
   }
 }
 

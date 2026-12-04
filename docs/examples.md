@@ -2708,6 +2708,14 @@ const failure = ref("");
 const reason = ref("");
 const typed = ref(false);
 const longLabels = ref(false);
+const unsaved = ref(false);
+const note = ref("");
+
+// The guard may be async: it can open a second question and wait for the answer.
+async function leaveEditor(): Promise<boolean> {
+  if (note.value === "") return true;
+  return confirm({ title: "Discard the note?", confirmLabel: "Discard", destructive: true });
+}
 
 function reject(): void {
   busy.value = true;
@@ -2738,6 +2746,7 @@ async function publish(): Promise<void> {
   <button type="button" @click="work = true">With fields, busy and error</button>
   <button type="button" @click="typed = true">Type the name to confirm</button>
   <button type="button" @click="longLabels = true">Long labels and an extra action (wraps, stacks under 480 px)</button>
+  <button type="button" @click="unsaved = true">Unsaved changes (guard vetoes a close)</button>
   <p aria-live="polite">{{ answer }}</p>
   <!-- Once, inside v-app, near the root of a real app. -->
   <UiConfirmHost />
@@ -2761,6 +2770,9 @@ async function publish(): Promise<void> {
     @cancel="answer = 'Cancelled.'"
   >
     <template #alt><v-btn type="button" prepend-icon="mdi-key-variant">Підтвердити ключем доступу</v-btn></template>
+  </UiConfirmDialog>
+  <UiConfirmDialog v-model="unsaved" title="Edit note" confirm-label="Save" :guard="leaveEditor" @confirm="answer = 'Note saved.'" @cancel="answer = 'Note discarded.'">
+    <label>Note <input v-model="note" /></label>
   </UiConfirmDialog>
   <UiConfirmDialog v-model="direct" title="Archive list?" target="Lists / 2020" confirm-label="Archive" @confirm="answer = 'Archived.'" @cancel="answer = 'Not archived.'" />
   <UiConfirmDialog
