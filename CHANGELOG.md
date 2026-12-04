@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Docs site (B-261129-docs-nav-menu): the drawer groups the pages by the new `group` field of `demo/registry.ts`
+  (collapsible groups, the current page's group open, search opens every matching group); the desktop drawer, hidden
+  by a Vuetify `v-model` default, is shown again. No library change.
 - Shell menu modes and preferences (B-261204-shell-menu-modes-and-prefs, shell v2 slice 2): `UiAppShell` has four menu
   modes: `full`, `compact`, `hover` (icons that widen over the page after 150 ms of hover or at once on keyboard focus,
   with a pin that switches to `full`) and `hidden`. The foot's collapse row becomes a mode chooser (a disclosure over
