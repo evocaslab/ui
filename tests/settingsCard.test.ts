@@ -31,8 +31,8 @@ describe("UiSettingsCard saving rule", () => {
     expect(card.find(".ui-settings-card__undo").exists()).toBe(false);
     await card.trigger("submit");
     expect(card.emitted("save")).toHaveLength(1);
-    await card.setProps({ status: "saving" });
-    expect(card.get("button[type=submit]").attributes("disabled")).toBeDefined();
+    const busy = mountAttached(UiSettingsCard, { props: { title: "Secret", mode: "explicit", status: "saving" } });
+    expect(busy.get("button[type=submit]").attributes("disabled")).toBeDefined();
   });
 
   it("announces an error", () => {
@@ -46,13 +46,13 @@ describe("UiPageSettings dirty bar", () => {
   it("shows Unsaved changes with Save and Discard only while dirty", async () => {
     const page = mountAttached(UiPageSettings, { props });
     expect(page.text()).not.toContain("Unsaved changes");
-    await page.setProps({ dirty: true });
-    expect(page.text()).toContain("Unsaved changes");
-    const buttons = page.findAll(".ui-page__actionbar button");
+    const dirty = mountAttached(UiPageSettings, { props: { ...props, dirty: true } });
+    expect(dirty.text()).toContain("Unsaved changes");
+    const buttons = dirty.findAll(".ui-page__actionbar button");
     await buttons[0]?.trigger("click");
     await buttons[1]?.trigger("click");
-    expect(page.emitted("discard")).toHaveLength(1);
-    expect(page.emitted("save")).toHaveLength(1);
+    expect(dirty.emitted("discard")).toHaveLength(1);
+    expect(dirty.emitted("save")).toHaveLength(1);
     expect(await axe.run(document.body, axeOptions).then((r) => r.violations)).toEqual([]);
   });
 });
