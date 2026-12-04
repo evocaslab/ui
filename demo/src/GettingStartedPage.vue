@@ -5,21 +5,13 @@ import CodeBlock from "./CodeBlock.vue";
 
 // The install line pins the tag of the build the reader is looking at, so it never names an older release.
 const install = `pnpm add github:evocaslab/ui#v${__BUILD_VERSION__}`;
-const setup = `// main.ts: the shared focus ring, once per app
-import "@evocaslab/ui/focus.css";`;
-const use = `<script setup lang="ts">
-import { ref } from "vue";
-import { UiCollapsible } from "@evocaslab/ui";
-
-const open = ref(false);
-<\/script>
-
-<template>
-  <UiCollapsible v-model="open" :heading-level="2">
-    <template #title>Details</template>
-    Body text.
-  </UiCollapsible>
-</template>`;
+// demo/snippets/*.txt: the plain text (for the copy button) and the same text highlighted at build time (demo/highlight.ts).
+const raw = import.meta.glob<string>("../snippets/*.txt", { eager: true, query: "?raw", import: "default" });
+const highlighted = import.meta.glob<string>("../snippets/*.txt", { eager: true, query: "?highlight", import: "default" });
+const text = (name: string): string => (raw[`../snippets/${name}`] ?? "").trimEnd();
+const html = (name: string): string | undefined => highlighted[`../snippets/${name}`];
+const setup = text("setup.ts.txt");
+const use = text("use.vue.txt");
 const agents = "npx skills add evocaslab/ui";
 </script>
 
@@ -43,10 +35,10 @@ const agents = "npx skills add evocaslab/ui";
 
   <h2 id="set-up" class="text-title-large mb-2">Set up</h2>
   <p class="mb-2">Each component imports its own CSS. Add the shared focus ring once:</p>
-  <CodeBlock :code="setup" label="setup code" />
+  <CodeBlock :code="setup" :html="html('setup.ts.txt')" label="setup code" />
 
   <h2 id="use" class="text-title-large mb-2">Use a component</h2>
-  <CodeBlock :code="use" label="usage example" />
+  <CodeBlock :code="use" :html="html('use.vue.txt')" label="usage example" />
   <p class="mb-4">
     Every component has a page here with a live example, its source, the props, events and slots, and keyboard and
     accessibility notes. Search them from <router-link to="/">All components</router-link>.
