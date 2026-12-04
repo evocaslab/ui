@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 
-import { defineNav, UiAppShell, UiNav, UiNavFooter, UiUserMenu } from "../src";
+import { defineNav, UiAppShell, UiNav, UiNavFooter, UiUserMenu, type MenuMode } from "../src";
 import { cleanup, mountAttached } from "./helpers";
 
 const groups = defineNav([{ id: "g", label: "Work", items: [{ id: "a", label: "Alpha", to: "/a" }, { id: "b", label: "Beta", to: "/b" }] }]);
@@ -100,6 +100,14 @@ function shell(props: Record<string, unknown> = {}) {
   );
 }
 
+/** Open the foot's mode chooser and pick a mode, as a user does. */
+async function chooseMode(wrapper: ReturnType<typeof shell>, mode: string): Promise<void> {
+  await wrapper.get("[data-testid=nav-mode]").trigger("click");
+  const radio = wrapper.get(`[data-testid=nav-mode-${mode}]`);
+  (radio.element as HTMLInputElement).checked = true;
+  await radio.trigger("change");
+}
+
 describe("UiAppShell wide", () => {
   it("has the skip link first, a banner, a named menu with the nav, and a focusable main; no menu button", () => {
     const wrapper = shell();
@@ -116,16 +124,16 @@ describe("UiAppShell wide", () => {
   it("collapses to the icon rail through the foot control only, and remembers it", async () => {
     const wrapper = shell();
     expect(wrapper.get(".ui-shell__rail-head [data-variant]").attributes("data-variant")).toBe("full");
-    await wrapper.get("[data-testid=nav-toggle]").trigger("click");
+    await chooseMode(wrapper, "compact");
     expect(wrapper.get(".ui-shell").classes()).toContain("ui-shell--collapsed");
     expect(wrapper.get(".ui-shell__rail-head [data-variant]").attributes("data-variant")).toBe("mark");
     expect(wrapper.get(".ui-nav").classes()).toContain("ui-nav--collapsed");
-    expect(localStorage.getItem("ui.rail.nav.v1")).toBe("true");
+    expect(localStorage.getItem("ui.shell.nav.v2")).toBe('{"mode":"compact","side":"start"}');
   });
 
   it("is controlled when collapsed is given, and emits the change", async () => {
     const wrapper = shell({ collapsed: false });
-    await wrapper.get("[data-testid=nav-toggle]").trigger("click");
+    await chooseMode(wrapper, "compact");
     expect(wrapper.get(".ui-shell").classes()).not.toContain("ui-shell--collapsed");
   });
 
@@ -144,7 +152,7 @@ describe("UiAppShell wide", () => {
   it("passes axe as a whole page (landmarks included), expanded and collapsed", async () => {
     const wrapper = shell();
     expect((await axe.run(wrapper.element, { rules: { "color-contrast": { enabled: false } } })).violations).toEqual([]);
-    await wrapper.get("[data-testid=nav-toggle]").trigger("click");
+    await chooseMode(wrapper, "compact");
     expect((await axe.run(wrapper.element, { rules: { "color-contrast": { enabled: false } } })).violations).toEqual([]);
   });
 });
@@ -269,21 +277,21 @@ describe("UiAppShell menu modes", () => {
   });
 
   it("is controlled with menu, emits update:menu from the foot control, and remembers a mode the app sets", async () => {
-    const menu = ref<"expanded" | "rail" | "hidden">("expanded");
+    const menu = ref<MenuMode>("expanded");
     const wrapper = mountAttached(
       defineComponent({
         setup: () => () =>
-          h(UiAppShell, { title: "T", menu: menu.value, "onUpdate:menu": (value: "expanded" | "rail" | "hidden") => (menu.value = value) }, { nav: () => h("a", { href: "/a" }, "A") }),
+          h(UiAppShell, { title: "T", menu: menu.value, "onUpdate:menu": (value: MenuMode) => (menu.value = value) }, { nav: () => h("a", { href: "/a" }, "A") }),
       }),
     );
-    await wrapper.get("[data-testid=nav-toggle]").trigger("click");
-    expect(menu.value).toBe("rail");
+    await chooseMode(wrapper, "compact");
+    expect(menu.value).toBe("compact");
     expect(wrapper.get(".ui-shell").classes()).toContain("ui-shell--collapsed");
-    expect(localStorage.getItem("ui.rail.nav.v1")).toBe("true");
+    expect(localStorage.getItem("ui.shell.nav.v2")).toBe('{"mode":"compact","side":"start"}');
     menu.value = "hidden";
     await nextTick();
     expect(wrapper.find(".ui-shell__rail").exists()).toBe(false);
-    expect(localStorage.getItem("ui.rail.nav.v1")).toBe('"hidden"');
+    expect(localStorage.getItem("ui.shell.nav.v2")).toBe('{"mode":"hidden","side":"start"}');
   });
 
   it("narrow: a stored hidden is the ordinary closed drawer", () => {
@@ -294,7 +302,7 @@ describe("UiAppShell menu modes", () => {
     expect(wrapper.get(".ui-shell__rail").attributes("inert")).toBeDefined();
   });
 
-  it.each(["expanded", "rail", "hidden"])("passes axe as a whole page in %s mode, and hidden with the drawer open", async (mode) => {
+  it.each(["expanded", "rail", "hover", "hidden"])("passes axe as a whole page in %s mode, and hidden with the drawer open", async (mode) => {
     const wrapper = shell({ menu: mode });
     const options = { rules: { "color-contrast": { enabled: false } } };
     expect((await axe.run(wrapper.element, options)).violations).toEqual([]);

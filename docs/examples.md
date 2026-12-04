@@ -1640,7 +1640,7 @@ const view = ref<"table" | "cards" | "board">("table");
 
 The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.
 
-Exports: `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId`, `activeNavGroupId`, `activeNavParentId`, `rollUpBadges`, `capBadge`, `pathOf`, `useRailMode`
+Exports: `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId`, `activeNavGroupId`, `activeNavParentId`, `rollUpBadges`, `capBadge`, `pathOf`, `useRailMode`, `normalizeMode`
 
 Keyboard:
 
@@ -1724,14 +1724,14 @@ const samples = ["/", "/lists?status=open", "/lists/42/edit?tab=history", "/arch
 
 One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens.
 
-Exports: `UiAppShell`, `UiNavFooter`
+Exports: `UiAppShell`, `UiNavFooter`, `browserShellPrefsStore`, `useShellPrefs`, `DEFAULT_SHELL_PREFS`
 
 Keyboard:
 
 - The first Tab stop is the skip link, then the bar (menu button when narrow, actions, search, status, tools, account), then the menu, then the page.
 - Narrow: Enter or Space on the menu button opens the drawer and moves focus into it; Esc or a tap on the scrim closes it and focus returns to the button.
 - While the drawer is open the bar, the page and the skip link are inert, so Tab and Shift+Tab stay in the drawer (its close button is the last stop).
-- Wide: the collapse control at the foot of the menu switches expanded and icon rail; it is the only menu toggle. In hidden mode (menu = 'hidden') the menu button is in the bar; hover (150 ms in, 300 ms out) or keyboard focus on it reveals the full menu as an overlay that does not push or lock the page, a click or tap toggles it, Enter on the revealed panel keeps it open and moves in, Esc or a press outside closes it, and no focus is trapped.
+- Wide: the mode button at the foot of the menu opens four radio buttons (full, compact, hover, hidden); `[` switches between the last two modes. In hidden mode (menu = 'hidden') the menu button is in the bar; hover (150 ms in, 300 ms out) or keyboard focus on it reveals the full menu as an overlay that does not push or lock the page, a click or tap toggles it, Enter on the revealed panel keeps it open and moves in, Esc or a press outside closes it, and no focus is trapped.
 
 Accessibility:
 
@@ -1747,7 +1747,7 @@ Accessibility:
 import { ref } from "vue";
 
 import { defineNav, UiAboutDialog, UiAppShell, UiBrand, UiNav, UiNavFooter, UiUserMenu } from "@evocaslab/ui";
-import type { MenuMode, ThemePreference } from "@evocaslab/ui";
+import type { ThemePreference } from "@evocaslab/ui";
 
 const groups = defineNav([
   {
@@ -1766,22 +1766,13 @@ const theme = ref<ThemePreference>("system");
 const about = ref(false);
 const log = ref("Nothing happened.");
 const version = { version: "0.1.0", build: "37fcda006f39", date: "2026-11-22" };
-const menu = ref<MenuMode>("expanded");
 </script>
 
 <template>
-  <!-- The menu mode: the foot control switches expanded and rail; hidden is the app's choice (a shortcut or a setting). -->
-  <label style="display: inline-flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem">
-    Menu mode
-    <select v-model="menu" style="min-height: 44px; padding: 0 0.5rem; border: 1px solid currentColor; border-radius: 4px; color: inherit; background: none">
-      <option value="expanded">Expanded</option>
-      <option value="rail">Icon rail</option>
-      <option value="hidden">Hidden</option>
-    </select>
-  </label>
+  <!-- The menu mode is chosen at the foot of the menu (full, compact, hover, hidden) and remembered in this browser; `[` switches the last two. -->
   <!-- The frame is the shell at a fixed height; an app lets it fill the window. -->
   <div class="shell-frame" style="--ui-shell-h: 30rem; height: 30rem; overflow: auto; border: 1px solid currentColor">
-    <UiAppShell v-model:menu="menu" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'">
+    <UiAppShell embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'">
       <template #brand="{ variant }">
         <UiBrand name="Demo app" :collapsed="variant === 'mark'">
           <template #logo><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8" fill="currentColor" /></svg></template>

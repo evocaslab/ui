@@ -8,6 +8,17 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Shell menu modes and preferences (B-261204-shell-menu-modes-and-prefs, shell v2 slice 2): `UiAppShell` has four menu
+  modes: `full`, `compact`, `hover` (icons that widen over the page after 150 ms of hover or at once on keyboard focus,
+  with a pin that switches to `full`) and `hidden`. The foot's collapse row becomes a mode chooser (a disclosure over
+  four radio buttons); `[` switches between the last two modes. The mode is remembered through a new `prefs` prop, a
+  `ShellPrefsStore` (`read`, `write(value, version?)`, optionally async like `PinsStore`); the default
+  `browserShellPrefsStore` uses `ui.shell.<key>.v2` and reads the v1 key `ui.rail.<key>.v1` once. New exports
+  `useShellPrefs`, `browserShellPrefsStore`, `normalizeMode`, `DEFAULT_SHELL_PREFS`, the types `ShellMode`, `ShellSide`,
+  `ShellPrefs`, `ShellPrefsStore`, `UseShellPrefs`, and shell text `navModeButton`, `navModeGroup`, `navModeFull`,
+  `navModeCompact`, `navModeHover`, `navModeHidden`, `navPin`, `navModeShortcut`. __Migration__: `menu="expanded"` and
+  `menu="rail"` still work but are deprecated aliases of `full` and `compact` (removed in a later minor); the shell's
+  own collapse row (`data-testid="nav-toggle"`) is replaced by the chooser (`nav-mode`) when the shell is used.
 - Roving focus, skip links and switchable shortcuts (B-261204-nav-roving-focus-and-skip-links, shell v2 slice 4):
   `UiNav` is one Tab stop (the last focused entry, else the current one, else the first); Up/Down/Home/End move over
   links and group buttons, Right opens a closed group or entry (focus stays) or moves into an open one, Left closes it

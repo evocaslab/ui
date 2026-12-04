@@ -350,8 +350,8 @@ export const pages: readonly DemoPage[] = [
     slug: "nav",
     title: "UiNav, UiNavDrawer",
     summary: "The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.",
-    exports: ["UiNav", "UiNavDrawer", "defineNav", "visibleNav", "activeNavId", "activeNavGroupId", "activeNavParentId", "rollUpBadges", "capBadge", "pathOf", "useRailMode"],
-    advanced: ["activeNavGroupId", "activeNavParentId", "rollUpBadges", "capBadge", "pathOf", "useRailMode"],
+    exports: ["UiNav", "UiNavDrawer", "defineNav", "visibleNav", "activeNavId", "activeNavGroupId", "activeNavParentId", "rollUpBadges", "capBadge", "pathOf", "useRailMode", "normalizeMode"],
+    advanced: ["activeNavGroupId", "activeNavParentId", "rollUpBadges", "capBadge", "pathOf", "useRailMode", "normalizeMode"],
     examples: ["NavExample.vue"],
     keyboard: [
       "Tab reaches each group button and link; Up/Down/Home/End move between links.",
@@ -369,13 +369,14 @@ export const pages: readonly DemoPage[] = [
     title: "UiAppShell, UiNavFooter",
     summary:
       "One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens.",
-    exports: ["UiAppShell", "UiNavFooter"],
+    exports: ["UiAppShell", "UiNavFooter", "browserShellPrefsStore", "useShellPrefs", "DEFAULT_SHELL_PREFS"],
+    advanced: ["browserShellPrefsStore", "useShellPrefs", "DEFAULT_SHELL_PREFS"],
     examples: ["AppShellExample.vue"],
     keyboard: [
       "The first Tab stop is the skip link, then the bar (menu button when narrow, actions, search, status, tools, account), then the menu, then the page.",
       "Narrow: Enter or Space on the menu button opens the drawer and moves focus into it; Esc or a tap on the scrim closes it and focus returns to the button.",
       "While the drawer is open the bar, the page and the skip link are inert, so Tab and Shift+Tab stay in the drawer (its close button is the last stop).",
-      "Wide: the collapse control at the foot of the menu switches expanded and icon rail; it is the only menu toggle. In hidden mode (menu = 'hidden') the menu button is in the bar; hover (150 ms in, 300 ms out) or keyboard focus on it reveals the full menu as an overlay that does not push or lock the page, a click or tap toggles it, Enter on the revealed panel keeps it open and moves in, Esc or a press outside closes it, and no focus is trapped.",
+      "Wide: the mode button at the foot of the menu opens four radio buttons (full, compact, hover, hidden); `[` switches between the last two modes. In hidden mode (menu = 'hidden') the menu button is in the bar; hover (150 ms in, 300 ms out) or keyboard focus on it reveals the full menu as an overlay that does not push or lock the page, a click or tap toggles it, Enter on the revealed panel keeps it open and moves in, Esc or a press outside closes it, and no focus is trapped.",
     ],
     a11y: [
       "Landmarks: banner (the bar), complementary named by menuLabel holding the nav, and main (focusable, the skip link target). The embedded prop drops them for a preview inside another page.",

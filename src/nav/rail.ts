@@ -2,8 +2,17 @@ import { computed, ref, watch, type Ref } from "vue";
 
 import { readJson, writeJson, type KeyValueStorage } from "../lists/storage";
 
-/** How the wide menu shows: the full menu, the icon rail, or hidden (the menu button in the bar opens the drawer). */
-export type MenuMode = "expanded" | "rail" | "hidden";
+/**
+ * How the wide menu shows: `full`, `compact` (icons), `hover` (icons that widen over the page on hover or focus) or
+ * `hidden` (the menu button in the bar opens the drawer). `expanded` and `rail` are the v1 names of `full` and
+ * `compact`, still accepted for one more minor version (`normalizeMode`).
+ */
+export type MenuMode = "full" | "compact" | "hover" | "hidden" | "expanded" | "rail";
+
+/** The mode with the deprecated v1 names mapped to the new ones. */
+export function normalizeMode(mode: MenuMode): "full" | "compact" | "hover" | "hidden" {
+  return mode === "expanded" ? "full" : mode === "rail" ? "compact" : mode;
+}
 
 export interface RailMode {
   /** The menu mode; writing it remembers it. */

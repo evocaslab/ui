@@ -168,6 +168,16 @@ export interface ShellText {
   navOpen: string;
   navClose: string;
   navMenu: string;
+  /** The menu mode chooser in the foot: its name (`{n}` is the current mode's name), the mode names and the pin. */
+  navModeButton: string;
+  navModeGroup: string;
+  navModeFull: string;
+  navModeCompact: string;
+  navModeHover: string;
+  navModeHidden: string;
+  navPin: string;
+  /** The label of the `[` shortcut in the shortcuts help. */
+  navModeShortcut: string;
   skipToContent: string;
   skipToMenu: string;
   shortcutsSingleKeys: string;
@@ -426,6 +436,14 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   navOpen: "Open the menu",
   navClose: "Close the menu",
   navMenu: "Menu",
+  navModeButton: "Menu: {n}",
+  navModeGroup: "Menu mode",
+  navModeFull: "Full",
+  navModeCompact: "Compact",
+  navModeHover: "Hover",
+  navModeHidden: "Hidden",
+  navPin: "Pin the menu open",
+  navModeShortcut: "Switch between the last two menu modes",
   skipToContent: "Skip to content",
   skipToMenu: "Skip to menu",
   searchOpen: "Search",
