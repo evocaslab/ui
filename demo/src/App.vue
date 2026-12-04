@@ -3,9 +3,9 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 import { useRoute } from "vue-router";
 import { useDisplay, useTheme as useVuetifyTheme } from "vuetify";
 
-import { RouteAnnouncer, UiExternalLink, UiThemeSwitch, UiTooltip, useTheme } from "@evocaslab/ui";
+import { RouteAnnouncer, UiCollapsible, UiExternalLink, UiThemeSwitch, UiTooltip, useTheme } from "@evocaslab/ui";
 import { pages } from "../registry";
-import { filterPages } from "../search";
+import { filterPages, groupPages } from "../search";
 import { guides, REPO_URL, THEME_KEY } from "../site";
 
 const buildLabel = `v${__BUILD_VERSION__} (${__BUILD_COMMIT__.slice(0, 7)}${__BUILD_DIRTY__ ? "-dirty" : ""})`;
@@ -15,6 +15,8 @@ const drawer = ref(false);
 const filter = ref("");
 const filterField = useTemplateRef<{ focus: () => void }>("filterField");
 const listed = computed(() => filterPages(pages, filter.value));
+const groups = computed(() => groupPages(listed.value));
+const currentGroup = computed(() => pages.find((page) => route.path === `/${page.slug}`)?.group);
 
 // The library's own theme state (light, dark or the system's, remembered per browser) drives Vuetify's theme. Its own
 // storage key, apart from the theme page's example ("demo.theme") and from an app's default key.
@@ -48,7 +50,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
     <!-- The hash is the router's: the link moves focus itself instead of navigating to "#main-content". -->
     <a class="skip-link" href="#main-content" @click.prevent="skipToContent">Skip to content</a>
     <RouteAnnouncer :path="route.path" :title="title" />
-    <v-navigation-drawer v-model="drawer" :permanent="mdAndUp">
+    <v-navigation-drawer :model-value="mdAndUp || drawer" :permanent="mdAndUp" @update:model-value="drawer = $event">
       <v-list-item title="@evocaslab/ui" subtitle="Component demo" />
       <v-text-field
         ref="filterField"
@@ -71,16 +73,30 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
           :title="guide.title"
           prepend-icon="mdi-book-open-outline"
         />
-        <v-divider class="my-1" />
-        <v-list-item
-          v-for="page in listed"
-          :key="page.slug"
-          :to="`/${page.slug}`"
-          :title="page.title"
-          :active="route.path === `/${page.slug}`"
-        />
         <v-list-item v-if="listed.length === 0" title="No match" disabled />
       </v-list>
+      <!-- One collapsible per group; the current page's group is open, and a search opens every group it matches. -->
+      <nav aria-label="Component groups" class="px-2">
+        <UiCollapsible
+          v-for="entry in groups"
+          :key="entry.group"
+          variant="link"
+          :heading-level="2"
+          :reveal="filter.trim() !== '' || entry.group === currentGroup"
+          class="drawer-group"
+        >
+          <template #title>{{ entry.group }} ({{ entry.pages.length }})</template>
+          <v-list nav density="compact" :aria-label="entry.group">
+            <v-list-item
+              v-for="page in entry.pages"
+              :key="page.slug"
+              :to="`/${page.slug}`"
+              :title="page.title"
+              :active="route.path === `/${page.slug}`"
+            />
+          </v-list>
+        </UiCollapsible>
+      </nav>
       <template #append>
         <ul class="pa-3 drawer-links">
           <li><UiExternalLink :href="REPO_URL">Source on GitHub</UiExternalLink></li>
@@ -169,6 +185,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 .site-bar,
 .site-bar .v-toolbar__content {
   overflow: visible;
+}
+.drawer-group {
+  margin-bottom: 4px;
 }
 .drawer-links {
   margin: 0;
