@@ -8,6 +8,16 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Report a problem (B-261204-problem-report, shell v2 slice 7): `UiProblemReport` (dialog) and the pure
+  `buildProblemReport()`, `problemReportFields()`, `issueLink()`, `redactSecrets()`, `tickedErrors()` and
+  `problemReportAvailable()`. The report prefills app, version, page (only allow-listed query keys), user (email only
+  when the app passes one), browser, viewport, language, time zone, colour scheme, reduced motion, time and optional
+  recent errors; every field is a tick box; `token=`, Bearer, JWT and long base64 values become `[redacted]`. The app
+  sends through its `submit(report)` callback (the library never posts); without it the dialog offers "Copy as text"
+  and a prefilled `issueUrl` link, cut to 6000 characters with a note. `UiErrorSnack` takes `reportable` (a "Report"
+  button, emits `report`) and `UiErrorPage` takes `"report"` in `actions` (emits `report`); both are off by default.
+  New shell text `report`, `problemTitle` ... `problemCut` (override `problemTitle` to rename the dialog).
+
 - `UiRelativeTime` shows the exact time on tap (B-261130-relative-time-tap-exact): a toggletip, so a phone, which has no
   hover, gets it. A tap or Enter/Space opens a `role="tooltip"` bubble in the given `timeZone`; a second tap, Escape or
   a tap outside closes it; a tap never reaches a clickable row around the time. The exact time is also the native
