@@ -5,7 +5,7 @@ import { UiCopyButton } from "@evocaslab/ui";
  * A code sample with a copy button (the library's `UiCopyButton`) that copies exactly the plain text. `html` is the
  * same code highlighted at build time (`demo/highlight.ts`, token spans only); without it the text is shown as is.
  */
-defineProps<{ code: string; label: string; html?: string }>();
+defineProps<{ code: string; label: string; html?: string | undefined }>();
 </script>
 
 <template>
