@@ -23,7 +23,9 @@ const shown = computed(() => (props.count > 99 ? "99+" : String(props.count)));
 const sentence = computed(() => {
   const forms = text.clusterBadge.split("|").map((form) => form.trim());
   const lang = props.locale ?? (typeof document === "undefined" ? "en" : document.documentElement.lang || "en");
-  return fmt(uiPlural(props.count, forms, lang), { n: props.count });
+  const phrase = fmt(uiPlural(props.count, forms, lang), { n: props.count });
+  // The visible "99+" must be part of the name (WCAG 2.5.3, label in name).
+  return props.count > 99 ? `99+: ${phrase}` : phrase;
 });
 </script>
 

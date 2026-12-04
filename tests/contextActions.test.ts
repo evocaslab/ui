@@ -261,7 +261,7 @@ describe("UiClusterBadge", () => {
     expect(one.attributes("aria-label")).toBe("1 item in this group");
     const big = mountAttached(UiClusterBadge, { props: { count: 250, locale: "en" } });
     expect(big.text()).toBe("99+");
-    expect(big.attributes("aria-label")).toBe("250 items in this group");
+    expect(big.attributes("aria-label")).toBe("99+: 250 items in this group");
     expect(mountAttached(UiClusterBadge, { props: { count: 99 } }).text()).toBe("99");
   });
 
