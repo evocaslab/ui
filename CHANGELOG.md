@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Concentric radii rule (B-261201-ui-nested-radius-tokens, first slice): `DESIGN.md` names the nested-corner formula
+  and its floor; `tests/radiusLiterals.test.ts` keeps the count of literal radii in `src/` from growing; the card
+  variant of `UiCollapsible` reads `--ui-card-radius` (fallback 8px, no visual change).
 - `UiListToolbar` "More filters (n)" (B-261203-saved-views-panel-v2, slice 6): once some filters are hidden through the
   shown-filters chooser, its button reads "More filters (n)" with the number of hidden ones, else "Shown filters". A
   filter holding a value stays on, so a value is never invisible. New text key `moreFilters` (English, Ukrainian,

@@ -90,7 +90,7 @@
 }
 
 /* Variants; colours follow the text colour, so they work in light and dark. */
-.ui-collapsible--card { border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 8px; overflow: hidden; }
+.ui-collapsible--card { border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: var(--ui-card-radius, 8px); overflow: hidden; }
 .ui-collapsible--card > .ui-collapsible__head .ui-collapsible__trigger { background: color-mix(in srgb, currentColor 6%, transparent); font-weight: 600; }
 .ui-collapsible--card > .ui-collapsible__head .ui-collapsible__trigger:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 /* Card with actions: the tint moves to the whole bar, so the actions sit on the same header background. */
