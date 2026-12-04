@@ -16,8 +16,30 @@
   .ui-nav__link[aria-current="page"] .ui-nav__badge > [aria-hidden] { color: SelectedItem; }
 }
 .ui-nav__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ui-nav__badge { min-width: 1.5rem; padding: 0 0.4rem; border-radius: 999px; text-align: center; font-size: 0.75rem; background: currentColor; }
+/* The border keeps a count or a dot visible when colours are replaced (forced colours): it is never colour alone. */
+.ui-nav__badge { min-width: 1.5rem; padding: 0 0.4rem; border: 1px solid currentColor; border-radius: 999px; text-align: center; font-size: 0.75rem; background: currentColor; }
 .ui-nav__badge > [aria-hidden] { color: Canvas; }
+.ui-nav .ui-nav__badge--dot { min-width: 0; width: 0.5rem; height: 0.5rem; padding: 0; flex: none; }
+@media (forced-colors: active) {
+  .ui-nav__badge { forced-color-adjust: none; background: ButtonText; }
+  .ui-nav__badge > [aria-hidden] { color: ButtonFace; }
+  .ui-nav__toggle .ui-nav__chevron { border-color: ButtonText; }
+}
+/* Children: links with an expandable parent. The toggle sits beside the link, 44 px square. */
+.ui-nav__row { display: flex; align-items: center; }
+.ui-nav__row > .ui-nav__link { flex: 1; min-width: 0; }
+.ui-nav .ui-nav__toggle {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0;
+  border-radius: var(--ui-nav-radius, 6px); background: none; color: inherit; cursor: pointer;
+}
+.ui-nav__toggle:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.ui-nav__toggle:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); }
+.ui-nav__chevron { width: 0.5rem; height: 0.5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.15s; }
+.ui-nav__toggle[aria-expanded="true"] .ui-nav__chevron { transform: rotate(-135deg); }
+@media (prefers-reduced-motion: reduce) { .ui-nav__chevron { transition: none; } }
+.ui-nav__list--children { padding-inline-start: 1.5rem; }
+.ui-nav__group-title { display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 0; }
+.ui-nav__group-mark { display: flex; align-items: center; justify-content: center; gap: 0.25rem; min-height: 44px; }
 .ui-nav__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ui-nav--collapsed .ui-nav__label, .ui-nav--collapsed .ui-nav__group-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ui-nav--collapsed .ui-nav__link { justify-content: center; }

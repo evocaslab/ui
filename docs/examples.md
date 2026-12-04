@@ -26,7 +26,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiListDashboard, UiListWidget, UiListState](#uilistdashboard-uilistwidget-uiliststate) | A grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message. | `UiListDashboard`, `UiListWidget`, `UiListState` |
 | [uiListConfigKey, useListText](#uilistconfigkey-uselisttext) | Every string of the list components, translatable once with a provided config over English defaults; Ukrainian and Russian sets ship opt-in. | `uiListConfigKey`, `useListText`, `DEFAULT_LIST_TEXT`, `LIST_TEXT_UK`, `LIST_TEXT_RU`, `fmt` |
 | [UiListSkeleton, UiLogoLoader](#uilistskeleton-uilogoloader) | Skeletons shaped like the table, cards or board, and an animated loader around the app's own SVG logo. | `UiListSkeleton`, `UiLogoLoader` |
-| [UiNav, UiNavDrawer](#uinav-uinavdrawer) | The app menu from a definition: groups, badges, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string. | `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId` |
+| [UiNav, UiNavDrawer](#uinav-uinavdrawer) | The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string. | `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId` |
 | [UiAppShell, UiNavFooter](#uiappshell-uinavfooter) | One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens. | `UiAppShell`, `UiNavFooter` |
 | [UiTabBar](#uitabbar) | The bottom tab bar of a phone app: links with the current one marked, an optional raised centre action with its own name, 44 px targets and safe-area padding. UiAppShell shows it in its tabbar slot below its breakpoint. | `UiTabBar` |
 | [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle` |
@@ -1637,9 +1637,9 @@ const view = ref<"table" | "cards" | "board">("table");
 
 ## UiNav, UiNavDrawer
 
-The app menu from a definition: groups, badges, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.
+The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.
 
-Exports: `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId`, `activeNavGroupId`, `pathOf`, `useRailMode`
+Exports: `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId`, `activeNavGroupId`, `activeNavParentId`, `rollUpBadges`, `capBadge`, `pathOf`, `useRailMode`
 
 Keyboard:
 
@@ -1650,6 +1650,7 @@ Accessibility:
 
 - A <nav> with a label; the current entry has aria-current="page". Groups are disclosure buttons inside headings.
 - The visible badge is aria-hidden and a screen reader hears badgeLabel instead; the icon rail keeps the label for screen readers and as the tooltip.
+- Children are links under a parent link with a toggle button (aria-expanded, aria-controls), not an ARIA menu or tree. A closed group, a parent with closed children and every group in the rail show the summed count (99+ above 99; a dot when only dots are inside); the full number is in the accessible name ("Work, 5 new inside") and there is no live region. rollUp: false keeps an entry out of the sums.
 - Entries are at least 44 px high; the drawer slide is off under prefers-reduced-motion.
 
 `demo/examples/NavExample.vue`
@@ -1664,13 +1665,24 @@ const groups = defineNav([
   {
     id: "work",
     label: "Work",
+    icon: "W",
     items: [
       { id: "home", label: "Home", to: "/", exact: true },
       { id: "lists", label: "Lists", to: "/lists", badge: 3, badgeLabel: "3 unread", activeFor: ["/archive/*"] },
-      { id: "reports", label: "Reports", to: "/reports" },
+      {
+        id: "reports",
+        label: "Reports",
+        to: "/reports",
+        items: [
+          { id: "monthly", label: "Monthly", to: "/reports/monthly", badge: 120, badgeLabel: "120 new rows" },
+          { id: "drafts", label: "Drafts", to: "/reports/drafts", badge: "new" },
+          // A total that is not news: shown on its own, never added to a parent or a group.
+          { id: "orders", label: "Orders", to: "/reports/orders", badge: 412, badgeLabel: "412 orders", rollUp: false },
+        ],
+      },
     ],
   },
-  { id: "admin", label: "Admin", items: [{ id: "users", label: "Users", to: "/users", permission: "users:read" }] },
+  { id: "admin", label: "Admin", icon: "A", items: [{ id: "users", label: "Users", to: "/users", permission: "users:read", badge: 2 }] },
 ]);
 const url = ref("/lists/42/edit?tab=history");
 const admin = ref(false);
@@ -1678,7 +1690,7 @@ const drawer = ref(false);
 // The rail mode is remembered in this browser.
 const { collapsed, toggle: toggleRail } = useRailMode("demo");
 const current = computed(() => activeNavId(visibleNav(groups, (p) => admin.value || p !== "users:read"), url.value));
-const samples = ["/", "/lists?status=open", "/lists/42/edit?tab=history", "/archive/2020", "/reports/7", "/users"];
+const samples = ["/", "/lists?status=open", "/lists/42/edit?tab=history", "/archive/2020", "/reports/7", "/reports/monthly", "/users"];
 </script>
 
 <template>
@@ -1700,7 +1712,8 @@ const samples = ["/", "/lists?status=open", "/lists/42/edit?tab=history", "/arch
       :can="(p) => admin || p !== 'users:read'"
       @navigate="(item) => ((url = item.to), (drawer = false))"
     >
-      <template #icon="{ item }"><span aria-hidden="true">{{ item.label.slice(0, 1) }}</span></template>
+      <template #icon="{ item }"><span aria-hidden="true">{{ item.icon ?? item.label.slice(0, 1) }}</span></template>
+      <template #group-icon="{ group }"><span aria-hidden="true">{{ group.icon }}</span></template>
     </UiNav>
   </UiNavDrawer>
 </template>

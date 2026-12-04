@@ -1,8 +1,16 @@
-/** One menu entry. `to` is the route path (a query string in it is ignored for matching). */
+/** One menu entry. `to` is the route path (a query string in it is ignored for matching). Ids are unique in the whole menu. */
 export interface NavItem {
   id: string;
   label: string;
   to: string;
+  /** An icon key the app understands; `UiNav` hands the entry to its `icon` slot, which draws it. */
+  icon?: string;
+  /** One level of children (links under an expandable parent). A child has no children of its own. */
+  items?: readonly NavChild[];
+  /** `count` (the number, default for a number) or `dot` (a small mark, default for a string). */
+  badgeKind?: BadgeKind;
+  /** `false`: this entry's badge is left out of every roll-up sum and the entry takes none from its children. */
+  rollUp?: boolean;
   /** Extra patterns that also make the entry active: a prefix (`/lists/*`) or segments with params (`/repos/:id/files`). */
   activeFor?: readonly string[];
   /** Match only `to` itself, not its subtree. */
@@ -14,9 +22,16 @@ export interface NavItem {
   permission?: string;
 }
 
+export type BadgeKind = "count" | "dot";
+
+/** A child entry: an item without children of its own (the menu stops at group, item, child). */
+export type NavChild = Omit<NavItem, "items">;
+
 export interface NavGroup {
   id: string;
   label: string;
+  /** An icon key, handed to the `group-icon` slot; in the rail it is the only mark of the group. */
+  icon?: string;
   items: readonly NavItem[];
 }
 
@@ -25,10 +40,20 @@ export function defineNav<const T extends readonly NavGroup[]>(groups: T): T {
   return groups;
 }
 
-/** Only the entries `can` allows; a group left without entries is dropped. */
+/** Only the entries `can` allows (a parent that is refused takes its children with it); a group left without entries is dropped. */
 export function visibleNav(groups: readonly NavGroup[], can: (permission: string) => boolean = () => true): NavGroup[] {
+  const allowed = (entry: NavChild): boolean => entry.permission === undefined || can(entry.permission);
   return groups
-    .map((group) => ({ ...group, items: group.items.filter((item) => item.permission === undefined || can(item.permission)) }))
+    .map((group) => ({
+      ...group,
+      items: group.items
+        .filter(allowed)
+        .map((item): NavItem => {
+          const { items, ...rest } = item;
+          const children = items?.filter(allowed) ?? [];
+          return children.length > 0 ? { ...rest, items: children } : rest;
+        }),
+    }))
     .filter((group) => group.items.length > 0);
 }
 
@@ -66,7 +91,7 @@ function matchLength(pattern: string, path: string, exact: boolean): number {
 export function activeNavId(groups: readonly NavGroup[], url: string): string | undefined {
   let best: { id: string; length: number } | undefined;
   for (const group of groups) {
-    for (const item of group.items) {
+    for (const item of group.items.flatMap((entry): NavChild[] => [entry, ...(entry.items ?? [])])) {
       const patterns = [{ pattern: item.to, exact: item.exact === true }, ...(item.activeFor ?? []).map((pattern) => ({ pattern, exact: false }))];
       for (const { pattern, exact } of patterns) {
         const length = matchLength(pattern, url, exact);
@@ -77,8 +102,84 @@ export function activeNavId(groups: readonly NavGroup[], url: string): string | 
   return best?.id;
 }
 
-/** The group holding the current entry, so it can be opened. */
+/** The group holding the current entry (as an item or as a child), so it can be opened. */
 export function activeNavGroupId(groups: readonly NavGroup[], url: string): string | undefined {
   const id = activeNavId(groups, url);
-  return groups.find((group) => group.items.some((item) => item.id === id))?.id;
+  return groups.find((group) => group.items.some((item) => item.id === id || item.items?.some((child) => child.id === id) === true))?.id;
+}
+
+/** The parent item of the current entry when it is a child, so the parent can be opened. */
+export function activeNavParentId(groups: readonly NavGroup[], url: string): string | undefined {
+  const id = activeNavId(groups, url);
+  for (const group of groups) {
+    const parent = group.items.find((item) => item.items?.some((child) => child.id === id) === true);
+    if (parent !== undefined) return parent.id;
+  }
+  return undefined;
+}
+
+/** What a closed group, a parent with closed children or a rail group shows: a summed count, or a dot when only dots are hidden. */
+export interface RolledBadge {
+  kind: BadgeKind;
+  /** The full sum (0 for a dot); show `capBadge(count)`, name the full number. */
+  count: number;
+}
+
+export interface RolledBadges {
+  /** By group id: present when the group is closed (or in the rail) and something inside carries a badge. */
+  groups: Record<string, RolledBadge>;
+  /** By item id: present for an item with children that are closed (or in the rail), the item's own badge included. */
+  items: Record<string, RolledBadge>;
+}
+
+/** The cap of a visible count: `99+`; the accessible name keeps the full number. */
+export function capBadge(count: number): string {
+  return count > 99 ? "99+" : String(count);
+}
+
+/** `count` for a number, `dot` for text, unless the entry says otherwise. */
+export function badgeKindOf(entry: NavChild): BadgeKind {
+  return entry.badgeKind ?? (typeof entry.badge === "number" ? "count" : "dot");
+}
+
+/** What an entry adds to a sum: a number for a count badge, a dot for a mark (text, or `badgeKind: "dot"`), nothing if opted out or empty. */
+function contribution(entry: NavChild): { count: number; dot: boolean } {
+  if (entry.rollUp === false || entry.badge === undefined || entry.badge === "") return { count: 0, dot: false };
+  if (typeof entry.badge === "number") {
+    if (entry.badge <= 0) return { count: 0, dot: false };
+    return badgeKindOf(entry) === "count" ? { count: entry.badge, dot: false } : { count: 0, dot: true };
+  }
+  return { count: 0, dot: true };
+}
+
+function rolled(parts: readonly { count: number; dot: boolean }[]): RolledBadge | undefined {
+  const count = parts.reduce((sum, part) => sum + part.count, 0);
+  if (count > 0) return { kind: "count", count };
+  return parts.some((part) => part.dot) ? { kind: "dot", count: 0 } : undefined;
+}
+
+/**
+ * The roll-up rule without a DOM. `opened(id)` says whether a group or an item with children is open; a closed group
+ * shows the sum of every badge inside it (items and children), a closed parent the sum of its own badge and its
+ * children's. With `rail` every group and every parent counts as closed (the rail shows no children). Entries with
+ * `rollUp: false` add nothing, and a parent with `rollUp: false` takes nothing from its children. Pass the result of
+ * `visibleNav`, so a child the user may not see adds nothing.
+ */
+export function rollUpBadges(groups: readonly NavGroup[], opened: (id: string) => boolean, rail = false): RolledBadges {
+  const result: RolledBadges = { groups: {}, items: {} };
+  for (const group of groups) {
+    const parts: { count: number; dot: boolean }[] = [];
+    for (const item of group.items) {
+      const own = contribution(item);
+      const children = item.rollUp === false ? [] : (item.items ?? []).map(contribution);
+      parts.push(own, ...children);
+      if (children.length > 0 && (rail || !opened(item.id))) {
+        const sum = rolled([own, ...children]);
+        if (sum !== undefined) result.items[item.id] = sum;
+      }
+    }
+    const total = rolled(parts);
+    if (total !== undefined && (rail || !opened(group.id))) result.groups[group.id] = total;
+  }
+  return result;
 }
