@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref, useId, watch } from "vue";
 
 import "./shell/shell.css";
 import "./tooltip.css";
@@ -7,8 +7,9 @@ import { dayOnlyDate, daysFromToday, isDayOnly, relativeTime, shortDate, useNow 
 
 /**
  * "3 days ago" for the time of an event, in a real `<time datetime>`. The exact date and time are part of the accessible
- * name ("3 days ago, 2 Nov 2026, 10:15") and show in a bubble on hover, on keyboard focus and on a tap (touch), closed
- * by Escape, blur or leaving; the bubble is `aria-hidden` because the name already carries it.
+ * name ("3 days ago, 2 Nov 2026, 10:15") and show in a bubble on hover, on keyboard focus and on a tap (touch) or
+ * Enter/Space (a toggletip, `role="tooltip"`), closed by a second tap, Escape, a tap outside, blur or leaving. A tap
+ * never reaches a clickable row around it. While the bubble is closed the exact time is also the native `title`.
  * Not for business dates (a report date): keep those absolute. `locale` defaults to the page language.
  * `absoluteAfterDays` (off by default) shows a short date ("12 Oct", with the year when it is another year) once the
  * value is further than that many days from now, in either direction; the text before and after stays in `aria-label`.
@@ -39,32 +40,61 @@ const relative = computed(() => {
 const datetime = computed(() => (valid.value ? (dayOnly.value ? (props.value as string) : date.value.toISOString()) : ""));
 const label = computed(() => (relative.value === exact.value || (dayOnly.value && absolute.value) ? exact.value : `${relative.value}, ${exact.value}`));
 const open = ref(false);
+// Pinned: opened by a tap, Enter or Space (the toggletip); hover and focus only show it. A second tap, Escape, a tap
+// outside or leaving closes it.
+const pinned = ref(false);
+const root = ref<HTMLElement | null>(null);
+const tipId = `ui-time-tip-${useId()}`;
+function toggle(event: Event): void {
+  event.stopPropagation();
+  open.value = !pinned.value;
+  pinned.value = !pinned.value;
+}
+function close(): void {
+  open.value = false;
+  pinned.value = false;
+}
 // Escape closes an open bubble only, so a closed one never takes Escape from a parent dialog.
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key !== "Escape" || !open.value) return;
-  event.stopPropagation();
-  open.value = false;
+  if (event.key === "Escape" && open.value) {
+    event.stopPropagation();
+    close();
+  } else if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    toggle(event);
+  }
 }
+function onOutside(event: Event): void {
+  if (!(event.target instanceof Node) || !root.value?.contains(event.target)) close();
+}
+watch(open, (isOpen) => {
+  if (isOpen) document.addEventListener("pointerdown", onOutside, true);
+  else document.removeEventListener("pointerdown", onOutside, true);
+});
+onBeforeUnmount(() => { document.removeEventListener("pointerdown", onOutside, true); });
 </script>
 
 <template>
   <span
     v-if="valid"
+    ref="root"
     class="ui-tooltip ui-tooltip--bottom"
     @mouseenter="open = true"
-    @mouseleave="open = false"
+    @mouseleave="close"
     @focusin="open = true"
-    @focusout="open = false"
+    @focusout="close"
   >
     <time
       class="ui-time"
       tabindex="0"
       :datetime="datetime"
       :aria-label="label"
-      @click="open = true"
+      :aria-describedby="open ? tipId : undefined"
+      :title="open ? undefined : exact"
+      @click="toggle"
       @keydown="onKeydown"
     >{{ relative }}</time>
-    <span class="ui-tooltip__bubble" aria-hidden="true" :hidden="!open">{{ exact }}</span>
+    <span :id="tipId" class="ui-tooltip__bubble" role="tooltip" :hidden="!open">{{ exact }}</span>
   </span>
   <span v-else-if="empty !== undefined" class="ui-time ui-time--empty">{{ empty }}</span>
 </template>

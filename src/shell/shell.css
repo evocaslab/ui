@@ -131,6 +131,11 @@
 
 .ui-time { text-decoration: underline dotted; text-underline-offset: 0.2em; cursor: help; }
 .ui-time--empty { text-decoration: none; cursor: auto; }
+.ui-time { position: relative; }
+/* A 44 px touch target without changing the line: an invisible box centred on the text (coarse pointers only). */
+@media (pointer: coarse) {
+  .ui-time:not(.ui-time--empty)::after { position: absolute; inset: 50% auto auto 50%; min-inline-size: 44px; min-block-size: 44px; transform: translate(-50%, -50%); content: ""; }
+}
 .ui-time:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 
 .ui-codes { display: grid; gap: 0.75rem; }
