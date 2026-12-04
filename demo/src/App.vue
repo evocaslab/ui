@@ -64,7 +64,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
         aria-keyshortcuts="/"
         class="px-2 mb-2"
       />
-      <v-list nav aria-label="Components">
+      <v-list nav role="group" aria-label="Components">
         <v-list-item to="/" exact title="All components" prepend-icon="mdi-view-grid-outline" />
         <v-list-item
           v-for="guide in guides"
@@ -86,7 +86,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
           class="drawer-group"
         >
           <template #title>{{ entry.group }} ({{ entry.pages.length }})</template>
-          <v-list nav density="compact" :aria-label="entry.group">
+          <v-list nav role="group" density="compact" :aria-label="entry.group">
             <v-list-item
               v-for="page in entry.pages"
               :key="page.slug"
