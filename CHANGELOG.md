@@ -15,6 +15,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   the opted-in element. `UiClusterBadge` shows a count (99+ cap) with the plural-aware sentence as its name and
   tooltip. New shell text keys `contextMenu`, `contextMore`, `clusterBadge`. Catalog page `context-actions`. Fits
   table rows, cards, map points and tags.
+- `UiConfirmDialog` `guard` (B-261130-confirm-dialog-close-guard): an async guard is asked only once while it is pending;
+  tests for every cancel path and a demo example (unsaved changes that ask a second question).
 - Settings pages (B-261204-ui-settings-page-layout-and-saving): `UiSettingsCard` carries the one saving rule (`mode="auto"`
   saves on change with a visible "Saved" and Undo; `mode="explicit"` is an `autocomplete="off"` form with one Save, for a
   secret); `UiPageSettings` gains `dirty` with an "Unsaved changes" bar (`save`, `discard`), two columns of cards above
