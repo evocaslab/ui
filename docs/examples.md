@@ -76,6 +76,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [useFormGuard, unsavedLeaveKey](#useformguard-unsavedleavekey) | The same guard for a form that is a page: leaving the page or the tab asks first, the typed values are kept as a draft, and any router plugs in. | `useFormGuard`, `unsavedLeaveKey` |
 | [useModalStack, stacked dialogs](#usemodalstack-stacked-dialogs) | Open dialogs form one stack: a dialog opened over another sits above it, Esc closes only the top one and focus goes back down. | `useModalStack` |
 | [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection) | Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport. | `UiDataTable`, `UiColumnsMenu`, `UiLayoutToggle`, `UiSortChips`, `UiRowActions`, `UiLazySection` |
+| [UiContextActions, UiContextMenu, useContextActions, UiClusterBadge](#uicontextactions-uicontextmenu-usecontextactions-uiclusterbadge) | An extra actions menu on the right mouse button, a long press and the context-menu key, always with a visible "more" button as well; and a map cluster badge that shows the count only. Fits table rows, cards, map points and tags. | `UiContextActions`, `UiClusterBadge` |
 | [uiPlural, pluralFormProblems, parseQuantity](#uiplural-pluralformproblems-parsequantity) | Pure helpers: the word for a count from two or three forms by the locale's rules, a test helper that fails when locales give a count message a different number of forms, and decimals typed with a comma or a dot kept as integer thousandths. | `uiPlural`, `parseQuantity`, `fromMilli`, `quantityStep` |
 | [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAuthCard](#uiformdialog-uidetailsdialog-uiaboutdialog-uiauthcard) | The ready dialogs and card of an app: a form dialog with Cancel, one primary action and an unsaved-changes guard; a read-only details view in sections; an About dialog with the build rows; the card of a sign-in page. | `UiFormDialog`, `UiDetailsDialog`, `UiAboutDialog`, `UiAuthCard` |
 | [useBusy, useScrollLock, useNativeDialog](#usebusy-usescrolllock-usenativedialog) | Composables for app chrome: an in-flight counter with a show delay and a minimum hold (pairs with UiBusyOverlay), a page scroll lock that nested holders share, and a driver for a native <dialog>. Consumers' tests get jsdom stand-ins for the dialog from @evocaslab/ui/testing (installDialogStandIns). | `useBusy`, `createBusy`, `useScrollLock`, `useNativeDialog` |
@@ -4737,6 +4738,63 @@ function actionsOf(person: Person) {
   </ul>
   <p role="status">{{ opened === "" ? "" : `Opened ${opened}` }}</p>
   <UiLazySection :height="80"><p>Rendered when the section nears the viewport.</p></UiLazySection>
+</template>
+```
+
+## UiContextActions, UiContextMenu, useContextActions, UiClusterBadge
+
+An extra actions menu on the right mouse button, a long press and the context-menu key, always with a visible "more" button as well; and a map cluster badge that shows the count only. Fits table rows, cards, map points and tags.
+
+Exports: `UiContextActions`, `UiContextMenu`, `useContextActions`, `UiClusterBadge`
+
+Keyboard:
+
+- On a focused wrapper the context-menu key or Shift+F10 opens the menu under it; the "more" button opens the same menu with Enter or Space.
+- In the menu: Arrow Down and Up move (wrapping), Home and End jump, Enter or Space runs the item, Escape closes and returns focus, Tab closes (focus never leaves into the page behind it).
+
+Accessibility:
+
+- The menu is role=menu with role=menuitem items, named by its label; a disabled item has aria-disabled and is skipped by the arrow keys. Items are at least 44 px high.
+- A long press (about 500 ms on touch or pen) opens it and is cancelled by movement, release or a second finger; the press does not also click. The browser menu is suppressed only on the wrapper that opts in.
+- The right button and the long press are shortcuts: the visible "more" button (or your own control calling `open()`) always reaches the same menu.
+- The cluster badge shows the number (99+ above 99); its tooltip and accessible name are the sentence with the plural form of the locale (`clusterBadge` shell text, `one | few | many` for uk). At least 44 px, inverted page colours with a ring, system colours in forced-colors mode.
+
+`demo/examples/ContextActionsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiClusterBadge, UiContextActions, type RowActionItem } from "@evocaslab/ui";
+
+const last = ref("none");
+const items: RowActionItem[] = [
+  { key: "open", label: "Open", run: () => (last.value = "Open") },
+  { key: "copy", label: "Copy link", run: () => (last.value = "Copy link") },
+  { key: "archive", label: "Archive", disabled: true },
+  { key: "delete", label: "Delete", destructive: true, run: () => (last.value = "Delete") },
+];
+</script>
+
+<template>
+  <!-- Right click, long press on touch, the context-menu key or Shift+F10 on the focused card; the ⋮ button always works -->
+  <UiContextActions :items="items" label="Card actions" focusable>
+    <p style="margin: 0; padding: 0.75rem 3rem 0.75rem 0.75rem; border: 1px solid currentColor">Card: right click, hold or press the menu key.</p>
+  </UiContextActions>
+  <p aria-live="polite">Last action: {{ last }}</p>
+
+  <!-- A disabled wrapper: no menu and no browser-menu suppression -->
+  <UiContextActions :items="items" disabled>
+    <p style="margin: 0; padding: 0.75rem; border: 1px dashed currentColor">Disabled: the browser menu stays.</p>
+  </UiContextActions>
+
+  <!-- Cluster badges: the number only, the sentence is the tooltip and the name -->
+  <p style="display: flex; gap: 0.75rem; align-items: center">
+    <UiClusterBadge :count="1" />
+    <UiClusterBadge :count="7" locale="en" />
+    <UiClusterBadge :count="250" />
+    <UiClusterBadge :count="12" disabled />
+  </p>
 </template>
 ```
 

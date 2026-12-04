@@ -8,6 +8,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Extra actions menu and cluster badge (B-261204-ui-extra-menu-on-right-click-and-long-press): `UiContextActions`
+  (wrapper), `UiContextMenu` (role=menu at a point) and `useContextActions` (the triggers) open a menu of
+  `RowActionItem`s on the right mouse button, a 500 ms touch long press (cancelled by movement) and the context-menu
+  key or Shift+F10, with a visible "more" button as the always-available path; the browser menu is suppressed only on
+  the opted-in element. `UiClusterBadge` shows a count (99+ cap) with the plural-aware sentence as its name and
+  tooltip. New shell text keys `contextMenu`, `contextMore`, `clusterBadge`. Catalog page `context-actions`. Fits
+  table rows, cards, map points and tags.
 - `UiPinnedLinks`: arrow keys, Home and End step between the pin links (B-261203-ui-pinned-pages-component); a test
   that Enter is left to the link, and tablet-width (768 px) baselines in light and dark (B-261204-pinned-links-arrows-tablet).
 - Brand kit (B-261203-ui-brandkit-readme-docs-registry, slice 1): a dark-theme full logo used by the README through
