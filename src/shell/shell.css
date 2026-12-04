@@ -129,7 +129,7 @@
 .ui-copy:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-copy svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
 
-.ui-time { text-decoration: underline dotted; text-underline-offset: 0.2em; cursor: help; }
+.ui-time { display: inline-block; padding-block: 0.8rem; margin-block: -0.8rem; text-decoration: underline dotted; text-underline-offset: 0.2em; cursor: help; }
 .ui-time--empty { text-decoration: none; cursor: auto; }
 .ui-time:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 
