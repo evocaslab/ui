@@ -1,6 +1,7 @@
 # ui
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/logo-full-en-dark.svg">
   <img src="brand/logo-full-en.svg" alt="ui: shared Vue components" width="260">
 </picture>
 
