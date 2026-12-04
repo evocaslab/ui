@@ -761,6 +761,33 @@ export const pages: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "problem-report",
+    title: "UiProblemReport, buildProblemReport, issueLink",
+    summary:
+      "A \"Report a problem\" dialog prefilled with version, page, user, browser, viewport, language, time zone and recent errors; the user sees and unticks every detail, secrets are redacted, and the app sends it through its own callback (or the user copies it or opens a prefilled issue link).",
+    exports: [
+      "UiProblemReport",
+      "buildProblemReport",
+      "assembleReport",
+      "reportText",
+      "redactSecrets",
+      "issueLink",
+      "canReportProblem",
+      "problemReportShortcut",
+    ],
+    advanced: ["buildProblemReport", "assembleReport", "reportText", "redactSecrets", "issueLink", "problemReportShortcut"],
+    examples: ["ProblemReportExample.vue"],
+    keyboard: [
+      "Entry points (About dialog, the user panel's Help row, the error page's Report button) are buttons in the tab order; problemReportShortcut(run) adds a shortcut (default Ctrl/Cmd+Shift+Y).",
+      "The dialog opens on its first field's tab order; Esc closes it. Every detail is a check box in the tab order.",
+    ],
+    a11y: [
+      "Both questions have visible labels; a missing answer is a role=alert tied to the field by aria-describedby.",
+      "Each detail check box is named \"Include <label>\"; the result of sending is a role=status (success) or role=alert (failure).",
+      "Show an entry point only when canReportProblem(submit, issueUrl) is true.",
+    ],
+  },
+  {
     slug: "copy-time",
     title: "UiCopyButton, UiRelativeTime",
     summary: "Copy a value with one real button that says what happened, and show when something happened as \"5 minutes ago\" with the exact time one hover, focus or tap away.",

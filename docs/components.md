@@ -1000,10 +1000,11 @@ Usage: `<UiUserMenu>` (demo page: [UiUserMenu](examples.md#uiusermenu)).
 | `update-version` | `string \| undefined` |  |  |
 | `before-reload` | `(() => void \| Promise<void>) \| undefined` |  |  |
 | `sign-out-label` | `string \| undefined` |  |  |
+| `reportable` | `boolean` | `false` |  |
 | `theme` | `string` | `"system"` |  |
 | `locale` | `string` | `""` |  |
 
-Events: `signOut`, `reload`, `update:theme`, `update:locale`
+Events: `signOut`, `reload`, `report`, `update:theme`, `update:locale`
 
 Slots: `account`, `footer`
 
@@ -1276,8 +1277,9 @@ Usage: `<UiErrorPage>` (demo page: [UiErrorPage, UiOfflineBanner, useOnline](exa
 | `text` | `string \| undefined` |  |  |
 | `actions` | `readonly ("retry" \| "home")[] \| undefined` |  |  |
 | `heading-level` | `1 \| 2 \| 3` | `1` |  |
+| `reportable` | `boolean` | `false` |  |
 
-Events: `retry`, `home`
+Events: `retry`, `home`, `report`
 
 Slots: `illustration`, `actions`
 
@@ -1301,6 +1303,37 @@ Accessibility:
 
 - The title is a heading (level 1 by default, headingLevel changes it); the illustration slot is decorative.
 - The offline banner is a role=status region that is always present and fills when the connection drops.
+
+## UiProblemReport, buildProblemReport, issueLink
+
+A "Report a problem" dialog prefilled with version, page, user, browser, viewport, language, time zone and recent errors; the user sees and unticks every detail, secrets are redacted, and the app sends it through its own callback (or the user copies it or opens a prefilled issue link).
+
+### UiProblemReport
+
+"Report a problem": a dialog (`v-model`) with two questions ("What happened?", "What did you expect?") and a list of prefilled details the user sees and can untick: app and version, the page (only the query keys in `report.page.allowedKeys`), user, browser, viewport, language, time zone, time and, off by default, recent errors (`report.errors`). Secret-looking values are replaced by `[redacted]`; the email is sent only when `report.user.email` is given. The library never posts: `submit(report)` is the app's callback and may return an id and a link; a rejection is shown as "could not send" and the user can try again. Without `submit` the dialog offers "Copy as text", and, with `issueUrl` (a new-issue address such as GitHub's), a link with the report in `title` and `body`; a long body is cut and the dialog says so. Show an entry point only when `canReportProblem(submit, issueUrl)` is true. The text comes from `uiShellConfigKey` (`reportTitle` ...); `report.labels` renames a detail.
+
+Usage: `<UiProblemReport>` (demo page: [UiProblemReport, buildProblemReport, issueLink](examples.md#uiproblemreport-buildproblemreport-issuelink)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `report` | `ProblemReportOptions \| undefined` |  |  |
+| `submit` | `ProblemReportSubmit \| undefined` |  |  |
+| `issue-url` | `string \| undefined` |  |  |
+| `initial-what` | `string \| undefined` |  |  |
+| `model-value` | `boolean` | `false` | yes |
+
+Events: `update:modelValue`
+
+Keyboard:
+
+- Entry points (About dialog, the user panel's Help row, the error page's Report button) are buttons in the tab order; problemReportShortcut(run) adds a shortcut (default Ctrl/Cmd+Shift+Y).
+- The dialog opens on its first field's tab order; Esc closes it. Every detail is a check box in the tab order.
+
+Accessibility:
+
+- Both questions have visible labels; a missing answer is a role=alert tied to the field by aria-describedby.
+- Each detail check box is named "Include <label>"; the result of sending is a role=status (success) or role=alert (failure).
+- Show an entry point only when canReportProblem(submit, issueUrl) is true.
 
 ## UiCopyButton, UiRelativeTime
 
@@ -2577,12 +2610,13 @@ Slots: `extra`, `link`, `after`, `actions`
 
 ### UiAboutDialog
 
-"About this app": a dialog with a title, the build rows of `UiVersionInfo` (`page`, `server`, `api`) and a Close button that has the focus. The app's own part goes in slots: `title` (default: the "About" text, e.g. a brand mark), `default` (below the versions: links, licences, a reload notice).
+"About this app": a dialog with a title, the build rows of `UiVersionInfo` (`page`, `server`, `api`) and a Close button that has the focus; `reportable` adds a "Report a problem" button that emits `report` (the app opens `UiProblemReport`). The app's own part goes in slots: `title` (default: the "About" text, e.g. a brand mark), `default` (below the versions: links, licences, a reload notice).
 
 Usage: `<UiAboutDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiauthcard)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
+| `reportable` | `boolean \| undefined` | `false` |  |
 | `title` | `string \| undefined` |  |  |
 | `icon` | `string \| undefined` |  |  |
 | `page` | `VersionDetail \| undefined` |  |  |
@@ -2590,7 +2624,7 @@ Usage: `<UiAboutDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDial
 | `api` | `VersionDetail \| undefined` |  |  |
 | `model-value` | `boolean` | `false` | yes |
 
-Events: `update:modelValue`
+Events: `report`, `update:modelValue`
 
 Slots: `title`, `default`
 

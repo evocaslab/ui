@@ -300,6 +300,25 @@ export type { ContextActionsHandlers, ContextActionsOptions, ContextPoint } from
 export { default as UiDataTable } from "./UiDataTable.vue";
 export type { DataTableColumn } from "./UiDataTable.vue";
 export { default as UiAboutDialog } from "./UiAboutDialog.vue";
+export { default as UiProblemReport } from "./UiProblemReport.vue";
+export {
+  assembleReport,
+  buildProblemReport,
+  canReportProblem,
+  issueLink,
+  problemReportShortcut,
+  redactSecrets,
+  reportText,
+} from "./shell/problemReport";
+export type {
+  IssueLink,
+  ProblemReport,
+  ProblemReportEnvironment,
+  ProblemReportField,
+  ProblemReportOptions,
+  ProblemReportReceipt,
+  ProblemReportSubmit,
+} from "./shell/problemReport";
 export { default as UiFormDialog } from "./UiFormDialog.vue";
 export { default as UiDetailsDialog } from "./UiDetailsDialog.vue";
 export { default as UiAuthCard } from "./UiAuthCard.vue";

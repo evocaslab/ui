@@ -9,16 +9,19 @@ import type { VersionDetail } from "./shell/version";
 
 /**
  * "About this app": a dialog with a title, the build rows of `UiVersionInfo` (`page`, `server`, `api`) and a Close
- * button that has the focus. The app's own part goes in slots: `title` (default: the "About" text, e.g. a brand
+ * button that has the focus; `reportable` adds a "Report a problem" button that emits `report` (the app opens
+ * `UiProblemReport`). The app's own part goes in slots: `title` (default: the "About" text, e.g. a brand
  * mark), `default` (below the versions: links, licences, a reload notice).
  */
-defineProps<{
+const props = defineProps<{
+  reportable?: boolean | undefined;
   title?: string | undefined;
   icon?: string | undefined;
   page?: VersionDetail | undefined;
   server?: VersionDetail | undefined;
   api?: VersionDetail | undefined;
 }>();
+const emit = defineEmits<{ report: [] }>();
 const open = defineModel<boolean>({ required: true });
 const text = useShellText();
 const close = ref<{ $el: HTMLElement } | null>(null);
@@ -40,6 +43,7 @@ function focusClose(): void {
         <slot />
       </v-card-text>
       <v-card-actions>
+        <v-btn v-if="props.reportable === true" data-testid="about-report" @click="emit('report')">{{ text.reportTitle }}</v-btn>
         <v-spacer />
         <v-btn ref="close" data-testid="about-close" @click="open = false">{{ text.close }}</v-btn>
       </v-card-actions>

@@ -18,10 +18,12 @@ const props = withDefaults(
     text?: string | undefined;
     actions?: readonly ("retry" | "home")[] | undefined;
     headingLevel?: 1 | 2 | 3;
+    /** Adds a "Report a problem" button that emits `report` (the app opens `UiProblemReport`). */
+    reportable?: boolean;
   }>(),
-  { title: undefined, text: undefined, actions: undefined, headingLevel: 1 },
+  { title: undefined, text: undefined, actions: undefined, headingLevel: 1, reportable: false },
 );
-const emit = defineEmits<{ retry: []; home: [] }>();
+const emit = defineEmits<{ retry: []; home: []; report: [] }>();
 const shell = useShellText();
 
 const words = computed(() => {
@@ -47,6 +49,7 @@ const shown = computed<readonly ("retry" | "home")[]>(() => props.actions ?? wor
     <div class="ui-error-page__actions">
       <button v-if="shown.includes('retry')" type="button" class="ui-btn" @click="emit('retry')">{{ shell.retry }}</button>
       <button v-if="shown.includes('home')" type="button" class="ui-btn" @click="emit('home')">{{ shell.home }}</button>
+      <button v-if="reportable" type="button" class="ui-btn" data-testid="error-report" @click="emit('report')">{{ shell.reportTitle }}</button>
       <slot name="actions" />
     </div>
   </section>

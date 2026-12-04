@@ -38,12 +38,14 @@ const props = withDefaults(
     updateVersion?: string | undefined;
     beforeReload?: (() => void | Promise<void>) | undefined;
     signOutLabel?: string | undefined;
+    /** Adds a Help row "Report a problem" that emits `report` (the app opens `UiProblemReport`). */
+    reportable?: boolean;
   }>(),
-  { email: undefined, role: undefined, avatarUrl: undefined, locales: undefined, themeSwitch: true, page: undefined, server: undefined, api: undefined, updateAvailable: false, updateVersion: undefined, beforeReload: undefined, signOutLabel: undefined },
+  { email: undefined, role: undefined, avatarUrl: undefined, locales: undefined, themeSwitch: true, page: undefined, server: undefined, api: undefined, updateAvailable: false, updateVersion: undefined, beforeReload: undefined, signOutLabel: undefined, reportable: false },
 );
 const theme = defineModel<ThemePreference>("theme", { default: "system" });
 const locale = defineModel<string>("locale", { default: "" });
-const emit = defineEmits<{ signOut: []; reload: [] }>();
+const emit = defineEmits<{ signOut: []; reload: []; report: [] }>();
 const text = useShellText();
 const panelId = `ui-usermenu-${useId()}`;
 const open = ref(false);
@@ -84,6 +86,10 @@ function onPointer(event: Event): void {
 }
 function onFocusOut(event: FocusEvent): void {
   if (open.value && event.relatedTarget instanceof Node && root.value?.contains(event.relatedTarget) === false) close(false);
+}
+function report(): void {
+  close(false);
+  emit("report");
 }
 function signOut(): void {
   close(false);
@@ -130,6 +136,9 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointer));
       <div v-if="hasVersions" class="ui-usermenu__section"><UiVersionInfo :page="page" :server="server" :api="api" /></div>
       <div v-if="updateAvailable" class="ui-usermenu__section">
         <UiUpdatePrompt :available="updateAvailable" :version="updateVersion" :before-reload="beforeReload" @reload="emit('reload')" />
+      </div>
+      <div v-if="reportable" class="ui-usermenu__section">
+        <button type="button" class="ui-btn" data-testid="usermenu-report" @click="report">{{ text.reportTitle }}</button>
       </div>
       <div class="ui-usermenu__section"><button type="button" class="ui-btn ui-usermenu__signout" @click="signOut">{{ signOutLabel ?? text.signOut }}</button></div>
       <div v-if="$slots['footer']" class="ui-usermenu__section"><slot name="footer" /></div>

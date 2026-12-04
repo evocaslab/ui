@@ -47,6 +47,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiToastHost, useToasts](#uitoasthost-usetoasts) | A queue of short notices: info, success and warning disappear, errors stay until closed; identical ones are counted, at most five show. | `UiToastHost`, `UiToastHistory`, `useToasts` |
 | [UiStatusBar, UiActivityLog](#uistatusbar-uiactivitylog) | Tell the user what the app is doing: a status bar of "label: value" items with tone icons and two live regions, and a log of what happened with a level filter, details and Copy log. No Vuetify: also at @evocaslab/ui/activity. | `UiStatusBar`, `UiActivityLog`, `createActivityLog` |
 | [UiErrorPage, UiOfflineBanner, useOnline](#uierrorpage-uiofflinebanner-useonline) | Full-page states for not found, offline, error and forbidden with plain words and retry/home actions, a banner while offline, and the online/offline state as a composable. | `UiErrorPage`, `UiOfflineBanner`, `useOnline` |
+| [UiProblemReport, buildProblemReport, issueLink](#uiproblemreport-buildproblemreport-issuelink) | A "Report a problem" dialog prefilled with version, page, user, browser, viewport, language, time zone and recent errors; the user sees and unticks every detail, secrets are redacted, and the app sends it through its own callback (or the user copies it or opens a prefilled issue link). | `UiProblemReport`, `canReportProblem` |
 | [UiCopyButton, UiRelativeTime](#uicopybutton-uirelativetime) | Copy a value with one real button that says what happened, and show when something happened as "5 minutes ago" with the exact time one hover, focus or tap away. | `UiCopyButton`, `UiRelativeTime` |
 | [UiExternalLink](#uiexternallink) | A link to another site that opens in a new tab with noopener noreferrer, shows a ↗ indicator and says "(opens in a new tab)" to a screen reader. | `UiExternalLink` |
 | [UiTooltip](#uitooltip) | A short description of a control in a small bubble: opens on hover and keyboard focus, closes on Escape, tied to the control by aria-describedby. | `UiTooltip` |
@@ -3011,6 +3012,66 @@ const log = ref("");
     <template #actions><a href="https://example.com/support">Contact support</a></template>
   </UiErrorPage>
   <p>{{ log }}</p>
+</template>
+```
+
+## UiProblemReport, buildProblemReport, issueLink
+
+A "Report a problem" dialog prefilled with version, page, user, browser, viewport, language, time zone and recent errors; the user sees and unticks every detail, secrets are redacted, and the app sends it through its own callback (or the user copies it or opens a prefilled issue link).
+
+Exports: `UiProblemReport`, `buildProblemReport`, `assembleReport`, `reportText`, `redactSecrets`, `issueLink`, `canReportProblem`, `problemReportShortcut`
+
+Keyboard:
+
+- Entry points (About dialog, the user panel's Help row, the error page's Report button) are buttons in the tab order; problemReportShortcut(run) adds a shortcut (default Ctrl/Cmd+Shift+Y).
+- The dialog opens on its first field's tab order; Esc closes it. Every detail is a check box in the tab order.
+
+Accessibility:
+
+- Both questions have visible labels; a missing answer is a role=alert tied to the field by aria-describedby.
+- Each detail check box is named "Include <label>"; the result of sending is a role=status (success) or role=alert (failure).
+- Show an entry point only when canReportProblem(submit, issueUrl) is true.
+
+`demo/examples/ProblemReportExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiProblemReport, canReportProblem } from "@evocaslab/ui";
+import type { ProblemReport, ProblemReportReceipt } from "@evocaslab/ui";
+
+const open = ref(false);
+const sendWorks = ref(true);
+const sent = ref("");
+
+// The app sends the report its own way; here it only pretends to.
+async function submit(report: ProblemReport): Promise<ProblemReportReceipt> {
+  if (!sendWorks.value) throw new Error("the server is down");
+  sent.value = `${report.fields.length} details, ${report.text.length} characters`;
+  return Promise.resolve({ id: "R-1042" });
+}
+</script>
+
+<template>
+  <label><input v-model="sendWorks" type="checkbox" /> sending works</label>
+  <p>
+    <button v-if="canReportProblem(submit, undefined)" type="button" @click="open = true">Report a problem</button>
+  </p>
+  <p v-if="sent">Last sent: {{ sent }}</p>
+  <UiProblemReport
+    v-model="open"
+    :submit="submit"
+    issue-url="https://github.com/example/app/issues/new"
+    :report="{
+      app: 'Demo app',
+      version: '1.2.3',
+      build: 'abc1234',
+      page: { id: '/orders', title: 'Orders', query: { view: 'board', token: 'abc' }, allowedKeys: ['view'] },
+      user: { id: 'u-17', name: 'Ada', role: 'staff' },
+      errors: [{ message: 'Could not save the order (token=abcdef)' }],
+    }"
+  />
 </template>
 ```
 

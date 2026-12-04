@@ -82,6 +82,28 @@ export interface ShellText {
   navRolledDot: string;
   navToggle: string;
   help: string;
+  /** `UiProblemReport` and its entry points: the name, the two questions, the details disclosure, the buttons and the results; `{n}` is the receipt id. */
+  reportTitle: string;
+  reportIntro: string;
+  reportWhat: string;
+  reportExpected: string;
+  reportDetails: string;
+  reportSend: string;
+  reportSending: string;
+  reportSent: string;
+  reportSentId: string;
+  reportFailed: string;
+  reportCopy: string;
+  reportOpenIssue: string;
+  reportCut: string;
+  /** `UiProblemReport`: the link to what the app created from a report. */
+  reportOpenReceipt: string;
+  /** `UiProblemReport`: "Include {n}" names one details tick box. */
+  reportInclude: string;
+  /** `UiProblemReport`: the details checkboxes' group name. */
+  reportFields: string;
+  /** `UiProblemReport`: the answer to "What happened" is needed before Send. */
+  reportNeedWhat: string;
   /** `UiScreenGuide`: the show button, the Hide button and its name ("{n}" is the guide's title), the link text. */
   guideShow: string;
   guideHide: string;
@@ -325,6 +347,23 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   navRolledDot: "something new inside",
   navToggle: "Sub-pages of {n}",
   help: "Help",
+  reportTitle: "Report a problem",
+  reportIntro: "Tell us what went wrong. The details below help us find it; untick any you do not want to send.",
+  reportWhat: "What happened?",
+  reportExpected: "What did you expect?",
+  reportDetails: "Details sent with the report",
+  reportSend: "Send report",
+  reportSending: "Sending the report",
+  reportSent: "Report sent. Thank you.",
+  reportSentId: "Report {n} sent. Thank you.",
+  reportFailed: "The report could not be sent. Copy it as text and send it another way, or try again.",
+  reportCopy: "Copy as text",
+  reportOpenIssue: "Open a prefilled issue",
+  reportCut: "The text was cut to fit the link. Use Copy as text for the whole report.",
+  reportOpenReceipt: "Open the report",
+  reportInclude: "Include {n}",
+  reportFields: "Details to send",
+  reportNeedWhat: "Say what happened before sending.",
   guideShow: "Show the guide",
   guideHide: "Hide",
   guideHideLabel: "Hide the guide: {n}",

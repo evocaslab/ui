@@ -8,6 +8,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Report a problem (B-261204-problem-report, shell v2 slice 7): `UiProblemReport` is a dialog with "What happened?",
+  "What did you expect?" and the prefilled details (app, version, page with allow-listed query keys only, user, browser,
+  viewport, language, time zone, time, and recent errors unticked) that the user sees and unticks. Secret-looking values
+  become `[redacted]`; no email unless `report.user.email` is given. The app sends through `submit(report)` (the library
+  never posts; a failure is shown and can be retried); without it there are "Copy as text" and, with `issueUrl`, a
+  prefilled new-issue link cut to 6000 characters with a note. Pure helpers `buildProblemReport`, `assembleReport`,
+  `reportText`, `redactSecrets`, `issueLink`, `canReportProblem`, `problemReportShortcut`. Entry points: `reportable` on
+  `UiAboutDialog`, `UiUserMenu` (a Help row) and `UiErrorPage` emit `report`; the shortcut is
+  `problemReportShortcut(run)`. New shell text keys `report*`. Catalog page `problem-report`. All additive.
 - `UiStatCard` `variant="header"` (B-261130-stat-card-header-variant): the `icon` slot becomes a tonal avatar in a title
   row above the value; the accent reads `--ui-stat-accent`, `--ui-stat-attention-accent` (default `--ui-error`) and
   `--ui-stat-error-accent`; the avatar gets a border in forced colours. The default variant is unchanged (additive).
