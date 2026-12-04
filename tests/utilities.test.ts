@@ -158,7 +158,7 @@ describe("relativeTime and UiRelativeTime", () => {
     const time = wrapper.get("time");
     const bubble = () => wrapper.get(".ui-tooltip__bubble");
     expect(bubble().isVisible()).toBe(false);
-    expect(bubble().attributes("aria-hidden")).toBe("true");
+    expect(bubble().attributes("role")).toBe("tooltip");
     (time.element as HTMLElement).focus();
     await nextTick();
     expect(bubble().attributes("hidden")).toBeUndefined();
@@ -180,6 +180,70 @@ describe("relativeTime and UiRelativeTime", () => {
     await nextTick();
     expect(bubble().attributes("hidden")).toBeDefined();
     expect(time.attributes("datetime")).toBe("2026-11-02T23:30:00.000Z");
+  });
+
+  describe("tap shows the exact time (toggletip)", () => {
+    const tip = (wrapper: ReturnType<typeof mount>) => wrapper.get(".ui-tooltip__bubble");
+    const make = (props: Record<string, unknown> = {}) => mount(UiRelativeTime, { value: "2026-11-02T23:30:00Z", locale: "en-GB", timeZone: "UTC", ...props });
+
+    it("a tap and Enter open the tip; Escape, a second tap and a tap outside close it", async () => {
+      const wrapper = make();
+      const time = wrapper.get("time");
+      await time.trigger("click");
+      expect(tip(wrapper).attributes("hidden")).toBeUndefined();
+      expect(tip(wrapper).text()).toContain("23:30:00");
+      await time.trigger("click");
+      expect(tip(wrapper).attributes("hidden")).toBeDefined();
+      await time.trigger("keydown", { key: "Enter" });
+      expect(tip(wrapper).attributes("hidden")).toBeUndefined();
+      await time.trigger("keydown", { key: "Escape" });
+      expect(tip(wrapper).attributes("hidden")).toBeDefined();
+      await time.trigger("keydown", { key: " " });
+      expect(tip(wrapper).attributes("hidden")).toBeUndefined();
+      document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      await nextTick();
+      expect(tip(wrapper).attributes("hidden")).toBeDefined();
+    });
+
+    it("a touch (focus, then click) opens it and the second tap closes it", async () => {
+      const wrapper = make();
+      const time = wrapper.get("time");
+      (time.element as HTMLElement).focus();
+      await time.trigger("click");
+      expect(tip(wrapper).attributes("hidden")).toBeUndefined();
+      await time.trigger("click");
+      expect(tip(wrapper).attributes("hidden")).toBeDefined();
+    });
+
+    it("the tip text follows timeZone and the day-only value", async () => {
+      const kyiv = make({ timeZone: "Europe/Kyiv" });
+      await kyiv.get("time").trigger("click");
+      expect(tip(kyiv).text()).toContain("01:30:00");
+      const day = make({ value: "2026-10-12" });
+      await day.get("time").trigger("click");
+      expect(tip(day).text()).toBe("12 Oct 2026");
+    });
+
+    it("a click on the time does not bubble to a clickable row", async () => {
+      const rowClick = vi.fn();
+      const wrapper = mountAttached({ components: { UiRelativeTime }, template: `<div class="row" @click="onRow"><UiRelativeTime value="2026-11-02T23:30:00Z" /></div>`, methods: { onRow: rowClick } }, { global: { plugins: [vuetify()] } });
+      await wrapper.get("time").trigger("click");
+      await wrapper.get("time").trigger("keydown", { key: "Enter" });
+      expect(rowClick).not.toHaveBeenCalled();
+    });
+
+    it("keeps focus, the title fallback, and passes axe while open", async () => {
+      const wrapper = make();
+      const time = wrapper.get("time");
+      expect(time.attributes("title")).toContain("23:30:00");
+      (time.element as HTMLElement).focus();
+      await time.trigger("click");
+      expect(document.activeElement).toBe(time.element);
+      expect(time.attributes("title")).toBeUndefined();
+      expect(time.attributes("aria-describedby")).toBe(tip(wrapper).attributes("id"));
+      const result = await axe.run(wrapper.element as HTMLElement, axeOptions);
+      expect(result.violations).toEqual([]);
+    });
   });
 
   it("renders nothing for a value that is not a date", () => {
