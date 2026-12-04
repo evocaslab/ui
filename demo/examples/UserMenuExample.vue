@@ -30,8 +30,15 @@ const log = ref("Nothing happened.");
       :locales="locales"
       :page="{ version: '1.2.0', build: 'a1b2c3' }"
       :server="{ version: update ? '1.3.0' : '1.2.0', build: 'd4e5f6' }"
+      :access="{ groups: ['Editors', 'Reviewers'], permissions: ['orders.read', 'orders.write', 'users.read'] }"
+      shortcuts
+      about
+      report
       :update-available="update"
       update-version="1.3.0"
+      @shortcuts="log = 'shortcuts help'"
+      @about="log = 'about'"
+      @report="log = 'report a problem'"
       @reload="log = 'reload requested'"
       @sign-out="log = 'signed out'"
     >

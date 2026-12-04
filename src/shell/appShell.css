@@ -54,6 +54,8 @@
   border-bottom: 1px solid var(--ui-shell-border-color);
 }
 .ui-shell__rail-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0.5rem; }
+.ui-shell__rail-user { min-width: 0; }
+.ui-shell__rail-user > .ui-usermenu { display: block; }
 .ui-shell__rail-foot { display: flex; flex-direction: column; gap: 0.25rem; flex: none; padding: 0.5rem; border-top: 1px solid var(--ui-shell-border-color); }
 
 /* Narrow, or wide with the menu hidden (`--drawer`): the rail is an off-canvas drawer. */

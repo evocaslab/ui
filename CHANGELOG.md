@@ -8,6 +8,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- User panel v2 (B-261204-user-panel-v2, shell v2 slice 5): `UiUserMenu` panel sections follow the design order (identity,
+  access summary, account links, preferences, Help, update prompt, Sign out). New props: `access` (`groups` as chips, a
+  "N permissions" disclosure; type `UserAccess`), `shortcuts`, `about`, `report` (a Help row each, emitting the event of
+  the same name), `placement` (`bar` | `menu`) and `compact`. `UiAppShell` takes `userPlacement="menu"`: the `user` slot
+  (now scoped `placement`, `collapsed`) moves to the menu foot on desktop and the panel opens upward; the default stays
+  the bar. On a phone the panel spans the bar's width. Additive.
 - `UiRelativeTime` shows the exact time on tap (B-261130-relative-time-tap-exact): a toggletip, so a phone, which has no
   hover, gets it. A tap or Enter/Space opens a `role="tooltip"` bubble in the given `timeZone`; a second tap, Escape or
   a tap outside closes it; a tap never reaches a clickable row around the time. The exact time is also the native
