@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-label="ui: shared Vue components" viewBox="0 0 380 120"><title>ui: shared Vue components</title><style>
+.tile{fill:#a85f00}.b{fill:#fefefe}.k{fill:#14151f}.t{fill:#14151f}.m{fill:#545868}
+@media (prefers-color-scheme:dark){.tile{fill:#ffb43a}.b{fill:#2b1a00}.k{fill:#eceef8}.t{fill:#eceef8}.m{fill:#a9aec4}}
+.p{animation:pop .5s ease-out both;transform-box:fill-box;transform-origin:center}
+.p2{animation-delay:.15s}.p3{animation-delay:.3s}.p4{animation-delay:.45s}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.p{animation:none}}
+</style><rect class="tile" width="120" height="120" rx="20"/><rect class="p b" x="26" y="26" width="29" height="29" rx="6"/><rect class="p p2 b" x="65" y="26" width="29" height="29" rx="6"/><rect class="p p3 b" x="26" y="65" width="29" height="29" rx="6"/><rect class="p p4 k" x="65" y="65" width="29" height="29" rx="6"/><text class="t" x="144" y="68" font-family="Inter, system-ui, sans-serif" font-size="48" font-weight="700">ui</text><text class="m" x="146" y="96" font-family="Inter, system-ui, sans-serif" font-size="16">Shared Vue components</text></svg>

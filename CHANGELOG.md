@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- Brand kit (B-261203-ui-brandkit-readme-docs-registry, slice 1): a dark-theme full logo used by the README through
+  `<picture>` (the wordmark was dark on dark), and an animated logo that honours `prefers-reduced-motion`.
+
 ## [0.64.0] - 2026-12-04
 
 ### Added
