@@ -21,7 +21,8 @@ import UiNavFooter from "./UiNavFooter.vue";
  * Bar, left to right: menu button (narrow), brand (narrow or `bare`), the `title` (a page title or breadcrumb;
  * default: `title` as a paragraph, not a heading, the page keeps its own h1), the `actions` slot (page actions), the
  * search button (`search`, emits `search`; open `UiCommandPalette` from it; `searchKeys` shows the shortcut),
- * then `status` (sync, notifications), `tools` (quick language/theme) and `user` (`UiUserMenu`).
+ * then `status` (sync, notifications), `tools` (quick language/theme) and `user` (`UiUserMenu`; with
+ * `userPlacement="menu"` it sits in the menu foot on desktop instead, and the slot gets `placement` and `collapsed`).
  * Landmarks and focus order: a skip link first (`mainId`), then the bar (banner), the menu (`aside` named by
  * `menuLabel`, holding the `nav`), then `main` (focusable with the skip link or `focusMain`). The drawer: Esc and the
  * scrim close it, focus moves in and returns to the button; it closes when `path` changes. While it is open, the skip
@@ -68,6 +69,7 @@ const props = withDefaults(
     menuLabel?: string | undefined;
     embedded?: boolean;
     contentWidth?: "full" | "reading" | "form";
+    userPlacement?: "bar" | "menu";
   }>(),
   {
     title: undefined,
@@ -86,6 +88,7 @@ const props = withDefaults(
     menuLabel: undefined,
     embedded: false,
     contentWidth: "full",
+    userPlacement: "bar",
   },
 );
 const emit = defineEmits<{ "update:collapsed": [value: boolean]; "update:menu": [value: MenuMode]; about: []; search: [] }>();
@@ -95,7 +98,7 @@ defineSlots<{
   actions?: () => unknown;
   status?: () => unknown;
   tools?: () => unknown;
-  user?: () => unknown;
+  user?: (props: { placement: "bar" | "menu"; collapsed: boolean }) => unknown;
   nav?: (props: { collapsed: boolean }) => unknown;
   rail?: (props: { collapsed: boolean }) => unknown;
   notice?: () => unknown;
@@ -123,6 +126,8 @@ const hiddenWide = computed(() => mode.value === "hidden" && !narrow.value);
 const drawer = computed(() => narrow.value || hiddenWide.value);
 /** The icon rail applies to the wide menu only; the drawer is always the full menu. */
 const railCollapsed = computed(() => mode.value === "rail" && !narrow.value);
+/** `userPlacement="menu"` puts the `user` slot in the menu foot, on desktop with the menu in the page only. */
+const userInMenu = computed(() => props.userPlacement === "menu" && !drawer.value && !props.bare);
 const showAbout = computed(() => props.aboutButton ?? props.version !== undefined);
 /** While the modal drawer is open (narrow), everything outside it is inert, so Tab stays in the drawer. */
 const outside = computed(() => (open.value && !hiddenWide.value ? true : undefined));
@@ -228,7 +233,7 @@ defineExpose({ focusMain, closeDrawer, setMenu });
         <span class="ui-shell__search-label">{{ text.searchOpen }}</span>
         <kbd v-if="searchKeys !== undefined" class="ui-shell__search-keys" aria-hidden="true">{{ searchKeys }}</kbd>
       </button>
-      <div class="ui-shell__tools"><slot name="status" /><slot name="tools" /><slot name="user" /></div>
+      <div class="ui-shell__tools"><slot name="status" /><slot name="tools" /><slot v-if="!userInMenu" name="user" placement="bar" :collapsed="false" /></div>
     </component>
     <div v-if="$slots['notice']" class="ui-shell__notice" :inert="outside"><slot name="notice" /></div>
     <!-- Hidden (wide): no menu in the page until the bar's button opens it as the drawer. -->
@@ -249,6 +254,7 @@ defineExpose({ focusMain, closeDrawer, setMenu });
         <div class="ui-shell__rail-body"><slot name="nav" :collapsed="railCollapsed" /></div>
         <div class="ui-shell__rail-foot">
           <slot name="rail" :collapsed="railCollapsed" />
+          <slot v-if="userInMenu" name="user" placement="menu" :collapsed="railCollapsed" />
           <UiNavFooter :version="version" :about="showAbout" :collapsed="railCollapsed" :collapsible="!drawer" :update-available="updateAvailable" @about="emit('about')" @toggle="toggleRail" />
         </div>
         <!-- Last in the DOM: the first Tab stop of an opened drawer is the menu; CSS places the button at the top. -->
