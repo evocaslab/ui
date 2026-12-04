@@ -26,11 +26,11 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiListDashboard, UiListWidget, UiListState](#uilistdashboard-uilistwidget-uiliststate) | A grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message. | `UiListDashboard`, `UiListWidget`, `UiListState` |
 | [uiListConfigKey, useListText](#uilistconfigkey-uselisttext) | Every string of the list components, translatable once with a provided config over English defaults; Ukrainian and Russian sets ship opt-in. | `uiListConfigKey`, `useListText`, `DEFAULT_LIST_TEXT`, `LIST_TEXT_UK`, `LIST_TEXT_RU`, `fmt` |
 | [UiListSkeleton, UiLogoLoader](#uilistskeleton-uilogoloader) | Skeletons shaped like the table, cards or board, and an animated loader around the app's own SVG logo. | `UiListSkeleton`, `UiLogoLoader` |
-| [UiNav, UiNavDrawer](#uinav-uinavdrawer) | The app menu from a definition: groups, badges, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string. | `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId` |
+| [UiNav, UiNavDrawer](#uinav-uinavdrawer) | The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string. | `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId` |
 | [UiAppShell, UiNavFooter](#uiappshell-uinavfooter) | One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens. | `UiAppShell`, `UiNavFooter` |
 | [UiTabBar](#uitabbar) | The bottom tab bar of a phone app: links with the current one marked, an optional raised centre action with its own name, 44 px targets and safe-area padding. UiAppShell shows it in its tabbar slot below its breakpoint. | `UiTabBar` |
 | [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle` |
-| [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings` |
+| [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard` |
 | [UiThemeSwitch, useTheme](#uithemeswitch-usetheme) | Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script. | `UiThemeSwitch`, `useTheme`, `themeInitScript` |
 | [UiLanguageSwitch, useLocale](#uilanguageswitch-uselocale) | Pick the language: the stored choice, else the best browser match (uk-UA gives uk), else a fallback; remembered per browser (and per account through save/load) and written to <html lang>. | `UiLanguageSwitch`, `useLocale`, `pickLocale` |
 | [UiTabs, useTabQuery](#uitabs-usetabquery) | Tabs that switch a view of one page (the WAI-ARIA tabs pattern): icon, label and badge per tab, a panel slot per tab, a vertical list under 560 px, and the selected tab kept in the address as ?tab=. | `UiTabs` |
@@ -76,6 +76,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [useFormGuard, unsavedLeaveKey](#useformguard-unsavedleavekey) | The same guard for a form that is a page: leaving the page or the tab asks first, the typed values are kept as a draft, and any router plugs in. | `useFormGuard`, `unsavedLeaveKey` |
 | [useModalStack, stacked dialogs](#usemodalstack-stacked-dialogs) | Open dialogs form one stack: a dialog opened over another sits above it, Esc closes only the top one and focus goes back down. | `useModalStack` |
 | [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection) | Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport. | `UiDataTable`, `UiColumnsMenu`, `UiLayoutToggle`, `UiSortChips`, `UiRowActions`, `UiLazySection` |
+| [UiContextActions, UiContextMenu, useContextActions, UiClusterBadge](#uicontextactions-uicontextmenu-usecontextactions-uiclusterbadge) | An extra actions menu on the right mouse button, a long press and the context-menu key, always with a visible "more" button as well; and a map cluster badge that shows the count only. Fits table rows, cards, map points and tags. | `UiContextActions`, `UiClusterBadge` |
 | [uiPlural, pluralFormProblems, parseQuantity](#uiplural-pluralformproblems-parsequantity) | Pure helpers: the word for a count from two or three forms by the locale's rules, a test helper that fails when locales give a count message a different number of forms, and decimals typed with a comma or a dot kept as integer thousandths. | `uiPlural`, `parseQuantity`, `fromMilli`, `quantityStep` |
 | [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAuthCard](#uiformdialog-uidetailsdialog-uiaboutdialog-uiauthcard) | The ready dialogs and card of an app: a form dialog with Cancel, one primary action and an unsaved-changes guard; a read-only details view in sections; an About dialog with the build rows; the card of a sign-in page. | `UiFormDialog`, `UiDetailsDialog`, `UiAboutDialog`, `UiAuthCard` |
 | [useBusy, useScrollLock, useNativeDialog](#usebusy-usescrolllock-usenativedialog) | Composables for app chrome: an in-flight counter with a show delay and a minimum hold (pairs with UiBusyOverlay), a page scroll lock that nested holders share, and a driver for a native <dialog>. Consumers' tests get jsdom stand-ins for the dialog from @evocaslab/ui/testing (installDialogStandIns). | `useBusy`, `createBusy`, `useScrollLock`, `useNativeDialog` |
@@ -1636,9 +1637,9 @@ const view = ref<"table" | "cards" | "board">("table");
 
 ## UiNav, UiNavDrawer
 
-The app menu from a definition: groups, badges, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.
+The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.
 
-Exports: `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId`, `activeNavGroupId`, `pathOf`, `useRailMode`
+Exports: `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId`, `activeNavGroupId`, `activeNavParentId`, `rollUpBadges`, `capBadge`, `pathOf`, `useRailMode`
 
 Keyboard:
 
@@ -1649,6 +1650,7 @@ Accessibility:
 
 - A <nav> with a label; the current entry has aria-current="page". Groups are disclosure buttons inside headings.
 - The visible badge is aria-hidden and a screen reader hears badgeLabel instead; the icon rail keeps the label for screen readers and as the tooltip.
+- Children are links under a parent link with a toggle button (aria-expanded, aria-controls), not an ARIA menu or tree. A closed group, a parent with closed children and every group in the rail show the summed count (99+ above 99; a dot when only dots are inside); the full number is in the accessible name ("Work, 5 new inside") and there is no live region. rollUp: false keeps an entry out of the sums.
 - Entries are at least 44 px high; the drawer slide is off under prefers-reduced-motion.
 
 `demo/examples/NavExample.vue`
@@ -1663,13 +1665,24 @@ const groups = defineNav([
   {
     id: "work",
     label: "Work",
+    icon: "W",
     items: [
       { id: "home", label: "Home", to: "/", exact: true },
       { id: "lists", label: "Lists", to: "/lists", badge: 3, badgeLabel: "3 unread", activeFor: ["/archive/*"] },
-      { id: "reports", label: "Reports", to: "/reports" },
+      {
+        id: "reports",
+        label: "Reports",
+        to: "/reports",
+        items: [
+          { id: "monthly", label: "Monthly", to: "/reports/monthly", badge: 120, badgeLabel: "120 new rows" },
+          { id: "drafts", label: "Drafts", to: "/reports/drafts", badge: "new" },
+          // A total that is not news: shown on its own, never added to a parent or a group.
+          { id: "orders", label: "Orders", to: "/reports/orders", badge: 412, badgeLabel: "412 orders", rollUp: false },
+        ],
+      },
     ],
   },
-  { id: "admin", label: "Admin", items: [{ id: "users", label: "Users", to: "/users", permission: "users:read" }] },
+  { id: "admin", label: "Admin", icon: "A", items: [{ id: "users", label: "Users", to: "/users", permission: "users:read", badge: 2 }] },
 ]);
 const url = ref("/lists/42/edit?tab=history");
 const admin = ref(false);
@@ -1677,7 +1690,7 @@ const drawer = ref(false);
 // The rail mode is remembered in this browser.
 const { collapsed, toggle: toggleRail } = useRailMode("demo");
 const current = computed(() => activeNavId(visibleNav(groups, (p) => admin.value || p !== "users:read"), url.value));
-const samples = ["/", "/lists?status=open", "/lists/42/edit?tab=history", "/archive/2020", "/reports/7", "/users"];
+const samples = ["/", "/lists?status=open", "/lists/42/edit?tab=history", "/archive/2020", "/reports/7", "/reports/monthly", "/users"];
 </script>
 
 <template>
@@ -1699,7 +1712,8 @@ const samples = ["/", "/lists?status=open", "/lists/42/edit?tab=history", "/arch
       :can="(p) => admin || p !== 'users:read'"
       @navigate="(item) => ((url = item.to), (drawer = false))"
     >
-      <template #icon="{ item }"><span aria-hidden="true">{{ item.label.slice(0, 1) }}</span></template>
+      <template #icon="{ item }"><span aria-hidden="true">{{ item.icon ?? item.label.slice(0, 1) }}</span></template>
+      <template #group-icon="{ group }"><span aria-hidden="true">{{ group.icon }}</span></template>
     </UiNav>
   </UiNavDrawer>
 </template>
@@ -1894,11 +1908,11 @@ usePageTitle(title, { suffix: "Demo app" });
 </template>
 ```
 
-## UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings
+## UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard
 
-Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching.
+Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
 
-Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`
+Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard`
 
 Keyboard:
 
@@ -1972,6 +1986,53 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   <UiPageSettings v-else title="Settings" :sections="sections" :status="noGone()" @retry="status = 'ready'">
     <template #section-profile><label>Display name <input name="display" /></label></template>
     <template #section-alerts><label><input type="checkbox" /> Email me</label></template>
+  </UiPageSettings>
+</template>
+```
+
+`demo/examples/AccountSettingsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageSettings, UiPasswordField, UiSelectField, UiSettingsCard, UiTextField } from "@evocaslab/ui";
+
+// Account: automatic cards save on change and say "Saved"; the card that needs a secret has one explicit Save.
+const sections = [
+  { id: "profile", label: "Profile and how dates and times are shown on every page of the application", description: "Saved as you type." },
+  { id: "security", label: "Security" },
+];
+const nickname = ref("Sam");
+const unit = ref("Support");
+const zone = ref("Europe/Kyiv");
+const status = ref<"idle" | "saved">("idle");
+const email = ref("");
+const password = ref("");
+const mail = ref<"idle" | "saved">("idle");
+const options = [
+  { value: "Europe/Kyiv", title: "Europe/Kyiv" },
+  { value: "UTC", title: "UTC" },
+];
+</script>
+
+<template>
+  <UiPageSettings title="Account" :sections="sections" status="ready">
+    <template #section-profile>
+      <UiSettingsCard title="Profile" :status="status" undoable @undo="status = 'idle'">
+        <UiTextField v-model="nickname" label="Nickname" @change="status = 'saved'" />
+        <UiTextField v-model="unit" label="Unit" hint="Shown to your team." @change="status = 'saved'" />
+      </UiSettingsCard>
+      <UiSettingsCard title="Time" :status="status" undoable @undo="status = 'idle'">
+        <UiSelectField v-model="zone" label="Time zone" :options="options" @update:model-value="status = 'saved'" />
+      </UiSettingsCard>
+    </template>
+    <template #section-security>
+      <UiSettingsCard title="Change email" mode="explicit" :status="mail" wide @save="mail = 'saved'">
+        <UiTextField v-model="email" label="New email address" kind="newEmail" />
+        <UiPasswordField v-model="password" label="Current password" autocomplete="current-password" />
+      </UiSettingsCard>
+    </template>
   </UiPageSettings>
 </template>
 ```
@@ -2708,6 +2769,14 @@ const failure = ref("");
 const reason = ref("");
 const typed = ref(false);
 const longLabels = ref(false);
+const unsaved = ref(false);
+const note = ref("");
+
+// The guard may be async: it can open a second question and wait for the answer.
+async function leaveEditor(): Promise<boolean> {
+  if (note.value === "") return true;
+  return confirm({ title: "Discard the note?", confirmLabel: "Discard", destructive: true });
+}
 
 function reject(): void {
   busy.value = true;
@@ -2738,6 +2807,7 @@ async function publish(): Promise<void> {
   <button type="button" @click="work = true">With fields, busy and error</button>
   <button type="button" @click="typed = true">Type the name to confirm</button>
   <button type="button" @click="longLabels = true">Long labels and an extra action (wraps, stacks under 480 px)</button>
+  <button type="button" @click="unsaved = true">Unsaved changes (guard vetoes a close)</button>
   <p aria-live="polite">{{ answer }}</p>
   <!-- Once, inside v-app, near the root of a real app. -->
   <UiConfirmHost />
@@ -2761,6 +2831,9 @@ async function publish(): Promise<void> {
     @cancel="answer = 'Cancelled.'"
   >
     <template #alt><v-btn type="button" prepend-icon="mdi-key-variant">Підтвердити ключем доступу</v-btn></template>
+  </UiConfirmDialog>
+  <UiConfirmDialog v-model="unsaved" title="Edit note" confirm-label="Save" :guard="leaveEditor" @confirm="answer = 'Note saved.'" @cancel="answer = 'Note discarded.'">
+    <label>Note <input v-model="note" /></label>
   </UiConfirmDialog>
   <UiConfirmDialog v-model="direct" title="Archive list?" target="Lists / 2020" confirm-label="Archive" @confirm="answer = 'Archived.'" @cancel="answer = 'Not archived.'" />
   <UiConfirmDialog
@@ -4745,6 +4818,63 @@ function actionsOf(person: Person) {
   </ul>
   <p role="status">{{ opened === "" ? "" : `Opened ${opened}` }}</p>
   <UiLazySection :height="80"><p>Rendered when the section nears the viewport.</p></UiLazySection>
+</template>
+```
+
+## UiContextActions, UiContextMenu, useContextActions, UiClusterBadge
+
+An extra actions menu on the right mouse button, a long press and the context-menu key, always with a visible "more" button as well; and a map cluster badge that shows the count only. Fits table rows, cards, map points and tags.
+
+Exports: `UiContextActions`, `UiContextMenu`, `useContextActions`, `UiClusterBadge`
+
+Keyboard:
+
+- On a focused wrapper the context-menu key or Shift+F10 opens the menu under it; the "more" button opens the same menu with Enter or Space.
+- In the menu: Arrow Down and Up move (wrapping), Home and End jump, Enter or Space runs the item, Escape closes and returns focus, Tab closes (focus never leaves into the page behind it).
+
+Accessibility:
+
+- The menu is role=menu with role=menuitem items, named by its label; a disabled item has aria-disabled and is skipped by the arrow keys. Items are at least 44 px high.
+- A long press (about 500 ms on touch or pen) opens it and is cancelled by movement, release or a second finger; the press does not also click. The browser menu is suppressed only on the wrapper that opts in.
+- The right button and the long press are shortcuts: the visible "more" button (or your own control calling `open()`) always reaches the same menu.
+- The cluster badge shows the number (99+ above 99); its tooltip and accessible name are the sentence with the plural form of the locale (`clusterBadge` shell text, `one | few | many` for uk). At least 44 px, inverted page colours with a ring, system colours in forced-colors mode.
+
+`demo/examples/ContextActionsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiClusterBadge, UiContextActions, type RowActionItem } from "@evocaslab/ui";
+
+const last = ref("none");
+const items: RowActionItem[] = [
+  { key: "open", label: "Open", run: () => (last.value = "Open") },
+  { key: "copy", label: "Copy link", run: () => (last.value = "Copy link") },
+  { key: "archive", label: "Archive", disabled: true },
+  { key: "delete", label: "Delete", destructive: true, run: () => (last.value = "Delete") },
+];
+</script>
+
+<template>
+  <!-- Right click, long press on touch, the context-menu key or Shift+F10 on the focused card; the ⋮ button always works -->
+  <UiContextActions :items="items" label="Card actions" focusable>
+    <p style="margin: 0; padding: 0.75rem 3rem 0.75rem 0.75rem; border: 1px solid currentColor">Card: right click, hold or press the menu key.</p>
+  </UiContextActions>
+  <p aria-live="polite">Last action: {{ last }}</p>
+
+  <!-- A disabled wrapper: no menu and no browser-menu suppression -->
+  <UiContextActions :items="items" disabled>
+    <p style="margin: 0; padding: 0.75rem; border: 1px dashed currentColor">Disabled: the browser menu stays.</p>
+  </UiContextActions>
+
+  <!-- Cluster badges: the number only, the sentence is the tooltip and the name -->
+  <p style="display: flex; gap: 0.75rem; align-items: center">
+    <UiClusterBadge :count="1" />
+    <UiClusterBadge :count="7" locale="en" />
+    <UiClusterBadge :count="250" />
+    <UiClusterBadge :count="12" disabled />
+  </p>
 </template>
 ```
 
