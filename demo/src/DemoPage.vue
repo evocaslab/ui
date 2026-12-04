@@ -33,7 +33,7 @@ const examples = computed(() =>
   props.page.examples.map((file) => ({
     file,
     component: components[`../examples/${file}`]?.default,
-    source: sources[`../examples/${file}`] ?? "",
+    source: (sources[`../examples/${file}`] ?? "").trimEnd(),
     html: highlighted[`../examples/${file}`],
   })),
 );
