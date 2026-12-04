@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiRelativeTime` shows the exact time on tap (B-261130-relative-time-tap-exact): a tap or Enter/Space toggles the
+  `role=tooltip` bubble, a second tap, Escape or a tap outside closes it, `title` stays, the touch target is 44 px high
+  and a click on the time does not reach a clickable row.
 - Extra actions menu and cluster badge (B-261204-ui-extra-menu-on-right-click-and-long-press): `UiContextActions`
   (wrapper), `UiContextMenu` (role=menu at a point) and `useContextActions` (the triggers) open a menu of
   `RowActionItem`s on the right mouse button, a 500 ms touch long press (cancelled by movement) and the context-menu
