@@ -105,7 +105,8 @@ describe("UiAppShell wide", () => {
     const wrapper = shell();
     expect(wrapper.element.querySelector("a.ui-shell__skip")?.getAttribute("href")).toBe("#main");
     expect(wrapper.element.querySelector("header.ui-shell__bar")).not.toBeNull();
-    expect(wrapper.element.querySelector("aside[aria-label=Menu] nav[aria-label=Main]")).not.toBeNull();
+    expect(wrapper.element.querySelector("div[aria-label=Menu] nav[aria-label=Main]")).not.toBeNull();
+    expect(wrapper.element.querySelector("aside")).toBeNull();
     expect(wrapper.element.querySelector("main#main")?.getAttribute("tabindex")).toBe("-1");
     expect(wrapper.find("[data-testid=shell-menu-open]").exists()).toBe(false);
     expect(wrapper.get("[data-testid=shell-title]").text()).toBe("Alpha");

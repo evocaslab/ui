@@ -152,6 +152,8 @@ export interface ShellText {
   navClose: string;
   navMenu: string;
   skipToContent: string;
+  skipToMenu: string;
+  shortcutsSingleKeys: string;
   searchOpen: string;
   detailsEmpty: string;
   submitHint: string;
@@ -310,6 +312,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   paletteResults: "{n} commands",
   shortcutsTitle: "Keyboard shortcuts",
   shortcutsEmpty: "No shortcuts are registered.",
+  shortcutsSingleKeys: "Single-key shortcuts",
   close: "Close",
   showPassword: "Show the password",
   hidePassword: "Hide the password",
@@ -392,6 +395,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   navClose: "Close the menu",
   navMenu: "Menu",
   skipToContent: "Skip to content",
+  skipToMenu: "Skip to menu",
   searchOpen: "Search",
   detailsEmpty: "Not set",
   submitHint: "Enter or Ctrl+Enter to {n}",

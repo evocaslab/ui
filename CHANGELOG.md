@@ -8,6 +8,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Roving focus, skip links and switchable shortcuts (B-261204-nav-roving-focus-and-skip-links, shell v2 slice 4):
+  `UiNav` is one Tab stop (the last focused entry, else the current one, else the first); Up/Down/Home/End move over
+  links and group buttons, Right opens a closed group or entry (focus stays) or moves into an open one, Left closes it
+  or moves to the parent, and typing letters jumps to the next entry that starts with them. `UiAppShell` adds "Skip to
+  menu" (text `skipToMenu`; it opens a closed drawer first; exposed `focusMenu`) after "Skip to content", and the menu
+  wrapper is a `div` with `role="group"` instead of an `aside` (the `nav` is the landmark; a consumer or test that
+  selected `aside` now selects `.ui-shell__rail`). The shortcut registry has `singleKeys` (single-key bindings can be
+  switched off, WCAG 2.1.4; `UiShortcutsHelp` shows the switch, text `shortcutsSingleKeys`), and new `isSingleKey` and
+  `ariaKeyshortcuts`; the shell's search button sets `aria-keyshortcuts` from `searchKeys`.
 - `UiStatCard` `variant="header"` (B-261130-stat-card-header-variant): the `icon` slot becomes a tonal avatar in a title
   row above the value; the accent reads `--ui-stat-accent`, `--ui-stat-attention-accent` (default `--ui-error`) and
   `--ui-stat-error-accent`; the avatar gets a border in forced colours. The default variant is unchanged (additive).

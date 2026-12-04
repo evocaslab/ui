@@ -6,7 +6,8 @@ import ShellIcon from "./nav/ShellIcon.vue";
 import { useRailMode, type MenuMode } from "./nav/rail";
 import "./shell/appShell.css";
 import { useShellText } from "./shell/shellText";
-import { useNavReveal, type RevealSource } from "./shell/navReveal";
+import { ariaKeyshortcuts } from "./shell/shortcuts";
+import { useNavReveal,type RevealSource } from "./shell/navReveal";
 import { useNarrow } from "./shell/useNarrow";
 import type { VersionDetail } from "./shell/version";
 import UiNavFooter from "./UiNavFooter.vue";
@@ -22,8 +23,9 @@ import UiNavFooter from "./UiNavFooter.vue";
  * default: `title` as a paragraph, not a heading, the page keeps its own h1), the `actions` slot (page actions), the
  * search button (`search`, emits `search`; open `UiCommandPalette` from it; `searchKeys` shows the shortcut),
  * then `status` (sync, notifications), `tools` (quick language/theme) and `user` (`UiUserMenu`).
- * Landmarks and focus order: a skip link first (`mainId`), then the bar (banner), the menu (`aside` named by
- * `menuLabel`, holding the `nav`), then `main` (focusable with the skip link or `focusMain`). The drawer: Esc and the
+ * Landmarks and focus order: two skip links first ("Skip to content" to `mainId`, "Skip to menu" to the current entry,
+ * opening the drawer first when the menu is one), then the bar (banner), the menu (a `group` named by `menuLabel`
+ * around the `nav`, which is the landmark), then `main` (focusable with the skip link or `focusMain`). The drawer: Esc and the
  * scrim close it, focus moves in and returns to the button; it closes when `path` changes. While it is open, the skip
  * link, the bar, `main` and the rest of the page are `inert`, so Tab stays in the drawer (its close button and Esc
  * close it). Why 1024 px and not `UiNavDrawer`'s 768 px: the shell puts a rail and a full top bar (title, actions,
@@ -190,7 +192,15 @@ watch(drawer, (isDrawer) => {
 function focusMain(): void {
   main.value?.focus({ preventScroll: true });
 }
-defineExpose({ focusMain, closeDrawer, setMenu });
+/** "Skip to menu": the current entry (else the first link); a closed drawer or hidden menu opens first. */
+async function focusMenu(): Promise<void> {
+  if (drawer.value && !open.value) await openDrawer("click", false);
+  await nextTick();
+  const links = panel.value?.querySelectorAll<HTMLElement>(".ui-nav__link") ?? [];
+  const target = [...links].find((link) => link.getAttribute("aria-current") === "page") ?? links[0] ?? panel.value?.querySelector<HTMLElement>("a, button");
+  target?.focus();
+}
+defineExpose({ focusMain, focusMenu, closeDrawer, setMenu });
 </script>
 
 <template>
@@ -199,6 +209,7 @@ defineExpose({ focusMain, closeDrawer, setMenu });
     :class="{ 'ui-shell--narrow': narrow, 'ui-shell--drawer': drawer, 'ui-shell--hidden': hiddenWide, 'ui-shell--bare': bare, 'ui-shell--collapsed': railCollapsed, 'ui-shell--open': open }"
     @keydown="onKey">
     <a class="ui-shell__skip" :href="`#${mainId}`" :inert="outside" @click.prevent="focusMain">{{ text.skipToContent }}</a>
+    <a v-if="!bare" class="ui-shell__skip" :href="`#${railId}`" :inert="outside" data-testid="shell-skip-menu" @click.prevent="focusMenu">{{ text.skipToMenu }}</a>
     <component :is="embedded ? 'div' : 'header'" class="ui-shell__bar" :inert="outside">
       <button
         v-if="!bare && drawer"
@@ -223,7 +234,7 @@ defineExpose({ focusMain, closeDrawer, setMenu });
         <slot name="title"><p class="ui-shell__title" data-testid="shell-title">{{ title }}</p></slot>
       </div>
       <div v-if="$slots['actions']" class="ui-shell__actions"><slot name="actions" /></div>
-      <button v-if="search" type="button" class="ui-shell__search" data-testid="shell-search" @click="emit('search')">
+      <button v-if="search" type="button" class="ui-shell__search" data-testid="shell-search" :aria-keyshortcuts="searchKeys === undefined ? undefined : ariaKeyshortcuts(searchKeys)" @click="emit('search')">
         <ShellIcon name="search" />
         <span class="ui-shell__search-label">{{ text.searchOpen }}</span>
         <kbd v-if="searchKeys !== undefined" class="ui-shell__search-keys" aria-hidden="true">{{ searchKeys }}</kbd>
@@ -234,12 +245,11 @@ defineExpose({ focusMain, closeDrawer, setMenu });
     <!-- Hidden (wide): no menu in the page until the bar's button opens it as the drawer. -->
     <div v-if="!bare && (!hiddenWide || open)" class="ui-shell__nav" data-testid="shell-nav">
       <button v-if="open && !hiddenWide" type="button" class="ui-shell__scrim" tabindex="-1" :aria-label="text.navClose" @click="closeDrawer()" />
-      <component
-        :is="embedded ? 'div' : 'aside'"
+      <div
         :id="railId"
         ref="panel"
         class="ui-shell__rail"
-        :role="embedded ? 'group' : undefined"
+        role="group"
         :aria-label="menuLabel ?? text.navMenu"
         :inert="drawer && !open ? true : undefined"
         @pointerenter="reveal.enter"
@@ -255,7 +265,7 @@ defineExpose({ focusMain, closeDrawer, setMenu });
         <button v-if="drawer" type="button" class="ui-shell__button ui-shell__close" data-testid="shell-menu-close" :aria-label="text.navClose" @click="closeDrawer()">
           <ShellIcon name="close" />
         </button>
-      </component>
+      </div>
     </div>
     <component :is="embedded ? 'div' : 'main'" :id="mainId" ref="main" tabindex="-1" class="ui-shell__main" :class="contentWidth === 'full' ? undefined : `ui-shell__main--${contentWidth}`" :inert="outside"><slot /></component>
     <div v-if="$slots['footer']" class="ui-shell__footer" :inert="outside"><slot name="footer" /></div>

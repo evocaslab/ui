@@ -2687,7 +2687,7 @@ const createdErrors = computed(() => [...(created.value.length < 12 ? ["Use at l
 
 One keyboard registry: bind shortcuts with useShortcuts, search them and any other command in the palette (Ctrl/Cmd+K), and list them in the help dialog (?). Nothing to keep in a second list.
 
-Exports: `UiCommandPalette`, `UiShortcutsHelp`, `useShortcuts`, `createShortcuts`, `sharedShortcuts`, `filterCommands`, `formatKeys`, `isSubmitShortcut`, `focusFirstField`, `focusFirstError`
+Exports: `UiCommandPalette`, `UiShortcutsHelp`, `useShortcuts`, `createShortcuts`, `sharedShortcuts`, `filterCommands`, `formatKeys`, `ariaKeyshortcuts`, `isSingleKey`, `isSubmitShortcut`, `focusFirstField`, `focusFirstError`
 
 Keyboard:
 
