@@ -19,6 +19,24 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `navModeCompact`, `navModeHover`, `navModeHidden`, `navPin`, `navModeShortcut`. __Migration__: `menu="expanded"` and
   `menu="rail"` still work but are deprecated aliases of `full` and `compact` (removed in a later minor); the shell's
   own collapse row (`data-testid="nav-toggle"`) is replaced by the chooser (`nav-mode`) when the shell is used.
+- Roving focus, skip links and switchable shortcuts (B-261204-nav-roving-focus-and-skip-links, shell v2 slice 4):
+  `UiNav` is one Tab stop (the last focused entry, else the current one, else the first); Up/Down/Home/End move over
+  links and group buttons, Right opens a closed group or entry (focus stays) or moves into an open one, Left closes it
+  or moves to the parent, and typing letters jumps to the next entry that starts with them. `UiAppShell` adds "Skip to
+  menu" (text `skipToMenu`; it opens a closed drawer first; exposed `focusMenu`) after "Skip to content", and the menu
+  wrapper is a `div` with `role="group"` instead of an `aside` (the `nav` is the landmark; a consumer or test that
+  selected `aside` now selects `.ui-shell__rail`). The shortcut registry has `singleKeys` (single-key bindings can be
+  switched off, WCAG 2.1.4; `UiShortcutsHelp` shows the switch, text `shortcutsSingleKeys`), and new `isSingleKey` and
+  `ariaKeyshortcuts`; the shell's search button sets `aria-keyshortcuts` from `searchKeys`.
+- Report a problem (B-261204-problem-report, shell v2 slice 7): `UiProblemReport` (dialog) and the pure
+  `buildProblemReport()`, `problemReportFields()`, `issueLink()`, `redactSecrets()`, `tickedErrors()` and
+  `problemReportAvailable()`. The report prefills app, version, page (only allow-listed query keys), user (email only
+  when the app passes one), browser, viewport, language, time zone, colour scheme, reduced motion, time and optional
+  recent errors; every field is a tick box; `token=`, Bearer, JWT and long base64 values become `[redacted]`. The app
+  sends through its `submit(report)` callback (the library never posts); without it the dialog offers "Copy as text"
+  and a prefilled `issueUrl` link, cut to 6000 characters with a note. `UiErrorSnack` takes `reportable` (a "Report"
+  button, emits `report`) and `UiErrorPage` takes `"report"` in `actions` (emits `report`); both are off by default.
+  New shell text `report`, `problemTitle` ... `problemCut` (override `problemTitle` to rename the dialog).
 
 - `UiRelativeTime` shows the exact time on tap (B-261130-relative-time-tap-exact): a toggletip, so a phone, which has no
   hover, gets it. A tap or Enter/Space opens a `role="tooltip"` bubble in the given `timeZone`; a second tap, Escape or

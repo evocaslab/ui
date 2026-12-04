@@ -367,7 +367,7 @@ The app menu from a definition: groups and items with icons, one level of childr
 
 ### UiNav
 
-The menu of an app, from a definition. `url` is the current route (`route.fullPath`): an entry is current for its whole subtree and with any query string (`/lists` is current on `/lists?status=x` and `/lists/42/edit`), or where its `activeFor` patterns say; the most specific entry wins and carries `aria-current="page"`. Entries the `can` callback refuses are hidden (a refused child adds nothing to a count). Groups are collapsible (the one holding the current entry opens; with `persistKey` each is remembered); `collapsed` is the icon rail: labels stay for assistive tech and as the tooltip. An item may have one level of `items` (children): the link keeps navigating and a button beside it opens the children (disclosure links, not an ARIA menu); the parent of the current child opens. Counts roll up: a closed group, a parent with closed children and every group in the rail show the sum of the counts inside (capped `99+`, a dot when only dots are inside); the full number is in the accessible name, there is no live region; `rollUp: false` on an entry opts it out. Router-agnostic: a plain link emits `navigate` for a normal click; the `link` slot swaps in the router's own link. Up/Down/Home/End move between the visible links. Slots: `icon` (scoped `item`, also for children), `group-icon` (scoped `group`), `link` (scoped `item`, `current`, `href`).
+The menu of an app, from a definition. `url` is the current route (`route.fullPath`): an entry is current for its whole subtree and with any query string (`/lists` is current on `/lists?status=x` and `/lists/42/edit`), or where its `activeFor` patterns say; the most specific entry wins and carries `aria-current="page"`. Entries the `can` callback refuses are hidden (a refused child adds nothing to a count). Groups are collapsible (the one holding the current entry opens; with `persistKey` each is remembered); `collapsed` is the icon rail: labels stay for assistive tech and as the tooltip. An item may have one level of `items` (children): the link keeps navigating and a button beside it opens the children (disclosure links, not an ARIA menu); the parent of the current child opens. Counts roll up: a closed group, a parent with closed children and every group in the rail show the sum of the counts inside (capped `99+`, a dot when only dots are inside); the full number is in the accessible name, there is no live region; `rollUp: false` on an entry opts it out. Router-agnostic: a plain link emits `navigate` for a normal click; the `link` slot swaps in the router's own link. The menu is one Tab stop (the last focused entry, else the current one, else the first) with roving focus: Up/Down/Home/End move between the visible links and group buttons, Right opens a closed group or entry (focus stays) or moves into an open one, Left closes it or moves to the parent, and typing letters jumps to the next entry that starts with them. Slots: `icon` (scoped `item`, also for children), `group-icon` (scoped `group`), `link` (scoped `item`, `current`, `href`).
 
 Usage: `<UiNav>` (demo page: [UiNav, UiNavDrawer](examples.md#uinav-uinavdrawer)).
 
@@ -417,7 +417,7 @@ One frame for the menu and the top bar: a left rail with the brand, the entries 
 
 ### UiAppShell
 
-The frame of every signed-in screen: one top bar and one menu that work together. Wide (from `breakpoint`, default 1024 px) the menu is a left rail with its own header (the brand), the entries and the foot (`UiNavFooter`: version and About, the collapse control); the bar has no menu button. Narrow, the rail becomes an off-canvas drawer opened by the menu button at the start of the bar, which shows the brand mark. The rail header and the bar have the same height and border, so the brand and the title sit on one line. Only one control toggles the menu per width: the bar's button when narrow, the rail's collapse control when wide. Bar, left to right: menu button (narrow), brand (narrow or `bare`), the `title` (a page title or breadcrumb; default: `title` as a paragraph, not a heading, the page keeps its own h1), the `actions` slot (page actions), the search button (`search`, emits `search`; open `UiCommandPalette` from it; `searchKeys` shows the shortcut), then `status` (sync, notifications), `tools` (quick language/theme) and `user` (`UiUserMenu`). Landmarks and focus order: a skip link first (`mainId`), then the bar (banner), the menu (`aside` named by `menuLabel`, holding the `nav`), then `main` (focusable with the skip link or `focusMain`). The drawer: Esc and the scrim close it, focus moves in and returns to the button; it closes when `path` changes. While it is open, the skip link, the bar, `main` and the rest of the page are `inert`, so Tab stays in the drawer (its close button and Esc close it). Why 1024 px and not `UiNavDrawer`'s 768 px: the shell puts a rail and a full top bar (title, actions, search, status, account) side by side, which needs more width than a page with a bare drawer; set `breakpoint` for another split. The wide menu has four modes (`menu`: `full`, `compact` the icon rail, `hover`, `hidden`; the v1 names `expanded` and `rail` still work as aliases for one more minor version). `hover` keeps the icon rail in the page and widens it over the page, never pushing the content, when the pointer rests on it (open after 150 ms, close 300 ms after it left) or a keyboard focus enters it; its pin button (top of the widened menu) switches to `full`. `hidden` takes the menu out of the page and puts the menu button in the bar. Wide, that button reveals the full menu as an overlay that does not push or lock the page: hover (open after 150 ms, close 300 ms after the pointer left the button and the panel) or keyboard focus opens it, a click or tap toggles it (no hover on touch), Enter on a revealed panel keeps it open and moves in, Esc and a press outside close it, and no focus is trapped. Narrow it is the modal drawer. The mode is remembered in this browser under `persistKey` (key `ui.shell.<persistKey>.v2`; the v1 key is read once), in the store you pass as `prefs` (`ShellPrefsStore`, for example per user on a server), or controlled with `v-model:menu` (or the older `collapsed`, which knows only compact and full). The foot has the mode chooser (four radio buttons in a disclosure named "Menu: Compact"); the `[` key switches between the last two modes used (wide screens only). `bare` is the signed-out frame: no menu, the bar keeps the brand and the tools, and the title when you give a `title` or the `title` slot (so a narrow page can drop the menu and keep its heading). The page behind the bar is transparent: `--ui-shell-bg` colours the bar only, `--ui-shell-page-bg` the page (default transparent, so a gradient body shows and axe sees the real background). The footer shows the short version; its tooltip holds the full build stamp; `updateAvailable` puts a dot on its About row. A Vuetify app maps `--ui-shell-bg` and `--ui-shell-rail-bg` to its surface (`rgb(var(--v-theme-surface))`). `embedded` is for a framed preview inside another page: the bar, menu and main drop their page landmarks (banner, complementary, main) so the host page keeps its own. Add `RouteAnnouncer` yourself, it needs your route. `contentWidth` limits the page column: `full` (default), `reading` (`--ui-shell-reading-width`, 48rem) or `form` (`--ui-shell-form-width`, 36rem); an app sets it per route. The `notice` slot is in the grid under the bar and is not sticky: a sticky banner in it sticks at `top: 0` and slides under the sticky bar, so give it `top` = the bar height. Slots: `brand` (scoped `variant`: `auto`, `mark`, `full`), `title`, `actions`, `status`, `tools`, `user`, `nav` (scoped `collapsed`), `rail` (above the foot, scoped `collapsed`), `notice` (a banner under the bar), default (the page), `footer` (under the page), `tabbar` (a `UiTabBar`, shown fixed to the bottom only below `breakpoint`, never when `bare`; the page gets room under it). Style with `--ui-shell-*` variables (see the catalog).
+The frame of every signed-in screen: one top bar and one menu that work together. Wide (from `breakpoint`, default 1024 px) the menu is a left rail with its own header (the brand), the entries and the foot (`UiNavFooter`: version and About, the collapse control); the bar has no menu button. Narrow, the rail becomes an off-canvas drawer opened by the menu button at the start of the bar, which shows the brand mark. The rail header and the bar have the same height and border, so the brand and the title sit on one line. Only one control toggles the menu per width: the bar's button when narrow, the rail's collapse control when wide. Bar, left to right: menu button (narrow), brand (narrow or `bare`), the `title` (a page title or breadcrumb; default: `title` as a paragraph, not a heading, the page keeps its own h1), the `actions` slot (page actions), the search button (`search`, emits `search`; open `UiCommandPalette` from it; `searchKeys` shows the shortcut), then `status` (sync, notifications), `tools` (quick language/theme) and `user` (`UiUserMenu`). Landmarks and focus order: two skip links first ("Skip to content" to `mainId`, "Skip to menu" to the current entry, opening the drawer first when the menu is one), then the bar (banner), the menu (a `group` named by `menuLabel` around the `nav`, which is the landmark), then `main` (focusable with the skip link or `focusMain`). The drawer: Esc and the scrim close it, focus moves in and returns to the button; it closes when `path` changes. While it is open, the skip link, the bar, `main` and the rest of the page are `inert`, so Tab stays in the drawer (its close button and Esc close it). Why 1024 px and not `UiNavDrawer`'s 768 px: the shell puts a rail and a full top bar (title, actions, search, status, account) side by side, which needs more width than a page with a bare drawer; set `breakpoint` for another split. The wide menu has four modes (`menu`: `full`, `compact` the icon rail, `hover`, `hidden`; the v1 names `expanded` and `rail` still work as aliases for one more minor version). `hover` keeps the icon rail in the page and widens it over the page, never pushing the content, when the pointer rests on it (open after 150 ms, close 300 ms after it left) or a keyboard focus enters it; its pin button (top of the widened menu) switches to `full`. `hidden` takes the menu out of the page and puts the menu button in the bar. Wide, that button reveals the full menu as an overlay that does not push or lock the page: hover (open after 150 ms, close 300 ms after the pointer left the button and the panel) or keyboard focus opens it, a click or tap toggles it (no hover on touch), Enter on a revealed panel keeps it open and moves in, Esc and a press outside close it, and no focus is trapped. Narrow it is the modal drawer. The mode is remembered in this browser under `persistKey` (key `ui.shell.<persistKey>.v2`; the v1 key is read once), in the store you pass as `prefs` (`ShellPrefsStore`, for example per user on a server), or controlled with `v-model:menu` (or the older `collapsed`, which knows only compact and full). The foot has the mode chooser (four radio buttons in a disclosure named "Menu: Compact"); the `[` key switches between the last two modes used (wide screens only). `bare` is the signed-out frame: no menu, the bar keeps the brand and the tools, and the title when you give a `title` or the `title` slot (so a narrow page can drop the menu and keep its heading). The page behind the bar is transparent: `--ui-shell-bg` colours the bar only, `--ui-shell-page-bg` the page (default transparent, so a gradient body shows and axe sees the real background). The footer shows the short version; its tooltip holds the full build stamp; `updateAvailable` puts a dot on its About row. A Vuetify app maps `--ui-shell-bg` and `--ui-shell-rail-bg` to its surface (`rgb(var(--v-theme-surface))`). `embedded` is for a framed preview inside another page: the bar, menu and main drop their page landmarks (banner, complementary, main) so the host page keeps its own. Add `RouteAnnouncer` yourself, it needs your route. `contentWidth` limits the page column: `full` (default), `reading` (`--ui-shell-reading-width`, 48rem) or `form` (`--ui-shell-form-width`, 36rem); an app sets it per route. The `notice` slot is in the grid under the bar and is not sticky: a sticky banner in it sticks at `top: 0` and slides under the sticky bar, so give it `top` = the bar height. Slots: `brand` (scoped `variant`: `auto`, `mark`, `full`), `title`, `actions`, `status`, `tools`, `user`, `nav` (scoped `collapsed`), `rail` (above the foot, scoped `collapsed`), `notice` (a banner under the bar), default (the page), `footer` (under the page), `tabbar` (a `UiTabBar`, shown fixed to the bottom only below `breakpoint`, never when `bare`; the page gets room under it). Style with `--ui-shell-*` variables (see the catalog).
 
 Usage: `<UiAppShell>` (demo page: [UiAppShell, UiNavFooter](examples.md#uiappshell-uinavfooter)).
 
@@ -1100,7 +1100,7 @@ Events: `update:modelValue`
 
 ### UiShortcutsHelp
 
-The keyboard shortcuts help: a dialog (`v-model` is open) that lists every shortcut registered in `registry` (default: the shared one `useShortcuts` fills), grouped by `Shortcut.group` and written as key caps. It reads the registry, so a shortcut an app or a page adds shows up with no second list to keep. Bind it to "?" with a shortcut of your own. Texts come from `uiShellConfigKey`.
+The keyboard shortcuts help: a dialog (`v-model` is open) that lists every shortcut registered in `registry` (default: the shared one `useShortcuts` fills), grouped by `Shortcut.group` and written as key caps. It reads the registry, so a shortcut an app or a page adds shows up with no second list to keep. Bind it to "?" with a shortcut of your own. When any shortcut is a single key it offers a switch that turns those off (`registry.singleKeys`, WCAG 2.1.4); the keys show as `kbd` caps. Texts come from `uiShellConfigKey`.
 
 Usage: `<UiShortcutsHelp>` (demo page: [UiCommandPalette, UiShortcutsHelp, useShortcuts](examples.md#uicommandpalette-uishortcutshelp-useshortcuts)).
 
@@ -1267,7 +1267,7 @@ Full-page states for not found, offline, error and forbidden with plain words an
 
 ### UiErrorPage
 
-A full-page state for `kind`: "not-found", "offline", "error" or "forbidden", each with a title and a text in plain words (override with `title` and `text`). Actions: `retry` (default for offline and error) and `home` (default for not-found, forbidden and error) emit `retry` / `home`; `actions` picks them, the `actions` slot replaces the buttons (or add to them) and the `illustration` slot holds a decorative picture. `headingLevel` sets the title's `h` level (1).
+A full-page state for `kind`: "not-found", "offline", "error" or "forbidden", each with a title and a text in plain words (override with `title` and `text`). Actions: `retry` (default for offline and error) and `home` (default for not-found, forbidden and error) emit `retry` / `home`; `actions` picks them, the `actions` slot replaces the buttons (or add to them) and the `illustration` slot holds a decorative picture. `"report"` in `actions` adds a "Report" button (emits `report`; the app opens `UiProblemReport` with this error ticked); it is never a default. `headingLevel` sets the title's `h` level (1).
 
 Usage: `<UiErrorPage>` (demo page: [UiErrorPage, UiOfflineBanner, useOnline](examples.md#uierrorpage-uiofflinebanner-useonline)).
 
@@ -1276,10 +1276,10 @@ Usage: `<UiErrorPage>` (demo page: [UiErrorPage, UiOfflineBanner, useOnline](exa
 | `kind` | `ErrorPageKind` |  | yes |
 | `title` | `string \| undefined` |  |  |
 | `text` | `string \| undefined` |  |  |
-| `actions` | `readonly ("retry" \| "home")[] \| undefined` |  |  |
+| `actions` | `readonly ("retry" \| "home" \| "report")[] \| undefined` |  |  |
 | `heading-level` | `1 \| 2 \| 3` | `1` |  |
 
-Events: `retry`, `home`
+Events: `retry`, `home`, `report`
 
 Slots: `illustration`, `actions`
 
@@ -2040,15 +2040,16 @@ One error message at the bottom of the screen that stays until the user closes i
 
 ### UiErrorSnack
 
-One error message pinned to the bottom of the screen. It stays until it is closed: a timed message can vanish before a screen reader or a slow reader gets to it. `v-model` is the message; an empty string hides it, and the Close button (at least 44 px) sets it back to `""`. It is an `alert`, so it is announced at once. Customize with `--ui-snack-bg` and `--ui-snack-fg`. For messages that may expire use the toast host instead. The `alert` region stays in the page while empty, so the first message is announced too (some screen readers skip a region inserted with its text).
+One error message pinned to the bottom of the screen. It stays until it is closed: a timed message can vanish before a screen reader or a slow reader gets to it. `v-model` is the message; an empty string hides it, and the Close button (at least 44 px) sets it back to `""`. It is an `alert`, so it is announced at once. Customize with `--ui-snack-bg` and `--ui-snack-fg`. For messages that may expire use the toast host instead. The `alert` region stays in the page while empty, so the first message is announced too (some screen readers skip a region inserted with its text). `reportable` adds a "Report" button before Close that emits `report` with the message (the app opens `UiProblemReport` with that error ticked); the snack stays until the user closes it.
 
 Usage: `<UiErrorSnack>` (demo page: [UiErrorSnack](examples.md#uierrorsnack)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
+| `reportable` | `boolean` | `false` |  |
 | `model-value` | `string` | `""` |  |
 
-Events: `update:modelValue`
+Events: `report`, `update:modelValue`
 
 Keyboard:
 
@@ -2058,6 +2059,39 @@ Accessibility:
 
 - It is role=alert, so it is announced at once, and it has no timeout: a timed message can vanish before a screen reader gets to it.
 - Close is a real button of at least 44 px; the colours are --ui-snack-bg / --ui-snack-fg with a contrast of at least 4.5:1.
+
+## UiProblemReport, buildProblemReport
+
+A "Report a problem" dialog prefilled with version, page, user, browser and recent errors (every field can be unticked, secrets are redacted); the app sends it through its own submit callback, or the user copies it or opens a prefilled issue link.
+
+### UiProblemReport
+
+"Report a problem": a dialog that prefills what a fixer needs (version, page, user, browser, viewport, language, time zone, time, and the recent `source.errors`) from `source`, and lets the user write "What happened?" and "What did you expect?", see every prefilled field in a disclosure and untick any of them; errors are tick boxes, off unless the app marks one `ticked`. Secret-looking values are redacted before they are shown. The library never posts: `submit(report)` is the app's callback (resolve `{ id?, url? }`, reject on failure; a failure keeps the dialog and the text and shows an alert). Without `submit` the dialog offers "Copy as text" and, with `issueUrl`, a link to a prefilled new issue (`title` and `body` query parameters; a long report is cut and the dialog says so). Show the entry button only when `problemReportAvailable({ submit, issueUrl })` is true. Emits `sent` with the `submit` result. `v-model` is open; `title` overrides the "Report a problem" text.
+
+Usage: `<UiProblemReport>` (demo page: [UiProblemReport, buildProblemReport](examples.md#uiproblemreport-buildproblemreport)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `source` | `ProblemReportSource` |  | yes |
+| `submit` | `((report: ProblemReport) => Promise<{ id?: string \| undefined; url?: string \| undefined } \| undefined>) \| undefined` |  |  |
+| `issue-url` | `string \| undefined` |  |  |
+| `title` | `string \| undefined` |  |  |
+| `model-value` | `boolean` | `false` | yes |
+
+Events: `sent`, `update:modelValue`
+
+Keyboard:
+
+- Tab: What happened, What did you expect, the disclosure (Enter or Space opens it), each tick box (Space toggles), Copy as text, Close, Send report.
+- The focus starts in What happened. Esc closes (not while sending) and focus returns to the opener.
+- A shortcut (useShortcuts, for example Alt+Shift+R) and a command palette entry open it; UiErrorSnack reportable and UiErrorPage actions "report" emit report.
+
+Accessibility:
+
+- A labelled role=dialog; the two text areas have visible labels; a missing description is an error text on the field, focus moves to it.
+- Every prefilled field is a real checkbox in a disclosure (details/summary), so what is sent is readable and optional.
+- A failed send is a role=alert and keeps the text; a sent report and the copy result are announced in a role=status region.
+- The dialog never posts anything itself and adds no email unless the app passes one.
 
 ## UiTotpSetup, UiServerOlderNotice
 

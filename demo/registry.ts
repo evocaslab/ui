@@ -677,11 +677,13 @@ export const pages: readonly DemoPage[] = [
       "sharedShortcuts",
       "filterCommands",
       "formatKeys",
+      "ariaKeyshortcuts",
+      "isSingleKey",
       "isSubmitShortcut",
       "focusFirstField",
       "focusFirstError",
     ],
-    advanced: ["createShortcuts", "sharedShortcuts", "filterCommands", "formatKeys", "isSubmitShortcut", "focusFirstField", "focusFirstError"],
+    advanced: ["createShortcuts", "sharedShortcuts", "filterCommands", "formatKeys", "ariaKeyshortcuts", "isSingleKey", "isSubmitShortcut", "focusFirstField", "focusFirstError"],
     examples: ["CommandPaletteExample.vue"],
     keyboard: [
       "Ctrl/Cmd+K opens the palette; type to filter, Arrow Up/Down, Home and End move, Enter runs, Esc closes.",
@@ -1058,6 +1060,25 @@ export const pages: readonly DemoPage[] = [
     a11y: [
       "It is role=alert, so it is announced at once, and it has no timeout: a timed message can vanish before a screen reader gets to it.",
       "Close is a real button of at least 44 px; the colours are --ui-snack-bg / --ui-snack-fg with a contrast of at least 4.5:1.",
+    ],
+  },
+  {
+    slug: "problem-report",
+    title: "UiProblemReport, buildProblemReport",
+    summary: "A \"Report a problem\" dialog prefilled with version, page, user, browser and recent errors (every field can be unticked, secrets are redacted); the app sends it through its own submit callback, or the user copies it or opens a prefilled issue link.",
+    exports: ["UiProblemReport", "buildProblemReport", "problemReportFields", "problemReportAvailable", "tickedErrors", "redactSecrets", "issueLink"],
+    advanced: ["buildProblemReport", "problemReportFields", "problemReportAvailable", "tickedErrors", "redactSecrets", "issueLink"],
+    examples: ["ProblemReportExample.vue"],
+    keyboard: [
+      "Tab: What happened, What did you expect, the disclosure (Enter or Space opens it), each tick box (Space toggles), Copy as text, Close, Send report.",
+      "The focus starts in What happened. Esc closes (not while sending) and focus returns to the opener.",
+      "A shortcut (useShortcuts, for example Alt+Shift+R) and a command palette entry open it; UiErrorSnack reportable and UiErrorPage actions \"report\" emit report.",
+    ],
+    a11y: [
+      "A labelled role=dialog; the two text areas have visible labels; a missing description is an error text on the field, focus moves to it.",
+      "Every prefilled field is a real checkbox in a disclosure (details/summary), so what is sent is readable and optional.",
+      "A failed send is a role=alert and keeps the text; a sent report and the copy result are announced in a role=status region.",
+      "The dialog never posts anything itself and adds no email unless the app passes one.",
     ],
   },
   {

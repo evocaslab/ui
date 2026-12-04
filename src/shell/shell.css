@@ -184,6 +184,21 @@
   box-shadow: var(--ui-shadow-raised, 0 2px 8px rgb(0 0 0 / 25%));
 }
 .ui-snack__text { flex: 1; overflow-wrap: anywhere; }
+.ui-snack__report { min-width: 44px; min-height: 44px; padding: 0 0.75rem; border: 1px solid currentColor; border-radius: var(--ui-field-radius, 6px); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.ui-snack__report:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
+.ui-snack__report:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+
+.ui-problem__details { margin-block: 0.25rem 0.5rem; }
+.ui-problem__details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.ui-problem__details summary:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-problem__list { list-style: none; margin: 0; padding: 0; }
+.ui-problem__row { display: flex; align-items: flex-start; gap: 0.5rem; min-height: 44px; padding-block: 0.5rem; cursor: pointer; }
+.ui-problem__row input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; }
+.ui-problem__value { overflow-wrap: anywhere; }
+.ui-problem__heading { margin: 0.5rem 0 0; font-weight: 600; }
+.ui-problem__note { min-height: 1.25rem; margin: 0.5rem 0 0; font-size: 0.875rem; }
+.ui-problem__error { margin: 0.5rem 0 0; padding: 0.5rem 0.75rem; border: 2px solid currentColor; border-radius: var(--ui-field-radius, 6px); color: var(--ui-error, #b3261e); font-weight: 600; }
+.ui-problem__done p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
 .ui-snack__close { min-width: 44px; min-height: 44px; padding: 0 0.75rem; border: 1px solid currentColor; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .ui-snack__close:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
 .ui-snack__close:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
