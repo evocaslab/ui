@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiStatCard` `variant="header"` (B-261130-stat-card-header-variant): the `icon` slot becomes a tonal avatar in a title
+  row above the value; the accent reads `--ui-stat-accent`, `--ui-stat-attention-accent` (default `--ui-error`) and
+  `--ui-stat-error-accent`; the avatar gets a border in forced colours. The default variant is unchanged (additive).
 - `UiPinnedLinks`: arrow keys, Home and End step between the pin links (B-261203-ui-pinned-pages-component); a test
   that Enter is left to the link, and tablet-width (768 px) baselines in light and dark (B-261204-pinned-links-arrows-tablet).
 - Brand kit (B-261203-ui-brandkit-readme-docs-registry, slice 1): a dark-theme full logo used by the README through

@@ -12,6 +12,10 @@ import { useShellText } from "./shell/shellText";
  * (replaces `note`; chips, a sparkline) and `default` (below the caption; chips) and `actions` (a footer row).
  * `valueTestid` sets a `data-testid` on the value. Customize with `--ui-stat-radius`.
  *
+ * `variant="header"`: the `icon` slot is a tonal avatar and the label a title row above the value. The accent comes
+ * from `--ui-stat-accent` (default: the text colour); `attention` switches it to `--ui-stat-attention-accent` (default
+ * `--ui-error`), and an `error` message uses `--ui-stat-error-accent`. In forced colours the avatar gets a border.
+ *
  * Interactive: `href` makes the whole card a link (`<a>`); a `click` listener or `pressed` makes it a button
  * (`<button type="button">`), and `pressed` adds `aria-pressed` for a card that filters a list (the active card gets
  * an inset border and a tint, not only a colour). The name is read from the content: label, value, note. In these
@@ -25,6 +29,8 @@ const props = withDefaults(
     value?: string | number | undefined;
     note?: string | undefined;
     attention?: boolean;
+    /** `header` draws the `icon` slot as a tonal avatar in a title row above the value; default is the plain card. */
+    variant?: "default" | "header";
     loading?: boolean;
     error?: string | undefined;
     valueTestid?: string | undefined;
@@ -59,7 +65,7 @@ function onRootClick(event: MouseEvent): void {
   <component
     :is="tag"
     class="ui-stat"
-    :class="{ 'ui-stat--attention': attention === true, 'ui-stat--interactive': mode !== 'group', 'ui-stat--pressed': pressed === true }"
+    :class="{ 'ui-stat--header': variant === 'header', 'ui-stat--attention': attention === true, 'ui-stat--interactive': mode !== 'group', 'ui-stat--pressed': pressed === true }"
     v-bind="rootAttrs"
     :aria-busy="loading === true ? 'true' : undefined"
     @click="onRootClick"
