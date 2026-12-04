@@ -339,6 +339,6 @@ describe("shell stylesheet", () => {
     expect(/\.ui-shell__bar \{([^}]*)\}/.exec(css)?.[1]).toContain("min-height: var(--ui-shell-bar-h)");
     expect(/\.ui-shell__rail-head \{([^}]*)\}/.exec(css)?.[1]).toContain("min-height: var(--ui-shell-bar-h)");
     expect(css).toMatch(/\.ui-shell__rail-head \{[^}]*border-bottom: 1px solid var\(--ui-shell-border-color\)/);
-    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.ui-shell--narrow \.ui-shell__rail \{ transition: none/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.ui-shell--narrow \.ui-shell__rail, [^}]*transition: none/);
   });
 });

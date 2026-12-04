@@ -7,9 +7,10 @@ import { useRailMode, type MenuMode } from "./nav/rail";
 import "./shell/appShell.css";
 import { useShellText } from "./shell/shellText";
 import { useNavReveal, type RevealSource } from "./shell/navReveal";
-import { useNarrow } from "./shell/useNarrow";
+import { resolveEdges, useBand, type ShellBands } from "./shell/useBand";
 import type { VersionDetail } from "./shell/version";
 import UiNavFooter from "./UiNavFooter.vue";
+import UiTabBar, { type TabBarItem } from "./UiTabBar.vue";
 
 /**
  * The frame of every signed-in screen: one top bar and one menu that work together. Wide (from `breakpoint`, default
@@ -45,6 +46,13 @@ import UiNavFooter from "./UiNavFooter.vue";
  * `contentWidth` limits the page column: `full` (default), `reading` (`--ui-shell-reading-width`, 48rem) or `form`
  * (`--ui-shell-form-width`, 36rem); an app sets it per route. The `notice` slot is in the grid under the bar and is not
  * sticky: a sticky banner in it sticks at `top: 0` and slides under the sticky bar, so give it `top` = the bar height.
+ * Bands: `bands` (`{ tablet: 600, desktop: 1024 }`; `breakpoint` is the older name of `bands.desktop`). Under `tablet` it is a
+ * phone (the drawer and the tab bar), from `tablet` to under `desktop` a tablet (the icon rail stays in the page; hover,
+ * keyboard focus or the menu button widens it over the page, Esc and a press outside close it), from `desktop` the
+ * wide layout. `side="end"` puts the menu on the end side (mirrored with logical properties, so right-to-left flips
+ * it again); the DOM and focus order do not change. `tabs` (from `navTabs(groups)`: the entries with `tabbar: true`) builds
+ * the phone tab bar from the same definition as the menu, `tabActive` is the current id, `tab-icon` draws an icon,
+ * `navigate` is a click; a `tabbar` slot replaces it.
  * Slots: `brand` (scoped `variant`: `auto`, `mark`, `full`), `title`, `actions`, `status`, `tools`, `user`, `nav`
  * (scoped `collapsed`), `rail` (above the foot, scoped `collapsed`), `notice` (a banner under the bar), default
  * (the page), `footer` (under the page), `tabbar` (a `UiTabBar`, shown fixed to the bottom only below `breakpoint`,
@@ -54,7 +62,11 @@ const props = withDefaults(
   defineProps<{
     title?: string | undefined;
     bare?: boolean;
-    breakpoint?: number;
+    breakpoint?: number | undefined;
+    bands?: ShellBands | undefined;
+    side?: "start" | "end";
+    tabs?: readonly TabBarItem[] | undefined;
+    tabActive?: string | undefined;
     collapsed?: boolean | undefined;
     menu?: MenuMode | undefined;
     persistKey?: string;
@@ -72,7 +84,11 @@ const props = withDefaults(
   {
     title: undefined,
     bare: false,
-    breakpoint: 1024,
+    breakpoint: undefined,
+    bands: undefined,
+    side: "start",
+    tabs: undefined,
+    tabActive: undefined,
     collapsed: undefined,
     menu: undefined,
     persistKey: "nav",
@@ -88,7 +104,7 @@ const props = withDefaults(
     contentWidth: "full",
   },
 );
-const emit = defineEmits<{ "update:collapsed": [value: boolean]; "update:menu": [value: MenuMode]; about: []; search: [] }>();
+const emit = defineEmits<{ "update:collapsed": [value: boolean]; "update:menu": [value: MenuMode]; about: []; search: []; navigate: [item: TabBarItem] }>();
 defineSlots<{
   brand?: (props: { variant: "auto" | "mark" | "full" }) => unknown;
   title?: () => unknown;
@@ -102,9 +118,13 @@ defineSlots<{
   default?: () => unknown;
   footer?: () => unknown;
   tabbar?: () => unknown;
+  "tab-icon"?: (props: { item: TabBarItem }) => unknown;
 }>();
 const text = useShellText();
-const narrow = useNarrow(props.breakpoint);
+const band = useBand(resolveEdges(props.bands, props.breakpoint));
+/** A phone: the menu is a modal drawer. */
+const narrow = computed(() => band.value === "phone");
+const tablet = computed(() => band.value === "tablet");
 const rail = useRailMode(props.persistKey);
 const railId = `ui-shell-rail-${useId()}`;
 const open = ref(false);
@@ -121,19 +141,30 @@ const mode = computed<MenuMode>(() => {
 /** The menu is an off-canvas drawer: always when narrow, and when wide in `hidden` mode. */
 const hiddenWide = computed(() => mode.value === "hidden" && !narrow.value);
 const drawer = computed(() => narrow.value || hiddenWide.value);
-/** The icon rail applies to the wide menu only; the drawer is always the full menu. */
-const railCollapsed = computed(() => mode.value === "rail" && !narrow.value);
+/** A tablet with a menu in the page: the icon rail, which widens over the page on hover, focus or the menu button. */
+const tabletRail = computed(() => tablet.value && !hiddenWide.value);
+/** The icon rail takes the narrow grid column: the user's `rail` mode on a desktop, always on a tablet. */
+const railBox = computed(() => !narrow.value && !hiddenWide.value && (mode.value === "rail" || tablet.value));
+/** The entries show as icons only: the rail box, except while a tablet's overlay is open. */
+const railCollapsed = computed(() => railBox.value && !(tabletRail.value && open.value));
 const showAbout = computed(() => props.aboutButton ?? props.version !== undefined);
 /** While the modal drawer is open (narrow), everything outside it is inert, so Tab stays in the drawer. */
-const outside = computed(() => (open.value && !hiddenWide.value ? true : undefined));
-/** Hidden and wide: the panel is an overlay that hover or focus on the menu button opens; it is not modal. */
+const outside = computed(() => (open.value && narrow.value ? true : undefined));
+/** Hidden and wide, or a tablet's rail: the panel is an overlay that hover or focus opens; it is not modal. */
 const reveal = useNavReveal({
-  active: hiddenWide,
+  active: computed(() => hiddenWide.value || tabletRail.value),
   open,
   show: (source) => void openDrawer(source, false),
   hide: () => closeDrawer(panel.value?.contains(document.activeElement) === true),
   inside: (node) => node instanceof Node && (panel.value?.contains(node) === true || burger.value?.contains(node) === true),
 });
+/** A tablet's rail is in the page, so focus inside it (the keyboard) opens the overlay; a press does not. */
+function onPanelFocus(): void {
+  if (tabletRail.value) reveal.focus();
+}
+function onPanelPress(): void {
+  if (tabletRail.value) reveal.press();
+}
 
 function setMenu(next: MenuMode): void {
   rail.mode.value = next;
@@ -183,8 +214,11 @@ watch(
     if (value !== undefined) rail.mode.value = value;
   },
 );
-watch(drawer, (isDrawer) => {
-  if (!isDrawer) open.value = false;
+watch(band, () => {
+  open.value = false;
+});
+watch(hiddenWide, () => {
+  open.value = false;
 });
 
 function focusMain(): void {
@@ -196,12 +230,22 @@ defineExpose({ focusMain, closeDrawer, setMenu });
 <template>
   <div
     class="ui-shell"
-    :class="{ 'ui-shell--narrow': narrow, 'ui-shell--drawer': drawer, 'ui-shell--hidden': hiddenWide, 'ui-shell--bare': bare, 'ui-shell--collapsed': railCollapsed, 'ui-shell--open': open }"
+    :class="{
+      'ui-shell--narrow': narrow,
+      'ui-shell--tablet': tabletRail,
+      'ui-shell--end': side === 'end',
+      'ui-shell--drawer': drawer,
+      'ui-shell--hidden': hiddenWide,
+      'ui-shell--bare': bare,
+      'ui-shell--collapsed': railBox,
+      'ui-shell--icons': railCollapsed,
+      'ui-shell--open': open,
+    }"
     @keydown="onKey">
     <a class="ui-shell__skip" :href="`#${mainId}`" :inert="outside" @click.prevent="focusMain">{{ text.skipToContent }}</a>
     <component :is="embedded ? 'div' : 'header'" class="ui-shell__bar" :inert="outside">
       <button
-        v-if="!bare && drawer"
+        v-if="!bare && (drawer || tabletRail)"
         ref="burger"
         type="button"
         class="ui-shell__button"
@@ -233,7 +277,7 @@ defineExpose({ focusMain, closeDrawer, setMenu });
     <div v-if="$slots['notice']" class="ui-shell__notice" :inert="outside"><slot name="notice" /></div>
     <!-- Hidden (wide): no menu in the page until the bar's button opens it as the drawer. -->
     <div v-if="!bare && (!hiddenWide || open)" class="ui-shell__nav" data-testid="shell-nav">
-      <button v-if="open && !hiddenWide" type="button" class="ui-shell__scrim" tabindex="-1" :aria-label="text.navClose" @click="closeDrawer()" />
+      <button v-if="open && narrow" type="button" class="ui-shell__scrim" tabindex="-1" :aria-label="text.navClose" @click="closeDrawer()" />
       <component
         :is="embedded ? 'div' : 'aside'"
         :id="railId"
@@ -244,12 +288,14 @@ defineExpose({ focusMain, closeDrawer, setMenu });
         :inert="drawer && !open ? true : undefined"
         @pointerenter="reveal.enter"
         @pointerleave="reveal.leave"
+        @pointerdown="onPanelPress"
+        @focusin="onPanelFocus"
         @focusout="reveal.focusout">
         <div class="ui-shell__rail-head"><slot name="brand" :variant="railCollapsed ? 'mark' : 'full'" /></div>
         <div class="ui-shell__rail-body"><slot name="nav" :collapsed="railCollapsed" /></div>
         <div class="ui-shell__rail-foot">
           <slot name="rail" :collapsed="railCollapsed" />
-          <UiNavFooter :version="version" :about="showAbout" :collapsed="railCollapsed" :collapsible="!drawer" :update-available="updateAvailable" @about="emit('about')" @toggle="toggleRail" />
+          <UiNavFooter :version="version" :about="showAbout" :collapsed="railCollapsed" :collapsible="!drawer && !tablet" :update-available="updateAvailable" @about="emit('about')" @toggle="toggleRail" />
         </div>
         <!-- Last in the DOM: the first Tab stop of an opened drawer is the menu; CSS places the button at the top. -->
         <button v-if="drawer" type="button" class="ui-shell__button ui-shell__close" data-testid="shell-menu-close" :aria-label="text.navClose" @click="closeDrawer()">
@@ -259,6 +305,12 @@ defineExpose({ focusMain, closeDrawer, setMenu });
     </div>
     <component :is="embedded ? 'div' : 'main'" :id="mainId" ref="main" tabindex="-1" class="ui-shell__main" :class="contentWidth === 'full' ? undefined : `ui-shell__main--${contentWidth}`" :inert="outside"><slot /></component>
     <div v-if="$slots['footer']" class="ui-shell__footer" :inert="outside"><slot name="footer" /></div>
-    <div v-if="$slots['tabbar'] && narrow && !bare" class="ui-shell__tabbar" data-testid="shell-tabbar" :inert="outside"><slot name="tabbar" /></div>
+    <div v-if="($slots['tabbar'] || (tabs !== undefined && tabs.length > 0)) && narrow && !bare" class="ui-shell__tabbar" data-testid="shell-tabbar" :inert="outside">
+      <slot name="tabbar">
+        <UiTabBar :items="tabs ?? []" :active="tabActive" :label="text.navTabs" @navigate="emit('navigate', $event)">
+          <template #icon="{ item }"><slot name="tab-icon" :item="item" /></template>
+        </UiTabBar>
+      </slot>
+    </div>
   </div>
 </template>

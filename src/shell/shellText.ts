@@ -151,6 +151,7 @@ export interface ShellText {
   navOpen: string;
   navClose: string;
   navMenu: string;
+  navTabs: string;
   skipToContent: string;
   searchOpen: string;
   detailsEmpty: string;
@@ -391,6 +392,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   navOpen: "Open the menu",
   navClose: "Close the menu",
   navMenu: "Menu",
+  navTabs: "Sections",
   skipToContent: "Skip to content",
   searchOpen: "Search",
   detailsEmpty: "Not set",

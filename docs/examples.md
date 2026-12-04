@@ -1639,7 +1639,7 @@ const view = ref<"table" | "cards" | "board">("table");
 
 The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.
 
-Exports: `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId`, `activeNavGroupId`, `activeNavParentId`, `rollUpBadges`, `capBadge`, `pathOf`, `useRailMode`
+Exports: `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId`, `activeNavGroupId`, `activeNavParentId`, `rollUpBadges`, `capBadge`, `navTabs`, `pathOf`, `useRailMode`
 
 Keyboard:
 
