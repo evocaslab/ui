@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiStatCard` `variant="header"` (B-261130-stat-card-header-variant): the `icon` slot becomes a tonal avatar in a title
+  row above the value; the accent reads `--ui-stat-accent`, `--ui-stat-attention-accent` (default `--ui-error`) and
+  `--ui-stat-error-accent`; the avatar gets a border in forced colours. The default variant is unchanged (additive).
 - Nav icons, children and badge roll-up (B-261204-nav-icons-nesting-rollup, shell v2 slice 3): `NavGroup` and
   `NavItem` take `icon` (a key for the new `group-icon` slot and the existing `icon` slot); an item takes one level of
   `items` (a link plus a toggle button with `aria-expanded`, not an ARIA menu; the parent of the current child opens).
