@@ -173,7 +173,7 @@ export const pages: readonly DemoPage[] = [
     slug: "list-toolbar-parts",
     title: "UiFiltersPanel, UiQuickFilters, UiViewMenu",
     summary:
-      "The list toolbar in four labelled groups (find, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px.",
+      "The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px.",
     exports: ["UiFiltersPanel", "UiQuickFilters", "UiViewMenu"],
     examples: ["ListToolbarPartsExample.vue"],
     keyboard: [

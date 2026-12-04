@@ -6,8 +6,17 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.64.0] - 2026-12-04
+
 ### Added
 
+- Concentric radii rule (B-261201-ui-nested-radius-tokens, first slice): `DESIGN.md` names the nested-corner formula
+  and its floor; `tests/radiusLiterals.test.ts` keeps the count of literal radii in `src/` from growing; the card
+  variant of `UiCollapsible` reads `--ui-card-radius` (fallback 8px, no visual change).
+- `UiListToolbar` "More filters (n)" (B-261203-saved-views-panel-v2, slice 6): once some filters are hidden through the
+  shown-filters chooser, its button reads "More filters (n)" with the number of hidden ones, else "Shown filters". A
+  filter holding a value stays on, so a value is never invisible. New text key `moreFilters` (English, Ukrainian,
+  Russian).
 - `UiAppShell` hidden menu mode, reveal on hover (B-261203-ui-nav-hover-reveal-mode): wide, `menu="hidden"` leaves one
   menu button in the bar; hover (opens after 150 ms, closes 300 ms after the pointer left the button and the panel) or
   keyboard focus on it opens the full menu as an overlay that neither pushes nor locks the page. A tap or click
@@ -20,6 +29,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - Toasts (B-261203-toast-adoption-in-apps, slice 1): `pushUndo(message, undo, { label, durationMs })` for a delete
   that can be reverted (10 s, one Undo), `history` and `clearHistory()` (the last 50 toasts, `historyMax`, kept after
   they close), the exported type `ToastRecord`, and the rules in `docs/design/toasts.md`.
+- `UiListToolbar` has a bordered, labelled "Views" group (B-261203-saved-views-panel-v2, slice 5): the saved views menu,
+  "Reset to default" and "Copy link" moved out of the Find group into `data-group="views"` with its own roving tab
+  stop; Find keeps search, filters and chips. Shell text key `groupViews`. __Behaviour change:__ a test or app CSS that
+  looked for those buttons inside `[data-group="find"]` now finds them in `[data-group="views"]`.
 - The "Modified" badge of a saved view lists what differs (search, sort, filters, layout) and has a "Revert" button;
   `list.changes` and `list.revertActiveView()` (B-261203-saved-views-panel-v2, slice 4).
 - `ListFilter.modes` and `list.filterApplies(key)`: a filter that names the layouts it works in is hidden from the
