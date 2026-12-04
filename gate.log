@@ -1,0 +1,75 @@
+PID=241735
+scripts/quality/gate.sh full
+=== fix-prek ===
+Using CPython 3.14.7
+Creating virtual environment at: .venv
+warning: No `requires-python` value found in the workspace. Defaulting to `>=3.14`.
+Installed 31 packages in 58ms
+uv-lock..................................................................Passed
+check for merge conflicts................................................Passed
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...............................................................Passed
+check toml...............................................................Passed
+check json...............................................................Passed
+check for added large files..............................................Passed
+check that executables have shebangs.....................................Passed
+check that scripts with shebangs are executable..........................Passed
+shellcheck...............................................................Passed
+markdownlint.............................................................Passed
+Format Justfile files....................................................Passed
+Detect hardcoded secrets.................................................Passed
+needs.yaml lint..........................................................Passed
+needs.yaml render is current.............................................Passed
+backlog..................................................................Passed
+changelog released sections match their tags.............................Passed
+gate integrity tests.....................................................Passed
+=== fix-ruff ===
+warning: No `requires-python` value found in the workspace. Defaulting to `>=3.14`.
+100 files left unchanged
+warning: No `requires-python` value found in the workspace. Defaulting to `>=3.14`.
+=== check-ruff ===
+warning: No `requires-python` value found in the workspace. Defaulting to `>=3.14`.
+100 files already formatted
+warning: No `requires-python` value found in the workspace. Defaulting to `>=3.14`.
+All checks passed!
+=== type-hatches ===
+=== architecture ===
+=== pnpm-install ===
+✓ Lockfile passes supply-chain policies (verified 1d ago)
+Lockfile is up to date, resolution step is skipped
+Done in 13ms using pnpm v12.15.0
+=== vue-tsc ===
+=== eslint ===
+
+/home/alirex/dev/hq/repos/evocaslab/ui/.claude/worktrees/agent-a496a5bb6c95bcadf/src/shell/problemReport.ts
+   97:1  error  Function 'readEnvironment' has a complexity of 25. Maximum allowed is 20  complexity
+  192:8  error  Function 'issueLink' has too many parameters (4). Maximum allowed is 3    max-params
+
+✖ 2 problems (2 errors, 0 warnings)
+
+stage eslint failed (exit 1); full output: .quality/logs/eslint.log
+
+Stage summary:
+  fix-prek         2s  ok
+  fix-ruff         0s  ok
+  check-ruff       0s  ok
+  type-hatches     0s  ok
+  architecture     0s  ok
+  pnpm-install     0s  ok
+  vue-tsc         17s  ok
+  eslint           2s  FAIL
+  vitest            -  skipped
+  phone-width       -  skipped
+  pnpm-audit        -  skipped
+  types             -  skipped
+  pytest            -  skipped
+comm: file 2 is not in sorted order
+comm: input is not in sorted order
+
+Fixers changed these files, commit them:
+  gate.log
+  gate.log.stamps
+  src/shell/problemReport.ts
+error: recipe `q-check` failed on line 11 with exit code 1
+EXIT=1

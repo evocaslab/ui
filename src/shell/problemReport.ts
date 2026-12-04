@@ -94,7 +94,7 @@ export interface ProblemReport {
   text: string;
 }
 
-function readEnvironment(given: ProblemReportEnvironment = {}): Required<Omit<ProblemReportEnvironment, "brands">> & { brands: readonly string[] } {
+function readEnvironment(given: ProblemReportEnvironment = {}): { [K in keyof Required<ProblemReportEnvironment>]: NonNullable<ProblemReportEnvironment[K]> } {
   const hasWindow = typeof window !== "undefined";
   const nav: Navigator | undefined = typeof navigator === "undefined" ? undefined : navigator;
   const media = (query: string): boolean => hasWindow && typeof window.matchMedia === "function" && window.matchMedia(query).matches;
