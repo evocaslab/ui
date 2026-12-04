@@ -1265,7 +1265,7 @@ Full-page states for not found, offline, error and forbidden with plain words an
 
 ### UiErrorPage
 
-A full-page state for `kind`: "not-found", "offline", "error" or "forbidden", each with a title and a text in plain words (override with `title` and `text`). Actions: `retry` (default for offline and error) and `home` (default for not-found, forbidden and error) emit `retry` / `home`; `actions` picks them, the `actions` slot replaces the buttons (or add to them) and the `illustration` slot holds a decorative picture. `headingLevel` sets the title's `h` level (1).
+A full-page state for `kind`: "not-found", "offline", "error" or "forbidden", each with a title and a text in plain words (override with `title` and `text`). Actions: `retry` (default for offline and error) and `home` (default for not-found, forbidden and error) emit `retry` / `home`; `actions` picks them, the `actions` slot replaces the buttons (or add to them) and the `illustration` slot holds a decorative picture. `"report"` in `actions` adds a "Report" button (emits `report`; the app opens `UiProblemReport` with this error ticked); it is never a default. `headingLevel` sets the title's `h` level (1).
 
 Usage: `<UiErrorPage>` (demo page: [UiErrorPage, UiOfflineBanner, useOnline](examples.md#uierrorpage-uiofflinebanner-useonline)).
 
@@ -1274,10 +1274,10 @@ Usage: `<UiErrorPage>` (demo page: [UiErrorPage, UiOfflineBanner, useOnline](exa
 | `kind` | `ErrorPageKind` |  | yes |
 | `title` | `string \| undefined` |  |  |
 | `text` | `string \| undefined` |  |  |
-| `actions` | `readonly ("retry" \| "home")[] \| undefined` |  |  |
+| `actions` | `readonly ("retry" \| "home" \| "report")[] \| undefined` |  |  |
 | `heading-level` | `1 \| 2 \| 3` | `1` |  |
 
-Events: `retry`, `home`
+Events: `retry`, `home`, `report`
 
 Slots: `illustration`, `actions`
 
@@ -2038,15 +2038,16 @@ One error message at the bottom of the screen that stays until the user closes i
 
 ### UiErrorSnack
 
-One error message pinned to the bottom of the screen. It stays until it is closed: a timed message can vanish before a screen reader or a slow reader gets to it. `v-model` is the message; an empty string hides it, and the Close button (at least 44 px) sets it back to `""`. It is an `alert`, so it is announced at once. Customize with `--ui-snack-bg` and `--ui-snack-fg`. For messages that may expire use the toast host instead. The `alert` region stays in the page while empty, so the first message is announced too (some screen readers skip a region inserted with its text).
+One error message pinned to the bottom of the screen. It stays until it is closed: a timed message can vanish before a screen reader or a slow reader gets to it. `v-model` is the message; an empty string hides it, and the Close button (at least 44 px) sets it back to `""`. It is an `alert`, so it is announced at once. Customize with `--ui-snack-bg` and `--ui-snack-fg`. For messages that may expire use the toast host instead. The `alert` region stays in the page while empty, so the first message is announced too (some screen readers skip a region inserted with its text). `reportable` adds a "Report" button before Close that emits `report` with the message (the app opens `UiProblemReport` with that error ticked); the snack stays until the user closes it.
 
 Usage: `<UiErrorSnack>` (demo page: [UiErrorSnack](examples.md#uierrorsnack)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
+| `reportable` | `boolean` | `false` |  |
 | `model-value` | `string` | `""` |  |
 
-Events: `update:modelValue`
+Events: `report`, `update:modelValue`
 
 Keyboard:
 
@@ -2056,6 +2057,39 @@ Accessibility:
 
 - It is role=alert, so it is announced at once, and it has no timeout: a timed message can vanish before a screen reader gets to it.
 - Close is a real button of at least 44 px; the colours are --ui-snack-bg / --ui-snack-fg with a contrast of at least 4.5:1.
+
+## UiProblemReport, buildProblemReport
+
+A "Report a problem" dialog prefilled with version, page, user, browser and recent errors (every field can be unticked, secrets are redacted); the app sends it through its own submit callback, or the user copies it or opens a prefilled issue link.
+
+### UiProblemReport
+
+"Report a problem": a dialog that prefills what a fixer needs (version, page, user, browser, viewport, language, time zone, time, and the recent `source.errors`) from `source`, and lets the user write "What happened?" and "What did you expect?", see every prefilled field in a disclosure and untick any of them; errors are tick boxes, off unless the app marks one `ticked`. Secret-looking values are redacted before they are shown. The library never posts: `submit(report)` is the app's callback (resolve `{ id?, url? }`, reject on failure; a failure keeps the dialog and the text and shows an alert). Without `submit` the dialog offers "Copy as text" and, with `issueUrl`, a link to a prefilled new issue (`title` and `body` query parameters; a long report is cut and the dialog says so). Show the entry button only when `problemReportAvailable({ submit, issueUrl })` is true. Emits `sent` with the `submit` result. `v-model` is open; `title` overrides the "Report a problem" text.
+
+Usage: `<UiProblemReport>` (demo page: [UiProblemReport, buildProblemReport](examples.md#uiproblemreport-buildproblemreport)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `source` | `ProblemReportSource` |  | yes |
+| `submit` | `((report: ProblemReport) => Promise<{ id?: string \| undefined; url?: string \| undefined } \| undefined>) \| undefined` |  |  |
+| `issue-url` | `string \| undefined` |  |  |
+| `title` | `string \| undefined` |  |  |
+| `model-value` | `boolean` | `false` | yes |
+
+Events: `sent`, `update:modelValue`
+
+Keyboard:
+
+- Tab: What happened, What did you expect, the disclosure (Enter or Space opens it), each tick box (Space toggles), Copy as text, Close, Send report.
+- The focus starts in What happened. Esc closes (not while sending) and focus returns to the opener.
+- A shortcut (useShortcuts, for example Alt+Shift+R) and a command palette entry open it; UiErrorSnack reportable and UiErrorPage actions "report" emit report.
+
+Accessibility:
+
+- A labelled role=dialog; the two text areas have visible labels; a missing description is an error text on the field, focus moves to it.
+- Every prefilled field is a real checkbox in a disclosure (details/summary), so what is sent is readable and optional.
+- A failed send is a role=alert and keeps the text; a sent report and the copy result are announced in a role=status region.
+- The dialog never posts anything itself and adds no email unless the app passes one.
 
 ## UiTotpSetup, UiServerOlderNotice
 
