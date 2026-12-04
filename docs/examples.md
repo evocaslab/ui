@@ -30,7 +30,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiAppShell, UiNavFooter](#uiappshell-uinavfooter) | One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens. | `UiAppShell`, `UiNavFooter` |
 | [UiTabBar](#uitabbar) | The bottom tab bar of a phone app: links with the current one marked, an optional raised centre action with its own name, 44 px targets and safe-area padding. UiAppShell shows it in its tabbar slot below its breakpoint. | `UiTabBar` |
 | [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle` |
-| [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings` |
+| [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard` |
 | [UiThemeSwitch, useTheme](#uithemeswitch-usetheme) | Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script. | `UiThemeSwitch`, `useTheme`, `themeInitScript` |
 | [UiLanguageSwitch, useLocale](#uilanguageswitch-uselocale) | Pick the language: the stored choice, else the best browser match (uk-UA gives uk), else a fallback; remembered per browser (and per account through save/load) and written to <html lang>. | `UiLanguageSwitch`, `useLocale`, `pickLocale` |
 | [UiTabs, useTabQuery](#uitabs-usetabquery) | Tabs that switch a view of one page (the WAI-ARIA tabs pattern): icon, label and badge per tab, a panel slot per tab, a vertical list under 560 px, and the selected tab kept in the address as ?tab=. | `UiTabs` |
@@ -1895,11 +1895,11 @@ usePageTitle(title, { suffix: "Demo app" });
 </template>
 ```
 
-## UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings
+## UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard
 
-Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching.
+Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
 
-Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`
+Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard`
 
 Keyboard:
 
@@ -1973,6 +1973,53 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   <UiPageSettings v-else title="Settings" :sections="sections" :status="noGone()" @retry="status = 'ready'">
     <template #section-profile><label>Display name <input name="display" /></label></template>
     <template #section-alerts><label><input type="checkbox" /> Email me</label></template>
+  </UiPageSettings>
+</template>
+```
+
+`demo/examples/AccountSettingsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageSettings, UiPasswordField, UiSelectField, UiSettingsCard, UiTextField } from "@evocaslab/ui";
+
+// Account: automatic cards save on change and say "Saved"; the card that needs a secret has one explicit Save.
+const sections = [
+  { id: "profile", label: "Profile and how dates and times are shown on every page of the application", description: "Saved as you type." },
+  { id: "security", label: "Security" },
+];
+const nickname = ref("Sam");
+const unit = ref("Support");
+const zone = ref("Europe/Kyiv");
+const status = ref<"idle" | "saved">("idle");
+const email = ref("");
+const password = ref("");
+const mail = ref<"idle" | "saved">("idle");
+const options = [
+  { value: "Europe/Kyiv", title: "Europe/Kyiv" },
+  { value: "UTC", title: "UTC" },
+];
+</script>
+
+<template>
+  <UiPageSettings title="Account" :sections="sections" status="ready">
+    <template #section-profile>
+      <UiSettingsCard title="Profile" :status="status" undoable @undo="status = 'idle'">
+        <UiTextField v-model="nickname" label="Nickname" @change="status = 'saved'" />
+        <UiTextField v-model="unit" label="Unit" hint="Shown to your team." @change="status = 'saved'" />
+      </UiSettingsCard>
+      <UiSettingsCard title="Time" :status="status" undoable @undo="status = 'idle'">
+        <UiSelectField v-model="zone" label="Time zone" :options="options" @update:model-value="status = 'saved'" />
+      </UiSettingsCard>
+    </template>
+    <template #section-security>
+      <UiSettingsCard title="Change email" mode="explicit" :status="mail" wide @save="mail = 'saved'">
+        <UiTextField v-model="email" label="New email address" kind="newEmail" />
+        <UiPasswordField v-model="password" label="Current password" autocomplete="current-password" />
+      </UiSettingsCard>
+    </template>
   </UiPageSettings>
 </template>
 ```

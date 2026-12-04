@@ -539,15 +539,15 @@ Accessibility:
 - usePageTitle sets document.title (parts joined by the separator, empty ones left out, "(2) " in front for a count); currentPageTitle().announce is empty while loading, so pass it to RouteAnnouncer.
 - The help choice is kept in versioned localStorage (ui.pagehelp.v1.<helpKey>) behind try/catch: blocked storage just means it opens each time.
 
-## UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings
+## UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard
 
-Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching.
+Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
 
 ### UiPageList
 
 A list page: `UiPageHeader`, a `toolbar` slot (search, filters, saved views: `UiListToolbar` fits) and the list in the default slot, which shows only when `status` is `ready`. `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it "Start by adding {name}."; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry (`retry` event). Replace a state with the slot of the same name. Layout and states only: the list engine (`useList`, `UiListView`) and the data stay in the app. Slots: `actions`, `footer`, `link`, `toolbar`, `loading`, `empty`, `error`.
 
-Usage: `<UiPageList>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings)).
+Usage: `<UiPageList>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -568,7 +568,7 @@ Slots: `slot`, `default`
 
 A detail page: `UiPageHeader`, the record in the default slot and an optional `aside` slot beside it (below on a phone). Besides loading, empty and error it has `gone`: the record does not exist or was deleted ("This {name} was not found."); replace it with the `gone` slot, e.g. a link back to the list. Layout and states only. Slots: `actions`, `footer`, `link`, `aside`, `loading`, `empty`, `error`, `gone`.
 
-Usage: `<UiPageDetail>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings)).
+Usage: `<UiPageDetail>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -589,7 +589,7 @@ Slots: `slot`, `default`, `aside`
 
 A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar (`actions-bar` slot, scoped `busy`) that stays in view on a long form. Enter in a field emits `submit` (the form is not sent to the server). While `busy` the fields are disabled and the form is `aria-busy`; the bar's buttons are yours to disable from the slot's `busy`. The header's own `actions` slot is separate. Pair it with `useUnsavedGuard`. Layout and states only. Slots: `actions`, `footer`, `link`, `actions-bar`, `loading`, `empty`, `error`, `gone`.
 
-Usage: `<UiPageForm>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings)).
+Usage: `<UiPageForm>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -611,7 +611,7 @@ Slots: `slot`, `default`, `actions-bar`
 
 A dashboard page: `UiPageHeader` and a responsive grid for the widgets in the default slot (one column on a phone, as many 16 rem columns as fit above it; `UiListWidget` or any card fits). With no widgets `status="empty"` says so. Layout and states only. Slots: `actions`, `footer`, `link`, `loading`, `empty`, `error`.
 
-Usage: `<UiPageDashboard>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings)).
+Usage: `<UiPageDashboard>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -630,9 +630,9 @@ Slots: `slot`, `default`
 
 ### UiPageSettings
 
-A settings page: `UiPageHeader`, an "On this page" list of `sections` (anchor links that scroll to and focus the section) and each section in a `<section>` labelled by its heading. Fill section `id` through the slot `section-<id>`; a section may carry a `description`. Layout and states only. Slots: `actions`, `footer`, `link`, `section-<id>`, `loading`, `empty`, `error`.
+A settings page: `UiPageHeader`, an "On this page" list of `sections` (anchor links that scroll to and focus the section) and each section in a `<section>` labelled by its heading. Fill section `id` through the slot `section-<id>`; a section may carry a `description`. Layout and states only. One saving rule per page: build the sections from `UiSettingsCard` (autosave on change with a visible "Saved", or one explicit Save for a secret); for a long form that saves as a whole set `dirty` instead, which shows an "Unsaved changes" bar with Save and Discard (events `save`, `discard`). The cards of a section sit in two columns above 1000 px; the section list wraps long labels instead of cutting them. Slots: `actions`, `footer`, `link`, `section-<id>`, `loading`, `empty`, `error`.
 
-Usage: `<UiPageSettings>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings)).
+Usage: `<UiPageSettings>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -645,10 +645,31 @@ Usage: `<UiPageSettings>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiP
 | `sections` | `readonly PageSection[]` |  | yes |
 | `error` | `string \| undefined` |  |  |
 | `name` | `string \| undefined` |  |  |
+| `dirty` | `boolean` | `false` |  |
 
-Events: `navigate`, `retry`
+Events: `navigate`, `retry`, `save`, `discard`
 
 Slots: `slot`, ``section-${section.id}``
+
+### UiSettingsCard
+
+One card of a settings page and the page's one saving rule (see `UiPageSettings`). `mode="auto"` (the default) has no Save button: the app saves when a value changes and sets `status` to `saving`, then `saved` (a visible "Saved" line, with an "Undo" button when `undoable`; Undo emits `undo`) or `error`. `mode="explicit"` is for a card that needs a secret (a password, an email change): a `<form autocomplete="off">` with one Save button that emits `save`, so the browser does not fill the fields and a stray click saves nothing. A card is one mode or the other, never both, and the card draws a Save button in explicit mode only. The title is an h3 that labels the card; a `description` is read with it. `wide` spans both columns of the two-column layout (above 1000 px). Slots: default (the fields). Texts come from `uiPageConfigKey`.
+
+Usage: `<UiSettingsCard>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `title` | `string` |  | yes |
+| `description` | `string \| undefined` |  |  |
+| `mode` | `"auto" \| "explicit"` | `"auto"` |  |
+| `status` | `"idle" \| "saving" \| "saved" \| "error"` | `"idle"` |  |
+| `error` | `string \| undefined` |  |  |
+| `undoable` | `boolean` | `false` |  |
+| `wide` | `boolean` | `false` |  |
+
+Events: `save`, `undo`
+
+Slots: `default`
 
 Keyboard:
 
@@ -1003,7 +1024,7 @@ Labelled inputs with a leading icon that names the kind of content (user name, e
 
 ### UiTextField
 
-A labelled text input with a leading icon that names the kind of content, and the `type`, `inputmode` and `autocomplete` that go with it (practices/form-fields.md): `kind="email"` gives an envelope and `type="email"`. The label is always visible (an icon or a placeholder never replaces it). `hint` and `error` are read with the field (`aria-describedby`, `aria-invalid`); the error is text, never only a colour. Other attributes (`name`, `required`, `disabled`, `placeholder`, `maxlength`, `autocomplete`, `inputmode`, `type`) go to the `<input>`, and win over the kind's defaults. `icon="none"` drops the icon, `icon="<svg path>"` swaps it (24x24 viewBox). The `end` slot adds a control after the input; a decorative icon is hidden from assistive technology. `variant="filled"` is the Material/Vuetify look: a tinted box with a bottom line and the label inside it, small above the value while the field is focused or holds a value (it is still always visible); a long one is cut with an ellipsis before the `end` controls. A host's global `input { … }` or `label { … }` rule restyles the field's own parts: exclude `.ui-field__input` and `.ui-field__label` there, as for Vuetify's `.v-field__input`. `multiline` renders a `<textarea>` (`rows`, default 3) with the same label, hint and errors; the kind's `type` is dropped. `errors` is a list of messages (all shown, all read with the field) and wins over `error`. The hint is always visible. `help` puts a longer description behind an info button (`UiHelpHint`, named "About <label>") at the end of the box. Customize with `--ui-field-height`, `--ui-field-radius`, `--ui-field-error`, `--ui-field-bg` and `--ui-field-fg` (under Vuetify: `--ui-field-bg: rgb(var(--v-theme-surface))`, `--ui-field-fg: rgb(var(--v-theme-on-surface))`, `--ui-field-error: rgb(var(--v-theme-error))`).
+`kind="newEmail"` is a change-address field (`type="email"`, `autocomplete="off"`) so a password manager never fills it with the login name; `kind="username"` (a name or an email) gives `autocomplete="username"`, `email` gives `email`. A labelled text input with a leading icon that names the kind of content, and the `type`, `inputmode` and `autocomplete` that go with it (practices/form-fields.md): `kind="email"` gives an envelope and `type="email"`. The label is always visible (an icon or a placeholder never replaces it). `hint` and `error` are read with the field (`aria-describedby`, `aria-invalid`); the error is text, never only a colour. Other attributes (`name`, `required`, `disabled`, `placeholder`, `maxlength`, `autocomplete`, `inputmode`, `type`) go to the `<input>`, and win over the kind's defaults. `icon="none"` drops the icon, `icon="<svg path>"` swaps it (24x24 viewBox). The `end` slot adds a control after the input; a decorative icon is hidden from assistive technology. `variant="filled"` is the Material/Vuetify look: a tinted box with a bottom line and the label inside it, small above the value while the field is focused or holds a value (it is still always visible); a long one is cut with an ellipsis before the `end` controls. A host's global `input { … }` or `label { … }` rule restyles the field's own parts: exclude `.ui-field__input` and `.ui-field__label` there, as for Vuetify's `.v-field__input`. `multiline` renders a `<textarea>` (`rows`, default 3) with the same label, hint and errors; the kind's `type` is dropped. `errors` is a list of messages (all shown, all read with the field) and wins over `error`. The hint is always visible. `help` puts a longer description behind an info button (`UiHelpHint`, named "About <label>") at the end of the box. Customize with `--ui-field-height`, `--ui-field-radius`, `--ui-field-error`, `--ui-field-bg` and `--ui-field-fg` (under Vuetify: `--ui-field-bg: rgb(var(--v-theme-surface))`, `--ui-field-fg: rgb(var(--v-theme-on-surface))`, `--ui-field-error: rgb(var(--v-theme-error))`).
 
 Usage: `<UiTextField>` (demo page: [UiTextField, UiPasswordField](examples.md#uitextfield-uipasswordfield)).
 
