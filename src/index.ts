@@ -159,7 +159,7 @@ export type { UiSelectOption } from "./forms/select";
 export type { FieldKind } from "./forms/fieldKinds";
 export { default as UiCommandPalette } from "./UiCommandPalette.vue";
 export { default as UiShortcutsHelp } from "./UiShortcutsHelp.vue";
-export { createShortcuts, filterCommands, formatKeys, sharedShortcuts, useShortcuts } from "./shell/shortcuts";
+export { ariaKeyshortcuts, createShortcuts, filterCommands, formatKeys, isSingleKey, sharedShortcuts, useShortcuts } from "./shell/shortcuts";
 export type { Command, Shortcut, ShortcutRegistry } from "./shell/shortcuts";
 export { default as UiUpdatePrompt } from "./UiUpdatePrompt.vue";
 export { default as UiWhatsNew } from "./UiWhatsNew.vue";

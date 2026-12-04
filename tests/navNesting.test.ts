@@ -197,7 +197,10 @@ describe("UiNav with children and counts", () => {
     expect(link(nav, "Inbox")?.find(".ico").text()).toBe("mail");
     const settings = link(nav, "Settings");
     (settings?.element as HTMLElement).focus(); // as: a DOMWrapper element is typed Element
-    await settings?.trigger("keydown", { key: "ArrowDown" });
+    // Settings' hidden children are skipped; the next stop is the "Docs" group button, then its entry.
+    await nav.get("nav").trigger("keydown", { key: "ArrowDown" });
+    expect(document.activeElement?.textContent).toContain("Docs");
+    await nav.get("nav").trigger("keydown", { key: "ArrowDown" });
     expect(document.activeElement).toBe(link(nav, "Guide")?.element);
   });
 });
