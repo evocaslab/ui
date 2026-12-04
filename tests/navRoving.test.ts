@@ -52,22 +52,21 @@ const focused = () => document.activeElement?.textContent?.trim() ?? "";
 
 describe("UiNav roving focus", () => {
   it("is one Tab stop: the current entry, else the first; the rest is tabindex -1", () => {
-    const { wrapper } = nav();
-    const stops = [...wrapper.element.querySelectorAll<HTMLElement>("a, button")].filter((node) => node.tabIndex === 0);
-    expect(stops.map((node) => node.textContent?.trim())).toEqual(["Reports"]);
+    const stops = () => [...document.querySelectorAll<HTMLElement>("nav a, nav button")].filter((node) => node.tabIndex === 0).map((node) => node.textContent?.trim());
+    nav();
+    expect(stops()).toEqual(["Reports"]);
     cleanup();
-    const other = nav("/nowhere");
-    const first = [...other.wrapper.element.querySelectorAll<HTMLElement>("a, button")].filter((node) => node.tabIndex === 0);
-    expect(first.map((node) => node.textContent?.trim())).toEqual(["Work"]);
+    nav("/nowhere");
+    expect(stops()).toEqual(["Work"]);
   });
 
   it("moves the Tab stop to the item that took focus", async () => {
-    const { wrapper, focus, link } = nav();
+    const { focus, link } = nav();
     focus("Home");
     await nextTick();
-    expect(link("Home").element.tabIndex).toBe(0);
-    expect(link("Reports").element.tabIndex).toBe(-1);
-    expect(wrapper.findAll("a, button").filter((node) => node.element.tabIndex === 0)).toHaveLength(1);
+    expect(link("Home").attributes("tabindex")).toBe("0");
+    expect(link("Reports").attributes("tabindex")).toBe("-1");
+    expect([...document.querySelectorAll<HTMLElement>("nav a, nav button")].filter((node) => node.tabIndex === 0)).toHaveLength(1);
   });
 
   it("Up, Down, Home and End move between links and group buttons", async () => {
