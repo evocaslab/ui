@@ -1,7 +1,7 @@
 ---
 id: B-261122-app-shell-adoption
 status: blocked
-blocked_by: evocaslab/ui#28
+blocked_by: B-261130-shell-hidden-menu-state
 requested: 2026-11-22
 area: review
 size: m
@@ -21,3 +21,11 @@ swap) and `B-261123-shell-bare-and-bar-token` (landed, `21f9973`, before the fre
   (full gate on the merged tree, `just a11y`, smoke). Lib gaps: `B-261123-shell-content-width-and-missing-text`.
 - linguasensei: registered as `disabled` (R-2611221332-887c, not worked on); replace the hand-rolled rail footer and top bar with the shell; keep the app's nav entries and brand in
   the `nav` and `brand` slots (teleporto's `web/src/App.vue` and optiomni's are the reference).
+
+## Decisions 2026-11-30 (R-2611300041-e0c8)
+
+- evocaslab/ui#28 / evocaslab/hq#253: "Improve Shared UI and adopt." The lib first gets the hidden-menu state
+  (`B-261130-shell-hidden-menu-state`). Then the client app's branch keeps Alt+M on the shell and lands by that app's
+  rules.
+- evocaslab/hq#251: "All the apps must use shared UI." Every app adopts the shell: HQ web (its own `AppShell.vue`
+  goes) and the second client app join the list above. Each app's adoption is a backlog item in that app's own repo.
