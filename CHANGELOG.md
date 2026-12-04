@@ -9,6 +9,16 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Added
 
 - `UiPinnedLinks`: arrow keys, Home and End step between the pin links (B-261203-ui-pinned-pages-component).
+- Brand kit (B-261203-ui-brandkit-readme-docs-registry, slice 1): a dark-theme full logo used by the README through
+  `<picture>` (the wordmark was dark on dark), and an animated logo that honours `prefers-reduced-motion`.
+
+## [0.64.0] - 2026-12-04
+
+### Added
+
+- Concentric radii rule (B-261201-ui-nested-radius-tokens, first slice): `DESIGN.md` names the nested-corner formula
+  and its floor; `tests/radiusLiterals.test.ts` keeps the count of literal radii in `src/` from growing; the card
+  variant of `UiCollapsible` reads `--ui-card-radius` (fallback 8px, no visual change).
 - `UiListToolbar` "More filters (n)" (B-261203-saved-views-panel-v2, slice 6): once some filters are hidden through the
   shown-filters chooser, its button reads "More filters (n)" with the number of hidden ones, else "Shown filters". A
   filter holding a value stays on, so a value is never invisible. New text key `moreFilters` (English, Ukrainian,

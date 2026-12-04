@@ -51,7 +51,9 @@ neutrals as the other evocaslab kits.
 **Type.** Inter (OFL-1.1), Latin and Cyrillic, self-hosted; the same family as the other evocaslab kits.
 
 **Files.** `brand.yaml`, `brand.config.json`, `logo-mark.svg`, `logo-mark-mono.svg`, `favicon.svg`, `logo-full.svg`
-(uk), `logo-full-en.svg`, `fonts/`. Generated files (`brand/generated/`) come from `brandkit build`.
+(uk), `logo-full-en.svg`, `logo-full-en-dark.svg` (for dark pages; the README picks it with `<picture>`),
+`logo-animated.svg` (tiles pop in one by one; light and dark by `prefers-color-scheme`, still under
+`prefers-reduced-motion`), `fonts/`. Generated files (`brand/generated/`) come from `brandkit build`.
 
 ## Українською
 

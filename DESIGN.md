@@ -47,7 +47,10 @@ columns are few and short (`phoneCards: false`).
 ## Elevation and shapes
 
 Borders first, shadow only on cards (`--ui-card-shadow`). Radii come from the `--ui-*-radius` variables; do not mix
-radii in one view. Floating parts take their shadow from a variable too: `--ui-shadow-raised` (tooltips, help hints,
+radii in one view. A rounded child inside a rounded box takes the concentric radius: outer radius - border - padding,
+never below a small floor, so `max(0.25rem, calc(var(--ui-card-radius) - 1px - 0.75rem))` for a card with a 1 px border
+and 0.75rem padding; a pill (999px) or a circle (50%) is a shape, not a nested corner, and stays as is. The count of
+literal radii in `src/` only goes down (`tests/radiusLiterals.test.ts`). Floating parts take their shadow from a variable too: `--ui-shadow-raised` (tooltips, help hints,
 toasts, the tab bar's action button) and `--ui-shadow-overlay` (menus, sheets, the drawer); `--ui-scrim` dims the page
 behind a drawer. Each keeps its old value as the fallback, so a dark theme can deepen or drop them in one place. No raw
 `#hex`, `rgb()` or `hsl()` outside a `var()` fallback (`tests/rawColours.test.ts`).
