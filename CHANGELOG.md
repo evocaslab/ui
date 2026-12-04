@@ -8,6 +8,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Nav icons, children and badge roll-up (B-261204-nav-icons-nesting-rollup, shell v2 slice 3): `NavGroup` and
+  `NavItem` take `icon` (a key for the new `group-icon` slot and the existing `icon` slot); an item takes one level of
+  `items` (a link plus a toggle button with `aria-expanded`, not an ARIA menu; the parent of the current child opens).
+  Badges have a `badgeKind` (`count` for a number, `dot` for text) and `rollUp: false` opts an entry out. A closed
+  group, a parent with closed children and every group in the rail show the summed count (`99+` above 99, a dot when
+  only dots are inside); the full number is in the accessible name ("Work, 5 new inside"), no live region. A child the
+  user may not see adds nothing. New `rollUpBadges`, `capBadge`, `activeNavParentId` and shell text `navRolledUp`,
+  `navRolledDot`, `navToggle`. A text badge without `badgeKind` is now shown as a dot (its text stays the screen-reader
+  name); set `badgeKind: "count"` to keep showing it. Badges now have a border, so they stay visible in forced colours.
 - `UiRelativeTime` shows the exact time on tap (B-261130-relative-time-tap-exact): a tap or Enter/Space toggles the
   `role=tooltip` bubble, a second tap, Escape or a tap outside closes it, `title` stays, the touch target is 44 px high
   and a click on the time does not reach a clickable row.

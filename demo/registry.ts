@@ -349,9 +349,9 @@ export const pages: readonly DemoPage[] = [
   {
     slug: "nav",
     title: "UiNav, UiNavDrawer",
-    summary: "The app menu from a definition: groups, badges, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.",
-    exports: ["UiNav", "UiNavDrawer", "defineNav", "visibleNav", "activeNavId", "activeNavGroupId", "pathOf", "useRailMode"],
-    advanced: ["activeNavGroupId", "pathOf", "useRailMode"],
+    summary: "The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.",
+    exports: ["UiNav", "UiNavDrawer", "defineNav", "visibleNav", "activeNavId", "activeNavGroupId", "activeNavParentId", "rollUpBadges", "capBadge", "pathOf", "useRailMode"],
+    advanced: ["activeNavGroupId", "activeNavParentId", "rollUpBadges", "capBadge", "pathOf", "useRailMode"],
     examples: ["NavExample.vue"],
     keyboard: [
       "Tab reaches each group button and link; Up/Down/Home/End move between links.",
@@ -360,6 +360,7 @@ export const pages: readonly DemoPage[] = [
     a11y: [
       "A <nav> with a label; the current entry has aria-current=\"page\". Groups are disclosure buttons inside headings.",
       "The visible badge is aria-hidden and a screen reader hears badgeLabel instead; the icon rail keeps the label for screen readers and as the tooltip.",
+      "Children are links under a parent link with a toggle button (aria-expanded, aria-controls), not an ARIA menu or tree. A closed group, a parent with closed children and every group in the rail show the summed count (99+ above 99; a dot when only dots are inside); the full number is in the accessible name (\"Work, 5 new inside\") and there is no live region. rollUp: false keeps an entry out of the sums.",
       "Entries are at least 44 px high; the drawer slide is off under prefers-reduced-motion.",
     ],
   },

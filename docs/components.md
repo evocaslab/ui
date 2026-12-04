@@ -363,11 +363,11 @@ Accessibility:
 
 ## UiNav, UiNavDrawer
 
-The app menu from a definition: groups, badges, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.
+The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.
 
 ### UiNav
 
-The menu of an app, from a definition. `url` is the current route (`route.fullPath`): an entry is current for its whole subtree and with any query string (`/lists` is current on `/lists?status=x` and `/lists/42/edit`), or where its `activeFor` patterns say; the most specific entry wins and carries `aria-current="page"`. Entries the `can` callback refuses are hidden. Groups are collapsible (the one holding the current entry opens; with `persistKey` each is remembered); `collapsed` is the icon rail: labels stay for assistive tech and as the tooltip. Router-agnostic: a plain link emits `navigate` for a normal click; the `link` slot swaps in the router's own link. Up/Down/Home/End move between entries. Slots: `icon` (scoped `item`), `link` (scoped `item`, `current`, `href`).
+The menu of an app, from a definition. `url` is the current route (`route.fullPath`): an entry is current for its whole subtree and with any query string (`/lists` is current on `/lists?status=x` and `/lists/42/edit`), or where its `activeFor` patterns say; the most specific entry wins and carries `aria-current="page"`. Entries the `can` callback refuses are hidden (a refused child adds nothing to a count). Groups are collapsible (the one holding the current entry opens; with `persistKey` each is remembered); `collapsed` is the icon rail: labels stay for assistive tech and as the tooltip. An item may have one level of `items` (children): the link keeps navigating and a button beside it opens the children (disclosure links, not an ARIA menu); the parent of the current child opens. Counts roll up: a closed group, a parent with closed children and every group in the rail show the sum of the counts inside (capped `99+`, a dot when only dots are inside); the full number is in the accessible name, there is no live region; `rollUp: false` on an entry opts it out. Router-agnostic: a plain link emits `navigate` for a normal click; the `link` slot swaps in the router's own link. Up/Down/Home/End move between the visible links. Slots: `icon` (scoped `item`, also for children), `group-icon` (scoped `group`), `link` (scoped `item`, `current`, `href`).
 
 Usage: `<UiNav>` (demo page: [UiNav, UiNavDrawer](examples.md#uinav-uinavdrawer)).
 
@@ -382,7 +382,7 @@ Usage: `<UiNav>` (demo page: [UiNav, UiNavDrawer](examples.md#uinav-uinavdrawer)
 
 Events: `navigate`
 
-Slots: `link`, `icon`
+Slots: `group-icon`, `link`, `icon`
 
 ### UiNavDrawer
 
@@ -408,6 +408,7 @@ Accessibility:
 
 - A <nav> with a label; the current entry has aria-current="page". Groups are disclosure buttons inside headings.
 - The visible badge is aria-hidden and a screen reader hears badgeLabel instead; the icon rail keeps the label for screen readers and as the tooltip.
+- Children are links under a parent link with a toggle button (aria-expanded, aria-controls), not an ARIA menu or tree. A closed group, a parent with closed children and every group in the rail show the summed count (99+ above 99; a dot when only dots are inside); the full number is in the accessible name ("Work, 5 new inside") and there is no live region. rollUp: false keeps an entry out of the sums.
 - Entries are at least 44 px high; the drawer slide is off under prefers-reduced-motion.
 
 ## UiAppShell, UiNavFooter
