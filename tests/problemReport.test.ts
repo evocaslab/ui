@@ -119,7 +119,7 @@ describe("buildProblemReport", () => {
 
 describe("issueLink", () => {
   it("puts title and body into the query and keeps the existing one", () => {
-    const link = issueLink("https://github.com/o/r/issues/new?labels=bug", "A title", "Body & more");
+    const link = issueLink("https://github.com/o/r/issues/new?labels=bug", { title: "A title", body: "Body & more" });
     const url = new URL(link.url);
     expect(url.searchParams.get("labels")).toBe("bug");
     expect(url.searchParams.get("title")).toBe("A title");
@@ -129,7 +129,7 @@ describe("issueLink", () => {
 
   it("cuts a long body to the limit and says so in the body", () => {
     const body = "line of text with symbols & é\n".repeat(1000);
-    const link = issueLink("https://github.com/o/r/issues/new", "T", body, 2000);
+    const link = issueLink("https://github.com/o/r/issues/new", { title: "T", body }, 2000);
     expect(link.cut).toBe(true);
     expect(link.url.length).toBeLessThanOrEqual(2000);
     const cutBody = new URL(link.url).searchParams.get("body") ?? "";

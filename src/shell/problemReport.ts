@@ -94,21 +94,39 @@ export interface ProblemReport {
   text: string;
 }
 
-function readEnvironment(given: ProblemReportEnvironment = {}): { [K in keyof Required<ProblemReportEnvironment>]: NonNullable<ProblemReportEnvironment[K]> } {
+type FullEnvironment = { [K in keyof Required<ProblemReportEnvironment>]: NonNullable<ProblemReportEnvironment[K]> };
+
+/** What this browser reports about itself (empty strings outside a browser). */
+function detectEnvironment(): FullEnvironment {
   const hasWindow = typeof window !== "undefined";
   const nav: Navigator | undefined = typeof navigator === "undefined" ? undefined : navigator;
   const media = (query: string): boolean => hasWindow && typeof window.matchMedia === "function" && window.matchMedia(query).matches;
   const data = (nav as (Navigator & { userAgentData?: { brands?: readonly { brand: string; version: string }[] } }) | undefined)?.userAgentData;
   return {
-    userAgent: given.userAgent ?? nav?.userAgent ?? "",
-    brands: given.brands ?? data?.brands?.map((entry) => `${entry.brand} ${entry.version}`) ?? [],
-    viewport: given.viewport ?? (hasWindow ? `${window.innerWidth}x${window.innerHeight}` : ""),
-    zoom: given.zoom ?? (hasWindow ? `${Math.round(window.devicePixelRatio * 100)}%` : ""),
-    language: given.language ?? nav?.language ?? "",
-    timeZone: given.timeZone ?? (typeof Intl === "undefined" ? "" : Intl.DateTimeFormat().resolvedOptions().timeZone),
-    colorScheme: given.colorScheme ?? (media("(prefers-color-scheme: dark)") ? "dark" : "light"),
-    reducedMotion: given.reducedMotion ?? (media("(prefers-reduced-motion: reduce)") ? "reduce" : "no preference"),
-    now: given.now ?? new Date(),
+    userAgent: nav?.userAgent ?? "",
+    brands: data?.brands?.map((entry) => `${entry.brand} ${entry.version}`) ?? [],
+    viewport: hasWindow ? `${window.innerWidth}x${window.innerHeight}` : "",
+    zoom: hasWindow ? `${Math.round(window.devicePixelRatio * 100)}%` : "",
+    language: nav?.language ?? "",
+    timeZone: typeof Intl === "undefined" ? "" : Intl.DateTimeFormat().resolvedOptions().timeZone,
+    colorScheme: media("(prefers-color-scheme: dark)") ? "dark" : "light",
+    reducedMotion: media("(prefers-reduced-motion: reduce)") ? "reduce" : "no preference",
+    now: new Date(),
+  };
+}
+
+function readEnvironment(given: ProblemReportEnvironment = {}): FullEnvironment {
+  const found = detectEnvironment();
+  return {
+    userAgent: given.userAgent ?? found.userAgent,
+    brands: given.brands ?? found.brands,
+    viewport: given.viewport ?? found.viewport,
+    zoom: given.zoom ?? found.zoom,
+    language: given.language ?? found.language,
+    timeZone: given.timeZone ?? found.timeZone,
+    colorScheme: given.colorScheme ?? found.colorScheme,
+    reducedMotion: given.reducedMotion ?? found.reducedMotion,
+    now: given.now ?? found.now,
   };
 }
 
@@ -189,7 +207,8 @@ export const CUT_NOTE = "\n\n[cut: the report was too long for a link; paste the
  * `issueUrl` with `title` and `body` query parameters (GitHub's new-issue form). When the whole link is longer than
  * `maxLength` (default 6000 characters: browsers and servers refuse longer ones) the body is cut and ends with a note.
  */
-export function issueLink(issueUrl: string, title: string, body: string, maxLength = 6000): IssueLink {
+export function issueLink(issueUrl: string, content: { title: string; body: string }, maxLength = 6000): IssueLink {
+  const { title, body } = content;
   const build = (text: string): string => {
     const url = new URL(issueUrl);
     url.searchParams.set("title", title);

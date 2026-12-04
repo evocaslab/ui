@@ -57,7 +57,7 @@ const errorId = useId();
 const fields = computed(() => problemReportFields(props.source));
 const errors = computed(() => props.source.errors ?? []);
 const report = computed(() => buildProblemReport(props.source, { omit: omit.value, errors: picked.value, happened: happened.value, expected: expected.value }));
-const link = computed(() => (props.issueUrl === undefined ? undefined : issueLink(props.issueUrl, props.title ?? text.problemTitle, report.value.text)));
+const link = computed(() => (props.issueUrl === undefined ? undefined : issueLink(props.issueUrl, { title: props.title ?? text.problemTitle, body: report.value.text })));
 
 watch(
   open,
