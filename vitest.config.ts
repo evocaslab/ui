@@ -1,8 +1,11 @@
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vitest/config";
 
+import { highlightPlugin } from "./demo/highlight";
+
 export default defineConfig({
-  plugins: [vue()],
+  // The demo's `?highlight` imports (build-time Shiki) resolve in the tests as in the build.
+  plugins: [highlightPlugin(), vue()],
   // The demo shell reads the build stamp that demo/vite.config.ts defines.
   define: { __BUILD_VERSION__: '"0.0.0-test"', __BUILD_COMMIT__: '"0000000"', __BUILD_DIRTY__: "false", __DEMO_DATA_SWITCH__: "true" },
   test: {

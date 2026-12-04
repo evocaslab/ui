@@ -1,0 +1,2 @@
+// main.ts: the shared focus ring, once per app
+import "@evocaslab/ui/focus.css";
