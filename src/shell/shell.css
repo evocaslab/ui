@@ -141,6 +141,8 @@
 .ui-refresh { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
 .ui-refresh__btn--compact { min-width: 44px; padding-inline: 0.5rem; display: inline-flex; align-items: center; justify-content: center; }
 .ui-refresh__updated { opacity: 0.8; font-size: 0.875rem; }
+.ui-refresh__status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ui-refresh__paused { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; padding-inline-start: 0.5rem; border-inline-start: 4px solid var(--ui-banner-warning, #b26a00); }
 .ui-refresh__label { display: inline-flex; align-items: center; gap: 0.35rem; }
 .ui-refresh__select { min-height: 44px; padding: 0 0.5rem; border: 1px solid currentColor; border-radius: 6px; background: Canvas; color: CanvasText; font: inherit; }
 .ui-refresh__select:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }

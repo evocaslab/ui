@@ -8,6 +8,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- A saved list view carries the auto-refresh interval (B-261204-ui-saved-view-auto-refresh): `ListPrefs.autoRefresh`
+  and `SavedLayout.autoRefresh` (seconds; absent in views saved before = applying leaves the current interval, and
+  comparing ignores it), `list.autoRefresh` and `list.setAutoRefresh(seconds | null)` (garbage ignored). The interval the
+  list runs on is the user's choice when set, else the `autoRefresh` option. Changing it after applying a view shows the
+  view as changed ("layout"). `UiRefreshButton` takes `v-model:seconds` (the parent owns the choice: no storage, no
+  timer in the component) and `paused` (a note with a "Try again" button, new shell text `refreshPaused`); its
+  "Updated ..." text now ages silently and a polite status announces it only when `updatedAt` changes. Additive.
+
 - `UiStatCard` `variant="header"` (B-261130-stat-card-header-variant): the `icon` slot becomes a tonal avatar in a title
   row above the value; the accent reads `--ui-stat-accent`, `--ui-stat-attention-accent` (default `--ui-error`) and
   `--ui-stat-error-accent`; the avatar gets a border in forced colours. The default variant is unchanged (additive).

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId } from "vue";
+import { computed, ref, useId, watch } from "vue";
 
 import "./shell/shell.css";
 import { AUTO_REFRESH_OPTIONS, isAutoRefreshSeconds, useAutoRefresh } from "./shell/autoRefresh";
@@ -16,9 +16,16 @@ import { useShellText } from "./shell/shellText";
  * refreshes once when a hidden tab is shown again; `storageName` is the whole localStorage key of the choice.
  * The `icon` slot puts an icon before the label; with `compact` the label becomes the button's `aria-label` and
  * `title` and only the icon shows (the icon slot is then needed, and the 44 px target stays).
+ * `v-model:seconds` hands the choice to the parent (a list's `list.autoRefresh`, which is saved in its views): the
+ * component then reads and writes no storage and runs no timer, the parent owns both; decided when it is created.
+ * `paused` (the last refresh failed) shows a note and a "Try again" button that emits `refresh`, and holds the timer.
+ * The "Updated ..." text ages silently; a polite status announces it only when `updatedAt` changes, never per minute.
  */
 const props = defineProps<{
   loading?: boolean;
+  paused?: boolean;
+  /** The chosen interval in seconds (off is 0); bind it with `v-model:seconds` to own the choice. */
+  seconds?: number | undefined;
   storageKey: string;
   label?: string | undefined;
   updatedAt?: Date | string | number | null | undefined;
@@ -26,21 +33,32 @@ const props = defineProps<{
   storageName?: string | undefined;
   compact?: boolean;
 }>();
-const emit = defineEmits<{ refresh: [] }>();
+const emit = defineEmits<{ refresh: []; "update:seconds": [value: number] }>();
 const text = useShellText();
 const id = useId();
-const { seconds, choose } = useAutoRefresh(props.storageKey, () => void emit("refresh"), {
-  busy: () => props.loading === true,
-  refreshOnVisible: props.refreshOnVisible === true,
-  ...(props.storageName === undefined ? {} : { storageKey: props.storageName }),
-});
+const controlled = props.seconds !== undefined;
+const own = controlled
+  ? undefined
+  : useAutoRefresh(props.storageKey, () => void emit("refresh"), {
+      busy: () => props.loading === true || props.paused === true,
+      refreshOnVisible: props.refreshOnVisible === true,
+      ...(props.storageName === undefined ? {} : { storageKey: props.storageName }),
+    });
+const current = computed(() => props.seconds ?? own?.seconds.value ?? 0);
 const now = useNow();
-const updated = computed(() => {
+function updatedText(at: number): string {
   if (props.updatedAt === null || props.updatedAt === undefined) return "";
   const date = new Date(props.updatedAt);
   if (Number.isNaN(date.getTime())) return "";
-  return fmt(text.refreshUpdated, { when: relativeTime(date, document.documentElement.lang || undefined, now.value) });
-});
+  return fmt(text.refreshUpdated, { when: relativeTime(date, document.documentElement.lang || undefined, at) });
+}
+const updated = computed(() => updatedText(now.value));
+// What the polite status says: set when `updatedAt` changes, so the ageing text is never announced.
+const announced = ref(updatedText(Date.now()));
+watch(
+  () => props.updatedAt,
+  () => void (announced.value = updatedText(Date.now())),
+);
 const names: Record<AutoRefreshSeconds, string> = {
   0: text.autoRefreshOff,
   60: text.autoRefreshMinute,
@@ -50,7 +68,9 @@ const names: Record<AutoRefreshSeconds, string> = {
 
 function pick(event: Event): void {
   const value = Number((event.target as HTMLSelectElement).value);
-  if (isAutoRefreshSeconds(value)) choose(value);
+  if (!isAutoRefreshSeconds(value)) return;
+  if (own === undefined) emit("update:seconds", value);
+  else own.choose(value);
 }
 </script>
 
@@ -69,10 +89,15 @@ function pick(event: Event): void {
       <slot name="icon" />
       <span v-if="compact !== true || $slots.icon === undefined">{{ label ?? text.refresh }}</span>
     </button>
-    <span v-if="updated !== ''" class="ui-refresh__updated" data-testid="refresh-updated">{{ updated }}</span>
+    <span v-if="updated !== ''" class="ui-refresh__updated" data-testid="refresh-updated" aria-hidden="true">{{ updated }}</span>
+    <span class="ui-refresh__status" role="status">{{ announced }}</span>
+    <span v-if="paused === true" class="ui-refresh__paused" data-testid="refresh-paused">
+      <span>{{ text.refreshPaused }}</span>
+      <button type="button" class="ui-btn" :disabled="loading === true" @click="emit('refresh')">{{ text.retry }}</button>
+    </span>
     <label class="ui-refresh__label" :for="id">
       <span>{{ text.autoRefresh }}</span>
-      <select :id="id" class="ui-refresh__select" :value="seconds" @change="pick">
+      <select :id="id" class="ui-refresh__select" :value="current" @change="pick">
         <option v-for="option in AUTO_REFRESH_OPTIONS" :key="option" :value="option">{{ names[option] }}</option>
       </select>
     </label>

@@ -137,6 +137,8 @@ export interface ShellText {
   autoRefreshHour: string;
   /** "Updated {when}" next to the refresh button; `{when}` is a relative time ("5 minutes ago"). */
   refreshUpdated: string;
+  /** `UiRefreshButton` with `paused`: the visible note next to its "Try again" button. */
+  refreshPaused: string;
   colorLabel: string;
   colorPick: string;
   colorCustom: string;
@@ -378,6 +380,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   autoRefreshTenMinutes: "Every 10 minutes",
   autoRefreshHour: "Every hour",
   refreshUpdated: "Updated {when}",
+  refreshPaused: "Refreshing is paused: the last update failed.",
   colorLabel: "Colour",
   colorPick: "Colour {n}",
   colorCustom: "Any colour",

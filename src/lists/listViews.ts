@@ -4,7 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import type { ListDefinition, ListQuery } from "./listDefinition";
 import { cleanQuery, defaultListQuery, isFilterUrlKey, listUrlKey, savedPart, viewQuery } from "./listQuery";
 import { savedOptionsOf, type SavedLayoutOptions } from "./listLayouts";
-import { CARD_SIZES, cleanFilterKeys, cleanWidths, defaultPrefs, resetPrefs, ROW_HEIGHTS, viewAllowed, type ListPrefs } from "./listPrefs";
+import { CARD_SIZES, cleanAutoRefresh, cleanFilterKeys, cleanWidths, defaultPrefs, resetPrefs, ROW_HEIGHTS, viewAllowed, type ListPrefs } from "./listPrefs";
 import { useSavedViews, type SavedLayout, type SavedViews, type SavedViewsStore } from "./savedViews";
 
 /** A saved view (or the default) held filters the definition no longer accepts; the rest was applied. */
@@ -49,6 +49,7 @@ function layoutOf<R>(definition: ListDefinition<R>, prefs: ListPrefs): SavedLayo
   if (Object.keys(prefs.widths).length > 0) layout.widths = { ...prefs.widths };
   if (definition.layouts !== undefined) layout.options = savedOptionsOf(definition.layouts, prefs.view, prefs);
   if (prefs.filters !== null) layout.filters = [...prefs.filters];
+  if (prefs.autoRefresh !== null) layout.autoRefresh = prefs.autoRefresh;
   return layout;
 }
 
@@ -191,6 +192,9 @@ function applyLayout<R>(definition: ListDefinition<R>, prefs: ListPrefs, layout:
   prefs.widths = cleanWidths(layout.widths, known);
   prefs.filters = cleanFilterKeys(definition, layout.filters);
   applyOptions(prefs, layout.options);
+  // A view saved before the interval was kept (or without one) leaves the current interval alone.
+  const every = cleanAutoRefresh(layout.autoRefresh);
+  if (every !== null) prefs.autoRefresh = every;
 }
 
 /** What of the current list differs from a saved view: its search, sort, filters or layout (empty when nothing). */
@@ -213,6 +217,8 @@ function changesFrom<R>(definition: ListDefinition<R>, views: SavedViews, curren
     const layoutNow = layoutOf(definition, current.prefs);
     // A view saved before its layout settings were kept compares without them.
     if (layout.options === undefined) delete layoutNow.options;
+    // Same for the refresh interval.
+    if (layout.autoRefresh === undefined) delete layoutNow.autoRefresh;
     if (differs(layout, layoutNow)) changes.push("layout");
   }
   // Anything else in the saved part (a key this list added) still counts as a change, under "filters".

@@ -26,6 +26,11 @@ export interface SavedLayout {
    * definition's set, and in views saved before it was kept: applying such a view shows every filter.
    */
   filters?: string[];
+  /**
+   * Seconds between automatic refreshes (`ListPrefs.autoRefresh`); absent when the user left it to the app, and in
+   * views saved before it was kept: applying such a view leaves the current interval as it is.
+   */
+  autoRefresh?: number;
 }
 
 /**

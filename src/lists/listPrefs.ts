@@ -38,6 +38,13 @@ export interface ListPrefs {
    * holds a value shows anyway (`shownFilterKeys`).
    */
   filters: string[] | null;
+  /** Seconds between automatic refreshes the user chose; null leaves it to the app's `autoRefresh` option. */
+  autoRefresh: number | null;
+}
+
+/** A usable auto-refresh interval (finite, 0 or more, whole seconds), else null: stores may hold anything. */
+export function cleanAutoRefresh(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.round(value) : null;
 }
 
 /**
@@ -158,6 +165,7 @@ export function defaultPrefs<R>(definition: ListDefinition<R>): ListPrefs {
     pageSize: null,
     paging: "pages",
     filters: null,
+    autoRefresh: null,
   };
 }
 
@@ -178,6 +186,7 @@ const plainPrefs = (prefs: ListPrefs): ListPrefs => ({
   pageSize: prefs.pageSize,
   paging: prefs.paging,
   filters: prefs.filters,
+  autoRefresh: prefs.autoRefresh,
 });
 
 /** True when the preferences are the defaults. */
@@ -252,6 +261,7 @@ export function useListPrefs<R>(definition: ListDefinition<R>, storageOrStore?: 
     pageSize: cleanPageSize(definition, stored?.pageSize),
     paging: stored?.paging === "more" && definition.loadMore === true ? "more" : "pages",
     filters: cleanFilterKeys(definition, stored?.filters),
+    autoRefresh: cleanAutoRefresh(stored?.autoRefresh),
   });
   watch(
     prefs,

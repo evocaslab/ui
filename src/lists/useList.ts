@@ -1,10 +1,10 @@
-import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
+import { computed, ref, unref, watch, type ComputedRef, type Ref } from "vue";
 
 import type { ColumnPin, ListDefinition, ListFilter, ListQuery, QuickFilter, RowAction } from "./listDefinition";
 import { loadFilterOptions } from "./filterOptions";
 import { activeFilters, isListUrlKey, isNamedSort, listUrlKey, queryFromUrl, queryToUrl, emptyQuery, type ActiveFilter } from "./listQuery";
 import { listKeyAction, type ListKeyAction } from "./listKeys";
-import { shownFilterKeys, useListPrefs, viewAllowed, type ListPrefs, type ListPrefsStore, type ViewMode } from "./listPrefs";
+import { cleanAutoRefresh, shownFilterKeys, useListPrefs, viewAllowed, type ListPrefs, type ListPrefsStore, type ViewMode } from "./listPrefs";
 import { SHARED_VIEW_KEY, useListViews, type DroppedNotice, type ViewChange } from "./listViews";
 import type { SavedViews, SavedViewsStore } from "./savedViews";
 import { createSelection, hasSelection, type ListSelection } from "./selection";
@@ -161,6 +161,13 @@ export interface List<R> extends ListChanges<R> {
   revertActiveView: () => void;
   updateActiveView: () => void;
   prefs: ListPrefs;
+  /**
+   * The auto-refresh interval in seconds the user chose (kept in the prefs and in saved views), or null when the app's
+   * `autoRefresh` option decides. 0 is off.
+   */
+  autoRefresh: ComputedRef<number | null>;
+  /** Choose the interval in seconds (garbage is ignored); null goes back to the app's `autoRefresh` option. */
+  setAutoRefresh: (seconds: number | null) => void;
   /** The layout shown: the `definition.urlView` key in the URL, else the remembered `prefs.view`. */
   view: ComputedRef<ViewMode>;
   /** Choose a layout: remembered in `prefs.view`, and written to the URL with `definition.urlView`. */
@@ -485,13 +492,16 @@ function keydownHandler<R>(context: KeydownContext<R>): (event: KeyboardEvent) =
   };
 }
 
-type SourceApi = Pick<List<unknown>, "total" | "pages" | "error"> & Omit<ListRefresh, "refresh"> & { refresh?: () => Promise<void> };
+type SourceApi = Pick<List<unknown>, "total" | "pages" | "error" | "autoRefresh" | "setAutoRefresh"> & Omit<ListRefresh, "refresh"> & { refresh?: () => Promise<void> };
 
 /** Totals, the error, refresh, auto-refresh and their markers; `refresh` is only there when the app passed one. */
-function sourceApi<R>(source: ListSource<R>, options: UseListOptions<R>, pageSize: () => number): SourceApi {
+function sourceApi<R>(source: ListSource<R>, options: UseListOptions<R>, list: { pageSize: () => number; prefs: ListPrefs }): SourceApi {
+  const { pageSize, prefs } = list;
+  // The user's choice (prefs, saved views) wins over the app's option.
+  const every = computed(() => prefs.autoRefresh ?? unref(options.autoRefresh) ?? 0);
   const { refresh, ...state } = useListRefresh({
     refresh: options.refresh ?? (() => undefined),
-    ...(options.autoRefresh === undefined || options.refresh === undefined ? {} : { every: options.autoRefresh }),
+    ...(options.refresh === undefined ? {} : { every }),
     ...(source.loading === undefined ? {} : { loading: source.loading }),
     hasRows: () => source.rows.value.length > 0,
   });
@@ -500,6 +510,11 @@ function sourceApi<R>(source: ListSource<R>, options: UseListOptions<R>, pageSiz
     total: source.total,
     pages: computed(() => pageCount(source.total.value, pageSize())),
     error: source.error ?? ref<unknown>(null),
+    autoRefresh: computed(() => prefs.autoRefresh),
+    setAutoRefresh: (seconds: number | null) => {
+      const clean = seconds === null ? null : cleanAutoRefresh(seconds);
+      if (seconds === null || clean !== null) prefs.autoRefresh = clean;
+    },
   };
   return options.refresh === undefined ? own : { ...own, refresh };
 }
@@ -551,7 +566,7 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
     query: query as ListQuery,
     rows,
     status,
-    ...sourceApi(source, options, () => paging.pageSize.value),
+    ...sourceApi(source, options, { pageSize: () => paging.pageSize.value, prefs }),
     ...paging,
     pinOf,
     active,

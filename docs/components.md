@@ -1804,13 +1804,15 @@ A Refresh button with an auto-refresh choice (off, minute, 10 minutes, hour) rem
 
 ### UiRefreshButton
 
-A screen's "Refresh" button with an auto-refresh choice beside it (off, every minute, 10 minutes, hour). `storageKey` names the screen: the choice is remembered per screen in this browser. `loading` sets `aria-busy`, disables the button and pauses the timer, so requests never stack. The select is a native one: keyboard and phone pickers for free. `updatedAt` (a date, timestamp or ISO string) adds "Updated 5 minutes ago", which ages by itself; `refreshOnVisible` refreshes once when a hidden tab is shown again; `storageName` is the whole localStorage key of the choice. The `icon` slot puts an icon before the label; with `compact` the label becomes the button's `aria-label` and `title` and only the icon shows (the icon slot is then needed, and the 44 px target stays).
+A screen's "Refresh" button with an auto-refresh choice beside it (off, every minute, 10 minutes, hour). `storageKey` names the screen: the choice is remembered per screen in this browser. `loading` sets `aria-busy`, disables the button and pauses the timer, so requests never stack. The select is a native one: keyboard and phone pickers for free. `updatedAt` (a date, timestamp or ISO string) adds "Updated 5 minutes ago", which ages by itself; `refreshOnVisible` refreshes once when a hidden tab is shown again; `storageName` is the whole localStorage key of the choice. The `icon` slot puts an icon before the label; with `compact` the label becomes the button's `aria-label` and `title` and only the icon shows (the icon slot is then needed, and the 44 px target stays). `v-model:seconds` hands the choice to the parent (a list's `list.autoRefresh`, which is saved in its views): the component then reads and writes no storage and runs no timer, the parent owns both; decided when it is created. `paused` (the last refresh failed) shows a note and a "Try again" button that emits `refresh`, and holds the timer. The "Updated ..." text ages silently; a polite status announces it only when `updatedAt` changes, never per minute.
 
 Usage: `<UiRefreshButton>` (demo page: [UiRefreshButton, useAutoRefresh](examples.md#uirefreshbutton-useautorefresh)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `loading` | `boolean` | `false` |  |
+| `paused` | `boolean` | `false` |  |
+| `seconds` | `number \| undefined` |  |  |
 | `storage-key` | `string` |  | yes |
 | `label` | `string \| undefined` |  |  |
 | `updated-at` | `Date \| string \| number \| null \| undefined` |  |  |
@@ -1818,7 +1820,7 @@ Usage: `<UiRefreshButton>` (demo page: [UiRefreshButton, useAutoRefresh](example
 | `storage-name` | `string \| undefined` |  |  |
 | `compact` | `boolean` | `false` |  |
 
-Events: `refresh`
+Events: `refresh`, `update:seconds`
 
 Slots: `icon`
 

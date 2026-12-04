@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watchEffect } from "vue";
 
-import { defineList, UiListToolbar, UiListView, useList } from "@evocaslab/ui";
+import { defineList, UiListToolbar, UiListView, UiRefreshButton, useList } from "@evocaslab/ui";
 
 import { demoData } from "../data";
 
@@ -88,6 +88,8 @@ watchEffect(() => {
 
 <template>
   <UiListToolbar :list="list" />
+  <!-- The interval is part of the list's layout: a saved view keeps it, applying the view sets it. -->
+  <UiRefreshButton storage-key="demo.views" :seconds="list.autoRefresh.value ?? 0" @update:seconds="list.setAutoRefresh" @refresh="list.refresh?.()" />
   <UiListView :list="list" label="Tasks" add-label="Add a task" @add="message = 'Add a task'">
     <!-- Stub map: your map library goes here; each marker is a button that selects its row. -->
     <template #map="{ rows: shown, activeId, hoveredId, select, hover }">
