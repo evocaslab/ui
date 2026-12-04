@@ -3060,7 +3060,7 @@ const longAgo = new Date(Date.now() - 40 * 86_400_000);
     Older than a week as a short date: <UiRelativeTime :value="longAgo" :absolute-after-days="7" /> · a day-only value:
     <UiRelativeTime value="2026-10-12" :absolute-after-days="7" /> · no value: <UiRelativeTime :value="null" empty="—" />
   </p>
-  <p>Exact time in a chosen zone (hover or focus): <UiRelativeTime :value="fiveMinutesAgo" time-zone="Asia/Tokyo" /></p>
+  <p>Exact time in a chosen zone (hover, focus or tap): <UiRelativeTime :value="fiveMinutesAgo" time-zone="Asia/Tokyo" /></p>
 </template>
 ```
 
