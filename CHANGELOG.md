@@ -15,6 +15,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   the opted-in element. `UiClusterBadge` shows a count (99+ cap) with the plural-aware sentence as its name and
   tooltip. New shell text keys `contextMenu`, `contextMore`, `clusterBadge`. Catalog page `context-actions`. Fits
   table rows, cards, map points and tags.
+- Settings pages (B-261204-ui-settings-page-layout-and-saving): `UiSettingsCard` carries the one saving rule (`mode="auto"`
+  saves on change with a visible "Saved" and Undo; `mode="explicit"` is an `autocomplete="off"` form with one Save, for a
+  secret); `UiPageSettings` gains `dirty` with an "Unsaved changes" bar (`save`, `discard`), two columns of cards above
+  1000 px and a section list that wraps long labels; `UiTextField` kind `newEmail` (`autocomplete="off"`); help text
+  uses a muted colour at 14 px, no opacity; an "Account" example on the page-templates page. New text keys `save`,
+  `saving`, `saved`, `undo`, `unsaved`, `discard` in `uiPageConfigKey`.
 - `UiPinnedLinks`: arrow keys, Home and End step between the pin links (B-261203-ui-pinned-pages-component); a test
   that Enter is left to the link, and tablet-width (768 px) baselines in light and dark (B-261204-pinned-links-arrows-tablet).
 - Brand kit (B-261203-ui-brandkit-readme-docs-registry, slice 1): a dark-theme full logo used by the README through

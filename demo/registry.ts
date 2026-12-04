@@ -426,10 +426,10 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "page-templates",
-    title: "UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings",
-    summary: "Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching.",
-    exports: ["UiPageList", "UiPageDetail", "UiPageForm", "UiPageDashboard", "UiPageSettings"],
-    examples: ["PageTemplatesExample.vue"],
+    title: "UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard",
+    summary: "Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.",
+    exports: ["UiPageList", "UiPageDetail", "UiPageForm", "UiPageDashboard", "UiPageSettings", "UiSettingsCard"],
+    examples: ["PageTemplatesExample.vue", "AccountSettingsExample.vue"],
     keyboard: [
       "Enter in a form field emits submit; the sticky action bar stays reachable on a long form.",
       "The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.",
