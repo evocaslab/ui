@@ -8,6 +8,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiRelativeTime` shows the exact time on tap (B-261130-relative-time-tap-exact): a toggletip, so a phone, which has no
+  hover, gets it. A tap or Enter/Space opens a `role="tooltip"` bubble in the given `timeZone`; a second tap, Escape or
+  a tap outside closes it; a tap never reaches a clickable row around the time. The exact time is also the native
+  `title` while the bubble is closed, and coarse pointers get a 44 px touch target without a layout change.
+  __Behaviour change:__ the bubble is no longer `aria-hidden` (it is `role="tooltip"`, linked by `aria-describedby`
+  while open).
 - `UiStatCard` `variant="header"` (B-261130-stat-card-header-variant): the `icon` slot becomes a tonal avatar in a title
   row above the value; the accent reads `--ui-stat-accent`, `--ui-stat-attention-accent` (default `--ui-error`) and
   `--ui-stat-error-accent`; the avatar gets a border in forced colours. The default variant is unchanged (additive).
