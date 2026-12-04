@@ -46,6 +46,29 @@ describe("UiPinnedLinks", () => {
     expect(results.violations).toEqual([]);
   });
 
+  it("steps between the pin links with the arrow keys, Home and End", async () => {
+    const { wrapper } = mountBar(["orders", "reports", "users"]);
+    await flushPromises();
+    const links = wrapper.findAll("a.ui-pins__link");
+    (links[0]?.element as HTMLElement).focus();
+    await links[0]?.trigger("keydown", { key: "ArrowDown" });
+    expect(document.activeElement).toBe(links[1]?.element);
+    await links[1]?.trigger("keydown", { key: "End" });
+    expect(document.activeElement).toBe(links[2]?.element);
+    await links[2]?.trigger("keydown", { key: "ArrowUp" });
+    expect(document.activeElement).toBe(links[1]?.element);
+    await links[1]?.trigger("keydown", { key: "Home" });
+    expect(document.activeElement).toBe(links[0]?.element);
+  });
+
+  it("leaves Enter to the link, so it opens the page", async () => {
+    const { wrapper } = mountBar(["orders", "reports"]);
+    await flushPromises();
+    const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    wrapper.get("a.ui-pins__link").element.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
   it("moves a pin through its menu, writes the store and keeps focus on the moved chip", async () => {
     const { wrapper, store } = mountBar(["orders", "reports", "users"]);
     await flushPromises();

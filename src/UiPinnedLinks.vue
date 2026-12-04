@@ -94,6 +94,20 @@ function collapseEscape(event: KeyboardEvent): void {
   outer.open = false;
   outer.querySelector<HTMLElement>(":scope > summary")?.focus();
 }
+/** Arrow keys, Home and End step between the pin links; Tab order stays as it was (every link is still a tab stop). */
+function arrows(event: KeyboardEvent): void {
+  const target = event.target;
+  if (!(target instanceof HTMLElement) || !target.classList.contains("ui-pins__link")) return;
+  const links = [...(root.value?.querySelectorAll<HTMLElement>("a.ui-pins__link") ?? [])];
+  const at = links.indexOf(target);
+  if (at < 0) return;
+  const last = links.length - 1;
+  const keys: Record<string, number> = { ArrowDown: Math.min(at + 1, last), ArrowRight: Math.min(at + 1, last), ArrowUp: Math.max(at - 1, 0), ArrowLeft: Math.max(at - 1, 0), Home: 0, End: last };
+  const to = keys[event.key];
+  if (to === undefined) return;
+  event.preventDefault();
+  links[to]?.focus();
+}
 function escape(event: KeyboardEvent, location: string): void {
   const details = item(location)?.querySelector("details");
   if (details?.open !== true) return;
@@ -151,7 +165,7 @@ function removeGone(): void {
         <span class="ui-pins__collapse-name">{{ summaryText }}</span>
         <span aria-hidden="true">▾</span>
       </summary>
-    <ul class="ui-pins__list">
+    <ul class="ui-pins__list" @keydown="arrows">
       <li v-for="(pin, index) in shown" :key="pin.location" class="ui-pins__item" :data-pin="pin.location">
         <input
           v-if="editing === pin.location"
