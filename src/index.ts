@@ -138,7 +138,7 @@ export { LIST_TEXT_UK } from "./lists/listTextUk";
 export type { ListConfig, ListText } from "./lists/listText";
 export { default as UiListSkeleton } from "./UiListSkeleton.vue";
 export { default as UiLogoLoader } from "./UiLogoLoader.vue";
-export { activeNavGroupId, activeNavId, activeNavParentId, capBadge, defineNav, pathOf, rollUpBadges, visibleNav } from "./nav/navDefinition";
+export { activeNavGroupId, activeNavId, activeNavParentId, capBadge, defineNav, navTabs, pathOf, rollUpBadges, visibleNav } from "./nav/navDefinition";
 export type { BadgeKind, NavChild, NavGroup, NavItem, RolledBadge, RolledBadges } from "./nav/navDefinition";
 export { default as UiNav } from "./UiNav.vue";
 export { default as UiNavDrawer } from "./UiNavDrawer.vue";
@@ -148,9 +148,11 @@ export { default as UiTabBar } from "./UiTabBar.vue";
 export type { TabBarAction, TabBarItem } from "./UiTabBar.vue";
 export { DEFAULT_SHELL_TEXT, missingShellText, uiShellConfigKey, useShellText } from "./shell/shellText";
 export type { ShellConfig, ShellText } from "./shell/shellText";
+export type { ShellBand, ShellBands } from "./shell/useBand";
 export { default as UiBrand } from "./UiBrand.vue";
 export { default as UiVersionInfo } from "./UiVersionInfo.vue";
 export { default as UiUserMenu } from "./UiUserMenu.vue";
+export type { UserAccess } from "./shell/userAccess";
 export { default as UiTextField } from "./UiTextField.vue";
 export { default as UiQuantityField } from "./UiQuantityField.vue";
 export { default as UiPasswordField } from "./UiPasswordField.vue";
@@ -159,11 +161,12 @@ export type { UiSelectOption } from "./forms/select";
 export type { FieldKind } from "./forms/fieldKinds";
 export { default as UiCommandPalette } from "./UiCommandPalette.vue";
 export { default as UiShortcutsHelp } from "./UiShortcutsHelp.vue";
-export { createShortcuts, filterCommands, formatKeys, sharedShortcuts, useShortcuts } from "./shell/shortcuts";
+export { ariaKeyshortcuts, createShortcuts, filterCommands, formatKeys, isSingleKey, sharedShortcuts, useShortcuts } from "./shell/shortcuts";
 export type { Command, Shortcut, ShortcutRegistry } from "./shell/shortcuts";
 export { default as UiUpdatePrompt } from "./UiUpdatePrompt.vue";
 export { default as UiWhatsNew } from "./UiWhatsNew.vue";
 export { default as UiBanner } from "./UiBanner.vue";
+export { default as UiStaleTabNotice } from "./UiStaleTabNotice.vue";
 export { compareVersions, parseChangelog, useUpdateCheck, useWhatsNew, versionsDiffer, versionsSince } from "./shell/version";
 export { focusFirstError, focusFirstField, isSubmitShortcut } from "./dialogs/formKeys";
 export type { ValidatingForm } from "./dialogs/formKeys";
@@ -275,7 +278,9 @@ export { default as UiErrorSnack } from "./UiErrorSnack.vue";
 export { default as UiBusyOverlay } from "./UiBusyOverlay.vue";
 export { AUTO_REFRESH_OPTIONS, isAutoRefreshSeconds, useAutoRefresh } from "./shell/autoRefresh";
 export type { AutoRefresh, AutoRefreshOptions, AutoRefreshSeconds } from "./shell/autoRefresh";
-export { useRailMode } from "./nav/rail";
+export { useRailMode, normalizeMode } from "./nav/rail";
+export { browserShellPrefsStore, useShellPrefs, DEFAULT_SHELL_PREFS } from "./shell/shellPrefs";
+export type { ShellMode, ShellPrefs, ShellPrefsStore, ShellSide, UseShellPrefs } from "./shell/shellPrefs";
 export type { MenuMode, RailMode } from "./nav/rail";
 export { default as UiDateField } from "./UiDateField.vue";
 export { default as UiTimeField } from "./UiTimeField.vue";
@@ -300,6 +305,9 @@ export type { ContextActionsHandlers, ContextActionsOptions, ContextPoint } from
 export { default as UiDataTable } from "./UiDataTable.vue";
 export type { DataTableColumn } from "./UiDataTable.vue";
 export { default as UiAboutDialog } from "./UiAboutDialog.vue";
+export { default as UiAboutPanel } from "./UiAboutPanel.vue";
+export { buildAboutDiagnostics } from "./shell/aboutDiagnostics";
+export type { AboutDiagnosticsInput, AboutRow } from "./shell/aboutDiagnostics";
 export { default as UiFormDialog } from "./UiFormDialog.vue";
 export { default as UiDetailsDialog } from "./UiDetailsDialog.vue";
 export { default as UiAuthCard } from "./UiAuthCard.vue";
@@ -315,8 +323,9 @@ export { default as UiStepUpDialog } from "./UiStepUpDialog.vue";
 export { default as UiReadinessNotice } from "./UiReadinessNotice.vue";
 export { browserPasskeyEnvironment, canRemoveCredential, formatCredentialDate, hostFitsRpId, passkeyProblem, passkeyProblemText } from "./credentials/credentials";
 export { default as UiSecondFactorBanner } from "./UiSecondFactorBanner.vue";
+export { default as UiSecurityPanel } from "./UiSecurityPanel.vue";
 export { default as UiSignInMethodSwitch } from "./UiSignInMethodSwitch.vue";
-export type { PasskeyEnvironment, PasskeyProblem, PasskeyStatus, SignInFactor, StepUpMethod, UiCredential, UiMethod } from "./credentials/credentials";
+export type { PasskeyEnvironment, PasskeyProblem, PasskeyStatus, SignInFactor, StepUpMethod, UiCredential, UiMethod, UiSession } from "./credentials/credentials";
 export { createPasskey, getPasskey, passkeyPromptCancelled } from "./credentials/webauthn";
 export type { PasskeyCredentialJSON } from "./credentials/webauthn";
 export { browserStorage, readChoice, writeChoice } from "./browserStorage";
@@ -338,3 +347,22 @@ export { default as UiZoomBox } from "./UiZoomBox.vue";
 export { clampZoom, DIAGRAM_ZOOM_MAX, DIAGRAM_ZOOM_MIN, DIAGRAM_ZOOM_STEP, useDiagramZoom, wheelZoomFactor, zoomScroll } from "./zoom/diagramZoom";
 export type { DiagramZoom, DiagramZoomHandlers, DiagramZoomOptions } from "./zoom/diagramZoom";
 export type { QuantityParse } from "./forms/quantity";
+export { default as UiProblemReport } from "./UiProblemReport.vue";
+export {
+  buildProblemReport,
+  issueLink,
+  problemReportAvailable,
+  problemReportFields,
+  redactSecrets,
+  tickedErrors,
+  toastErrors,
+} from "./shell/problemReport";
+export type {
+  IssueLink,
+  ProblemReport,
+  ProblemReportChoices,
+  ProblemReportEnvironment,
+  ProblemReportError,
+  ProblemReportField,
+  ProblemReportSource,
+} from "./shell/problemReport";

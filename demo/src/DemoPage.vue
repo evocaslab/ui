@@ -13,6 +13,8 @@ const props = defineProps<{ page: DemoPage }>();
 
 const components = import.meta.glob<{ default: object }>("../examples/*.vue", { eager: true });
 const sources = import.meta.glob<string>("../examples/*.vue", { eager: true, query: "?raw", import: "default" });
+// The same sources highlighted at build time (demo/highlight.ts); the copy button still copies the plain text above.
+const highlighted = import.meta.glob<string>("../examples/*.vue", { eager: true, query: "?highlight", import: "default" });
 const registrySource = Object.values(
   import.meta.glob<string>("../registry.ts", { eager: true, query: "?raw", import: "default" }),
 )[0] ?? "";
@@ -31,7 +33,8 @@ const examples = computed(() =>
   props.page.examples.map((file) => ({
     file,
     component: components[`../examples/${file}`]?.default,
-    source: sources[`../examples/${file}`] ?? "",
+    source: (sources[`../examples/${file}`] ?? "").trimEnd(),
+    html: highlighted[`../examples/${file}`],
   })),
 );
 </script>
@@ -54,7 +57,7 @@ const examples = computed(() =>
       <span>Usage <code>demo/examples/{{ example.file }}</code></span>
       <UiExternalLink :href="sourceUrl(`demo/examples/${example.file}`)">View source on GitHub</UiExternalLink>
     </p>
-    <CodeBlock :code="example.source" :label="`${example.file} source`" />
+    <CodeBlock :code="example.source" :html="example.html" :label="`${example.file} source`" />
   </section>
 
   <section v-if="docs.length > 0" class="mb-6" aria-label="Props, events and slots">

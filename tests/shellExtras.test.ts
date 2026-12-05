@@ -262,6 +262,109 @@ describe("UiUserMenu", () => {
     expect(css).toContain("calc(100vw - 3rem)");
     for (const name of ["--ui-usermenu-width", "--ui-usermenu-avatar", "--ui-usermenu-dot"]) expect(css).toContain(name);
   });
+
+  describe("panel v2", () => {
+    const full = {
+      ...props,
+      role: "Editor",
+      updateAvailable: true,
+      updateVersion: "2.0.0",
+      access: { groups: ["Editors", "Reviewers"], permissions: ["orders.read", "orders.write", "users.read"] },
+      onShortcuts: () => undefined,
+      onAbout: () => undefined,
+      onReport: () => undefined,
+      shortcutsKeys: "?",
+    };
+    const open = async (extra: Record<string, unknown> = {}) => {
+      const wrapper = mountAttached(UiUserMenu, { props: { ...full, ...extra } });
+      await wrapper.find("button.ui-usermenu__button").trigger("click");
+      return wrapper;
+    };
+
+    it("orders the sections: identity, access, account, preferences, help, versions, update, sign out", async () => {
+      const wrapper = mountAttached(UiUserMenu, { props: full, slots: { account: "<a href='#a'>Profile</a>", footer: "<small>Foot</small>" } });
+      await wrapper.find("button.ui-usermenu__button").trigger("click");
+      const parts = [".ui-usermenu__who", "[data-testid=usermenu-access]", "a[href='#a']", ".ui-usermenu__prefs", ".ui-usermenu__help", ".ui-version-info", ".ui-update", ".ui-usermenu__signout", "small"];
+      const nodes = parts.map((selector) => wrapper.find(selector).element);
+      nodes.forEach((node, index) => {
+        if (index > 0) expect(nodes[index - 1]?.compareDocumentPosition(node) ?? 0).toBe(Node.DOCUMENT_POSITION_FOLLOWING | (nodes[index - 1]?.contains(node) ? Node.DOCUMENT_POSITION_CONTAINED_BY : 0));
+      });
+      expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
+    });
+
+    it("shows the groups as chips and discloses the permissions list", async () => {
+      const wrapper = await open();
+      expect(wrapper.findAll(".ui-usermenu__chip").map((chip) => chip.text())).toEqual(["Editors", "Reviewers"]);
+      const toggle = wrapper.find("[data-testid=usermenu-access] button");
+      expect(toggle.text()).toBe("3 permissions");
+      expect(toggle.attributes("aria-expanded")).toBe("false");
+      const list = wrapper.find(".ui-usermenu__permissions");
+      expect(list.isVisible()).toBe(false);
+      await toggle.trigger("click");
+      expect(toggle.attributes("aria-expanded")).toBe("true");
+      expect(toggle.attributes("aria-controls")).toBe(list.attributes("id"));
+      expect(list.isVisible()).toBe(true);
+      expect(list.findAll("li").map((item) => item.text())).toEqual(["orders.read", "orders.write", "users.read"]);
+      expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
+    });
+
+    it("says one permission in the singular and shows no access block without access", async () => {
+      const one = await open({ access: { permissions: ["a.b"] } });
+      expect(one.find("[data-testid=usermenu-access] button").text()).toBe("1 permission");
+      expect(one.find(".ui-usermenu__chips").exists()).toBe(false);
+      const none = await open({ access: undefined });
+      expect(none.find("[data-testid=usermenu-access]").exists()).toBe(false);
+    });
+
+    it("emits shortcuts, about and report from the Help rows and closes the panel", async () => {
+      const wrapper = await open();
+      expect(wrapper.find("[data-testid=usermenu-shortcuts]").text()).toContain("Keyboard shortcuts");
+      expect(wrapper.find("[data-testid=usermenu-shortcuts] kbd").text()).toBe("?");
+      expect(wrapper.find("[data-testid=usermenu-about]").text()).toBe("About and version");
+      expect(wrapper.find("[data-testid=usermenu-report]").text()).toBe("Report a problem");
+      for (const name of ["shortcuts", "about", "report"]) {
+        await wrapper.find("button.ui-usermenu__button").trigger("click");
+        await wrapper.find(`[data-testid=usermenu-${name}]`).trigger("click");
+        expect(wrapper.emitted(name)).toHaveLength(1);
+        expect(panel(wrapper).isVisible()).toBe(false);
+      }
+    });
+
+    it("shows a Help row only when its event is handled, and no Help block when none is", async () => {
+      const some = await open({ onShortcuts: undefined, onReport: undefined });
+      expect(some.findAll(".ui-usermenu__help button").map((row) => row.attributes("data-testid"))).toEqual(["usermenu-about"]);
+      const none = await open({ onShortcuts: undefined, onReport: undefined, onAbout: undefined });
+      expect(none.find(".ui-usermenu__help").exists()).toBe(false);
+    });
+
+    it("shows the name beside the avatar in the menu placement, not when compact, and opens upward by CSS", async () => {
+      const menu = mountAttached(UiUserMenu, { props: { ...full, placement: "menu" } });
+      expect(menu.classes()).toContain("ui-usermenu--menu");
+      expect(menu.find(".ui-usermenu__label").text()).toBe("Alex Example");
+      expect(menu.find("button.ui-usermenu__button").text()).toContain("Alex Example");
+      const compact = mountAttached(UiUserMenu, { props: { ...full, placement: "menu", compact: true } });
+      expect(compact.find(".ui-usermenu__label").exists()).toBe(false);
+      expect(mountAttached(UiUserMenu, { props }).find(".ui-usermenu__label").exists()).toBe(false);
+      const { readFileSync } = await import("node:fs");
+      const { resolve } = await import("node:path");
+      const css = readFileSync(resolve(process.cwd(), "src/shell/shell.css"), "utf8");
+      expect(css).toMatch(/\.ui-usermenu--menu \.ui-usermenu__panel\s*{[^}]*inset-block-end: 100%/);
+    });
+
+    it("spans the width on a phone (CSS) and Esc inside the panel returns focus to the button", async () => {
+      const { readFileSync } = await import("node:fs");
+      const { resolve } = await import("node:path");
+      const css = readFileSync(resolve(process.cwd(), "src/shell/shell.css"), "utf8");
+      expect(css).toMatch(/@media \(max-width: 599px\)\s*{\s*\.ui-usermenu--bar \.ui-usermenu__panel\s*{[^}]*inset-inline: 0\.5rem; width: auto/);
+      const wrapper = await open();
+      const row = wrapper.find("[data-testid=usermenu-about]");
+      (row.element as HTMLElement).focus();
+      await row.trigger("keydown", { key: "Escape" });
+      await nextTick();
+      expect(panel(wrapper).isVisible()).toBe(false);
+      expect(document.activeElement).toBe(wrapper.find("button.ui-usermenu__button").element);
+    });
+  });
 });
 
 describe("page footer slot", () => {

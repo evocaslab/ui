@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref } from "vue";
-import { UiAboutDialog, UiAuthCard, UiDetailsDialog, UiFormDialog, UiPasswordField, useUnsavedGuard } from "@evocaslab/ui";
+import { UiAboutDialog, UiAboutPanel,UiAuthCard, UiDetailsDialog, UiFormDialog, UiPasswordField, useUnsavedGuard } from "@evocaslab/ui";
 import type { DetailSection } from "@evocaslab/ui";
 
 const editing = ref(false);
@@ -47,9 +47,19 @@ const signedIn = ref("");
     <template #actions><v-btn variant="text">Edit</v-btn></template>
   </UiDetailsDialog>
 
-  <UiAboutDialog v-model="about" :page="{ version: '1.4.0', build: 'a1b2c3', date: '2026-11-02' }" :server="{ version: '1.4.0', build: 'a1b2c3' }">
+  <UiAboutDialog
+    v-model="about"
+    :brand="{ name: 'My app', tagline: 'Plain and quick', mission: 'Make the daily work lighter.' }"
+    detail="full"
+    :rows="[{ label: 'Environment', value: 'staging' }]"
+    :page="{ version: '1.4.0', build: 'a1b2c3', date: '2026-11-02' }"
+    :server="{ version: '1.4.0', build: 'a1b2c3' }"
+  >
     <p>Licensed under MIT.</p>
   </UiAboutDialog>
+
+  <!-- The same content without a dialog, for an /about page. -->
+  <UiAboutPanel :brand="{ name: 'My app', tagline: 'Plain and quick' }" :page="{ version: '1.4.0', build: 'a1b2c3' }" />
 
   <UiAuthCard title="Sign in" icon="mdi-lock-outline" submit-label="Sign in" @submit="signedIn = 'Signed in.'">
     <template #brand><strong>My app</strong></template>

@@ -50,6 +50,12 @@ export interface ShellText {
   userMenu: string;
   userMenuUpdate: string;
   signOut: string;
+  /** `UiUserMenu`: the access summary (`{n}` permissions, `|`-separated plural forms), the groups label and the Help rows. */
+  userGroups: string;
+  userPermissions: string;
+  userShortcuts: string;
+  userAbout: string;
+  userReport: string;
   paletteTitle: string;
   palettePlaceholder: string;
   paletteEmpty: string;
@@ -146,6 +152,27 @@ export interface ShellText {
   colorNone: string;
   colorInvalid: string;
   aboutTitle: string;
+  /** `UiAboutPanel`: the replay button, the copy button and the heading of the staff rows. */
+  aboutReplay: string;
+  aboutCopy: string;
+  aboutStaff: string;
+  /** `UiProblemReport` ("Report a problem") and the "Report" button of the error screens. */
+  report: string;
+  problemTitle: string;
+  problemHappened: string;
+  problemExpected: string;
+  problemRequired: string;
+  problemDetails: string;
+  problemErrors: string;
+  problemSend: string;
+  problemSending: string;
+  problemSent: string;
+  /** "{n}" is the reference the app's `submit` returned. */
+  problemReference: string;
+  problemFailed: string;
+  problemCopy: string;
+  problemOpenIssue: string;
+  problemCut: string;
   /** Names of the menu controls of `UiNavFooter` and `UiAppShell`. */
   navAbout: string;
   navCollapse: string;
@@ -153,7 +180,20 @@ export interface ShellText {
   navOpen: string;
   navClose: string;
   navMenu: string;
+  navTabs: string;
+  /** The menu mode chooser in the foot: its name (`{n}` is the current mode's name), the mode names and the pin. */
+  navModeButton: string;
+  navModeGroup: string;
+  navModeFull: string;
+  navModeCompact: string;
+  navModeHover: string;
+  navModeHidden: string;
+  navPin: string;
+  /** The label of the `[` shortcut in the shortcuts help. */
+  navModeShortcut: string;
   skipToContent: string;
+  skipToMenu: string;
+  shortcutsSingleKeys: string;
   searchOpen: string;
   detailsEmpty: string;
   submitHint: string;
@@ -204,6 +244,21 @@ export interface ShellText {
   credAddSecond: string;
   credEnrol: string;
   credSignIn: string;
+  secPanel: string;
+  secFactorsTitle: string;
+  secFactorsNote: string;
+  secFactorsEmpty: string;
+  secSessionsTitle: string;
+  secSessionsNote: string;
+  secSessionsEmpty: string;
+  secSessionCurrent: string;
+  secSessionActive: string;
+  secSessionRevoke: string;
+  secSessionRevokeFor: string;
+  secRecoveryTitle: string;
+  secRecoveryNote: string;
+  secRecoveryEmpty: string;
+  secRecoveryGenerate: string;
   credUnsupported: string;
   credInsecure: string;
   credRpMismatch: string;
@@ -306,12 +361,18 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   userMenu: "Account menu",
   userMenuUpdate: "Update available",
   signOut: "Sign out",
+  userGroups: "Groups",
+  userPermissions: "{n} permission | {n} permissions",
+  userShortcuts: "Keyboard shortcuts",
+  userAbout: "About and version",
+  userReport: "Report a problem",
   paletteTitle: "Command palette",
   palettePlaceholder: "Type a command",
   paletteEmpty: "No match yet. Try another word.",
   paletteResults: "{n} commands",
   shortcutsTitle: "Keyboard shortcuts",
   shortcutsEmpty: "No shortcuts are registered.",
+  shortcutsSingleKeys: "Single-key shortcuts",
   close: "Close",
   showPassword: "Show the password",
   hidePassword: "Hide the password",
@@ -388,13 +449,41 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   colorNone: "No colour",
   colorInvalid: "Enter a colour like #3D5A80.",
   aboutTitle: "About",
+  aboutReplay: "Replay the logo animation",
+  aboutCopy: "Copy diagnostic info",
+  aboutStaff: "Details for staff",
+  report: "Report",
+  problemTitle: "Report a problem",
+  problemHappened: "What happened?",
+  problemExpected: "What did you expect?",
+  problemRequired: "Describe what happened.",
+  problemDetails: "Information sent with the report",
+  problemErrors: "Recent errors",
+  problemSend: "Send report",
+  problemSending: "Sending the report",
+  problemSent: "Thank you, the report was sent.",
+  problemReference: "Reference: {n}",
+  problemFailed: "The report could not be sent. Try again, or copy it as text.",
+  problemCopy: "Copy as text",
+  problemOpenIssue: "Open a new issue",
+  problemCut: "The text was cut to fit the link. Copy it as text to keep all of it.",
   navAbout: "About",
   navCollapse: "Collapse the menu",
   navExpand: "Expand the menu",
   navOpen: "Open the menu",
   navClose: "Close the menu",
   navMenu: "Menu",
+  navTabs: "Sections",
+  navModeButton: "Menu: {n}",
+  navModeGroup: "Menu mode",
+  navModeFull: "Full",
+  navModeCompact: "Compact",
+  navModeHover: "Hover",
+  navModeHidden: "Hidden",
+  navPin: "Pin the menu open",
+  navModeShortcut: "Switch between the last two menu modes",
   skipToContent: "Skip to content",
+  skipToMenu: "Skip to menu",
   searchOpen: "Search",
   detailsEmpty: "Not set",
   submitHint: "Enter or Ctrl+Enter to {n}",
@@ -445,6 +534,21 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   credAddSecond: "You have one passkey. Add a second one so losing a device does not lock you out.",
   credEnrol: "Add a passkey",
   credSignIn: "Sign in with a passkey",
+  secPanel: "Account security",
+  secFactorsTitle: "Ways to sign in",
+  secFactorsNote: "Passkeys and an authenticator app protect your account.",
+  secFactorsEmpty: "No sign-in factors yet. Add a passkey or set up an authenticator app.",
+  secSessionsTitle: "Signed-in devices",
+  secSessionsNote: "Sign out any device you do not recognise.",
+  secSessionsEmpty: "No other signed-in devices.",
+  secSessionCurrent: "This device",
+  secSessionActive: "last active {n}",
+  secSessionRevoke: "Sign out",
+  secSessionRevokeFor: "Sign out {n}",
+  secRecoveryTitle: "Recovery codes",
+  secRecoveryNote: "One-time codes for when you lose your other ways to sign in.",
+  secRecoveryEmpty: "You have no recovery codes yet.",
+  secRecoveryGenerate: "Generate new codes",
   credUnsupported: "This browser cannot use passkeys. Use a current browser, or sign in another way.",
   credInsecure: "Passkeys work only on a secure (https) address. Open the app through its https address.",
   credRpMismatch: "Passkeys for this app belong to {n}. Open the app at that address to use them.",

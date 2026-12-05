@@ -2,7 +2,7 @@ import { flushPromises } from "@vue/test-utils";
 import axe from "axe-core";
 import { defineComponent, h, nextTick, reactive, ref } from "vue";
 import { VDialog, VTextField } from "vuetify/components";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { UiAboutDialog, UiAuthCard, UiDetailsDialog, UiFormDialog, useUnsavedGuard, type DetailSection, type UnsavedGuard } from "../src";
 import { axeOptions, cleanup, dialogAxeContext, mountAttached, vuetify } from "./helpers";
@@ -267,6 +267,18 @@ describe("UiAboutDialog", () => {
     esc();
     await flushPromises();
     expect(open.value).toBe(false);
+  });
+
+  it("passes `reportable` to the panel and re-emits its report", async () => {
+    const onReport = vi.fn();
+    const Host = defineComponent({
+      setup: () => () =>
+        h(UiAboutDialog, { modelValue: true, brand: { name: "Demo" }, page: { version: "1.0.0" }, reportable: true, onReport }),
+    });
+    mountAttached(Host, { global });
+    await flushPromises();
+    q("[data-testid=about-report]")?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(onReport).toHaveBeenCalledOnce();
   });
 });
 

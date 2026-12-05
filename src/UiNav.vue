@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, useId, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, onUpdated, reactive, ref, useId, watch } from "vue";
 
 import "./nav/nav.css";
 import UiCollapsible from "./UiCollapsible.vue";
@@ -20,7 +20,9 @@ import { useShellText } from "./shell/shellText";
  * Counts roll up: a closed group, a parent with closed children and every group in the rail show the sum of the
  * counts inside (capped `99+`, a dot when only dots are inside); the full number is in the accessible name, there is
  * no live region; `rollUp: false` on an entry opts it out. Router-agnostic: a plain link emits `navigate` for a
- * normal click; the `link` slot swaps in the router's own link. Up/Down/Home/End move between the visible links.
+ * normal click; the `link` slot swaps in the router's own link. The menu is one Tab stop (the last focused entry, else the current one, else the first) with roving focus:
+ * Up/Down/Home/End move between the visible links and group buttons, Right opens a closed group or entry (focus stays) or
+ * moves into an open one, Left closes it or moves to the parent, and typing letters jumps to the next entry that starts with them.
  * Slots: `icon` (scoped `item`, also for children), `group-icon` (scoped `group`), `link` (scoped `item`, `current`, `href`).
  */
 const props = withDefaults(
@@ -100,20 +102,86 @@ function onClick(event: MouseEvent, item: NavChild): void {
   emit("navigate", item);
 }
 
+const ITEM = ".ui-nav__link, .ui-collapsible__trigger";
+/** The arrow-key stops: links and group buttons on screen (a closed group or child list is `inert` or `hidden`). */
+function items(): HTMLElement[] {
+  if (root.value === null) return [];
+  return [...root.value.querySelectorAll<HTMLElement>(ITEM)].filter((node) => node.closest("[hidden], [inert]") === null);
+}
+let lastStop: HTMLElement | null = null;
+/** One Tab stop: the item last focused, else the current entry, else the first. Everything else is `tabindex="-1"`. */
+function syncStops(): void {
+  if (root.value === null) return;
+  const list = items();
+  const stop = list.find((node) => node === lastStop) ?? list.find((node) => node.getAttribute("aria-current") === "page") ?? list[0];
+  for (const node of root.value.querySelectorAll<HTMLElement>(`${ITEM}, .ui-nav__toggle`)) node.tabIndex = node === stop ? 0 : -1;
+}
+function onFocusIn(event: FocusEvent): void {
+  const target = event.target instanceof HTMLElement ? event.target.closest<HTMLElement>(ITEM) : null;
+  if (target === null) return;
+  lastStop = target;
+  syncStops();
+}
+onMounted(syncStops);
+onUpdated(syncStops);
+onBeforeUnmount(() => clearTimeout(typedTimer));
+
+const rowToggle = (node: HTMLElement): HTMLElement | null => node.closest(".ui-nav__row")?.querySelector<HTMLElement>(".ui-nav__toggle") ?? null;
+function labelOf(node: HTMLElement): string {
+  return (node.querySelector(".ui-nav__label")?.textContent ?? node.textContent ?? "").trim().toLowerCase();
+}
+let typed = "";
+let typedTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Right opens a closed group or entry (focus stays) or moves into an open one; Left closes it or moves to the parent. */
+function horizontal(node: HTMLElement, list: HTMLElement[], forward: boolean): void {
+  const isGroup = node.matches(".ui-collapsible__trigger");
+  const expandable = isGroup ? node : rowToggle(node);
+  const expanded = expandable?.getAttribute("aria-expanded") === "true";
+  if (forward) {
+    if (expandable === null) return;
+    if (!expanded) expandable.click();
+    else list[list.indexOf(node) + 1]?.focus();
+    return;
+  }
+  if (expandable !== null && expanded) {
+    expandable.click();
+    return;
+  }
+  if (isGroup) return;
+  const parentItem = node.closest("li")?.parentElement?.closest("li")?.querySelector<HTMLElement>(".ui-nav__link");
+  (parentItem ?? node.closest(".ui-nav__group")?.querySelector<HTMLElement>(".ui-collapsible__trigger"))?.focus();
+}
+function typeAhead(key: string, node: HTMLElement, list: HTMLElement[]): void {
+  clearTimeout(typedTimer);
+  typedTimer = setTimeout(() => (typed = ""), 600);
+  typed += key.toLowerCase();
+  const from = list.indexOf(node) + (typed.length === 1 ? 1 : 0);
+  const ordered = [...list.slice(from), ...list.slice(0, from)];
+  ordered.find((candidate) => labelOf(candidate).startsWith(typed))?.focus();
+}
+
 function onKey(event: KeyboardEvent): void {
-  if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key) || root.value === null) return;
-  const links = [...root.value.querySelectorAll<HTMLElement>(".ui-nav__link")].filter((link) => link.closest("[hidden]") === null);
-  const index = links.findIndex((link) => link === document.activeElement);
-  if (index === -1) return;
-  const step = event.key === "ArrowDown" ? index + 1 : index - 1;
-  const target = event.key === "Home" ? 0 : event.key === "End" ? links.length - 1 : step;
-  links[Math.max(0, Math.min(links.length - 1, target))]?.focus();
+  if (root.value === null || event.ctrlKey || event.metaKey || event.altKey) return;
+  const list = items();
+  const index = list.findIndex((node) => node === document.activeElement);
+  const node = list[index];
+  if (node === undefined) return;
+  if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+    const step = event.key === "ArrowDown" ? index + 1 : index - 1;
+    const target = event.key === "Home" ? 0 : event.key === "End" ? list.length - 1 : step;
+    list[Math.max(0, Math.min(list.length - 1, target))]?.focus();
+  } else if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+    horizontal(node, list, (event.key === "ArrowRight") !== (getComputedStyle(root.value).direction === "rtl"));
+  } else if (event.key.length === 1 && event.key !== " ") {
+    typeAhead(event.key, node, list);
+  } else return;
   event.preventDefault();
 }
 </script>
 
 <template>
-  <nav ref="root" class="ui-nav" :class="{ 'ui-nav--collapsed': collapsed }" :aria-label="label" @keydown="onKey">
+  <nav ref="root" class="ui-nav" :class="{ 'ui-nav--collapsed': collapsed }" :aria-label="label" @keydown="onKey" @focusin="onFocusIn">
     <section v-for="group in shown" :key="group.id" class="ui-nav__group" :aria-label="flat ? groupName(group) : undefined">
       <div v-if="collapsed && (group.icon !== undefined || groupMark(group) !== undefined)" class="ui-nav__group-mark" :title="group.label" aria-hidden="true">
         <slot name="group-icon" :group="group" />

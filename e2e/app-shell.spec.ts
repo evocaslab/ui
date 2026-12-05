@@ -38,7 +38,7 @@ for (const theme of ["light", "dark"] as const) {
       const linkBox = await page.locator(".shell-frame .ui-nav__link").first().boundingBox();
       const link = linkBox === null ? null : { x: linkBox.x + 12 };
       const about = await page.locator(".shell-frame [data-testid=nav-about] .ui-shell-icon").boundingBox();
-      const toggle = await page.locator(".shell-frame [data-testid=nav-toggle] .ui-shell-icon").boundingBox();
+      const toggle = await page.locator(".shell-frame [data-testid=nav-mode] .ui-shell-icon").boundingBox();
       expect(about?.x).toBe(link?.x);
       expect(toggle?.x).toBe(link?.x);
       const row = await page.locator(".shell-frame [data-testid=nav-about]").boundingBox();
@@ -51,14 +51,38 @@ for (const theme of ["light", "dark"] as const) {
 
     test("collapses to icons with names and tooltips, and the expand control keeps its place", async ({ page }) => {
       await open(page, theme);
-      await page.locator(".shell-frame [data-testid=nav-toggle]").click();
+      await page.locator(".shell-frame [data-testid=nav-mode]").click();
+      await page.locator(".shell-frame [data-testid=nav-mode-compact]").check({ force: true });
       await expect(page.locator(".ui-shell")).toHaveClass(/ui-shell--collapsed/);
-      await expect(page.locator(".shell-frame [data-testid=nav-toggle]")).toHaveAttribute("aria-label", "Expand the menu");
+      await expect(page.locator(".shell-frame [data-testid=nav-mode]")).toHaveAttribute("aria-label", "Menu: Compact");
       await expect(page.locator(".shell-frame [data-testid=nav-about]")).toHaveAttribute("title", /37fcda006f39/);
       const rail = await page.locator(".ui-shell__rail").boundingBox();
       expect(rail?.width).toBeLessThan(80);
       await shoot(page, `wide-collapsed-${theme}`);
-      await page.locator(".shell-frame [data-testid=nav-toggle]").click();
+      await page.locator(".shell-frame [data-testid=nav-mode-full]").check({ force: true });
+      await expect(page.locator(".ui-shell")).not.toHaveClass(/ui-shell--collapsed/);
+    });
+
+    test("the chosen mode survives a reload", async ({ page }) => {
+      await open(page, theme);
+      await page.locator(".shell-frame [data-testid=nav-mode]").click();
+      await page.locator(".shell-frame [data-testid=nav-mode-compact]").check({ force: true });
+      await page.reload();
+      await expect(page.locator(".ui-shell")).toHaveClass(/ui-shell--collapsed/);
+    });
+
+    test("hover mode keeps the icon column, widens over the page and does not move it", async ({ page }) => {
+      await open(page, theme);
+      await page.locator(".shell-frame [data-testid=nav-mode]").click();
+      await page.locator(".shell-frame [data-testid=nav-mode-hover]").check({ force: true });
+      const main = await page.locator(".ui-shell__main").boundingBox();
+      // The pointer is still over the foot from the choice: leave and come back, like a user would.
+      await page.mouse.move(700, 400);
+      await page.locator(".ui-shell__rail .ui-nav__link").first().hover();
+      await expect(page.locator(".ui-shell")).toHaveClass(/ui-shell--peek/);
+      expect((await page.locator(".ui-shell__rail").boundingBox())?.width).toBeGreaterThan(150);
+      expect((await page.locator(".ui-shell__main").boundingBox())?.x).toBe(main?.x);
+      await page.locator("[data-testid=shell-pin]").click();
       await expect(page.locator(".ui-shell")).not.toHaveClass(/ui-shell--collapsed/);
     });
 
@@ -122,7 +146,8 @@ for (const theme of ["light", "dark"] as const) {
 
     test("hidden: no rail, the bar's menu button opens the drawer over the page", async ({ page }) => {
       await open(page, theme);
-      await page.getByLabel("Menu mode").selectOption("hidden");
+      await page.locator(".shell-frame [data-testid=nav-mode]").click();
+      await page.locator(".shell-frame [data-testid=nav-mode-hidden]").click({ force: true });
       await expect(page.locator(".shell-frame .ui-shell__rail")).toHaveCount(0);
       const burger = page.locator("[data-testid=shell-menu-open]");
       await burger.click();
@@ -138,7 +163,8 @@ for (const theme of ["light", "dark"] as const) {
 // The hidden menu's reveal (B-261203-ui-nav-hover-reveal-mode): hover, keyboard and touch on the bar's menu button.
 async function hidden(page: Page): Promise<void> {
   await open(page, "light");
-  await page.getByLabel("Menu mode").selectOption("hidden");
+  await page.locator(".shell-frame [data-testid=nav-mode]").click();
+  await page.locator(".shell-frame [data-testid=nav-mode-hidden]").click({ force: true });
   await expect(page.locator(".shell-frame .ui-shell__rail")).toHaveCount(0);
 }
 

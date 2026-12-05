@@ -69,5 +69,16 @@
 .ui-nav-footer__icon { position: relative; display: inline-flex; flex: none; }
 .ui-nav-footer__dot { position: absolute; inset-block-start: -2px; inset-inline-end: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--ui-usermenu-dot, #d32f2f); }
 .ui-nav-footer__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The mode chooser opens upward over the page; the foot's own box does not grow. */
+.ui-nav-footer__modes { position: relative; }
+.ui-nav-footer__chooser {
+  position: absolute; inset-block-end: 100%; inset-inline-start: 0; z-index: 5; min-width: 11rem; display: flex; flex-direction: column;
+  padding: 0.25rem; border: 1px solid var(--ui-shell-border-color, color-mix(in srgb, currentColor 22%, transparent)); border-radius: var(--ui-nav-radius, 6px);
+  background: Canvas; color: CanvasText; box-shadow: var(--ui-shadow-overlay, 0 0 24px rgb(0 0 0 / 30%));
+}
+.ui-nav-footer__choice { display: flex; align-items: center; gap: 0.75rem; min-height: 44px; padding: 0 0.75rem; border-radius: var(--ui-nav-radius, 6px); font-size: 0.875rem; cursor: pointer; }
+.ui-nav-footer__choice:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.ui-nav-footer__choice:has(:focus-visible) { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); }
+@media (forced-colors: active) { .ui-nav-footer__chooser { border-color: CanvasText; } }
 .ui-nav-footer--collapsed .ui-nav-footer__row { justify-content: center; padding: 0; }
 .ui-nav-footer--collapsed .ui-nav-footer__flip { transform: scaleX(-1); }

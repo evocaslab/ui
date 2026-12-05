@@ -32,6 +32,11 @@ const log = ref("Nothing happened.");
       :server="{ version: update ? '1.3.0' : '1.2.0', build: 'd4e5f6' }"
       :update-available="update"
       update-version="1.3.0"
+      :access="{ groups: ['Editors', 'Reviewers'], permissions: ['orders.read', 'orders.write', 'users.read'] }"
+      shortcuts-keys="?"
+      @shortcuts="log = 'shortcuts requested'"
+      @about="log = 'about requested'"
+      @report="log = 'report requested'"
       @reload="log = 'reload requested'"
       @sign-out="log = 'signed out'"
     >

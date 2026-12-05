@@ -123,6 +123,25 @@
 .ui-usermenu__section { padding: 0.5rem 1rem; border-block-start: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
 .ui-usermenu__prefs { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; }
 .ui-usermenu__signout { width: 100%; }
+.ui-usermenu__chips { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0 0 0.25rem; padding: 0; list-style: none; }
+.ui-usermenu__chip { padding: 0.125rem 0.625rem; border: 1px solid currentColor; border-radius: 999px; font-size: 0.8125rem; }
+.ui-usermenu__row {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0.25rem 0;
+  border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.ui-usermenu__row:hover { text-decoration: underline; }
+.ui-usermenu__row:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-usermenu__keys { padding: 0 0.375rem; border: 1px solid currentColor; border-radius: var(--ui-chip-radius, 4px); font-size: 0.8125rem; }
+.ui-usermenu__permissions { max-height: 10rem; margin: 0; padding-inline-start: 1.25rem; overflow-y: auto; overflow-wrap: anywhere; font-size: 0.875rem; }
+/* In the menu foot: avatar and name in a row as wide as the menu, the panel opens upward. */
+.ui-usermenu--menu { display: block; }
+.ui-usermenu--menu .ui-usermenu__button { width: 100%; justify-content: flex-start; gap: 0.5rem; padding: 0.25rem; border-radius: var(--ui-card-radius, 8px); }
+.ui-usermenu__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.ui-usermenu--menu .ui-usermenu__panel { inset-block-start: auto; inset-block-end: 100%; inset-inline-start: 0; inset-inline-end: auto; }
+/* On a phone the panel spans the width under the bar. */
+@media (max-width: 599px) {
+  .ui-usermenu--bar .ui-usermenu__panel { position: fixed; inset-block-start: var(--ui-shell-bar-h, 3.5rem); inset-inline: 0.5rem; width: auto; max-height: calc(100vh - 5rem); }
+}
 
 .ui-copy { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
 .ui-copy:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
@@ -131,6 +150,11 @@
 
 .ui-time { display: inline-block; padding-block: 0.8rem; margin-block: -0.8rem; text-decoration: underline dotted; text-underline-offset: 0.2em; cursor: help; }
 .ui-time--empty { text-decoration: none; cursor: auto; }
+.ui-time { position: relative; }
+/* A 44 px touch target without changing the line: an invisible box centred on the text (coarse pointers only). */
+@media (pointer: coarse) {
+  .ui-time:not(.ui-time--empty)::after { position: absolute; inset: 50% auto auto 50%; min-inline-size: 44px; min-block-size: 44px; transform: translate(-50%, -50%); content: ""; }
+}
 .ui-time:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 
 .ui-codes { display: grid; gap: 0.75rem; }
@@ -181,6 +205,21 @@
   box-shadow: var(--ui-shadow-raised, 0 2px 8px rgb(0 0 0 / 25%));
 }
 .ui-snack__text { flex: 1; overflow-wrap: anywhere; }
+.ui-snack__report { min-width: 44px; min-height: 44px; padding: 0 0.75rem; border: 1px solid currentColor; border-radius: var(--ui-field-radius, 6px); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.ui-snack__report:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
+.ui-snack__report:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+
+.ui-problem__details { margin-block: 0.25rem 0.5rem; }
+.ui-problem__details summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.ui-problem__details summary:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-problem__list { list-style: none; margin: 0; padding: 0; }
+.ui-problem__row { display: flex; align-items: flex-start; gap: 0.5rem; min-height: 44px; padding-block: 0.5rem; cursor: pointer; }
+.ui-problem__row input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; }
+.ui-problem__value { overflow-wrap: anywhere; }
+.ui-problem__heading { margin: 0.5rem 0 0; font-weight: 600; }
+.ui-problem__note { min-height: 1.25rem; margin: 0.5rem 0 0; font-size: 0.875rem; }
+.ui-problem__error { margin: 0.5rem 0 0; padding: 0.5rem 0.75rem; border: 2px solid currentColor; border-radius: var(--ui-field-radius, 6px); color: var(--ui-error, #b3261e); font-weight: 600; }
+.ui-problem__done p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
 .ui-snack__close { min-width: 44px; min-height: 44px; padding: 0 0.75rem; border: 1px solid currentColor; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .ui-snack__close:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
 .ui-snack__close:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }

@@ -5,6 +5,7 @@ import { defineConfig, type Plugin } from "vite";
 
 import { themeInitScript } from "../src/theme/theme";
 import { buildInfo } from "../src/vite";
+import { highlightPlugin } from "./highlight";
 import { THEME_KEY } from "./site";
 
 const here = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
@@ -70,7 +71,7 @@ const siteHead: Plugin = {
 export default defineConfig({
   root: here("."),
   base: "./",
-  plugins: [vue(), stamp.plugin, siteHead, themeInitPlugin],
+  plugins: [highlightPlugin(), vue(), stamp.plugin, siteHead, themeInitPlugin],
   // The `?data=worst|empty|one` switch (demo/data/index.ts) is a dev and test aid: the public site is built without it.
   define: { ...stamp.define, __DEMO_DATA_SWITCH__: JSON.stringify(siteUrl === "") },
   resolve: { alias: { "@evocaslab/ui": here("../src/index.ts") } },
