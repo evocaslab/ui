@@ -165,6 +165,7 @@ export type { Command, Shortcut, ShortcutRegistry } from "./shell/shortcuts";
 export { default as UiUpdatePrompt } from "./UiUpdatePrompt.vue";
 export { default as UiWhatsNew } from "./UiWhatsNew.vue";
 export { default as UiBanner } from "./UiBanner.vue";
+export { default as UiStaleTabNotice } from "./UiStaleTabNotice.vue";
 export { compareVersions, parseChangelog, useUpdateCheck, useWhatsNew, versionsDiffer, versionsSince } from "./shell/version";
 export { focusFirstError, focusFirstField, isSubmitShortcut } from "./dialogs/formKeys";
 export type { ValidatingForm } from "./dialogs/formKeys";

@@ -55,6 +55,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiHelpHint](#uihelphint) | A small info button next to a filter, sort or field label that shows a short description: hover, focus or tap; `help` on list filters, quick filters, columns, named sorts, UiSortChips and UiTextField renders it. | `UiHelpHint` |
 | [UiScreenGuide](#uiscreenguide) | The short guide of one screen: a title, a few steps and a link to more help; hide it and a button brings it back, remembered per screen. | `UiScreenGuide` |
 | [UiBanner](#uibanner) | A notice with a tone, a title, an action and an optional dismissal that is remembered between visits. | `UiBanner` |
+| [UiStaleTabNotice](#uistaletabnotice) | A polite notice that this tab's data is older than the server's, with Refresh and Dismiss; it never fetches, and a new stale cycle shows it again. | `UiStaleTabNotice` |
 | [UiRefreshButton, useAutoRefresh](#uirefreshbutton-useautorefresh) | A Refresh button with an auto-refresh choice (off, minute, 10 minutes, hour) remembered per screen; it never stacks requests. | `UiRefreshButton` |
 | [UiErrorSnack](#uierrorsnack) | One error message at the bottom of the screen that stays until the user closes it. | `UiErrorSnack` |
 | [UiProblemReport, buildProblemReport](#uiproblemreport-buildproblemreport) | A "Report a problem" dialog prefilled with version, page, user, browser and recent errors (every field can be unticked, secrets are redacted); the app sends it through its own submit callback, or the user copies it or opens a prefilled issue link. | `UiProblemReport` |
@@ -3038,6 +3039,47 @@ import { UiBanner } from "@evocaslab/ui";
       <template #action><a href="https://example.com/browsers">Update</a></template>
     </UiBanner>
     <UiBanner tone="error" dismissible>The last save failed. Your changes are kept on this page.</UiBanner>
+  </div>
+</template>
+```
+
+## UiStaleTabNotice
+
+A polite notice that this tab's data is older than the server's, with Refresh and Dismiss; it never fetches, and a new stale cycle shows it again.
+
+Exports: `UiStaleTabNotice`
+
+Keyboard:
+
+- Tab reaches Refresh and Dismiss; Enter or Space activates the focused button.
+
+Accessibility:
+
+- A role=status region stays in the page while the notice is hidden, so the text is announced politely when stale turns true.
+- Both buttons are real buttons of at least 44 px; the message is text, not only a colour. Texts: props message, refreshLabel, dismissLabel.
+
+`demo/examples/StaleTabNoticeExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiStaleTabNotice } from "@evocaslab/ui";
+
+const stale = ref(true);
+const refreshed = ref(0);
+
+function refresh(): void {
+  refreshed.value += 1;
+  stale.value = false;
+}
+</script>
+
+<template>
+  <div style="display: grid; gap: 0.75rem">
+    <UiStaleTabNotice :stale="stale" @refresh="refresh" />
+    <p>Refreshed {{ refreshed }} times.</p>
+    <button type="button" class="ui-btn" :disabled="stale" @click="stale = true">Simulate a newer version on the server</button>
   </div>
 </template>
 ```

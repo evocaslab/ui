@@ -946,6 +946,19 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "stale-tab-notice",
+    group: "Feedback",
+    title: "UiStaleTabNotice",
+    summary: "A polite notice that this tab's data is older than the server's, with Refresh and Dismiss; it never fetches, and a new stale cycle shows it again.",
+    exports: ["UiStaleTabNotice"],
+    examples: ["StaleTabNoticeExample.vue"],
+    keyboard: ["Tab reaches Refresh and Dismiss; Enter or Space activates the focused button."],
+    a11y: [
+      "A role=status region stays in the page while the notice is hidden, so the text is announced politely when stale turns true.",
+      "Both buttons are real buttons of at least 44 px; the message is text, not only a colour. Texts: props message, refreshLabel, dismissLabel.",
+    ],
+  },
+  {
     slug: "file-input",
     group: "Forms and inputs",
     title: "UiFileInput",

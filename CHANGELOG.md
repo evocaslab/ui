@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiStaleTabNotice` (B-261205-stale-tab-notice): a polite `role="status"` notice that the tab's data is older than the
+  server's, with Refresh and Dismiss (`refresh` / `dismiss` events; `message`, `refreshLabel`, `dismissLabel` props). It
+  never fetches; Dismiss lasts until `stale` goes false and true again.
 - `toastErrors(history, max = 5)` (B-261204-problem-report-toast-errors): turns the error lines of
   `useToasts().history` into the problem report's "Recent errors" (oldest first, other kinds skipped); the
   problem-report demo uses it.
