@@ -32,15 +32,9 @@ async function axeFindings(page: Page): Promise<string[]> {
     }
     const axe = (window as unknown as { axe: { run: (context: Document, options: object) => Promise<{ violations: Violation[] }> } }).axe; // reason: axe-core's global, injected above
     // region off: a tooltip or menu portal sits outside the landmarks by design (the Vitest axe runs turn it off too).
-    // The two landmark rules: with the About dialog open, axe still reads the page behind it, so the page's own banner
-    // and "Versions" section count twice (B-261205-a11y-about-dialog-landmarks).
     return (
       await axe.run(document, {
-        rules: {
-          region: { enabled: false },
-          "landmark-no-duplicate-banner": { enabled: false },
-          "landmark-unique": { enabled: false },
-        },
+        rules: { region: { enabled: false } },
       })
     ).violations;
   });

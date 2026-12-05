@@ -32,6 +32,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- While any modal dialog is open (`MovableDialog`, `useModalStack`) the page behind it is `inert`: no focus, no clicks
+  and out of the accessibility tree, so a screen reader no longer reaches the page's banner and sections beside the
+  dialog's (B-261205-a11y-about-dialog-landmarks). Hand-made modals get it through `useModalStack`.
 - The danger item of `UiContextMenu` is readable on a dark surface (its fallback red is now `light-dark(#b3261e,
   #ffb4ab)`).
 - A field (`.ui-field`, so `UiQuantityField` too) in a content-sized flex row no longer collapses its input to 0 px: it
