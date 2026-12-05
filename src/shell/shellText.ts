@@ -50,6 +50,12 @@ export interface ShellText {
   userMenu: string;
   userMenuUpdate: string;
   signOut: string;
+  /** `UiUserMenu`: the access summary (`{n}` permissions, `|`-separated plural forms), the groups label and the Help rows. */
+  userGroups: string;
+  userPermissions: string;
+  userShortcuts: string;
+  userAbout: string;
+  userReport: string;
   paletteTitle: string;
   palettePlaceholder: string;
   paletteEmpty: string;
@@ -236,6 +242,21 @@ export interface ShellText {
   credAddSecond: string;
   credEnrol: string;
   credSignIn: string;
+  secPanel: string;
+  secFactorsTitle: string;
+  secFactorsNote: string;
+  secFactorsEmpty: string;
+  secSessionsTitle: string;
+  secSessionsNote: string;
+  secSessionsEmpty: string;
+  secSessionCurrent: string;
+  secSessionActive: string;
+  secSessionRevoke: string;
+  secSessionRevokeFor: string;
+  secRecoveryTitle: string;
+  secRecoveryNote: string;
+  secRecoveryEmpty: string;
+  secRecoveryGenerate: string;
   credUnsupported: string;
   credInsecure: string;
   credRpMismatch: string;
@@ -338,6 +359,11 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   userMenu: "Account menu",
   userMenuUpdate: "Update available",
   signOut: "Sign out",
+  userGroups: "Groups",
+  userPermissions: "{n} permission | {n} permissions",
+  userShortcuts: "Keyboard shortcuts",
+  userAbout: "About and version",
+  userReport: "Report a problem",
   paletteTitle: "Command palette",
   palettePlaceholder: "Type a command",
   paletteEmpty: "No match yet. Try another word.",
@@ -505,6 +531,21 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   credAddSecond: "You have one passkey. Add a second one so losing a device does not lock you out.",
   credEnrol: "Add a passkey",
   credSignIn: "Sign in with a passkey",
+  secPanel: "Account security",
+  secFactorsTitle: "Ways to sign in",
+  secFactorsNote: "Passkeys and an authenticator app protect your account.",
+  secFactorsEmpty: "No sign-in factors yet. Add a passkey or set up an authenticator app.",
+  secSessionsTitle: "Signed-in devices",
+  secSessionsNote: "Sign out any device you do not recognise.",
+  secSessionsEmpty: "No other signed-in devices.",
+  secSessionCurrent: "This device",
+  secSessionActive: "last active {n}",
+  secSessionRevoke: "Sign out",
+  secSessionRevokeFor: "Sign out {n}",
+  secRecoveryTitle: "Recovery codes",
+  secRecoveryNote: "One-time codes for when you lose your other ways to sign in.",
+  secRecoveryEmpty: "You have no recovery codes yet.",
+  secRecoveryGenerate: "Generate new codes",
   credUnsupported: "This browser cannot use passkeys. Use a current browser, or sign in another way.",
   credInsecure: "Passkeys work only on a secure (https) address. Open the app through its https address.",
   credRpMismatch: "Passkeys for this app belong to {n}. Open the app at that address to use them.",

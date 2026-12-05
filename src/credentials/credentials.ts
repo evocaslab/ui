@@ -23,6 +23,15 @@ export interface UiMethod {
   wayIn?: boolean;
 }
 
+/** One signed-in device as `UiSecurityPanel`'s sessions list shows it. `current` marks this device (it has no Sign out button). */
+export interface UiSession {
+  id: string;
+  label: string;
+  detail?: string | undefined;
+  lastActive?: Date | string | number | null;
+  current?: boolean;
+}
+
 /** Why passkeys cannot be used on this page: the address is not secure, the browser lacks WebAuthn, or the site address does not fit the account's relying-party id. */
 export type PasskeyProblem = "insecure" | "unsupported" | "rp_mismatch";
 /** Where the browser ceremony stands, set by the app: the prompt is open, or the person cancelled or it timed out. */

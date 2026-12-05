@@ -21,13 +21,17 @@ const theme = ref<ThemePreference>("system");
 const about = ref(false);
 const log = ref("Nothing happened.");
 const version = { version: "0.1.0", build: "37fcda006f39", date: "2026-11-22" };
+const inMenu = ref(false);
 </script>
 
 <template>
   <!-- The menu mode is chosen at the foot of the menu (full, compact, hover, hidden) and remembered in this browser; `[` switches the last two. -->
+  <label style="display: inline-flex; gap: 0.5rem; align-items: center; margin: 0 0 0.5rem 1rem; min-height: 44px">
+    <input v-model="inMenu" type="checkbox" /> User block in the menu foot (desktop)
+  </label>
   <!-- The frame is the shell at a fixed height; an app lets it fill the window. -->
   <div class="shell-frame" style="--ui-shell-h: 30rem; height: 30rem; overflow: auto; border: 1px solid currentColor">
-    <UiAppShell embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'">
+    <UiAppShell :user-placement="inMenu ? 'menu' : 'bar'" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'">
       <template #brand="{ variant }">
         <UiBrand name="Demo app" :collapsed="variant === 'mark'">
           <template #logo><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8" fill="currentColor" /></svg></template>
@@ -40,8 +44,8 @@ const version = { version: "0.1.0", build: "37fcda006f39", date: "2026-11-22" };
       </template>
       <template #actions><button type="button" class="ui-btn" @click="log = 'new item'">New item</button></template>
       <template #status><span role="status">Synced</span></template>
-      <template #user>
-        <UiUserMenu v-model:theme="theme" name="Alex Example" role="Editor" email="alex@example.com" @sign-out="log = 'signed out'" />
+      <template #user="{ placement, collapsed }">
+        <UiUserMenu v-model:theme="theme" name="Alex Example" role="Editor" email="alex@example.com" :placement="placement" :compact="collapsed" @sign-out="log = 'signed out'" />
       </template>
       <p>Page content for {{ titles[url] }}. {{ log }}</p>
     </UiAppShell>

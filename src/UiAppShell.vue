@@ -24,7 +24,8 @@ import UiTabBar, { type TabBarItem } from "./UiTabBar.vue";
  * Bar, left to right: menu button (narrow), brand (narrow or `bare`), the `title` (a page title or breadcrumb;
  * default: `title` as a paragraph, not a heading, the page keeps its own h1), the `actions` slot (page actions), the
  * search button (`search`, emits `search`; open `UiCommandPalette` from it; `searchKeys` shows the shortcut),
- * then `status` (sync, notifications), `tools` (quick language/theme) and `user` (`UiUserMenu`).
+ * then `status` (sync, notifications), `tools` (quick language/theme) and `user` (`UiUserMenu`; with
+ * `userPlacement="menu"` it sits in the menu foot on desktop instead, and the slot gets `placement` and `collapsed`).
  * Landmarks and focus order: two skip links first ("Skip to content" to `mainId`, "Skip to menu" to the current entry,
  * opening the drawer first when the menu is one), then the bar (banner), the menu (a `group` named by `menuLabel`
  * around the `nav`, which is the landmark), then `main` (focusable with the skip link or `focusMain`). The drawer: Esc and the
@@ -86,6 +87,7 @@ const props = withDefaults(
     menuLabel?: string | undefined;
     embedded?: boolean;
     contentWidth?: "full" | "reading" | "form";
+    userPlacement?: "bar" | "menu";
   }>(),
   {
     title: undefined,
@@ -109,6 +111,7 @@ const props = withDefaults(
     menuLabel: undefined,
     embedded: false,
     contentWidth: "full",
+    userPlacement: "bar",
   },
 );
 const emit = defineEmits<{ "update:collapsed": [value: boolean]; "update:menu": [value: MenuMode]; about: []; search: []; navigate: [item: TabBarItem] }>();
@@ -118,7 +121,7 @@ defineSlots<{
   actions?: () => unknown;
   status?: () => unknown;
   tools?: () => unknown;
-  user?: () => unknown;
+  user?: (props: { placement: "bar" | "menu"; collapsed: boolean }) => unknown;
   nav?: (props: { collapsed: boolean }) => unknown;
   rail?: (props: { collapsed: boolean }) => unknown;
   notice?: () => unknown;
@@ -160,6 +163,8 @@ const hoverWide = computed(() => shown.value === "hover" && !narrow.value);
 const peek = ref(false);
 /** What the menu shows now: icons only, unless the hover mode widened it. */
 const railCollapsed = computed(() => iconColumn.value && !peek.value);
+/** `userPlacement="menu"` puts the `user` slot in the menu foot, on desktop with the menu in the page only. */
+const userInMenu = computed(() => props.userPlacement === "menu" && !drawer.value && !props.bare);
 const showAbout = computed(() => props.aboutButton ?? props.version !== undefined);
 /** While the modal drawer is open (narrow), everything outside it is inert, so Tab stays in the drawer. */
 const outside = computed(() => (open.value && !hiddenWide.value ? true : undefined));
@@ -307,7 +312,7 @@ defineExpose({ focusMain, focusMenu, closeDrawer, setMenu });
         <span class="ui-shell__search-label">{{ text.searchOpen }}</span>
         <kbd v-if="searchKeys !== undefined" class="ui-shell__search-keys" aria-hidden="true">{{ searchKeys }}</kbd>
       </button>
-      <div class="ui-shell__tools"><slot name="status" /><slot name="tools" /><slot name="user" /></div>
+      <div class="ui-shell__tools"><slot name="status" /><slot name="tools" /><slot v-if="!userInMenu" name="user" placement="bar" :collapsed="false" /></div>
     </component>
     <div v-if="$slots['notice']" class="ui-shell__notice" :inert="outside"><slot name="notice" /></div>
     <!-- Hidden (wide): no menu in the page until the bar's button opens it as the drawer. -->
@@ -334,6 +339,7 @@ defineExpose({ focusMain, focusMenu, closeDrawer, setMenu });
         <div class="ui-shell__rail-body"><slot name="nav" :collapsed="railCollapsed" /></div>
         <div class="ui-shell__rail-foot">
           <slot name="rail" :collapsed="railCollapsed" />
+          <slot v-if="userInMenu" name="user" placement="menu" :collapsed="railCollapsed" />
           <UiNavFooter
             :version="version"
             :about="showAbout"

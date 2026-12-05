@@ -25,7 +25,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiVersionInfo, UiUpdatePrompt, UiWhatsNew, useUpdateCheck](#uiversioninfo-uiupdateprompt-uiwhatsnew-useupdatecheck) | Page build, server build and API revision kept apart, a poll that notices a new server version without reloading, a Reload prompt, and the changelog entries since the version this browser last saw. | `UiVersionInfo`, `UiUpdatePrompt`, `UiWhatsNew`, `useUpdateCheck`, `parseChangelog` |
 | [browserStorage, readChoice, writeChoice](#browserstorage-readchoice-writechoice) | A remembered choice (page size, density) that survives private mode: localStorage with an in-memory fallback, a key prefix the app passes in, and a value checked against the allowed list. | `readChoice`, `writeChoice` |
 | [createBackendCall, useFileDrop, usePersistedRef, createTranslator](#createbackendcall-usefiledrop-usepersistedref-createtranslator) | Building blocks for an app that runs both in a desktop shell (Tauri) and in a browser: one typed backend call (shell invoke or HTTP POST, a BackendError with a kind), file drop and pick (browser files or shell paths, checked by the file rules), a remembered ref that drops bad stored values, and texts typed by the default locale with a parity check. | `createBackendCall`, `BackendError`, `useFileDrop`, `usePersistedRef`, `createTranslator` |
-| [UiUserMenu](#uiusermenu) | The account button of the app bar: avatar or initials, an update dot, and a panel with the account, theme, language, build versions, the update prompt and Sign out. | `UiUserMenu` |
+| [UiUserMenu](#uiusermenu) | The account button of the app bar (or the menu foot): avatar or initials, an update dot, and a panel with the account, an access summary, theme, language, Help rows, build versions, the update prompt and Sign out. | `UiUserMenu` |
 | [uiShellConfigKey, useShellText](#uishellconfigkey-useshelltext) | Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults. | `uiShellConfigKey`, `useShellText`, `DEFAULT_SHELL_TEXT` |
 | [UiTextField, UiPasswordField](#uitextfield-uipasswordfield) | Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button. | `UiTextField`, `UiPasswordField` |
 | [UiQuantityField](#uiquantityfield) | A quantity input: a comma or a dot, empty for "by eye", integer thousandths as the model, and − / + buttons stepped by unit (50 for g and ml, 1 for pieces). | `UiQuantityField` |
@@ -34,6 +34,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiCredentialList](#uicredentiallist) | A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options. | `UiCredentialList`, `UiPasskeyEnrolButton`, `UiPasskeySignInButton`, `UiPasskeyReason`, `UiStepUpDialog`, `UiReadinessNotice` |
 | [UiSecondFactorBanner, UiSignInMethodSwitch](#uisecondfactorbanner-uisigninmethodswitch) | The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form. | `UiSecondFactorBanner`, `UiSignInMethodSwitch` |
 | [UiRecoveryCodes](#uirecoverycodes) | One-time recovery codes with Copy and Download, so the user can keep them before leaving the screen. | `UiRecoveryCodes` |
+| [UiSecurityPanel](#uisecuritypanel) | The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot. | `UiSecurityPanel` |
 | [UiNewPasswordField](#uinewpasswordfield) | Choose a password: the field, its rules as a text checklist and a repeat field that says when they differ. | `UiNewPasswordField` |
 | [UiTotpSetup, UiServerOlderNotice](#uitotpsetup-uiserveroldernotice) | The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page. | `UiTotpSetup`, `UiServerOlderNotice` |
 | [UiDateField, UiTimeField, UiDateTimeField, UiColorField](#uidatefield-uitimefield-uidatetimefield-uicolorfield) | A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting. | `UiDateField`, `UiTimeField`, `UiDateTimeField`, `UiColorField`, `formatTime`, `formatDate`, `formatDateTime`, `parseTime` |
@@ -345,6 +346,7 @@ Accessibility:
 - The menu button and the collapse control carry aria-expanded; the menu button also aria-controls the menu. Their names change with the state (Open/Close, Collapse/Expand).
 - The version is one line, 'v0.1.0'; the build and date are in the tooltip and the About dialog. The About button's name starts with the visible text ('v0.1.0, About'). In the icon rail every control keeps its name and a tooltip.
 - The drawer slide is off under prefers-reduced-motion; controls are at least 44 px.
+- userPlacement='menu' puts the user slot in the menu foot on desktop (the slot gets placement and collapsed); on a phone, a tablet and in hidden mode it stays in the bar.
 
 `demo/examples/AppShellExample.vue`
 
@@ -372,13 +374,17 @@ const theme = ref<ThemePreference>("system");
 const about = ref(false);
 const log = ref("Nothing happened.");
 const version = { version: "0.1.0", build: "37fcda006f39", date: "2026-11-22" };
+const inMenu = ref(false);
 </script>
 
 <template>
   <!-- The menu mode is chosen at the foot of the menu (full, compact, hover, hidden) and remembered in this browser; `[` switches the last two. -->
+  <label style="display: inline-flex; gap: 0.5rem; align-items: center; margin: 0 0 0.5rem 1rem; min-height: 44px">
+    <input v-model="inMenu" type="checkbox" /> User block in the menu foot (desktop)
+  </label>
   <!-- The frame is the shell at a fixed height; an app lets it fill the window. -->
   <div class="shell-frame" style="--ui-shell-h: 30rem; height: 30rem; overflow: auto; border: 1px solid currentColor">
-    <UiAppShell embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'">
+    <UiAppShell :user-placement="inMenu ? 'menu' : 'bar'" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'">
       <template #brand="{ variant }">
         <UiBrand name="Demo app" :collapsed="variant === 'mark'">
           <template #logo><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8" fill="currentColor" /></svg></template>
@@ -391,8 +397,8 @@ const version = { version: "0.1.0", build: "37fcda006f39", date: "2026-11-22" };
       </template>
       <template #actions><button type="button" class="ui-btn" @click="log = 'new item'">New item</button></template>
       <template #status><span role="status">Synced</span></template>
-      <template #user>
-        <UiUserMenu v-model:theme="theme" name="Alex Example" role="Editor" email="alex@example.com" @sign-out="log = 'signed out'" />
+      <template #user="{ placement, collapsed }">
+        <UiUserMenu v-model:theme="theme" name="Alex Example" role="Editor" email="alex@example.com" :placement="placement" :compact="collapsed" @sign-out="log = 'signed out'" />
       </template>
       <p>Page content for {{ titles[url] }}. {{ log }}</p>
     </UiAppShell>
@@ -1159,7 +1165,7 @@ function onPick(event: Event): void {
 
 ## UiUserMenu
 
-The account button of the app bar: avatar or initials, an update dot, and a panel with the account, theme, language, build versions, the update prompt and Sign out.
+The account button of the app bar (or the menu foot): avatar or initials, an update dot, and a panel with the account, an access summary, theme, language, Help rows, build versions, the update prompt and Sign out.
 
 Exports: `UiUserMenu`
 
@@ -1172,8 +1178,10 @@ Accessibility:
 
 - A disclosure (aria-expanded, aria-controls) over a labelled group, not an ARIA menu: the panel holds the two compact switchers (menu buttons that open in the flow of the panel) and buttons.
 - The update dot is decorative; the button's name says 'Update available' in words.
-- Customize: props (name, email, avatarUrl, locales, themeSwitch, page/server/api, signOutLabel), slots account and footer, CSS variables --ui-usermenu-width, --ui-usermenu-avatar, --ui-usermenu-dot.
-- On a phone the panel is at most the viewport wide; on a large screen it is --ui-usermenu-width (22rem).
+- The access summary shows group chips and an 'N permissions' button (aria-expanded) that discloses the list; Help rows (shortcuts, about, report) show only when their event has a handler.
+- Customize: props (name, email, role, avatarUrl, locales, themeSwitch, page/server/api, signOutLabel, access, placement, compact, shortcutsKeys), events shortcuts, about, report, slots account and footer, CSS variables --ui-usermenu-width, --ui-usermenu-avatar, --ui-usermenu-dot.
+- placement='menu' (set by UiAppShell userPlacement='menu') shows the name beside the avatar and opens the panel upward.
+- On a phone the panel spans the width under the bar; on a large screen it is --ui-usermenu-width (22rem).
 
 `demo/examples/UserMenuExample.vue`
 
@@ -1212,6 +1220,11 @@ const log = ref("Nothing happened.");
       :server="{ version: update ? '1.3.0' : '1.2.0', build: 'd4e5f6' }"
       :update-available="update"
       update-version="1.3.0"
+      :access="{ groups: ['Editors', 'Reviewers'], permissions: ['orders.read', 'orders.write', 'users.read'] }"
+      shortcuts-keys="?"
+      @shortcuts="log = 'shortcuts requested'"
+      @about="log = 'about requested'"
+      @report="log = 'report requested'"
       @reload="log = 'reload requested'"
       @sign-out="log = 'signed out'"
     >
@@ -1679,6 +1692,66 @@ const codes = ["4f8k-29xa", "m3p1-77qz", "c9d2-0wte", "h6ny-b41r", "z8u5-kk3j", 
 <template>
   <p>Store these now: they are shown only once.</p>
   <UiRecoveryCodes :codes="codes" title="Example app recovery codes" />
+</template>
+```
+
+## UiSecurityPanel
+
+The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot.
+
+Exports: `UiSecurityPanel`
+
+Keyboard:
+
+- Tab follows the visual order: the banner's Add button, the passkeys (Rename, Remove), the devices (Sign out), then Copy, Download and Generate new codes.
+- Everything else is the parts' own keys: Enter saves and Esc cancels a rename.
+
+Accessibility:
+
+- A labelled section holding three labelled groups (the cards); the devices are a labelled list and Sign out is named with the device ("Sign out Phone").
+- The current device says "This device" in text and has no Sign out button; an empty section is a sentence, never a blank card.
+- Errors are role=alert; all words come from the shell config (sec*).
+
+`demo/examples/SecurityPanelExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiSecurityPanel } from "@evocaslab/ui";
+import type { UiCredential, UiMethod, UiSession } from "@evocaslab/ui";
+
+// The app owns the data and the calls: the panel only shows and emits.
+const keys = ref<UiCredential[]>([{ id: "a", label: "Work laptop", created: "2026-10-01T10:00:00Z", lastUsed: "2026-11-01T10:00:00Z" }]);
+const totp = ref<UiMethod>({ id: "totp", label: "Authenticator app", created: null });
+const sessions = ref<UiSession[]>([
+  { id: "s1", label: "Firefox on Linux", detail: "Kyiv, Ukraine", lastActive: new Date(), current: true },
+  { id: "s2", label: "Phone", detail: "Warsaw, Poland", lastActive: "2026-11-30T08:00:00Z" },
+]);
+const codes = ref<string[]>([]);
+
+function rename(id: string, label: string): void {
+  const key = keys.value.find((candidate) => candidate.id === id);
+  if (key !== undefined) key.label = label;
+}
+function generate(): void {
+  codes.value = ["4f8k-29xa", "m3p1-77qz", "c9d2-0wte", "h6ny-b41r"];
+}
+</script>
+
+<template>
+  <UiSecurityPanel
+    :credentials="keys"
+    :methods="[totp]"
+    :sessions="sessions"
+    :recovery-codes="codes"
+    deadline="2026-12-31T00:00:00Z"
+    @rename="rename"
+    @remove="(id) => (keys = keys.filter((key) => key.id !== id))"
+    @setup-method="totp = { ...totp, created: new Date() }"
+    @remove-method="totp = { ...totp, created: null }"
+    @revoke-session="(id) => (sessions = sessions.filter((session) => session.id !== id))"
+    @generate-codes="generate"
+  />
 </template>
 ```
 
