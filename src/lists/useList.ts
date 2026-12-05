@@ -530,6 +530,11 @@ function activeChips<R>(definition: ListDefinition<R>, query: ListQuery, filterA
   return computed(() => activeFilters(definition, query, { search: text.search, not: text.filterNot, none: text.filterNone }).filter((chip) => filterApplies(chip.key)));
 }
 
+/** The auto-refresh interval as a ref: the app's own ref when it passed one, else a new one. */
+function intervalRef(option: number | Ref<number> | undefined): Ref<number> {
+  return isRef(option) ? option : ref(option ?? 0);
+}
+
 /** The state of one list page from its definition. Pass the server data in `source`. */
 export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>, options: UseListOptions<R> = {}): List<R> {
   const query = useUrlState<ListQuery>(
@@ -542,7 +547,7 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
     },
   );
   const selection = createSelection();
-  const autoRefresh = isRef(options.autoRefresh) ? options.autoRefresh : ref(options.autoRefresh ?? 0);
+  const autoRefresh = intervalRef(options.autoRefresh);
   const { rows } = source;
   const keys = keysApi({ definition, rows, selection, options });
   resetOnQueryChange(query, selection, keys.focusIndex);
