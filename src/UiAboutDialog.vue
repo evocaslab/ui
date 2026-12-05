@@ -6,6 +6,7 @@ import MovableDialog from "./MovableDialog.vue";
 import UiAboutPanel from "./UiAboutPanel.vue";
 import UiVersionInfo from "./UiVersionInfo.vue";
 import type { AboutRow } from "./shell/aboutDiagnostics";
+import type { ProblemReportSource } from "./shell/problemReport";
 import { useShellText } from "./shell/shellText";
 import type { VersionDetail } from "./shell/version";
 
@@ -27,7 +28,11 @@ defineProps<{
   page?: VersionDetail | undefined;
   server?: VersionDetail | undefined;
   api?: VersionDetail | undefined;
+  /** `problemReportAvailable({ submit, issueUrl })`: shows "Report a problem" in the panel (it emits `report`). */
+  reportable?: boolean | undefined;
+  source?: ProblemReportSource | undefined;
 }>();
+const emit = defineEmits<{ report: [] }>();
 const open = defineModel<boolean>({ required: true });
 const text = useShellText();
 const close = ref<{ $el: HTMLElement } | null>(null);
@@ -56,6 +61,9 @@ function focusClose(): void {
           :page="page"
           :server="server"
           :api="api"
+          :reportable="reportable ?? false"
+          :source="source"
+          @report="emit('report')"
         >
           <template #actions><slot name="actions" /></template>
         </UiAboutPanel>

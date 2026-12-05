@@ -5,6 +5,7 @@ import "./aboutPanel.css";
 import "./shell/shell.css";
 import { buildAboutDiagnostics, type AboutRow } from "./shell/aboutDiagnostics";
 import { copyText } from "./shell/clipboard";
+import { buildProblemReport, type ProblemReportSource } from "./shell/problemReport";
 import { useShellText } from "./shell/shellText";
 import type { VersionDetail } from "./shell/version";
 import UiVersionInfo from "./UiVersionInfo.vue";
@@ -16,7 +17,10 @@ import UiVersionInfo from "./UiVersionInfo.vue";
  * `detail="full"` (staff) adds the `rows` the app passes (environment, host, uptime ...). An `animated` logo plays once
  * when the panel opens (keep it under 5 s) and can be replayed with a button; under `prefers-reduced-motion` the
  * `stillSrc` frame (else `logoSrc`, whose own CSS holds the still) is shown and there is no replay button. Actions of
- * the app (Report a problem, What's new) go in the `actions` slot.
+ * the app (What's new, links) go in the `actions` slot. `reportable` (the app passes
+ * `problemReportAvailable({ submit, issueUrl })`) shows a "Report a problem" button that emits `report`; the app then
+ * opens `UiProblemReport`. With a report `source` "Copy diagnostic info" copies `buildProblemReport(source).text` (the
+ * versions, page, browser and the recent errors, secrets redacted) in place of the version rows.
  */
 const props = withDefaults(
   defineProps<{
@@ -29,9 +33,12 @@ const props = withDefaults(
     server?: VersionDetail | undefined;
     api?: VersionDetail | undefined;
     rows?: readonly AboutRow[] | undefined;
+    reportable?: boolean;
+    source?: ProblemReportSource | undefined;
   }>(),
-  { logoSrc: undefined, stillSrc: undefined, animated: false, detail: "basic", page: undefined, server: undefined, api: undefined, rows: undefined },
+  { logoSrc: undefined, stillSrc: undefined, animated: false, detail: "basic", page: undefined, server: undefined, api: undefined, rows: undefined, reportable: false, source: undefined },
 );
+const emit = defineEmits<{ report: [] }>();
 const text = useShellText();
 
 const reduced = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -58,7 +65,8 @@ const diagnostics = computed(() =>
 const status = ref("");
 let timer: ReturnType<typeof setTimeout> | undefined;
 async function copy(): Promise<void> {
-  status.value = (await copyText(diagnostics.value)) ? text.copied : text.copyFailed;
+  const copied = await copyText(props.source === undefined ? diagnostics.value : buildProblemReport(props.source).text);
+  status.value = copied ? text.copied : text.copyFailed;
   clearTimeout(timer);
   timer = setTimeout(() => void (status.value = ""), 3000);
 }
@@ -86,6 +94,7 @@ if (getCurrentScope() !== undefined) onScopeDispose(() => clearTimeout(timer));
       </dl>
     </section>
     <div class="ui-about__actions">
+      <button v-if="reportable" type="button" class="ui-about__report" data-testid="about-report" @click="emit('report')">{{ text.problemTitle }}</button>
       <button type="button" class="ui-about__copy" data-testid="about-copy" @click="copy">{{ text.aboutCopy }}</button>
       <slot name="actions" />
       <span class="ui-sr" role="status">{{ status }}</span>

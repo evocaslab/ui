@@ -1556,15 +1556,17 @@ Usage: `<UiAboutDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDial
 | `page` | `VersionDetail \| undefined` |  |  |
 | `server` | `VersionDetail \| undefined` |  |  |
 | `api` | `VersionDetail \| undefined` |  |  |
+| `reportable` | `boolean \| undefined` | `false` |  |
+| `source` | `ProblemReportSource \| undefined` |  |  |
 | `model-value` | `boolean` | `false` | yes |
 
-Events: `update:modelValue`
+Events: `report`, `update:modelValue`
 
 Slots: `title`, `actions`, `default`
 
 ### UiAboutPanel
 
-The content of "About this app", for the dialog and for an optional `/about` page: a brand header (the `logo` slot or `logoSrc`, the name, `tagline` and `mission`), the version rows (`page`, `server`, `api`) and "Copy diagnostic info", which copies the rows as plain text. `detail="basic"` (everyone, enough for a bug report) shows the versions only; `detail="full"` (staff) adds the `rows` the app passes (environment, host, uptime ...). An `animated` logo plays once when the panel opens (keep it under 5 s) and can be replayed with a button; under `prefers-reduced-motion` the `stillSrc` frame (else `logoSrc`, whose own CSS holds the still) is shown and there is no replay button. Actions of the app (Report a problem, What's new) go in the `actions` slot.
+The content of "About this app", for the dialog and for an optional `/about` page: a brand header (the `logo` slot or `logoSrc`, the name, `tagline` and `mission`), the version rows (`page`, `server`, `api`) and "Copy diagnostic info", which copies the rows as plain text. `detail="basic"` (everyone, enough for a bug report) shows the versions only; `detail="full"` (staff) adds the `rows` the app passes (environment, host, uptime ...). An `animated` logo plays once when the panel opens (keep it under 5 s) and can be replayed with a button; under `prefers-reduced-motion` the `stillSrc` frame (else `logoSrc`, whose own CSS holds the still) is shown and there is no replay button. Actions of the app (What's new, links) go in the `actions` slot. `reportable` (the app passes `problemReportAvailable({ submit, issueUrl })`) shows a "Report a problem" button that emits `report`; the app then opens `UiProblemReport`. With a report `source` "Copy diagnostic info" copies `buildProblemReport(source).text` (the versions, page, browser and the recent errors, secrets redacted) in place of the version rows.
 
 Usage: `<UiAboutPanel>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard)).
 
@@ -1579,6 +1581,10 @@ Usage: `<UiAboutPanel>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialo
 | `server` | `VersionDetail \| undefined` |  |  |
 | `api` | `VersionDetail \| undefined` |  |  |
 | `rows` | `readonly AboutRow[] \| undefined` |  |  |
+| `reportable` | `boolean` | `false` |  |
+| `source` | `ProblemReportSource \| undefined` |  |  |
+
+Events: `report`
 
 Slots: `logo`, `actions`
 
