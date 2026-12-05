@@ -2016,7 +2016,7 @@ A Refresh button with an auto-refresh choice (off, minute, 10 minutes, hour) rem
 
 ### UiRefreshButton
 
-A screen's "Refresh" button with an auto-refresh choice beside it (off, every minute, 10 minutes, hour). `storageKey` names the screen: the choice is remembered per screen in this browser. `loading` sets `aria-busy`, disables the button and pauses the timer, so requests never stack. The select is a native one: keyboard and phone pickers for free. `updatedAt` (a date, timestamp or ISO string) adds "Updated 5 minutes ago", which ages by itself; `refreshOnVisible` refreshes once when a hidden tab is shown again; `storageName` is the whole localStorage key of the choice. The `icon` slot puts an icon before the label; with `compact` the label becomes the button's `aria-label` and `title` and only the icon shows (the icon slot is then needed, and the 44 px target stays).
+A screen's "Refresh" button with an auto-refresh choice beside it (off, every minute, 10 minutes, hour). `storageKey` names the screen: the choice is remembered per screen in this browser. `loading` sets `aria-busy`, disables the button and pauses the timer, so requests never stack. The select is a native one: keyboard and phone pickers for free. `updatedAt` (a date, timestamp or ISO string) adds "Updated 5 minutes ago", which ages by itself; `refreshOnVisible` refreshes once when a hidden tab is shown again; `storageName` is the whole localStorage key of the choice. `v-model` is the interval in seconds (0 is off): with it the component only shows and changes the value, and the app does the polling (`useList`'s `autoRefresh` ref, which is part of a saved view, or `useAutoRefresh`); without it the component polls itself and remembers the choice. A refresh the user starts is announced politely as "Updated 12:41" (never on a timer tick). The `icon` slot puts an icon before the label; with `compact` the label becomes the button's `aria-label` and `title` and only the icon shows (the icon slot is then needed, and the 44 px target stays).
 
 Usage: `<UiRefreshButton>` (demo page: [UiRefreshButton, useAutoRefresh](examples.md#uirefreshbutton-useautorefresh)).
 
@@ -2029,8 +2029,9 @@ Usage: `<UiRefreshButton>` (demo page: [UiRefreshButton, useAutoRefresh](example
 | `refresh-on-visible` | `boolean` | `false` |  |
 | `storage-name` | `string \| undefined` |  |  |
 | `compact` | `boolean` | `false` |  |
+| `model-value` | `number \| undefined` |  |  |
 
-Events: `refresh`
+Events: `refresh`, `update:modelValue`
 
 Slots: `icon`
 
@@ -2210,6 +2211,7 @@ Keyboard:
 - / focuses the search box; Escape closes an open menu first, then clears the selection; ? shows the shortcut list (Escape or Close returns focus).
 - On a phone (under 600 px) the toolbar shows search, Filters (n) and More; the filters open as a bottom sheet that Close, Escape or a tap beside it closes.
 - Column headers are buttons; the filter and column pickers are native disclosures; Enter submits the saved-view form.
+- The auto-refresh interval (list.autoRefresh, the v-model of UiRefreshButton) is a field of a saved view: saving stores it, applying a view that has one sets it, changing it marks the view changed (the changes line says auto-refresh), and a view saved without one keeps the current interval.
 
 Accessibility:
 

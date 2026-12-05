@@ -1,4 +1,4 @@
-import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
+import { computed, isRef, ref, watch, type ComputedRef, type Ref } from "vue";
 
 import type { ColumnPin, ListDefinition, ListFilter, ListQuery, QuickFilter, RowAction } from "./listDefinition";
 import { loadFilterOptions } from "./filterOptions";
@@ -112,6 +112,12 @@ export interface List<R> extends ListChanges<R> {
   editing: Ref<boolean>;
   /** When `refresh` last finished well; null before. */
   updatedAt: Ref<Date | null>;
+  /**
+   * The auto-refresh interval in seconds (0 is off): `options.autoRefresh` when it is a ref, else an own one. It is a
+   * field of a saved view: saving stores it, applying a view that has one sets it, and changing it marks the view
+   * changed (`changes` has "refresh"). Bind it as the `v-model` of `UiRefreshButton`.
+   */
+  autoRefresh: Ref<number>;
   /** The saved view a shared link named, shown until the query changes. */
   sharedView: Ref<string | null>;
   /** The full URL of the exact current view, for "Copy link". */
@@ -485,13 +491,14 @@ function keydownHandler<R>(context: KeydownContext<R>): (event: KeyboardEvent) =
   };
 }
 
-type SourceApi = Pick<List<unknown>, "total" | "pages" | "error"> & Omit<ListRefresh, "refresh"> & { refresh?: () => Promise<void> };
+type SourceApi = Pick<List<unknown>, "total" | "pages" | "error" | "autoRefresh"> & Omit<ListRefresh, "refresh"> & { refresh?: () => Promise<void> };
 
 /** Totals, the error, refresh, auto-refresh and their markers; `refresh` is only there when the app passed one. */
-function sourceApi<R>(source: ListSource<R>, options: UseListOptions<R>, pageSize: () => number): SourceApi {
+function sourceApi<R>(source: ListSource<R>, options: UseListOptions<R>, extra: { pageSize: () => number; every: Ref<number> }): SourceApi {
+  const { pageSize, every } = extra;
   const { refresh, ...state } = useListRefresh({
     refresh: options.refresh ?? (() => undefined),
-    ...(options.autoRefresh === undefined || options.refresh === undefined ? {} : { every: options.autoRefresh }),
+    ...(options.refresh === undefined ? {} : { every }),
     ...(source.loading === undefined ? {} : { loading: source.loading }),
     hasRows: () => source.rows.value.length > 0,
   });
@@ -500,6 +507,7 @@ function sourceApi<R>(source: ListSource<R>, options: UseListOptions<R>, pageSiz
     total: source.total,
     pages: computed(() => pageCount(source.total.value, pageSize())),
     error: source.error ?? ref<unknown>(null),
+    autoRefresh: every,
   };
   return options.refresh === undefined ? own : { ...own, refresh };
 }
@@ -522,6 +530,11 @@ function activeChips<R>(definition: ListDefinition<R>, query: ListQuery, filterA
   return computed(() => activeFilters(definition, query, { search: text.search, not: text.filterNot, none: text.filterNone }).filter((chip) => filterApplies(chip.key)));
 }
 
+/** The auto-refresh interval as a ref: the app's own ref when it passed one, else a new one. */
+function intervalRef(option: number | Ref<number> | undefined): Ref<number> {
+  return isRef(option) ? option : ref(option ?? 0);
+}
+
 /** The state of one list page from its definition. Pass the server data in `source`. */
 export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>, options: UseListOptions<R> = {}): List<R> {
   const query = useUrlState<ListQuery>(
@@ -534,8 +547,8 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
     },
   );
   const selection = createSelection();
-  const { rows } = source;
-  const keys = keysApi({ definition, rows, selection, options });
+  const autoRefresh = intervalRef(options.autoRefresh);
+  const keys = keysApi({ definition, rows: source.rows, selection, options });
   resetOnQueryChange(query, selection, keys.focusIndex);
   loadActiveOptions(definition, query as ListQuery);
 
@@ -543,15 +556,15 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
   const layout = layoutApi(definition, { query: query as ListQuery, prefs });
   const active = activeChips(definition, query as ListQuery, layout.filterApplies);
   const status = computed<ListStatus>(() => statusOf(source, active.value));
-  const listViews = useListViews(definition, { query: query as ListQuery, prefs }, options.viewsStore);
+  const listViews = useListViews(definition, { query: query as ListQuery, prefs, autoRefresh }, options.viewsStore);
   const { pinOf, visibleColumns } = columnsApi(definition, prefs);
   const paging = pagingApi(definition, source, { query: query as ListQuery, prefs });
   return {
     definition,
     query: query as ListQuery,
-    rows,
+    rows: source.rows,
     status,
-    ...sourceApi(source, options, () => paging.pageSize.value),
+    ...sourceApi(source, options, { pageSize: () => paging.pageSize.value, every: autoRefresh }),
     ...paging,
     pinOf,
     active,
@@ -570,6 +583,6 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
     ...optionalExports({ definition, query: query as ListQuery, selection, columns: () => visibleColumns.value }, source, options),
     actionsFor: (row) => (definition.rowActions ?? []).filter((action) => action.when?.(row) ?? true),
     ...keys,
-    ...createListChanges({ definition, rows, query: query as ListQuery, selection, text: useListText() }),
+    ...createListChanges({ definition, rows: source.rows, query: query as ListQuery, selection, text: useListText() }),
   };
 }
