@@ -8,6 +8,17 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiThemePanel` (Progress: B-261205-ui-advanced-theme-control, the kit part; adopting it in the apps is still open):
+  a "Theme and colors" panel with light, dark or follow-system mode, nine named presets (each is light or dark and the
+  mode filters the list), seven accent swatches with visible names, a custom accent and a custom background that are
+  applied only when they read at WCAG AA (otherwise a polite warning and the nearest passing colour), a live preview and
+  Reset to the brand default. `defaults` is a plain object (`preset`, `accent`, `allowedPresets`, optional `mode`) an
+  app fills from its brand config; the choice is bound with `v-model`, remembered in `localStorage` under `storageName`
+  and written to the page as `data-theme`, `color-scheme` and the `--ui-paper`, `--ui-surface`, `--ui-ink`,
+  `--ui-muted`, `--ui-border-strong`, `--ui-primary`, `--ui-primary-text` and `--ui-on-primary` variables
+  (`applyStoredPanelValue` applies the remembered choice at app start without the panel). Texts in English, Ukrainian
+  and Russian through `locale`; `text` and `uiThemeConfigKey.panelText` override single strings. The contrast helpers
+  (`contrastRatio`, `checkContrast`, `nearestPassing`) are exported too. `UiThemeSwitch` is unchanged.
 - The auto-refresh interval is part of a saved view (B-261204-ui-saved-view-auto-refresh): `list.autoRefresh` (a
   `Ref<number>`, the `autoRefresh` option's ref when the app passes one) is saved with a view (`SavedLayout.autoRefresh`),
   applying a view that has one sets it, and changing it marks the view changed (`ViewChange` gains `"refresh"`, list
