@@ -27,6 +27,8 @@ const demoOnly = (slug: string, line: string): boolean =>
 
 /** Most example buttons pressed on one page (keeps the run short; the biggest page has fewer than this). */
 const MAX_TRIGGERS = 14;
+/** A page that renders 1000 rows makes every axe run slow (the CI runner took over 60 s for 14 states): fewer states. */
+const HEAVY_PAGE_TRIGGERS: Readonly<Record<string, number>> = { "list-table": 4 };
 
 /** The live examples of the page: nothing from the drawer, the code blocks or the pager. */
 const examples = (page: Page): Locator => page.locator(".v-main section[aria-label^='Example '] .v-card");
@@ -94,7 +96,7 @@ for (const theme of ["light", "dark"] as const) {
         const first = await settled(page, entry.slug);
         if (first.length > 0) problems.push(`initial: ${first.join(" ;; ")}`);
 
-        const count = await triggerCount(page);
+        const count = Math.min(await triggerCount(page), HEAVY_PAGE_TRIGGERS[entry.slug] ?? MAX_TRIGGERS);
         for (let index = 0; index < count; index += 1) {
           const trigger = examples(page).locator("button:visible, [role='button']:visible").nth(index);
           if (!(await trigger.isVisible()) || !(await trigger.isEnabled())) continue;

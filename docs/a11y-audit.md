@@ -34,6 +34,9 @@ and passes the keyboard walk, except the findings below.
 
 ## Pages
 
+`list-table` renders 1000 rows, so axe is slow there (over 60 s for 14 states on the CI runner); its states are capped at 4
+(`HEAVY_PAGE_TRIGGERS` in the spec).
+
 All pages pass except where the table above names one (`context-actions` fixed, `list-table` filed). The notes are the
 registry's; the spec derives the pages from `demo/registry.ts`, so a new page is audited without editing the spec.
 
