@@ -66,8 +66,33 @@ describe("UiAboutPanel", () => {
     Reflect.deleteProperty(navigator, "clipboard");
   });
 
+  it("shows Report a problem only when the app can send it, and emits report", async () => {
+    const without = mountAttached(UiAboutPanel, { props: { brand, page } });
+    expect(without.find("[data-testid=about-report]").exists()).toBe(false);
+    cleanup();
+    const wrapper = mountAttached(UiAboutPanel, { props: { brand, page, reportable: true } });
+    const button = wrapper.get("[data-testid=about-report]");
+    expect(button.text()).toBe("Report a problem");
+    await button.trigger("click");
+    expect(wrapper.emitted("report")).toHaveLength(1);
+  });
+
+  it("copies the problem report text when it has a source, with secrets redacted", async () => {
+    const writeText = vi.fn((_text: string) => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    const source = { app: "Demo", version: "1.4.0", errors: [{ message: "failed with token=abc123", ticked: true }] };
+    const wrapper = mountAttached(UiAboutPanel, { props: { brand, page, source } });
+    await wrapper.find("[data-testid=about-copy]").trigger("click");
+    await flushPromises();
+    const copied = String(writeText.mock.calls[0]?.[0]);
+    expect(copied).toContain("Recent errors:");
+    expect(copied).toContain("1.4.0");
+    expect(copied).toContain("token=[redacted]");
+    Reflect.deleteProperty(navigator, "clipboard");
+  });
+
   it("is axe clean", async () => {
-    const wrapper = mountAttached(UiAboutPanel, { props: { brand, page, rows, detail: "full", logoSrc: "/logo.svg", animated: true } });
+    const wrapper = mountAttached(UiAboutPanel, { props: { brand, page, rows, detail: "full", logoSrc: "/logo.svg", animated: true, reportable: true } });
     const result = await axe.run(wrapper.element, axeOptions);
     expect(result.violations).toEqual([]);
   });

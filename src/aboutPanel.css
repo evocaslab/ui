@@ -24,9 +24,14 @@
   font-weight: 600;
 }
 .ui-about__replay,
+.ui-about__report,
 .ui-about__copy {
   min-height: 44px;
   padding-inline: 1rem;
+}
+/* "Report a problem" is the panel's main action when the app can send it: the bold weight sets it apart without a colour. */
+.ui-about__report {
+  font-weight: 700;
 }
 .ui-about__actions {
   display: flex;
