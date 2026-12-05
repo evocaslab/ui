@@ -6,8 +6,17 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-12-05
+
 ### Added
 
+- Shell v2 demo and matrix (B-261204-shell-v2-demo-and-release, shell v2 slice 8): the app-shell demo page has a menu
+  mode switcher (full, compact, hover, hidden), a side switcher (start, end) and the phone tab bar from `navTabs`;
+  `e2e/shell-matrix.spec.ts` shoots the frame at 320, 390, 768 and 1280 px in light and dark (both sides on every
+  band, all four modes at 1280 px). __Migration__ for the shell v2 release: `menu="expanded"` and `menu="rail"` become
+  `full` and `compact`; a menu between 600 and 1023 px is now the `hover` icon rail, not the drawer (set
+  `bands.tablet` to the desktop edge to keep the old layout); the `aside` around the menu is a `div` (a test that
+  selects `aside` selects the `nav` landmark instead).
 - `UiStaleTabNotice` (B-261205-stale-tab-notice): a polite `role="status"` notice that the tab's data is older than the
   server's, with Refresh and Dismiss (`refresh` / `dismiss` events; `message`, `refreshLabel`, `dismissLabel` props). It
   never fetches; Dismiss lasts until `stale` goes false and true again.
