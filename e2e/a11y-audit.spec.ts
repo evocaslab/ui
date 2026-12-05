@@ -157,7 +157,6 @@ test.describe("keyboard walk", () => {
         const info = await page.evaluate(() => {
           const node = document.activeElement as HTMLElement | null;
           if (!node || node === document.body) return null;
-          const style = getComputedStyle(node);
           // The ring may sit on the control or on its wrapper (a field draws it on the box around the input).
           const marked = [node, node.parentElement, node.parentElement?.parentElement, node.parentElement?.parentElement?.parentElement].some(
             (item) => {
