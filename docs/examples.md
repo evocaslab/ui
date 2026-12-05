@@ -17,6 +17,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle` |
 | [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard` |
 | [UiThemeSwitch, useTheme](#uithemeswitch-usetheme) | Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script. | `UiThemeSwitch`, `useTheme`, `themeInitScript` |
+| [UiThemePanel, applyThemeTokens](#uithemepanel-applythemetokens) | Theme and colours in one panel: light, dark or system, named presets (token sets), accent swatches with names, a custom accent and background that must pass WCAG AA, a live preview and Reset to the brand default. Brand defaults are props; apply the value with applyThemeTokens. | `UiThemePanel`, `applyThemeTokens` |
 | [UiLanguageSwitch, useLocale](#uilanguageswitch-uselocale) | Pick the language: the stored choice, else the best browser match (uk-UA gives uk), else a fallback; remembered per browser (and per account through save/load) and written to <html lang>. | `UiLanguageSwitch`, `useLocale`, `pickLocale` |
 | [UiTabs, useTabQuery](#uitabs-usetabquery) | Tabs that switch a view of one page (the WAI-ARIA tabs pattern): icon, label and badge per tab, a panel slot per tab, a vertical list under 560 px, and the selected tab kept in the address as ?tab=. | `UiTabs` |
 | [UiStartPageSetting, UiSetAsStartPage, startPageTarget](#uistartpagesetting-uisetasstartpage-startpagetarget) | The personal 'Start page' setting: a card with a radio group of the pages the app opens after login, a 'Make this my start page' button for any page (it can keep allow-listed filters), plus the routing contract that applies the saved value only at the app root. | `UiStartPageSetting`, `UiSetAsStartPage`, `startPageTarget` |
@@ -693,6 +694,57 @@ const theme = useTheme({
   <p>Chosen: {{ theme.preference.value }}; applied: {{ theme.resolved.value }}; {{ saved }}</p>
   <p>Put this in the &lt;head&gt; of index.html so the theme is set before the first paint:</p>
   <pre><code>&lt;script&gt;{{ themeInitScript("demo.theme") }}&lt;/script&gt;</code></pre>
+</template>
+```
+
+## UiThemePanel, applyThemeTokens
+
+Theme and colours in one panel: light, dark or system, named presets (token sets), accent swatches with names, a custom accent and background that must pass WCAG AA, a live preview and Reset to the brand default. Brand defaults are props; apply the value with applyThemeTokens.
+
+Exports: `UiThemePanel`, `applyThemeTokens`, `resolveThemeTokens`, `themeTokenVars`, `contrastRatio`, `nearestPassing`, `MIN_CONTRAST`, `DEFAULT_THEME_PRESETS`, `DEFAULT_THEME_ACCENTS`, `DEFAULT_THEME_PANEL_TEXT`
+
+Keyboard:
+
+- Tab reaches the mode group, then the presets, the accent swatches, the custom colour inputs and Reset; Arrow keys move inside the mode group and the preset list.
+- A refused colour shows its warning as an alert with a 'Use <colour>' button in the tab order right after the field.
+
+Accessibility:
+
+- Presets are native radio buttons in a fieldset; the chosen one has a check and a thicker border, never only a colour. Swatches are buttons named by colour name with aria-pressed.
+- A custom accent or background below 4.5:1 is never applied: the warning (role=alert) states the ratio and offers the nearest passing colour; a stored value that fails is ignored by resolveThemeTokens.
+- The preview is decorative (aria-hidden); the accent-on-background ratio is plain text next to it. Targets are at least 44 px; in forced colours the preview keeps its own colours.
+
+`demo/examples/ThemePanelExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { applyThemeTokens, DEFAULT_THEME_ACCENTS, DEFAULT_THEME_PRESETS, UiThemePanel } from "@evocaslab/ui";
+import type { ThemePanelValue } from "@evocaslab/ui";
+
+// Brand defaults come from the app's own config (here written out): which presets it allows, its default and accent.
+const value = ref<ThemePanelValue>({ mode: "system", preset: "light", accent: "#A85F00" });
+
+// Demo-only: a detached element, so the demo page keeps its look. An app omits `root` (it defaults to <html>).
+const stage = document.createElement("div");
+function apply(next: ThemePanelValue): void {
+  value.value = next;
+  applyThemeTokens(next, DEFAULT_THEME_PRESETS, stage);
+}
+</script>
+
+<template>
+  <UiThemePanel
+    :model-value="value"
+    :presets="DEFAULT_THEME_PRESETS"
+    :accents="DEFAULT_THEME_ACCENTS"
+    default-preset="light"
+    default-accent="#A85F00"
+    default-mode="system"
+    @update:model-value="apply"
+  />
+  <p>Value: {{ JSON.stringify(value) }}</p>
 </template>
 ```
 

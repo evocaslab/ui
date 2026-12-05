@@ -224,6 +224,19 @@ export type { ResolvedTheme, Theme, ThemePreference, UseThemeOptions } from "./t
 export { DEFAULT_THEME_TEXT, uiThemeConfigKey, useThemeText } from "./theme/themeText";
 export type { ThemeConfig, ThemeText } from "./theme/themeText";
 export { default as UiThemeSwitch } from "./UiThemeSwitch.vue";
+export {
+  applyThemeTokens,
+  contrastRatio,
+  DEFAULT_THEME_ACCENTS,
+  DEFAULT_THEME_PANEL_TEXT,
+  DEFAULT_THEME_PRESETS,
+  MIN_CONTRAST,
+  nearestPassing,
+  resolveThemeTokens,
+  themeTokenVars,
+} from "./theme/themePanel";
+export type { ThemeAccent, ThemePanelText, ThemePanelValue, ThemePreset, ThemeTokens } from "./theme/themePanel";
+export { default as UiThemePanel } from "./UiThemePanel.vue";
 export { DEFAULT_LOCALE_KEY, localeDirection, pickLocale, shortLocaleName, useLocale } from "./locale/locale";
 export { FLAG_REGIONS } from "./locale/flags";
 export type { Locale, LocaleOption, UseLocaleOptions } from "./locale/locale";

@@ -529,6 +529,36 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "theme-panel",
+    group: "App shell",
+    title: "UiThemePanel, applyThemeTokens",
+    summary:
+      "Theme and colours in one panel: light, dark or system, named presets (token sets), accent swatches with names, a custom accent and background that must pass WCAG AA, a live preview and Reset to the brand default. Brand defaults are props; apply the value with applyThemeTokens.",
+    exports: [
+      "UiThemePanel",
+      "applyThemeTokens",
+      "resolveThemeTokens",
+      "themeTokenVars",
+      "contrastRatio",
+      "nearestPassing",
+      "MIN_CONTRAST",
+      "DEFAULT_THEME_PRESETS",
+      "DEFAULT_THEME_ACCENTS",
+      "DEFAULT_THEME_PANEL_TEXT",
+    ],
+    advanced: ["resolveThemeTokens", "themeTokenVars", "contrastRatio", "nearestPassing", "MIN_CONTRAST", "DEFAULT_THEME_PRESETS", "DEFAULT_THEME_ACCENTS", "DEFAULT_THEME_PANEL_TEXT"],
+    examples: ["ThemePanelExample.vue"],
+    keyboard: [
+      "Tab reaches the mode group, then the presets, the accent swatches, the custom colour inputs and Reset; Arrow keys move inside the mode group and the preset list.",
+      "A refused colour shows its warning as an alert with a 'Use <colour>' button in the tab order right after the field.",
+    ],
+    a11y: [
+      "Presets are native radio buttons in a fieldset; the chosen one has a check and a thicker border, never only a colour. Swatches are buttons named by colour name with aria-pressed.",
+      "A custom accent or background below 4.5:1 is never applied: the warning (role=alert) states the ratio and offers the nearest passing colour; a stored value that fails is ignored by resolveThemeTokens.",
+      "The preview is decorative (aria-hidden); the accent-on-background ratio is plain text next to it. Targets are at least 44 px; in forced colours the preview keeps its own colours.",
+    ],
+  },
+  {
     slug: "locale",
     group: "App shell",
     title: "UiLanguageSwitch, useLocale",

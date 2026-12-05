@@ -429,6 +429,40 @@ Accessibility:
 - Targets are at least 40 px (44 px on coarse pointers), focus is visible, motion respects prefers-reduced-motion; colours come from --ui-choice-* tokens with Canvas/CanvasText fallbacks.
 - The head script sets data-theme and color-scheme before the first paint, so there is no flash; `system` follows the OS live.
 
+## UiThemePanel, applyThemeTokens
+
+Theme and colours in one panel: light, dark or system, named presets (token sets), accent swatches with names, a custom accent and background that must pass WCAG AA, a live preview and Reset to the brand default. Brand defaults are props; apply the value with applyThemeTokens.
+
+### UiThemePanel
+
+"Theme and colours": the mode (light, dark or follow the system, `UiThemeSwitch` segmented), a list of named presets (token sets of background, surface, text, accent and border; filtered by the mode's light or dark scheme), accent swatches with names, a custom accent and a custom background, a live preview and Reset. The model is `{ mode, preset, accent?, background? }` with `v-model`; the component never touches the page: apply the value with `applyThemeTokens` (and `useTheme` for the mode). Brand defaults are props, nothing is imported from a brand tool: `presets`, `allowedPresets` (ids; all when empty), `defaultPreset`, `defaultAccent`, `defaultMode`, `accents`. A custom accent or background that fails WCAG AA (4.5:1) is refused: it is not written to the model, a warning names the ratio and offers the nearest passing colour. Reset returns to the brand default (`reset` event too). The chosen preset shows a check and a thicker border, never only a colour. Texts come from the `text` prop.
+
+Usage: `<UiThemePanel>` (demo page: [UiThemePanel, applyThemeTokens](examples.md#uithemepanel-applythemetokens)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `presets` | `readonly ThemePreset[]` | (computed) |  |
+| `allowed-presets` | `readonly string[]` | (computed) |  |
+| `accents` | `readonly ThemeAccent[]` | (computed) |  |
+| `default-preset` | `string \| undefined` |  |  |
+| `default-accent` | `string \| undefined` |  |  |
+| `default-mode` | `ThemePreference` | `"system"` |  |
+| `text` | `Partial<ThemePanelText>` | (computed) |  |
+| `model-value` | `object` |  | yes |
+
+Events: `reset`, `update:modelValue`
+
+Keyboard:
+
+- Tab reaches the mode group, then the presets, the accent swatches, the custom colour inputs and Reset; Arrow keys move inside the mode group and the preset list.
+- A refused colour shows its warning as an alert with a 'Use <colour>' button in the tab order right after the field.
+
+Accessibility:
+
+- Presets are native radio buttons in a fieldset; the chosen one has a check and a thicker border, never only a colour. Swatches are buttons named by colour name with aria-pressed.
+- A custom accent or background below 4.5:1 is never applied: the warning (role=alert) states the ratio and offers the nearest passing colour; a stored value that fails is ignored by resolveThemeTokens.
+- The preview is decorative (aria-hidden); the accent-on-background ratio is plain text next to it. Targets are at least 44 px; in forced colours the preview keeps its own colours.
+
 ## UiLanguageSwitch, useLocale
 
 Pick the language: the stored choice, else the best browser match (uk-UA gives uk), else a fallback; remembered per browser (and per account through save/load) and written to <html lang>.

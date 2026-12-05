@@ -1,0 +1,54 @@
+/*
+ * UiThemePanel. Colours are the system colours or --ui-* variables; the preview reads --tp-* variables that the
+ * component sets from the chosen token set (the only place a preset's own colours are painted).
+ */
+.ui-tp { display: grid; gap: 1rem; min-width: 0; color: var(--ui-on-surface, CanvasText); font: inherit; }
+.ui-tp__section { min-width: 0; margin: 0; padding: 0; border: 0; }
+.ui-tp__legend { padding: 0; font-weight: 600; }
+.ui-tp__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.5rem; }
+.ui-tp__reset {
+  box-sizing: border-box; min-height: 44px; padding: 0 0.75rem; border: 1px solid currentColor; border-radius: var(--ui-field-radius, 6px);
+  background: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText); font: inherit; cursor: pointer;
+}
+.ui-tp__reset:disabled { opacity: 0.5; cursor: default; }
+.ui-tp__reset:focus-visible, .ui-tp__use:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+
+.ui-tp__presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 0.5rem; margin-top: 0.25rem; }
+.ui-tp__preset {
+  position: relative; display: flex; align-items: center; gap: 0.5rem; box-sizing: border-box; min-height: 44px; padding: 0.25rem 0.5rem;
+  border: 1px solid var(--ui-choice-border, GrayText); border-radius: var(--ui-chip-radius, 8px); cursor: pointer;
+}
+.ui-tp__preset:has(input:checked) { border-width: 3px; padding: calc(0.25rem - 2px) calc(0.5rem - 2px); }
+.ui-tp__preset:has(input:focus-visible) { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-tp__input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.ui-tp__dots { display: inline-flex; flex: none; }
+.ui-tp__dot { width: 1rem; height: 1rem; margin-inline-end: -0.25rem; border: 1px solid currentColor; border-radius: 50%; box-sizing: border-box; }
+.ui-tp__name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ui-tp__check { flex: none; width: 1.25rem; height: 1.25rem; fill: currentColor; visibility: hidden; }
+.ui-tp__preset:has(input:checked) .ui-tp__check { visibility: visible; }
+
+.ui-tp__issue {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.5rem 0 0; padding: 0.5rem 0.75rem;
+  border: 2px solid var(--color-warning, currentColor); border-radius: var(--ui-chip-radius, 6px);
+}
+.ui-tp__use {
+  box-sizing: border-box; min-height: 44px; padding: 0 0.75rem; border: 1px solid currentColor; border-radius: var(--ui-field-radius, 6px);
+  background: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText); font: inherit; cursor: pointer;
+}
+
+.ui-tp__preview {
+  display: grid; gap: 0.5rem; padding: 0.75rem; border: 2px solid var(--tp-border, currentColor); border-radius: var(--ui-card-radius, 8px);
+  background: var(--tp-bg, Canvas); color: var(--tp-text, CanvasText);
+}
+.ui-tp__card { display: grid; gap: 0.5rem; padding: 0.75rem; border: 1px solid var(--tp-border, currentColor); border-radius: var(--ui-chip-radius, 6px); background: var(--tp-surface, Canvas); }
+.ui-tp__title { margin: 0; font-weight: 600; }
+.ui-tp__link { color: var(--tp-accent, LinkText); text-decoration: underline; }
+.ui-tp__sample {
+  display: inline-flex; align-items: center; justify-self: start; box-sizing: border-box; min-height: 44px; padding: 0 1rem; border: 0; border-radius: var(--ui-field-radius, 6px);
+  background: var(--tp-accent, ButtonText); color: var(--tp-on-accent, ButtonFace); font: inherit;
+}
+.ui-tp__ratio { margin: 0; font-size: 0.875rem; }
+
+@media (forced-colors: active) {
+  .ui-tp__preview, .ui-tp__card { forced-color-adjust: none; }
+}

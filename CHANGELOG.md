@@ -8,6 +8,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiThemePanel` (B-261205-ui-advanced-theme-control, library slice): "Theme and colours" in one panel, bound with
+  `v-model` as `{ mode, preset, accent?, background? }`: mode (light, dark, system), named presets as token sets
+  filtered by the mode's scheme, named accent swatches, a custom accent and background that must pass WCAG AA (a
+  failing colour is refused with a warning and the nearest passing colour offered), a live preview and Reset to the
+  brand default. Brand defaults are props (`presets`, `allowedPresets`, `defaultPreset`, `defaultAccent`,
+  `defaultMode`, `accents`, `text`). New exports `applyThemeTokens`, `resolveThemeTokens`, `themeTokenVars`,
+  `contrastRatio`, `nearestPassing`, `MIN_CONTRAST`, `DEFAULT_THEME_PRESETS`, `DEFAULT_THEME_ACCENTS`,
+  `DEFAULT_THEME_PANEL_TEXT` and the types `ThemePanelValue`, `ThemePreset`, `ThemeTokens`, `ThemeAccent`,
+  `ThemePanelText`.
 - `UiStaleTabNotice` (B-261205-stale-tab-notice): a polite `role="status"` notice that the tab's data is older than the
   server's, with Refresh and Dismiss (`refresh` / `dismiss` events; `message`, `refreshLabel`, `dismissLabel` props). It
   never fetches; Dismiss lasts until `stale` goes false and true again.
