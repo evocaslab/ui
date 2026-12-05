@@ -78,7 +78,7 @@ describe("UiAboutPanel", () => {
   });
 
   it("copies the problem report text when it has a source, with secrets redacted", async () => {
-    const writeText = vi.fn(() => Promise.resolve());
+    const writeText = vi.fn((_text: string) => Promise.resolve());
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     const source = { app: "Demo", version: "1.4.0", errors: [{ message: "failed with token=abc123", ticked: true }] };
     const wrapper = mountAttached(UiAboutPanel, { props: { brand, page, source } });
