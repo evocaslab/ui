@@ -5,6 +5,8 @@
  * Field labels are English on purpose: the report is read by the people who fix the problem, not by the reporter.
  */
 
+import type { ToastRecord } from "./toasts";
+
 /** What replaces a value that looks like a secret. */
 export const REDACTED = "[redacted]";
 
@@ -225,6 +227,15 @@ export function issueLink(issueUrl: string, content: { title: string; body: stri
     else high = middle - 1;
   }
   return { url: build(body.slice(0, low) + CUT_NOTE), cut: true };
+}
+
+/**
+ * The newest `max` (default 5) error lines of a toast history (`useToasts().history`, newest last) as the report's
+ * "Recent errors", oldest first; other kinds are skipped. Pass the result as `source.errors`.
+ */
+export function toastErrors(history: readonly Pick<ToastRecord, "kind" | "message" | "at">[], max = 5): ProblemReportError[] {
+  const errors = history.filter((record) => record.kind === "error").map(({ message, at }) => ({ message, at }));
+  return max <= 0 ? [] : errors.slice(-max);
 }
 
 /** True when the app can take a report (a `submit` callback or an `issueUrl`): show the "Report a problem" entry only then. */

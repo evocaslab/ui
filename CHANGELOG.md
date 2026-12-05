@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `toastErrors(history, max = 5)` (B-261204-problem-report-toast-errors): turns the error lines of
+  `useToasts().history` into the problem report's "Recent errors" (oldest first, other kinds skipped); the
+  problem-report demo uses it.
 - Shell bands, `side` and the tab bar from the menu definition (B-261204-shell-bands-and-side, shell v2 slice 1):
   `UiAppShell` has three width bands (`bands`, default `{ tablet: 600, desktop: 1024 }`; `breakpoint` stays as the alias
   of `bands.desktop`). __Behaviour change:__ from 600 to 1023 px the menu is now the `hover` icon rail in the page, whatever

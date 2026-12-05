@@ -352,6 +352,7 @@ export {
   problemReportFields,
   redactSecrets,
   tickedErrors,
+  toastErrors,
 } from "./shell/problemReport";
 export type {
   IssueLink,
