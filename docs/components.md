@@ -1490,15 +1490,15 @@ Accessibility:
 - The right button and the long press are shortcuts: the visible "more" button (or your own control calling `open()`) always reaches the same menu.
 - The cluster badge shows the number (99+ above 99); its tooltip and accessible name are the sentence with the plural form of the locale (`clusterBadge` shell text, `one | few | many` for uk). At least 44 px, inverted page colours with a ring, system colours in forced-colors mode.
 
-## UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAuthCard
+## UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard
 
-The ready dialogs and card of an app: a form dialog with Cancel, one primary action and an unsaved-changes guard; a read-only details view in sections; an About dialog with the build rows; the card of a sign-in page.
+The ready dialogs and card of an app: a form dialog with Cancel, one primary action and an unsaved-changes guard; a read-only details view in sections; an About dialog with the build rows, or with a `brand` the branded UiAboutPanel (logo, tagline, mission, basic or full rows, Copy diagnostic info); the card of a sign-in page.
 
 ### UiFormDialog
 
 A dialog around a few fields (the default slot) with Cancel and one primary action. Enter in a single-line field and Ctrl/Cmd+Enter anywhere submit; Esc and Cancel close (not while `busy`); the first field has the focus when it opens. A submit is dropped while `busy` or `valid` is false, and fields with `rules` show their messages first; a submit with errors focuses the first field in error. With a `guard` (`useUnsavedGuard`) Esc, a click outside, the title and Cancel ask before dropping edits and the title shows the "Unsaved changes" badge. `error` is shown in an alert under the fields. `name` keys the remembered full-screen choice, so it is unique per dialog. The action row wraps and stacks under 480 px; the `alt` slot holds extra alternative actions before Cancel (the primary action stays last).
 
-Usage: `<UiFormDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiauthcard)).
+Usage: `<UiFormDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1523,7 +1523,7 @@ Slots: `default`, `alt`
 
 A read-only view of one entity in titled sections of label/value rows (`DetailSection[]`): a value is text, a link (`href`; an address outside this page opens in a new tab) or chips; an empty one reads "Not set". Movable and expandable by its title. Slots: `extra` (above the sections), `after` (below), `actions` (before Close) and `link` (scope `{ href, label, external }`; replaces the plain `<a>` so an app can render its router link for in-app addresses).
 
-Usage: `<UiDetailsDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiauthcard)).
+Usage: `<UiDetailsDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1541,10 +1541,16 @@ Slots: `extra`, `link`, `after`, `actions`
 
 "About this app": a dialog with a title, the build rows of `UiVersionInfo` (`page`, `server`, `api`) and a Close button that has the focus. The app's own part goes in slots: `title` (default: the "About" text, e.g. a brand mark), `default` (below the versions: links, licences, a reload notice).
 
-Usage: `<UiAboutDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiauthcard)).
+Usage: `<UiAboutDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
+| `brand` | `{ name: string; tagline?: string \| undefined; mission?: string \| undefined } \| undefined` |  |  |
+| `logo-src` | `string \| undefined` |  |  |
+| `still-src` | `string \| undefined` |  |  |
+| `animated` | `boolean \| undefined` | `false` |  |
+| `detail` | `"basic" \| "full" \| undefined` |  |  |
+| `rows` | `readonly AboutRow[] \| undefined` |  |  |
 | `title` | `string \| undefined` |  |  |
 | `icon` | `string \| undefined` |  |  |
 | `page` | `VersionDetail \| undefined` |  |  |
@@ -1554,13 +1560,33 @@ Usage: `<UiAboutDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDial
 
 Events: `update:modelValue`
 
-Slots: `title`, `default`
+Slots: `title`, `actions`, `default`
+
+### UiAboutPanel
+
+The content of "About this app", for the dialog and for an optional `/about` page: a brand header (the `logo` slot or `logoSrc`, the name, `tagline` and `mission`), the version rows (`page`, `server`, `api`) and "Copy diagnostic info", which copies the rows as plain text. `detail="basic"` (everyone, enough for a bug report) shows the versions only; `detail="full"` (staff) adds the `rows` the app passes (environment, host, uptime ...). An `animated` logo plays once when the panel opens (keep it under 5 s) and can be replayed with a button; under `prefers-reduced-motion` the `stillSrc` frame (else `logoSrc`, whose own CSS holds the still) is shown and there is no replay button. Actions of the app (Report a problem, What's new) go in the `actions` slot.
+
+Usage: `<UiAboutPanel>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `brand` | `{ name: string; tagline?: string \| undefined; mission?: string \| undefined }` |  | yes |
+| `logo-src` | `string \| undefined` |  |  |
+| `still-src` | `string \| undefined` |  |  |
+| `animated` | `boolean` | `false` |  |
+| `detail` | `"basic" \| "full"` | `"basic"` |  |
+| `page` | `VersionDetail \| undefined` |  |  |
+| `server` | `VersionDetail \| undefined` |  |  |
+| `api` | `VersionDetail \| undefined` |  |  |
+| `rows` | `readonly AboutRow[] \| undefined` |  |  |
+
+Slots: `logo`, `actions`
 
 ### UiAuthCard
 
 The card of a public page (sign-in, invitation, reset): a heading `h1` with an icon, an inline error, the fields (default slot) and one primary action. Enter in a field and Ctrl/Cmd+Enter submit; a submit is dropped while `busy` or not `valid`, and fields with `rules` show their messages first (a submit with errors focuses the first field in error); the first field has the focus when the card appears (give each step its own `key`). Slots: `brand` (centred above the card: a logo), `actions` (before the primary button: a secondary link). The page title and the `v-main` around it stay with the app.
 
-Usage: `<UiAuthCard>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiauthcard)).
+Usage: `<UiAuthCard>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard)).
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
