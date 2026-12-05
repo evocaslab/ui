@@ -6,7 +6,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- `UiContextMenu`: the danger item's text colour fallback follows the colour scheme (`light-dark(#b3261e, #ffb4ab)`),
+  so it meets 4.5:1 contrast on the dark menu (found by the a11y audit, `docs/a11y-audit.md`).
+
 ### Added
+
+- A11y audit (B-261129-a11y-audit-all-components): `e2e/a11y-audit.spec.ts` runs axe in light and dark in every
+  state of every demo page and a keyboard walk per page; results in `docs/a11y-audit.md`. No library change.
 
 - Docs site (B-261129-docs-nav-menu): the drawer groups the pages by the new `group` field of `demo/registry.ts`
   (collapsible groups, the current page's group open, search opens every matching group); the desktop drawer, hidden
