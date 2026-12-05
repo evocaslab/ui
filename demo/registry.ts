@@ -1019,6 +1019,23 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "security-panel",
+    group: "Forms and inputs",
+    title: "UiSecurityPanel",
+    summary: "The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot.",
+    exports: ["UiSecurityPanel"],
+    examples: ["SecurityPanelExample.vue"],
+    keyboard: [
+      "Tab follows the visual order: the banner's Add button, the passkeys (Rename, Remove), the devices (Sign out), then Copy, Download and Generate new codes.",
+      "Everything else is the parts' own keys: Enter saves and Esc cancels a rename.",
+    ],
+    a11y: [
+      "A labelled section holding three labelled groups (the cards); the devices are a labelled list and Sign out is named with the device (\"Sign out Phone\").",
+      "The current device says \"This device\" in text and has no Sign out button; an empty section is a sentence, never a blank card.",
+      "Errors are role=alert; all words come from the shell config (sec*).",
+    ],
+  },
+  {
     slug: "refresh",
     group: "Feedback",
     title: "UiRefreshButton, useAutoRefresh",
