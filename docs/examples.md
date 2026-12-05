@@ -34,6 +34,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiCredentialList](#uicredentiallist) | A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options. | `UiCredentialList`, `UiPasskeyEnrolButton`, `UiPasskeySignInButton`, `UiPasskeyReason`, `UiStepUpDialog`, `UiReadinessNotice` |
 | [UiSecondFactorBanner, UiSignInMethodSwitch](#uisecondfactorbanner-uisigninmethodswitch) | The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form. | `UiSecondFactorBanner`, `UiSignInMethodSwitch` |
 | [UiRecoveryCodes](#uirecoverycodes) | One-time recovery codes with Copy and Download, so the user can keep them before leaving the screen. | `UiRecoveryCodes` |
+| [UiSecurityPanel](#uisecuritypanel) | The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot. | `UiSecurityPanel` |
 | [UiNewPasswordField](#uinewpasswordfield) | Choose a password: the field, its rules as a text checklist and a repeat field that says when they differ. | `UiNewPasswordField` |
 | [UiTotpSetup, UiServerOlderNotice](#uitotpsetup-uiserveroldernotice) | The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page. | `UiTotpSetup`, `UiServerOlderNotice` |
 | [UiDateField, UiTimeField, UiDateTimeField, UiColorField](#uidatefield-uitimefield-uidatetimefield-uicolorfield) | A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting. | `UiDateField`, `UiTimeField`, `UiDateTimeField`, `UiColorField`, `formatTime`, `formatDate`, `formatDateTime`, `parseTime` |
@@ -1678,6 +1679,66 @@ const codes = ["4f8k-29xa", "m3p1-77qz", "c9d2-0wte", "h6ny-b41r", "z8u5-kk3j", 
 <template>
   <p>Store these now: they are shown only once.</p>
   <UiRecoveryCodes :codes="codes" title="Example app recovery codes" />
+</template>
+```
+
+## UiSecurityPanel
+
+The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot.
+
+Exports: `UiSecurityPanel`
+
+Keyboard:
+
+- Tab follows the visual order: the banner's Add button, the passkeys (Rename, Remove), the devices (Sign out), then Copy, Download and Generate new codes.
+- Everything else is the parts' own keys: Enter saves and Esc cancels a rename.
+
+Accessibility:
+
+- A labelled section holding three labelled groups (the cards); the devices are a labelled list and Sign out is named with the device ("Sign out Phone").
+- The current device says "This device" in text and has no Sign out button; an empty section is a sentence, never a blank card.
+- Errors are role=alert; all words come from the shell config (sec*).
+
+`demo/examples/SecurityPanelExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiSecurityPanel } from "@evocaslab/ui";
+import type { UiCredential, UiMethod, UiSession } from "@evocaslab/ui";
+
+// The app owns the data and the calls: the panel only shows and emits.
+const keys = ref<UiCredential[]>([{ id: "a", label: "Work laptop", created: "2026-10-01T10:00:00Z", lastUsed: "2026-11-01T10:00:00Z" }]);
+const totp = ref<UiMethod>({ id: "totp", label: "Authenticator app", created: null });
+const sessions = ref<UiSession[]>([
+  { id: "s1", label: "Firefox on Linux", detail: "Kyiv, Ukraine", lastActive: new Date(), current: true },
+  { id: "s2", label: "Phone", detail: "Warsaw, Poland", lastActive: "2026-11-30T08:00:00Z" },
+]);
+const codes = ref<string[]>([]);
+
+function rename(id: string, label: string): void {
+  const key = keys.value.find((candidate) => candidate.id === id);
+  if (key !== undefined) key.label = label;
+}
+function generate(): void {
+  codes.value = ["4f8k-29xa", "m3p1-77qz", "c9d2-0wte", "h6ny-b41r"];
+}
+</script>
+
+<template>
+  <UiSecurityPanel
+    :credentials="keys"
+    :methods="[totp]"
+    :sessions="sessions"
+    :recovery-codes="codes"
+    deadline="2026-12-31T00:00:00Z"
+    @rename="rename"
+    @remove="(id) => (keys = keys.filter((key) => key.id !== id))"
+    @setup-method="totp = { ...totp, created: new Date() }"
+    @remove-method="totp = { ...totp, created: null }"
+    @revoke-session="(id) => (sessions = sessions.filter((session) => session.id !== id))"
+    @generate-codes="generate"
+  />
 </template>
 ```
 

@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiSecurityPanel` (B-261205-security-panel): the account-security section as three `UiSettingsCard`s (sign-in factors
+  with `UiCredentialList`, signed-in devices, recovery codes with `UiRecoveryCodes`) under the second-factor banner;
+  props only, events out (`revoke-session`, `generate-codes`, and the parts' own), an empty sentence per section
+  without data, and slots `factors`, `sessions`, `recovery`. New exported type `UiSession`, shell texts `sec*`.
 - `toastErrors(history, max = 5)` (B-261204-problem-report-toast-errors): turns the error lines of
   `useToasts().history` into the problem report's "Recent errors" (oldest first, other kinds skipped); the
   problem-report demo uses it.
