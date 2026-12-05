@@ -1982,6 +1982,34 @@ Accessibility:
 - Info is role=status, warning and error are role=alert, so the text is announced when it appears.
 - Dismiss is a real button of at least 44 px; its text is the shell text bannerDismiss. A remembered dismissal needs persistKey; a new key shows the banner again.
 
+## UiStaleTabNotice
+
+A polite notice that this tab's data is older than the server's, with Refresh and Dismiss; it never fetches, and a new stale cycle shows it again.
+
+### UiStaleTabNotice
+
+Tells the user that this tab shows data older than the server's, with a Refresh button. It never fetches: the app decides `stale` (a version header, a push message) and reloads on `refresh`. A polite `role="status"` region stays in the page while the notice is hidden, so it is announced when it appears. Dismiss hides it for the current stale cycle; it returns when `stale` goes false and true again. `message`, `refreshLabel` and `dismissLabel` replace the English texts. It animates nothing and paints no tint, so reduced motion and forced colours need no extra rule.
+
+Usage: `<UiStaleTabNotice>` (demo page: [UiStaleTabNotice](examples.md#uistaletabnotice)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `stale` | `boolean` | `false` | yes |
+| `message` | `string` | `"This tab is out of date. Refresh to see the latest data."` |  |
+| `refresh-label` | `string` | `"Refresh"` |  |
+| `dismiss-label` | `string` | `"Dismiss"` |  |
+
+Events: `refresh`, `dismiss`
+
+Keyboard:
+
+- Tab reaches Refresh and Dismiss; Enter or Space activates the focused button.
+
+Accessibility:
+
+- A role=status region stays in the page while the notice is hidden, so the text is announced politely when stale turns true.
+- Both buttons are real buttons of at least 44 px; the message is text, not only a colour. Texts: props message, refreshLabel, dismissLabel.
+
 ## UiRefreshButton, useAutoRefresh
 
 A Refresh button with an auto-refresh choice (off, minute, 10 minutes, hour) remembered per screen; it never stacks requests.

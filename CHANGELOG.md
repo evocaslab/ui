@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiStaleTabNotice` (B-261205-stale-tab-notice): a polite `role="status"` notice that the tab's data is older than the
+  server's, with Refresh and Dismiss (`refresh` / `dismiss` events; `message`, `refreshLabel`, `dismissLabel` props). It
+  never fetches; Dismiss lasts until `stale` goes false and true again.
 - `UiSecurityPanel` (B-261205-security-panel): the account-security section as three `UiSettingsCard`s (sign-in factors
   with `UiCredentialList`, signed-in devices, recovery codes with `UiRecoveryCodes`) under the second-factor banner;
   props only, events out (`revoke-session`, `generate-codes`, and the parts' own), an empty sentence per section
