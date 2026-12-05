@@ -12,6 +12,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   with `UiCredentialList`, signed-in devices, recovery codes with `UiRecoveryCodes`) under the second-factor banner;
   props only, events out (`revoke-session`, `generate-codes`, and the parts' own), an empty sentence per section
   without data, and slots `factors`, `sessions`, `recovery`. New exported type `UiSession`, shell texts `sec*`.
+- `UiUserMenu` panel v2 (B-261204-user-panel-v2, shell v2 slice 5): the panel follows one order (identity, access
+  summary, account slot, preferences, Help, versions, update prompt, Sign out). New `access` prop (`{ groups,
+  permissions }`: group chips and an "N permissions" disclosure), Help rows that show when their event has a handler
+  (`@shortcuts`, `@about`, `@report`; `shortcutsKeys` is the hint), `placement="menu"` and `compact`. New shell texts
+  `userGroups`, `userPermissions`, `userShortcuts`, `userAbout`, `userReport`. `UiAppShell` takes
+  `userPlacement="bar" | "menu"`: `menu` puts the `user` slot in the menu foot on desktop (its slot props are now
+  `placement` and `collapsed`; pass them to `UiUserMenu`). On a phone the bar's panel spans the width. All additive;
+  the default stays the bar.
+
 - `toastErrors(history, max = 5)` (B-261204-problem-report-toast-errors): turns the error lines of
   `useToasts().history` into the problem report's "Recent errors" (oldest first, other kinds skipped); the
   problem-report demo uses it.
