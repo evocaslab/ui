@@ -144,6 +144,10 @@ export interface ShellText {
   colorNone: string;
   colorInvalid: string;
   aboutTitle: string;
+  /** `UiAboutPanel`: the replay button, the copy button and the heading of the staff rows. */
+  aboutReplay: string;
+  aboutCopy: string;
+  aboutStaff: string;
   /** `UiProblemReport` ("Report a problem") and the "Report" button of the error screens. */
   report: string;
   problemTitle: string;
@@ -416,6 +420,9 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   colorNone: "No colour",
   colorInvalid: "Enter a colour like #3D5A80.",
   aboutTitle: "About",
+  aboutReplay: "Replay the logo animation",
+  aboutCopy: "Copy diagnostic info",
+  aboutStaff: "Details for staff",
   report: "Report",
   problemTitle: "Report a problem",
   problemHappened: "What happened?",

@@ -303,6 +303,9 @@ export type { ContextActionsHandlers, ContextActionsOptions, ContextPoint } from
 export { default as UiDataTable } from "./UiDataTable.vue";
 export type { DataTableColumn } from "./UiDataTable.vue";
 export { default as UiAboutDialog } from "./UiAboutDialog.vue";
+export { default as UiAboutPanel } from "./UiAboutPanel.vue";
+export { buildAboutDiagnostics } from "./shell/aboutDiagnostics";
+export type { AboutDiagnosticsInput, AboutRow } from "./shell/aboutDiagnostics";
 export { default as UiFormDialog } from "./UiFormDialog.vue";
 export { default as UiDetailsDialog } from "./UiDetailsDialog.vue";
 export { default as UiAuthCard } from "./UiAuthCard.vue";

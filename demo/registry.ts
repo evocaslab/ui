@@ -1356,10 +1356,11 @@ const entries: readonly DemoPage[] = [
   {
     slug: "form-dialogs",
     group: "Dialogs",
-    title: "UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAuthCard",
+    title: "UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard",
     summary:
-      "The ready dialogs and card of an app: a form dialog with Cancel, one primary action and an unsaved-changes guard; a read-only details view in sections; an About dialog with the build rows; the card of a sign-in page.",
-    exports: ["UiFormDialog", "UiDetailsDialog", "UiAboutDialog", "UiAuthCard"],
+      "The ready dialogs and card of an app: a form dialog with Cancel, one primary action and an unsaved-changes guard; a read-only details view in sections; an About dialog with the build rows, or with a `brand` the branded UiAboutPanel (logo, tagline, mission, basic or full rows, Copy diagnostic info); the card of a sign-in page.",
+    exports: ["UiFormDialog", "UiDetailsDialog", "UiAboutDialog", "UiAboutPanel", "buildAboutDiagnostics", "UiAuthCard"],
+    advanced: ["buildAboutDiagnostics"],
     examples: ["FormDialogsExample.vue"],
     keyboard: [
       "Enter in a single-line field and Ctrl/Cmd+Enter anywhere submit; a submit while busy or invalid is dropped.",

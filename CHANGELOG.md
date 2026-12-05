@@ -19,6 +19,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `navTabs(groups)` (at most five, a dev warning for more) and the new `tabs`, `tabActive`, `tab-icon` and `navigate`
   of `UiAppShell` build the phone tab bar from the same list as the menu (shell text `navTabs`: "Sections"); a `tabbar`
   slot still replaces it.
+- About panel v2 (B-261204-about-panel-v2, shell v2 slice 6): `UiAboutPanel` (brand header with `logoSrc`, `tagline`
+  and `mission`; the version rows; `detail="basic"` or `"full"` with extra `rows` for staff; "Copy diagnostic info" copies
+  the rows as text; an `animated` logo can be replayed, and under reduced motion shows `stillSrc` with no replay
+  button). `UiAboutDialog` shows it when given a `brand`. New exports `UiAboutPanel`, `buildAboutDiagnostics`, the types
+  `AboutRow`, `AboutDiagnosticsInput`, and shell text `aboutReplay`, `aboutCopy`, `aboutStaff`.
 - Docs site (B-261129-docs-nav-menu): the drawer groups the pages by the new `group` field of `demo/registry.ts`
   (collapsible groups, the current page's group open, search opens every matching group); the desktop drawer, hidden
   by a Vuetify `v-model` default, is shown again. No library change.
