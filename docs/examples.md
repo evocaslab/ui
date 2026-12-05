@@ -371,7 +371,8 @@ const groups = defineNav([
 const tabs = navTabs(groups);
 // The switchers: the menu mode and the side are props here; the band follows the window width (phone under 600 px,
 // tablet 600 to 1023, desktop from 1024), so resize the window to see the three.
-const mode = ref<MenuMode>("full");
+// "" leaves the shell uncontrolled (the mode chosen in the menu foot, remembered in this browser); a name controls it.
+const mode = ref<MenuMode | "">("");
 const side = ref<"start" | "end">("start");
 const modes: readonly MenuMode[] = ["full", "compact", "hover", "hidden"];
 const url = ref("/lists");
@@ -392,6 +393,7 @@ const inMenu = ref(false);
     <label style="display: inline-flex; gap: 0.5rem; align-items: center; min-height: 44px">
       Menu mode (desktop)
       <select v-model="mode" data-testid="demo-mode" style="min-height: 44px">
+        <option value="">remembered</option>
         <option v-for="entry in modes" :key="entry" :value="entry">{{ entry }}</option>
       </select>
     </label>
@@ -405,7 +407,7 @@ const inMenu = ref(false);
   </div>
   <!-- The frame is the shell at a fixed height; an app lets it fill the window. -->
   <div class="shell-frame" style="--ui-shell-h: 30rem; height: 30rem; overflow: auto; border: 1px solid currentColor">
-    <UiAppShell v-model:menu="mode" :side="side" :tabs="tabs" :tab-active="url === '/' ? 'home' : url.slice(1)" :user-placement="inMenu ? 'menu' : 'bar'" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'" @navigate="(item) => (url = item.to)">
+    <UiAppShell :menu="mode === '' ? undefined : mode" :side="side" :tabs="tabs" :tab-active="url === '/' ? 'home' : url.slice(1)" :user-placement="inMenu ? 'menu' : 'bar'" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'" @navigate="(item) => (url = item.to)">
       <template #brand="{ variant }">
         <UiBrand name="Demo app" :collapsed="variant === 'mark'">
           <template #logo><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8" fill="currentColor" /></svg></template>
