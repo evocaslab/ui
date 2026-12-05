@@ -88,29 +88,27 @@
 .ui-shell--end:not(.ui-shell--drawer) .ui-shell__nav { border-inline-end: 0; border-inline-start: 1px solid var(--ui-shell-border-color); }
 .ui-shell:not(.ui-shell--drawer) .ui-shell__nav { grid-area: rail; border-inline-end: 1px solid var(--ui-shell-border-color); background: var(--ui-shell-rail-bg, color-mix(in srgb, CanvasText 4%, Canvas)); }
 .ui-shell:not(.ui-shell--drawer) .ui-shell__rail { position: sticky; top: 0; height: var(--ui-shell-h, 100vh); min-height: 0; }
-.ui-shell--icons:not(.ui-shell--narrow) .ui-shell__rail-head { justify-content: center; padding-inline: 0; }
-/* Tablet: the icon rail stays in the page (its column is the narrow one); resting the pointer on it, keyboard focus or the
-   menu button widens the panel over the page, never pushing it. The panel is wider than its column, so it overflows
-   towards the inline end (the content), and with `side="end"` a negative margin turns that round. */
-.ui-shell--tablet:not(.ui-shell--drawer) .ui-shell__nav { position: relative; z-index: 35; }
-.ui-shell--tablet:not(.ui-shell--drawer) .ui-shell__rail { transition: width 0.15s; }
-.ui-shell--tablet.ui-shell--open:not(.ui-shell--drawer) .ui-shell__rail {
-  width: var(--ui-shell-rail-w, 14.5rem); box-shadow: var(--ui-shadow-overlay, 0 0 24px rgb(0 0 0 / 30%));
+.ui-shell--collapsed:not(.ui-shell--narrow) .ui-shell__rail-head { justify-content: center; padding-inline: 0; }
+/* Hover mode: the icon rail stays in the page; resting on it or focusing it widens it over the page (no push). */
+.ui-shell--peek:not(.ui-shell--drawer) .ui-shell__rail {
+  z-index: 40; width: var(--ui-shell-rail-w, 14.5rem); margin-inline-end: calc(var(--ui-shell-rail-w-collapsed, 4.25rem) - var(--ui-shell-rail-w, 14.5rem));
+  box-shadow: var(--ui-shadow-overlay, 0 0 24px rgb(0 0 0 / 30%));
 }
-.ui-shell--tablet.ui-shell--end.ui-shell--open:not(.ui-shell--drawer) .ui-shell__rail {
-  margin-inline-start: calc(var(--ui-shell-rail-w-collapsed, 4.25rem) - var(--ui-shell-rail-w, 14.5rem));
+.ui-shell--end.ui-shell--peek:not(.ui-shell--drawer) .ui-shell__rail { margin-inline-end: 0; margin-inline-start: calc(var(--ui-shell-rail-w-collapsed, 4.25rem) - var(--ui-shell-rail-w, 14.5rem)); }
+.ui-shell--collapsed.ui-shell--peek:not(.ui-shell--narrow) .ui-shell__rail-head { justify-content: flex-start; padding-inline: 0.75rem; gap: 0.5rem; }
+.ui-shell__pin { margin-inline-start: auto; }
+@media (forced-colors: active) {
+  .ui-shell--peek .ui-shell__rail { border-inline-end: 1px solid CanvasText; }
+  .ui-shell--end.ui-shell--peek .ui-shell__rail, .ui-shell--end.ui-shell--drawer .ui-shell__rail { border-inline-end: 0; border-inline-start: 1px solid CanvasText; }
 }
 /* Narrow with a tab bar: it sticks to the bottom of the window (the page scrolls behind it); the flow keeps its place. */
 .ui-shell__tabbar { position: sticky; bottom: 0; z-index: 30; grid-area: tabbar; }
 .ui-shell:has(.ui-shell__tabbar) { grid-template-rows: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "bar" "notice" "main" "footer" "tabbar"; }
 html { scroll-padding-top: 4.5rem; }
 
-@media (prefers-reduced-motion: reduce) { .ui-shell--narrow .ui-shell__rail, .ui-shell--hidden .ui-shell__rail, .ui-shell--tablet .ui-shell__rail { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ui-shell--narrow .ui-shell__rail { transition: none; } .ui-shell--hidden .ui-shell__rail { transition: none; } }
 /* Forced colours drop the shadow that sets the overlay panel apart from the page: draw its edge. */
-@media (forced-colors: active) {
-  .ui-shell--drawer .ui-shell__rail, .ui-shell--tablet.ui-shell--open .ui-shell__rail { border-inline-end: 1px solid CanvasText; }
-  .ui-shell--end.ui-shell--drawer .ui-shell__rail, .ui-shell--end.ui-shell--tablet.ui-shell--open .ui-shell__rail { border-inline-end: 0; border-inline-start: 1px solid CanvasText; }
-}
+@media (forced-colors: active) { .ui-shell--drawer .ui-shell__rail { border-inline-end: 1px solid CanvasText; } }
 /* The label stays in the tree (visually hidden) so the icon-only button keeps its name. */
 @media (max-width: 600px) { .ui-shell__search-keys { display: none; } .ui-shell__search-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .ui-shell__search { padding: 0; min-width: 44px; justify-content: center; } }
 /* The smallest phones (320 px): 12 px between the bar's items pushed the user menu past the edge; the targets stay 44 px. */

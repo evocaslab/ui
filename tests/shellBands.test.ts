@@ -49,7 +49,7 @@ function shell(width: number, props: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   localStorage.clear();
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 });
 afterEach(() => {
   cleanup();
@@ -103,14 +103,19 @@ describe("band resolution", () => {
 });
 
 describe("tablet band", () => {
-  it("shows the icon rail in the page, with the menu button and no collapse control", () => {
+  it("shows the hover icon rail in the page, with no menu button and no pin", () => {
     const wrapper = shell(768);
-    expect(wrapper.get(".ui-shell").classes()).toEqual(expect.arrayContaining(["ui-shell--collapsed", "ui-shell--icons"]));
+    expect(wrapper.get(".ui-shell").classes()).toEqual(expect.arrayContaining(["ui-shell--tablet", "ui-shell--collapsed", "ui-shell--hover"]));
     expect(wrapper.get(".ui-nav").classes()).toContain("ui-nav--collapsed");
-    expect(wrapper.get(".ui-shell__rail-head [data-variant], .ui-shell__rail-head span").text()).toBe("Brand");
-    expect(wrapper.find("[data-testid=shell-menu-open]").exists()).toBe(true);
-    expect(wrapper.find("[data-testid=nav-toggle]").exists()).toBe(false);
+    expect(wrapper.find("[data-testid=shell-menu-open]").exists()).toBe(false);
+    expect(wrapper.find("[data-testid=shell-pin]").exists()).toBe(false);
     expect(wrapper.get(".ui-shell__rail").attributes("inert")).toBeUndefined();
+  });
+
+  it("ignores the saved mode: the full menu is still the icon rail on a tablet, and full again on a desktop", () => {
+    expect(shell(768, { menu: "full" }).get(".ui-nav").classes()).toContain("ui-nav--collapsed");
+    cleanup();
+    expect(shell(1280, { menu: "full" }).get(".ui-nav").classes()).not.toContain("ui-nav--collapsed");
   });
 
   it("widens over the page after the open delay on hover and closes after the close delay, without pushing the grid", async () => {
@@ -118,44 +123,37 @@ describe("tablet band", () => {
     const rail = wrapper.get(".ui-shell__rail").element;
     rail.dispatchEvent(pointer("pointerenter"));
     await vi.advanceTimersByTimeAsync(REVEAL_DELAYS.open - 1);
-    expect(wrapper.get(".ui-shell").classes()).not.toContain("ui-shell--open");
+    expect(wrapper.get(".ui-shell").classes()).not.toContain("ui-shell--peek");
     await vi.advanceTimersByTimeAsync(1);
     const classes = wrapper.get(".ui-shell").classes();
-    expect(classes).toContain("ui-shell--open");
+    expect(classes).toContain("ui-shell--peek");
     expect(classes).toContain("ui-shell--collapsed"); // the grid column stays the narrow one
-    expect(classes).not.toContain("ui-shell--icons"); // the entries show their labels
-    expect(wrapper.get(".ui-nav").classes()).not.toContain("ui-nav--collapsed");
+    expect(wrapper.get(".ui-nav").classes()).not.toContain("ui-nav--collapsed"); // the entries show their labels
     expect(wrapper.get(".ui-shell__main").attributes("inert")).toBeUndefined(); // not modal
     rail.dispatchEvent(pointer("pointerleave"));
     await vi.advanceTimersByTimeAsync(REVEAL_DELAYS.close);
-    expect(wrapper.get(".ui-shell").classes()).not.toContain("ui-shell--open");
+    expect(wrapper.get(".ui-shell").classes()).not.toContain("ui-shell--peek");
     expect(wrapper.get(".ui-nav").classes()).toContain("ui-nav--collapsed");
   });
 
   it("opens on keyboard focus in the rail and closes on Escape", async () => {
     const wrapper = shell(768);
-    const link = wrapper.get(".ui-nav__link").element as HTMLElement;
+    const link = wrapper.get(".ui-shell__rail a").element as HTMLElement;
     link.focus();
     await nextTick();
-    expect(wrapper.get(".ui-shell").classes()).toContain("ui-shell--open");
+    expect(wrapper.get(".ui-shell").classes()).toContain("ui-shell--peek");
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await nextTick();
-    expect(wrapper.get(".ui-shell").classes()).not.toContain("ui-shell--open");
-  });
-
-  it("a click on the menu button opens the overlay (touch has no hover) and a second click closes it", async () => {
-    const wrapper = shell(768);
-    await wrapper.get("[data-testid=shell-menu-open]").trigger("click");
-    expect(wrapper.get(".ui-shell").classes()).toContain("ui-shell--open");
-    await wrapper.get("[data-testid=shell-menu-open]").trigger("click");
-    expect(wrapper.get(".ui-shell").classes()).not.toContain("ui-shell--open");
+    expect(wrapper.get(".ui-shell").classes()).not.toContain("ui-shell--peek");
   });
 
   it("passes axe closed and open", async () => {
     vi.useRealTimers(); // axe schedules its own timers
     const wrapper = shell(768);
     expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
-    await wrapper.get("[data-testid=shell-menu-open]").trigger("click");
+    (wrapper.get(".ui-shell__rail a").element as HTMLElement).focus();
+    await nextTick();
+    expect(wrapper.get(".ui-shell").classes()).toContain("ui-shell--peek");
     expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
   });
 
@@ -165,7 +163,7 @@ describe("tablet band", () => {
     cleanup();
     const hidden = shell(768, { menu: "hidden" });
     expect(hidden.get(".ui-shell").classes()).toEqual(expect.arrayContaining(["ui-shell--drawer", "ui-shell--hidden"]));
-    expect(hidden.get(".ui-shell").classes()).not.toContain("ui-shell--tablet");
+    expect(hidden.get(".ui-shell").classes()).not.toContain("ui-shell--hover");
   });
 });
 

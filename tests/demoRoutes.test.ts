@@ -3,8 +3,8 @@ import { flushPromises } from "@vue/test-utils";
 import { createMemoryHistory } from "vue-router";
 import { describe, expect, it } from "vitest";
 
-import { pages } from "../demo/registry";
-import { filterPages, neighbours } from "../demo/search";
+import { GROUPS, pages } from "../demo/registry";
+import { filterPages, groupPages, neighbours } from "../demo/search";
 import App from "../demo/src/App.vue";
 import { createDemoRouter } from "../demo/src/router";
 import { mountAttached, vuetify } from "./helpers";
@@ -34,6 +34,33 @@ describe("filterPages and neighbours", () => {
     expect(first && neighbours(pages, first.slug)).toEqual({ previous: undefined, next: pages[1] });
     expect(last && neighbours(pages, last.slug)).toEqual({ previous: pages[pages.length - 2], next: undefined });
     expect(neighbours(pages, "nope")).toEqual({ previous: undefined, next: undefined });
+  });
+});
+
+describe("drawer groups", () => {
+  it("gives every registry entry a known group, and lists the pages group by group", () => {
+    for (const page of pages) expect(GROUPS, page.slug).toContain(page.group);
+    const order = pages.map((page) => GROUPS.indexOf(page.group));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(groupPages(pages).map((entry) => entry.group)).toEqual(GROUPS.filter((group) => pages.some((page) => page.group === group)));
+  });
+
+  it("opens the current page's group only, as a button that expands its list", async () => {
+    const { wrapper } = await open("/accordion");
+    const triggers = wrapper.findAll("nav[aria-label='Component groups'] button.ui-collapsible__trigger");
+    expect(triggers.length).toBe(groupPages(pages).length);
+    const expanded = triggers.filter((trigger) => trigger.attributes("aria-expanded") === "true");
+    expect(expanded.map((trigger) => trigger.text())).toEqual([expect.stringContaining("Layout")]);
+  });
+
+  it("searches across groups and opens every group with a match", async () => {
+    const { wrapper } = await open("/accordion");
+    await wrapper.get("input[type=search]").setValue("dialog");
+    const triggers = wrapper.findAll("nav[aria-label='Component groups'] button.ui-collapsible__trigger");
+    const groups = groupPages(filterPages(pages, "dialog"));
+    expect(groups.length).toBeGreaterThan(1);
+    expect(triggers.map((trigger) => trigger.text().replace(/ \(\d+\)$/u, ""))).toEqual(groups.map((entry) => entry.group));
+    expect(triggers.every((trigger) => trigger.attributes("aria-expanded") === "true")).toBe(true);
   });
 });
 

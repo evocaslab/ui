@@ -160,7 +160,7 @@ export type { UiSelectOption } from "./forms/select";
 export type { FieldKind } from "./forms/fieldKinds";
 export { default as UiCommandPalette } from "./UiCommandPalette.vue";
 export { default as UiShortcutsHelp } from "./UiShortcutsHelp.vue";
-export { createShortcuts, filterCommands, formatKeys, sharedShortcuts, useShortcuts } from "./shell/shortcuts";
+export { ariaKeyshortcuts, createShortcuts, filterCommands, formatKeys, isSingleKey, sharedShortcuts, useShortcuts } from "./shell/shortcuts";
 export type { Command, Shortcut, ShortcutRegistry } from "./shell/shortcuts";
 export { default as UiUpdatePrompt } from "./UiUpdatePrompt.vue";
 export { default as UiWhatsNew } from "./UiWhatsNew.vue";
@@ -276,7 +276,9 @@ export { default as UiErrorSnack } from "./UiErrorSnack.vue";
 export { default as UiBusyOverlay } from "./UiBusyOverlay.vue";
 export { AUTO_REFRESH_OPTIONS, isAutoRefreshSeconds, useAutoRefresh } from "./shell/autoRefresh";
 export type { AutoRefresh, AutoRefreshOptions, AutoRefreshSeconds } from "./shell/autoRefresh";
-export { useRailMode } from "./nav/rail";
+export { useRailMode, normalizeMode } from "./nav/rail";
+export { browserShellPrefsStore, useShellPrefs, DEFAULT_SHELL_PREFS } from "./shell/shellPrefs";
+export type { ShellMode, ShellPrefs, ShellPrefsStore, ShellSide, UseShellPrefs } from "./shell/shellPrefs";
 export type { MenuMode, RailMode } from "./nav/rail";
 export { default as UiDateField } from "./UiDateField.vue";
 export { default as UiTimeField } from "./UiTimeField.vue";
@@ -339,3 +341,21 @@ export { default as UiZoomBox } from "./UiZoomBox.vue";
 export { clampZoom, DIAGRAM_ZOOM_MAX, DIAGRAM_ZOOM_MIN, DIAGRAM_ZOOM_STEP, useDiagramZoom, wheelZoomFactor, zoomScroll } from "./zoom/diagramZoom";
 export type { DiagramZoom, DiagramZoomHandlers, DiagramZoomOptions } from "./zoom/diagramZoom";
 export type { QuantityParse } from "./forms/quantity";
+export { default as UiProblemReport } from "./UiProblemReport.vue";
+export {
+  buildProblemReport,
+  issueLink,
+  problemReportAvailable,
+  problemReportFields,
+  redactSecrets,
+  tickedErrors,
+} from "./shell/problemReport";
+export type {
+  IssueLink,
+  ProblemReport,
+  ProblemReportChoices,
+  ProblemReportEnvironment,
+  ProblemReportError,
+  ProblemReportField,
+  ProblemReportSource,
+} from "./shell/problemReport";

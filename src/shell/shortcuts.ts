@@ -1,4 +1,4 @@
-import { getCurrentScope, onScopeDispose, shallowRef, type ShallowRef } from "vue";
+import { getCurrentScope, onScopeDispose, ref, shallowRef, type Ref, type ShallowRef } from "vue";
 
 /** A named action the user can run: from the command palette, and (with `keys`) from the keyboard. */
 export interface Command {
@@ -23,6 +23,11 @@ export interface ShortcutRegistry {
   shortcuts: Readonly<ShallowRef<readonly Shortcut[]>>;
   /** Add shortcuts; the returned function removes them. A later binding of the same keys wins. */
   register: (shortcuts: Shortcut | readonly Shortcut[]) => () => void;
+  /**
+   * Whether single-key bindings (no Ctrl, Meta or Alt: `?`, `[`, `g`) run. Off, only bindings with a modifier fire
+   * (WCAG 2.1.4 Character Key Shortcuts: a way to turn them off). The app stores the choice and sets it back.
+   */
+  singleKeys: Ref<boolean>;
   /** Run the shortcut that matches the event; true when one ran (the event's default is prevented). */
   handle: (event: KeyboardEvent) => boolean;
 }
@@ -59,6 +64,25 @@ function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (TYPING.has(target.tagName) || target.isContentEditable);
 }
 
+/** True for a binding with no Ctrl, Meta or Alt: the kind that can be switched off and never fires while typing. */
+export function isSingleKey(keys: string, mac: boolean = isMac()): boolean {
+  const parsed = parse(keys, mac);
+  return !(parsed.ctrl || parsed.meta || parsed.alt);
+}
+
+const ARIA_KEY: Record<string, string> = { ctrl: "Control", control: "Control", "⌃": "Control", cmd: "Meta", "⌘": "Meta", meta: "Meta", "⌥": "Alt", option: "Alt", "⇧": "Shift" };
+
+/**
+ * The value of `aria-keyshortcuts` for `keys`: a binding (`mod+k` -> `Control+K`, `Meta+K` on macOS) or the caps an app
+ * shows (`Ctrl K`, `⌘ K`), written with `+` or spaces.
+ */
+export function ariaKeyshortcuts(keys: string, mac: boolean = isMac()): string {
+  const parts = keys.split(/[\s+]+/).filter(Boolean).map((part) => part.toLowerCase());
+  return parts
+    .map((part) => (part === "mod" ? (mac ? "Meta" : "Control") : (ARIA_KEY[part] ?? (part.length === 1 ? part.toUpperCase() : part.charAt(0).toUpperCase() + part.slice(1)))))
+    .join("+");
+}
+
 /** The key caps for display: `["Ctrl", "K"]`, or `["⌘", "K"]` on macOS. */
 export function formatKeys(keys: string, mac: boolean = isMac()): string[] {
   const parsed = parse(keys, mac);
@@ -88,8 +112,10 @@ export function matches(keys: string, event: KeyboardEvent, mac: boolean): boole
 export function createShortcuts(options: { mac?: boolean } = {}): ShortcutRegistry {
   const mac = options.mac ?? isMac();
   const shortcuts = shallowRef<readonly Shortcut[]>([]);
+  const singleKeys = ref(true);
   return {
     shortcuts,
+    singleKeys,
     register(added) {
       const list = Array.isArray(added) ? [...(added as readonly Shortcut[])] : [added as Shortcut];
       shortcuts.value = [...shortcuts.value, ...list];
@@ -102,7 +128,7 @@ export function createShortcuts(options: { mac?: boolean } = {}): ShortcutRegist
       const typing = isTyping(event.target);
       for (const shortcut of [...shortcuts.value].reverse()) {
         if (shortcut.when?.() === false || !matches(shortcut.keys, event, mac)) continue;
-        if (typing && !event.ctrlKey && !event.metaKey && !event.altKey) continue;
+        if (isSingleKey(shortcut.keys, mac) && (typing || !singleKeys.value)) continue;
         event.preventDefault();
         shortcut.run();
         return true;
