@@ -119,6 +119,33 @@ describe("modal stack", () => {
     expect([depth(), top()]).toEqual([0, false]);
   });
 
+  it("makes the page behind an open modal inert and restores it when the last modal closes", async () => {
+    const page = document.createElement("div");
+    const overlays = document.createElement("div");
+    overlays.className = "v-overlay-container";
+    const already = document.createElement("div");
+    already.setAttribute("inert", "");
+    document.body.append(page, overlays, already);
+    const open = ref(false);
+    mountAttached(
+      defineComponent({
+        setup() {
+          useModalStack(open);
+          return () => h("div");
+        },
+      }),
+    );
+    open.value = true;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect([page.hasAttribute("inert"), overlays.hasAttribute("inert")]).toEqual([true, false]);
+    open.value = false;
+    await nextTick();
+    expect([page.hasAttribute("inert"), already.hasAttribute("inert")]).toEqual([false, true]);
+    page.remove();
+    overlays.remove();
+    already.remove();
+  });
+
   it("leaves a dialog that is not persistent to v-dialog's own Esc, which also closes it", async () => {
     const open = ref(true);
     mountAttached(
