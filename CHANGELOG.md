@@ -8,6 +8,17 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Shell bands, `side` and the tab bar from the menu definition (B-261204-shell-bands-and-side, shell v2 slice 1):
+  `UiAppShell` has three width bands (`bands`, default `{ tablet: 600, desktop: 1024 }`; `breakpoint` stays as the alias
+  of `bands.desktop`). __Behaviour change:__ from 600 to 1023 px the menu is now the `hover` icon rail in the page, whatever
+  the saved mode (it was the drawer): hover (150 ms / 300 ms) or keyboard focus widens it over the page, Esc and a press
+  outside close it; there is no menu button, pin or mode chooser on a tablet. A `hidden` menu stays a drawer there, and
+  below 600 px nothing changes. To keep the old split set
+  `:bands="{ tablet: 1024 }"`. New `side="end"` mirrors the menu with logical properties (the drawer slides in from the
+  end side, a right-to-left language flips it back); the DOM and focus order are unchanged. `NavItem.tabbar: true` plus
+  `navTabs(groups)` (at most five, a dev warning for more) and the new `tabs`, `tabActive`, `tab-icon` and `navigate`
+  of `UiAppShell` build the phone tab bar from the same list as the menu (shell text `navTabs`: "Sections"); a `tabbar`
+  slot still replaces it.
 - About panel v2 (B-261204-about-panel-v2, shell v2 slice 6): `UiAboutPanel` (brand header with `logoSrc`, `tagline`
   and `mission`; the version rows; `detail="basic"` or `"full"` with extra `rows` for staff; "Copy diagnostic info" copies
   the rows as text; an `animated` logo can be replayed, and under reduced motion shows `stillSrc` with no replay

@@ -172,6 +172,7 @@ export interface ShellText {
   navOpen: string;
   navClose: string;
   navMenu: string;
+  navTabs: string;
   /** The menu mode chooser in the foot: its name (`{n}` is the current mode's name), the mode names and the pin. */
   navModeButton: string;
   navModeGroup: string;
@@ -443,6 +444,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   navOpen: "Open the menu",
   navClose: "Close the menu",
   navMenu: "Menu",
+  navTabs: "Sections",
   navModeButton: "Menu: {n}",
   navModeGroup: "Menu mode",
   navModeFull: "Full",
