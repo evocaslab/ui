@@ -1,4 +1,4 @@
-import { computed, nextTick, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } from "vue";
+import { computed, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } from "vue";
 
 export interface ModalStack {
   /** This dialog is the last one opened and still open: the only one Esc may close. */
@@ -18,25 +18,38 @@ const madeInert = new Set<Element>();
  * screen reader and axe do not read its banner or sections beside the dialog's own). Overlays live in Vuetify's
  * `.v-overlay-container`, a body child of its own, which stays live.
  */
-function syncInert(): void {
+function restoreInert(): void {
+  for (const element of madeInert) element.removeAttribute("inert");
+  madeInert.clear();
+}
+
+/**
+ * Everything but the open modals and the path to them: the siblings of every ancestor of `.v-overlay-container` and of
+ * an open native `<dialog>` (which may sit deep inside the page) get `inert`; the dialog itself and its content do not.
+ */
+function applyInert(): void {
   if (typeof document === "undefined") return;
-  if (stack.value.length === 0) {
-    for (const element of madeInert) element.removeAttribute("inert");
-    madeInert.clear();
-    return;
+  restoreInert();
+  if (stack.value.length === 0) return;
+  const keep = new Set<Element>();
+  for (const modal of document.querySelectorAll(".v-overlay-container, dialog[open]")) {
+    for (let node: Element | null = modal; node && node !== document.body; node = node.parentElement) keep.add(node);
   }
-  for (const child of document.body.children) {
-    if (child.matches(".v-overlay-container, script, style, link") || child.hasAttribute("inert")) continue;
-    child.setAttribute("inert", "");
-    madeInert.add(child);
+  for (const node of [document.body, ...keep]) {
+    for (const child of node.children) {
+      if (keep.has(child) || child.matches("script, style, link") || child.hasAttribute("inert")) continue;
+      child.setAttribute("inert", "");
+      madeInert.add(child);
+    }
   }
 }
-// Restoring is immediate (focus goes back to the opener right after); applying waits a tick, so the opener is read first.
+// Restoring is immediate (focus goes back to the opener right after); applying runs after the flush, so a dialog's
+// own watcher has read the opener first.
 watch(
   stack,
   () => {
-    if (stack.value.length === 0) syncInert();
-    else void nextTick(syncInert);
+    if (stack.value.length === 0) restoreInert();
+    else setTimeout(applyInert, 0);
   },
   { flush: "sync" },
 );

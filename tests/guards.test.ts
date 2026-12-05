@@ -136,11 +136,9 @@ describe("modal stack", () => {
       }),
     );
     open.value = true;
-    await nextTick();
-    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect([page.hasAttribute("inert"), overlays.hasAttribute("inert")]).toEqual([true, false]);
     open.value = false;
-    await nextTick();
     await nextTick();
     expect([page.hasAttribute("inert"), already.hasAttribute("inert")]).toEqual([false, true]);
     page.remove();
