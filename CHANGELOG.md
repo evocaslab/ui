@@ -6,8 +6,18 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.65.0] - 2026-12-05
+
 ### Added
 
+- Shell v2 demo and release (B-261204-shell-v2-demo-and-release, slice 8): the demo's shell page has a side and a menu
+  mode switcher beside the user-placement checkbox, and `e2e/shell-matrix.spec.ts` keeps a baseline per cell at 320,
+  390, 768 and 1280 px, light and dark (default, menu on the end side, compact, hover, hidden). This release closes
+  shell v2 (bands and side, four menu modes with remembered prefs, nested icon nav, roving focus and skip links, user
+  panel v2, About panel v2, problem report). __Migration__: `menu="expanded"` and `menu="rail"` are deprecated aliases
+  of `full` and `compact`; the shell's collapse row (`nav-toggle`) is replaced by the mode chooser (`nav-mode`); an app
+  that put the user block in the bar keeps it there (`userPlacement="bar"` is the default); `breakpoint` stays as the
+  older name of `bands.desktop`.
 - `UiSecurityPanel` (B-261205-security-panel): the account-security section as three `UiSettingsCard`s (sign-in factors
   with `UiCredentialList`, signed-in devices, recovery codes with `UiRecoveryCodes`) under the second-factor banner;
   props only, events out (`revoke-session`, `generate-codes`, and the parts' own), an empty sentence per section
