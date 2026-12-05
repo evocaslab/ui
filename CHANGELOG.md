@@ -6,7 +6,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- `UiContextMenu`: the danger item's text colour fallback follows the colour scheme (`light-dark(#b3261e, #ffb4ab)`),
+  so it meets 4.5:1 contrast on the dark menu (found by the a11y audit, `docs/a11y-audit.md`).
+
 ### Added
+
+- A11y audit (B-261129-a11y-audit-all-components): `e2e/a11y-audit.spec.ts` runs axe in light and dark in every
+  state of every demo page and a keyboard walk per page; results in `docs/a11y-audit.md`. No library change.
 
 - About panel v2 (B-261204-about-panel-v2, shell v2 slice 6): `UiAboutPanel` (brand header with `logoSrc`, `tagline`
   and `mission`; the version rows; `detail="basic"` or `"full"` with extra `rows` for staff; "Copy diagnostic info" copies

@@ -25,7 +25,8 @@
 .ui-ctxmenu__item:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 .ui-ctxmenu__item:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: -2px; background: color-mix(in srgb, currentColor 10%, transparent); }
 .ui-ctxmenu__item[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
-.ui-ctxmenu__item--danger { color: var(--ui-list-danger, var(--ui-danger, #b3261e)); }
+/* The fallback follows the colour scheme (the A11y audit found #b3261e at 3.1:1 on the dark menu). */
+.ui-ctxmenu__item--danger { color: var(--ui-list-danger, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); }
 .ui-ctxmenu__sep { inline-size: 100%; margin: 0.25rem 0; border: 0; border-block-start: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
 
 .ui-cluster {
