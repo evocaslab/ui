@@ -419,6 +419,7 @@ const entries: readonly DemoPage[] = [
       "The menu button and the collapse control carry aria-expanded; the menu button also aria-controls the menu. Their names change with the state (Open/Close, Collapse/Expand).",
       "The version is one line, 'v0.1.0'; the build and date are in the tooltip and the About dialog. The About button's name starts with the visible text ('v0.1.0, About'). In the icon rail every control keeps its name and a tooltip.",
       "The drawer slide is off under prefers-reduced-motion; controls are at least 44 px.",
+      "userPlacement='menu' puts the user slot in the menu foot on desktop (the slot gets placement and collapsed); on a phone, a tablet and in hidden mode it stays in the bar.",
     ],
   },
   {
@@ -680,7 +681,7 @@ const entries: readonly DemoPage[] = [
     group: "App shell",
     title: "UiUserMenu",
     summary:
-      "The account button of the app bar: avatar or initials, an update dot, and a panel with the account, theme, language, build versions, the update prompt and Sign out.",
+      "The account button of the app bar (or the menu foot): avatar or initials, an update dot, and a panel with the account, an access summary, theme, language, Help rows, build versions, the update prompt and Sign out.",
     exports: ["UiUserMenu"],
     examples: ["UserMenuExample.vue"],
     keyboard: [
@@ -690,8 +691,10 @@ const entries: readonly DemoPage[] = [
     a11y: [
       "A disclosure (aria-expanded, aria-controls) over a labelled group, not an ARIA menu: the panel holds the two compact switchers (menu buttons that open in the flow of the panel) and buttons.",
       "The update dot is decorative; the button's name says 'Update available' in words.",
-      "Customize: props (name, email, avatarUrl, locales, themeSwitch, page/server/api, signOutLabel), slots account and footer, CSS variables --ui-usermenu-width, --ui-usermenu-avatar, --ui-usermenu-dot.",
-      "On a phone the panel is at most the viewport wide; on a large screen it is --ui-usermenu-width (22rem).",
+      "The access summary shows group chips and an 'N permissions' button (aria-expanded) that discloses the list; Help rows (shortcuts, about, report) show only when their event has a handler.",
+      "Customize: props (name, email, role, avatarUrl, locales, themeSwitch, page/server/api, signOutLabel, access, placement, compact, shortcutsKeys), events shortcuts, about, report, slots account and footer, CSS variables --ui-usermenu-width, --ui-usermenu-avatar, --ui-usermenu-dot.",
+      "placement='menu' (set by UiAppShell userPlacement='menu') shows the name beside the avatar and opens the panel upward.",
+      "On a phone the panel spans the width under the bar; on a large screen it is --ui-usermenu-width (22rem).",
     ],
   },
   {

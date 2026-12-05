@@ -92,7 +92,7 @@ function shell(props: Record<string, unknown> = {}) {
             brand: ({ variant }: { variant: string }) => h("span", { "data-variant": variant }, "Brand"),
             nav: ({ collapsed }: { collapsed: boolean }) => h(UiNav, { groups, url: path.value, label: "Main", collapsed }),
             actions: () => h("button", { type: "button" }, "New"),
-            user: () => h(UiUserMenu, { name: "Alex Example", role: "Editor" }),
+            user: ({ placement, collapsed }: { placement: "bar" | "menu"; collapsed: boolean }) => h(UiUserMenu, { name: "Alex Example", role: "Editor", placement, compact: collapsed }),
             default: () => h("p", "Content"),
           });
       },
@@ -107,6 +107,33 @@ async function chooseMode(wrapper: ReturnType<typeof shell>, mode: string): Prom
   (radio.element as HTMLInputElement).checked = true;
   await radio.trigger("change");
 }
+
+describe("UiAppShell userPlacement", () => {
+  it("keeps the user block in the bar by default", () => {
+    const wrapper = shell();
+    expect(wrapper.find(".ui-shell__tools .ui-usermenu").exists()).toBe(true);
+    expect(wrapper.find(".ui-shell__rail-foot .ui-usermenu").exists()).toBe(false);
+  });
+
+  it("puts it in the menu foot on desktop with userPlacement=menu, compact in the icon rail", async () => {
+    const wrapper = shell({ userPlacement: "menu" });
+    expect(wrapper.find(".ui-shell__tools .ui-usermenu").exists()).toBe(false);
+    expect(wrapper.find(".ui-shell__rail-foot .ui-usermenu--menu .ui-usermenu__label").text()).toBe("Alex Example");
+    await chooseMode(wrapper, "compact");
+    expect(wrapper.find(".ui-shell__rail-foot .ui-usermenu__label").exists()).toBe(false);
+  });
+
+  it("stays in the bar on a phone and when the wide menu is hidden", () => {
+    stubWidth(true);
+    const phone = shell({ userPlacement: "menu" });
+    expect(phone.find(".ui-shell__tools .ui-usermenu--bar").exists()).toBe(true);
+    expect(phone.find(".ui-shell__rail-foot .ui-usermenu").exists()).toBe(false);
+    cleanup();
+    stubWidth(false);
+    const hidden = shell({ userPlacement: "menu", menu: "hidden" });
+    expect(hidden.find(".ui-shell__tools .ui-usermenu--bar").exists()).toBe(true);
+  });
+});
 
 describe("UiAppShell wide", () => {
   it("has the skip link first, a banner, a named menu with the nav, and a focusable main; no menu button", () => {

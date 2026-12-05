@@ -50,6 +50,12 @@ export interface ShellText {
   userMenu: string;
   userMenuUpdate: string;
   signOut: string;
+  /** `UiUserMenu`: the access summary (`{n}` permissions, `|`-separated plural forms), the groups label and the Help rows. */
+  userGroups: string;
+  userPermissions: string;
+  userShortcuts: string;
+  userAbout: string;
+  userReport: string;
   paletteTitle: string;
   palettePlaceholder: string;
   paletteEmpty: string;
@@ -338,6 +344,11 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   userMenu: "Account menu",
   userMenuUpdate: "Update available",
   signOut: "Sign out",
+  userGroups: "Groups",
+  userPermissions: "{n} permission | {n} permissions",
+  userShortcuts: "Keyboard shortcuts",
+  userAbout: "About and version",
+  userReport: "Report a problem",
   paletteTitle: "Command palette",
   palettePlaceholder: "Type a command",
   paletteEmpty: "No match yet. Try another word.",
