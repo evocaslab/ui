@@ -246,6 +246,7 @@ const entries: readonly DemoPage[] = [
       "/ focuses the search box; Escape closes an open menu first, then clears the selection; ? shows the shortcut list (Escape or Close returns focus).",
       "On a phone (under 600 px) the toolbar shows search, Filters (n) and More; the filters open as a bottom sheet that Close, Escape or a tap beside it closes.",
       "Column headers are buttons; the filter and column pickers are native disclosures; Enter submits the saved-view form.",
+      "The auto-refresh interval (list.autoRefresh, the v-model of UiRefreshButton) is a field of a saved view: saving stores it, applying a view that has one sets it, changing it marks the view changed (the changes line says auto-refresh), and a view saved without one keeps the current interval.",
     ],
     a11y: [
       "A real table with a caption, scope=col headers and aria-sort; row checkboxes are labelled with the row name.",

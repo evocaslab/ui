@@ -109,6 +109,7 @@ export interface ListText {
   changeSort: string;
   changeFilters: string;
   changeLayout: string;
+  changeRefresh: string;
   moveColumnUp: string;
   moveColumnDown: string;
   columnWidth: string;
@@ -351,6 +352,7 @@ export const DEFAULT_LIST_TEXT: ListText = {
   changeSort: "sort",
   changeFilters: "filters",
   changeLayout: "layout",
+  changeRefresh: "auto-refresh",
   moveColumnUp: "Move {n} up",
   moveColumnDown: "Move {n} down",
   columnWidth: "Width of {n} in pixels (empty: automatic)",

@@ -19,6 +19,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   (`applyStoredPanelValue` applies the remembered choice at app start without the panel). Texts in English, Ukrainian
   and Russian through `locale`; `text` and `uiThemeConfigKey.panelText` override single strings. The contrast helpers
   (`contrastRatio`, `checkContrast`, `nearestPassing`) are exported too. `UiThemeSwitch` is unchanged.
+- The auto-refresh interval is part of a saved view (B-261204-ui-saved-view-auto-refresh): `list.autoRefresh` (a
+  `Ref<number>`, the `autoRefresh` option's ref when the app passes one) is saved with a view (`SavedLayout.autoRefresh`),
+  applying a view that has one sets it, and changing it marks the view changed (`ViewChange` gains `"refresh"`, list
+  text `changeRefresh`). A view saved before this keeps the user's current interval. `UiRefreshButton` takes `v-model`
+  (seconds): then it only shows and changes the value and the app polls (the list does); without it nothing changes.
+  A refresh the user starts is announced politely as "Updated 12:41" (a `role="status"` region, never on a timer tick).
+  Hidden-tab pause, refresh on return and skipping a tick while a request runs already existed and now have tests.
+  Decision: no "paused by error" state; a failed refresh marks the list stale and the next tick retries.
 - `e2e/a11y-audit.spec.ts` and `docs/a11y-audit.md` (B-261129-a11y-audit-all-components): axe with contrast on every
   demo page's opened states (light and dark), Escape with focus return, and a Tab walk with visible-focus checks.
 
@@ -165,6 +173,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   that Enter is left to the link, and tablet-width (768 px) baselines in light and dark (B-261204-pinned-links-arrows-tablet).
 - Brand kit (B-261203-ui-brandkit-readme-docs-registry, slice 1): a dark-theme full logo used by the README through
   `<picture>` (the wordmark was dark on dark), and an animated logo that honours `prefers-reduced-motion`.
+
 ## [0.64.0] - 2026-12-04
 
 ### Added
