@@ -28,7 +28,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   take `reportable` (the app passes `problemReportAvailable({ submit, issueUrl })`) to show the button, which emits
   `report` for the app to open `UiProblemReport`, and `source` (a `ProblemReportSource`) so "Copy diagnostic info"
   copies `buildProblemReport(source).text` (secrets redacted) in place of the version rows. Without either, nothing
-  changes. The user panel's Help row is still open.
+  changes. The user panel's Help row ("Report a problem", shown when the app listens for `@report` on `UiUserMenu`)
+  landed with user panel v2, which completes the four entry points.
 - Shell bands, `side` and the tab bar from the menu definition (B-261204-shell-bands-and-side, shell v2 slice 1):
   `UiAppShell` has three width bands (`bands`, default `{ tablet: 600, desktop: 1024 }`; `breakpoint` stays as the alias
   of `bands.desktop`). __Behaviour change:__ from 600 to 1023 px the menu is now the `hover` icon rail in the page, whatever
