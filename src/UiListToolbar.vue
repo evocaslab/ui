@@ -115,7 +115,7 @@ const hiddenCount = computed(() => filterChoices.value.length - shownKeys.value.
 const filtersTitle = computed(() => (hiddenCount.value > 0 ? fmt(text.moreFilters, { n: String(hiddenCount.value) }) : text.shownFilters));
 
 // What differs from the active view, in words ("search, filters"): the badge text and its tooltip.
-const changeText = computed(() => props.list.changes.value.map((change) => ({ search: text.changeSearch, sort: text.changeSort, filters: text.changeFilters, layout: text.changeLayout })[change]).join(", "));
+const changeText = computed(() => props.list.changes.value.map((change) => ({ search: text.changeSearch, sort: text.changeSort, filters: text.changeFilters, layout: text.changeLayout, refresh: text.changeRefresh })[change]).join(", "));
 
 // Phone (under 600 px, lists.css): only search, Filters (n) and "More" show; "More" unfolds the rest.
 const more = ref(false);

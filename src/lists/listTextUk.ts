@@ -97,6 +97,7 @@ export const LIST_TEXT_UK: ListText = {
   changeSort: "сортування",
   changeFilters: "фільтри",
   changeLayout: "вигляд",
+  changeRefresh: "автооновлення",
   moveColumnUp: "Перемістити {n} вище",
   moveColumnDown: "Перемістити {n} нижче",
   columnWidth: "Ширина {n} у пікселях (порожньо: автоматично)",

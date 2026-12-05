@@ -26,6 +26,11 @@ export interface SavedLayout {
    * definition's set, and in views saved before it was kept: applying such a view shows every filter.
    */
   filters?: string[];
+  /**
+   * The auto-refresh interval in seconds (0 is off); absent in views saved before it was kept, and without an
+   * interval in the list: applying such a view leaves the user's current interval as it is.
+   */
+  autoRefresh?: number;
 }
 
 /**

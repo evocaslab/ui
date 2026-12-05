@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watchEffect } from "vue";
 
-import { defineList, UiListToolbar, UiListView, useList } from "@evocaslab/ui";
+import { defineList, UiListToolbar, UiListView, UiRefreshButton, useList } from "@evocaslab/ui";
 
 import { demoData } from "../data";
 
@@ -55,12 +55,18 @@ const failing = ref(false);
 const error = ref<unknown>(null);
 // `refresh` is the app's refetch: "Try again" and the stale marker's Refresh call it; `autoRefresh: 60` would run it
 // every minute (skipped while `list.editing` is true or the tab is hidden). `onOpen` is Enter on the focused row.
+const refreshes = ref(0);
 const list = useList(definition, { rows, total, error }, {
   refresh: () => {
     failing.value = false;
+    refreshes.value += 1;
   },
   onOpen: (row) => (message.value = `Opened ${row.title}`),
 });
+// The auto-refresh interval is a field of a saved view: save a view with "Every minute", change the choice and the view
+// shows as changed; applying it sets the interval again. A view saved without one keeps the user's current interval.
+// The button only shows and changes it (v-model); the list does the polling.
+const interval = list.autoRefresh;
 // A saved filter keeps only search and filters (its own icon and tone under Saved views); applying it keeps the sort
 // and layout. "Save current filters" in the menu makes one; an app's `viewsStore` may answer with promises.
 if (list.views.kind("Open tasks") === undefined) {
@@ -88,6 +94,8 @@ watchEffect(() => {
 
 <template>
   <UiListToolbar :list="list" />
+  <UiRefreshButton v-model="interval" storage-key="demo.views" :loading="list.refreshing.value" :updated-at="list.updatedAt.value" @refresh="list.refresh?.()" />
+  <p data-testid="refresh-count">Refreshed {{ refreshes }} times.</p>
   <UiListView :list="list" label="Tasks" add-label="Add a task" @add="message = 'Add a task'">
     <!-- Stub map: your map library goes here; each marker is a button that selects its row. -->
     <template #map="{ rows: shown, activeId, hoveredId, select, hover }">
