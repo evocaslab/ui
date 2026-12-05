@@ -548,8 +548,7 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
   );
   const selection = createSelection();
   const autoRefresh = intervalRef(options.autoRefresh);
-  const { rows } = source;
-  const keys = keysApi({ definition, rows, selection, options });
+  const keys = keysApi({ definition, rows: source.rows, selection, options });
   resetOnQueryChange(query, selection, keys.focusIndex);
   loadActiveOptions(definition, query as ListQuery);
 
@@ -563,7 +562,7 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
   return {
     definition,
     query: query as ListQuery,
-    rows,
+    rows: source.rows,
     status,
     ...sourceApi(source, options, { pageSize: () => paging.pageSize.value, every: autoRefresh }),
     ...paging,
@@ -584,6 +583,6 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
     ...optionalExports({ definition, query: query as ListQuery, selection, columns: () => visibleColumns.value }, source, options),
     actionsFor: (row) => (definition.rowActions ?? []).filter((action) => action.when?.(row) ?? true),
     ...keys,
-    ...createListChanges({ definition, rows, query: query as ListQuery, selection, text: useListText() }),
+    ...createListChanges({ definition, rows: source.rows, query: query as ListQuery, selection, text: useListText() }),
   };
 }
