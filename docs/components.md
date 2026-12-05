@@ -429,6 +429,40 @@ Accessibility:
 - Targets are at least 40 px (44 px on coarse pointers), focus is visible, motion respects prefers-reduced-motion; colours come from --ui-choice-* tokens with Canvas/CanvasText fallbacks.
 - The head script sets data-theme and color-scheme before the first paint, so there is no flash; `system` follows the OS live.
 
+## UiThemePanel
+
+The "Theme and colors" panel: light, dark or system; named presets (the mode filters the list); accent swatches with visible names; a custom accent and background that are applied only when they read at WCAG AA, with a warning and the nearest passing colour; a live preview; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage and bound with v-model.
+
+### UiThemePanel
+
+The "Theme and colors" panel: light, dark or follow the system; a list of named presets (each is light or dark, and the mode filters the list); accent swatches with visible names; a custom accent and a custom background that are applied only when they read at WCAG AA (otherwise a warning and the nearest passing colour); a live preview; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName`, and written to the page (`data-theme`, `color-scheme` and the `--ui-paper`, `--ui-surface`, `--ui-ink`, `--ui-muted`, `--ui-border-strong`, `--ui-primary`, `--ui-primary-text`, `--ui-on-primary` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings.
+
+Usage: `<UiThemePanel>` (demo page: [UiThemePanel](examples.md#uithemepanel)).
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `defaults` | `ThemePanelDefaults` |  | yes |
+| `storage-name` | `string` | `"ui.theme-panel.v1"` |  |
+| `locale` | `ThemePanelLocale` | `"en"` |  |
+| `text` | `Partial<ThemePanelText>` | (computed) |  |
+| `root` | `HTMLElement \| undefined` |  |  |
+| `apply` | `boolean` | `true` |  |
+| `model-value` | `any` |  |  |
+
+Events: `reset`, `update:modelValue`
+
+Keyboard:
+
+- Tab: Reset, the mode group, the presets group, the accent group, then each custom colour (native picker, hex field, Clear). Each group is one tab stop: arrow keys move inside it and select.
+- Hex field: type six hex digits; a colour that reads is applied at once, one that does not is refused with a status message and a button that takes the nearest passing colour (Enter or Space).
+
+Accessibility:
+
+- Mode, presets and accents are native radio groups in fieldsets with legends; every option shows its name as text, and the chosen one has a thicker border, bold text and a check mark, so state is never only a colour.
+- A custom accent must reach 4.5:1 on the page background, a custom background 4.5:1 with the text and the accent; a failing colour is refused, the reason is a polite status, and the field is aria-invalid.
+- Targets are at least 44 px, focus is visible, the chosen option takes the system selection colours in forced-colors mode, motion respects prefers-reduced-motion.
+- Texts: locale picks the built-in English, Ukrainian or Russian set; text and uiThemeConfigKey.panelText override single strings.
+
 ## UiLanguageSwitch, useLocale
 
 Pick the language: the stored choice, else the best browser match (uk-UA gives uk), else a fallback; remembered per browser (and per account through save/load) and written to <html lang>.

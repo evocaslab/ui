@@ -45,7 +45,8 @@ export function writeThemePreference(preference: ThemePreference, key: string = 
   }
 }
 
-function systemPrefersDark(): boolean {
+/** Whether the OS asks for a dark theme; `false` without `matchMedia`. */
+export function systemPrefersDark(): boolean {
   try {
     return globalThis.matchMedia("(prefers-color-scheme: dark)").matches;
   } catch {
