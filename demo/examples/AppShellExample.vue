@@ -2,7 +2,7 @@
 import { ref } from "vue";
 
 import { defineNav, UiAboutDialog, UiAppShell, UiBrand, UiNav, UiNavFooter, UiUserMenu } from "@evocaslab/ui";
-import type { MenuMode, ThemePreference } from "@evocaslab/ui";
+import type { ThemePreference } from "@evocaslab/ui";
 
 const groups = defineNav([
   {
@@ -21,26 +21,17 @@ const theme = ref<ThemePreference>("system");
 const about = ref(false);
 const log = ref("Nothing happened.");
 const version = { version: "0.1.0", build: "37fcda006f39", date: "2026-11-22" };
-const menu = ref<MenuMode>("expanded");
 const inMenu = ref(false);
 </script>
 
 <template>
-  <!-- The menu mode: the foot control switches expanded and rail; hidden is the app's choice (a shortcut or a setting). -->
-  <label style="display: inline-flex; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem">
-    Menu mode
-    <select v-model="menu" style="min-height: 44px; padding: 0 0.5rem; border: 1px solid currentColor; border-radius: 4px; color: inherit; background: none">
-      <option value="expanded">Expanded</option>
-      <option value="rail">Icon rail</option>
-      <option value="hidden">Hidden</option>
-    </select>
-  </label>
+  <!-- The menu mode is chosen at the foot of the menu (full, compact, hover, hidden) and remembered in this browser; `[` switches the last two. -->
   <label style="display: inline-flex; gap: 0.5rem; align-items: center; margin: 0 0 0.5rem 1rem; min-height: 44px">
     <input v-model="inMenu" type="checkbox" /> User block in the menu foot (desktop)
   </label>
   <!-- The frame is the shell at a fixed height; an app lets it fill the window. -->
   <div class="shell-frame" style="--ui-shell-h: 30rem; height: 30rem; overflow: auto; border: 1px solid currentColor">
-    <UiAppShell v-model:menu="menu" :user-placement="inMenu ? 'menu' : 'bar'" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'">
+    <UiAppShell :user-placement="inMenu ? 'menu' : 'bar'" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'">
       <template #brand="{ variant }">
         <UiBrand name="Demo app" :collapsed="variant === 'mark'">
           <template #logo><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8" fill="currentColor" /></svg></template>

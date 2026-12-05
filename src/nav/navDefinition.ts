@@ -1,3 +1,5 @@
+import type { TabBarItem } from "../UiTabBar.vue";
+
 /** One menu entry. `to` is the route path (a query string in it is ignored for matching). Ids are unique in the whole menu. */
 export interface NavItem {
   id: string;
@@ -15,6 +17,8 @@ export interface NavItem {
   activeFor?: readonly string[];
   /** Match only `to` itself, not its subtree. */
   exact?: boolean;
+  /** Also a destination of the phone tab bar (`navTabs`; at most five). Ignored on a child. */
+  tabbar?: boolean;
   /** A count or short text; `badgeLabel` is what a screen reader hears instead (`3 unread`). */
   badge?: number | string;
   badgeLabel?: string;
@@ -182,4 +186,26 @@ export function rollUpBadges(groups: readonly NavGroup[], opened: (id: string) =
     if (total !== undefined && (rail || !opened(group.id))) result.groups[group.id] = total;
   }
   return result;
+}
+
+/** The most destinations a phone tab bar holds. */
+export const MAX_TABS = 5;
+
+/**
+ * The tab bar's items from the menu definition: the entries with `tabbar: true`, in menu order, each as a
+ * `TabBarItem` (icon keys stay on the definition: draw the icon in the `tab-icon` slot of `UiAppShell`). Pass the
+ * result of `visibleNav`. More than five is a dev warning; the first five stay and the rest are only in the drawer.
+ */
+export function navTabs(groups: readonly NavGroup[]): TabBarItem[] {
+  const tabs = groups.flatMap((group) => group.items).filter((item) => item.tabbar === true);
+  if (tabs.length > MAX_TABS && import.meta.env.DEV) {
+    console.warn(`[ui] ${tabs.length} menu entries have tabbar: true; the tab bar shows the first ${MAX_TABS}`);
+  }
+  return tabs.slice(0, MAX_TABS).map((item) => ({
+    id: item.id,
+    label: item.label,
+    to: item.to,
+    ...(item.badge === undefined ? {} : { badge: item.badge }),
+    ...(item.badgeLabel === undefined ? {} : { badgeLabel: item.badgeLabel }),
+  }));
 }

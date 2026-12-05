@@ -29,12 +29,13 @@ Done on branch `feat/problem-report`: the helper, `UiProblemReport`, the demo pa
 screen (`UiErrorSnack` `reportable`, `UiErrorPage` `actions: ["report"]`, both emit `report`) and shortcut
 (`useShortcuts`, shown in the demo) entry points.
 
-Remaining (other sessions' files; do not delete this item until both are in):
+Landed as `100e822` (PR #66): the About panel and dialog take `reportable` (a "Report a problem" button that
+emits `report`) and `source` ("Copy diagnostic info" copies `buildProblemReport(source).text`).
+
+Remaining (user-panel-v2's file; delete this item when it is in):
 
 - User panel Help row (`UiUserMenu`, user-panel-v2): a "Report a problem" row, shown when
   `problemReportAvailable({ submit, issueUrl })`, that emits or opens `UiProblemReport`.
-- About panel / dialog (`UiAboutPanel`, `UiAboutDialog`, `feat/about-panel-v2`): a "Report a problem" action (primary
-  when bound) under the same condition, and "Copy diagnostic info" from `buildProblemReport(source).text`.
 
 ## Tests
 

@@ -3,7 +3,10 @@ import { nextTick, ref } from "vue";
 
 import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
+import UiAboutPanel from "./UiAboutPanel.vue";
 import UiVersionInfo from "./UiVersionInfo.vue";
+import type { AboutRow } from "./shell/aboutDiagnostics";
+import type { ProblemReportSource } from "./shell/problemReport";
 import { useShellText } from "./shell/shellText";
 import type { VersionDetail } from "./shell/version";
 
@@ -13,12 +16,23 @@ import type { VersionDetail } from "./shell/version";
  * mark), `default` (below the versions: links, licences, a reload notice).
  */
 defineProps<{
+  /** With a `brand` the dialog shows `UiAboutPanel` (brand header, versions, copy) in place of the bare version rows. */
+  brand?: { name: string; tagline?: string | undefined; mission?: string | undefined } | undefined;
+  logoSrc?: string | undefined;
+  stillSrc?: string | undefined;
+  animated?: boolean | undefined;
+  detail?: "basic" | "full" | undefined;
+  rows?: readonly AboutRow[] | undefined;
   title?: string | undefined;
   icon?: string | undefined;
   page?: VersionDetail | undefined;
   server?: VersionDetail | undefined;
   api?: VersionDetail | undefined;
+  /** `problemReportAvailable({ submit, issueUrl })`: shows "Report a problem" in the panel (it emits `report`). */
+  reportable?: boolean | undefined;
+  source?: ProblemReportSource | undefined;
 }>();
+const emit = defineEmits<{ report: [] }>();
 const open = defineModel<boolean>({ required: true });
 const text = useShellText();
 const close = ref<{ $el: HTMLElement } | null>(null);
@@ -36,7 +50,24 @@ function focusClose(): void {
         <slot name="title">{{ title ?? text.aboutTitle }}</slot>
       </DialogTitle>
       <v-card-text>
-        <UiVersionInfo v-if="page !== undefined || server !== undefined || api !== undefined" :page="page" :server="server" :api="api" />
+        <UiAboutPanel
+          v-if="brand !== undefined"
+          :brand="brand"
+          :logo-src="logoSrc"
+          :still-src="stillSrc"
+          :animated="animated ?? false"
+          :detail="detail ?? 'basic'"
+          :rows="rows"
+          :page="page"
+          :server="server"
+          :api="api"
+          :reportable="reportable ?? false"
+          :source="source"
+          @report="emit('report')"
+        >
+          <template #actions><slot name="actions" /></template>
+        </UiAboutPanel>
+        <UiVersionInfo v-else-if="page !== undefined || server !== undefined || api !== undefined" :page="page" :server="server" :api="api" />
         <slot />
       </v-card-text>
       <v-card-actions>

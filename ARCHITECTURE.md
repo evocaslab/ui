@@ -1,6 +1,6 @@
 # Architecture
 
-Reviewed against the code on 2026-11-29.
+Reviewed against the code on 2026-12-04.
 
 `@evocaslab/ui` is the shared Vue/Vuetify component package of the evocaslab apps (HQ web, teleporto and others). It
 ships TypeScript and `.vue` sources from a git tag; consumers compile them. A demo app shows every export; its build is the public docs site
@@ -68,8 +68,8 @@ flowchart TB
 
 - `src/`: the shipped package; `index.ts` is the public API. Knows nothing of the demo or the tests.
 - `src/nav/`: the app-shell navigation logic (`navDefinition.ts`: definition types, permission filter, the
-  subtree/query/`activeFor` matcher; `rail.ts`: remembered rail mode, `localStorage` key `ui.rail.<key>.v1`) and `nav.css`; `UiNav` and `UiNavDrawer` are the components over it.
-- `src/shell/`: logic of the app-shell pieces beyond navigation: `shellText.ts` (texts over English defaults), `version.ts`
+  subtree/query/`activeFor` matcher; `rail.ts`: the v1 rail mode, `localStorage` key `ui.rail.<key>.v1`, and the mode names) and `nav.css`; `UiNav` and `UiNavDrawer` are the components over it.
+- `src/shell/`: logic of the app-shell pieces beyond navigation: `shellText.ts` (texts over English defaults), `shellPrefs.ts` (the shell preferences, menu mode and side: `ShellPrefsStore`, default `localStorage` key `ui.shell.<key>.v2`, the v1 key read once; an app passes its own store to keep them per user), `version.ts`
   (update polling, changelog parser, "what's new" memory in versioned `localStorage` key `ui.whatsnew.v1.*`),
   `toasts.ts` and `confirm.ts` (queues that the `UiToastHost` / `UiConfirmHost` components show; one shared instance
   each, private ones through `createToasts` / `createConfirm`), `useOnline.ts`, `clipboard.ts`, `relativeTime.ts`,

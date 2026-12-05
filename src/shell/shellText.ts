@@ -150,6 +150,10 @@ export interface ShellText {
   colorNone: string;
   colorInvalid: string;
   aboutTitle: string;
+  /** `UiAboutPanel`: the replay button, the copy button and the heading of the staff rows. */
+  aboutReplay: string;
+  aboutCopy: string;
+  aboutStaff: string;
   /** `UiProblemReport` ("Report a problem") and the "Report" button of the error screens. */
   report: string;
   problemTitle: string;
@@ -174,7 +178,20 @@ export interface ShellText {
   navOpen: string;
   navClose: string;
   navMenu: string;
+  navTabs: string;
+  /** The menu mode chooser in the foot: its name (`{n}` is the current mode's name), the mode names and the pin. */
+  navModeButton: string;
+  navModeGroup: string;
+  navModeFull: string;
+  navModeCompact: string;
+  navModeHover: string;
+  navModeHidden: string;
+  navPin: string;
+  /** The label of the `[` shortcut in the shortcuts help. */
+  navModeShortcut: string;
   skipToContent: string;
+  skipToMenu: string;
+  shortcutsSingleKeys: string;
   searchOpen: string;
   detailsEmpty: string;
   submitHint: string;
@@ -338,6 +355,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   paletteResults: "{n} commands",
   shortcutsTitle: "Keyboard shortcuts",
   shortcutsEmpty: "No shortcuts are registered.",
+  shortcutsSingleKeys: "Single-key shortcuts",
   close: "Close",
   showPassword: "Show the password",
   hidePassword: "Hide the password",
@@ -413,6 +431,9 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   colorNone: "No colour",
   colorInvalid: "Enter a colour like #3D5A80.",
   aboutTitle: "About",
+  aboutReplay: "Replay the logo animation",
+  aboutCopy: "Copy diagnostic info",
+  aboutStaff: "Details for staff",
   report: "Report",
   problemTitle: "Report a problem",
   problemHappened: "What happened?",
@@ -434,7 +455,17 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   navOpen: "Open the menu",
   navClose: "Close the menu",
   navMenu: "Menu",
+  navTabs: "Sections",
+  navModeButton: "Menu: {n}",
+  navModeGroup: "Menu mode",
+  navModeFull: "Full",
+  navModeCompact: "Compact",
+  navModeHover: "Hover",
+  navModeHidden: "Hidden",
+  navPin: "Pin the menu open",
+  navModeShortcut: "Switch between the last two menu modes",
   skipToContent: "Skip to content",
+  skipToMenu: "Skip to menu",
   searchOpen: "Search",
   detailsEmpty: "Not set",
   submitHint: "Enter or Ctrl+Enter to {n}",

@@ -17,6 +17,58 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `placement` and `collapsed`; pass them to `UiUserMenu`). On a phone the bar's panel spans the width. All additive;
   the default stays the bar.
 
+- `toastErrors(history, max = 5)` (B-261204-problem-report-toast-errors): turns the error lines of
+  `useToasts().history` into the problem report's "Recent errors" (oldest first, other kinds skipped); the
+  problem-report demo uses it.
+- "Report a problem" in the About panel (B-261204-problem-report, shell v2 slice 7): `UiAboutPanel` and `UiAboutDialog`
+  take `reportable` (the app passes `problemReportAvailable({ submit, issueUrl })`) to show the button, which emits
+  `report` for the app to open `UiProblemReport`, and `source` (a `ProblemReportSource`) so "Copy diagnostic info"
+  copies `buildProblemReport(source).text` (secrets redacted) in place of the version rows. Without either, nothing
+  changes. The user panel's Help row is still open.
+- Shell bands, `side` and the tab bar from the menu definition (B-261204-shell-bands-and-side, shell v2 slice 1):
+  `UiAppShell` has three width bands (`bands`, default `{ tablet: 600, desktop: 1024 }`; `breakpoint` stays as the alias
+  of `bands.desktop`). __Behaviour change:__ from 600 to 1023 px the menu is now the `hover` icon rail in the page, whatever
+  the saved mode (it was the drawer): hover (150 ms / 300 ms) or keyboard focus widens it over the page, Esc and a press
+  outside close it; there is no menu button, pin or mode chooser on a tablet. A `hidden` menu stays a drawer there, and
+  below 600 px nothing changes. To keep the old split set
+  `:bands="{ tablet: 1024 }"`. New `side="end"` mirrors the menu with logical properties (the drawer slides in from the
+  end side, a right-to-left language flips it back); the DOM and focus order are unchanged. `NavItem.tabbar: true` plus
+  `navTabs(groups)` (at most five, a dev warning for more) and the new `tabs`, `tabActive`, `tab-icon` and `navigate`
+  of `UiAppShell` build the phone tab bar from the same list as the menu (shell text `navTabs`: "Sections"); a `tabbar`
+  slot still replaces it.
+- About panel v2 (B-261204-about-panel-v2, shell v2 slice 6): `UiAboutPanel` (brand header with `logoSrc`, `tagline`
+  and `mission`; the version rows; `detail="basic"` or `"full"` with extra `rows` for staff; "Copy diagnostic info" copies
+  the rows as text; an `animated` logo can be replayed, and under reduced motion shows `stillSrc` with no replay
+  button). `UiAboutDialog` shows it when given a `brand`. New exports `UiAboutPanel`, `buildAboutDiagnostics`, the types
+  `AboutRow`, `AboutDiagnosticsInput`, and shell text `aboutReplay`, `aboutCopy`, `aboutStaff`.
+- Docs site (B-261129-docs-nav-menu): the drawer groups the pages by the new `group` field of `demo/registry.ts`
+  (collapsible groups, the current page's group open, search opens every matching group); the desktop drawer, hidden
+  by a Vuetify `v-model` default, is shown again. No library change.
+- Demo and docs site: example sources and the Getting started snippets are syntax-highlighted at build time
+  (B-261129-docs-code-highlight; Shiki in the demo's Vite build, a dev dependency only, no runtime highlighter and no
+  change to the package's `dependencies`). Token colours meet AA contrast in light and dark and follow the system
+  colours in forced-colours mode (`e2e/code-highlight.spec.ts`); the Copy button still copies plain text.
+
+- Shell menu modes and preferences (B-261204-shell-menu-modes-and-prefs, shell v2 slice 2): `UiAppShell` has four menu
+  modes: `full`, `compact`, `hover` (icons that widen over the page after 150 ms of hover or at once on keyboard focus,
+  with a pin that switches to `full`) and `hidden`. The foot's collapse row becomes a mode chooser (a disclosure over
+  four radio buttons); `[` switches between the last two modes. The mode is remembered through a new `prefs` prop, a
+  `ShellPrefsStore` (`read`, `write(value, version?)`, optionally async like `PinsStore`); the default
+  `browserShellPrefsStore` uses `ui.shell.<key>.v2` and reads the v1 key `ui.rail.<key>.v1` once. New exports
+  `useShellPrefs`, `browserShellPrefsStore`, `normalizeMode`, `DEFAULT_SHELL_PREFS`, the types `ShellMode`, `ShellSide`,
+  `ShellPrefs`, `ShellPrefsStore`, `UseShellPrefs`, and shell text `navModeButton`, `navModeGroup`, `navModeFull`,
+  `navModeCompact`, `navModeHover`, `navModeHidden`, `navPin`, `navModeShortcut`. __Migration__: `menu="expanded"` and
+  `menu="rail"` still work but are deprecated aliases of `full` and `compact` (removed in a later minor); the shell's
+  own collapse row (`data-testid="nav-toggle"`) is replaced by the chooser (`nav-mode`) when the shell is used.
+- Roving focus, skip links and switchable shortcuts (B-261204-nav-roving-focus-and-skip-links, shell v2 slice 4):
+  `UiNav` is one Tab stop (the last focused entry, else the current one, else the first); Up/Down/Home/End move over
+  links and group buttons, Right opens a closed group or entry (focus stays) or moves into an open one, Left closes it
+  or moves to the parent, and typing letters jumps to the next entry that starts with them. `UiAppShell` adds "Skip to
+  menu" (text `skipToMenu`; it opens a closed drawer first; exposed `focusMenu`) after "Skip to content", and the menu
+  wrapper is a `div` with `role="group"` instead of an `aside` (the `nav` is the landmark; a consumer or test that
+  selected `aside` now selects `.ui-shell__rail`). The shortcut registry has `singleKeys` (single-key bindings can be
+  switched off, WCAG 2.1.4; `UiShortcutsHelp` shows the switch, text `shortcutsSingleKeys`), and new `isSingleKey` and
+  `ariaKeyshortcuts`; the shell's search button sets `aria-keyshortcuts` from `searchKeys`.
 - Report a problem (B-261204-problem-report, shell v2 slice 7): `UiProblemReport` (dialog) and the pure
   `buildProblemReport()`, `problemReportFields()`, `issueLink()`, `redactSecrets()`, `tickedErrors()` and
   `problemReportAvailable()`. The report prefills app, version, page (only allow-listed query keys), user (email only

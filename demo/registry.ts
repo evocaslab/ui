@@ -2,8 +2,23 @@
 // demo/examples/ that are rendered live and shown as the snippet (and copied into docs/examples.md), so the three
 // cannot drift. tests/demo.test.ts checks that every runtime export of src/index.ts is covered.
 
+/** The drawer's groups, in the order they are listed (and the order of the previous / next links). */
+export const GROUPS = [
+  "Layout",
+  "App shell",
+  "Forms and inputs",
+  "Dialogs",
+  "Feedback",
+  "Lists and data",
+  "Dashboards",
+  "Helpers",
+] as const;
+export type DemoGroup = (typeof GROUPS)[number];
+
 export interface DemoPage {
   slug: string;
+  /** The drawer group the page is listed under. */
+  group: DemoGroup;
   title: string;
   summary: string;
   exports: readonly string[];
@@ -15,9 +30,11 @@ export interface DemoPage {
   a11y: readonly string[];
 }
 
-export const pages: readonly DemoPage[] = [
+/** Pages in the order they are written below; `pages` regroups them (stable inside a group). */
+const entries: readonly DemoPage[] = [
   {
     slug: "collapsible",
+    group: "Layout",
     title: "UiCollapsible",
     summary: "A disclosure section: a real button, the region it controls, optional heading, lazy body and memory.",
     exports: ["UiCollapsible"],
@@ -36,6 +53,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "accordion",
+    group: "Layout",
     title: "UiAccordion",
     summary: "An exclusive group of collapsibles: opening one closes the others; v-model is the open name.",
     exports: ["UiAccordion"],
@@ -45,6 +63,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "disclosure",
+    group: "Layout",
     title: "useDisclosure",
     summary: "The state and ARIA wiring alone, for a custom shell such as a table row that expands.",
     exports: ["useDisclosure", "DEFAULT_DISCLOSURE_PREFIX"],
@@ -58,6 +77,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "route-announcer",
+    group: "Feedback",
     title: "RouteAnnouncer",
     summary: "A polite live region that says the new page title after a client-side navigation.",
     exports: ["RouteAnnouncer"],
@@ -70,6 +90,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "paging",
+    group: "Lists and data",
     title: "pageCount, pageOffset",
     summary: "The arithmetic of a paged list; pages count from 1 and an empty list still has page 1.",
     exports: ["pageCount", "pageOffset"],
@@ -79,6 +100,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "url-state",
+    group: "Lists and data",
     title: "useUrlState",
     summary: "A list screen's filters and page kept in the URL query: reloads, shared links and Back/Forward work.",
     exports: ["useUrlState"],
@@ -88,6 +110,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "list-engine",
+    group: "Lists and data",
     title: "defineList, useList",
     summary:
       "One list definition (columns, filters, sort, actions) and the state of a list page: query in the URL, selection with all matching, saved views, preferences and j/k/x/Enter keys. With selectable the rows get checkboxes without bulk actions, and selectedIds(list) returns the picked ids.",
@@ -171,6 +194,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "list-toolbar-parts",
+    group: "Lists and data",
     title: "UiFiltersPanel, UiQuickFilters, UiViewMenu",
     summary:
       "The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px.",
@@ -189,6 +213,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "list-layouts",
+    group: "Lists and data",
     title: "Layout registry",
     summary:
       "Layouts as data (definition.layouts): each declares the settings it supports, so the layout options group shows only those (table: columns and density; cards: card size), and a saved view keeps the layout with its settings.",
@@ -206,6 +231,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "list-views",
+    group: "Lists and data",
     title: "UiListToolbar, UiListView",
     summary:
       "Table, cards and board over one list definition, with search, filter chips, saved views, density, column chooser, bulk bar and the empty, no-results and error states.",
@@ -232,6 +258,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "list-client-rows",
+    group: "Lists and data",
     title: "useClientList, applyListQuery, listOptionsOf",
     summary:
       "A list over rows the page already holds: search, filters (is, is not, none), multi-level sort and paging applied in the browser, with facet counts and Export. A column can sort by sortValue (an ISO date shown formatted) and filter by filterValue (ids in the URL, names on screen).",
@@ -245,6 +272,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "list-export",
+    group: "Lists and data",
     title: "UiListExport",
     summary:
       "Export with the query frozen at click time: up to the inline limit (or a selection) the rows are paged and built into a CSV in the browser; a larger export runs as a server job through exportAdapter, followed under Exports across reloads.",
@@ -263,6 +291,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "list-table",
+    group: "Lists and data",
     title: "UiListView table features, UiListPaging",
     summary:
       "Opt-in table features from definition.table: a scroll box with a sticky header and first column, columns pinned to either edge, drag-to-resize with a keyboard alternative, row heights, a details row (expand slot), one actions menu per row with confirmed destructive actions and virtual rows above 500. UiListPaging adds Load more next to numbered pages, with the page size remembered per list.",
@@ -281,6 +310,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "list-performance",
+    group: "Lists and data",
     title: "List performance: 10 000 rows",
     summary:
       "A sticky table over 10 000 rows from a local in-memory source, with a search, a status filter and two quick filters: only the rows in view render (virtual rows), so it scrolls smoothly and a filter change re-renders fast. The page shows a pattern, not an export: just q-perf measures it (e2e/list-perf.perf.ts).",
@@ -291,6 +321,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "list-group-edit",
+    group: "Lists and data",
     title: "Groups, inline edit and bulk results",
     summary:
       "definition.groupBy offers \"Group by\" in the View menu (kept in the URL as group=): the table gets a header row per group, the cards a heading, each with the row count and groupSummary, and folds. A column with edit (text, enum or boolean) gets an edit button per cell; the page saves through edit.save. A bulk action may return a BulkResult: done, failed rows with their reasons, and Undo when it has undo.",
@@ -310,6 +341,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "list-dashboard",
+    group: "Lists and data",
     title: "UiListDashboard, UiListWidget, UiListState",
     summary:
       "A grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message.",
@@ -324,6 +356,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "list-text",
+    group: "Lists and data",
     title: "uiListConfigKey, useListText",
     summary:
       "Every string of the list components, translatable once with a provided config over English defaults; Ukrainian and Russian sets ship opt-in.",
@@ -335,6 +368,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "loading",
+    group: "Feedback",
     title: "UiListSkeleton, UiLogoLoader",
     summary: "Skeletons shaped like the table, cards or board, and an animated loader around the app's own SVG logo.",
     exports: ["UiListSkeleton", "UiLogoLoader"],
@@ -348,10 +382,11 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "nav",
+    group: "App shell",
     title: "UiNav, UiNavDrawer",
     summary: "The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.",
-    exports: ["UiNav", "UiNavDrawer", "defineNav", "visibleNav", "activeNavId", "activeNavGroupId", "activeNavParentId", "rollUpBadges", "capBadge", "pathOf", "useRailMode"],
-    advanced: ["activeNavGroupId", "activeNavParentId", "rollUpBadges", "capBadge", "pathOf", "useRailMode"],
+    exports: ["UiNav", "UiNavDrawer", "defineNav", "visibleNav", "activeNavId", "activeNavGroupId", "activeNavParentId", "rollUpBadges", "capBadge", "navTabs", "pathOf", "useRailMode", "normalizeMode"],
+    advanced: ["activeNavGroupId", "activeNavParentId", "rollUpBadges", "navTabs", "capBadge", "pathOf", "useRailMode", "normalizeMode"],
     examples: ["NavExample.vue"],
     keyboard: [
       "Tab reaches each group button and link; Up/Down/Home/End move between links.",
@@ -366,16 +401,18 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "app-shell",
+    group: "App shell",
     title: "UiAppShell, UiNavFooter",
     summary:
       "One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens.",
-    exports: ["UiAppShell", "UiNavFooter"],
+    exports: ["UiAppShell", "UiNavFooter", "browserShellPrefsStore", "useShellPrefs", "DEFAULT_SHELL_PREFS"],
+    advanced: ["browserShellPrefsStore", "useShellPrefs", "DEFAULT_SHELL_PREFS"],
     examples: ["AppShellExample.vue"],
     keyboard: [
       "The first Tab stop is the skip link, then the bar (menu button when narrow, actions, search, status, tools, account), then the menu, then the page.",
       "Narrow: Enter or Space on the menu button opens the drawer and moves focus into it; Esc or a tap on the scrim closes it and focus returns to the button.",
       "While the drawer is open the bar, the page and the skip link are inert, so Tab and Shift+Tab stay in the drawer (its close button is the last stop).",
-      "Wide: the collapse control at the foot of the menu switches expanded and icon rail; it is the only menu toggle. In hidden mode (menu = 'hidden') the menu button is in the bar; hover (150 ms in, 300 ms out) or keyboard focus on it reveals the full menu as an overlay that does not push or lock the page, a click or tap toggles it, Enter on the revealed panel keeps it open and moves in, Esc or a press outside closes it, and no focus is trapped.",
+      "Wide: the mode button at the foot of the menu opens four radio buttons (full, compact, hover, hidden); `[` switches between the last two modes. In hidden mode (menu = 'hidden') the menu button is in the bar; hover (150 ms in, 300 ms out) or keyboard focus on it reveals the full menu as an overlay that does not push or lock the page, a click or tap toggles it, Enter on the revealed panel keeps it open and moves in, Esc or a press outside closes it, and no focus is trapped.",
     ],
     a11y: [
       "Landmarks: banner (the bar), complementary named by menuLabel holding the nav, and main (focusable, the skip link target). The embedded prop drops them for a preview inside another page.",
@@ -387,6 +424,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "tab-bar",
+    group: "App shell",
     title: "UiTabBar",
     summary: "The bottom tab bar of a phone app: links with the current one marked, an optional raised centre action with its own name, 44 px targets and safe-area padding. UiAppShell shows it in its tabbar slot below its breakpoint.",
     exports: ["UiTabBar"],
@@ -400,6 +438,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "page-header",
+    group: "App shell",
     title: "UiPageHeader, usePageTitle",
     summary: "The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag.",
     exports: [
@@ -428,6 +467,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "page-templates",
+    group: "App shell",
     title: "UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard",
     summary: "Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.",
     exports: ["UiPageList", "UiPageDetail", "UiPageForm", "UiPageDashboard", "UiPageSettings", "UiSettingsCard"],
@@ -445,6 +485,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "theme",
+    group: "App shell",
     title: "UiThemeSwitch, useTheme",
     summary:
       "Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script.",
@@ -489,6 +530,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "locale",
+    group: "App shell",
     title: "UiLanguageSwitch, useLocale",
     summary:
       "Pick the language: the stored choice, else the best browser match (uk-UA gives uk), else a fallback; remembered per browser (and per account through save/load) and written to <html lang>.",
@@ -509,6 +551,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "tabs",
+    group: "App shell",
     title: "UiTabs, useTabQuery",
     summary:
       "Tabs that switch a view of one page (the WAI-ARIA tabs pattern): icon, label and badge per tab, a panel slot per tab, a vertical list under 560 px, and the selected tab kept in the address as ?tab=.",
@@ -525,6 +568,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "start-page",
+    group: "App shell",
     title: "UiStartPageSetting, UiSetAsStartPage, startPageTarget",
     summary:
       "The personal 'Start page' setting: a card with a radio group of the pages the app opens after login, a 'Make this my start page' button for any page (it can keep allow-listed filters), plus the routing contract that applies the saved value only at the app root.",
@@ -545,6 +589,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "pins",
+    group: "App shell",
     title: "UiPinToggle, UiPinnedLinks, usePins",
     summary:
       "Pins: the pages a user keeps one click away. usePins holds the list over a store (this browser by default, the app's server store for every device) and UiPinToggle is the pin button of a page or a saved view.",
@@ -565,6 +610,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "brand",
+    group: "App shell",
     title: "UiBrand",
     summary: "The app's mark for the header or menu: logo, name and an environment badge in words; collapses to the logo; the logo loader shows busy.",
     exports: ["UiBrand"],
@@ -578,6 +624,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "version",
+    group: "App shell",
     title: "UiVersionInfo, UiUpdatePrompt, UiWhatsNew, useUpdateCheck",
     summary:
       "Page build, server build and API revision kept apart, a poll that notices a new server version without reloading, a Reload prompt, and the changelog entries since the version this browser last saw.",
@@ -603,6 +650,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "choice-storage",
+    group: "App shell",
     title: "browserStorage, readChoice, writeChoice",
     summary:
       "A remembered choice (page size, density) that survives private mode: localStorage with an in-memory fallback, a key prefix the app passes in, and a value checked against the allowed list.",
@@ -614,6 +662,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "desktop-app",
+    group: "App shell",
     title: "createBackendCall, useFileDrop, usePersistedRef, createTranslator",
     summary:
       "Building blocks for an app that runs both in a desktop shell (Tauri) and in a browser: one typed backend call (shell invoke or HTTP POST, a BackendError with a kind), file drop and pick (browser files or shell paths, checked by the file rules), a remembered ref that drops bad stored values, and texts typed by the default locale with a parity check.",
@@ -629,6 +678,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "user-menu",
+    group: "App shell",
     title: "UiUserMenu",
     summary:
       "The account button of the app bar (or the menu foot): avatar or initials, an update dot, and a panel with the account, an access summary, theme, language, Help rows, build versions, the update prompt and Sign out.",
@@ -649,6 +699,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "form-fields",
+    group: "Forms and inputs",
     title: "UiTextField, UiPasswordField",
     summary:
       "Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button.",
@@ -668,6 +719,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "command-palette",
+    group: "Dialogs",
     title: "UiCommandPalette, UiShortcutsHelp, useShortcuts",
     summary:
       "One keyboard registry: bind shortcuts with useShortcuts, search them and any other command in the palette (Ctrl/Cmd+K), and list them in the help dialog (?). Nothing to keep in a second list.",
@@ -679,11 +731,13 @@ export const pages: readonly DemoPage[] = [
       "sharedShortcuts",
       "filterCommands",
       "formatKeys",
+      "ariaKeyshortcuts",
+      "isSingleKey",
       "isSubmitShortcut",
       "focusFirstField",
       "focusFirstError",
     ],
-    advanced: ["createShortcuts", "sharedShortcuts", "filterCommands", "formatKeys", "isSubmitShortcut", "focusFirstField", "focusFirstError"],
+    advanced: ["createShortcuts", "sharedShortcuts", "filterCommands", "formatKeys", "ariaKeyshortcuts", "isSingleKey", "isSubmitShortcut", "focusFirstField", "focusFirstError"],
     examples: ["CommandPaletteExample.vue"],
     keyboard: [
       "Ctrl/Cmd+K opens the palette; type to filter, Arrow Up/Down, Home and End move, Enter runs, Esc closes.",
@@ -697,6 +751,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "confirm",
+    group: "Dialogs",
     title: "UiConfirmDialog, UiConfirmHost, useConfirm",
     summary: "A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive question focuses Cancel and names its target.",
     exports: ["UiConfirmDialog", "UiConfirmHost", "useConfirm", "createConfirm", "sharedConfirm"],
@@ -717,6 +772,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "toasts",
+    group: "Feedback",
     title: "UiToastHost, useToasts",
     summary: "A queue of short notices: info, success and warning disappear, errors stay until closed; identical ones are counted, at most five show.",
     exports: ["UiToastHost", "UiToastHistory", "useToasts", "createToasts"],
@@ -735,6 +791,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "activity",
+    group: "Feedback",
     title: "UiStatusBar, UiActivityLog",
     summary: "Tell the user what the app is doing: a status bar of \"label: value\" items with tone icons and two live regions, and a log of what happened with a level filter, details and Copy log. No Vuetify: also at @evocaslab/ui/activity.",
     exports: ["UiStatusBar", "UiActivityLog", "createActivityLog", "activityText", "DEFAULT_ACTIVITY_LABELS"],
@@ -753,6 +810,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "error-pages",
+    group: "Feedback",
     title: "UiErrorPage, UiOfflineBanner, useOnline",
     summary: "Full-page states for not found, offline, error and forbidden with plain words and retry/home actions, a banner while offline, and the online/offline state as a composable.",
     exports: ["UiErrorPage", "UiOfflineBanner", "useOnline"],
@@ -765,6 +823,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "copy-time",
+    group: "Helpers",
     title: "UiCopyButton, UiRelativeTime",
     summary: "Copy a value with one real button that says what happened, and show when something happened as \"5 minutes ago\" with the exact time one hover, focus or tap away.",
     exports: ["UiCopyButton", "copyText", "UiRelativeTime", "relativeTime", "shortDate", "isDayOnly", "useNow"],
@@ -783,6 +842,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "external-link",
+    group: "Helpers",
     title: "UiExternalLink",
     summary: "A link to another site that opens in a new tab with noopener noreferrer, shows a ↗ indicator and says \"(opens in a new tab)\" to a screen reader.",
     exports: ["UiExternalLink"],
@@ -795,6 +855,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "tooltip",
+    group: "Feedback",
     title: "UiTooltip",
     summary: "A short description of a control in a small bubble: opens on hover and keyboard focus, closes on Escape, tied to the control by aria-describedby.",
     exports: ["UiTooltip"],
@@ -811,6 +872,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "help-hint",
+    group: "Feedback",
     title: "UiHelpHint",
     summary: "A small info button next to a filter, sort or field label that shows a short description: hover, focus or tap; `help` on list filters, quick filters, columns, named sorts, UiSortChips and UiTextField renders it.",
     exports: ["UiHelpHint"],
@@ -828,6 +890,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "screen-guide",
+    group: "Feedback",
     title: "UiScreenGuide",
     summary: "The short guide of one screen: a title, a few steps and a link to more help; hide it and a button brings it back, remembered per screen.",
     exports: ["UiScreenGuide"],
@@ -844,6 +907,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "quantity-field",
+    group: "Forms and inputs",
     title: "UiQuantityField",
     summary: "A quantity input: a comma or a dot, empty for \"by eye\", integer thousandths as the model, and − / + buttons stepped by unit (50 for g and ml, 1 for pieces).",
     exports: ["UiQuantityField"],
@@ -856,6 +920,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "select-field",
+    group: "Forms and inputs",
     title: "UiSelectField",
     summary: "A labelled choice from a short list: a native select in the text field's box, with the same label, hint, help, errors, icon and filled variant; options are { value, title, disabled? } and the model is the chosen value.",
     exports: ["UiSelectField"],
@@ -872,6 +937,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "banner",
+    group: "Feedback",
     title: "UiBanner",
     summary: "A notice with a tone, a title, an action and an optional dismissal that is remembered between visits.",
     exports: ["UiBanner"],
@@ -884,6 +950,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "file-input",
+    group: "Forms and inputs",
     title: "UiFileInput",
     summary: "Add files by picker, drag and drop or paste with one set of checks (type, size, count, duplicates), a reason for each refused file, and an optional list with progress, cancel, retry and a preview slot; compact or zone layout, busy and disabled states.",
     exports: ["UiFileInput", "checkFiles", "matchesAccept", "formatBytes", "filesOf", "dragHasFiles"],
@@ -903,6 +970,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "credentials",
+    group: "Forms and inputs",
     title: "UiCredentialList",
     summary: "A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options.",
     exports: ["UiCredentialList", "UiPasskeyEnrolButton", "UiPasskeySignInButton", "UiPasskeyReason", "UiStepUpDialog", "UiReadinessNotice", "browserPasskeyEnvironment", "canRemoveCredential", "createPasskey", "formatCredentialDate", "getPasskey", "hostFitsRpId", "passkeyProblem", "passkeyProblemText", "passkeyPromptCancelled"],
@@ -920,6 +988,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "second-factor",
+    group: "Forms and inputs",
     title: "UiSecondFactorBanner, UiSignInMethodSwitch",
     summary: "The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form.",
     exports: ["UiSecondFactorBanner", "UiSignInMethodSwitch"],
@@ -936,6 +1005,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "recovery-codes",
+    group: "Forms and inputs",
     title: "UiRecoveryCodes",
     summary: "One-time recovery codes with Copy and Download, so the user can keep them before leaving the screen.",
     exports: ["UiRecoveryCodes", "recoveryCodesFile"],
@@ -950,6 +1020,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "refresh",
+    group: "Feedback",
     title: "UiRefreshButton, useAutoRefresh",
     summary: "A Refresh button with an auto-refresh choice (off, minute, 10 minutes, hour) remembered per screen; it never stacks requests.",
     exports: ["UiRefreshButton", "useAutoRefresh", "AUTO_REFRESH_OPTIONS", "isAutoRefreshSeconds"],
@@ -964,6 +1035,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "dashboard-parts",
+    group: "Dashboards",
     title: "UiStatCard, UiSummaryChips, UiBusyOverlay",
     summary: "A figure with its label, counts that also filter, and a cover for a region that is working.",
     exports: ["UiStatCard", "UiSummaryChips", "UiBusyOverlay"],
@@ -981,6 +1053,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "chart-frame",
+    group: "Dashboards",
     title: "UiChartFrame",
     summary:
       "The frame around any chart: a title row with Fit to screen and Reset zoom, and a plot box whose width and height go to the slot; fit to screen sizes the plot to the window.",
@@ -999,6 +1072,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "zoom-box",
+    group: "Dashboards",
     title: "UiZoomBox, useDiagramZoom",
     summary:
       "A scrolling box that zooms and pans the SVG in its slot (buttons, Ctrl + wheel, drag, double click, pinch, keys) without a library; useDiagramZoom is the same logic for a box of your own.",
@@ -1019,6 +1093,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "quadrant-board",
+    group: "Dashboards",
     title: "UiQuadrantBoard",
     summary: "Tasks sorted into named quadrants (an Eisenhower matrix) with move buttons, done checkboxes and optional drag and drop.",
     exports: ["UiQuadrantBoard", "useQuadrantItems"],
@@ -1037,6 +1112,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "new-password",
+    group: "Forms and inputs",
     title: "UiNewPasswordField",
     summary: "Choose a password: the field, its rules as a text checklist and a repeat field that says when they differ.",
     exports: ["UiNewPasswordField", "generatePassword", "randomBelow", "generatePassphrase", "randomIndex"],
@@ -1052,6 +1128,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "error-snack",
+    group: "Feedback",
     title: "UiErrorSnack",
     summary: "One error message at the bottom of the screen that stays until the user closes it.",
     exports: ["UiErrorSnack"],
@@ -1064,10 +1141,11 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "problem-report",
+    group: "Feedback",
     title: "UiProblemReport, buildProblemReport",
     summary: "A \"Report a problem\" dialog prefilled with version, page, user, browser and recent errors (every field can be unticked, secrets are redacted); the app sends it through its own submit callback, or the user copies it or opens a prefilled issue link.",
-    exports: ["UiProblemReport", "buildProblemReport", "problemReportFields", "problemReportAvailable", "tickedErrors", "redactSecrets", "issueLink"],
-    advanced: ["buildProblemReport", "problemReportFields", "problemReportAvailable", "tickedErrors", "redactSecrets", "issueLink"],
+    exports: ["UiProblemReport", "buildProblemReport", "problemReportFields", "problemReportAvailable", "tickedErrors", "toastErrors", "redactSecrets", "issueLink"],
+    advanced: ["buildProblemReport", "problemReportFields", "problemReportAvailable", "tickedErrors", "toastErrors", "redactSecrets", "issueLink"],
     examples: ["ProblemReportExample.vue"],
     keyboard: [
       "Tab: What happened, What did you expect, the disclosure (Enter or Space opens it), each tick box (Space toggles), Copy as text, Close, Send report.",
@@ -1083,6 +1161,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "totp-setup",
+    group: "Forms and inputs",
     title: "UiTotpSetup, UiServerOlderNotice",
     summary: "The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page.",
     exports: ["UiTotpSetup", "UiServerOlderNotice"],
@@ -1096,6 +1175,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "date-color-fields",
+    group: "Forms and inputs",
     title: "UiDateField, UiTimeField, UiDateTimeField, UiColorField",
     summary: "A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting.",
     exports: ["UiDateField", "UiTimeField", "UiDateTimeField", "UiColorField", "formatTime", "formatDate", "formatDateTime", "parseTime"],
@@ -1115,6 +1195,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "selection",
+    group: "Lists and data",
     title: "UiSelectionBar, UiAvatar",
     summary: "The header of a list with bulk selection (page checkbox, count, select all matching, bulk actions) and a round avatar of an image or initials.",
     exports: ["UiSelectionBar", "UiAvatar"],
@@ -1128,6 +1209,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "load-pager",
+    group: "Lists and data",
     title: "UiLoadSection, UiListPager",
     summary: "A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select under a list.",
     exports: ["UiLoadSection", "UiListPager"],
@@ -1140,6 +1222,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "shell-text",
+    group: "App shell",
     title: "uiShellConfigKey, useShellText",
     summary: "Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults.",
     exports: ["uiShellConfigKey", "useShellText", "DEFAULT_SHELL_TEXT", "missingShellText"],
@@ -1150,6 +1233,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "dialogs",
+    group: "Dialogs",
     title: "MovableDialog, DialogTitle",
     summary: "A v-dialog whose title bar drags it and expands it to full screen; texts and icons are configurable.",
     exports: [
@@ -1174,6 +1258,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "unsaved-guard",
+    group: "Forms and inputs",
     title: "DiscardDialog, useUnsavedGuard",
     summary: "Ask before a dialog form with unsaved edits is closed; also guards tab close and route changes.",
     exports: ["DiscardDialog", "useUnsavedGuard"],
@@ -1190,6 +1275,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "form-guard",
+    group: "Forms and inputs",
     title: "useFormGuard, unsavedLeaveKey",
     summary:
       "The same guard for a form that is a page: leaving the page or the tab asks first, the typed values are kept as a draft, and any router plugs in.",
@@ -1204,6 +1290,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "modal-stack",
+    group: "Dialogs",
     title: "useModalStack, stacked dialogs",
     summary: "Open dialogs form one stack: a dialog opened over another sits above it, Esc closes only the top one and focus goes back down.",
     exports: ["useModalStack"],
@@ -1217,6 +1304,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "list-helpers",
+    group: "Lists and data",
     title: "UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection",
     summary:
       "Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport.",
@@ -1235,6 +1323,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "context-actions",
+    group: "Dialogs",
     title: "UiContextActions, UiContextMenu, useContextActions, UiClusterBadge",
     summary:
       "An extra actions menu on the right mouse button, a long press and the context-menu key, always with a visible \"more\" button as well; and a map cluster badge that shows the count only. Fits table rows, cards, map points and tags.",
@@ -1254,6 +1343,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "plural-quantity",
+    group: "Helpers",
     title: "uiPlural, pluralFormProblems, parseQuantity",
     summary:
       "Pure helpers: the word for a count from two or three forms by the locale's rules, a test helper that fails when locales give a count message a different number of forms, and decimals typed with a comma or a dot kept as integer thousandths.",
@@ -1268,10 +1358,12 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "form-dialogs",
-    title: "UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAuthCard",
+    group: "Dialogs",
+    title: "UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard",
     summary:
-      "The ready dialogs and card of an app: a form dialog with Cancel, one primary action and an unsaved-changes guard; a read-only details view in sections; an About dialog with the build rows; the card of a sign-in page.",
-    exports: ["UiFormDialog", "UiDetailsDialog", "UiAboutDialog", "UiAuthCard"],
+      "The ready dialogs and card of an app: a form dialog with Cancel, one primary action and an unsaved-changes guard; a read-only details view in sections; an About dialog with the build rows, or with a `brand` the branded UiAboutPanel (logo, tagline, mission, basic or full rows, Copy diagnostic info); the card of a sign-in page.",
+    exports: ["UiFormDialog", "UiDetailsDialog", "UiAboutDialog", "UiAboutPanel", "buildAboutDiagnostics", "UiAuthCard"],
+    advanced: ["buildAboutDiagnostics"],
     examples: ["FormDialogsExample.vue"],
     keyboard: [
       "Enter in a single-line field and Ctrl/Cmd+Enter anywhere submit; a submit while busy or invalid is dropped.",
@@ -1286,6 +1378,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "busy-scroll-dialog",
+    group: "Dialogs",
     title: "useBusy, useScrollLock, useNativeDialog",
     summary:
       "Composables for app chrome: an in-flight counter with a show delay and a minimum hold (pairs with UiBusyOverlay), a page scroll lock that nested holders share, and a driver for a native <dialog>. Consumers' tests get jsdom stand-ins for the dialog from @evocaslab/ui/testing (installDialogStandIns).",
@@ -1304,6 +1397,7 @@ export const pages: readonly DemoPage[] = [
   },
   {
     slug: "audit-log",
+    group: "Lists and data",
     title: "UiAuditLog, useAuditLog",
     summary:
       "The activity log every app shares, fed by a small cursor-based adapter: time in a given zone, who, action and item (a link when the app has a page for it), details on demand, facet filters with counts and a time range, and Load older entries.",
@@ -1321,3 +1415,6 @@ export const pages: readonly DemoPage[] = [
     ],
   },
 ];
+
+/** Every page, grouped in `GROUPS` order: the drawer, the home page and the previous / next links share it. */
+export const pages: readonly DemoPage[] = [...entries].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group));

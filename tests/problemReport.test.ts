@@ -12,6 +12,7 @@ import {
   problemReportAvailable,
   problemReportFields,
   redactSecrets,
+  toastErrors,
 } from "../src";
 import type { ProblemReportSource } from "../src";
 import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
@@ -273,5 +274,32 @@ describe("entry points", () => {
     await buttons[1]?.trigger("click");
     expect(buttons[1]?.text()).toBe("Report");
     expect(w.emitted("report")).toHaveLength(1);
+  });
+});
+
+describe("toastErrors", () => {
+  const history = [
+    { kind: "info", message: "one", at: 1 },
+    { kind: "error", message: "e1", at: 2 },
+    { kind: "warning", message: "w", at: 3 },
+    { kind: "error", message: "e2", at: 4 },
+    { kind: "error", message: "e3", at: 5 },
+  ] as const;
+
+  it("keeps only error toasts, oldest first, as message and time", () => {
+    expect(toastErrors(history)).toEqual([
+      { message: "e1", at: 2 },
+      { message: "e2", at: 4 },
+      { message: "e3", at: 5 },
+    ]);
+  });
+
+  it("keeps the newest max and handles an empty or zero max", () => {
+    expect(toastErrors(history, 2)).toEqual([
+      { message: "e2", at: 4 },
+      { message: "e3", at: 5 },
+    ]);
+    expect(toastErrors(history, 0)).toEqual([]);
+    expect(toastErrors([])).toEqual([]);
   });
 });
