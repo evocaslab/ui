@@ -491,7 +491,7 @@ function keydownHandler<R>(context: KeydownContext<R>): (event: KeyboardEvent) =
   };
 }
 
-type SourceApi = Pick<List<unknown>, "total" | "pages" | "error"> & Omit<ListRefresh, "refresh"> & { refresh?: () => Promise<void> };
+type SourceApi = Pick<List<unknown>, "total" | "pages" | "error" | "autoRefresh"> & Omit<ListRefresh, "refresh"> & { refresh?: () => Promise<void> };
 
 /** Totals, the error, refresh, auto-refresh and their markers; `refresh` is only there when the app passed one. */
 function sourceApi<R>(source: ListSource<R>, options: UseListOptions<R>, extra: { pageSize: () => number; every: Ref<number> }): SourceApi {

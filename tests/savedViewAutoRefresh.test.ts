@@ -1,7 +1,7 @@
 import { flushPromises } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick, ref, type Ref } from "vue";
+import { defineComponent, h, nextTick, reactive, ref, type Ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
 import { defineList, UiRefreshButton, useList, type List } from "../src";
@@ -123,43 +123,62 @@ describe("polling of a list", () => {
 });
 
 describe("UiRefreshButton as a v-model", () => {
-  const mount = (props: Record<string, unknown>) => mountAttached(UiRefreshButton, { props: { storageKey: "vm", ...props }, global: { plugins: [vuetify()] } });
+  interface Shown {
+    modelValue?: number;
+    updatedAt?: string;
+  }
+  // A host with reactive props, so a test can change them like a parent does.
+  function mount(initial: Shown) {
+    const state = reactive<Shown>({ ...initial });
+    const seen: number[] = [];
+    const refreshed = vi.fn();
+    const wrapper = mountAttached(
+      defineComponent({
+        render: () => h(UiRefreshButton, { storageKey: "vm", ...state, onRefresh: refreshed, "onUpdate:modelValue": (value: number) => seen.push(value) }),
+      }),
+      { global: { plugins: [vuetify()] } },
+    );
+    return { wrapper, state, seen, refreshed };
+  }
 
   it("shows the value, emits the choice, and neither polls nor stores it", async () => {
     vi.useFakeTimers();
-    const wrapper = mount({ modelValue: 600 });
+    const { wrapper, state, seen, refreshed } = mount({ modelValue: 600 });
     expect((wrapper.get("select").element as HTMLSelectElement).value).toBe("600");
     await wrapper.get("select").setValue("60");
-    expect(wrapper.emitted("update:modelValue")).toEqual([[60]]);
+    expect(seen).toEqual([60]);
     expect(localStorage.getItem("ui.refresh.vm.v1")).toBeNull();
-    await wrapper.setProps({ modelValue: 60 });
+    state.modelValue = 60;
+    await nextTick();
     vi.advanceTimersByTime(120_000);
-    expect(wrapper.emitted("refresh")).toBeUndefined();
+    expect(refreshed).not.toHaveBeenCalled();
   });
 
   it("names every interval in words and passes axe", async () => {
-    const wrapper = mount({ modelValue: 0 });
+    const { wrapper } = mount({ modelValue: 0 });
     const names = wrapper.findAll("option").map((option) => option.text());
     expect(names).toEqual(["Off", "Every minute", "Every 10 minutes", "Every hour"]);
     expect((await axe.run(wrapper.element as HTMLElement, axeOptions)).violations).toEqual([]);
   });
 
   it("announces 'Updated HH:MM' politely after a click, and not after another update", async () => {
-    const wrapper = mount({ modelValue: 0, updatedAt: "2026-12-05T10:00:00Z" });
+    const { wrapper, state } = mount({ modelValue: 0, updatedAt: "2026-12-05T10:00:00Z" });
     const live = wrapper.get("[data-testid=refresh-live]");
     expect(live.attributes("role")).toBe("status");
     expect(live.text()).toBe("");
     await wrapper.get("button").trigger("click");
-    await wrapper.setProps({ updatedAt: "2026-12-05T10:05:00Z" });
+    state.updatedAt = "2026-12-05T10:05:00Z";
+    await nextTick();
     expect(live.text()).toMatch(/^Updated \d{1,2}:\d{2}/);
     const first = live.text();
-    await wrapper.setProps({ updatedAt: "2026-12-05T10:10:00Z" });
+    state.updatedAt = "2026-12-05T10:10:00Z";
+    await nextTick();
     expect(live.text()).toBe(first);
     expect((await axe.run(wrapper.element as HTMLElement, axeOptions)).violations).toEqual([]);
   });
 
   it("keeps working without v-model: the select is reachable and changes the choice", async () => {
-    const wrapper = mount({});
+    const { wrapper } = mount({});
     const select = wrapper.get("select");
     (select.element as HTMLSelectElement).focus();
     expect(document.activeElement).toBe(select.element);
