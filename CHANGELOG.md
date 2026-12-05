@@ -133,6 +133,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   that Enter is left to the link, and tablet-width (768 px) baselines in light and dark (B-261204-pinned-links-arrows-tablet).
 - Brand kit (B-261203-ui-brandkit-readme-docs-registry, slice 1): a dark-theme full logo used by the README through
   `<picture>` (the wordmark was dark on dark), and an animated logo that honours `prefers-reduced-motion`.
+- `e2e/a11y-audit.spec.ts` and `docs/a11y-audit.md` (B-261129-a11y-audit-all-components): axe with contrast on every
+  demo page's opened states (light and dark), Escape with focus return, and a Tab walk with visible-focus checks.
+
+### Fixed
+
+- The danger item of `UiContextMenu` is readable on a dark surface (its fallback red is now `light-dark(#b3261e,
+  #ffb4ab)`).
+- A field (`.ui-field`, so `UiQuantityField` too) in a content-sized flex row no longer collapses its input to 0 px: it
+  keeps `min-inline-size: min(8rem, 100%)`.
 
 ## [0.64.0] - 2026-12-04
 

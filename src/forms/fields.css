@@ -1,4 +1,5 @@
-.ui-field { display: flex; flex-direction: column; gap: 0.25rem; }
+/* min-inline-size: a field in a content-sized flex row used to collapse its input to 0 px (a11y audit, quantity-field). */
+.ui-field { display: flex; flex-direction: column; gap: 0.25rem; min-inline-size: min(8rem, 100%); }
 .ui-field__label { font-weight: 600; }
 .ui-field__hint { margin: 0; font-size: 0.875rem; color: var(--ui-muted, color-mix(in srgb, currentColor 80%, Canvas)); }
 .ui-field__errors { display: flex; flex-direction: column; gap: 0.125rem; }

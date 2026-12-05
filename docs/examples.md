@@ -1364,8 +1364,8 @@ const locked = ref<number | null>(2_000);
   <p>{{ eggs === null ? "By eye" : `${fromMilli(eggs, ",")} pcs` }}</p>
   <!-- Two fields share one row and shrink with it: they stay inside a 360 px phone. -->
   <div style="display: flex; gap: 0.5rem">
-    <UiQuantityField v-model="sugar" label="Sugar" unit="g" />
-    <UiQuantityField v-model="salt" label="Salt" unit="g" />
+    <UiQuantityField v-model="sugar" label="Sugar" unit="g" style="flex: 1" />
+    <UiQuantityField v-model="salt" label="Salt" unit="g" style="flex: 1" />
   </div>
   <!-- A disabled field: the input and both buttons are off. -->
   <UiQuantityField v-model="locked" label="Packs (locked)" unit="pcs" disabled />
