@@ -354,20 +354,26 @@ Accessibility:
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { defineNav, UiAboutDialog, UiAppShell, UiBrand, UiNav, UiNavFooter, UiUserMenu } from "@evocaslab/ui";
-import type { ThemePreference } from "@evocaslab/ui";
+import { defineNav, navTabs, UiAboutDialog, UiAppShell, UiBrand, UiNav, UiNavFooter, UiUserMenu } from "@evocaslab/ui";
+import type { MenuMode, ThemePreference } from "@evocaslab/ui";
 
 const groups = defineNav([
   {
     id: "work",
     label: "Work",
     items: [
-      { id: "home", label: "Home", to: "/", exact: true },
-      { id: "lists", label: "Lists", to: "/lists", badge: 3, badgeLabel: "3 unread" },
-      { id: "reports", label: "Reports", to: "/reports" },
+      { id: "home", label: "Home", to: "/", exact: true, tabbar: true },
+      { id: "lists", label: "Lists", to: "/lists", badge: 3, badgeLabel: "3 unread", tabbar: true },
+      { id: "reports", label: "Reports", to: "/reports", tabbar: true },
     ],
   },
 ]);
+const tabs = navTabs(groups);
+// The switchers: the menu mode and the side are props here; the band follows the window width (phone under 600 px,
+// tablet 600 to 1023, desktop from 1024), so resize the window to see the three.
+const mode = ref<MenuMode>("full");
+const side = ref<"start" | "end">("start");
+const modes: readonly MenuMode[] = ["full", "compact", "hover", "hidden"];
 const url = ref("/lists");
 const titles: Record<string, string> = { "/": "Home", "/lists": "Lists", "/reports": "Reports" };
 const theme = ref<ThemePreference>("system");
@@ -382,9 +388,24 @@ const inMenu = ref(false);
   <label style="display: inline-flex; gap: 0.5rem; align-items: center; margin: 0 0 0.5rem 1rem; min-height: 44px">
     <input v-model="inMenu" type="checkbox" /> User block in the menu foot (desktop)
   </label>
+  <div style="display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin: 0 0 0.5rem 1rem">
+    <label style="display: inline-flex; gap: 0.5rem; align-items: center; min-height: 44px">
+      Menu mode (desktop)
+      <select v-model="mode" data-testid="demo-mode" style="min-height: 44px">
+        <option v-for="entry in modes" :key="entry" :value="entry">{{ entry }}</option>
+      </select>
+    </label>
+    <label style="display: inline-flex; gap: 0.5rem; align-items: center; min-height: 44px">
+      Side
+      <select v-model="side" data-testid="demo-side" style="min-height: 44px">
+        <option value="start">start</option>
+        <option value="end">end</option>
+      </select>
+    </label>
+  </div>
   <!-- The frame is the shell at a fixed height; an app lets it fill the window. -->
   <div class="shell-frame" style="--ui-shell-h: 30rem; height: 30rem; overflow: auto; border: 1px solid currentColor">
-    <UiAppShell :user-placement="inMenu ? 'menu' : 'bar'" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'">
+    <UiAppShell v-model:menu="mode" :side="side" :tabs="tabs" :tab-active="url === '/' ? 'home' : url.slice(1)" :user-placement="inMenu ? 'menu' : 'bar'" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'" @navigate="(item) => (url = item.to)">
       <template #brand="{ variant }">
         <UiBrand name="Demo app" :collapsed="variant === 'mark'">
           <template #logo><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8" fill="currentColor" /></svg></template>
