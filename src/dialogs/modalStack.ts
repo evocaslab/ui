@@ -31,11 +31,18 @@ function applyInert(): void {
   if (typeof document === "undefined") return;
   restoreInert();
   if (stack.value.length === 0) return;
+  // `keep`: each modal root and its ancestors; `parents`: only the ancestors, whose other children are made inert (a
+  // modal root's own children are the dialogs and stay live).
   const keep = new Set<Element>();
-  for (const modal of document.querySelectorAll(".v-overlay-container, dialog[open]")) {
-    for (let node: Element | null = modal; node && node !== document.body; node = node.parentElement) keep.add(node);
+  const parents = new Set<Element>([document.body]);
+  for (const modal of document.querySelectorAll(".v-overlay-container, dialog")) {
+    keep.add(modal);
+    for (let node = modal.parentElement; node && node !== document.body; node = node.parentElement) {
+      keep.add(node);
+      parents.add(node);
+    }
   }
-  for (const node of [document.body, ...keep]) {
+  for (const node of parents) {
     for (const child of node.children) {
       if (keep.has(child) || child.matches("script, style, link") || child.hasAttribute("inert")) continue;
       child.setAttribute("inert", "");
@@ -45,11 +52,26 @@ function applyInert(): void {
 }
 // Restoring is immediate (focus goes back to the opener right after); applying runs after the flush, so a dialog's
 // own watcher has read the opener first.
+// A native `<dialog>` gives focus back to its opener when it closes, before the page is live again, and the browser
+// skips an inert element: the opener seen when the first modal opened is focused once the page is restored.
+let firstOpener: HTMLElement | null = null;
 watch(
   stack,
-  () => {
-    if (stack.value.length === 0) restoreInert();
-    else setTimeout(applyInert, 0);
+  (now, before) => {
+    if (now.length === 0) {
+      restoreInert();
+      const active = document.activeElement;
+      // Focus is "lost" on the body, or still on a control of the dialog that just closed.
+      const lost = active === null || active === document.body || active.closest("dialog:not([open])") !== null;
+      if (firstOpener?.isConnected && lost) firstOpener.focus({ preventScroll: true });
+      firstOpener = null;
+      return;
+    }
+    if (before.length === 0) {
+      const active = document.activeElement;
+      firstOpener = active instanceof HTMLElement && active !== document.body ? active : null;
+    }
+    setTimeout(applyInert, 0);
   },
   { flush: "sync" },
 );
