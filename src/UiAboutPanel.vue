@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, getCurrentScope, onScopeDispose, ref } from "vue";
 
+import "./aboutPanel.css";
 import "./shell/shell.css";
 import { buildAboutDiagnostics, type AboutRow } from "./shell/aboutDiagnostics";
 import { copyText } from "./shell/clipboard";
@@ -91,41 +92,3 @@ if (getCurrentScope() !== undefined) onScopeDispose(() => clearTimeout(timer));
     </div>
   </div>
 </template>
-
-<style>
-.ui-about {
-  display: grid;
-  gap: 1rem;
-}
-.ui-about__brand {
-  display: grid;
-  justify-items: center;
-  gap: 0.25rem;
-  text-align: center;
-}
-.ui-about__logo img {
-  width: 5rem;
-  height: 5rem;
-}
-.ui-about__name {
-  margin: 0;
-  font-size: 1.25rem;
-}
-.ui-about__tagline,
-.ui-about__mission {
-  margin: 0;
-}
-.ui-about__tagline {
-  font-weight: 600;
-}
-.ui-about__replay,
-.ui-about__copy {
-  min-height: 44px;
-  padding-inline: 1rem;
-}
-.ui-about__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-</style>
