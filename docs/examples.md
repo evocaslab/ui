@@ -44,7 +44,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [MovableDialog, DialogTitle](#movabledialog-dialogtitle) | A v-dialog whose title bar drags it and expands it to full screen; texts and icons are configurable. | `MovableDialog`, `DialogTitle`, `uiDialogConfigKey` |
 | [useModalStack, stacked dialogs](#usemodalstack-stacked-dialogs) | Open dialogs form one stack: a dialog opened over another sits above it, Esc closes only the top one and focus goes back down. | `useModalStack` |
 | [UiContextActions, UiContextMenu, useContextActions, UiClusterBadge](#uicontextactions-uicontextmenu-usecontextactions-uiclusterbadge) | An extra actions menu on the right mouse button, a long press and the context-menu key, always with a visible "more" button as well; and a map cluster badge that shows the count only. Fits table rows, cards, map points and tags. | `UiContextActions`, `UiClusterBadge` |
-| [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAuthCard](#uiformdialog-uidetailsdialog-uiaboutdialog-uiauthcard) | The ready dialogs and card of an app: a form dialog with Cancel, one primary action and an unsaved-changes guard; a read-only details view in sections; an About dialog with the build rows; the card of a sign-in page. | `UiFormDialog`, `UiDetailsDialog`, `UiAboutDialog`, `UiAuthCard` |
+| [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard) | The ready dialogs and card of an app: a form dialog with Cancel, one primary action and an unsaved-changes guard; a read-only details view in sections; an About dialog with the build rows, or with a `brand` the branded UiAboutPanel (logo, tagline, mission, basic or full rows, Copy diagnostic info); the card of a sign-in page. | `UiFormDialog`, `UiDetailsDialog`, `UiAboutDialog`, `UiAboutPanel`, `UiAuthCard` |
 | [useBusy, useScrollLock, useNativeDialog](#usebusy-usescrolllock-usenativedialog) | Composables for app chrome: an in-flight counter with a show delay and a minimum hold (pairs with UiBusyOverlay), a page scroll lock that nested holders share, and a driver for a native <dialog>. Consumers' tests get jsdom stand-ins for the dialog from @evocaslab/ui/testing (installDialogStandIns). | `useBusy`, `createBusy`, `useScrollLock`, `useNativeDialog` |
 | [RouteAnnouncer](#routeannouncer) | A polite live region that says the new page title after a client-side navigation. | `RouteAnnouncer` |
 | [UiListSkeleton, UiLogoLoader](#uilistskeleton-uilogoloader) | Skeletons shaped like the table, cards or board, and an animated loader around the app's own SVG logo. | `UiListSkeleton`, `UiLogoLoader` |
@@ -2461,11 +2461,11 @@ const items: RowActionItem[] = [
 </template>
 ```
 
-## UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAuthCard
+## UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard
 
-The ready dialogs and card of an app: a form dialog with Cancel, one primary action and an unsaved-changes guard; a read-only details view in sections; an About dialog with the build rows; the card of a sign-in page.
+The ready dialogs and card of an app: a form dialog with Cancel, one primary action and an unsaved-changes guard; a read-only details view in sections; an About dialog with the build rows, or with a `brand` the branded UiAboutPanel (logo, tagline, mission, basic or full rows, Copy diagnostic info); the card of a sign-in page.
 
-Exports: `UiFormDialog`, `UiDetailsDialog`, `UiAboutDialog`, `UiAuthCard`
+Exports: `UiFormDialog`, `UiDetailsDialog`, `UiAboutDialog`, `UiAboutPanel`, `buildAboutDiagnostics`, `UiAuthCard`
 
 Keyboard:
 
@@ -2484,7 +2484,7 @@ Accessibility:
 ```vue
 <script setup lang="ts">
 import { reactive, ref } from "vue";
-import { UiAboutDialog, UiAuthCard, UiDetailsDialog, UiFormDialog, UiPasswordField, useUnsavedGuard } from "@evocaslab/ui";
+import { UiAboutDialog, UiAboutPanel,UiAuthCard, UiDetailsDialog, UiFormDialog, UiPasswordField, useUnsavedGuard } from "@evocaslab/ui";
 import type { DetailSection } from "@evocaslab/ui";
 
 const editing = ref(false);
@@ -2531,9 +2531,19 @@ const signedIn = ref("");
     <template #actions><v-btn variant="text">Edit</v-btn></template>
   </UiDetailsDialog>
 
-  <UiAboutDialog v-model="about" :page="{ version: '1.4.0', build: 'a1b2c3', date: '2026-11-02' }" :server="{ version: '1.4.0', build: 'a1b2c3' }">
+  <UiAboutDialog
+    v-model="about"
+    :brand="{ name: 'My app', tagline: 'Plain and quick', mission: 'Make the daily work lighter.' }"
+    detail="full"
+    :rows="[{ label: 'Environment', value: 'staging' }]"
+    :page="{ version: '1.4.0', build: 'a1b2c3', date: '2026-11-02' }"
+    :server="{ version: '1.4.0', build: 'a1b2c3' }"
+  >
     <p>Licensed under MIT.</p>
   </UiAboutDialog>
+
+  <!-- The same content without a dialog, for an /about page. -->
+  <UiAboutPanel :brand="{ name: 'My app', tagline: 'Plain and quick' }" :page="{ version: '1.4.0', build: 'a1b2c3' }" />
 
   <UiAuthCard title="Sign in" icon="mdi-lock-outline" submit-label="Sign in" @submit="signedIn = 'Signed in.'">
     <template #brand><strong>My app</strong></template>
