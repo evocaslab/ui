@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `toastErrors(history, max = 5)` (B-261204-problem-report-toast-errors): turns the error lines of
+  `useToasts().history` into the problem report's "Recent errors" (oldest first, other kinds skipped); the
+  problem-report demo uses it.
 - "Report a problem" in the About panel (B-261204-problem-report, shell v2 slice 7): `UiAboutPanel` and `UiAboutDialog`
   take `reportable` (the app passes `problemReportAvailable({ submit, issueUrl })`) to show the button, which emits
   `report` for the app to open `UiProblemReport`, and `source` (a `ProblemReportSource`) so "Copy diagnostic info"

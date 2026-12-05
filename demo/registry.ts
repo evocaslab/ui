@@ -1141,8 +1141,8 @@ const entries: readonly DemoPage[] = [
     group: "Feedback",
     title: "UiProblemReport, buildProblemReport",
     summary: "A \"Report a problem\" dialog prefilled with version, page, user, browser and recent errors (every field can be unticked, secrets are redacted); the app sends it through its own submit callback, or the user copies it or opens a prefilled issue link.",
-    exports: ["UiProblemReport", "buildProblemReport", "problemReportFields", "problemReportAvailable", "tickedErrors", "redactSecrets", "issueLink"],
-    advanced: ["buildProblemReport", "problemReportFields", "problemReportAvailable", "tickedErrors", "redactSecrets", "issueLink"],
+    exports: ["UiProblemReport", "buildProblemReport", "problemReportFields", "problemReportAvailable", "tickedErrors", "toastErrors", "redactSecrets", "issueLink"],
+    advanced: ["buildProblemReport", "problemReportFields", "problemReportAvailable", "tickedErrors", "toastErrors", "redactSecrets", "issueLink"],
     examples: ["ProblemReportExample.vue"],
     keyboard: [
       "Tab: What happened, What did you expect, the disclosure (Enter or Space opens it), each tick box (Space toggles), Copy as text, Close, Send report.",
