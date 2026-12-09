@@ -1,0 +1,36 @@
+# The repo dossier: which documents explain this repo. Checked by `dossier check` (evocaslab/dossier).
+# Each part: `present` with its paths, or `exempt` with a reason. `dossier new <part>` writes a template.
+schema: 1
+kind: library
+parts:
+  identity:
+    present: [brand/brand.yaml, brand/BRAND.md, DESIGN.md]
+  purpose:
+    present: [README.md]
+  reasoning:
+    present: [docs/decisions/, docs/boundaries.md]
+  design:
+    present: [ARCHITECTURE.md, docs/user-stories.md]
+  contract:
+    present: [README.md, CHANGELOG.md, docs/components.md, docs/examples.md]
+  trust:
+    present: [LICENSE, NOTICE, docs/security.md]
+  help:
+    exempt: one maintainer and no outside contributions yet; the README Develop section covers setup
+  agents:
+    present: [AGENTS.md, skills/ui/SKILL.md]
+boundaries: # the rules of docs/boundaries.md: src/ imports only its peers, never the demo or tests, never fetches
+  cmd: [bash, scripts/boundaries.sh]
+masthead: # the README top block; `dossier masthead --write` regenerates it, CI and the gate fail on drift
+  logo: brand/logo-full-en.svg
+  logo_dark: brand/logo-full-en-dark.svg
+  logo_animated: brand/logo-animated.svg
+  alt: "ui: shared Vue components"
+  height: 64
+  tagline: Accessible Vue 3 components, one set for every app.
+  repo: evocaslab/ui
+  badges: [license] # no ci badge: the dossier builds it for ci.yml, this repo's workflow is check.yml
+  links:
+    - {text: Docs, url: "https://docs.evocaslab.com/ui/"}
+    - {text: Brand kit, url: brand/BRAND.md}
+    - {text: Changelog, url: CHANGELOG.md}

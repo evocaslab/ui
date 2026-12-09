@@ -1,0 +1,579 @@
+# Changelog
+
+All notable changes to this library. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versions: [SemVer](https://semver.org/) (breaking = major, minor while `0.x`).
+Every major version carries a __Migration__ line: what a consumer changes to upgrade.
+
+## [Unreleased]
+
+## [0.66.0] - 2026-12-07
+
+### Added
+
+- `UiCopyButton` (B-261207-copy-button-label-and-focus): `text` shows words next to the icon (the accessible name
+  contains them), `value` may be a sync or async function called on click (a throw or rejection is a failed copy), and
+  `show-error` shows the failure text next to the button until the next click. The icon-only default looks as before;
+  a click while a copy is still running is now ignored.
+- Static layer (B-261206-ui-chart-static-element): `<ui-chart>` in the new opt-in `static/chart.js` and `static/chart.css`
+  makes a server-drawn chart figure interactive without Vue: tooltip, legend toggles, arrow keys with a live readout and
+  time zoom, the same behaviour as `UiChart`. Without script the figure is its SVG and a printable table. The core inside
+  is compiled from `src/chart/core.ts` (`just release-chart-build`); both files are in the manifest.
+- Docs site (B-261206-polish-docs-landing-toc): the home page describes the features in six cards with links into the
+  pages, and every component page has a "Sections of this page" list of links to its sections (reachable by keyboard, wraps on
+  a phone).
+- Entry points `@evocaslab/ui/chart/core` (the pure chart renderer, no Vue, no DOM) and `@evocaslab/ui/chart`
+  (`UiChart.vue`); each entry is tested to pull nothing outside its column and has a size budget
+  (B-261205-ui-modular-entry-points).
+- `.ui-field-row` (B-261206-polish-form-field-heights): put a field and a button in one row and the button sits on the
+  box line, has the box's height (44 px, 56 px for the filled variant) and a 0.75 rem gap. Keep hints and errors out of
+  the row's field. The form-fields demo shows both variants.
+
+- `UiHelpHint` can show a picture (B-261204-ui-hover-video-preview): the new `media` prop (type `HelpMedia`: `poster`,
+  `description`, optional `src`) puts a short muted clip or a still above the text. Loaded only on the first open; the
+  poster shows under `prefers-reduced-motion` or when the clip fails; the description is required and always visible;
+  a clip over 5 s loops and has a pause button (new shell texts `helpPause`, `helpPlay`; an app with its own full
+  `ShellText` adds them). With media the bubble is a named group and the button has `aria-expanded`. Without `media`
+  the hint is unchanged, except that focus moving into its own bubble no longer counts as leaving it.
+- Rationale records (B-261205-ui-component-rationale-records): `src/<Component>.why.md` (front matter checked against
+  `docs/why.schema.json`: why, requirements with their test, a11y, static twin, rejected alternatives) for `UiThemeSwitch`,
+  `UiAboutPanel`, `UiCopyButton`, `UiLanguageSwitch` and `UiChartFrame`, shown as "Why" in `docs/components.md` and on
+  the docs site (both from `demo/why.ts`);
+  `tests/whyRecords.test.ts` fails a new component without a record (the 107 others sit in `tests/whyRatchet.json`, which
+  may only shrink).
+- Chart core and UiChart (B-261205-ui-chart-core): `renderChart(spec, rows)` draws bar, grouped bar, line, scatter and
+  time series as an SVG string plus a data table (pure, no dependencies, JSON Schema `src/chart/chartSpec.schema.json`,
+  contract fixtures in `src/chart/fixtures/`); `UiChart` shows it inside `UiChartFrame` with keyboard focus over points
+  and a live readout, a tooltip, legend toggles and time zoom (drag, `+`, `-`, Shift + arrows). `POINT_BUDGET` (1000,
+  from a measured redraw time, `docs/design/chart-core.md`) makes the core warn on dense data. Colours are the
+  `--ui-chart-1` ... `--ui-chart-8` tokens. The static `ui-chart` element is a separate step.
+- Command palette registry (B-261206-ui-command-palette-shared): `useCommands()` (register commands with id, label, group,
+  keywords, keys, `when`, `run`; they leave with the scope), `createRecents` (recent commands first, in memory or
+  localStorage), `useCommandPaletteKeys` (Ctrl/Cmd+K, and `/` outside fields) and `builtinCommands` (go to a page, language,
+  theme, About, user panel, report a problem, labels from the shell text). `UiCommandPalette` gains group headings, fuzzy
+  match, `when` filtering and a `recents` prop; `Command` gains `keywords` and `when`; ten new `palette*` shell texts.
+- Brand kit finish (B-261203-ui-brandkit-readme-docs-registry): `brand/README.md` lists the kit files;
+  `tests/brandLogo.test.ts` checks logo contrast on GitHub's light and dark page colours, the animated logo's size and
+  dark/reduced-motion rules, and the README `<picture>`; the README masthead is regenerated (the stale CI badge is gone); the README install line names the current tag and links the hosted
+  getting-started page.
+- One shared theme module (B-261205-ui-static-layer-rest): `src/theme/themeCore.js` (plain ES2019) holds the theme
+  rules; `theme.ts` imports it and `just release-static-build` inlines a copy into `src/static/ui.js`
+  (`tests/staticBuild.test.ts` fails when stale), so `UiThemeSwitch` and `ui-theme-switch` use the same logic.
+- README masthead (B-261203-ui-brandkit-readme-docs-registry, slice 2): the top block (logo in light and dark, the
+  animated logo unless reduced motion is preferred, tagline, licence badge, links) is generated from the `masthead:`
+  section of `dossier.yaml`; `dossier masthead --write` regenerates it, and the `check` workflow fails on drift, also on a docs-only change.
+
+- UiAboutPanel / UiAboutDialog (B-261206-about-dialog-version-changelog): the page version is a headline with the build
+  and date as a smaller line; new props `changelog` (`{ version, date?, items[] }[]`, type `ChangelogEntry`) and `appId`
+  show "What changed": entries newer than the version last seen (local storage `ui-about-seen:<appId>`) first, older
+  ones folded, an empty state for `[]`. New texts `aboutChangelog`, `aboutChangelogNew`, `aboutChangelogOlder`,
+  `aboutChangelogEmpty`.
+- Lists (B-261205-ui-refresh-paused-by-error): after three failed refreshes in a row auto-refresh pauses
+  (`list.paused`); the toolbar shows "Paused: refresh failed" with a "Try again" button (new text `paused`; the button reuses `retry`), and a
+  refresh that works resumes the interval. Decision: no new shared "editing" signal for forms; `list.editing` is that
+  signal, and a form sets it while it is dirty.
+
+- Static layer (Progress: B-261205-ui-static-layer, first slice): `@evocaslab/ui/static/ui.js` and `ui.css`, a
+  framework-free layer for generated pages. Two light-DOM custom elements that enhance markup that already works:
+  `ui-theme-switch` (radio inputs; same storage key and `data-theme` as `UiThemeSwitch`) and `ui-copy` (a button that
+  copies a target's text). Under 12 KB of script (a test holds it), no dependencies, no network. Docs:
+  `docs/static-layer.md`; demo page `demo/static-layer.html`.
+- `@evocaslab/ui/static/manifest.json` (Progress: B-261205-ui-static-layer-rest): sha256 and size of the four static
+  files so a vendored copy can be checked; `just release-static-manifest` regenerates it and a test fails when stale.
+  `ui-copy` stays hidden until defined (`:not(:defined)`).
+- Static layer `ui-about` (Progress: B-261205-ui-static-layer-rest): a button that opens a native `<dialog>` as a
+  modal; without script the dialog's content shows inline. `ui.js` and the manifest changed with it.
+- Static layer language picker (Progress: B-261205-ui-static-layer-rest): `ui.js` and `ui.css` now carry the same code
+  and rules as `language-picker.js` and `language-picker.css`, so one script and one stylesheet cover the whole static
+  layer. The separate files stay and still work; loading both is safe (`data-ui-lang-ready` on `<html>` stops a second
+  start). A test keeps the copies equal.
+- Docs site (Progress: B-261129-docs-live-example-states): `demo/registry.ts` pages may list `states`; `tests/demo.test.ts`
+  fails when a listed state has no element marked `data-demo-state` in the page's examples. First slice: the banner
+  (info, warning, error, dismissible), busy overlay (idle, busy) and list dashboard (widget error; loading, empty,
+  no-results and error blocks of `UiListState`). Second slice: the form fields page (error, disabled).
+- `themePanelInitScript(key?)` (Progress: B-261205-ui-advanced-theme-control, first paint): a blocking `<head>` script
+  that paints the remembered `UiThemePanel` choice (theme, colour scheme and colour variables, light and dark OS)
+  before the app starts; `UiThemePanel` and `applyStoredPanelValue` keep its cache (`<key>.paint`) current and Reset
+  removes it. Like `themeInitScript`, a strict CSP needs the script's sha256 hash.
+- `UiThemePanel` (Progress: B-261205-ui-advanced-theme-control, the kit part; adopting it in the apps is still open):
+  a "Theme and colors" panel with light, dark or follow-system mode, nine named presets (each is light or dark and the
+  mode filters the list), seven accent swatches with visible names, a custom accent and a custom background that are
+  applied only when they read at WCAG AA (otherwise a polite warning and the nearest passing colour), a live preview and
+  Reset to the brand default. `defaults` is a plain object (`preset`, `accent`, `allowedPresets`, optional `mode`) an
+  app fills from its brand config; the choice is bound with `v-model`, remembered in `localStorage` under `storageName`
+  and written to the page as `data-theme`, `color-scheme` and the `--ui-paper`, `--ui-surface`, `--ui-ink`,
+  `--ui-muted`, `--ui-border-strong`, `--ui-primary`, `--ui-primary-text` and `--ui-on-primary` variables
+  (`applyStoredPanelValue` applies the remembered choice at app start without the panel). Texts in English, Ukrainian
+  and Russian through `locale`; `text` and `uiThemeConfigKey.panelText` override single strings. The contrast helpers
+  (`contrastRatio`, `checkContrast`, `nearestPassing`) are exported too. `UiThemeSwitch` is unchanged.
+- The auto-refresh interval is part of a saved view (B-261204-ui-saved-view-auto-refresh): `list.autoRefresh` (a
+  `Ref<number>`, the `autoRefresh` option's ref when the app passes one) is saved with a view (`SavedLayout.autoRefresh`),
+  applying a view that has one sets it, and changing it marks the view changed (`ViewChange` gains `"refresh"`, list
+  text `changeRefresh`). A view saved before this keeps the user's current interval. `UiRefreshButton` takes `v-model`
+  (seconds): then it only shows and changes the value and the app polls (the list does); without it nothing changes.
+  A refresh the user starts is announced politely as "Updated 12:41" (a `role="status"` region, never on a timer tick).
+  Hidden-tab pause, refresh on return and skipping a tick while a request runs already existed and now have tests.
+  Decision: no "paused by error" state; a failed refresh marks the list stale and the next tick retries.
+- `e2e/a11y-audit.spec.ts` and `docs/a11y-audit.md` (B-261129-a11y-audit-all-components): axe with contrast on every
+  demo page's opened states (light and dark), Escape with focus return, and a Tab walk with visible-focus checks.
+
+### Fixed
+
+- `copyText` gives focus back to the element that had it after the textarea fallback (plain http, desktop webviews).
+- `UiConfirmDialog` (B-261206-polish-dialog-action-row): its action row now has the same tint and top line as the
+  other dialogs' (the rule missed it because the row sits inside the dialog's `<form>`).
+  `e2e/dialog-action-row.spec.ts` checks the line and the body-above-row order in the confirm, form and details
+  dialogs at 360 and 1280 px, also in forced colours.
+- `UiSortChips` (B-261206-polish-list-toolbar): inside the list toolbar its chips and the "Add sort level" select keep
+  the toolbar's 0.5 rem gap (they sat 0.25 rem apart); outside a toolbar the gap is unchanged.
+  `e2e/list-toolbar-even.spec.ts` measures one height and one gap for every toolbar control at 1280 and 360 px.
+- `UiListPager` (B-261206-polish-pagination): the row count, the page buttons and the page-size select keep at least
+  1rem between them on one row (they sat 8 px apart); `e2e/pager-gap.spec.ts` measures the gaps at 1280 and 360 px and
+  checks the page label on the first, a middle and the last page.
+- Docs (B-261206-docs-examples-clip-popups): a menu that opens inside an example (the language picker) is no longer cut
+  off by the example frame; `e2e/example-popups.spec.ts` opens the menus of the `locale` and `theme` pages at 375, 760 and
+  1280 px.
+- `UiFileInput` disabled or busy no longer fades the whole zone (opacity 0.6 pushed the hint text under AA contrast,
+  found by axe on the new state examples, B-261129-docs-live-example-states): the zone keeps its text colour, gets a
+  dotted border and `cursor: not-allowed`, and the disabled button dims itself.
+- While any modal dialog is open (`MovableDialog`, `useModalStack`) the page behind it is `inert`: no focus, no clicks
+  and out of the accessibility tree, so a screen reader no longer reaches the page's banner and sections beside the
+  dialog's (B-261205-a11y-about-dialog-landmarks). Hand-made modals get it through `useModalStack`.
+- The danger item of `UiContextMenu` is readable on a dark surface (its fallback red is now `light-dark(#b3261e,
+  #ffb4ab)`).
+- A field (`.ui-field`, so `UiQuantityField` too) in a content-sized flex row no longer collapses its input to 0 px: it
+  keeps `min-inline-size: min(8rem, 100%)`.
+
+### Fixed
+
+- `UiListToolbar` (B-261206-polish-list-selection-and-view-button): from 820 px the folded "View" button of the layout
+  options no longer shows as a stretched, row-high button next to the Views group; it shows below 820 px only, at the
+  control height.
+
+## [0.65.0] - 2026-12-05
+
+### Added
+
+- Shell v2 demo and matrix (B-261204-shell-v2-demo-and-release, shell v2 slice 8): the app-shell demo page has a menu
+  mode switcher (full, compact, hover, hidden), a side switcher (start, end) and the phone tab bar from `navTabs`;
+  `e2e/shell-matrix.spec.ts` shoots the frame at 320, 390, 768 and 1280 px in light and dark (both sides on every
+  band, all four modes at 1280 px). __Migration__ for the shell v2 release: `menu="expanded"` and `menu="rail"` become
+  `full` and `compact`; a menu between 600 and 1023 px is now the `hover` icon rail, not the drawer (set
+  `bands.tablet` to the desktop edge to keep the old layout); the `aside` around the menu is a `div` (a test that
+  selects `aside` selects the `nav` landmark instead).
+- `UiStaleTabNotice` (B-261205-stale-tab-notice): a polite `role="status"` notice that the tab's data is older than the
+  server's, with Refresh and Dismiss (`refresh` / `dismiss` events; `message`, `refreshLabel`, `dismissLabel` props). It
+  never fetches; Dismiss lasts until `stale` goes false and true again.
+- `UiSecurityPanel` (B-261205-security-panel): the account-security section as three `UiSettingsCard`s (sign-in factors
+  with `UiCredentialList`, signed-in devices, recovery codes with `UiRecoveryCodes`) under the second-factor banner;
+  props only, events out (`revoke-session`, `generate-codes`, and the parts' own), an empty sentence per section
+  without data, and slots `factors`, `sessions`, `recovery`. New exported type `UiSession`, shell texts `sec*`.
+- `UiUserMenu` panel v2 (B-261204-user-panel-v2, shell v2 slice 5): the panel follows one order (identity, access
+  summary, account slot, preferences, Help, versions, update prompt, Sign out). New `access` prop (`{ groups,
+  permissions }`: group chips and an "N permissions" disclosure), Help rows that show when their event has a handler
+  (`@shortcuts`, `@about`, `@report`; `shortcutsKeys` is the hint), `placement="menu"` and `compact`. New shell texts
+  `userGroups`, `userPermissions`, `userShortcuts`, `userAbout`, `userReport`. `UiAppShell` takes
+  `userPlacement="bar" | "menu"`: `menu` puts the `user` slot in the menu foot on desktop (its slot props are now
+  `placement` and `collapsed`; pass them to `UiUserMenu`). On a phone the bar's panel spans the width. All additive;
+  the default stays the bar.
+
+- `toastErrors(history, max = 5)` (B-261204-problem-report-toast-errors): turns the error lines of
+  `useToasts().history` into the problem report's "Recent errors" (oldest first, other kinds skipped); the
+  problem-report demo uses it.
+- "Report a problem" in the About panel (B-261204-problem-report, shell v2 slice 7): `UiAboutPanel` and `UiAboutDialog`
+  take `reportable` (the app passes `problemReportAvailable({ submit, issueUrl })`) to show the button, which emits
+  `report` for the app to open `UiProblemReport`, and `source` (a `ProblemReportSource`) so "Copy diagnostic info"
+  copies `buildProblemReport(source).text` (secrets redacted) in place of the version rows. Without either, nothing
+  changes. The user panel's Help row ("Report a problem", shown when the app listens for `@report` on `UiUserMenu`)
+  landed with user panel v2, which completes the four entry points.
+- Shell bands, `side` and the tab bar from the menu definition (B-261204-shell-bands-and-side, shell v2 slice 1):
+  `UiAppShell` has three width bands (`bands`, default `{ tablet: 600, desktop: 1024 }`; `breakpoint` stays as the alias
+  of `bands.desktop`). __Behaviour change:__ from 600 to 1023 px the menu is now the `hover` icon rail in the page, whatever
+  the saved mode (it was the drawer): hover (150 ms / 300 ms) or keyboard focus widens it over the page, Esc and a press
+  outside close it; there is no menu button, pin or mode chooser on a tablet. A `hidden` menu stays a drawer there, and
+  below 600 px nothing changes. To keep the old split set
+  `:bands="{ tablet: 1024 }"`. New `side="end"` mirrors the menu with logical properties (the drawer slides in from the
+  end side, a right-to-left language flips it back); the DOM and focus order are unchanged. `NavItem.tabbar: true` plus
+  `navTabs(groups)` (at most five, a dev warning for more) and the new `tabs`, `tabActive`, `tab-icon` and `navigate`
+  of `UiAppShell` build the phone tab bar from the same list as the menu (shell text `navTabs`: "Sections"); a `tabbar`
+  slot still replaces it.
+- About panel v2 (B-261204-about-panel-v2, shell v2 slice 6): `UiAboutPanel` (brand header with `logoSrc`, `tagline`
+  and `mission`; the version rows; `detail="basic"` or `"full"` with extra `rows` for staff; "Copy diagnostic info" copies
+  the rows as text; an `animated` logo can be replayed, and under reduced motion shows `stillSrc` with no replay
+  button). `UiAboutDialog` shows it when given a `brand`. New exports `UiAboutPanel`, `buildAboutDiagnostics`, the types
+  `AboutRow`, `AboutDiagnosticsInput`, and shell text `aboutReplay`, `aboutCopy`, `aboutStaff`.
+- Docs site (B-261129-docs-nav-menu): the drawer groups the pages by the new `group` field of `demo/registry.ts`
+  (collapsible groups, the current page's group open, search opens every matching group); the desktop drawer, hidden
+  by a Vuetify `v-model` default, is shown again. No library change.
+- Demo and docs site: example sources and the Getting started snippets are syntax-highlighted at build time
+  (B-261129-docs-code-highlight; Shiki in the demo's Vite build, a dev dependency only, no runtime highlighter and no
+  change to the package's `dependencies`). Token colours meet AA contrast in light and dark and follow the system
+  colours in forced-colours mode (`e2e/code-highlight.spec.ts`); the Copy button still copies plain text.
+
+- Shell menu modes and preferences (B-261204-shell-menu-modes-and-prefs, shell v2 slice 2): `UiAppShell` has four menu
+  modes: `full`, `compact`, `hover` (icons that widen over the page after 150 ms of hover or at once on keyboard focus,
+  with a pin that switches to `full`) and `hidden`. The foot's collapse row becomes a mode chooser (a disclosure over
+  four radio buttons); `[` switches between the last two modes. The mode is remembered through a new `prefs` prop, a
+  `ShellPrefsStore` (`read`, `write(value, version?)`, optionally async like `PinsStore`); the default
+  `browserShellPrefsStore` uses `ui.shell.<key>.v2` and reads the v1 key `ui.rail.<key>.v1` once. New exports
+  `useShellPrefs`, `browserShellPrefsStore`, `normalizeMode`, `DEFAULT_SHELL_PREFS`, the types `ShellMode`, `ShellSide`,
+  `ShellPrefs`, `ShellPrefsStore`, `UseShellPrefs`, and shell text `navModeButton`, `navModeGroup`, `navModeFull`,
+  `navModeCompact`, `navModeHover`, `navModeHidden`, `navPin`, `navModeShortcut`. __Migration__: `menu="expanded"` and
+  `menu="rail"` still work but are deprecated aliases of `full` and `compact` (removed in a later minor); the shell's
+  own collapse row (`data-testid="nav-toggle"`) is replaced by the chooser (`nav-mode`) when the shell is used.
+- Roving focus, skip links and switchable shortcuts (B-261204-nav-roving-focus-and-skip-links, shell v2 slice 4):
+  `UiNav` is one Tab stop (the last focused entry, else the current one, else the first); Up/Down/Home/End move over
+  links and group buttons, Right opens a closed group or entry (focus stays) or moves into an open one, Left closes it
+  or moves to the parent, and typing letters jumps to the next entry that starts with them. `UiAppShell` adds "Skip to
+  menu" (text `skipToMenu`; it opens a closed drawer first; exposed `focusMenu`) after "Skip to content", and the menu
+  wrapper is a `div` with `role="group"` instead of an `aside` (the `nav` is the landmark; a consumer or test that
+  selected `aside` now selects `.ui-shell__rail`). The shortcut registry has `singleKeys` (single-key bindings can be
+  switched off, WCAG 2.1.4; `UiShortcutsHelp` shows the switch, text `shortcutsSingleKeys`), and new `isSingleKey` and
+  `ariaKeyshortcuts`; the shell's search button sets `aria-keyshortcuts` from `searchKeys`.
+- Report a problem (B-261204-problem-report, shell v2 slice 7): `UiProblemReport` (dialog) and the pure
+  `buildProblemReport()`, `problemReportFields()`, `issueLink()`, `redactSecrets()`, `tickedErrors()` and
+  `problemReportAvailable()`. The report prefills app, version, page (only allow-listed query keys), user (email only
+  when the app passes one), browser, viewport, language, time zone, colour scheme, reduced motion, time and optional
+  recent errors; every field is a tick box; `token=`, Bearer, JWT and long base64 values become `[redacted]`. The app
+  sends through its `submit(report)` callback (the library never posts); without it the dialog offers "Copy as text"
+  and a prefilled `issueUrl` link, cut to 6000 characters with a note. `UiErrorSnack` takes `reportable` (a "Report"
+  button, emits `report`) and `UiErrorPage` takes `"report"` in `actions` (emits `report`); both are off by default.
+  New shell text `report`, `problemTitle` ... `problemCut` (override `problemTitle` to rename the dialog).
+
+- `UiRelativeTime` shows the exact time on tap (B-261130-relative-time-tap-exact): a toggletip, so a phone, which has no
+  hover, gets it. A tap or Enter/Space opens a `role="tooltip"` bubble in the given `timeZone`; a second tap, Escape or
+  a tap outside closes it; a tap never reaches a clickable row around the time. The exact time is also the native
+  `title` while the bubble is closed, and coarse pointers get a 44 px touch target without a layout change.
+  __Behaviour change:__ the bubble is no longer `aria-hidden` (it is `role="tooltip"`, linked by `aria-describedby`
+  while open).
+- `UiStatCard` `variant="header"` (B-261130-stat-card-header-variant): the `icon` slot becomes a tonal avatar in a title
+  row above the value; the accent reads `--ui-stat-accent`, `--ui-stat-attention-accent` (default `--ui-error`) and
+  `--ui-stat-error-accent`; the avatar gets a border in forced colours. The default variant is unchanged (additive).
+- Nav icons, children and badge roll-up (B-261204-nav-icons-nesting-rollup, shell v2 slice 3): `NavGroup` and
+  `NavItem` take `icon` (a key for the new `group-icon` slot and the existing `icon` slot); an item takes one level of
+  `items` (a link plus a toggle button with `aria-expanded`, not an ARIA menu; the parent of the current child opens).
+  Badges have a `badgeKind` (`count` for a number, `dot` for text) and `rollUp: false` opts an entry out. A closed
+  group, a parent with closed children and every group in the rail show the summed count (`99+` above 99, a dot when
+  only dots are inside); the full number is in the accessible name ("Work, 5 new inside"), no live region. A child the
+  user may not see adds nothing. New `rollUpBadges`, `capBadge`, `activeNavParentId` and shell text `navRolledUp`,
+  `navRolledDot`, `navToggle`. A text badge without `badgeKind` is now shown as a dot (its text stays the screen-reader
+  name); set `badgeKind: "count"` to keep showing it. Badges now have a border, so they stay visible in forced colours.
+- `UiRelativeTime` shows the exact time on tap (B-261130-relative-time-tap-exact): a tap or Enter/Space toggles the
+  `role=tooltip` bubble, a second tap, Escape or a tap outside closes it, `title` stays, the touch target is 44 px high
+  and a click on the time does not reach a clickable row.
+- Extra actions menu and cluster badge (B-261204-ui-extra-menu-on-right-click-and-long-press): `UiContextActions`
+  (wrapper), `UiContextMenu` (role=menu at a point) and `useContextActions` (the triggers) open a menu of
+  `RowActionItem`s on the right mouse button, a 500 ms touch long press (cancelled by movement) and the context-menu
+  key or Shift+F10, with a visible "more" button as the always-available path; the browser menu is suppressed only on
+  the opted-in element. `UiClusterBadge` shows a count (99+ cap) with the plural-aware sentence as its name and
+  tooltip. New shell text keys `contextMenu`, `contextMore`, `clusterBadge`. Catalog page `context-actions`. Fits
+  table rows, cards, map points and tags.
+- `UiConfirmDialog` `guard` (B-261130-confirm-dialog-close-guard): an async guard is asked only once while it is pending;
+  tests for every cancel path and a demo example (unsaved changes that ask a second question).
+- Settings pages (B-261204-ui-settings-page-layout-and-saving): `UiSettingsCard` carries the one saving rule (`mode="auto"`
+  saves on change with a visible "Saved" and Undo; `mode="explicit"` is an `autocomplete="off"` form with one Save, for a
+  secret); `UiPageSettings` gains `dirty` with an "Unsaved changes" bar (`save`, `discard`), two columns of cards above
+  1000 px and a section list that wraps long labels; `UiTextField` kind `newEmail` (`autocomplete="off"`); help text
+  uses a muted colour at 14 px, no opacity; an "Account" example on the page-templates page. New text keys `save`,
+  `saving`, `saved`, `undo`, `unsaved`, `discard` in `uiPageConfigKey`.
+- `UiRelativeTime` shows the exact time on tap (B-261130-relative-time-tap-exact): a toggletip, so a phone, which has no
+  hover, gets it. A tap or Enter/Space opens a `role="tooltip"` bubble in the given `timeZone`; a second tap, Escape or
+  a tap outside closes it; a tap never reaches a clickable row around the time. The exact time is also the native
+  `title` while the bubble is closed, and coarse pointers get a 44 px touch target without a layout change.
+  __Behaviour change:__ the bubble is no longer `aria-hidden` (it is `role="tooltip"`, linked by `aria-describedby`
+  while open).
+- `UiPinnedLinks`: arrow keys, Home and End step between the pin links (B-261203-ui-pinned-pages-component); a test
+  that Enter is left to the link, and tablet-width (768 px) baselines in light and dark (B-261204-pinned-links-arrows-tablet).
+- Brand kit (B-261203-ui-brandkit-readme-docs-registry, slice 1): a dark-theme full logo used by the README through
+  `<picture>` (the wordmark was dark on dark), and an animated logo that honours `prefers-reduced-motion`.
+
+## [0.64.0] - 2026-12-04
+
+### Added
+
+- Concentric radii rule (B-261201-ui-nested-radius-tokens, first slice): `DESIGN.md` names the nested-corner formula
+  and its floor; `tests/radiusLiterals.test.ts` keeps the count of literal radii in `src/` from growing; the card
+  variant of `UiCollapsible` reads `--ui-card-radius` (fallback 8px, no visual change).
+- `UiListToolbar` "More filters (n)" (B-261203-saved-views-panel-v2, slice 6): once some filters are hidden through the
+  shown-filters chooser, its button reads "More filters (n)" with the number of hidden ones, else "Shown filters". A
+  filter holding a value stays on, so a value is never invisible. New text key `moreFilters` (English, Ukrainian,
+  Russian).
+- `UiAppShell` hidden menu mode, reveal on hover (B-261203-ui-nav-hover-reveal-mode): wide, `menu="hidden"` leaves one
+  menu button in the bar; hover (opens after 150 ms, closes 300 ms after the pointer left the button and the panel) or
+  keyboard focus on it opens the full menu as an overlay that neither pushes nor locks the page. A tap or click
+  toggles it (no hover on touch), Enter on a revealed panel keeps it open and moves in, Esc and a press outside close
+  it, and no focus is trapped. Narrow it stays the modal drawer. Same `menu` value and stored setting as before.
+  __Behaviour change:__ the wide hidden panel no longer draws a scrim or makes the page inert.
+- `UiToastHistory` (B-261203-toast-history-popover): a "Notifications" button with a popover over `toasts.history`,
+  newest first (kind in words, message, relative time, repeats), a Clear button, Escape closes and returns focus;
+  shell text keys `toastHistoryEmpty` and `toastHistoryClear`.
+- Toasts (B-261203-toast-adoption-in-apps, slice 1): `pushUndo(message, undo, { label, durationMs })` for a delete
+  that can be reverted (10 s, one Undo), `history` and `clearHistory()` (the last 50 toasts, `historyMax`, kept after
+  they close), the exported type `ToastRecord`, and the rules in `docs/design/toasts.md`.
+- `UiListToolbar` has a bordered, labelled "Views" group (B-261203-saved-views-panel-v2, slice 5): the saved views menu,
+  "Reset to default" and "Copy link" moved out of the Find group into `data-group="views"` with its own roving tab
+  stop; Find keeps search, filters and chips. Shell text key `groupViews`. __Behaviour change:__ a test or app CSS that
+  looked for those buttons inside `[data-group="find"]` now finds them in `[data-group="views"]`.
+- The "Modified" badge of a saved view lists what differs (search, sort, filters, layout) and has a "Revert" button;
+  `list.changes` and `list.revertActiveView()` (B-261203-saved-views-panel-v2, slice 4).
+- `ListFilter.modes` and `list.filterApplies(key)`: a filter that names the layouts it works in is hidden from the
+  filters panel and the chips in the others (not greyed), and the app leaves it out of its query while
+  `filterApplies` is false; its value is kept for when the user returns (B-261203-saved-views-panel-v2, slice 3).
+- `UiSavedViewsMenu` says in a toast when removing the default view made another one the default (text key
+  `defaultMoved`, English, Ukrainian and Russian; B-261203-saved-views-panel-v2, slice 2). The default's star is now
+  disabled (it is "the default"), since a default can no longer be cleared.
+- Saved views always have a default (B-261203-saved-views-panel-v2, slice 1): `useSavedViews` makes the first saved
+  view the default, and removing the default makes the oldest view left the default and sets `defaultChange`
+  (the old and the new name, cleared by `dismissDefaultChange()`) so the app can say so.
+  __Migration:__ `setDefault(null)` is ignored while a view exists, so an app that offered "no default" must drop
+  that action; a list with views but no stored default now gets its first view as default when it opens.
+
+- `UiPinnedLinks` collapses on a phone (R-2612031110-9ef1, B-261203-ui-pinned-pages-component): under 40rem wide, or with
+  the new `compact` prop, the chips become one 44 px button named by the current pin (it truncates) that opens the list;
+  Escape closes it. Wider screens are unchanged.
+- Docs site (the demo, not the package; R-2612011241-a810): a getting-started guide at `#/getting-started`, a GitHub
+  link in the header, "View source on GitHub" per example and per component, "Edit this page on GitHub" per page, a
+  changelog link, a Copy button on every code sample (`UiCopyButton`), section ids for deep links
+  (`#/<slug>#keyboard`) with scroll restore on back and forward, a skip link, and `/` to jump to the component filter.
+  The theme switch is now the library's `UiThemeSwitch` with `useTheme` (light, dark or system, remembered), the
+  tooltip the library's `UiTooltip`. `e2e/site-header.spec.ts` checks the theme menu opens in full below the app bar,
+  the skip link and a section deep link.
+- Docs site: the changelog as a page, `#/changelog` (CHANGELOG.md read at build time and parsed by the library's
+  `parseChangelog`, no runtime fetch), with an id per version (`#/changelog#0.63.0`); the drawer links it beside the
+  guides (B-261201-docs-changelog-page, R-2612011438-572f).
+- Docs site: a "#" link beside each section heading of a component page ("Link to Keyboard"), so a section link can be
+  copied; the home search also matches prop names (kebab or camelCase, "headingLevel" finds UiCollapsible) and event
+  names, and lists matching guides (B-261201-docs-section-links-and-search, R-2612011438-572f).
+
+### Fixed
+
+- Docs site: a reader who chose dark no longer sees a light frame while the site loads: `theme-init.js` (the library's
+  `themeInitScript`, served as a file so the site's `script-src 'self'` allows it) sets the theme in `<head>` before
+  the first paint (B-261201-docs-theme-flash-and-changelog-page, R-2612011438-572f).
+
+## [0.63.0] - 2026-11-30
+
+### Added
+
+- Toast actions: `useToasts().push({ message, actions: [{ label: "Undo", run }] })` shows a button per action before
+  the close button; a click closes the toast and runs the action once (`Toasts.act`). A toast with actions is never
+  merged with a repeat. New type `ToastAction`. For optiomni's undo bars (optiomni `B-261124-toast-action-ui-lib`).
+
+## [0.62.0] - 2026-11-29
+
+### Added
+
+- `UiStatusBar` and `UiActivityLog` (R-2611291501-efba), plain Vue without Vuetify, to show what an app is doing.
+  `UiStatusBar`: a row of "label: value" items with a tone icon each (busy spins unless reduced motion; ok, warning,
+  error and neutral differ in shape), an `end` slot, and a polite `role=status` (`announcement`) and a `role=alert`
+  (`alert`) present from the first render; a long label or value wraps instead of being cut, so the bar fits a phone
+  at 200 % text. `UiActivityLog`: entries newest first with the level as a word and an icon,
+  the time, source, message and a Details disclosure; a level filter radio group with counts, Copy log, Dismiss all
+  errors and optional Clear; texts through `labels` over `DEFAULT_ACTIVITY_LABELS`. The store `createActivityLog`
+  (push with replace by id, dismiss, `openErrors`, a `max` that never drops an open error) and `activityText` (the log
+  as text for a bug report). New entry `@evocaslab/ui/activity` with these and `UiToastHost`, `createToasts`,
+  `useToasts`, `UiCopyButton`, `copyText`, and `uiShellConfigKey` with `DEFAULT_SHELL_TEXT` (to translate the toast
+  and copy texts): none of its imports reaches `vuetify` or `vue-router` (a test walks them), and both are now
+  optional peers, so an app on this entry alone does not install them.
+
+## [0.61.0] - 2026-11-29
+
+### Added
+
+- Desktop app pieces (B-261129-app-generic-pieces), for a page that runs in a Tauri shell or a browser:
+  `createBackendCall` (`call(command, args)`: the shell's `invoke`, else an HTTP POST to `<baseUrl>/<command>`;
+  command names, args and results typed by a map; failures are `BackendError` with `kind` command, http, network or
+  decode; `shellInvoke`, `inDesktopShell`), `useFileDrop` (browser drop and picker files, or shell paths through a
+  `shell` subscription, checked by the file rules; `checkPaths`, `pathMatchesAccept`), `usePersistedRef` (JSON in
+  `browserStorage()`, memory when blocked, a value failing `validate` dropped), `createTranslator` (`t()` typed by the
+  default locale's keys, per-key fallback, `{name}` placeholders; `fillPlaceholders`, `localeParityProblems`) and
+  `expectLocaleParity` in `@evocaslab/ui/testing`. No Tauri package is a dependency: the bridge is read from
+  `window.__TAURI_INTERNALS__`, or the app passes `invoke`.
+
+- Stores: `SavedViewsStore.write` and `PinsStore.write` take an optional `version` and may return `{ version }`
+  (`StoreWriteResult`). `useSavedViews` and `usePins` pass the last returned version on the next write; when the store
+  refuses a stale write by rejecting, they set `error` and read the list again, so another device's change shows
+  instead of being lost. A store that returns nothing works as before.
+- Lists: "Shown filters" in `UiListToolbar` (with two or more filters) picks which filters the filters panel lists
+  and in what order; a filter holding a value always shows. The choice is `ListPrefs.filters` (persisted, null = every
+  filter), exposed as `list.shownFilters`, and a saved view keeps it in `SavedLayout.filters` (a view saved before
+  shows every filter). `UiColumnsMenu` takes optional `title` and `resetText` props.
+- Pins: `usePins(store?, { max })` keeps the pages a user pinned (toggle, rename, move, remove, `canPinMore`, `ready`,
+  `busy`, `error`) over a `PinsStore` (`browserPinsStore` by default, the app's server store for every device); a
+  failed write puts back the last list the store accepted. `UiPinToggle` is the pin button (`aria-pressed`; when full
+  it is `aria-disabled` and its tooltip says why).
+
+- View pins: `viewPinLocation(list, name)` gives `view:<list id>/<name>`, a pin that keeps a saved view's name, not its
+  filters, so an edit of the view reaches the pin; `parseViewPin`, `applyViewPin(location, list)` (opens it on its
+  list) and `viewPinAccess(location, list, views)` (`gone` once the view was removed, for `UiPinnedLinks`'s
+  `isAccessible`). `UiSavedViewsMenu` and `UiListToolbar` take `pins`: each saved view gets a pin button and the form a
+  "Save view and pin" button. `Pins.max` exposes the limit; new list texts `pinView`, `unpinView`, `saveViewAndPin`,
+  `pinsFull` (en, uk, ru).
+
+- `UiPinnedLinks`: the pins bar (a "Pinned pages" nav of link chips, each with a menu to rename, move earlier or
+  later, and unpin; `aria-current` on the page shown now). With `isAccessible`, a forbidden pin is hidden and a gone
+  one greyed with a "Remove them" notice; nothing is removed until the user says so. Ten new list texts (`pinsBar`,
+  `pinMenu`, `pinRename`, ...) in English, Ukrainian and Russian.
+
+- `encodeLocation` / `decodeLocation` and the `StoredLocation` type: the stored-location codec (a page id plus sorted,
+  allow-listed query keys) for the start page, pins and saved-view links. `encodeStartPage`, `decodeStartPage` and
+  `StartPageValue` stay as the same functions and type under their old names.
+
+### Fixed
+
+- `UiTabs`, `UiStartPageSetting`, `UiSetAsStartPage` and `RouteAnnouncer` import their CSS from a file
+  (`tabs.css`, `startPageSetting.css`, `setAsStartPage.css`, `routeAnnouncer.css`) instead of a `<style>` block, so a
+  webpack build (which reads `sideEffects` without the `?vue&type=style` query) no longer drops their styles. No
+  component keeps a `<style>` block (`tests/treeShaking.test.ts`).
+
+## [0.60.0] - 2026-11-29
+
+### Added
+
+- `UiColumnsMenu` reorders columns: each shown column has "up" and "down" buttons (named "Move {column} up/down",
+  focus follows the moved column), and `v-model` now holds the shown keys in the user's order; render the table's
+  columns in that order. A hidden column is listed after the one before it in `columns`, so showing it puts it back
+  there. New text keys `columnMoveUp` and `columnMoveDown` (en, ru, uk). A consumer whose model is already in
+  `columns` order sees no change until the user moves a column.
+
+### Fixed
+
+- Repo tooling: `just release` accepts HQ's gate pass for the exact tree (`hq q-gate-cached`, the pass a
+  `repos-ship` left) when this checkout has no local record, so a release after a ship no longer needs a second
+  `just q-check` (`scripts/release/gate_passed.sh`).
+- Repo tooling: `just q-integrity` counts `expect.poll(`, `expect.soft(` and `expect.element(` as assertions, so
+  turning a one-shot `expect(` into a poll no longer reads as an assertion removed.
+
+## [0.59.0] - 2026-11-29
+
+### Added
+
+- `UiAuditLog` and `useAuditLog`: the activity log every app shares, built on the list parts (`UiListToolbar`,
+  `UiListView`, `UiListState`). An app adapter gives a cursor-based `fetch` (filters, time range and cursor in; rows,
+  facets and the next cursor out), action and item-type labels (a function or a map) and `itemHref` (a link, or
+  undefined for a plain label). Shows the time in a given zone (`<time datetime>`), who, action and item, details on
+  demand per row, facet filters with counts (actor, action, item type) and a time range, Load older entries, and the
+  loading, empty and error states. New shell texts `audit*` (English defaults) (B-261127-ui-audit-log-component).
+- Demo: one data boundary (`demo/data/`) and a dev-only `?data=worst|empty|one` switch that swaps every example's
+  records for the worst-case fixture (catalogue: `docs/worst-case-data.md`), off in the public docs build; the
+  `e2e/worst-case.spec.ts` check opens every page with it at 320 px and 200 % text (B-261128-ui-worst-case-demo-data).
+
+### Fixed
+
+- `UiRelativeTime` shows the exact date and time in a bubble on keyboard focus and on a tap, not only as a hover
+  `title`; Escape closes it (only while open). The `title` attribute is gone: the accessible name keeps both forms
+  (B-261128-relative-time-keyboard).
+- `UiUserMenu` shows the initials when the avatar image fails to load, like `UiAvatar`, and tries a new `avatarUrl`
+  again; it showed a broken image before.
+- The row actions menu (`UiRowActions` as a menu) sizes its open panel to its labels (capped at 20rem): at 200 % text
+  it stayed as narrow as the table column and cut "Assign to me", "Close" and "Delete" past their buttons.
+
+- `UiErrorSnack` and `UiBanner` keep their live region (`role="alert"` / `role="status"`) in the page while empty or
+  hidden and fill it, so screen readers that skip a region inserted with its text announce the first message too
+  (B-261128-persistent-live-regions). No API change; the region is a new outer `.ui-snack-region` /
+  `.ui-banner-region` element, and attributes such as `class` still go to the visible `.ui-snack` / `.ui-banner` box.
+- `package.json` `sideEffects` is `["**/*.css"]` instead of `false`: the CSS files a component imports for their side
+  effect (`import "./shell/shell.css"`) are marked as side effects, so a bundler that honours the field for CSS
+  (webpack, esbuild) keeps them; Vite already kept them. A new check, `tests/treeShaking.test.ts`, bundles a consumer
+  that imports two components from `@evocaslab/ui` with Vite and asserts that the unused components and their CSS are
+  dropped and the used components' CSS (an imported file and an SFC `<style>` block) stays
+  (B-261127-ui-tree-shaking-check).
+
+## [0.58.0] - 2026-11-28
+
+### Fixed
+
+- Forced colours (Windows contrast themes): a selected, current, pressed or checked state no longer vanishes when the
+  browser replaces its tint with `Canvas`. The current nav and tab-bar link, the selected tab, pressed chart, list,
+  chip and set-as-start-page buttons, the checked choice segment and the selected calendar day paint the system
+  `SelectedItem` colour (with `SelectedItemText`), their focus ring moves outward so it stays visible, today's date
+  keeps a border and a selected table row gets an outline. No change outside forced colours.
+
+### Added
+
+- Elevation variables `--ui-shadow-raised` (tooltip, help hint, toast, error snack, tab-bar action),
+  `--ui-shadow-overlay` (menus, sheets, the app-shell drawer) and `--ui-scrim` (drawer backdrops), and
+  `--ui-avatar-fg` (`UiAvatar` text). Each falls back to the old value, so nothing changes until an app sets them
+  (DESIGN.md "Elevation and shapes").
+- Guards: `tests/forcedColors.test.ts` (every tinted selected-state rule has a forced-colors rule in its file),
+  `tests/rawColours.test.ts` (no raw `#hex`, `rgb()` or `hsl()` outside a `var()` fallback, with a short reasoned
+  allow list), `e2e/forced-colors.spec.ts` (tab bar, tabs and theme choice paint `SelectedItem` in a real browser)
+  and `e2e/reduced-motion.spec.ts` (with `prefers-reduced-motion: reduce`, no `ui-` element on any demo page keeps a
+  transition or animation over 10 ms).
+
+## [0.57.0] - 2026-11-28
+
+### Added
+
+- `UiCollapsible` slot `actions` (scoped `open`): buttons or links in the header row beside the trigger, rendered
+  outside the trigger button and outside the `h<n>` heading, so they never toggle the section and their names are not
+  part of the heading. With the slot, the heading and the actions sit in a `.ui-collapsible__bar` flex row (the
+  trigger takes the free width, the actions keep theirs); the `card` variant tints the whole bar. Without the slot
+  the markup is unchanged.
+- `UiFileInput` prop `dropAnywhere` (default false) and event `dragging` (boolean). With `drop-anywhere`, a file drag
+  anywhere on the page is accepted: `dragover` with files is cancelled (the browser never opens the file in place of
+  the page), a drop outside the zone goes through the same accept, size and count checks, and the zone shows its
+  drop state while files are dragged over the page. Disabled or busy, the drop is still cancelled but adds nothing.
+  `dragging` is true when a file drag enters the page (without `drop-anywhere`: the zone) and false when it leaves the
+  window, is dropped or ends, for an app's own full-page overlay. The document listeners go on unmount.
+
+## [0.56.0] - 2026-11-28
+
+### Changed
+
+- History restarted: this repository starts from one commit with this release. Earlier versions (0.1.0 to
+  0.55.0) and their tags are not in it, so an app that pins an older tag moves its pin to `v0.56.0` (no code
+  change: the package is the same as 0.55.0 plus the entries below). Their notes are folded into
+  "History before 0.56.0" at the end of this file.
+
+### Added
+
+- Public docs site at <https://docs.evocaslab.com/ui/>: the demo, built and deployed to GitHub Pages by
+  `.github/workflows/pages.yml` (SHA-pinned, deploy job only with `pages: write`), with a meta Content-Security-Policy,
+  canonical link and referrer policy added when `UI_DEMO_SITE_URL` is set; `scripts/docs/check_site.sh` checks the
+  output. `SECURITY.md` (private vulnerability reports) and `scripts/boundaries.sh` (the `docs/boundaries.md` rules,
+  run by `dossier check`). CI runs on GitHub-hosted runners only. No change to the package.
+- `useNativeDialog` option `persistent` (a boolean, ref or getter; default false): Escape and a backdrop click no
+  longer close the dialog (it gets `closedby="none"` and its `cancel` event is cancelled); a button, `close` or the
+  flag still do.
+- `installDialogStandIns`: `close` returns focus to the element that had it before `showModal`, as a browser does, and
+  Escape leaves a dialog with `closedby="none"` open.
+- `e2e/native-dialog.spec.ts`: the demo's native dialog in a real browser (focus moves in, Escape closes it, focus goes
+  back to the opener). The demo example's template ref no longer shares its name with a setup binding, which broke
+  the page in the browser.
+- `UiSelectField` takes number values: `UiSelectOption<T extends string | number>`, and the model keeps the option's
+  type (a picked `10` comes back as the number `10`, not `"10"`). Object values are not supported: use an id.
+- `UiDateField` calendar: the days of the months before and after fill the grid's edges, muted, out of the tab order
+  and hidden from screen readers; a click on one shows its month. The doc comment names the Ukrainian shell texts
+  ("Вибрати дату", "Попередній місяць", "Наступний місяць", "Закрити").
+
+### Fixed
+
+- `UiScreenGuide` now reads the stored hide choice on mount instead of in setup. A server-rendered page shows the guide
+  and hydrates without a mismatch, and a hidden choice applies before the first paint. A test that mounts a guide with
+  a stored "hidden" choice now needs `await nextTick()` before it asserts.
+- `UiSelectField` `variant="filled"` with the `end` slot or `help`: the label no longer runs under the chevron.
+- The submit hint of `UiFormDialog` and `UiAuthCard`, and the dialog title's subtitle, now set their own type size.
+  They used Vuetify typography classes: `text-caption` (gone in Vuetify 4) and `text-body-medium` (missing in
+  Vuetify 3). So each was unstyled on one of the two majors in the peer range. A test now fails on any such class in a
+  component. The demo and the tests now run on vuetify 4 and vue-router 5.
+
+## History before 0.56.0
+
+Versions 0.1.0 to 0.55.0 (November 2026) were released from an earlier history that is not part of this
+repository. In short, they built what the library is today:
+
+- Plain HTML and CSS components that work with or without Vuetify: fields (text, number, quantity, date, time,
+  colour, select, password with generator and strength meter), dialogs (form, confirm, typed confirm, native
+  dialog helpers), menus, tabs, chips, avatars, copy buttons, relative time, snackbars and a chart frame.
+- The list engine: data table, pager, load-more, selection bar with bulk actions, filters, grouping, layouts
+  and saved state, with client-side and server-side rows.
+- The app shell: navigation, user menu, theme and locale choice, bottom tab bar, screen guide, keyboard
+  shortcut registry, server-version and stale-tab prompts, and Ukrainian and English shell texts.
+- Credential parts: sign-in card, passkey buttons, TOTP setup, recovery codes and the step-up dialog.
+- Page layouts (list, detail, form, dashboard, settings) and a command palette.
+- Accessibility and keyboard tests for every component (axe on each mount, focus and key handling), the demo
+  app with generated component docs, and visual baselines in a real browser.
+
+Several components were shared from the apps that use the library, which then dropped their local copies.
+
+[0.56.0]: https://github.com/evocaslab/ui/releases/tag/v0.56.0

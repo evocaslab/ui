@@ -1,0 +1,148 @@
+/* UiHelpHint: a 24 px info button (44 px hit area on touch) and a bubble in the top layer at fixed coordinates, so
+   opening it never moves the layout and a scrolling ancestor never clips it. Colours come from the system colours
+   (Canvas / CanvasText), overridable with --ui-tooltip-bg and --ui-tooltip-fg (shared with UiTooltip). */
+.ui-help {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.ui-help__btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: help;
+}
+
+.ui-help__btn svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  fill: currentColor;
+}
+
+.ui-help__btn:focus-visible {
+  outline: var(--focus-ring, 2px solid currentColor);
+  outline-offset: var(--focus-offset, 2px);
+}
+
+/* A larger invisible hit area on a touch screen, without changing the layout. */
+@media (pointer: coarse) {
+  .ui-help__btn::after {
+    position: absolute;
+    inset: -0.625rem;
+    content: "";
+  }
+}
+
+.ui-help__bubble {
+  position: fixed;
+  inset: auto;
+  z-index: 2400;
+  box-sizing: border-box;
+  inline-size: max-content;
+  max-inline-size: min(18rem, calc(100vw - 1rem));
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  overflow: visible;
+  border: 1px solid color-mix(in srgb, var(--ui-tooltip-fg, CanvasText) 30%, transparent);
+  border-radius: 6px;
+  background: var(--ui-tooltip-bg, Canvas);
+  color: var(--ui-tooltip-fg, CanvasText);
+  box-shadow: var(--ui-shadow-raised, 0 2px 8px rgb(0 0 0 / 20%));
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.35;
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  white-space: normal;
+  animation: ui-help-in 0.12s ease-out;
+}
+
+.ui-help__bubble[hidden] {
+  display: none;
+}
+
+/* An invisible bridge over the gap: the pointer can move from the button onto the bubble without closing it. */
+.ui-help__bubble::before {
+  position: absolute;
+  inset-inline: 0;
+  block-size: 0.5rem;
+  content: "";
+}
+
+.ui-help__bubble--bottom::before {
+  inset-block-end: 100%;
+}
+
+.ui-help__bubble--top::before {
+  inset-block-start: 100%;
+}
+
+/* With media: a fixed width and 16:9 box, so the bubble is placed right before the clip has loaded. */
+.ui-help__bubble--media {
+  inline-size: min(17rem, calc(100vw - 1rem));
+}
+
+.ui-help__media {
+  position: relative;
+  display: block;
+  margin-block-end: 0.35rem;
+}
+
+.ui-help__clip {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.ui-help__text,
+.ui-help__description {
+  display: block;
+}
+
+/* The pause button sits on the clip, so showing it never changes the bubble's size. */
+.ui-help__play {
+  position: absolute;
+  inset-block-end: 0.25rem;
+  inset-inline-end: 0.25rem;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: var(--ui-tooltip-bg, Canvas);
+  color: var(--ui-tooltip-fg, CanvasText);
+  cursor: pointer;
+}
+
+.ui-help__play svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: currentColor;
+}
+
+.ui-help__play:focus-visible {
+  outline: var(--focus-ring, 2px solid currentColor);
+  outline-offset: var(--focus-offset, 2px);
+}
+
+@keyframes ui-help-in {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-help__bubble { animation: none; }
+}

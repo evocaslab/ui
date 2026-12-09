@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Static language picker</title>
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="../src/static/language-picker.css" />
+    <style>
+      body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 48rem; padding: 1rem; }
+      section { margin-block: 1.5rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Static language picker</h1>
+      <p>One script and one stylesheet, no framework. The choice is kept in localStorage and written to &lt;html lang&gt;.</p>
+
+      <section aria-labelledby="two">
+        <h2 id="two">2 languages: segmented buttons</h2>
+        <div class="ui-lang" data-ui-lang role="group" aria-label="Language">
+          <button type="button" lang="en" aria-current="true">English</button>
+          <button type="button" lang="uk">Українська</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="five">
+        <h2 id="five">5 languages: native select</h2>
+        <select class="ui-lang__select" data-ui-lang aria-label="Language">
+          <option value="en" lang="en">English</option>
+          <option value="uk" lang="uk">Українська</option>
+          <option value="de" lang="de">Deutsch</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="ar" lang="ar" dir="rtl">العربية</option>
+        </select>
+      </section>
+
+      <section aria-labelledby="twenty">
+        <h2 id="twenty">20 languages: native select</h2>
+        <select class="ui-lang__select" data-ui-lang aria-label="Language">
+          <option value="en" lang="en">English</option>
+          <option value="uk" lang="uk">Українська</option>
+          <option value="de" lang="de">Deutsch</option>
+          <option value="fr" lang="fr">Français</option>
+          <option value="pl" lang="pl">Polski</option>
+          <option value="nl" lang="nl">Nederlands</option>
+          <option value="it" lang="it">Italiano</option>
+          <option value="es" lang="es">Español</option>
+          <option value="ro" lang="ro">Română</option>
+          <option value="bg" lang="bg">Български</option>
+          <option value="lt" lang="lt">Lietuvių</option>
+          <option value="et" lang="et">Eesti</option>
+          <option value="hu" lang="hu">Magyar</option>
+          <option value="pt" lang="pt">Português</option>
+          <option value="cs" lang="cs">Čeština</option>
+          <option value="sk" lang="sk">Slovenčina</option>
+          <option value="sl" lang="sl">Slovenščina</option>
+          <option value="hr" lang="hr">Hrvatski</option>
+          <option value="sv" lang="sv">Svenska</option>
+          <option value="ar" lang="ar" dir="rtl">العربية</option>
+        </select>
+      </section>
+
+      <p>Current language: <output id="current"></output></p>
+    </main>
+    <script src="../src/static/language-picker.js"></script>
+    <script>
+      var out = document.getElementById("current");
+      out.textContent = document.documentElement.lang;
+      document.addEventListener("ui-language", function (e) { out.textContent = e.detail.lang; });
+    </script>
+  </body>
+</html>

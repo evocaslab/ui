@@ -1,0 +1,17 @@
+Licenses at a glance
+
+- Code (src/, demo/, tests/, scripts/): MIT (LICENSE).
+- Documentation and prose (docs/, README.md, CHANGELOG.md): CC BY 4.0.
+
+All rights reserved, not licensed for reuse:
+- the "evocaslab" name and the logo, mark and favicon (brand/, except the fonts below).
+A fork must remove or replace these and must not suggest endorsement by the author.
+
+Third-party material keeps its own license:
+- The bundled Inter font files in brand/fonts/ are under the SIL Open Font License (brand/fonts/OFL-Inter.txt).
+- The passphrase word list in src/credentials/wordlist.ts is the EFF long word list by the Electronic Frontier
+  Foundation (https://www.eff.org/dice), under Creative Commons Attribution 3.0 United States
+  (https://creativecommons.org/licenses/by/3.0/us/); changed only by dropping the dice numbers.
+- Vue, Vuetify and the build tools are open source under their own licenses (see the lockfile).
+
+This is a plain statement of the maintainer's intent, not legal advice.

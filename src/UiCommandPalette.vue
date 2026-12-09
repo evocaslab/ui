@@ -1,0 +1,156 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, useId, watch } from "vue";
+
+import DialogTitle from "./DialogTitle.vue";
+import MovableDialog from "./MovableDialog.vue";
+import { fmt } from "./lists/listText";
+import "./shell/shell.css";
+import { useShellText } from "./shell/shellText";
+import { createRecents, type CommandRecents } from "./shell/commands";
+import { filterCommands, formatKeys } from "./shell/shortcuts";
+import type { Command } from "./shell/shortcuts";
+
+/**
+ * A command palette: a dialog (`v-model` is open) with a search field and the matching `commands` (a combobox over a
+ * listbox: type to filter by every word, Arrow Up/Down, Home/End move, Enter runs, Esc closes). The palette closes first,
+ * then runs the command, so a command may open another dialog. A match is exact, by label, group and `keywords`, or fuzzy
+ * (letters in order); a command whose `when` returns false is hidden. With an empty search the recent commands come
+ * first under a heading, then the rest under their `group` headings; a search shows one ranked list. The count of matches is announced. Bind it to Ctrl/Cmd+K
+ * with `useShortcuts`; pass the registry's `shortcuts` as `commands` to make every shortcut searchable. Texts come from
+ * `uiShellConfigKey`, the title and placeholder from the props.
+ */
+const props = defineProps<{
+  commands: readonly Command[];
+  title?: string | undefined;
+  placeholder?: string | undefined;
+  /** Where run commands are remembered (`createRecents({ storageKey })` keeps them across visits); default: in memory. */
+  recents?: CommandRecents | undefined;
+}>();
+const open = defineModel<boolean>({ required: true });
+const text = useShellText();
+const base = `ui-palette-${useId()}`;
+const query = ref("");
+const active = ref(0);
+const input = ref<HTMLInputElement | null>(null);
+
+const ownRecents = createRecents();
+const recentIds = computed(() => (props.recents ?? ownRecents).ids.value);
+const matches = computed(() =>
+  filterCommands(
+    props.commands.filter((command) => command.when?.() !== false),
+    query.value,
+  ),
+);
+
+interface Row {
+  command: Command;
+  index: number;
+}
+interface Section {
+  key: string;
+  heading: string | undefined;
+  showGroup: boolean;
+  rows: Row[];
+}
+const sections = computed<Section[]>(() => {
+  const groups: { key: string; heading: string | undefined; showGroup: boolean; items: Command[] }[] = [];
+  if (query.value.trim() !== "") {
+    groups.push({ key: "results", heading: undefined, showGroup: true, items: matches.value });
+  } else {
+    const recent = recentIds.value.flatMap((id) => matches.value.filter((command) => command.id === id));
+    if (recent.length > 0) groups.push({ key: "recent", heading: text.paletteRecent, showGroup: true, items: recent });
+    const byGroup = new Map<string | undefined, Command[]>();
+    for (const command of matches.value) {
+      if (recent.includes(command)) continue;
+      byGroup.set(command.group, [...(byGroup.get(command.group) ?? []), command]);
+    }
+    const ungrouped = byGroup.get(undefined);
+    if (ungrouped !== undefined) groups.push({ key: "none", heading: undefined, showGroup: false, items: ungrouped });
+    for (const [group, items] of byGroup) if (group !== undefined) groups.push({ key: `g-${group}`, heading: group, showGroup: false, items });
+  }
+  let index = 0;
+  return groups.map((group) => ({ ...group, rows: group.items.map((command) => ({ command, index: index++ })) }));
+});
+const activeId = computed(() => (matches.value[active.value] === undefined ? undefined : `${base}-${active.value}`));
+
+watch(query, () => (active.value = 0));
+watch(open, (isOpen) => {
+  if (isOpen) {
+    query.value = "";
+    active.value = 0;
+  }
+});
+
+function focusInput(): void {
+  void nextTick(() => input.value?.focus());
+}
+
+function run(command: Command | undefined): void {
+  if (command === undefined) return;
+  open.value = false;
+  (props.recents ?? ownRecents).remember(command.id);
+  command.run();
+}
+
+function onKey(event: KeyboardEvent): void {
+  const last = matches.value.length - 1;
+  if (event.key === "ArrowDown") active.value = active.value >= last ? 0 : active.value + 1;
+  else if (event.key === "ArrowUp") active.value = active.value <= 0 ? Math.max(last, 0) : active.value - 1;
+  else if (event.key === "Home") active.value = 0;
+  else if (event.key === "End") active.value = Math.max(last, 0);
+  else if (event.key === "Enter") run(matches.value[active.value]);
+  else return;
+  event.preventDefault();
+}
+</script>
+
+<template>
+  <MovableDialog v-model="open" name="palette" :expandable="false" max-width="560" @after-enter="focusInput">
+    <v-card data-testid="command-palette">
+      <DialogTitle :on-close="() => (open = false)">{{ title ?? text.paletteTitle }}</DialogTitle>
+      <v-card-text class="ui-palette">
+        <input
+          ref="input"
+          v-model="query"
+          class="ui-palette__input"
+          type="text"
+          role="combobox"
+          autocomplete="off"
+          aria-expanded="true"
+          :aria-controls="`${base}-list`"
+          :aria-activedescendant="activeId"
+          :aria-label="placeholder ?? text.palettePlaceholder"
+          :placeholder="placeholder ?? text.palettePlaceholder"
+          data-autofocus
+          @keydown="onKey"
+        />
+        <ul :id="`${base}-list`" class="ui-palette__list" role="listbox" :aria-label="title ?? text.paletteTitle">
+          <li v-for="section in sections" :key="section.key" role="presentation" class="ui-palette__section">
+            <span v-if="section.heading !== undefined" :id="`${base}-h-${section.key}`" class="ui-palette__heading">{{ section.heading }}</span>
+            <ul class="ui-palette__rows" role="group" :aria-labelledby="section.heading === undefined ? undefined : `${base}-h-${section.key}`">
+              <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/interactive-supports-focus -- APG combobox: options are never focused, the input keeps focus (aria-activedescendant) and handles the keys; click is the mouse shortcut -->
+              <li
+                v-for="{ command, index } in section.rows"
+                :id="`${base}-${index}`"
+                :key="command.id"
+                class="ui-palette__option"
+                role="option"
+                :aria-selected="index === active"
+                :data-active="index === active"
+                @click="run(command)"
+                @mousemove="active = index"
+              >
+                <span class="ui-palette__label">{{ command.label }}</span>
+                <span v-if="section.showGroup && command.group !== undefined" class="ui-palette__group">{{ command.group }}</span>
+                <span v-if="command.keys !== undefined" class="ui-palette__keys"
+                  ><template v-for="(cap, i) in formatKeys(command.keys)" :key="i"><kbd class="ui-kbd">{{ cap }}</kbd>{{ " " }}</template></span
+                >
+              </li>
+            </ul>
+          </li>
+        </ul>
+        <p class="ui-palette__status" role="status">{{ matches.length === 0 ? text.paletteEmpty : fmt(text.paletteResults, { n: matches.length }) }}</p>
+      </v-card-text>
+    </v-card>
+  </MovableDialog>
+</template>

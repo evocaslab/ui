@@ -1,0 +1,81 @@
+// B-261205-a11y-registry-keys-walk: each key a page's registry `keyboard` note names does what the note says.
+// The covered lines are listed in `e2e/a11yKeys.ts` (id = the `e2e` text there); tests/a11yKeysTable.test.ts checks
+// that every id below has a test and every test has a line.
+import { expect, test, type Page } from "@playwright/test";
+
+import { COVERED } from "./a11yKeys";
+
+test.use({ viewport: { width: 1280, height: 900 } });
+
+async function open(page: Page, slug: string): Promise<void> {
+  await page.goto(`/#/${slug}`);
+  await page.reload();
+  await expect(page.locator(".v-main")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+}
+
+function idOf(key: string): string {
+  const cover = COVERED[key];
+  if (cover === undefined || !("e2e" in cover)) throw new Error(`no e2e cover for ${key}`);
+  return cover.e2e;
+}
+
+test(`keys: ${idOf("collapsible:0")}`, async ({ page }) => {
+  await open(page, "collapsible");
+  const trigger = page.locator(".v-main").getByRole("button", { name: "Plain section" });
+  await trigger.focus();
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Enter");
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Space");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger).toBeFocused();
+});
+
+test(`keys: ${idOf("tabs:0")}`, async ({ page }) => {
+  await open(page, "tabs");
+  const tabs = page.getByRole("tab");
+  await tabs.first().focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.nth(1)).toBeFocused();
+  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("End");
+  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("ArrowLeft");
+  await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Home");
+  await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+});
+
+test(`keys: ${idOf("quantity-field:0")}`, async ({ page }) => {
+  await open(page, "quantity-field");
+  const input = page.getByRole("textbox", { name: "Flour" }).first();
+  await input.focus();
+  await expect(input).toHaveValue("250");
+  await page.keyboard.press("ArrowUp");
+  await expect(input).toHaveValue("300");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(input).toHaveValue("200");
+});
+
+test(`keys: ${idOf("banner:0")}`, async ({ page }) => {
+  await open(page, "banner");
+  const banner = page.locator("[data-demo-state='dismissible']");
+  await expect(banner).toBeVisible();
+  await banner.getByRole("button", { name: /dismiss/i }).focus();
+  await page.keyboard.press("Enter");
+  await expect(banner).toBeHidden();
+});
+
+test(`keys: ${idOf("chart:0")}`, async ({ page }) => {
+  await open(page, "chart");
+  const legend = page.locator(".ui-chart-root").first().getByTestId("chart-legend").first();
+  await legend.focus();
+  await page.keyboard.press("Enter");
+  await expect(legend).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Space");
+  await expect(legend).toHaveAttribute("aria-pressed", "true");
+});

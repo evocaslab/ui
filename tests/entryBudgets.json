@@ -1,0 +1,9 @@
+{
+  "chart/core": 26000,
+  "static/ui.js": 7600,
+  "static/ui.css": 5400,
+  "static/chart.js": 33000,
+  "static/chart.css": 3600,
+  "chart": 79000,
+  "root": 1500000
+}

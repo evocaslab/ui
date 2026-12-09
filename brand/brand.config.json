@@ -1,0 +1,10 @@
+{
+  "$comment": "The one place for the package's name and brand strings. To rename: change `product` here, then the <text> in logo-full*.svg and the name lines in brand.yaml.",
+  "product": {
+    "id": "ui",
+    "name": { "uk": "ui", "en": "ui" },
+    "wordmark": { "uk": "ui", "en": "ui" },
+    "descriptor": { "uk": "спільні компоненти Vue", "en": "shared Vue components" },
+    "tagline": { "uk": "Один компонент. Кожен застосунок.", "en": "One component. Every app." }
+  }
+}

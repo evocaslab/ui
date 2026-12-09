@@ -1,0 +1,40 @@
+/* Dialog styling (MovableDialog gives its content the `ui-dialog` class): header and actions stay in view. */
+.ui-dialog > form {
+  display: contents;
+}
+.ui-dialog .v-card > .v-card-title {
+  padding-block: 12px;
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border-bottom: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+/* UiConfirmDialog keeps its body and actions inside a <form>, so the row is a grandchild of the card there. */
+.ui-dialog .v-card > .v-card-actions,
+.ui-dialog .v-card > form > .v-card-actions {
+  padding: 8px 16px;
+  background: rgba(var(--v-theme-on-surface), 0.04);
+  border-top: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+.ui-dialog .v-card > .v-card-text,
+.ui-dialog .v-card > form > .v-card-text {
+  padding-top: 16px;
+}
+.ui-dialog-title--movable {
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+
+/* Own type size: Vuetify 3 has no `text-body-medium` and Vuetify 4 no `text-body-2`, so neither class works on both. */
+.ui-dialog-title__subtitle {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25rem;
+  letter-spacing: 0.0179em;
+}
+
+/* The "Unsaved changes" badge sits on its own line under a (possibly long) title. */
+.ui-dialog-title__badge.v-chip {
+  display: flex;
+  width: fit-content;
+  margin-top: 4px;
+}

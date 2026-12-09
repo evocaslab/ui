@@ -1,0 +1,546 @@
+// The chart core: a pure function, spec and rows in, an SVG string and a data table out. No DOM, no dependencies, so the
+// same code draws on the server side of a build, in Vue (`UiChart`) and in the static page element. Label widths come
+// from a fixed per-character estimate (`LABEL_CHAR_PX`), never from the browser, so the output is byte-for-byte the
+// same everywhere: `src/chart/fixtures/*` holds the contract another renderer is tested against (the spec's JSON
+// Schema is `chartSpec.schema.json`). Colours are `--ui-chart-N` tokens with a fallback; text and axes use currentColor.
+
+/** What a chart draws. `grouped-bar` and a `bar` with a `series` field both put one bar per series side by side. */
+export type ChartKind = "bar" | "grouped-bar" | "line" | "scatter";
+export type ChartAxisType = "category" | "number" | "time";
+
+export interface ChartAxis {
+  /** The row field this axis reads. */
+  field: string;
+  /** The axis title; the unit is appended in parentheses. */
+  label: string;
+  /** `category` for bar and grouped bar (default), `number` for scatter (default), `time` for dates and instants. */
+  type?: ChartAxisType;
+  unit?: string;
+  min?: number;
+  max?: number;
+}
+
+export interface ChartSpec {
+  kind: ChartKind;
+  title: string;
+  /** One sentence for people who do not see the chart: the SVG description and the figure caption. */
+  summary?: string;
+  x: ChartAxis;
+  y: ChartAxis;
+  /** A row field that groups rows into series (one colour, dash and marker each). */
+  series?: string;
+  width?: number;
+  height?: number;
+}
+
+export type ChartRow = Readonly<Record<string, string | number | null>>;
+
+export interface ChartOptions {
+  width?: number;
+  height?: number;
+  /** Series names to leave out of the drawing (a legend toggle); the table and the legend keep them. */
+  hidden?: readonly string[];
+  /** A zoom: the visible x range, in ms for `time` and in x units for `number`. */
+  xRange?: readonly [number, number];
+  /** `svg` draws the legend inside the SVG (a static copy); `none` leaves it to the caller (real buttons). */
+  legend?: "svg" | "none";
+  /** Prefix of the ids inside the SVG: unique per chart on a page. */
+  idPrefix?: string;
+}
+
+/** A mark the keyboard can focus: its pixel position in the SVG and the text a screen reader or tooltip shows. */
+export interface ChartPoint {
+  series: string;
+  /** Index into the rows the chart was given. */
+  row: number;
+  px: number;
+  py: number;
+  label: string;
+}
+
+export interface ChartLegendItem {
+  series: string;
+  /** The `--ui-chart-N` custom property of this series. */
+  token: string;
+  /** A CSS colour value: the token with its fallback. */
+  colour: string;
+  hidden: boolean;
+}
+
+export interface ChartResult {
+  svg: string;
+  table: string;
+  points: ChartPoint[];
+  legend: ChartLegendItem[];
+  warnings: string[];
+  /** The plot box inside the SVG, px. */
+  plot: { left: number; top: number; width: number; height: number };
+  /** The whole x range of the data (ms for time): the limits of a zoom. Absent for a category axis. */
+  xDomain?: [number, number];
+  /** The x range drawn now (equals `xDomain` unless zoomed). */
+  xShown?: [number, number];
+}
+
+/**
+ * How many marks (points, or bars) one chart may draw before the core warns and tells the caller to aggregate or to use
+ * a canvas library (ECharts, uPlot). Measured, not guessed: `e2e/chart-redraw.perf.ts` redraws a line chart in
+ * Chromium (string build, `innerHTML`, forced layout) and prints the median per size; the budget is the largest size
+ * tried whose median stays under half a 60 fps frame (8 ms): 1000 marks took 5.1 ms, 2000 took 9.7 ms (dev machine at
+ * load 33, so a slow estimate). Cost is linear, about 5 us a mark. The table is in `docs/design/chart-core.md`.
+ */
+export const POINT_BUDGET = 1000;
+
+/** Average advance of one label character at 12 px, the fixed estimate every layout step uses. */
+export const LABEL_CHAR_PX = 7;
+export const DEFAULT_WIDTH = 640;
+export const DEFAULT_HEIGHT = 320;
+
+const FONT_PX = 12;
+const TICK_GAP = 6;
+const AXIS_TITLE_H = 18;
+const TICK_LABEL_H = 16;
+const LEGEND_ROW_H = 20;
+const PALETTE = ["#0072b2", "#c44e00", "#00875f", "#b5499c", "#6f55c0", "#8a6d00", "#1b7f9c", "#a33a3a"] as const;
+const DASHES = ["", "6 3", "2 3", "8 3 2 3"] as const;
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+const TIME_STEPS = [HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 91 * DAY, 182 * DAY, 365 * DAY] as const;
+
+/** Escape text for an XML or HTML text node and for a double-quoted attribute. */
+export function esc(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function r2(n: number): string {
+  return String(Math.round(n * 100) / 100);
+}
+
+/** A number as a label: at most 6 significant digits, no exponent for ordinary sizes. */
+export function formatNumber(n: number): string {
+  const rounded = Number(n.toPrecision(6));
+  return Object.is(rounded, -0) ? "0" : String(rounded);
+}
+
+function pad(n: number): string {
+  return String(n).padStart(2, "0");
+}
+
+/** UTC, so the same instant draws the same label on every machine. */
+export function formatTime(ms: number, withClock: boolean): string {
+  const d = new Date(ms);
+  const date = `${String(d.getUTCFullYear())}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+  return withClock ? `${date} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}` : date;
+}
+
+function niceStep(raw: number): number {
+  const exp = 10 ** Math.floor(Math.log10(raw));
+  const f = raw / exp;
+  let nice = 10;
+  if (f <= 1) nice = 1;
+  else if (f <= 2) nice = 2;
+  else if (f <= 5) nice = 5;
+  return nice * exp;
+}
+
+function multiples(lo: number, hi: number, step: number): number[] {
+  const out: number[] = [];
+  const first = Math.ceil(lo / step - 1e-9);
+  for (let k = first; out.length < 200; k += 1) {
+    const t = Number((k * step).toPrecision(12));
+    if (t > hi + step * 1e-9) break;
+    out.push(t);
+  }
+  return out;
+}
+
+interface NumericScale {
+  lo: number;
+  hi: number;
+  ticks: number[];
+}
+
+
+interface Fixed {
+  lo: boolean;
+  hi: boolean;
+}
+
+/** A linear domain with round ticks; an unfixed end grows to the next tick so the data never touches the frame. */
+function niceScale(lo: number, hi: number, fixed: Fixed): NumericScale {
+  let a = lo;
+  let b = hi;
+  if (b - a <= 0) {
+    a -= 1;
+    b += 1;
+  }
+  const step = niceStep((b - a) / 4);
+  if (!fixed.lo) a = Math.floor(a / step + 1e-9) * step;
+  if (!fixed.hi) b = Math.ceil(b / step - 1e-9) * step;
+  return { lo: Number(a.toPrecision(12)), hi: Number(b.toPrecision(12)), ticks: multiples(a, b, step) };
+}
+
+function timeScale(lo: number, hi: number): NumericScale {
+  let a = lo;
+  let b = hi;
+  if (b - a <= 0) {
+    a -= DAY;
+    b += DAY;
+  }
+  const want = (b - a) / 5;
+  const step = TIME_STEPS.find((s) => s >= want) ?? niceStep(want / DAY) * DAY;
+  return { lo: a, hi: b, ticks: multiples(a, b, step) };
+}
+
+function keepEvery(items: number[], room: number, each: number): number[] {
+  if (items.length === 0) return items;
+  const k = Math.max(1, Math.ceil((each + 8) / Math.max(room / items.length, 1)));
+  return k === 1 ? items : items.filter((_, i) => i % k === 0);
+}
+
+function toNumber(value: string | number | null, time: boolean): number | null {
+  if (value === null) return null;
+  const n = typeof value === "number" || !time ? Number(value) : Date.parse(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function axisTitle(axis: ChartAxis): string {
+  return axis.unit === undefined || axis.unit === "" ? axis.label : `${axis.label} (${axis.unit})`;
+}
+
+function withUnit(value: string, unit: string | undefined): string {
+  return unit === undefined || unit === "" ? value : `${value} ${unit}`;
+}
+
+function cell(value: string | number | null): string {
+  return value === null ? "" : String(value);
+}
+
+function tokenOf(index: number): string {
+  return `--ui-chart-${String(index + 1)}`;
+}
+
+/** The CSS colour of series `index`: its token with a fallback. */
+export function seriesColour(index: number): string {
+  return `var(${tokenOf(index)}, ${PALETTE[index % PALETTE.length] ?? "#0072b2"})`;
+}
+
+interface MarkerAt {
+  shape: number;
+  cx: number;
+  cy: number;
+  r: number;
+}
+
+function marker(at: MarkerAt, extra: string): string {
+  const { cx, cy, r } = at;
+  const s = at.shape % 3;
+  if (s === 0) return `<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(r)}"${extra}/>`;
+  if (s === 1) return `<rect x="${r2(cx - r)}" y="${r2(cy - r)}" width="${r2(2 * r)}" height="${r2(2 * r)}"${extra}/>`;
+  const pts = `${r2(cx)},${r2(cy - r * 1.2)} ${r2(cx + r * 1.2)},${r2(cy + r)} ${r2(cx - r * 1.2)},${r2(cy + r)}`;
+  return `<polygon points="${pts}"${extra}/>`;
+}
+
+interface Datum {
+  row: number;
+  series: number;
+  /** Category index, or the x value (ms for time). */
+  x: number;
+  y: number;
+}
+
+/** The rows turned into numbers: series and category names in first-seen order, one datum per usable row. */
+interface Collected {
+  seriesNames: string[];
+  categories: string[];
+  data: Datum[];
+}
+
+function collect(spec: ChartSpec, rows: readonly ChartRow[], xType: ChartAxisType): Collected {
+  const seriesNames: string[] = spec.series === undefined ? [spec.y.label] : [];
+  const categories: string[] = [];
+  const data: Datum[] = [];
+  rows.forEach((row, index) => {
+    const name = spec.series === undefined ? spec.y.label : cell(row[spec.series] ?? null);
+    if (!seriesNames.includes(name)) seriesNames.push(name);
+    const rawX = row[spec.x.field] ?? null;
+    const y = toNumber(row[spec.y.field] ?? null, false);
+    if (y === null || rawX === null) return;
+    let x: number | null;
+    if (xType === "category") {
+      const label = String(rawX);
+      if (!categories.includes(label)) categories.push(label);
+      x = categories.indexOf(label);
+    } else {
+      x = toNumber(rawX, xType === "time");
+    }
+    if (x !== null) data.push({ row: index, series: seriesNames.indexOf(name), x, y });
+  });
+  return { seriesNames, categories, data };
+}
+
+/** Everything the drawing steps share. */
+interface Model extends Collected {
+  spec: ChartSpec;
+  xType: ChartAxisType;
+  categorical: boolean;
+  isBar: boolean;
+  hidden: Set<string>;
+  xDomain: [number, number] | undefined;
+  xScale: NumericScale | undefined;
+  yScale: NumericScale;
+  /** The data of visible series inside the x range. */
+  visible: Datum[];
+}
+
+function xScaleOf(model: Collected, spec: ChartSpec, options: ChartOptions): { domain?: [number, number]; scale?: NumericScale } {
+  const xType = spec.x.type ?? (spec.kind === "scatter" ? "number" : "category");
+  if (xType === "category" || model.data.length === 0) return {};
+  const xs = model.data.map((d) => d.x);
+  const domain: [number, number] = [spec.x.min ?? Math.min(...xs), spec.x.max ?? Math.max(...xs)];
+  const [lo, hi] = options.xRange ?? domain;
+  if (xType === "time") return { domain, scale: timeScale(lo, hi) };
+  const zoomed = options.xRange !== undefined;
+  return { domain, scale: niceScale(lo, hi, { lo: zoomed || spec.x.min !== undefined, hi: zoomed || spec.x.max !== undefined }) };
+}
+
+function buildModel(spec: ChartSpec, rows: readonly ChartRow[], options: ChartOptions): Model {
+  const xType: ChartAxisType = spec.x.type ?? (spec.kind === "scatter" ? "number" : "category");
+  const isBar = spec.kind === "bar" || spec.kind === "grouped-bar";
+  const collected = collect(spec, rows, xType);
+  const hidden = new Set(options.hidden ?? []);
+  const { domain, scale } = xScaleOf(collected, spec, options);
+  const visible = collected.data.filter(
+    (d) => !hidden.has(collected.seriesNames[d.series] ?? "") && (scale === undefined || (d.x >= scale.lo && d.x <= scale.hi)),
+  );
+  // y domain: bars always reach zero unless the spec says otherwise.
+  const ys = visible.map((d) => d.y);
+  let yLo = spec.y.min ?? (ys.length > 0 ? Math.min(...ys) : 0);
+  let yHi = spec.y.max ?? (ys.length > 0 ? Math.max(...ys) : 1);
+  if (isBar && spec.y.min === undefined) yLo = Math.min(yLo, 0);
+  if (isBar && spec.y.max === undefined) yHi = Math.max(yHi, 0);
+  const yScale = niceScale(yLo, yHi, { lo: spec.y.min !== undefined, hi: spec.y.max !== undefined });
+  return { ...collected, spec, xType, categorical: xType === "category", isBar, hidden, xDomain: domain, xScale: scale, yScale, visible };
+}
+
+interface Layout {
+  width: number;
+  height: number;
+  prefix: string;
+  left: number;
+  top: number;
+  plotW: number;
+  plotH: number;
+  legend: { name: string; x: number; row: number }[];
+  px: (v: number) => number;
+  py: (v: number) => number;
+  xLabel: (v: number) => string;
+}
+
+function legendLayout(names: readonly string[], width: number): { items: { name: string; x: number; row: number }[]; rows: number } {
+  const items: { name: string; x: number; row: number }[] = [];
+  let cursor = 0;
+  let row = 0;
+  for (const name of names) {
+    const w = 28 + name.length * LABEL_CHAR_PX + 16;
+    if (cursor > 0 && cursor + w > width - 16) {
+      cursor = 0;
+      row += 1;
+    }
+    items.push({ name, x: cursor, row });
+    cursor += w;
+  }
+  return { items, rows: row + 1 };
+}
+
+function buildLayout(m: Model, options: ChartOptions): Layout {
+  const width = options.width ?? m.spec.width ?? DEFAULT_WIDTH;
+  const height = options.height ?? m.spec.height ?? DEFAULT_HEIGHT;
+  const legendOn = (options.legend ?? "svg") === "svg" && m.seriesNames.length > 1;
+  const lay = legendOn ? legendLayout(m.seriesNames, width) : { items: [], rows: 0 };
+  const yLabelW = Math.max(...m.yScale.ticks.map((t) => formatNumber(t).length), 1) * LABEL_CHAR_PX;
+  const left = 8 + AXIS_TITLE_H + TICK_GAP + yLabelW + 6;
+  const top = 12 + lay.rows * LEGEND_ROW_H;
+  const bottom = 8 + AXIS_TITLE_H + TICK_GAP + TICK_LABEL_H + 6;
+  const plotW = Math.max(width - left - 16, 10);
+  const plotH = Math.max(height - top - bottom, 10);
+  const xs = m.xScale ?? { lo: 0, hi: 1, ticks: [] };
+  const clock = xs.hi - xs.lo < 3 * DAY;
+  return {
+    width,
+    height,
+    prefix: options.idPrefix ?? "ui-chart",
+    left,
+    top,
+    plotW,
+    plotH,
+    legend: lay.items,
+    px: (v) => (m.categorical ? left + ((v + 0.5) / Math.max(m.categories.length, 1)) * plotW : left + ((v - xs.lo) / (xs.hi - xs.lo)) * plotW),
+    py: (v) => top + plotH - ((v - m.yScale.lo) / (m.yScale.hi - m.yScale.lo)) * plotH,
+    xLabel: (v) => (m.xType === "time" ? formatTime(v, clock) : formatNumber(v)),
+  };
+}
+
+function drawLegend(m: Model, l: Layout): string[] {
+  if (l.legend.length === 0) return [];
+  const out = ['<g class="ui-chart-legend" fill="currentColor">'];
+  for (const item of l.legend) {
+    const i = m.seriesNames.indexOf(item.name);
+    const cy = 10 + item.row * LEGEND_ROW_H;
+    const gx = l.left - 8 + item.x;
+    const dash = DASHES[i % 4] ?? "";
+    let swatch: string;
+    if (m.isBar) swatch = `<rect x="${r2(gx)}" y="${r2(cy - 5)}" width="14" height="10" style="fill:${seriesColour(i)}"/>`;
+    else if (m.spec.kind === "line") {
+      const dashAttr = dash === "" ? "" : ` stroke-dasharray="${dash}"`;
+      swatch = `<line x1="${r2(gx)}" x2="${r2(gx + 16)}" y1="${r2(cy)}" y2="${r2(cy)}" stroke-width="2" style="stroke:${seriesColour(i)}"${dashAttr}/>`;
+    } else swatch = marker({ shape: i, cx: gx + 8, cy, r: 4 }, ` style="fill:${seriesColour(i)}"`);
+    const off = m.hidden.has(item.name) ? ' opacity="0.4"' : "";
+    out.push(`<g data-series="${esc(item.name)}"${off}>${swatch}<text x="${r2(gx + 22)}" y="${r2(cy + 4)}">${esc(item.name)}</text></g>`);
+  }
+  out.push("</g>");
+  return out;
+}
+
+function xTickLabels(m: Model, l: Layout): string[] {
+  const baseY = l.top + l.plotH + TICK_GAP + 10;
+  const out: string[] = [];
+  if (m.categorical) {
+    const widest = Math.max(...m.categories.map((c) => c.length), 1) * LABEL_CHAR_PX;
+    const every = Math.max(1, Math.ceil((widest + 8) / (l.plotW / Math.max(m.categories.length, 1))));
+    m.categories.forEach((c, i) => {
+      if (i % every === 0) out.push(`<text x="${r2(l.px(i))}" y="${r2(baseY)}" text-anchor="middle">${esc(c)}</text>`);
+    });
+    return out;
+  }
+  const scale = m.xScale;
+  if (scale === undefined) return out;
+  const labels = scale.ticks.map((t) => l.xLabel(t));
+  const widest = Math.max(...labels.map((s) => s.length), 1) * LABEL_CHAR_PX;
+  const keep = new Set(keepEvery(scale.ticks, l.plotW, widest));
+  scale.ticks.forEach((t, i) => {
+    if (!keep.has(t)) return;
+    const label = labels[i] ?? "";
+    const half = (label.length * LABEL_CHAR_PX) / 2;
+    let anchor = "middle";
+    if (l.px(t) + half > l.width) anchor = "end";
+    else if (l.px(t) - half < 0) anchor = "start";
+    out.push(`<text x="${r2(l.px(t))}" y="${r2(baseY)}" text-anchor="${anchor}">${esc(label)}</text>`);
+  });
+  return out;
+}
+
+function drawAxes(m: Model, l: Layout): string[] {
+  const out = [`<g class="ui-chart-grid" stroke="currentColor" stroke-opacity="0.2" fill="none">`];
+  for (const t of m.yScale.ticks) out.push(`<line x1="${r2(l.left)}" x2="${r2(l.left + l.plotW)}" y1="${r2(l.py(t))}" y2="${r2(l.py(t))}"/>`);
+  out.push("</g>", `<g class="ui-chart-axes" stroke="currentColor" stroke-opacity="0.6" fill="none">`);
+  out.push(`<line x1="${r2(l.left)}" x2="${r2(l.left)}" y1="${r2(l.top)}" y2="${r2(l.top + l.plotH)}"/>`);
+  out.push(`<line x1="${r2(l.left)}" x2="${r2(l.left + l.plotW)}" y1="${r2(l.top + l.plotH)}" y2="${r2(l.top + l.plotH)}"/>`, "</g>");
+  out.push(`<g class="ui-chart-ticks" fill="currentColor">`);
+  for (const t of m.yScale.ticks) out.push(`<text x="${r2(l.left - TICK_GAP)}" y="${r2(l.py(t) + 4)}" text-anchor="end">${formatNumber(t)}</text>`);
+  out.push(...xTickLabels(m, l), "</g>");
+  out.push(
+    `<g class="ui-chart-titles" fill="currentColor" font-weight="600"><text x="${r2(l.left + l.plotW / 2)}" y="${r2(l.height - 8)}" text-anchor="middle">${esc(axisTitle(m.spec.x))}</text>` +
+      `<text transform="translate(${r2(8 + AXIS_TITLE_H - 4)} ${r2(l.top + l.plotH / 2)}) rotate(-90)" text-anchor="middle">${esc(axisTitle(m.spec.y))}</text></g>`,
+  );
+  return out;
+}
+
+function readout(m: Model, l: Layout, d: Datum): string {
+  const xText = m.categorical ? (m.categories[d.x] ?? "") : l.xLabel(d.x);
+  const body = `${xText}: ${withUnit(formatNumber(d.y), m.spec.y.unit)}`;
+  return m.seriesNames.length > 1 || m.spec.series !== undefined ? `${m.seriesNames[d.series] ?? ""}, ${body}` : body;
+}
+
+function drawBars(m: Model, l: Layout): { out: string[]; points: ChartPoint[] } {
+  const out: string[] = [];
+  const points: ChartPoint[] = [];
+  const band = l.plotW / Math.max(m.categories.length, 1);
+  const group = band * 0.8;
+  const each = group / m.seriesNames.length;
+  const zero = l.py(Math.min(Math.max(0, m.yScale.lo), m.yScale.hi));
+  for (const d of m.visible) {
+    const name = m.seriesNames[d.series] ?? "";
+    const x0 = l.left + d.x * band + (band - group) / 2 + d.series * each;
+    const y1 = l.py(d.y);
+    const barY = Math.min(y1, zero);
+    out.push(
+      `<rect data-series="${esc(name)}" x="${r2(x0)}" y="${r2(barY)}" width="${r2(Math.max(each - 1, 1))}" height="${r2(Math.abs(zero - y1))}" style="fill:${seriesColour(d.series)}"/>`,
+    );
+    points.push({ series: name, row: d.row, px: x0 + each / 2, py: barY, label: readout(m, l, d) });
+  }
+  return { out, points };
+}
+
+function drawPoints(m: Model, l: Layout): { out: string[]; points: ChartPoint[] } {
+  const out: string[] = [];
+  const points: ChartPoint[] = [];
+  const sorted = [...m.visible].sort((a, b) => a.series - b.series || a.x - b.x || a.row - b.row);
+  if (m.spec.kind === "line") {
+    m.seriesNames.forEach((name, i) => {
+      const mine = sorted.filter((d) => d.series === i);
+      if (mine.length === 0) return;
+      const path = mine.map((d, k) => `${k === 0 ? "M" : "L"}${r2(l.px(d.x))} ${r2(l.py(d.y))}`).join("");
+      const dash = DASHES[i % 4] ?? "";
+      const dashAttr = dash === "" ? "" : ` stroke-dasharray="${dash}"`;
+      out.push(`<path data-series="${esc(name)}" d="${path}" fill="none" stroke-width="2" stroke-linejoin="round"${dashAttr} style="stroke:${seriesColour(i)}"/>`);
+    });
+  }
+  for (const d of sorted) {
+    const name = m.seriesNames[d.series] ?? "";
+    const at = { shape: d.series, cx: l.px(d.x), cy: l.py(d.y), r: m.spec.kind === "line" ? 3 : 4 };
+    out.push(marker(at, ` data-series="${esc(name)}" style="fill:${seriesColour(d.series)}"`));
+    points.push({ series: name, row: d.row, px: at.cx, py: at.cy, label: readout(m, l, d) });
+  }
+  return { out, points };
+}
+
+/** Every row, also those of hidden series and outside a zoom, so the text copy is the whole data. */
+function buildTable(spec: ChartSpec, rows: readonly ChartRow[]): string {
+  const head = [spec.series === undefined ? "" : `<th scope="col">${esc(spec.series)}</th>`, `<th scope="col">${esc(axisTitle(spec.x))}</th>`, `<th scope="col">${esc(axisTitle(spec.y))}</th>`].join("");
+  const body = rows
+    .map((row) => {
+      const s = spec.series === undefined ? "" : `<td>${esc(cell(row[spec.series] ?? null))}</td>`;
+      return `<tr>${s}<td>${esc(cell(row[spec.x.field] ?? null))}</td><td>${esc(cell(row[spec.y.field] ?? null))}</td></tr>`;
+    })
+    .join("\n");
+  return `<table class="ui-chart-table">\n<caption>${esc(spec.title)}</caption>\n<thead><tr>${head}</tr></thead>\n<tbody>\n${body}\n</tbody>\n</table>`;
+}
+
+function svgOpen(spec: ChartSpec, l: Layout): string[] {
+  const titleId = `${l.prefix}-title`;
+  const descId = `${l.prefix}-desc`;
+  const hasDesc = spec.summary !== undefined && spec.summary !== "";
+  const out = [
+    `<svg xmlns="http://www.w3.org/2000/svg" class="ui-chart-svg" viewBox="0 0 ${String(l.width)} ${String(l.height)}" width="${String(l.width)}" height="${String(l.height)}" role="img" font-size="${String(FONT_PX)}" font-family="inherit" aria-labelledby="${titleId}${hasDesc ? ` ${descId}` : ""}">`,
+    `<title id="${titleId}">${esc(spec.title)}</title>`,
+  ];
+  if (hasDesc) out.push(`<desc id="${descId}">${esc(spec.summary ?? "")}</desc>`);
+  return out;
+}
+
+/** Draw a chart: the SVG, the data table, the focusable points and the legend, plus warnings over the point budget. */
+export function renderChart(spec: ChartSpec, rows: readonly ChartRow[], options: ChartOptions = {}): ChartResult {
+  const m = buildModel(spec, rows, options);
+  const l = buildLayout(m, options);
+  const out = svgOpen(spec, l);
+  if (!m.categorical) out.push(`<clipPath id="${l.prefix}-clip"><rect x="${r2(l.left)}" y="${r2(l.top)}" width="${r2(l.plotW)}" height="${r2(l.plotH)}"/></clipPath>`);
+  out.push(...drawLegend(m, l), ...drawAxes(m, l));
+  const marks = m.isBar ? drawBars(m, l) : drawPoints(m, l);
+  out.push(`<g class="ui-chart-marks"${m.categorical ? "" : ` clip-path="url(#${l.prefix}-clip)"`}>`, ...marks.out, "</g></svg>");
+
+  const warnings: string[] = [];
+  if (m.data.length > POINT_BUDGET) {
+    warnings.push(`${String(m.data.length)} marks is over the budget of ${String(POINT_BUDGET)}: aggregate the data, or use a canvas chart library (ECharts, uPlot) for a dense chart.`);
+  }
+  const result: ChartResult = {
+    svg: out.join("\n"),
+    table: buildTable(spec, rows),
+    points: marks.points,
+    legend: m.seriesNames.map((name, i) => ({ series: name, token: tokenOf(i), colour: seriesColour(i), hidden: m.hidden.has(name) })),
+    warnings,
+    plot: { left: l.left, top: l.top, width: l.plotW, height: l.plotH },
+  };
+  if (m.xDomain !== undefined) result.xDomain = m.xDomain;
+  if (m.xScale !== undefined) result.xShown = [m.xScale.lo, m.xScale.hi];
+  return result;
+}

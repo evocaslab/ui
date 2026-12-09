@@ -1,0 +1,24 @@
+// B-261205-a11y-registry-keys-walk: which `keyboard` note lines of demo/registry.ts have an assertion that the key does
+// what the line says. Shared by `e2e/a11y-keys.spec.ts` (the Playwright assertions) and `tests/a11yKeysTable.test.ts`
+// (the guard that a new key-naming line cannot slip in without a decision).
+
+/** A line names a key when it has one of these words (Enter, Space, Esc, arrows, Home/End, PageUp/Down, Ctrl/Cmd, a single key). */
+export const NAMES_A_KEY =
+  /\b(enter|space|esc|escape|arrow keys?|arrows?|up|down|left|right|home|end|pageup|pagedown|ctrl|cmd|shift|delete|f10)\b|`\[`|\b[jkx]\b|\s\/\s|\s\?\s|\+ \(/i;
+
+/** How a line is covered: a Playwright test named `keys: <id>` in e2e/a11y-keys.spec.ts, or a Vitest file that asserts it. */
+export type Cover = { readonly e2e: string } | { readonly vitest: string };
+
+/**
+ * Covered lines, keyed `<slug>:<index of the line in the page's keyboard array>`. Add a line here in the same commit
+ * as its assertion, and lower `UNCOVERED_LINES` in tests/a11yKeysTable.test.ts.
+ */
+export const COVERED: Readonly<Record<string, Cover>> = {
+  "collapsible:0": { e2e: "Enter and Space toggle the trigger" },
+  "tabs:0": { e2e: "arrows move and select, Home and End jump" },
+  "quantity-field:0": { e2e: "Up and Down step the value" },
+  "banner:0": { e2e: "Enter dismisses" },
+  "chart:0": { e2e: "Enter and Space toggle a legend button" },
+  "chart:1": { vitest: "tests/uiChart.test.ts" },
+  "help-hint:2": { vitest: "tests/helpHintMedia.test.ts" },
+};

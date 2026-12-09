@@ -1,0 +1,77 @@
+/*
+ * UiActivityLog and UiStatusBar. Plain HTML and CSS (no Vuetify). Colours come from the brand roles with system-colour
+ * fallbacks; every state also has a shape or a word, so nothing is told by colour alone.
+ *   --ui-activity-error    the open-error bar and error icon (default --color-error, else currentColor)
+ *   --ui-activity-warning  the warning icon (default --color-warning, else currentColor)
+ *   --ui-activity-border   item and control borders (default --color-border-strong, else currentColor)
+ */
+.ui-activity__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.ui-activity { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+.ui-activity__toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.5rem 1rem; }
+.ui-activity__filter { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ui-activity__legend { padding: 0; margin-bottom: 0.25rem; font-weight: 600; }
+.ui-activity__option {
+  display: inline-flex; align-items: center; gap: 0.375rem; min-height: 44px; padding: 0 0.75rem;
+  border: 1px solid var(--ui-activity-border, var(--color-border-strong, currentColor)); border-radius: var(--ui-chip-radius, 999px); cursor: pointer;
+}
+.ui-activity__option:has(input:checked) { border-width: 2px; font-weight: 700; }
+.ui-activity__radio { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--color-primary, AccentColor); }
+.ui-activity__radio:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-activity__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ui-activity__button, .ui-activity__dismiss {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 0.875rem;
+  border: 1px solid var(--ui-activity-border, var(--color-border-strong, currentColor)); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.ui-activity__dismiss { padding: 0; border-color: transparent; }
+.ui-activity__button:disabled { cursor: not-allowed; opacity: 0.6; }
+.ui-activity__button:hover:not(:disabled), .ui-activity__dismiss:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-activity__button:focus-visible, .ui-activity__dismiss:focus-visible, .ui-activity__summary:focus-visible {
+  outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px);
+}
+.ui-activity__dismiss svg, .ui-activity__icon, .ui-status-bar__icon { width: 1.25rem; height: 1.25rem; flex: none; fill: currentColor; }
+
+.ui-activity__empty { margin: 0; padding: 0.75rem 0; }
+.ui-activity__list { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.ui-activity__item {
+  min-width: 0; padding: 0.25rem 0.5rem 0.25rem 0.75rem; border: 1px solid var(--ui-activity-border, var(--color-border-strong, currentColor));
+  border-left-width: 4px; border-radius: 6px; overflow-wrap: anywhere;
+}
+/* An open error: a thick bar in the error colour and a double outline, so it stands out without colour too. */
+.ui-activity__item--open { border-style: double; border-width: 4px 4px 4px 8px; border-color: var(--ui-activity-error, var(--color-error, currentColor)); }
+.ui-activity__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; min-height: 44px; }
+.ui-activity__level { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 700; }
+.ui-activity__item--error .ui-activity__icon { color: var(--ui-activity-error, var(--color-error, currentColor)); }
+.ui-activity__item--warning .ui-activity__icon { color: var(--ui-activity-warning, var(--color-warning, currentColor)); }
+.ui-activity__time { font-variant-numeric: tabular-nums; }
+.ui-activity__source { font-weight: 600; }
+.ui-activity__message { flex: 1 1 12rem; min-width: 0; }
+.ui-activity__dismiss { margin-left: auto; }
+.ui-activity__details { margin: 0 0 0.25rem; }
+.ui-activity__summary { display: list-item; min-height: 44px; padding-top: 0.6rem; box-sizing: border-box; cursor: pointer; }
+.ui-activity__detail { margin: 0.25rem 0 0; padding: 0.5rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.875em; border-radius: 4px; background: var(--color-surface-sunken, transparent); }
+
+.ui-status-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; min-width: 0; padding: 0.25rem 0.75rem;
+  border-top: 1px solid var(--ui-activity-border, var(--color-border-strong, currentColor)); background: var(--color-surface, Canvas); color: var(--color-ink, CanvasText);
+}
+.ui-status-bar__items { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; min-width: 0; margin: 0; padding: 0; list-style: none; }
+/* A long label or value wraps (never an ellipsis): large text on a phone must still show the whole state. */
+.ui-status-bar__item { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 0.375rem; min-width: 0; max-width: 100%; min-height: 2rem; }
+.ui-status-bar__label { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.ui-status-bar__value { min-width: 0; overflow-wrap: anywhere; }
+.ui-status-bar__item--error .ui-status-bar__icon { color: var(--ui-activity-error, var(--color-error, currentColor)); }
+.ui-status-bar__item--warning .ui-status-bar__icon { color: var(--ui-activity-warning, var(--color-warning, currentColor)); }
+.ui-status-bar__item--busy .ui-status-bar__icon { animation: ui-status-spin 1s linear infinite; }
+.ui-status-bar__end { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+@keyframes ui-status-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-status-bar__item--busy .ui-status-bar__icon { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .ui-activity__item--open { border-color: CanvasText; }
+  .ui-activity__option:has(input:checked) { border-color: Highlight; }
+  .ui-activity__dismiss svg, .ui-activity__icon, .ui-status-bar__icon { fill: CanvasText; }
+}

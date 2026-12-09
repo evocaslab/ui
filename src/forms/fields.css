@@ -1,0 +1,52 @@
+/* min-inline-size: a field in a content-sized flex row used to collapse its input to 0 px (a11y audit, quantity-field). */
+.ui-field { display: flex; flex-direction: column; gap: 0.25rem; min-inline-size: min(8rem, 100%); }
+.ui-field__label { font-weight: 600; }
+.ui-field__hint { margin: 0; font-size: 0.875rem; color: var(--ui-muted, color-mix(in srgb, currentColor 80%, Canvas)); }
+.ui-field__errors { display: flex; flex-direction: column; gap: 0.125rem; }
+.ui-field__error { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--ui-field-error, #b3261e); }
+.ui-field__box {
+  display: flex; align-items: center; gap: 0.5rem; box-sizing: border-box; min-height: var(--ui-field-height, 44px); padding-inline: 0.75rem;
+  border: var(--ui-field-border-width, 1px) solid var(--ui-field-border, currentColor); border-radius: var(--ui-field-radius, 6px); background: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText);
+}
+.ui-field__box:focus-within { outline: 2px solid var(--ui-field-focus, currentColor); outline-offset: 2px; border-color: var(--ui-field-focus, var(--ui-field-border, currentColor)); }
+.ui-field--invalid .ui-field__box { border-color: var(--ui-field-error, #b3261e); border-width: 2px; }
+.ui-field__icon { flex: none; width: 1.25rem; height: 1.25rem; fill: currentColor; opacity: 0.75; }
+.ui-field__input { flex: 1 1 0; width: 0; min-width: 0; padding: 0.5rem 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }
+.ui-field__input--multiline { resize: vertical; min-height: 4.5rem; }
+.ui-field__input::-ms-reveal { display: none; }
+.ui-field__end { display: inline-flex; flex: none; margin-inline-end: -0.5rem; }
+/* High specificity on purpose: a host's `.page button:not(.x)` reset (margin, border, padding) must not reshape the control. */
+.ui-field .ui-field__end button.ui-field__toggle.ui-field__toggle {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 6px;
+  background: transparent; color: inherit; cursor: pointer;
+}
+.ui-field__toggle:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-field__toggle:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); }
+.ui-field__toggle svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
+/* variant="filled": tinted box, bottom line, the label inside (floats up while focused or filled). */
+.ui-field--filled { position: relative; }
+.ui-field--filled .ui-field__box {
+  min-height: var(--ui-field-height, 56px); border-width: 0 0 var(--ui-field-border-width, 1px); border-radius: var(--ui-field-radius, 4px) var(--ui-field-radius, 4px) 0 0;
+  background: color-mix(in srgb, currentColor 6%, var(--ui-field-bg, Canvas));
+}
+.ui-field--filled .ui-field__input { padding: 1.25rem 0 0.25rem; }
+.ui-field--filled .ui-field__label {
+  position: absolute; inset-inline-start: 0.75rem; inset-inline-end: 0.75rem; top: 1.75rem; transform: translateY(-50%); font-size: 1rem; font-weight: 400; pointer-events: none;
+  /* The label sits outside `.ui-field__box` but on its tint: the same text colour as the box, not the host's. */
+  color: var(--ui-field-fg, CanvasText);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+/* Keep the label clear of the end controls (a 44 px button each, plus the box gap): one, or two (the quantity stepper). */
+.ui-field--filled:has(.ui-field__end) .ui-field__label { inset-inline-end: 3.5rem; }
+.ui-field--filled:has(.ui-field__end > :nth-child(2), .ui-field__end ~ .ui-field__end) .ui-field__label { inset-inline-end: 6.25rem; }
+.ui-field--filled.ui-field--icon .ui-field__label { inset-inline-start: 2.5rem; }
+.ui-field--filled.ui-field--floated .ui-field__label,
+.ui-field--filled:focus-within .ui-field__label { top: 0.75rem; font-size: 0.75rem; font-weight: 600; }
+.ui-field--filled:focus-within .ui-field__box { border-bottom-width: 2px; }
+.ui-field--filled.ui-field--invalid .ui-field__box { border-width: 0 0 2px; }
+/* A field and a button in one row: the button sits on the box line, has the box's height and keeps a gap. Give the
+   field no hint or error inside the row (they sit under the box and would lift the button off its line). */
+.ui-field-row { display: flex; align-items: flex-end; gap: 0.75rem; }
+.ui-field-row > .ui-field { flex: 1 1 auto; }
+.ui-field-row > button, .ui-field-row > .ui-btn { flex: none; box-sizing: border-box; height: var(--ui-field-height, 44px); }
+.ui-field-row:has(.ui-field--filled) > button, .ui-field-row:has(.ui-field--filled) > .ui-btn { height: var(--ui-field-height, 56px); }

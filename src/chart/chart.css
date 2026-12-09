@@ -1,0 +1,27 @@
+/* UiChart: the SVG from the chart core, its focus overlay, tooltip, readout and data table. Colours come from the
+   --ui-chart-N tokens inside the SVG; everything else follows currentColor. */
+.ui-chart-root { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.ui-chart-root .ui-chart-area { position: relative; width: 100%; height: 100%; touch-action: pan-y; }
+.ui-chart-root .ui-chart-area:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-chart-root .ui-chart-area svg { display: block; }
+.ui-chart-root .ui-chart-overlay { position: absolute; inset: 0; pointer-events: none; }
+.ui-chart-root .ui-chart-tip {
+  position: absolute; z-index: 1; pointer-events: none; max-width: 16rem; padding: 0.25rem 0.5rem; font-size: 0.875rem;
+  color: var(--ui-tip-fg, Canvas); background: var(--ui-tip-bg, CanvasText); border-radius: var(--ui-control-radius, 0.5rem);
+}
+.ui-chart-root .ui-chart-readout { margin: 0; min-height: 1.5rem; font-size: 0.875rem; }
+.ui-chart-root .ui-chart-swatch { display: inline-block; width: 0.75rem; height: 0.75rem; margin-inline-end: 0.5rem; border-radius: 2px; }
+.ui-chart-root .ui-chart__btn[aria-pressed="false"] .ui-chart-name { text-decoration: line-through; }
+.ui-chart-root .ui-chart-data summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.ui-chart-root .ui-chart-data summary:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-chart-root .ui-chart-data { overflow-x: auto; }
+.ui-chart-table { border-collapse: collapse; font-size: 0.875rem; }
+.ui-chart-table caption { text-align: start; font-weight: 600; padding-block-end: 0.25rem; }
+.ui-chart-table th, .ui-chart-table td { padding: 0.25rem 0.75rem; border-bottom: 1px solid color-mix(in srgb, currentColor 25%, transparent); text-align: start; }
+/* Forced colours replace the series colours: the marks keep their dashes and shapes, so no rule is needed here. */
+/* Print: the SVG and its table, the table shown although the fold is closed. */
+@media print {
+  .ui-chart-root .ui-chart-data::details-content { content-visibility: visible; display: block; }
+  .ui-chart-root .ui-chart-data > summary { display: none; }
+  .ui-chart-root .ui-chart__tools { display: none; }
+}

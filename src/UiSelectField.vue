@@ -1,0 +1,87 @@
+<script setup lang="ts" generic="V extends string | number">
+import { computed, useAttrs, useId } from "vue";
+
+import "./forms/fields.css";
+import "./forms/select.css";
+import type { UiSelectOption } from "./forms/select";
+import UiHelpHint from "./UiHelpHint.vue";
+
+defineOptions({ inheritAttrs: false });
+
+/**
+ * A labelled choice from a short list: a native `<select>` inside the box of `UiTextField`, so the platform's own list,
+ * keyboard (arrows, type to find, Alt+Down or Space to open) and screen-reader support apply. Same label, `hint`,
+ * `help`, `error`/`errors`, `icon`, `variant` and `end` slot as `UiTextField`; the model is the chosen option's `value`
+ * with its type kept: a string, or a number (numeric ids need no conversion), `""` for none. Values compare as text, so
+ * `1` and `"1"` in one list are the same choice; object values are not supported (use an id). `placeholder` adds a
+ * first option with the value `""` (it cannot be picked back when the field is `required`). `invalid` marks the field wrong without a message (a form that shows its errors
+ * elsewhere); a message always marks it too. Other attributes (`name`, `required`, `disabled`, `autocomplete`) go to the
+ * `<select>`. A long list that needs search belongs in a combobox, not here.
+ */
+const props = withDefaults(
+  defineProps<{
+    label: string;
+    options: readonly UiSelectOption<V>[];
+    placeholder?: string | undefined;
+    icon?: string | undefined;
+    hint?: string | undefined;
+    help?: string | undefined;
+    error?: string | undefined;
+    errors?: string[] | undefined;
+    invalid?: boolean;
+    variant?: "outlined" | "filled";
+  }>(),
+  { placeholder: undefined, icon: undefined, hint: undefined, help: undefined, error: undefined, errors: undefined, invalid: false, variant: "outlined" },
+);
+const model = defineModel<V | "">({ default: "" });
+const attrs = useAttrs();
+/** The native select works in text: show the model as text, and map a picked text back to its option's own value. */
+const selected = computed<string>({
+  get: () => String(model.value),
+  set: (picked) => {
+    model.value = props.options.find((option) => String(option.value) === picked)?.value ?? "";
+  },
+});
+
+const id = `ui-field-${useId()}`;
+const path = computed(() => (props.icon === undefined || props.icon === "none" ? "" : props.icon));
+const messages = computed(() => (props.errors !== undefined && props.errors.length > 0 ? props.errors : props.error ? [props.error] : []));
+const isInvalid = computed(() => props.invalid || messages.value.length > 0);
+const required = computed(() => attrs.required !== undefined && attrs.required !== false && attrs.required !== null);
+const floated = computed(() => model.value !== "" || props.placeholder !== undefined);
+const describedBy = computed(() => {
+  const own = typeof attrs["aria-describedby"] === "string" ? attrs["aria-describedby"] : "";
+  const ids = [props.hint ? `${id}-hint` : "", messages.value.length > 0 ? `${id}-error` : "", own].filter(Boolean);
+  return ids.length > 0 ? ids.join(" ") : undefined;
+});
+const selectAttrs = computed<Record<string, unknown>>(() => {
+  const { class: _class, style: _style, ...rest } = attrs;
+  return rest;
+});
+</script>
+
+<template>
+  <div
+    class="ui-field ui-select"
+    :class="[{ 'ui-field--invalid': isInvalid, 'ui-field--filled': variant === 'filled', 'ui-field--icon': path !== '', 'ui-field--floated': floated }, attrs.class]"
+    :style="attrs.style as never"
+  >
+    <label :for="id" class="ui-field__label">{{ label }}</label>
+    <div class="ui-field__box">
+      <svg v-if="path !== ''" class="ui-field__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="path" /></svg>
+      <span class="ui-select__control">
+        <select :id="id" v-model="selected"class="ui-field__input ui-select__input" v-bind="selectAttrs" :aria-invalid="isInvalid ? 'true' : undefined" :aria-describedby="describedBy">
+          <option v-if="placeholder !== undefined" value="" :disabled="required">{{ placeholder }}</option>
+          <option v-for="option in options" :key="option.value" :value="String(option.value)":disabled="option.disabled === true">{{ option.title }}</option>
+        </select>
+        <svg class="ui-select__chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" /></svg>
+      </span>
+      <span v-if="help" class="ui-field__end ui-field__help"><UiHelpHint :text="help" :about="label" /></span>
+      <span v-if="$slots.end" class="ui-field__end"><slot name="end" /></span>
+    </div>
+    <p v-if="hint" :id="`${id}-hint`" class="ui-field__hint">{{ hint }}</p>
+    <div v-if="messages.length > 0" :id="`${id}-error`" class="ui-field__errors">
+      <p v-for="message in messages" :key="message" class="ui-field__error">{{ message }}</p>
+    </div>
+  </div>
+</template>

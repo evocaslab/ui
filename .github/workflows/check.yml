@@ -1,0 +1,176 @@
+# The gate of `just q-check`, on every push to main and every pull request, split into parallel jobs: `checks`
+# (everything but the browser tests, `GATE_SKIP_E2E=1`), `smoke` on a pull request (named journeys and mapped specs,
+# scripts/quality/e2e.py) and, off pull requests, the full 8-leg Playwright matrix `e2e`; `gate` waits for them and is
+# the one required check name. A docs-only change passes in seconds: `scope` finds it, the others are skipped, and
+# `gate` still reports (a skipped workflow leaves the required check BLOCKED).
+# `just release` reads the `e2e (…)` legs of this workflow for the released commit (job names are part of that check).
+# Actions are pinned by commit SHA (the tag is in the comment); the token is read-only.
+# Runner: GitHub-hosted only. The repo is public, and a fork pull request could run code on a self-hosted runner
+# (HQ practices/github-actions-runners.md, rule 1).
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call: # T4: nightly.yml runs these jobs once a day
+  workflow_dispatch:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.scope.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # The gate diffs against origin/main.
+          fetch-depth: 0
+          persist-credentials: false
+      # The README masthead is generated from dossier.yaml; drift fails here, also on a docs-only change.
+      - uses: evocaslab/dossier@450d80988da90f4dae0e291d065c1eca8deddbb5 # main, v0.1.1+
+        with:
+          mode: masthead-check
+      - id: scope
+        # Docs-only diff (only *.md and docs/**): the jobs below are skipped and `gate` still reports success.
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          docs_only=false
+          if [ -n "$BASE" ] && git rev-parse -q --verify "$BASE^{commit}" >/dev/null; then
+            other=$(git diff --name-only "$BASE...HEAD" | grep -v -E '(\.md$|^docs/)' || true)
+            [ -z "$other" ] && docs_only=true
+          fi
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+
+  checks:
+    needs: scope
+    if: needs.scope.outputs.docs_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Browser tests run in the `smoke` and `e2e` jobs below.
+      GATE_SKIP_E2E: "1"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # The gate diffs against origin/main.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        # pnpm version comes from `packageManager` in package.json.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: uv sync --all-packages --all-groups
+      - run: uv tool install rust-just
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck:ts6
+      - run: just q-check
+      # Fixers must not change anything in CI: a diff means someone skipped the hooks.
+      - run: git diff --exit-code
+
+  # T2, the landing: the named smoke journeys and the specs mapped to the changed paths, a couple of minutes.
+  smoke:
+    needs: scope
+    if: needs.scope.outputs.docs_only != 'true' && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # The selection diffs against origin/main.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      # The screenshot baselines' fonts (needs.yaml, ci context).
+      - run: sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-liberation
+      - run: uv run --script scripts/quality/e2e.py run
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-smoke
+          path: test-results/
+          retention-days: 7
+
+  # Dev flow (HQ practices/dev-flow.md): the full Playwright suite is T3 (every push to main) and T4 (nightly). It
+  # never blocks a landing; it blocks the release (scripts/quality/e2e.py passed).
+  e2e:
+    needs: scope
+    if: needs.scope.outputs.docs_only != 'true' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # Playwright shards by test count, not time: a11y-audit (231 slow tests, about 1400 s of worker time) filled one
+        # shard alone (6 min vs 1.5-2.5 min for the others). So its three groups get a leg each, and the rest of the
+        # suite is sharded 5 ways with the same titles excluded.
+        include:
+          - { name: a11y-light, args: '--grep "a11y states, light"' }
+          - { name: a11y-dark, args: '--grep "a11y states, dark"' }
+          - { name: a11y-walk, args: '--grep "keyboard walk"' }
+          - { name: rest-1, args: '--grep-invert "a11y states|keyboard walk" --shard=1/5' }
+          - { name: rest-2, args: '--grep-invert "a11y states|keyboard walk" --shard=2/5' }
+          - { name: rest-3, args: '--grep-invert "a11y states|keyboard walk" --shard=3/5' }
+          - { name: rest-4, args: '--grep-invert "a11y states|keyboard walk" --shard=4/5' }
+          - { name: rest-5, args: '--grep-invert "a11y states|keyboard walk" --shard=5/5' }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # --with-deps installs Chromium's system libraries through sudo apt.
+      - run: pnpm exec playwright install --with-deps chromium
+      # The screenshot baselines' fonts: e2e/visual.css pins DejaVu Sans, e2e/baseline-font.ts needs Liberation Sans
+      # (needs.yaml, ci context).
+      - run: sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-liberation
+      - run: pnpm exec playwright test ${{ matrix.args }}
+      # A failed Playwright test keeps its diff images and trace: a CI-only visual diff cannot be read otherwise.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-${{ matrix.name }}
+          path: test-results/
+          retention-days: 7
+
+  # The required check: green when the jobs it waits for passed, or were skipped on a docs-only change.
+  gate:
+    needs: [scope, checks, smoke, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "* | *" cancelled "*) exit 1 ;;
+          esac

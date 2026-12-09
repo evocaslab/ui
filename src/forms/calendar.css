@@ -1,0 +1,46 @@
+/* UiDateField's month grid. Colours follow the field (--ui-field-bg / --ui-field-fg); the chosen day is filled like a
+ * chosen option (--ui-choice-selected-bg / --ui-choice-selected-fg, neutral, never the accent). Every target is 44 px. */
+.ui-datefield { position: relative; }
+/* With the calendar on, the button at the end of the box is the one picker: hide the browser's own indicator. */
+.ui-datefield--calendar .ui-field__input::-webkit-calendar-picker-indicator { display: none; }
+.ui-calendar {
+  position: absolute; z-index: 20; inset-block-start: 100%; inset-inline-start: 0; box-sizing: border-box;
+  /* Never squeezed by a narrow field: seven 44 px days plus the padding (318 px) fit a 360 px phone with its gutters. */
+  width: max-content; margin-block-start: 0.25rem; padding: 0.25rem; border: 1px solid var(--ui-field-border, currentColor); border-radius: var(--ui-field-radius, 6px);
+  background: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText); box-shadow: var(--ui-card-shadow, 0 2px 8px rgb(0 0 0 / 20%));
+}
+/* Opened as a popover: the top layer, placed at the input box by the component (top/left), never clipped by a parent. */
+.ui-calendar:popover-open { position: fixed; inset: auto; margin: 0; max-block-size: calc(100vh - 1rem); overflow: auto; }
+.ui-calendar__head { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; }
+.ui-calendar__title { flex: 1; font-weight: 600; text-align: center; }
+.ui-calendar .ui-calendar__nav, .ui-calendar .ui-calendar__close {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 44px; min-height: 44px; margin: 0; padding: 0 0.5rem;
+  border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.ui-calendar__nav svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
+.ui-calendar__nav:disabled { opacity: 0.4; cursor: default; }
+.ui-calendar__nav:hover:not(:disabled), .ui-calendar__close:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-calendar__nav:focus-visible, .ui-calendar__close:focus-visible, .ui-calendar__day:focus-visible {
+  outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1);
+}
+.ui-calendar__grid { border-collapse: collapse; margin-block: 0.25rem; }
+.ui-calendar__grid th { width: 44px; height: 2rem; padding: 0; font-size: 0.875rem; font-weight: 600; text-align: center; }
+.ui-calendar__grid td { width: 44px; height: 44px; padding: 0; text-align: center; }
+.ui-calendar__day { box-sizing: border-box; border: 2px solid transparent; border-radius: 50%; cursor: pointer; font-variant-numeric: tabular-nums; }
+.ui-calendar__day:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-calendar__day[aria-current="date"] { border-color: currentColor; font-weight: 600; }
+.ui-calendar__day[aria-selected="true"] { background: var(--ui-choice-selected-bg, CanvasText); color: var(--ui-choice-selected-fg, Canvas); font-weight: 600; }
+.ui-calendar__day[aria-disabled="true"] { cursor: default; opacity: 0.4; text-decoration: line-through; }
+/* Forced colours would paint every day's transparent border and drop the selected fill: the days set system colours
+   themselves, so only today keeps a ring, the selected day takes the selection colours and a focus ring sits outside. */
+@media (forced-colors: active) {
+  .ui-calendar__day { forced-color-adjust: none; border-color: Canvas; background: Canvas; color: CanvasText; }
+  .ui-calendar__day[aria-current="date"] { border-color: CanvasText; }
+  .ui-calendar__day[aria-selected="true"] { background: SelectedItem; color: SelectedItemText; }
+  .ui-calendar__day[aria-disabled="true"] { color: GrayText; }
+  .ui-calendar__day:focus-visible { outline-offset: var(--focus-offset, 2px); }
+}
+.ui-calendar__day[aria-disabled="true"]:hover { background: transparent; }
+/* A day of the month before or after: muted, still readable (about 6:1 on the field's background). */
+.ui-calendar__day--adjacent { color: color-mix(in srgb, currentColor 65%, var(--ui-field-bg, Canvas)); font-weight: 400; }
+.ui-calendar__foot { display: flex; justify-content: flex-end; }

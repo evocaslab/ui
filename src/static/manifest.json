@@ -1,0 +1,28 @@
+{
+  "files": {
+    "ui.js": {
+      "sha256": "8e82577f5f6f987e9917cbd6d05e8a0ede3b9f8e3c96dcc728af96e10427318e",
+      "bytes": 6884
+    },
+    "ui.css": {
+      "sha256": "e64132243a6d9046b9aff8e5cfcd8b134f0aa7e5ad4b8eace5997cf3f595cb53",
+      "bytes": 4840
+    },
+    "language-picker.js": {
+      "sha256": "8bd394874070f3d8b15d6dd8c9806c5ca36d30018253c598a2b09925ddd53ad6",
+      "bytes": 2035
+    },
+    "language-picker.css": {
+      "sha256": "7cd2ef1f427e42eb72631335698d9c68766271ad84d3cf406cca45f2ecf1dde9",
+      "bytes": 1446
+    },
+    "chart.js": {
+      "sha256": "2bee6b87bbc0b4f8bf895caf862852812eb505b9b7dc5dd1e1f264c47bccf4ef",
+      "bytes": 31094
+    },
+    "chart.css": {
+      "sha256": "77f68260c6f964116a1c9b0fb5eba88af03eacb40142513d77e9450bb04c60ff",
+      "bytes": 3225
+    }
+  }
+}

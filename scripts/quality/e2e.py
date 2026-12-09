@@ -1,0 +1,225 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.14"
+# dependencies = ["typer>=0.15"]
+# ///
+"""Browser tests by tier: the landing runs a smoke set, the release needs a recorded green full run.
+
+Usage: scripts/quality/e2e.py list     the specs the landing gate would run for this branch
+       scripts/quality/e2e.py run      smoke + the specs mapped to the changed paths (`just q-e2e`; gate and PR check)
+       scripts/quality/e2e.py full     the whole Playwright suite; a green run on a clean tree is recorded
+       scripts/quality/e2e.py passed   exit 0 only when the full suite is green for this tree (the release needs it):
+                                       a local `full` record, or a check.yml run of this commit with every e2e leg green
+Changed paths are the diff against the merge base with origin/main plus untracked files. Without a merge base `run`
+runs the whole suite. HQ practices/gate-tiers.md; this repo's tiers: AGENTS.md "Dev flow".
+"""
+
+import re
+import subprocess
+from collections.abc import Callable, Iterable, Sequence
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Final, NamedTuple
+
+import typer
+
+# The named smoke journeys (5 to 10), each one spec file. Review the list when a journey is added.
+SMOKE: Final[dict[str, str]] = {
+    "find a component through the docs menu and search": "docs-nav",
+    "header: skip link, theme menu, deep link": "site-header",
+    "open a dialog and get the focus back": "native-dialog",
+    "pick a date with the keyboard": "date-calendar",
+    "use a list on a phone": "list-phone",
+    "read a chart with the keyboard": "chart",
+    "open the user panel on desktop and phone": "user-panel",
+    "the framework-free static layer": "static-layer",
+}
+
+# Suites that open every demo page: never picked by a path at the landing. They run on main, nightly and in `full`.
+SLOW: Final[frozenset[str]] = frozenset(
+    {"a11y-audit", "a11y-keys", "axe", "forced-colors", "phone-width", "reduced-motion", "visual", "worst-case"},
+)
+
+# Changed path (regex) to the specs that look at it.
+PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
+    (r"^src/static/|^demo/static-", ("static-layer",)),
+    (r"^src/(chart/|UiChart)", ("chart",)),
+    (
+        r"^src/(lists/|UiList|UiDataTable|UiFiltersPanel|UiSavedViewsMenu|UiColumnsMenu|UiViewMenu)",
+        (
+            "list-phone",
+            "list-toolbar",
+            "list-toolbar-even",
+            "list-toolbar-zones",
+            "list-view-button",
+            "pager-gap",
+            "saved-view-auto-refresh",
+        ),
+    ),
+    (
+        r"^src/(app/|nav/|UiAppShell|UiNav|UiUserMenu)",
+        ("app-shell", "shell-footer-inside", "shell-matrix", "user-panel"),
+    ),
+    (r"^src/(dialogs/|dialog|\w*Dialog)", ("dialog-action-row", "dialog-fit", "native-dialog")),
+    (r"^src/UiDate", ("date-calendar",)),
+    (r"^src/(forms/|UiTextField|UiSelectField)", ("field-button-row", "filled-label-contrast", "select-field")),
+    (r"^src/UiQuantityField", ("quantity-field",)),
+    (r"^src/(UiHelpHint|helpHint|helpMedia)", ("help-hint-media",)),
+    (r"^src/(UiPin|pin)", ("pins-phone",)),
+    (r"^src/UiZoomBox", ("zoom-box",)),
+    (r"^src/(UiContext|contextActions)", ("context-actions",)),
+    (r"^src/(UiCollapsible|collapsible)", ("collapsible-align",)),
+    (r"^demo/(highlight|src/CodeBlock)", ("code-highlight",)),
+    (r"^demo/(src/|registry|search|catalog)", ("docs-nav", "site-header", "example-popups")),
+)
+
+_OWN_SPEC: Final[re.Pattern[str]] = re.compile(r"^e2e/([\w-]+)\.spec\.ts")
+_WORKFLOW: Final[str] = "check.yml"
+_LEG_PREFIX: Final[str] = "e2e ("
+_RED: Final[frozenset[str]] = frozenset({"failure", "timed_out", "startup_failure"})
+
+
+class Run(NamedTuple):
+    run_id: int
+    status: str
+
+
+def select(changed: Iterable[str]) -> list[str]:
+    """Spec names for the landing: the smoke journeys plus what the changed paths map to."""
+    chosen = set(SMOKE.values())
+    for path in changed:
+        own = _OWN_SPEC.match(path)
+        if own is not None and own.group(1) not in SLOW:
+            chosen.add(own.group(1))
+        for pattern, specs in PATH_MAP:
+            if re.search(pattern, path):
+                chosen.update(specs)
+    return sorted(chosen)
+
+
+def leg_verdict(jobs: Iterable[tuple[str, str]]) -> bool | None:
+    """Judge one run by its (job name, conclusion) pairs: True green, False red, None when it did not run the suite."""
+    legs = [conclusion for name, conclusion in jobs if name.startswith(_LEG_PREFIX)]
+    if any(conclusion in _RED for conclusion in legs):
+        return False
+    if legs and all(conclusion == "success" for conclusion in legs):
+        return True
+    return None
+
+
+def ci_verdict(runs: Iterable[Run], jobs_of: Callable[[int], Sequence[tuple[str, str]]]) -> tuple[bool, str]:
+    """Take the newest finished run that ran the whole suite; no such run is not a pass."""
+    for run in sorted(runs, reverse=True):
+        if run.status != "completed":
+            continue
+        verdict = leg_verdict(jobs_of(run.run_id))
+        if verdict is not None:
+            return verdict, f"CI run {run.run_id} is {'green' if verdict else 'red'}"
+    return False, "no finished CI run of this commit ran the full suite"
+
+
+def _output(*argv: str) -> str:
+    return subprocess.run(argv, capture_output=True, text=True, check=True).stdout.strip()  # noqa: S603 - fixed tools, no shell
+
+
+def _changed() -> list[str] | None:
+    try:
+        base = _output("git", "merge-base", "origin/main", "HEAD")
+    except subprocess.CalledProcessError:
+        return None
+    tracked = _output("git", "diff", "--name-only", "--no-renames", base)
+    untracked = _output("git", "ls-files", "--others", "--exclude-standard")
+    return [*tracked.splitlines(), *untracked.splitlines()]
+
+
+def _clean_tree() -> str | None:
+    return None if _output("git", "status", "--porcelain") else _output("git", "rev-parse", "HEAD^{tree}")
+
+
+def _record(tree: str) -> Path:
+    common = _output("git", "rev-parse", "--path-format=absolute", "--git-common-dir")
+    return Path(common) / "quality-passed" / f"e2e-{tree}"
+
+
+def _playwright(specs: Sequence[str]) -> int:
+    files = [f"e2e/{name}.spec.ts" for name in specs]
+    return subprocess.run(["pnpm", "exec", "playwright", "test", *files], check=False).returncode  # noqa: S603, S607 - pnpm from PATH, no shell
+
+
+app = typer.Typer(add_completion=False, no_args_is_help=True, help="Browser tests by tier.")
+
+
+@app.command("list")
+def list_specs() -> None:
+    """Print the specs `run` would run."""
+    changed = _changed()
+    typer.echo("full suite (no merge base with origin/main)" if changed is None else "\n".join(select(changed)))
+
+
+@app.command()
+def run() -> None:
+    """Run the smoke journeys and the specs mapped to the changed paths."""
+    changed = _changed()
+    specs = [] if changed is None else select(changed)
+    typer.echo(f"e2e: {', '.join(specs) if specs else 'full suite (no merge base with origin/main)'}")
+    raise typer.Exit(_playwright(specs))
+
+
+@app.command()
+def full() -> None:
+    """Run the whole suite and record a green run of a clean tree."""
+    before = _clean_tree()
+    code = _playwright([])
+    if code == 0 and before is not None and _clean_tree() == before:
+        record = _record(before)
+        record.parent.mkdir(parents=True, exist_ok=True)
+        _ = record.write_text(f"{datetime.now(UTC):%FT%TZ} {_output('git', 'rev-parse', '--short', 'HEAD')}\n")
+        typer.echo(f"full e2e pass recorded for tree {before}")
+    elif code == 0:
+        typer.echo("full e2e pass not recorded: uncommitted changes")
+    raise typer.Exit(code)
+
+
+@app.command()
+def passed() -> None:
+    """Exit 0 only when the full suite is green for this tree."""
+    tree = _clean_tree()
+    if tree is None:
+        typer.echo("e2e: uncommitted changes", err=True)
+        raise typer.Exit(1)
+    if _record(tree).is_file():
+        typer.echo(f"full e2e: local record ({_record(tree).read_text().strip()})")
+        return
+    sha = _output("git", "rev-parse", "HEAD")
+    try:
+        green, why = ci_verdict(_runs(sha), _jobs)
+    except (OSError, subprocess.CalledProcessError) as error:
+        green, why = False, f"cannot read CI runs ({type(error).__name__})"
+    if green:
+        typer.echo(f"full e2e: {why}")
+        return
+    typer.echo(
+        f"e2e: no green full suite for {sha[:7]}: {why}. Run it in CI (`gh workflow run {_WORKFLOW} --ref main`) "
+        "or here (`just q-e2e-full`).",
+        err=True,
+    )
+    raise typer.Exit(1)
+
+
+def _runs(sha: str) -> list[Run]:
+    listed = _output(
+        "gh", "run", "list", "--workflow", _WORKFLOW, "--commit", sha, "--limit", "50",
+        "--json", "databaseId,status", "--jq", r'.[] | "\(.databaseId) \(.status)"',
+    )  # fmt: skip
+    return [Run(int(run_id), status) for run_id, status in (line.split(" ", 1) for line in listed.splitlines())]
+
+
+def _jobs(run_id: int) -> list[tuple[str, str]]:
+    viewed = _output(
+        "gh", "run", "view", str(run_id), "--json", "jobs", "--jq", r'.jobs[] | "\(.conclusion)\t\(.name)"',
+    )  # fmt: skip
+    return [(name, conclusion) for conclusion, name in (line.split("\t", 1) for line in viewed.splitlines())]
+
+
+if __name__ == "__main__":
+    app()

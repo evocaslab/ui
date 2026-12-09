@@ -1,0 +1,108 @@
+// Each `exports` entry of the package imported alone: it pulls nothing outside its column of the charter table
+// (hq docs/design/shared-ui-charter.md, section 4), and stays under its size budget (tests/entryBudgets.json).
+// The graph is read from the sources (static import, dynamic import, CSS @import), so no build is needed.
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { dirname, relative, resolve } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+const ROOT = process.cwd();
+const EXTENSIONS = ["", ".ts", ".js", ".vue", ".css", ".json", "/index.ts", "/index.js"];
+const SPECIFIER = /(?:\bfrom\s+|\bimport\s*\(?\s*|@import\s+(?:url\()?\s*)["']([^"']+)["']/g;
+
+interface Graph {
+  files: string[];
+  packages: string[];
+  bytes: number;
+}
+
+function resolveLocal(from: string, specifier: string): string | undefined {
+  const base = resolve(dirname(from), specifier);
+  for (const ext of EXTENSIONS) {
+    const candidate = base + ext;
+    if (existsSync(candidate) && statSync(candidate).isFile()) return candidate;
+  }
+  return undefined;
+}
+
+function graphOf(entry: string): Graph {
+  const files = new Set<string>();
+  const packages = new Set<string>();
+  const queue = [resolve(ROOT, entry)];
+  while (queue.length > 0) {
+    const file = queue.pop();
+    if (file === undefined || files.has(file)) continue;
+    files.add(file);
+    if (file.endsWith(".json")) continue;
+    const text = readFileSync(file, "utf8");
+    for (const match of text.matchAll(SPECIFIER)) {
+      const specifier = match[1];
+      if (specifier === undefined || specifier.startsWith("data:") || specifier.startsWith("http")) continue;
+      if (specifier.startsWith(".")) {
+        const local = resolveLocal(file, specifier);
+        if (local !== undefined) queue.push(local);
+      } else {
+        packages.add(specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0] ?? specifier);
+      }
+    }
+  }
+  const list = [...files].map((file) => relative(ROOT, file)).sort();
+  const bytes = [...files].reduce((sum, file) => sum + statSync(file).size, 0);
+  return { files: list, packages: [...packages].sort(), bytes };
+}
+
+interface Entry {
+  name: string;
+  file: string;
+  /** Bare packages the entry may import (none by default). */
+  packages: string[];
+  /** Local path prefixes the entry must not reach. */
+  forbidden: string[];
+}
+
+const ENTRIES: Entry[] = [
+  { name: "chart/core", file: "src/chart/core.ts", packages: [], forbidden: ["src/static/", "src/Ui"] },
+  { name: "static/ui.js", file: "src/static/ui.js", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
+  { name: "static/ui.css", file: "src/static/ui.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
+  { name: "static/chart.js", file: "src/static/chart.js", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
+  { name: "static/chart.css", file: "src/static/chart.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
+  { name: "chart", file: "src/UiChart.vue", packages: ["vue", "vuetify"], forbidden: ["src/static/"] },
+  { name: "root", file: "src/index.ts", packages: ["vue", "vue-router", "vuetify"], forbidden: ["src/static/ui.", "src/static/chart", "src/static/language-picker"] },
+];
+
+const budgets = JSON.parse(readFileSync(resolve(ROOT, "tests/entryBudgets.json"), "utf8")) as Record<string, number>;
+
+describe("entry points imported alone", () => {
+  for (const entry of ENTRIES) {
+    describe(entry.name, () => {
+      const graph = graphOf(entry.file);
+
+      it("imports only the packages of its column", () => {
+        const extra = graph.packages.filter((name) => !entry.packages.includes(name) && !name.startsWith("node:"));
+        expect(extra, `${entry.name} also pulls ${extra.join(", ")}`).toEqual([]);
+      });
+
+      it("reaches no file outside its column", () => {
+        const reached = graph.files.filter((file) => entry.forbidden.some((prefix) => file.startsWith(prefix) && file !== entry.file));
+        expect(reached, `${entry.name} reaches ${reached.join(", ")}`).toEqual([]);
+      });
+
+      it("stays under its size budget", () => {
+        const budget = budgets[entry.name];
+        expect(budget, `add "${entry.name}" to tests/entryBudgets.json (now ${String(graph.bytes)} bytes)`).toBeDefined();
+        expect(graph.bytes, `${entry.name} grew past its budget: raise tests/entryBudgets.json with a reason`).toBeLessThanOrEqual(budget ?? 0);
+      });
+    });
+  }
+
+  it("every entry of the budget file has a test", () => {
+    expect(Object.keys(budgets).sort()).toEqual(ENTRIES.map((entry) => entry.name).sort());
+  });
+
+  it("package.json exports the chart entries", () => {
+    const exported = (JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")) as { exports: Record<string, unknown> }).exports;
+    for (const key of ["./chart/core", "./chart", "./static/ui.js", "./static/ui.css", "./static/chart.js", "./static/chart.css", "./static/manifest.json"]) {
+      expect(Object.keys(exported), key).toContain(key);
+    }
+  });
+});

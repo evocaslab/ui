@@ -1,0 +1,8 @@
+id: t4
+kind: container
+name: "T4 nightly: full Playwright, a11y audit, visual baselines"
+parent: ui
+tech: "GitHub Actions"
+sources:
+  - {kind: file, ref: .github/workflows/nightly.yml}
+  - {kind: file, ref: .github/workflows/check.yml}

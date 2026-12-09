@@ -1,0 +1,11 @@
+/* UiSelectField: a native <select> in the field box, its own arrow replaced by a chevron that lets clicks through. */
+.ui-select__control { position: relative; display: flex; flex: 1 1 0; min-width: 0; align-self: stretch; align-items: center; }
+.ui-select .ui-select__input { width: 100%; min-height: 100%; padding-inline-end: 1.75rem; appearance: none; cursor: pointer; text-overflow: ellipsis; }
+.ui-select .ui-select__input:disabled { cursor: default; }
+.ui-select__input option { background: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText); }
+.ui-select__chevron { position: absolute; inset-inline-end: 0; width: 1.5rem; height: 1.5rem; fill: currentColor; pointer-events: none; }
+/* The filled label stays clear of the chevron, which sits before the end controls: 2 rem more than fields.css keeps
+ * for one end control (the help or the end slot), or for two (both). */
+.ui-field--filled.ui-select:not(:has(.ui-field__end)) .ui-field__label { inset-inline-end: 2.75rem; }
+.ui-field--filled.ui-select:has(.ui-field__end) .ui-field__label { inset-inline-end: 5.5rem; }
+.ui-field--filled.ui-select:has(.ui-field__end > :nth-child(2), .ui-field__end ~ .ui-field__end) .ui-field__label { inset-inline-end: 8.25rem; }

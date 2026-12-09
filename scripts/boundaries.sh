@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Check the library boundaries of docs/boundaries.md on the sources in src/.
+#
+# Usage: scripts/boundaries.sh
+#
+#   peers    src/ imports only relative paths and the peers (vue, vue-router, vuetify); `vite` and `node:*` only in
+#            src/vite/ (the build-stamp plugin, which runs in the consumer's build, never in the browser)
+#   layers   src/ never imports the demo, the tests, the e2e specs or the repo scripts
+#   network  src/ never fetches (fetch, XMLHttpRequest, WebSocket, EventSource): a component takes data and emits events
+#
+# One line per problem, then exit 1; prints "ok: ..." and exits 0 when clean. Run by `dossier check` (boundaries).
+# No network, no build: text matching over the sources (bash 3.2, GNU and BSD grep).
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+problems=0
+
+report() {
+    echo "$1"
+    problems=$((problems + 1))
+}
+
+# Every `from '<spec>'`, `import '<spec>'` and `import('<spec>')` in src/ code, as "file:line:spec".
+specs="$(grep -rnoE --include='*.ts' --include='*.js' --include='*.vue' \
+    "(from|import)[[:space:]]*\(?[[:space:]]*['\"][^'\"]+['\"]" src |
+    sed -E "s/^([^:]+:[0-9]+):.*['\"]([^'\"]+)['\"]$/\1:\2/" || true)"
+
+while IFS= read -r row; do
+    [[ -n "${row}" ]] || continue
+    file="${row%%:*}"
+    # Drop "file:" and "line:"; the rest is the spec (a `node:x` spec keeps its own colon).
+    spec="${row#*:}"
+    spec="${spec#*:}"
+    case "${spec}" in
+    */demo/* | */tests/* | */e2e/* | */scripts/* | demo/* | tests/* | e2e/* | scripts/*)
+        report "layers: ${row}"
+        ;;
+    .* | vue | vue-router | vuetify | vuetify/*) ;;
+    vite | node:* | @evocaslab/ui/vite)
+        case "${file}" in
+        src/vite/*) ;;
+        *) report "peers: ${row} (vite and node:* only in src/vite/)" ;;
+        esac
+        ;;
+    *)
+        report "peers: ${row} (not a peer: vue, vue-router, vuetify)"
+        ;;
+    esac
+done <<<"${specs}"
+
+if hits="$(grep -rnE '\bfetch\(|XMLHttpRequest|new WebSocket|new EventSource' src)"; then
+    while IFS= read -r line; do
+        report "network: ${line}"
+    done <<<"${hits}"
+fi
+
+if [[ "${problems}" -gt 0 ]]; then
+    echo "${problems} boundary problem(s)" >&2
+    exit 1
+fi
+echo "ok: src/ imports only its peers, never the demo or tests, and never fetches"

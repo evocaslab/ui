@@ -1,0 +1,36 @@
+/* UiZoomBox: a title row with the zoom buttons, and the scrolling box under it. Buttons use two classes (0,2,0) so an
+   app's global `button` styles do not leak in; 44 px targets, visible focus. Nothing moves on its own (no transition,
+   no smooth scrolling), so reduced motion needs no extra rule. */
+.ui-zoom { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.ui-zoom .ui-zoom__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.ui-zoom .ui-zoom__title { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.ui-zoom .ui-zoom__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-inline-start: auto; }
+.ui-zoom .ui-zoom__btn {
+  min-height: 44px; min-width: 44px; padding: 0 0.75rem; border: 1px solid currentColor; border-radius: var(--ui-chip-radius, 6px);
+  background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.ui-zoom .ui-zoom__btn:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-zoom .ui-zoom__btn:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-zoom .ui-zoom__btn[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.ui-zoom .ui-zoom__btn[aria-disabled="true"]:hover { background: transparent; }
+.ui-zoom .ui-zoom__level { min-width: 4.5ch; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* The box scrolls; its content (an SVG in the slot) is `--ui-zoom-scale` times as wide as the box. */
+.ui-zoom .ui-zoom__box {
+  position: relative; overflow: auto; max-height: var(--ui-zoom-max-height, 80vh); overscroll-behavior: contain;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: var(--ui-card-radius, 8px);
+  scroll-behavior: auto;
+  /* One finger scrolls natively; two fingers are the pinch handled in script. */
+  touch-action: pan-x pan-y;
+}
+.ui-zoom .ui-zoom__box:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-zoom .ui-zoom__box > svg { display: block; width: calc(100% * var(--ui-zoom-scale, 1)); max-width: none; height: auto; }
+.ui-zoom[data-zoomed="true"] .ui-zoom__box { cursor: grab; }
+.ui-zoom[data-dragging="true"] .ui-zoom__box { cursor: grabbing; user-select: none; }
+
+/* The printout shows the whole picture, unzoomed (the script also sets the scale to the minimum around printing). */
+@media print {
+  .ui-zoom .ui-zoom__tools { display: none; }
+  .ui-zoom .ui-zoom__box { overflow: visible; max-height: none; border: 0; }
+  .ui-zoom .ui-zoom__box > svg { width: 100%; }
+}

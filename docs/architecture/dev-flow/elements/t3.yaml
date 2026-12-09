@@ -1,0 +1,7 @@
+id: t3
+kind: container
+name: "T3 main train: push to main, checks + 8 Playwright shards"
+parent: ui
+tech: "GitHub Actions"
+sources:
+  - {kind: file, ref: .github/workflows/check.yml}

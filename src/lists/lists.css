@@ -1,0 +1,248 @@
+/* Shared look of the list components: plain CSS on currentColor and system colours, so any theme fits.
+   The one fixed colour (exclude chips, danger buttons, edit errors, failed notices) reads `--ui-list-danger`, then
+   `--ui-danger`, then #b3261e: a Vuetify app sets `--ui-list-danger: rgb(var(--v-theme-error))` for its dark theme. */
+.ui-list { display: block; }
+.ui-list__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-block-end: 0.5rem; }
+.ui-list__toolbar input, .ui-list__toolbar select, .ui-list__btn {
+  min-height: 36px; padding: 0.25rem 0.5rem; font: inherit; color: inherit;
+  background: transparent; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 4px;
+}
+.ui-list__btn { cursor: pointer; }
+.ui-list__btn[aria-pressed="true"] { background: color-mix(in srgb, currentColor 15%, transparent); }
+/* Forced colours drop the tint: a pressed button takes the system selection colours. */
+@media (forced-colors: active) {
+  .ui-list__btn[aria-pressed="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+}
+.ui-list__btn--danger { color: var(--ui-list-danger, var(--ui-danger, #b3261e)); }
+.ui-list__btn:focus-visible, .ui-list__toolbar :focus-visible, .ui-list__row:focus-visible, .ui-list :focus-visible {
+  outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px);
+}
+.ui-list__quick { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.ui-list__quick-help { align-self: center; margin-inline-start: -0.125rem; }
+.ui-list__th-help { margin-inline-start: 0.125rem; }
+.ui-list__chips { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.ui-list__chip { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0 0.5rem; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent); }
+.ui-list__chip--not { color: var(--ui-list-danger, var(--ui-danger, #b3261e)); border-color: currentColor; }
+.ui-list__chip button { border: 0; background: none; color: inherit; cursor: pointer; min-width: 24px; min-height: 24px; }
+.ui-list__pop { position: relative; }
+/* A closed <details> gives its body no intrinsic size, so the table column fits only the summary: the open panel
+   sizes to its labels (a long one wraps at the cap) instead of squeezing them past their buttons at 200 % text. */
+.ui-list__pop > div { padding: 0.5rem; display: grid; gap: 0.25rem; }
+/* A column row: the checkbox label takes the space, the up/down buttons sit at its end. */
+.ui-columns__row { display: flex; align-items: center; gap: 0.25rem; }
+.ui-columns__row > label { flex: 1; }
+.ui-rowactions.ui-list__pop > div { width: max-content; max-width: min(20rem, 90vw); }
+.ui-list__bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 4px; margin-block-end: 0.5rem; }
+/* Theme hooks for the table (named in UiListView's doc comment); each fallback is the plain look. */
+.ui-list table { width: 100%; border-collapse: collapse; font: var(--ui-list-font, inherit); }
+.ui-list__row > td { height: var(--ui-list-row-height, auto); }
+.ui-list th, .ui-list td { text-align: start; padding: 0.75rem 0.5rem; border-block-end: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+.ui-list[data-density="compact"] th, .ui-list[data-density="compact"] td { padding: 0.25rem 0.5rem; }
+.ui-list th button { border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; min-height: 32px; }
+.ui-list__row[data-focused="true"] { outline: 2px solid currentColor; outline-offset: -2px; }
+/* j/k move the real focus to the row (roving focus): the shared ring, inset so a table row is not clipped. */
+.ui-list__row:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); box-shadow: none; }
+.ui-list__row[data-hovered="true"] { background: var(--ui-list-row-hover, color-mix(in srgb, currentColor 6%, transparent)); }
+.ui-list__row[data-active="true"] { box-shadow: inset 3px 0 0 currentColor; }
+.ui-list--split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.75rem; align-items: start; }
+.ui-list--split > .ui-list__panetabs { display: none; grid-column: 1 / -1; gap: 0.5rem; }
+.ui-list__side { min-height: 20rem; }
+@media (max-width: 819px) {
+  .ui-list--split { grid-template-columns: minmax(0, 1fr); }
+  .ui-list--split > .ui-list__panetabs { display: flex; }
+  .ui-list--split[data-pane="list"] > .ui-list__side, .ui-list--split:not([data-pane="list"]) > .ui-list__pane { display: none; }
+}
+.ui-list__row[data-selected="true"] { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-list__cards, .ui-list__lane-rows { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.ui-list__cards { grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.ui-list[data-card-size="small"] .ui-list__cards { grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); }
+.ui-list[data-card-size="large"] .ui-list__cards { grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr)); }
+.ui-list__card { padding: 0.75rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 8px; }
+.ui-list[data-density="compact"] .ui-list__card { padding: 0.375rem 0.5rem; }
+.ui-list__board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(14rem, 1fr); gap: 0.75rem; overflow-x: auto; }
+.ui-list__lane { padding: 0.5rem; border-radius: 8px; background: color-mix(in srgb, currentColor 6%, transparent); }
+.ui-list__lane h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.ui-list__state { padding: 1.5rem; text-align: center; }
+.ui-list__dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.75rem; }
+.ui-list__widget { padding: 0.75rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 8px; }
+.ui-list__widget h3 { margin: 0 0 0.25rem; font-size: 1rem; }
+.ui-list__widget-note { margin: 0 0 0.5rem; font-size: 0.85em; opacity: 0.8; }
+.ui-list__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Skeletons: grey blocks with a slow shimmer; static under reduced motion. */
+.ui-list__skeleton { display: grid; gap: 0.5rem; }
+.ui-list__skeleton--cards { grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.ui-list__skeleton--board { grid-auto-flow: column; grid-auto-columns: minmax(14rem, 1fr); }
+.ui-list__skeleton-row { display: grid; grid-template-columns: repeat(var(--ui-skeleton-cols, 3), 1fr); gap: 0.75rem; }
+.ui-list__bone {
+  height: 1rem; border-radius: 4px;
+  background: linear-gradient(90deg, color-mix(in srgb, currentColor 10%, transparent) 25%, color-mix(in srgb, currentColor 20%, transparent) 50%, color-mix(in srgb, currentColor 10%, transparent) 75%);
+  background-size: 200% 100%; animation: ui-list-shimmer 1.4s linear infinite;
+}
+.ui-list__bone--block { height: 5rem; }
+@keyframes ui-list-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .ui-list__bone { animation: none; } }
+
+/* UiColumnsMenu, UiLayoutToggle, UiLazySection, UiSortChips, UiRowActions, UiDataTable. */
+.ui-layout-toggle { display: inline-flex; }
+.ui-sortchips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-list-gap, 0.25rem); }
+.ui-sortchips__title { font-size: 0.875rem; opacity: 0.8; margin-inline-end: 0.25rem; }
+.ui-sortchips__chip { display: inline-flex; }
+.ui-sortchips__help { align-self: center; }
+.ui-rowactions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+.ui-rowactions button.ui-list__btn, .ui-rowactions a.ui-list__btn, .ui-rowactions summary.ui-list__btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-height: 44px; min-width: 44px; color: inherit; text-decoration: none; }
+.ui-datatable { max-width: 100%; overflow-x: auto; }
+.ui-datatable table { width: 100%; border-collapse: collapse; }
+.ui-datatable th, .ui-datatable td { padding: 0.5rem 0.75rem; text-align: start; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+.ui-datatable .ui-datatable--end { text-align: end; }
+.ui-datatable__check { width: 2.75rem; text-align: center; }
+.ui-datatable__check input { width: 1.25rem; height: 1.25rem; }
+.ui-datatable__row--selected { background: color-mix(in srgb, currentColor 8%, transparent); }
+/* Forced colours drop the tint: a selected row gets an outline in the text colour (its cells keep their own colours). */
+@media (forced-colors: active) {
+  .ui-datatable__row--selected { outline: 2px solid CanvasText; outline-offset: -2px; }
+}
+.ui-datatable__caption { text-align: start; font-weight: 600; padding: 0.5rem 0.75rem; }
+.ui-datatable__sort { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.ui-datatable__sort:focus-visible, .ui-datatable__row--click:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); }
+.ui-datatable__row--click { cursor: pointer; }
+.ui-datatable__row--click:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.ui-datatable__empty { text-align: center; opacity: 0.8; padding: 1.5rem; }
+
+/* UiListToolbar: five labelled groups, one control height (--ui-list-control-h) and one gap (--ui-list-gap). */
+.ui-toolbar { --ui-list-control-h: 2.5rem; --ui-list-gap: 0.5rem; display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--ui-list-gap); }
+.ui-toolbar__group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-list-gap); padding: 0.25rem var(--ui-list-gap) var(--ui-list-gap);
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; position: relative; }
+.ui-toolbar__find { flex: 1 1 24rem; }
+.ui-toolbar__views { flex: 0 1 auto; }
+.ui-toolbar__title { flex: 0 0 100%; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.85; }
+.ui-toolbar input:not([type="checkbox"], [type="radio"]), .ui-toolbar select, .ui-toolbar .ui-list__btn { min-height: var(--ui-list-control-h); box-sizing: border-box; }
+.ui-toolbar summary.ui-list__btn { display: inline-flex; align-items: center; gap: 0.375rem; }
+/* Apps often give `button` a margin globally (0,1,1); a bottom margin lifts plain buttons 4 px above the `<details>`
+   menus in a centred group. Two classes (0,2,0) keep the group's one baseline, as in collapsible.css. */
+.ui-toolbar .ui-list__btn { margin: 0; }
+.ui-toolbar .ui-list__chips { flex: 1 1 100%; }
+.ui-filters { display: contents; }
+.ui-filters__pop { position: relative; }
+.ui-filters__panel { position: absolute; inset-inline-start: 0; top: 100%; z-index: 5; display: grid; gap: var(--ui-list-gap); min-width: 16rem; max-width: 90vw;
+  margin-block-start: 0.25rem; padding: var(--ui-list-gap); background: Canvas; color: CanvasText; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 8px; }
+.ui-filters__field { display: grid; gap: 0.25rem; margin: 0; padding: 0; border: 0; }
+.ui-filters__field legend { padding: 0; font-weight: 600; }
+.ui-filters__facet { display: flex; gap: 0.5rem; align-items: center; min-height: 36px; padding: 0.25rem 0.5rem; font: inherit; color: inherit;
+  text-align: start; background: transparent; border: 1px solid transparent; border-radius: 4px; cursor: pointer; }
+.ui-filters__facet[data-state="is"] { background: color-mix(in srgb, currentColor 15%, transparent); }
+.ui-filters__facet[data-state="not"] { color: var(--ui-list-danger, var(--ui-danger, #b3261e)); border-color: currentColor; }
+.ui-list__badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding: 0 0.25rem; border-radius: 999px;
+  background: CanvasText; color: Canvas; font-size: 0.75rem; }
+.ui-list__chips-clear { display: inline-flex; }
+.ui-viewmenu__width { width: 5.5rem; min-height: 32px; }
+.ui-viewmenu { display: contents; }
+.ui-viewmenu__body { display: contents; }
+/* The folded menu's button shows below 820 px only. `.ui-toolbar summary.ui-list__btn` (0,2,1) sets inline-flex, so the
+   hide needs the same weight, or the summary of the `display: contents` menu stays as a stretched toolbar item. */
+.ui-viewmenu > summary,
+.ui-toolbar .ui-viewmenu > summary.ui-list__btn { display: none; }
+@media (max-width: 819.98px) {
+  .ui-viewmenu { display: block; position: relative; flex: 1 1 100%; }
+  .ui-viewmenu > summary { display: inline-flex; list-style: none; }
+  .ui-toolbar .ui-viewmenu > summary.ui-list__btn { display: inline-flex; list-style: none; }
+  .ui-viewmenu__body { display: grid; gap: var(--ui-list-gap); margin-block-start: var(--ui-list-gap); }
+  .ui-toolbar__group { flex: 1 1 100%; }
+}
+/* Phone (keep the width in step with PHONE in UiListView.vue): the toolbar folds to search, Filters (n) and More;
+   the filters panel is a bottom sheet over a backdrop (the open <details> itself); no animation, nothing wider
+   than the screen. The extras are display: contents wrappers, so on wider screens the layout is unchanged. */
+.ui-toolbar__extra { display: contents; }
+.ui-toolbar__more, .ui-filters__close { display: none; }
+@media (max-width: 599.98px) {
+  .ui-toolbar__more, .ui-filters__close { display: inline-flex; align-items: center; justify-content: center; }
+  .ui-toolbar[data-more="closed"] .ui-toolbar__extra, .ui-toolbar[data-more="closed"] .ui-list__chips { display: none; }
+  .ui-toolbar__find input[type="search"] { flex: 1 1 10rem; min-width: 0; }
+  .ui-filters__pop[open]::after { content: ""; position: fixed; inset: 0; z-index: 20; background: color-mix(in srgb, CanvasText 40%, transparent); }
+  .ui-filters__pop > .ui-filters__panel { position: fixed; inset: auto 0 0; z-index: 21; min-width: 0; max-width: none; max-height: 80vh; overflow: auto;
+    margin: 0; border-radius: 12px 12px 0 0; padding: 1rem; padding-block-end: max(1rem, env(safe-area-inset-bottom)); }
+  .ui-filters__close { min-height: 44px; }
+}
+/* The shortcut list (`?`): a dialog over the list, on the filters panel's surface. */
+.ui-list__help { position: fixed; inset-block-start: 50%; inset-inline-start: 50%; transform: translate(-50%, -50%); z-index: 30; display: grid; gap: 0.75rem;
+  width: min(28rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; box-sizing: border-box; padding: 1rem;
+  background: Canvas; color: CanvasText; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 8px;
+  box-shadow: 0 8px 24px color-mix(in srgb, CanvasText 25%, transparent); }
+.ui-list__help-title { margin: 0; font-size: 1.125rem; }
+.ui-list__help-keys { display: grid; gap: 0.5rem; margin: 0; }
+.ui-list__help-row { display: grid; grid-template-columns: minmax(6rem, auto) 1fr; gap: 0.75rem; align-items: baseline; }
+.ui-list__help-row dd { margin: 0; }
+.ui-list__help kbd { display: inline-block; min-width: 1.5em; padding: 0 0.375rem; text-align: center; font: inherit; font-size: 0.875rem;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 4px; }
+.ui-list__help .ui-list__btn { justify-self: end; min-height: 44px; }
+.ui-list__mark { background: var(--ui-mark-bg, color-mix(in srgb, currentColor 18%, transparent)); color: inherit; border-radius: 2px; }
+/* Export: the dialog and the Exports menu reuse the filters panel's surface (Canvas, border, radius, gap). */
+.ui-export { position: relative; flex-wrap: wrap; }
+.ui-export__menu { position: relative; }
+.ui-export__jobs { list-style: none; margin: 0; min-width: 20rem; }
+.ui-export__job { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-list-gap); }
+.ui-export__dialog { min-width: min(22rem, 90vw); }
+.ui-export__dialog p { margin: 0; }
+.ui-export__dialog progress { width: 100%; }
+.ui-export__title { margin: 0; font-size: 1rem; }
+.ui-export__note { opacity: 0.85; }
+.ui-export__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ui-list-gap); }
+
+/* A wide table without `sticky` scrolls sideways in its own box, so the page never does (a 390 px phone with
+   `phoneCards: false`); no page-level sticky header lives inside it, so the scroll box costs nothing. It is
+   positioned so the screen-reader-only header spans (absolute) stay inside it instead of widening the page. */
+.ui-list__hscroll { position: relative; max-width: 100%; overflow-x: auto; }
+
+/* Table features (definition.table): a scroll box with a sticky header, stuck and pinned columns, resize handles,
+   row heights, row details. Stuck cells need an opaque background (Canvas) so rows scroll under them. */
+.ui-list__scroll { max-height: var(--ui-list-table-max-h, 70vh); overflow: auto; overscroll-behavior: contain; }
+.ui-list__scroll > table { border-collapse: separate; border-spacing: 0; }
+.ui-list__scroll thead th { position: sticky; top: 0; z-index: 2; background: Canvas; }
+.ui-list__scroll [data-stick] { position: sticky; z-index: 1; background: Canvas; }
+.ui-list__scroll thead th[data-stick] { z-index: 3; }
+.ui-list__scroll [data-stick="start"] { box-shadow: inset -1px 0 0 color-mix(in srgb, currentColor 20%, transparent); }
+.ui-list__scroll [data-stick="end"] { box-shadow: inset 1px 0 0 color-mix(in srgb, currentColor 20%, transparent); }
+/* Low specificity on purpose: in the scroll box the sticky header rule wins, and a sticky cell is a containing block too. */
+.ui-list__th--resize { position: relative; }
+.ui-list th.ui-list__th--resize { padding-inline-end: 1.25rem; }
+/* The visible bar is thin; the hit area is 16 px wide and the full header height (44 px with the header padding). */
+.ui-list__resize { position: absolute; inset-block: 0; inset-inline-end: 0; width: 16px; min-height: 44px; cursor: col-resize; touch-action: none; }
+.ui-list__resize::after { content: ""; position: absolute; inset-block: 25%; inset-inline-start: 7px; width: 2px; background: color-mix(in srgb, currentColor 35%, transparent); }
+.ui-list__resize:hover::after, .ui-list__resize:focus-visible::after { background: currentColor; }
+.ui-list__resize:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); }
+.ui-list[data-row-height="compact"] td { padding-block: 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 24rem; }
+.ui-list[data-row-height="relaxed"] td { padding-block: 1.25rem; line-height: 1.6; }
+.ui-list__expand { min-width: 44px; min-height: 44px; }
+.ui-list__detail > td { background: color-mix(in srgb, currentColor 4%, transparent); }
+.ui-list__spacer > td { padding: 0; border: 0; }
+.ui-rowactions__sep { width: 100%; margin: 0.25rem 0; border: 0; border-block-start: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+.ui-paging { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-block-start: 0.5rem; }
+.ui-paging__mode, .ui-paging__more { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.ui-paging .ui-list__btn { min-height: 44px; }
+/* Groups: a header row (table) or heading (cards) whose button folds the group; the subtotal sits beside it. */
+.ui-list__grouphead > th, h3.ui-list__grouphead { text-align: start; font-size: 1rem; font-weight: 600; margin: 0.75rem 0 0.25rem;
+  background: color-mix(in srgb, currentColor 6%, transparent); }
+.ui-list__grouptoggle { min-height: 44px; padding: 0 0.5rem; font: inherit; color: inherit; background: transparent; border: 0; cursor: pointer; }
+.ui-list__groupsum { margin-inline-start: 0.75rem; font-weight: 400; opacity: 0.85; }
+/* Inline edit: the value and its edit button; the editor with Save and Cancel; the error under it. */
+.ui-list__editcell { display: flex; align-items: center; gap: 0.25rem; }
+.ui-list__editvalue { flex: 1 1 auto; }
+.ui-list__editbtn { min-height: 32px; min-width: 32px; padding: 0 0.375rem; border-color: transparent; opacity: 0.7; }
+.ui-list__row:hover .ui-list__editbtn, .ui-list__editbtn:focus-visible { opacity: 1; border-color: color-mix(in srgb, currentColor 40%, transparent); }
+.ui-list__editor { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+.ui-list__editor input:not([type="checkbox"]), .ui-list__editor select { min-height: 32px; font: inherit; }
+.ui-list__editor[aria-busy="true"] { opacity: 0.7; }
+.ui-list__editor input[aria-invalid="true"], .ui-list__editor select[aria-invalid="true"] { outline: 2px solid var(--ui-list-danger, var(--ui-danger, #b3261e)); }
+.ui-list__editerror { flex: 1 1 100%; color: var(--ui-list-danger, var(--ui-danger, #b3261e)); font-size: 0.875em; }
+/* The notice after a change: the result, failed rows and why, Undo and Dismiss. Empty, it takes no space. */
+.ui-list__notice:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-block-start: 0.5rem; padding: 0.5rem 0.75rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 8px; }
+.ui-list__notice[data-kind="failed"] { border-color: var(--ui-list-danger, var(--ui-danger, #b3261e)); }
+.ui-list__notice .ui-list__btn { min-height: 44px; }
+.ui-list__failures { flex: 1 1 100%; margin: 0; padding-inline-start: 1.25rem; }
+/* A saved filter (UiSavedViewsMenu): a filter icon and its own tone, the brand's primary-text role by default. */
+.ui-views__filter { display: inline-flex; align-items: center; gap: 0.25rem;
+  color: var(--ui-list-saved-filter-tone, var(--color-primary-text, LinkText)); border-color: currentColor; border-style: dashed; }
+.ui-views__icon { width: 1.125em; height: 1.125em; flex: none; fill: currentColor; }

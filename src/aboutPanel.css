@@ -1,0 +1,79 @@
+.ui-about {
+  display: grid;
+  gap: 1rem;
+}
+.ui-about__brand {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+.ui-about__logo img {
+  width: 5rem;
+  height: 5rem;
+}
+.ui-about__name {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.ui-about__tagline,
+.ui-about__mission {
+  margin: 0;
+}
+.ui-about__tagline {
+  font-weight: 600;
+}
+.ui-about__replay,
+.ui-about__report,
+.ui-about__copy {
+  min-height: 44px;
+  padding-inline: 1rem;
+}
+/* "Report a problem" is the panel's main action when the app can send it: the bold weight sets it apart without a colour. */
+.ui-about__report {
+  font-weight: 700;
+}
+.ui-about__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.ui-about__version {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+  margin: 0;
+  text-align: center;
+}
+.ui-about__number {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.ui-about__build {
+  font-size: 0.875rem;
+}
+.ui-about__heading {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+.ui-about__new {
+  margin: 0 0 0.25rem;
+  font-weight: 600;
+}
+.ui-about__entry h4 {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 0.9375rem;
+}
+.ui-about__entry ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+.ui-about__older summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.ui-about__empty {
+  margin: 0;
+}

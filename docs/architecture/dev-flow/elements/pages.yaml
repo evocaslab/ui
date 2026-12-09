@@ -1,0 +1,7 @@
+id: pages
+kind: container
+name: "Docs site: demo build on push to main"
+parent: ui
+tech: "GitHub Pages"
+sources:
+  - {kind: file, ref: .github/workflows/pages.yml}

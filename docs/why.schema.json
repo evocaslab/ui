@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/evocaslab/ui/docs/why.schema.json",
+  "title": "Rationale record (front matter of src/<Component>.why.md)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["component", "status", "since", "why", "requirements", "a11y", "consumers", "static_twin", "alternatives_rejected", "sources"],
+  "properties": {
+    "component": { "type": "string", "pattern": "^Ui[A-Za-z0-9]+$" },
+    "status": { "enum": ["experimental", "stable", "deprecated"] },
+    "replacement": { "type": "string" },
+    "since": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$" },
+    "why": { "type": "string", "minLength": 20 },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text", "test"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^R[0-9]+$" },
+          "text": { "type": "string", "minLength": 5 },
+          "test": { "type": "string", "pattern": "^(tests|e2e)/.+\\.(test|spec)\\.ts$" }
+        }
+      }
+    },
+    "a11y": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pattern", "keyboard"],
+      "properties": { "pattern": { "type": "string" }, "keyboard": { "type": "string" } }
+    },
+    "consumers": { "type": "array", "items": { "type": "string" } },
+    "static_twin": { "type": "string" },
+    "alternatives_rejected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["option", "reason"],
+        "properties": { "option": { "type": "string" }, "reason": { "type": "string" } }
+      }
+    },
+    "sources": { "type": "array", "items": { "type": "string" } }
+  },
+  "if": { "properties": { "status": { "const": "deprecated" } } },
+  "then": { "required": ["replacement"] }
+}

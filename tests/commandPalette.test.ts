@@ -1,0 +1,235 @@
+import { flushPromises } from "@vue/test-utils";
+import axe from "axe-core";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { defineComponent, effectScope, h, nextTick, ref } from "vue";
+
+import {
+  DEFAULT_SHELL_TEXT,
+  UiCommandPalette,
+  builtinCommands,
+  createCommands,
+  createRecents,
+  createShortcuts,
+  filterCommands,
+  useCommandPaletteKeys,
+  useCommands,
+} from "../src";
+import type { Command, CommandRecents } from "../src";
+import { axeOptions, cleanup, dialogAxeContext, mountAttached, vuetify } from "./helpers";
+
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
+
+const noop = (): void => undefined;
+const key = (init: KeyboardEventInit, target: EventTarget = document.body): void => {
+  target.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init }));
+};
+
+describe("useCommands registry", () => {
+  it("registers commands, replaces the same id, and unregisters when the scope is disposed", () => {
+    const registry = createCommands();
+    const scope = effectScope();
+    scope.run(() => useCommands([{ id: "a", label: "A", run: noop }], registry));
+    registry.register({ id: "b", label: "B", run: noop });
+    expect(registry.commands.value.map((c) => c.id)).toEqual(["a", "b"]);
+    registry.register({ id: "a", label: "A2", run: noop });
+    expect(registry.commands.value.map((c) => c.label)).toEqual(["B", "A2"]);
+    scope.stop();
+    // The replaced "a" was a different object than the scoped one, so the scope removes nothing it does not own.
+    expect(registry.commands.value.map((c) => c.id)).toEqual(["b", "a"]);
+    const second = effectScope();
+    second.run(() => useCommands([{ id: "c", label: "C", run: noop }], registry));
+    second.stop();
+    expect(registry.commands.value.map((c) => c.id)).toEqual(["b", "a"]);
+  });
+});
+
+describe("fuzzy match", () => {
+  const commands: Command[] = [
+    { id: "1", label: "Open settings", run: noop },
+    { id: "2", label: "Sign out", keywords: ["logout"], run: noop },
+    { id: "3", label: "Go to reports", group: "Navigation", run: noop },
+  ];
+  it("matches letters in order, ranks exact matches first, and reads keywords", () => {
+    expect(filterCommands(commands, "stg").map((c) => c.id)).toEqual(["1"]);
+    expect(filterCommands(commands, "logout").map((c) => c.id)).toEqual(["2"]);
+    expect(filterCommands(commands, "rpts").map((c) => c.id)).toEqual(["3"]);
+    expect(filterCommands(commands, "sett").map((c) => c.id)).toEqual(["1"]);
+    expect(filterCommands(commands, "zzz")).toEqual([]);
+    expect(filterCommands(commands, "so")).toEqual([]);
+  });
+});
+
+describe("recent commands", () => {
+  it("keeps the newest first, no duplicates, limited, and stores them when given a key", () => {
+    const recents = createRecents({ storageKey: "r", limit: 2 });
+    recents.remember("a");
+    recents.remember("b");
+    recents.remember("a");
+    recents.remember("c");
+    expect(recents.ids.value).toEqual(["c", "a"]);
+    expect(createRecents({ storageKey: "r", limit: 2 }).ids.value).toEqual(["c", "a"]);
+    const memory = createRecents();
+    memory.remember("x");
+    expect(localStorage.getItem("x")).toBeNull();
+    expect(createRecents({ storageKey: "bad" }).ids.value).toEqual([]);
+  });
+});
+
+describe("UiCommandPalette registry features", () => {
+  function mountPalette(commands: readonly Command[], recents?: CommandRecents, opener?: HTMLElement) {
+    const open = ref(false);
+    mountAttached(
+      defineComponent({
+        setup: () => () => h(UiCommandPalette, { modelValue: open.value, commands, recents, "onUpdate:modelValue": (v: boolean) => (open.value = v) }),
+      }),
+      { global: { plugins: [vuetify()] } },
+    );
+    opener?.focus();
+    open.value = true;
+    return open;
+  }
+  const input = (): HTMLInputElement => {
+    const found = document.querySelector<HTMLInputElement>(".ui-palette__input");
+    if (found === null) throw new Error("palette input missing");
+    return found;
+  };
+  const type = async (value: string): Promise<void> => {
+    input().value = value;
+    input().dispatchEvent(new Event("input"));
+    await nextTick();
+  };
+  const options = (): (string | undefined)[] => [...document.querySelectorAll(".ui-palette__option .ui-palette__label")].map((el) => el.textContent?.trim());
+  const headings = (): (string | undefined)[] => [...document.querySelectorAll(".ui-palette__heading")].map((el) => el.textContent?.trim());
+
+  const sample = (): Command[] => [
+    { id: "a", label: "Open reports", group: "Go to", run: noop },
+    { id: "b", label: "Open settings", group: "Go to", run: noop },
+    { id: "c", label: "Export CSV", group: "Items", run: noop },
+    { id: "d", label: "Plain command", run: noop },
+  ];
+
+  it("shows group headings with an empty search and a flat ranked list while searching; axe passes", async () => {
+    mountPalette(sample());
+    await flushPromises();
+    expect(headings()).toEqual(["Go to", "Items"]);
+    expect(options()).toEqual(["Plain command", "Open reports", "Open settings", "Export CSV"]);
+    expect(document.querySelectorAll("[role=group]").length).toBe(3);
+    expect((await axe.run(dialogAxeContext, axeOptions)).violations).toEqual([]);
+    await type("stg");
+    expect(headings()).toEqual([]);
+    expect(options()).toEqual(["Open settings"]);
+  });
+
+  it("hides a command whose `when` is false and shows it when the state changes", async () => {
+    const shown = ref(false);
+    mountPalette([...sample(), { id: "e", label: "Clear all", when: () => shown.value, run: noop }]);
+    await flushPromises();
+    expect(options()).not.toContain("Clear all");
+    shown.value = true;
+    await nextTick();
+    expect(options()).toContain("Clear all");
+  });
+
+  it("puts the commands run last first under Recent, and remembers a run command", async () => {
+    const recents = createRecents();
+    recents.remember("c");
+    const run = vi.fn();
+    const open = mountPalette([...sample().slice(0, 3), { id: "d", label: "Plain command", run }], recents);
+    await flushPromises();
+    expect(headings()).toEqual(["Recent", "Go to"]);
+    expect(options()).toEqual(["Export CSV", "Plain command", "Open reports", "Open settings"].slice(0, 1).concat(["Plain command", "Open reports", "Open settings"]));
+    await type("plain");
+    input().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    await flushPromises();
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(open.value).toBe(false);
+    expect(recents.ids.value).toEqual(["d", "c"]);
+  });
+
+  it("gives focus back to the opener once it closes", async () => {
+    const opener = document.createElement("button");
+    document.body.append(opener);
+    const open = mountPalette(sample(), undefined, opener);
+    await flushPromises();
+    input().focus();
+    expect(document.activeElement).toBe(input());
+    open.value = false;
+    await flushPromises();
+    await new Promise((done) => setTimeout(done, 50));
+    expect(document.activeElement).toBe(opener);
+  });
+});
+
+describe("useCommandPaletteKeys", () => {
+  it("opens on Ctrl+K anywhere, and on / only when no field has focus", () => {
+    const registry = createShortcuts({ mac: false });
+    const open = ref(false);
+    mountAttached(
+      defineComponent({
+        setup() {
+          useCommandPaletteKeys(open, registry);
+          return () => h("div");
+        },
+      }),
+    );
+    const field = document.createElement("input");
+    document.body.append(field);
+    const handle = (init: KeyboardEventInit, target: HTMLElement): void => {
+      const event = new KeyboardEvent("keydown", { cancelable: true, bubbles: true, ...init });
+      Object.defineProperty(event, "target", { value: target });
+      registry.handle(event);
+    };
+    handle({ key: "/" }, field);
+    expect(open.value).toBe(false);
+    handle({ key: "/" }, document.body);
+    expect(open.value).toBe(true);
+    open.value = false;
+    handle({ key: "k", ctrlKey: true }, field);
+    expect(open.value).toBe(true);
+    expect(registry.shortcuts.value.map((s) => s.label)).toEqual([DEFAULT_SHELL_TEXT.paletteOpen, DEFAULT_SHELL_TEXT.paletteOpen]);
+    key({ key: "x" });
+  });
+});
+
+describe("builtinCommands", () => {
+  it("builds go-to, language, theme, About, user panel and report commands from callbacks, with text from the hook", () => {
+    const go = vi.fn();
+    const setLanguage = vi.fn();
+    const setTheme = vi.fn();
+    const report = vi.fn();
+    const commands = builtinCommands({
+      text: { ...DEFAULT_SHELL_TEXT, paletteGoTo: "Open {page}" },
+      nav: [
+        { id: "g", label: "Main", items: [{ id: "home", label: "Home", to: "/", items: [{ id: "sub", label: "Sub", to: "/sub" }] }] },
+        { id: "flat", label: "Flat", to: "/flat" },
+      ],
+      go,
+      languages: { options: [{ code: "de", label: "Deutsch" }], set: setLanguage },
+      themes: { options: [{ id: "dark", label: "Dark" }], set: setTheme },
+      openAbout: noop,
+      openUserPanel: noop,
+      reportProblem: report,
+    });
+    expect(commands.map((c) => c.label)).toEqual(["Open Home", "Open Sub", "Open Flat", "Language: Deutsch", "Theme: Dark", "Open the user panel", "About and version", "Report a problem"]);
+    commands[1]?.run();
+    expect(go).toHaveBeenCalledWith("/sub", expect.objectContaining({ id: "sub" }));
+    commands[3]?.run();
+    commands[4]?.run();
+    commands[7]?.run();
+    expect([setLanguage, setTheme, report].map((fn) => fn.mock.calls.length)).toEqual([1, 1, 1]);
+    expect(builtinCommands({ text: DEFAULT_SHELL_TEXT })).toEqual([]);
+  });
+});
+
+describe("palette CSS", () => {
+  it("has a 375 px layout and a reduced-motion rule", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/shell/shell.css"), "utf8");
+    expect(css).toMatch(/@media \(max-width: 480px\)[^}]*\.ui-palette__option/);
+    expect(css).toContain("@media (prefers-reduced-motion: reduce) { .ui-palette__list { scroll-behavior: auto; } .ui-palette__option { transition: none; } }");
+  });
+});

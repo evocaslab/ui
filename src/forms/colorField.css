@@ -1,0 +1,21 @@
+.ui-color { min-width: 0; margin: 0; padding: 0; border: 0; }
+.ui-color__legend { padding: 0; font-weight: 600; }
+.ui-color__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
+.ui-color__swatch {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 44px; height: 44px; padding: 4px;
+  border: 2px solid transparent; border-radius: 50%; background: var(--ui-color-swatch, transparent); background-clip: content-box;
+  color: var(--ui-field-fg, CanvasText); cursor: pointer;
+}
+.ui-color__swatch[aria-pressed="true"] { border-color: currentColor; }
+.ui-color__swatch:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-color__swatch svg { width: 1.25rem; height: 1.25rem; fill: #fff; filter: drop-shadow(0 0 1px #000); }
+.ui-color__none, .ui-color__native {
+  box-sizing: border-box; min-height: 44px; border: 1px solid currentColor; border-radius: var(--ui-field-radius, 6px);
+  background: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText); font: inherit;
+}
+.ui-color__none { padding-inline: 0.75rem; cursor: pointer; }
+.ui-color__none:disabled { opacity: 0.5; cursor: default; }
+.ui-color__none:focus-visible, .ui-color__native:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-color__native { width: 44px; padding: 2px; cursor: pointer; }
+.ui-color__custom { display: flex; align-items: flex-end; gap: 0.5rem; margin-top: 0.5rem; }
+.ui-color__custom .ui-field { flex: 1; max-width: 14rem; }

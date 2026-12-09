@@ -1,0 +1,28 @@
+.ui-files { display: grid; gap: 0.5rem; }
+.ui-files__label { font-weight: 600; }
+.ui-files__zone {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.75rem; padding: 1rem; min-height: 5rem;
+  border: 2px dashed currentColor; border-radius: 8px; text-align: center;
+}
+.ui-files__zone--over { border-style: solid; background: color-mix(in srgb, currentColor 10%, transparent); }
+/* Not a faded zone: the hint is real text and must keep its contrast (axe flagged opacity 0.6). The disabled button
+   dims itself; a dotted border is the cue that does not rely on colour. */
+.ui-files__zone--disabled { border-style: dotted; cursor: not-allowed; }
+.ui-files__hint { margin: 0; font-size: 0.875rem; }
+.ui-files__rejects, .ui-files__list { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.ui-files__reject { display: flex; align-items: center; gap: 0.5rem; padding-inline-start: 0.5rem; border-inline-start: 4px double currentColor; }
+.ui-files__reject span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ui-files__item {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; padding: 0.25rem 0.5rem; border: 1px solid currentColor; border-radius: 6px;
+}
+.ui-files__preview { flex: none; display: inline-grid; place-items: center; }
+.ui-files__preview > :is(img, svg) { max-width: 3rem; max-height: 3rem; object-fit: cover; border-radius: 4px; }
+.ui-files__meta { flex: 1; min-width: 8rem; display: grid; }
+.ui-files__name { overflow-wrap: anywhere; font-weight: 600; }
+.ui-files__size { font-size: 0.8125rem; }
+.ui-files__bar { width: 100%; height: 0.5rem; accent-color: currentColor; }
+.ui-files__error { font-size: 0.875rem; font-weight: 600; }
+.ui-files__item .ui-btn, .ui-files__reject .ui-btn { min-width: 44px; min-height: 44px; }
+.ui-files__input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.ui-files--compact .ui-files__zone { justify-content: flex-start; padding: 0; min-height: 0; border: 0; text-align: start; }
+.ui-files--compact .ui-files__zone--over { outline: 2px dashed currentColor; outline-offset: 2px; }

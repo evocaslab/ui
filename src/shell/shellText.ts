@@ -1,0 +1,664 @@
+import { inject, type InjectionKey } from "vue";
+
+/** Every user-visible string of the app-shell components. `{n}` is filled in by the component (see `fmt`). */
+export interface ShellText {
+  busy: string;
+  versionHeading: string;
+  versionPage: string;
+  versionServer: string;
+  versionApi: string;
+  versionBuild: string;
+  versionDiffers: string;
+  versionMatches: string;
+  updateAvailable: string;
+  updateVersion: string;
+  reload: string;
+  whatsNew: string;
+  whatsNewVersion: string;
+  whatsNewDone: string;
+  bannerDismiss: string;
+  quantityIncrease: string;
+  quantityDecrease: string;
+  quantityInvalid: string;
+  /** `UiDateField` with `calendar`: the button that opens the month grid, and the dialog's name. */
+  calendarOpen: string;
+  calendarPrevMonth: string;
+  calendarNextMonth: string;
+  confirmTitle: string;
+  confirm: string;
+  cancel: string;
+  toastRegion: string;
+  toastClose: string;
+  toastRepeated: string;
+  toastInfo: string;
+  toastSuccess: string;
+  toastWarning: string;
+  toastError: string;
+  toastHistoryEmpty: string;
+  toastHistoryClear: string;
+  retry: string;
+  home: string;
+  notFoundTitle: string;
+  notFoundText: string;
+  offlineTitle: string;
+  offlineText: string;
+  errorTitle: string;
+  errorText: string;
+  forbiddenTitle: string;
+  forbiddenText: string;
+  offlineBanner: string;
+  userMenu: string;
+  userMenuUpdate: string;
+  signOut: string;
+  /** `UiUserMenu`: the access summary (`{n}` permissions, `|`-separated plural forms), the groups label and the Help rows. */
+  userGroups: string;
+  userPermissions: string;
+  userShortcuts: string;
+  userAbout: string;
+  userReport: string;
+  paletteTitle: string;
+  palettePlaceholder: string;
+  paletteEmpty: string;
+  paletteResults: string;
+  /** `useCommandPaletteKeys` and `builtinCommands`: the shortcut label, group headings, and command labels (`{page}`, `{name}`). */
+  paletteOpen: string;
+  paletteRecent: string;
+  paletteGroupGeneral: string;
+  paletteGroupGoTo: string;
+  paletteGroupPreferences: string;
+  paletteGroupHelp: string;
+  paletteGoTo: string;
+  paletteLanguage: string;
+  paletteTheme: string;
+  paletteUserPanel: string;
+  shortcutsTitle: string;
+  shortcutsEmpty: string;
+  close: string;
+  showPassword: string;
+  hidePassword: string;
+  copy: string;
+  copied: string;
+  copyFailed: string;
+  opensInNewTab: string;
+  /** `UiHelpHint`: the info button's name, "About {n}" with the filter, sort or field it describes; `help` without one. */
+  helpAbout: string;
+  /** `UiHelpHint` with a clip over 5 s: the name of its pause button, while playing and while paused. */
+  helpPause: string;
+  helpPlay: string;
+  /** `UiContextActions`: the menu's name and the visible "more" button's name. */
+  contextMenu: string;
+  contextMore: string;
+  /**
+   * `UiClusterBadge`: the sentence for a count, `|`-separated plural forms (`one | other`, or `one | few | many` for
+   * `uk` and `ru`), `{n}` is the count.
+   */
+  clusterBadge: string;
+  /**
+   * `UiNav`: what a closed group or parent adds to its name for the count inside, `|`-separated plural forms
+   * (`{n}` is the full sum, not the capped one); `navRolledDot` when only a mark is inside; `navToggle` names the
+   * button that opens a parent's children (`{n}` is the parent's label).
+   */
+  navRolledUp: string;
+  navRolledDot: string;
+  navToggle: string;
+  help: string;
+  /** `UiScreenGuide`: the show button, the Hide button and its name ("{n}" is the guide's title), the link text. */
+  guideShow: string;
+  guideHide: string;
+  guideHideLabel: string;
+  guideMore: string;
+  copyCodes: string;
+  downloadCodes: string;
+  recoveryCodesList: string;
+  refresh: string;
+  autoRefresh: string;
+  autoRefreshOff: string;
+  working: string;
+  statAttention: string;
+  pagerPageN: string;
+  loadingLabel: string;
+  pagerNav: string;
+  pagerRows: string;
+  pagerRowsOne: string;
+  pagerPerPage: string;
+  pagerPrev: string;
+  pagerNext: string;
+  pagerPage: string;
+  selectionSelectPage: string;
+  selectionDeselectPage: string;
+  selectionSelectMatching: string;
+  selectionClear: string;
+  selectionCount: string;
+  selectionCountMatching: string;
+  selectionStale: string;
+  serverOlder: string;
+  totpIntro: string;
+  totpQrAlt: string;
+  totpSecret: string;
+  totpCode: string;
+  totpConfirm: string;
+  passwordRuleLength: string;
+  passwordRuleDigit: string;
+  passwordRuleMet: string;
+  passwordRuleNotMet: string;
+  passwordStrength: string;
+  passwordStrengthLevels: string[];
+  passwordRules: string;
+  passwordRepeat: string;
+  passwordMismatch: string;
+  passwordGenerate: string;
+  passwordGenerated: string;
+  passwordWeakNote: string;
+  passwordGeneratedLabel: string;
+  passwordCopy: string;
+  passwordCopied: string;
+  autoRefreshMinute: string;
+  autoRefreshTenMinutes: string;
+  autoRefreshHour: string;
+  /** "Updated {when}" next to the refresh button; `{when}` is a relative time ("5 minutes ago"). */
+  refreshUpdated: string;
+  colorLabel: string;
+  colorPick: string;
+  colorCustom: string;
+  colorHex: string;
+  colorNone: string;
+  colorInvalid: string;
+  aboutTitle: string;
+  /** `UiAboutPanel`: the replay button, the copy button and the heading of the staff rows. */
+  aboutReplay: string;
+  aboutCopy: string;
+  aboutStaff: string;
+  /** `UiAboutPanel` changelog: heading, new-since label, folded older entries, empty state, build line ("build {n}" is `versionBuild`). */
+  aboutChangelog: string;
+  aboutChangelogNew: string;
+  aboutChangelogOlder: string;
+  aboutChangelogEmpty: string;
+  /** `UiProblemReport` ("Report a problem") and the "Report" button of the error screens. */
+  report: string;
+  problemTitle: string;
+  problemHappened: string;
+  problemExpected: string;
+  problemRequired: string;
+  problemDetails: string;
+  problemErrors: string;
+  problemSend: string;
+  problemSending: string;
+  problemSent: string;
+  /** "{n}" is the reference the app's `submit` returned. */
+  problemReference: string;
+  problemFailed: string;
+  problemCopy: string;
+  problemOpenIssue: string;
+  problemCut: string;
+  /** Names of the menu controls of `UiNavFooter` and `UiAppShell`. */
+  navAbout: string;
+  navCollapse: string;
+  navExpand: string;
+  navOpen: string;
+  navClose: string;
+  navMenu: string;
+  navTabs: string;
+  /** The menu mode chooser in the foot: its name (`{n}` is the current mode's name), the mode names and the pin. */
+  navModeButton: string;
+  navModeGroup: string;
+  navModeFull: string;
+  navModeCompact: string;
+  navModeHover: string;
+  navModeHidden: string;
+  navPin: string;
+  /** The label of the `[` shortcut in the shortcuts help. */
+  navModeShortcut: string;
+  skipToContent: string;
+  skipToMenu: string;
+  shortcutsSingleKeys: string;
+  searchOpen: string;
+  detailsEmpty: string;
+  submitHint: string;
+  quadrantAdd: string;
+  quadrantEmpty: string;
+  quadrantCount: string;
+  quadrantCountOne: string;
+  quadrantMoveTo: string;
+  quadrantDone: string;
+  quadrantFocus: string;
+  quadrantMoves: string;
+  quadrantNewTitle: string;
+  fileChoose: string;
+  fileChooseMany: string;
+  fileDropHint: string;
+  fileDropHintMany: string;
+  filePasteHint: string;
+  fileDropActive: string;
+  fileRemove: string;
+  fileCancel: string;
+  fileRetry: string;
+  fileDismiss: string;
+  fileAdded: string;
+  fileProgress: string;
+  fileLimitSize: string;
+  fileLimitCount: string;
+  fileRejectType: string;
+  fileRejectSize: string;
+  fileRejectCount: string;
+  fileRejectEmpty: string;
+  fileRejectDuplicate: string;
+  credList: string;
+  credEmpty: string;
+  credCreated: string;
+  credLastUsed: string;
+  credNeverUsed: string;
+  credName: string;
+  credNameHint: string;
+  credRename: string;
+  credRenameFor: string;
+  credSave: string;
+  credRemove: string;
+  credRemoveFor: string;
+  credLastWay: string;
+  credMethodNotSet: string;
+  credMethodSetUp: string;
+  credMethodSetUpFor: string;
+  credAddSecond: string;
+  credEnrol: string;
+  credSignIn: string;
+  secPanel: string;
+  secFactorsTitle: string;
+  secFactorsNote: string;
+  secFactorsEmpty: string;
+  secSessionsTitle: string;
+  secSessionsNote: string;
+  secSessionsEmpty: string;
+  secSessionCurrent: string;
+  secSessionActive: string;
+  secSessionRevoke: string;
+  secSessionRevokeFor: string;
+  secRecoveryTitle: string;
+  secRecoveryNote: string;
+  secRecoveryEmpty: string;
+  secRecoveryGenerate: string;
+  credUnsupported: string;
+  credInsecure: string;
+  credRpMismatch: string;
+  credWaiting: string;
+  credCancelled: string;
+  credStepTitle: string;
+  credStepIntro: string;
+  credStepMethod: string;
+  credMethodPassword: string;
+  credMethodTotp: string;
+  credMethodPasskey: string;
+  credStepPasskeyHint: string;
+  credStepConfirm: string;
+  credReadinessTitle: string;
+  /** `UiSecondFactorBanner` (`{n}` is the day the grace period ends) and `UiSignInMethodSwitch`. */
+  factorSoonTitle: string;
+  factorSoonText: string;
+  factorEnrol: string;
+  factorNowTitle: string;
+  factorNowText: string;
+  factorMethod: string;
+  factorPasskey: string;
+  factorTotp: string;
+  factorRecovery: string;
+  /** `UiZoomBox`: the box's name when it has no title, its buttons and the level (`{n}` is the percent). */
+  zoomLabel: string;
+  zoomIn: string;
+  zoomOut: string;
+  zoomReset: string;
+  zoomLevel: string;
+  /** `UiChartFrame`: the frame's name when it has no title, and its two buttons. */
+  chartLabel: string;
+  chartFit: string;
+  chartResetZoom: string;
+  /**
+   * `UiAuditLog`: the log's name, its columns and filters, the details of a row, the button that loads older entries
+   * and the line under the rows (`{n}` is the number of entries shown).
+   */
+  auditLabel: string;
+  auditTime: string;
+  auditActor: string;
+  auditAction: string;
+  auditEntity: string;
+  auditEntityType: string;
+  auditDetails: string;
+  auditNoDetails: string;
+  auditEmpty: string;
+  auditLoadMore: string;
+  auditLoadingMore: string;
+  auditShown: string;
+  auditEnd: string;
+}
+
+// bulwark:ignore js-hardcoded-secret UI labels ("Show the password", "Secret"), not credentials
+export const DEFAULT_SHELL_TEXT: ShellText = {
+  busy: "Loading",
+  versionHeading: "Versions",
+  versionPage: "This page",
+  versionServer: "Server",
+  versionApi: "API",
+  versionBuild: "build {n}",
+  versionDiffers: "Differs from the server",
+  versionMatches: "Matches the server",
+  updateAvailable: "A new version is available.",
+  updateVersion: "Version {n}",
+  reload: "Reload",
+  whatsNew: "What's new",
+  whatsNewVersion: "Version {n}",
+  whatsNewDone: "Got it",
+  bannerDismiss: "Dismiss",
+  quantityIncrease: "Increase",
+  quantityDecrease: "Decrease",
+  quantityInvalid: "Enter a number, for example 1.5",
+  calendarOpen: "Choose a date",
+  calendarPrevMonth: "Previous month",
+  calendarNextMonth: "Next month",
+  confirmTitle: "Are you sure?",
+  confirm: "Confirm",
+  cancel: "Cancel",
+  toastRegion: "Notifications",
+  toastClose: "Close notification: {n}",
+  toastRepeated: "repeated {n} times",
+  toastInfo: "Information",
+  toastSuccess: "Success",
+  toastWarning: "Warning",
+  toastError: "Error",
+  toastHistoryEmpty: "No notifications yet.",
+  toastHistoryClear: "Clear",
+  retry: "Try again",
+  home: "Go to the home page",
+  notFoundTitle: "Page not found",
+  notFoundText: "The page does not exist or has moved.",
+  offlineTitle: "You are offline",
+  offlineText: "Check the connection and try again.",
+  errorTitle: "Something went wrong",
+  errorText: "The page could not be shown. Try again in a moment.",
+  forbiddenTitle: "No access",
+  forbiddenText: "Your account is not allowed to open this page.",
+  offlineBanner: "You are offline. Changes cannot be saved until the connection is back.",
+  userMenu: "Account menu",
+  userMenuUpdate: "Update available",
+  signOut: "Sign out",
+  userGroups: "Groups",
+  userPermissions: "{n} permission | {n} permissions",
+  userShortcuts: "Keyboard shortcuts",
+  userAbout: "About and version",
+  userReport: "Report a problem",
+  paletteTitle: "Command palette",
+  palettePlaceholder: "Type a command",
+  paletteEmpty: "No match yet. Try another word.",
+  paletteResults: "{n} commands",
+  paletteOpen: "Open the command palette",
+  paletteRecent: "Recent",
+  paletteGroupGeneral: "General",
+  paletteGroupGoTo: "Go to",
+  paletteGroupPreferences: "Preferences",
+  paletteGroupHelp: "Help",
+  paletteGoTo: "Go to {page}",
+  paletteLanguage: "Language: {name}",
+  paletteTheme: "Theme: {name}",
+  paletteUserPanel: "Open the user panel",
+  shortcutsTitle: "Keyboard shortcuts",
+  shortcutsEmpty: "No shortcuts are registered.",
+  shortcutsSingleKeys: "Single-key shortcuts",
+  close: "Close",
+  showPassword: "Show the password",
+  hidePassword: "Hide the password",
+  copy: "Copy {n}",
+  copied: "Copied",
+  copyFailed: "Could not copy. Select the text and copy it by hand.",
+  opensInNewTab: "(opens in a new tab)",
+  helpAbout: "About {n}",
+  helpPause: "Pause the clip",
+  helpPlay: "Play the clip",
+  contextMenu: "Actions",
+  contextMore: "More actions",
+  clusterBadge: "{n} item in this group | {n} items in this group",
+  navRolledUp: "{n} new inside | {n} new inside",
+  navRolledDot: "something new inside",
+  navToggle: "Sub-pages of {n}",
+  help: "Help",
+  guideShow: "Show the guide",
+  guideHide: "Hide",
+  guideHideLabel: "Hide the guide: {n}",
+  guideMore: "Read the full guide",
+  copyCodes: "Copy the codes",
+  downloadCodes: "Download the codes",
+  recoveryCodesList: "Recovery codes",
+  refresh: "Refresh",
+  autoRefresh: "Auto-refresh",
+  autoRefreshOff: "Off",
+  working: "Working…",
+  statAttention: "Needs attention",
+  pagerPageN: "Page {n}",
+  loadingLabel: "Loading: {label}",
+  pagerNav: "Pages",
+  pagerRows: "{n} rows",
+  pagerRowsOne: "{n} row",
+  pagerPerPage: "Rows per page",
+  pagerPrev: "Previous page",
+  pagerNext: "Next page",
+  pagerPage: "Page {page} of {pages}",
+  selectionSelectPage: "Select the rows on this page",
+  selectionDeselectPage: "Deselect the rows on this page",
+  selectionSelectMatching: "Select all {n} matching",
+  selectionClear: "Clear the selection",
+  selectionCount: "{n} selected",
+  selectionCountMatching: "All {n} matching selected",
+  selectionStale: "This selection was made under other filters than the ones shown now.",
+  serverOlder: "The server is older than this page expects (server API {server}, page API {page}). Ask for a server update.",
+  totpIntro: "Scan the code with your authenticator app, or type the secret into it, then enter the 6-digit code it shows.",
+  totpQrAlt: "QR code for your authenticator app",
+  totpSecret: "Secret",
+  totpCode: "6-digit code",
+  totpConfirm: "Confirm",
+  passwordRuleLength: "At least {n} characters",
+  passwordRuleDigit: "At least one digit",
+  passwordRuleMet: "met",
+  passwordRuleNotMet: "not met",
+  passwordStrength: "Strength",
+  passwordStrengthLevels: ["very weak", "weak", "fair", "good", "strong"],
+  passwordRules: "The password must have:",
+  passwordRepeat: "Repeat the password",
+  passwordMismatch: "The passwords do not match.",
+  passwordGenerate: "Generate a password",
+  passwordGenerated: "A password was generated and filled into both fields.",
+  passwordWeakNote: "This password is common or contains the account name.",
+  passwordGeneratedLabel: "Generated password",
+  passwordCopy: "Copy the password",
+  passwordCopied: "The password was copied.",
+  autoRefreshMinute: "Every minute",
+  autoRefreshTenMinutes: "Every 10 minutes",
+  autoRefreshHour: "Every hour",
+  refreshUpdated: "Updated {when}",
+  colorLabel: "Colour",
+  colorPick: "Colour {n}",
+  colorCustom: "Any colour",
+  colorHex: "Hex code, like #3D5A80",
+  colorNone: "No colour",
+  colorInvalid: "Enter a colour like #3D5A80.",
+  aboutTitle: "About",
+  aboutReplay: "Replay the logo animation",
+  aboutCopy: "Copy diagnostic info",
+  aboutStaff: "Details for staff",
+  aboutChangelog: "What changed",
+  aboutChangelogNew: "New since you last looked",
+  aboutChangelogOlder: "Earlier versions",
+  aboutChangelogEmpty: "No changes are listed for this app yet.",
+  report: "Report",
+  problemTitle: "Report a problem",
+  problemHappened: "What happened?",
+  problemExpected: "What did you expect?",
+  problemRequired: "Describe what happened.",
+  problemDetails: "Information sent with the report",
+  problemErrors: "Recent errors",
+  problemSend: "Send report",
+  problemSending: "Sending the report",
+  problemSent: "Thank you, the report was sent.",
+  problemReference: "Reference: {n}",
+  problemFailed: "The report could not be sent. Try again, or copy it as text.",
+  problemCopy: "Copy as text",
+  problemOpenIssue: "Open a new issue",
+  problemCut: "The text was cut to fit the link. Copy it as text to keep all of it.",
+  navAbout: "About",
+  navCollapse: "Collapse the menu",
+  navExpand: "Expand the menu",
+  navOpen: "Open the menu",
+  navClose: "Close the menu",
+  navMenu: "Menu",
+  navTabs: "Sections",
+  navModeButton: "Menu: {n}",
+  navModeGroup: "Menu mode",
+  navModeFull: "Full",
+  navModeCompact: "Compact",
+  navModeHover: "Hover",
+  navModeHidden: "Hidden",
+  navPin: "Pin the menu open",
+  navModeShortcut: "Switch between the last two menu modes",
+  skipToContent: "Skip to content",
+  skipToMenu: "Skip to menu",
+  searchOpen: "Search",
+  detailsEmpty: "Not set",
+  submitHint: "Enter or Ctrl+Enter to {n}",
+  quadrantAdd: "Add task",
+  quadrantEmpty: "All clear here.",
+  quadrantCount: "{n} tasks",
+  quadrantCountOne: "{n} task",
+  quadrantMoveTo: "Move to {n}",
+  quadrantDone: "Done: {n}",
+  quadrantFocus: "Do this first",
+  quadrantMoves: "Move {n}",
+  quadrantNewTitle: "New task in {n}",
+  fileChoose: "Choose a file",
+  fileChooseMany: "Choose files",
+  fileDropHint: "or drop it here",
+  fileDropHintMany: "or drop them here",
+  filePasteHint: "paste with Ctrl+V",
+  fileDropActive: "Drop to add",
+  fileRemove: "Remove {n}",
+  fileCancel: "Cancel {n}",
+  fileRetry: "Retry {n}",
+  fileDismiss: "Dismiss",
+  fileAdded: "Added {n}",
+  fileProgress: "{n}: {m}%",
+  fileLimitSize: "Up to {n} each",
+  fileLimitCount: "at most {n} files",
+  fileRejectType: "{n}: this kind of file is not allowed",
+  fileRejectSize: "{n}: larger than {m}",
+  fileRejectCount: "{n}: no room, at most {m} files",
+  fileRejectEmpty: "{n}: the file is empty",
+  fileRejectDuplicate: "{n}: already added",
+  credList: "Passkeys",
+  credEmpty: "Ready for your first passkey.",
+  credCreated: "Added {n}",
+  credLastUsed: "last used {n}",
+  credNeverUsed: "never used",
+  credName: "Name",
+  credNameHint: "A name you will recognise, like “Work laptop”.",
+  credRename: "Rename",
+  credRenameFor: "Rename {n}",
+  credSave: "Save",
+  credRemove: "Remove",
+  credRemoveFor: "Remove {n}",
+  credLastWay: "This is your only way to sign in. Add a password or another passkey before you remove it.",
+  credMethodNotSet: "Not set up",
+  credMethodSetUp: "Set up",
+  credMethodSetUpFor: "Set up {n}",
+  credAddSecond: "You have one passkey. Add a second one so losing a device does not lock you out.",
+  credEnrol: "Add a passkey",
+  credSignIn: "Sign in with a passkey",
+  secPanel: "Account security",
+  secFactorsTitle: "Ways to sign in",
+  secFactorsNote: "Passkeys and an authenticator app protect your account.",
+  secFactorsEmpty: "No sign-in factors yet. Add a passkey or set up an authenticator app.",
+  secSessionsTitle: "Signed-in devices",
+  secSessionsNote: "Sign out any device you do not recognise.",
+  secSessionsEmpty: "No other signed-in devices.",
+  secSessionCurrent: "This device",
+  secSessionActive: "last active {n}",
+  secSessionRevoke: "Sign out",
+  secSessionRevokeFor: "Sign out {n}",
+  secRecoveryTitle: "Recovery codes",
+  secRecoveryNote: "One-time codes for when you lose your other ways to sign in.",
+  secRecoveryEmpty: "You have no recovery codes yet.",
+  secRecoveryGenerate: "Generate new codes",
+  credUnsupported: "This browser cannot use passkeys. Use a current browser, or sign in another way.",
+  credInsecure: "Passkeys work only on a secure (https) address. Open the app through its https address.",
+  credRpMismatch: "Passkeys for this app belong to {n}. Open the app at that address to use them.",
+  credWaiting: "Waiting for your passkey or security key. Follow the prompt from your browser.",
+  credCancelled: "Cancelled or timed out. Try again when you are ready.",
+  credStepTitle: "Confirm it is you",
+  credStepIntro: "This change needs a fresh proof. Choose how to confirm.",
+  credStepMethod: "How to confirm",
+  credMethodPassword: "Password",
+  credMethodTotp: "Authenticator code",
+  credMethodPasskey: "Passkey",
+  credStepPasskeyHint: "Your browser will ask for your passkey or security key.",
+  credStepConfirm: "Confirm",
+  credReadinessTitle: "Not ready yet",
+  factorSoonTitle: "Add a second factor",
+  factorSoonText: "Your account needs a second factor. Add one by {n}; after that day only the account page opens until you do.",
+  factorEnrol: "Add a second factor",
+  factorNowTitle: "A second factor is required",
+  factorNowText: "Only the account page opens until you add a second factor.",
+  factorMethod: "Sign in with",
+  factorPasskey: "Security key",
+  factorTotp: "Authenticator app",
+  factorRecovery: "Recovery code",
+  zoomLabel: "Diagram",
+  zoomIn: "Zoom in",
+  zoomOut: "Zoom out",
+  zoomReset: "Reset zoom",
+  zoomLevel: "{n} %",
+  chartLabel: "Chart",
+  chartFit: "Fit to screen",
+  chartResetZoom: "Reset zoom",
+  auditLabel: "Activity log",
+  auditTime: "Time",
+  auditActor: "Who",
+  auditAction: "Action",
+  auditEntity: "Item",
+  auditEntityType: "Item type",
+  auditDetails: "Details",
+  auditNoDetails: "No details recorded.",
+  auditEmpty: "Nothing recorded yet.",
+  auditLoadMore: "Load older entries",
+  auditLoadingMore: "Loading older entries",
+  auditShown: "{n} entries shown",
+  auditEnd: "{n} entries shown, no older ones",
+};
+
+export interface ShellConfig {
+  text?: Partial<ShellText>;
+  /** Dev only: `console.warn` once for each text the app has not translated (a non-English app sets it). */
+  warnMissing?: boolean;
+}
+
+/** `app.provide(uiShellConfigKey, { text: { reload: "Оновити" } })` translates every app-shell component. */
+export const uiShellConfigKey: InjectionKey<ShellConfig> = Symbol("uiShellConfig");
+
+/** The `ShellText` keys that `config` does not translate: a test in a non-English app asserts this list is empty. */
+export function missingShellText(config: ShellConfig, keys?: readonly (keyof ShellText)[]): (keyof ShellText)[] {
+  const wanted = keys ?? (Object.keys(DEFAULT_SHELL_TEXT) as (keyof ShellText)[]);
+  return wanted.filter((key) => config.text?.[key] === undefined);
+}
+
+const warned = new Set<string>();
+
+/** The provided texts over the English defaults. */
+export function useShellText(): ShellText {
+  const config = inject(uiShellConfigKey, {});
+  if (config.warnMissing === true && import.meta.env.DEV) {
+    for (const key of missingShellText(config)) {
+      if (!warned.has(key)) {
+        warned.add(key);
+        console.warn(`[ui] shell text "${key}" is not translated; the English default is shown`);
+      }
+    }
+  }
+  return { ...DEFAULT_SHELL_TEXT, ...config.text };
+}
+
+/** Forget which missing texts were already warned about (tests). */
+export function resetShellTextWarnings(): void {
+  warned.clear();
+}

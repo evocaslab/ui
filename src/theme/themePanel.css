@@ -1,0 +1,68 @@
+/*
+ * UiThemePanel. Colours follow the page through system colours, so the panel itself reads in any theme:
+ *   --ui-panel-fg / --ui-panel-bg   text and surface (CanvasText / Canvas)
+ *   --ui-panel-border, --ui-panel-radius
+ * The preview and the dots draw the colours being chosen (set inline as --ui-pv-* and --ui-dot).
+ */
+.ui-theme-panel {
+  --_fg: var(--ui-panel-fg, CanvasText);
+  --_bg: var(--ui-panel-bg, Canvas);
+  --_border: var(--ui-panel-border, color-mix(in srgb, var(--_fg) 45%, transparent));
+  --_radius: var(--ui-panel-radius, 8px);
+  display: flex; flex-direction: column; gap: 1rem; box-sizing: border-box; max-width: 100%; min-width: 0; color: var(--_fg); background: var(--_bg); font: inherit;
+}
+.ui-theme-panel__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.ui-theme-panel__title { margin: 0; font-size: 1.125rem; }
+.ui-theme-panel__group, .ui-theme-panel__custom { min-width: 0; margin: 0; padding: 0; border: 0; }
+.ui-theme-panel__legend { padding: 0; font-weight: 600; }
+.ui-theme-panel__options { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
+
+.ui-theme-panel__option {
+  position: relative; display: inline-flex; align-items: center; gap: 0.5rem; box-sizing: border-box; min-height: 44px; max-width: 100%; padding: 0 0.75rem;
+  border: 1px solid var(--_border); border-radius: var(--_radius); cursor: pointer;
+}
+.ui-theme-panel__option:hover { background: color-mix(in srgb, var(--_fg) 8%, transparent); }
+.ui-theme-panel__radio { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ui-theme-panel__dots { display: inline-flex; flex: none; }
+.ui-theme-panel__dot {
+  width: 1rem; height: 1rem; margin-inline-end: -0.25rem; border: 1px solid var(--_fg); border-radius: 50%; background: var(--ui-dot);
+}
+.ui-theme-panel__name { overflow-wrap: anywhere; }
+.ui-theme-panel__check { display: none; flex: none; width: 1.25rem; height: 1.25rem; fill: currentColor; }
+/* The chosen option has a thicker border, bold text and a check: never only a colour */
+.ui-theme-panel__option:has(input:checked) { border-width: 2px; padding: 0 calc(0.75rem - 1px); font-weight: 600; background: color-mix(in srgb, var(--_fg) 12%, transparent); }
+.ui-theme-panel__option:has(input:checked) .ui-theme-panel__check { display: block; }
+.ui-theme-panel__option:has(input:focus-visible) { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+
+.ui-theme-panel__customrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.25rem; }
+.ui-theme-panel__native, .ui-theme-panel__hex, .ui-theme-panel__button {
+  box-sizing: border-box; min-height: 44px; border: 1px solid var(--_border); border-radius: var(--_radius); background: var(--_bg); color: var(--_fg); font: inherit;
+}
+.ui-theme-panel__native { width: 44px; padding: 2px; cursor: pointer; }
+.ui-theme-panel__hex { width: 8rem; max-width: 100%; padding: 0 0.625rem; font-family: ui-monospace, monospace; }
+.ui-theme-panel__hex[aria-invalid="true"] { border-width: 2px; }
+.ui-theme-panel__button { padding: 0 0.75rem; cursor: pointer; }
+.ui-theme-panel__button:hover:not(:disabled) { background: color-mix(in srgb, var(--_fg) 10%, transparent); }
+.ui-theme-panel__button:disabled { opacity: 0.6; cursor: default; }
+.ui-theme-panel__native:focus-visible, .ui-theme-panel__hex:focus-visible, .ui-theme-panel__button:focus-visible {
+  outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px);
+}
+.ui-theme-panel__note { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.25rem 0 0; font-size: 0.875rem; }
+.ui-theme-panel__note:empty { display: none; }
+
+.ui-theme-panel__preview {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; box-sizing: border-box; padding: 0.75rem 1rem; color: var(--ui-pv-ink);
+  background: var(--ui-pv-paper); border: 1px solid var(--ui-pv-border); border-radius: var(--_radius);
+}
+.ui-theme-panel__sample, .ui-theme-panel__muted { margin: 0; }
+.ui-theme-panel__sample { padding: 0.25rem 0.5rem; background: var(--ui-pv-surface); border-radius: calc(var(--_radius) - 3px); color: var(--ui-pv-accent); font-weight: 600; }
+.ui-theme-panel__muted { color: var(--ui-pv-muted); }
+.ui-theme-panel__fake { padding: 0.5rem 0.75rem; color: var(--ui-pv-on-accent); background: var(--ui-pv-accent); border-radius: calc(var(--_radius) - 3px); }
+
+/* Forced colours drop fills: the chosen option takes the system selection colours. */
+@media (forced-colors: active) {
+  .ui-theme-panel__option:has(input:checked) { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-theme-panel__option, .ui-theme-panel__button { transition: background-color 0.12s; }
+}

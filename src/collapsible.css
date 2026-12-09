@@ -1,0 +1,103 @@
+/* One transition for every collapsible: height through grid-template-rows, switched off for reduced motion.
+   The trigger is a <button>, and apps often style `button` / `button:not(.v-btn)` globally (0,1,1); the trigger rules
+   below use two classes (0,2,0), and its hover / active / disabled states three, so the app's button look never leaks in. */
+.ui-collapsible .ui-collapsible__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: var(--ui-chip-radius, 0);
+  background: var(--ui-chip-bg, none);
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: none;
+}
+
+.ui-collapsible .ui-collapsible__trigger:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.ui-collapsible .ui-collapsible__head .ui-collapsible__trigger:active { transform: none; }
+.ui-collapsible .ui-collapsible__head .ui-collapsible__trigger:disabled { opacity: 1; }
+.ui-collapsible .ui-collapsible__trigger:focus-visible {
+  outline: var(--focus-ring, 2px solid currentColor);
+  outline-offset: var(--focus-offset, 2px);
+}
+
+.ui-collapsible__chevron {
+  flex: none;
+  width: 0.6em;
+  height: 0.6em;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.ui-collapsible--open > .ui-collapsible__head .ui-collapsible__chevron,
+.ui-collapsible--open > .ui-collapsible__bar > .ui-collapsible__head .ui-collapsible__chevron {
+  transform: rotate(-135deg);
+}
+
+.ui-collapsible__head {
+  margin: 0;
+  font: inherit;
+}
+
+/* With the `actions` slot: the heading (trigger) takes the free width, the actions keep their own, outside the button. */
+.ui-collapsible__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ui-collapsible__bar > .ui-collapsible__head {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ui-collapsible__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ui-collapsible__region {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.2s ease;
+}
+
+.ui-collapsible--open > .ui-collapsible__region {
+  grid-template-rows: 1fr;
+}
+
+.ui-collapsible__clip {
+  overflow: hidden;
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-collapsible__region,
+  .ui-collapsible__chevron {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Variants; colours follow the text colour, so they work in light and dark. */
+.ui-collapsible--card { border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: var(--ui-card-radius, 8px); overflow: hidden; }
+.ui-collapsible--card > .ui-collapsible__head .ui-collapsible__trigger { background: color-mix(in srgb, currentColor 6%, transparent); font-weight: 600; }
+.ui-collapsible--card > .ui-collapsible__head .ui-collapsible__trigger:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+/* Card with actions: the tint moves to the whole bar, so the actions sit on the same header background. */
+.ui-collapsible--card > .ui-collapsible__bar { background: color-mix(in srgb, currentColor 6%, transparent); padding-inline-end: 0.5rem; }
+.ui-collapsible--card > .ui-collapsible__bar > .ui-collapsible__head .ui-collapsible__trigger { background: none; font-weight: 600; }
+.ui-collapsible--card > .ui-collapsible__bar > .ui-collapsible__head .ui-collapsible__trigger:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+.ui-collapsible--card .ui-collapsible__body { padding: 0.75rem; }
+.ui-collapsible--link > .ui-collapsible__bar > .ui-collapsible__head .ui-collapsible__trigger,
+.ui-collapsible--link > .ui-collapsible__head .ui-collapsible__trigger { width: auto; padding-inline: 0; justify-content: flex-start; text-decoration: underline; text-underline-offset: 0.2em; }
+.ui-collapsible--link .ui-collapsible__body { padding-block: 0.25rem; }

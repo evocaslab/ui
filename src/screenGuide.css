@@ -1,0 +1,45 @@
+/* UiScreenGuide: a bordered panel with one accent edge, or a single show button once hidden. Buttons use two classes
+   (0,2,0) so an app's global `button` rule never leaks in; both are 44 px targets with the shared focus ring. */
+.ui-guide { margin-block-end: 0.75rem; }
+
+.ui-guide .ui-guide__panel {
+  padding: 0.5rem 0.75rem 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-inline-start: 4px solid var(--ui-guide-accent, var(--color-primary, currentColor));
+  border-radius: var(--ui-card-radius, 6px);
+}
+
+.ui-guide .ui-guide__panel:focus-visible {
+  outline: var(--focus-ring, 2px solid currentColor);
+  outline-offset: var(--focus-offset, 2px);
+}
+
+.ui-guide .ui-guide__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.ui-guide .ui-guide__title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+.ui-guide .ui-guide__show,
+.ui-guide .ui-guide__hide {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 1rem;
+  border: 1px solid currentColor;
+  border-radius: var(--ui-chip-radius, 6px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ui-guide .ui-guide__show:hover,
+.ui-guide .ui-guide__hide:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+
+.ui-guide .ui-guide__show:focus-visible,
+.ui-guide .ui-guide__hide:focus-visible {
+  outline: var(--focus-ring, 2px solid currentColor);
+  outline-offset: var(--focus-offset, 2px);
+}
+
+.ui-guide .ui-guide__steps { margin: 0.25rem 0 0.5rem; padding-inline-start: 1.4rem; }
+.ui-guide .ui-guide__steps li + li { margin-block-start: 0.25rem; }
+.ui-guide .ui-guide__more { margin: 0; }
+.ui-guide .ui-guide__more a { color: var(--color-primary-text, LinkText); }
