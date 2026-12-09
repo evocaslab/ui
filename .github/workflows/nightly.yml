@@ -11,5 +11,6 @@ permissions:
   contents: read
 
 jobs:
+  # omma:ignore self-repository a local reusable workflow, the same commit as this file
   check:
     uses: ./.github/workflows/check.yml

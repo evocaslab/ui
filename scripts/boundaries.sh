@@ -48,7 +48,9 @@ while IFS= read -r row; do
     esac
 done <<<"${specs}"
 
-if hits="$(grep -rnE '\bfetch\(|XMLHttpRequest|new WebSocket|new EventSource' src)"; then
+# A bare `fetch(` call only: a method named fetch (`adapter.fetch(`) takes data the consumer owns, and a comment line
+# (` * `, `//`) that names the call is documentation.
+if hits="$(grep -rnE '(^|[^.[:alnum:]_])fetch\(|XMLHttpRequest|new WebSocket|new EventSource' src | grep -vE '^[^:]+:[0-9]+:[[:space:]]*(\*|//|/\*)' || true)" && [[ -n "${hits}" ]]; then
     while IFS= read -r line; do
         report "network: ${line}"
     done <<<"${hits}"

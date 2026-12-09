@@ -329,7 +329,7 @@ export interface ShellText {
   auditEnd: string;
 }
 
-// bulwark:ignore js-hardcoded-secret UI labels ("Show the password", "Secret"), not credentials
+// omma:ignore js-hardcoded-secret UI labels ("Show the password", "Secret"), not credentials
 export const DEFAULT_SHELL_TEXT: ShellText = {
   busy: "Loading",
   versionHeading: "Versions",

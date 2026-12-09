@@ -514,6 +514,7 @@
       var options = { width: width, height: height, hidden: hidden, legend: "none", idPrefix: id };
       if (xRange) options.xRange = xRange;
       result = renderChart(spec, rows, options);
+      // omma:ignore js-innerhtml the markup comes from renderChart, which escapes every title, label and cell
       svgHost.innerHTML = result.svg;
       bySeries = new Map();
       result.points.forEach(function (p) {
@@ -543,6 +544,7 @@
           '<rect x="' + x + '" y="' + result.plot.top + '" width="' + Math.abs(drag.to - drag.from) + '" height="' + result.plot.height +
           '" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-dasharray="4 2"/>';
       }
+      // omma:ignore js-innerhtml the parts are built from numbers computed here, never from page text
       overlay.innerHTML = parts;
       tip.hidden = !p;
       readout.textContent = p ? p.label : "";

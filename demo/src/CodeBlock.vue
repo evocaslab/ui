@@ -10,7 +10,7 @@ defineProps<{ code: string; label: string; html?: string | undefined }>();
 
 <template>
   <div class="code-block">
-    <pre class="snippet" tabindex="0" role="region" :aria-label="label"><!-- eslint-disable-next-line vue/no-v-html -- build-time Shiki output, text escaped by Shiki --><code v-if="html" v-html="html" /><code v-else>{{ code }}</code></pre>
+    <pre class="snippet" tabindex="0" role="region" :aria-label="label"><!-- eslint-disable-next-line vue/no-v-html -- build-time Shiki output, text escaped by Shiki --><!-- omma:ignore vue-v-html build-time Shiki output, text escaped by Shiki --><code v-if="html" v-html="html" /><code v-else>{{ code }}</code></pre>
     <UiCopyButton class="code-block__copy" :value="code" :label="label" />
   </div>
 </template>

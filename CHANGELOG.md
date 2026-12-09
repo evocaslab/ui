@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Security
+
+- `UiExternalLink` and the link of `UiScreenGuide` keep only relative, http, https, mailto and tel addresses; any other
+  scheme (`javascript:`) becomes `#`.
+
 ## [0.66.0] - 2026-12-07
 
 ### Added

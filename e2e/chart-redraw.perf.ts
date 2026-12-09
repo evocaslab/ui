@@ -37,6 +37,7 @@ test("chart redraw time per size picks the point budget", async ({ page }) => {
         const out: number[] = [];
         for (let run = 0; run < runs + 2; run += 1) {
           const start = performance.now();
+          // omma:ignore js-innerhtml perf spec in the test browser; renderChart escapes every title, label and cell
           host.innerHTML = core.renderChart(spec, rows, { width: 800, height: 400, legend: "none" }).svg;
           host.getBoundingClientRect();
           // The work the page blocks on (string, markup, style, layout); the paint after it is the browser's.
