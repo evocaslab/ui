@@ -41,6 +41,7 @@ export function createDemoRouter(history: RouterHistory = createWebHashHistory()
         props: { page },
         meta: { title: page.title },
       })),
+      // omma:ignore web-regex-nested-quantifier a vue-router catch-all path pattern, not a regular expression run on input
       { path: "/:rest(.*)*", component: NotFoundPage, meta: { title: "Page not found" } },
     ],
   });

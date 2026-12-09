@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, ref, useId, watch } from "vue";
 
 import "./screenGuide.css";
 import { readChoice, writeChoice } from "./browserStorage";
+import { safeHref } from "./safeHref";
 import { fmt } from "./lists/listText";
 import { useShellText } from "./shell/shellText";
 
@@ -81,7 +82,7 @@ async function show(): Promise<void> {
       <slot />
       <p v-if="$slots.link !== undefined || href !== undefined" class="ui-guide__more">
         <slot name="link">
-          <a :href="href">{{ linkText ?? text.guideMore }}</a>
+          <a :href="href === undefined ? undefined : safeHref(href)">{{ linkText ?? text.guideMore }}</a>
         </slot>
       </p>
     </section>

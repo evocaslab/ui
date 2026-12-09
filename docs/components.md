@@ -3007,7 +3007,7 @@ A link to another site that opens in a new tab with noopener noreferrer, shows a
 
 ### UiExternalLink
 
-A link to another site: opens in a new tab with `rel="noopener noreferrer"`, shows a `↗` indicator after the text and carries a visually hidden, translated "(opens in a new tab)" inside the link, so the accessible name has it. Use it for every external link instead of a hand-written `<a target="_blank">`. The link text should name the destination.
+A link to another site: opens in a new tab with `rel="noopener noreferrer"`, shows a `↗` indicator after the text and carries a visually hidden, translated "(opens in a new tab)" inside the link, so the accessible name has it. Use it for every external link instead of a hand-written link with a new-tab target. The link text should name the destination. An address with a scheme other than http, https, mailto or tel (`javascript:`) becomes `#`.
 
 Usage: `<UiExternalLink>` (demo page: [UiExternalLink](examples.md#uiexternallink)).
 
