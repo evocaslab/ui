@@ -1,0 +1,7 @@
+.ui-signin { max-width: 30rem; margin-inline: auto; padding: 1rem; }
+.ui-signin__brand { display: flex; justify-content: center; margin-bottom: 1rem; }
+.ui-signin__heading { margin: 0 0 0.75rem; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+.ui-signin__choices { display: grid; gap: 0.5rem; }
+.ui-signin__note { margin: 0 0 1rem; }
+.ui-signin__more { margin-top: 1rem; }
+.ui-signin__error { margin: 0 0 0.75rem; padding-inline-start: 0.5rem; border-inline-start: 4px double currentColor; overflow-wrap: anywhere; }
