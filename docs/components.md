@@ -1185,6 +1185,25 @@ Rejected alternatives:
 
 Usage: `<UiUpdatePrompt>` (demo page: [UiVersionInfo, UiUpdatePrompt, UiWhatsNew, useUpdateCheck](examples.md#uiversioninfo-uiupdateprompt-uiwhatsnew-useupdatecheck)).
 
+**Why**
+
+A page that runs an older version than the server should offer a reload and leave the moment to the person, who may be in the middle of something.
+
+Use it with useUpdateCheck, passing its updateAvailable, and reload the page on the reload event. Do not use it for data
+that is out of date while the page's code is current (UiStaleTabNotice) or an older server (UiServerOlderNotice).
+
+Requirements (each proved by a test):
+
+- R1: It is a status region that says nothing until an update is available (`tests/shell.test.ts`)
+- R2: When available it shows the message, the version if given and a Reload button (`tests/shell.test.ts`)
+- R3: Reload runs beforeReload and then emits reload; the component never reloads by itself (`tests/shell.test.ts`)
+
+Accessibility: A WAI-ARIA status region with a native button; keyboard: Tab reaches Reload, Enter or Space presses it.
+
+Rejected alternatives:
+
+- reloading as soon as a new version is seen: the user should finish what they are doing first
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `available` | `boolean` | `false` | yes |
@@ -1198,6 +1217,21 @@ Events: `reload`
 The changelog entries newer than the version this browser last saw (`parseChangelog` builds `versions`), up to the running `current` one. Dismissing it remembers `current` in localStorage (`ui.whatsnew.v1.<storageKey>`), so the entries are not shown again; a browser that has never seen the app sees nothing. Nothing renders when there is nothing new. The inputs are read once, when the component is created. `lastSeen` overrides the remembered value (tests, a server-side value).
 
 Usage: `<UiWhatsNew>` (demo page: [UiVersionInfo, UiUpdatePrompt, UiWhatsNew, useUpdateCheck](examples.md#uiversioninfo-uiupdateprompt-uiwhatsnew-useupdatecheck)).
+
+**Why**
+
+People who come back after an update should see what changed since their last visit, once, taken from the app's changelog.
+
+Use it on the first screen of an app that ships its changelog, parsed with parseChangelog. Do not use it to show the full
+history (the About dialog does that) or to announce that a reload is needed (UiUpdatePrompt).
+
+Requirements (each proved by a test):
+
+- R1: It lists the released versions after the last seen one, up to the current one (`tests/shell.test.ts`)
+- R2: Dismissing it remembers the current version, emits seen and removes the section (`tests/shell.test.ts`)
+- R3: A browser that has never seen the app gets no entries, and a failing storage never throws (`tests/shell.test.ts`)
+
+Accessibility: A labelled section with headings per version and group, lists and a native button; keyboard: Tab reaches the dismiss button, Enter or Space presses it.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1780,6 +1814,20 @@ Says why a sign-in method (passkeys, SSO, e-mail codes) is not ready, in the wor
 
 Usage: `<UiReadinessNotice>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
 
+**Why**
+
+A sign-in method that is not set up should say why, in the app's own sentences, and not just be missing or fail.
+
+Use it where passkeys, single sign-on or e-mail codes would be set up or used and are not ready, passing the readiness
+codes already turned into sentences. Do not use it for errors of an attempt to sign in.
+
+Requirements (each proved by a test):
+
+- R1: It renders nothing for an empty list of reasons (`tests/credentials.test.ts`)
+- R2: Otherwise it is a status with a text title and one list item per reason (`tests/credentials.test.ts`)
+
+Accessibility: A WAI-ARIA status with a title and a list; keyboard: Nothing to focus; it has no controls.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `reasons` | `readonly string[]` |  | yes |
@@ -2086,6 +2134,20 @@ Events: `submit`, `update:code`
 Tells the user that the server speaks an older API than this page was written for, so a missing feature is not a bug of the page: ask for a server update. A newer server is fine and shows nothing. Pass the server's `apiRevision` (`undefined` while unknown shows nothing) and the page's own. The region is always in the page (role=status), so the text is announced when it appears; it has no timeout and no button. Texts come from `uiShellConfigKey`.
 
 Usage: `<UiServerOlderNotice>` (demo page: [UiTotpSetup, UiServerOlderNotice](examples.md#uitotpsetup-uiserveroldernotice)).
+
+**Why**
+
+When the server speaks an older API than the page was written for, a missing feature looks like a bug of the page; the notice says that the server needs an update.
+
+Use it when the server reports an API revision and can be deployed separately from the page. Do not use it when the page
+is the older side (UiUpdatePrompt) or when only the data is out of date (UiStaleTabNotice).
+
+Requirements (each proved by a test):
+
+- R1: It shows both revisions only when the server's is older; the same, newer or unknown shows nothing (`tests/totp.test.ts`)
+- R2: It is a status region even while empty (`tests/totp.test.ts`)
+
+Accessibility: A WAI-ARIA status region; keyboard: Nothing to focus; it has no controls.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -2949,6 +3011,21 @@ Placeholder with the shape of the list view that is loading (table rows, board l
 
 Usage: `<UiListSkeleton>` (demo page: [UiListSkeleton, UiLogoLoader](examples.md#uilistskeleton-uilogoloader)).
 
+**Why**
+
+A loading list needs a placeholder with the shape of the view that is coming, so the page does not jump when the rows arrive.
+
+Use it as the placeholder for list content that is on its way. Do not use it alone to say that something is loading,
+because it announces nothing; UiListState wraps it with the status text.
+
+Requirements (each proved by a test):
+
+- R1: It draws table rows, board lanes or cards according to the view (`tests/skeleton.test.ts`)
+- R2: It is hidden from assistive technology (`tests/skeleton.test.ts`)
+- R3: Its motion stops under prefers-reduced-motion (`tests/skeleton.test.ts`)
+
+Accessibility: Decorative, aria-hidden; the loading announcement comes from UiListState; keyboard: None, nothing in it is focusable.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `view` | `ViewMode` | `"table"` |  |
@@ -3003,6 +3080,29 @@ Shows the toast queue (`useToasts()`, or a private `createToasts()` passed as `t
 
 Usage: `<UiToastHost>` (demo page: [UiToastHost, useToasts](examples.md#uitoasthost-usetoasts)).
 
+**Why**
+
+Confirmations of actions need one place that announces them, keeps errors until they are read and lets the person undo, instead of a message of its own on every page.
+
+Use it once near the root of the app to confirm actions whose result is not visible, with an Undo where the action can
+really be reverted. Do not use it for form field errors, long text or anything the person must act on or find again
+later; a dialog, a banner or inline text fits those.
+
+Requirements (each proved by a test):
+
+- R1: Errors are in an alert region and the rest in a status region, and both exist before any toast (`tests/shell.test.ts`)
+- R2: Errors stay until closed while other toasts leave by themselves (`tests/shell.test.ts`)
+- R3: Each toast names its kind in words and has a close button labelled with its message (`tests/shell.test.ts`)
+- R4: The pointer on a toast holds its auto-dismiss clock (`tests/shell.test.ts`)
+- R5: An action button runs its action once and closes the toast (`tests/shell.test.ts`)
+- R6: With reduced motion the toast does not animate (`tests/shell.test.ts`)
+
+Accessibility: A labelled region holding a WAI-ARIA status and an alert; keyboard: Tab reaches the action and close buttons, Enter or Space presses them.
+
+Rejected alternatives:
+
+- letting error toasts expire: the person must be able to read them (WCAG 2.2.1 Timing Adjustable)
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `toasts` | `Toasts \| undefined` |  |  |
@@ -3012,6 +3112,23 @@ Usage: `<UiToastHost>` (demo page: [UiToastHost, useToasts](examples.md#uitoasth
 A "Notifications" button that opens a popover with the last toasts (`history` of `useToasts()`, or a private `createToasts()` passed as `toasts`), newest first, so a user who missed one can read it again. Each line names its kind in words, shows the message, how long ago it was shown and how often it repeated; a Clear button empties the history. Escape closes the popover and returns focus to the button. Place it in a toolbar or the app bar, next to the `UiToastHost` that shows the live toasts.
 
 Usage: `<UiToastHistory>` (demo page: [UiToastHost, useToasts](examples.md#uitoasthost-usetoasts)).
+
+**Why**
+
+A toast leaves by itself, so a person who missed one needs a place to read it again.
+
+Use it in a toolbar or app bar next to the UiToastHost that shows the live toasts, with the same queue. Do not use it as
+a lasting log of what the app did (UiActivityLog) or for messages the person must act on.
+
+Requirements (each proved by a test):
+
+- R1: The button opens a panel with the records newest first, each with its kind in words, message, time and repeats (`tests/toastHistory.test.ts`)
+- R2: The button's aria-expanded flips and its aria-controls names the open panel (`tests/toastHistory.test.ts`)
+- R3: Clear empties the history, shows the empty text and disables itself (`tests/toastHistory.test.ts`)
+- R4: Escape closes an open panel and returns focus to the button; a closed one lets Escape through (`tests/toastHistory.test.ts`)
+- R5: Without the toasts prop it reads the shared queue (`tests/toastHistory.test.ts`)
+
+Accessibility: WAI-ARIA disclosure that opens a labelled group; keyboard: Enter or Space on the button opens or closes, Tab reaches Clear, Escape closes and focuses the button.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -3118,6 +3235,22 @@ A full-page state for `kind`: "not-found", "offline", "error" or "forbidden", ea
 
 Usage: `<UiErrorPage>` (demo page: [UiErrorPage, UiOfflineBanner, useOnline](examples.md#uierrorpage-uiofflinebanner-useonline)).
 
+**Why**
+
+When a page cannot be shown, the person needs to read in plain words what happened and have a way on, the same way for a missing page, no access, no connection and a failure.
+
+Use it in place of the page content when the whole page has nothing to show. Do not use it when only one part of a page
+failed or when an action failed and the page is still usable (UiErrorSnack or a banner fits there).
+
+Requirements (each proved by a test):
+
+- R1: Each kind (not-found, offline, error, forbidden) has its own title and default actions (`tests/shell.test.ts`)
+- R2: Retry and Home emit retry and home, and an empty actions list shows no button (`tests/shell.test.ts`)
+- R3: The title, text and heading level can be replaced, and the actions slot adds its own content (`tests/shell.test.ts`)
+- R4: A Report button appears only when actions asks for it, and emits report (`tests/problemReport.test.ts`)
+
+Accessibility: A section with a heading, a paragraph and native buttons; the illustration is hidden from assistive technology; keyboard: Tab reaches the buttons in order, Enter or Space presses one.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `kind` | `ErrorPageKind` |  | yes |
@@ -3135,6 +3268,21 @@ Slots: `illustration`, `actions`
 A banner that appears while the browser is offline (`useOnline`), as a polite `role=status` region that is always in the page so the change is announced. Pass `online` to drive it yourself (for instance from failed requests).
 
 Usage: `<UiOfflineBanner>` (demo page: [UiErrorPage, UiOfflineBanner, useOnline](examples.md#uierrorpage-uiofflinebanner-useonline)).
+
+**Why**
+
+A person whose browser lost the network should be told, and screen reader users too, without each page listening for the online and offline events itself.
+
+Use it once near the top of an app that needs the network. Do not use it as the whole content of a page that cannot load
+(UiErrorPage with the kind offline) or for other kinds of notice (UiBanner).
+
+Requirements (each proved by a test):
+
+- R1: It appears while the browser is offline and disappears when it is online again (`tests/shell.test.ts`)
+- R2: Its status region is in the page even while online, so the change is announced (`tests/shell.test.ts`)
+- R3: The online prop drives it instead of the browser's state (`tests/shell.test.ts`)
+
+Accessibility: A WAI-ARIA status region; keyboard: Nothing to focus; it has no controls of its own.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -3320,6 +3468,28 @@ A notice with a tone (info, warning, error), an optional title, text in the defa
 
 Usage: `<UiBanner>` (demo page: [UiBanner](examples.md#uibanner)).
 
+**Why**
+
+A notice that must stay on the page needs one place for its tone, announcement, action and dismissal, so that it is read out when it appears late and stays gone once the person dismissed it.
+
+Use it for a notice that belongs on the page and may carry an action, such as planned maintenance. Do not use it to
+confirm an action the person just took (that is a toast, UiToastHost) or for an error of one form field.
+
+Requirements (each proved by a test):
+
+- R1: It shows the text, an optional title and the action slot (`tests/banner.test.ts`)
+- R2: Info is a status and warning and error are alerts (`tests/banner.test.ts`)
+- R3: The live region stays in the page while the banner is hidden, and the banner appears inside it (`tests/banner.test.ts`)
+- R4: Only a dismissible banner has a Dismiss button, which hides it and emits dismiss (`tests/banner.test.ts`)
+- R5: With persistKey the dismissal is remembered, a new key shows it again and a failing storage never throws (`tests/banner.test.ts`)
+- R6: It is hidden from the expires moment on (`tests/banner.test.ts`)
+
+Accessibility: A WAI-ARIA status region for info and an alert region for warning and error; keyboard: Tab reaches the action and the Dismiss button, Enter or Space presses them.
+
+Rejected alternatives:
+
+- inserting the live region together with the banner: some screen readers skip a region inserted with its text
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `tone` | `"info" \| "warning" \| "error"` | `"info"` |  |
@@ -3352,6 +3522,22 @@ A polite notice that this tab's data is older than the server's, with Refresh an
 Tells the user that this tab shows data older than the server's, with a Refresh button. It never fetches: the app decides `stale` (a version header, a push message) and reloads on `refresh`. A polite `role="status"` region stays in the page while the notice is hidden, so it is announced when it appears. Dismiss hides it for the current stale cycle; it returns when `stale` goes false and true again. `message`, `refreshLabel` and `dismissLabel` replace the English texts. It animates nothing and paints no tint, so reduced motion and forced colours need no extra rule.
 
 Usage: `<UiStaleTabNotice>` (demo page: [UiStaleTabNotice](examples.md#uistaletabnotice)).
+
+**Why**
+
+A tab left open can show data older than the server's; the person should be told and choose when to refresh.
+
+Use it when the app learns, from a version header or a push message, that what the tab shows is behind the server. Do not
+use it for a new version of the page itself (UiUpdatePrompt) or an older server (UiServerOlderNotice).
+
+Requirements (each proved by a test):
+
+- R1: While stale it shows the message with Refresh and Dismiss, and the texts can be replaced (`tests/staleTabNotice.test.ts`)
+- R2: Refresh and Dismiss emit refresh and dismiss, and the app does the reloading (`tests/staleTabNotice.test.ts`)
+- R3: Dismiss hides it until stale goes false and true again (`tests/staleTabNotice.test.ts`)
+- R4: Its status region stays in the page while the notice is hidden (`tests/staleTabNotice.test.ts`)
+
+Accessibility: A WAI-ARIA status region with two native buttons; keyboard: Tab reaches Refresh and Dismiss, Enter or Space presses them.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -3431,6 +3617,27 @@ One error message pinned to the bottom of the screen. It stays until it is close
 
 Usage: `<UiErrorSnack>` (demo page: [UiErrorSnack](examples.md#uierrorsnack)).
 
+**Why**
+
+An error message must not vanish before a screen reader or a slow reader gets to it, so one message stays at the bottom of the screen until the person closes it.
+
+Use it for one error that has no better place on the page, such as a request that failed. Do not use it for messages
+that may expire or for several at once (UiToastHost), or for the error of a form field.
+
+Requirements (each proved by a test):
+
+- R1: It is an alert with the message that stays past any timeout (`tests/errorSnack.test.ts`)
+- R2: An empty message shows nothing, and Close sets the model back to an empty string (`tests/errorSnack.test.ts`)
+- R3: The alert region stays in the page while empty, and the message appears inside it (`tests/errorSnack.test.ts`)
+- R4: The Close button is at least 44 px (`tests/errorSnack.test.ts`)
+- R5: With reportable, a Report button emits report with the message (`tests/problemReport.test.ts`)
+
+Accessibility: WAI-ARIA alert; keyboard: Tab reaches Report (when shown) and Close, Enter or Space presses them.
+
+Rejected alternatives:
+
+- a timed message: it can vanish before a screen reader or a slow reader gets to it
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `reportable` | `boolean` | `false` |  |
@@ -3456,6 +3663,26 @@ A "Report a problem" dialog prefilled with version, page, user, browser and rece
 "Report a problem": a dialog that prefills what a fixer needs (version, page, user, browser, viewport, language, time zone, time, and the recent `source.errors`) from `source`, and lets the user write "What happened?" and "What did you expect?", see every prefilled field in a disclosure and untick any of them; errors are tick boxes, off unless the app marks one `ticked`. Secret-looking values are redacted before they are shown. The library never posts: `submit(report)` is the app's callback (resolve `{ id?, url? }`, reject on failure; a failure keeps the dialog and the text and shows an alert). Without `submit` the dialog offers "Copy as text" and, with `issueUrl`, a link to a prefilled new issue (`title` and `body` query parameters; a long report is cut and the dialog says so). Show the entry button only when `problemReportAvailable({ submit, issueUrl })` is true. Emits `sent` with the `submit` result. `v-model` is open; `title` overrides the "Report a problem" text.
 
 Usage: `<UiProblemReport>` (demo page: [UiProblemReport, buildProblemReport](examples.md#uiproblemreport-buildproblemreport)).
+
+**Why**
+
+A fixer needs the version, page, browser and recent errors, which people rarely type; the dialog fills them in, lets the person see and untick each one and leaves the sending to the app.
+
+Use it behind a "Report a problem" entry, shown only when problemReportAvailable is true for the app's submit callback or
+issue URL. Do not use it for general feedback forms with other fields, or expect the library to post anything itself.
+
+Requirements (each proved by a test):
+
+- R1: It shows the prefilled fields and errors as tick boxes, with only the errors the app marked ticked (`tests/problemReport.test.ts`)
+- R2: Only allow-listed query keys of the page are kept (`tests/problemReport.test.ts`)
+- R3: Secret-looking values in the person's text and in the errors are redacted in the built report (`tests/problemReport.test.ts`)
+- R4: Submit gets the report without the unticked fields, then the reference is shown and sent is emitted (`tests/problemReport.test.ts`)
+- R5: It does not send without a description of what happened (`tests/problemReport.test.ts`)
+- R6: A failed send keeps the dialog and the typed text and shows an alert (`tests/problemReport.test.ts`)
+- R7: Without submit it offers Copy as text and the issue link, and says when the link was cut (`tests/problemReport.test.ts`)
+- R8: Focus starts in What happened and Escape closes the dialog (`tests/problemReport.test.ts`)
+
+Accessibility: WAI-ARIA modal dialog with a form; the prefilled details are a native disclosure; keyboard: Focus starts in What happened, Tab reaches the fields, details and buttons, Space ticks a box, Escape closes.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -3596,6 +3823,29 @@ The controls of a list in five labelled groups, all driven by the `list` from `u
 
 Usage: `<UiListToolbar>` (demo page: [UiListToolbar, UiListView](examples.md#uilisttoolbar-uilistview)).
 
+**Why**
+
+Search, filters, saved views, order and layout of a list need one set of labelled groups driven by `useList`, so every list page has the same controls and keyboard behaviour.
+
+Use it above a `useList` list, usually with UiListView. Do not use it for a table the page manages itself without
+`useList`; it reads everything from the list.
+
+Requirements (each proved by a test):
+
+- R1: The controls sit in named groups for find, views, order, layout and layout options (`tests/listToolbar.test.ts`)
+- R2: Each group is one tab stop, and arrow keys, Home and End move inside it without taking the search box's keys (`tests/listToolbarRoving.test.ts`)
+- R3: Typing reaches the query once after a pause, and Enter searches at once (`tests/listSearchIn.test.ts`)
+- R4: Copy link copies the URL of the exact view, says the outcome and can be switched off (`tests/listShareResetStates.test.ts`)
+- R5: Shown filters picks which filters the panel lists, and a filter holding a value stays on (`tests/shownFilters.test.ts`)
+- R6: On a phone only search, Filters and More show until More unfolds the rest (`tests/listPhoneKeyboard.test.ts`)
+- R7: Bulk buttons are disabled while an action runs (`tests/listGroupEdit.test.ts`)
+
+Accessibility: A search landmark and named groups with one roving tab stop each, after the WAI-ARIA toolbar keyboard model; keyboard: Tab and Shift+Tab move between groups; Left and Right move within one; Home and End go to its first and last control.
+
+Rejected alternatives:
+
+- writing the search to the query on every key: a server list should fetch once per pause, not per key
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `list` | `List<R>` |  | yes |
@@ -3610,6 +3860,27 @@ Slots: `order`
 The rows of a list as a table, cards or a board (lanes by `definition.boardBy`), chosen by `list.view`. The views `map` (compact list beside the map) and `table+map` (table beside the map) need `definition.map: true` and the `map` slot: the engine brings no map library; the consumer draws the map and its markers from the slot props `rows`, `activeId`, `hoveredId`, `select(id)` and `hover(id | null)`, and a row click or hover and a marker click or hover highlight each other. Under 820 px the list and the map are two tabs. The views `calendar` (the calendar alone) and `list+calendar` (compact list beside it) need `definition.calendar: true` and fill the `calendar` slot the same way, with the same props: the consumer places the rows on its own calendar. An app view from `definition.views` (id `quadrants`, say) renders through the slot `view-quadrants` with the props `rows` (the visible rows: search, filters, sort and page applied) and `list`; a stored view the definition no longer offers falls back to the table. An app view marked `pane: true` is a side panel (list plus pane): the table renders as usual and the `view-<id>` slot sits beside it with the map pane's props as well (`activeId`, `hoveredId`, `select`, `hover`; a row click sets `activeId`), so the pane can show the clicked row; under 820 px they are two tabs. The layout is `list.view` (the URL's with `definition.urlView`, else `list.prefs.view`). The list's one fixed colour (exclude chips, danger buttons, edit errors) is `--ui-list-danger` (then `--ui-danger`, then #b3261e); a Vuetify app sets `--ui-list-danger: rgb(var(--v-theme-error))` so it follows the dark theme. The table takes three theme hooks, each unset by default (plain look): `--ui-list-font` (the table's `font`), `--ui-list-row-height` (minimum row height) and `--ui-list-row-hover` (hovered row background). Inside a Vuetify app: `--ui-list-font: 400 0.875rem/1.425 Roboto, sans-serif; --ui-list-row-height: 52px; --ui-list-row-hover: rgba(var(--v-theme-on-surface), var(--v-hover-opacity))`. Loading, empty, no-results and error come from `UiListState`. Slots: `map`, `calendar`, `view-<id>` (above), `cell` ({ row, column }), `card` ({ row }), `actions` ({ row }), `expand` ({ row }) and the state slots. In a default table cell the text the search box matched sits in a `<mark>`. The container takes the list shortcuts (focus it with Tab): `/` focuses the toolbar's search, `j`/`k` move the focus from row to row, Enter opens, `x` selects, Ctrl/Cmd+A selects the page (with bulk actions or `selectable`), Escape closes an open menu and then clears the selection, `?` opens the shortcut list (a dialog; Escape or Close returns focus); never while typing in a field, and none with `definition.shortcuts: false`. On a phone (under 600 px) the `table` layout shows as cards unless `definition.phoneCards` is false. The error state names `list.error` and its "Try again" runs `list.refresh` (when `useList` got `refresh`) and emits `retry`; with `addLabel` the empty state offers that button, which emits `add`. Table features from `definition.table` (all opt-in): `sticky` (own scroll box, sticky header and first column, pinned columns), `resize` (a drag handle per header that is also a focusable separator: arrow keys, Home, End, Delete), `rowHeights` (`prefs.rowHeight`), `actionsMenu` (one "⋮" menu per row, destructive actions confirmed through `useConfirm`, or the `confirm` prop's instance) and `virtualAbove` (only the rows in view are rendered). With the `expand` slot each row gets a details button that opens the slot in a row under it. A column with `help` gets an info button (`UiHelpHint`) after its header. Groups: with `list.query.group` (a column offered by `definition.groupBy`) the table and the cards split the rows on screen by that column; each group has a header (a `<tbody>` with a `rowgroup` header row, or an `<h3>` over the cards) whose button folds it and shows the value, the row count and `definition.groupSummary`. Grouping turns virtual rows off. Inline edit: a column with `edit` gets an edit button per cell (or double-click the cell); Enter saves through the column's `edit.save`, Escape cancels, focus returns to the button, a failed save shows its reason as an alert in the cell. After a save or a bulk action (`list.runBulk`) a status line names the result (failed rows and why) with Undo. Selection: the rows get checkboxes (and the toolbar a selection bar) with `definition.bulkActions` or with `definition.selectable` alone; `selectedIds(list)` returns the picked ids.
 
 Usage: `<UiListView>` (demo page: [UiListToolbar, UiListView](examples.md#uilisttoolbar-uilistview)).
+
+**Why**
+
+The rows of a list need one view that draws the chosen layout from one definition, with the states, selection, row actions and keyboard shortcuts that every list page would otherwise rebuild.
+
+Use it for the rows of a `useList` list, with UiListToolbar above and UiListPaging below. Do not use it for a small fixed
+set of rows that needs no list state; UiDataTable takes plain columns and rows.
+
+Requirements (each proved by a test):
+
+- R1: The same list renders as a table, cards or a board with lanes (`tests/listViews.test.ts`)
+- R2: On a phone a table list shows as cards unless phoneCards is false (`tests/listPhoneKeyboard.test.ts`)
+- R3: The list shortcuts search, move between rows, open, select and close in layers, and never fire while typing (`tests/listPhoneKeyboard.test.ts`)
+- R4: The empty and error states offer the add action and a retry (`tests/listShareResetStates.test.ts`)
+- R5: Sticky headers, resizable columns, row expand and virtual rows are opt-in from the definition (`tests/listTable.test.ts`)
+- R6: A destructive action in the table's row menu asks for confirmation first (`tests/listTable.test.ts`)
+- R7: Grouping and inline edit work in the table, with focus returned and a failed save shown in the cell (`tests/listGroupEdit.test.ts`)
+- R8: The map views link rows and markers through slots that the consumer fills (`tests/listMap.test.ts`)
+- R9: An app view renders through its slot with the visible rows (`tests/listAppViews.test.ts`)
+
+Accessibility: A focusable named group around a native table with aria-sort, card lists or board lanes, with a modal shortcut dialog; keyboard: / searches, J and K move between rows, Enter opens, X selects, Ctrl or Cmd+A selects the page, Escape closes and clears, ? lists the shortcuts.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -3679,6 +3950,25 @@ Export of a list: "Export CSV" opens a dialog that freezes the query, the select
 
 Usage: `<UiListExport>` (demo page: [UiListExport](examples.md#uilistexport)).
 
+**Why**
+
+Exporting a list has to follow the query and selection the person saw at the click, show progress for a small result and a server job for a large one, and keep that job findable after a reload.
+
+Use it for a list whose `list.exports` is set; UiListToolbar already includes it, so place it by hand only without that
+toolbar. Do not use it to export data that is not a `useList` list.
+
+Requirements (each proved by a test):
+
+- R1: A small result is paged through the query frozen at the click, with progress, Cancel and a download (`tests/listExport.test.ts`)
+- R2: Ticked rows are the only ones exported (`tests/listExport.test.ts`)
+- R3: A larger result runs as one server job with a download link and expiry, and over the limit nothing starts (`tests/listExport.test.ts`)
+- R4: A failure offers Retry and a technical message stays off the screen (`tests/listExport.test.ts`)
+- R5: The Exports menu recovers recent jobs after a reload and deletes them (`tests/listExport.test.ts`)
+- R6: Focus moves into the dialog, and Escape or Close returns it to the button while a server job keeps running (`tests/listExport.test.ts`)
+- R7: Copy rows copies the selected or shown rows as tab-separated text and announces it (`tests/listExport.test.ts`)
+
+Accessibility: A non-modal dialog opened by a button, with a native progress bar, a native details menu and a status region; keyboard: Enter or Space opens the dialog; Tab moves through its actions; Escape inside it closes it.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `list` | `List<R>` |  | yes |
@@ -3704,6 +3994,22 @@ Opt-in table features from definition.table: a scroll box with a sticky header a
 The paging under a list, bound to `useList`: numbered pages (`UiListPager` on `list.query.page`) or, when `definition.loadMore` is set and the user picks it, a "Load more" button that grows the rows (`list.range` has offset 0 and a limit of page × size; the page fetches that range). The rows-per-page choice comes from `definition.pageSizes` and is remembered per list in `list.prefs.pageSize` (and written as `size=` in the URL with `definition.urlPageSize`), as is the mode in `list.prefs.paging`. A new size or mode goes back to page 1. The "rows shown" line is a polite live region, so a screen reader hears the new count after "Load more".
 
 Usage: `<UiListPaging>` (demo page: [UiListView table features, UiListPaging](examples.md#uilistview-table-features-uilistpaging)).
+
+**Why**
+
+The paging under a list has to stay in step with its query and remembered choices, as numbered pages or as a Load more button, without each page wiring that itself.
+
+Use it under a `useList` list. Do not use it for rows without a `useList` list; UiListPager takes plain page and size
+values.
+
+Requirements (each proved by a test):
+
+- R1: A new rows-per-page choice is remembered for the list and goes back to page 1 (`tests/listTable.test.ts`)
+- R2: In load more mode the button grows the range, keeps focus, and the mode is remembered (`tests/listTable.test.ts`)
+- R3: The rows shown line is a polite live region (`tests/listTable.test.ts`)
+- R4: The mode toggle needs definition.loadMore, and the button goes when every row is shown (`tests/listTable.test.ts`)
+
+Accessibility: A group of pressed buttons for the mode, then UiListPager or a Load more button with a live count; keyboard: Tab moves between the controls; Enter or Space presses a button.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -3732,6 +4038,19 @@ A responsive grid of `UiListWidget`s; every widget reads the same list query, so
 
 Usage: `<UiListDashboard>` (demo page: [UiListDashboard, UiListWidget, UiListState](examples.md#uilistdashboard-uilistwidget-uiliststate)).
 
+**Why**
+
+Numbers drawn from one list belong together in one labelled, responsive grid, where the same query and filters apply to every widget.
+
+Use it to lay out UiListWidgets that read the same list query. Do not use it as a general page layout for unrelated
+cards; UiPageDashboard is the page template.
+
+Requirements (each proved by a test):
+
+- R1: It shows its UiListWidget children together, each with its filter note or state, and passes axe (`tests/listViews.test.ts`)
+
+Accessibility: A section named by the label prop; keyboard: None of its own; Tab follows the widgets' content.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
@@ -3743,6 +4062,20 @@ Slots: `default`
 One dashboard widget: a titled box that shows the list's active filters, so a number is never read without them, and the same loading and error states as the list. The widget body is the default slot.
 
 Usage: `<UiListWidget>` (demo page: [UiListDashboard, UiListWidget, UiListState](examples.md#uilistdashboard-uilistwidget-uiliststate)).
+
+**Why**
+
+A number on a dashboard must never be read without the filters behind it, and it has to fail and load the way the list does.
+
+Use it for one titled figure or chart on a UiListDashboard. Do not use it for a number that does not come from the list's
+query; UiStatCard is a plain figure.
+
+Requirements (each proved by a test):
+
+- R1: It names the active filters above its content (`tests/listViews.test.ts`)
+- R2: In the error state it shows the list's alert instead of the content (`tests/listViews.test.ts`)
+
+Accessibility: A section named by its title, with a heading; keyboard: None of its own; Tab reaches the content and the retry button.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -3759,6 +4092,27 @@ Slots: `default`
 What a list shows instead of rows, each naming the cause and offering the next action: loading (a skeleton of the `view` with `columns` columns), empty (with `addLabel`, a button that emits `add`), no results (names the active filters and offers to clear them) and error (offers a retry). The error state names a cause only when the app chose one for the user: a string, or an error with a `userMessage` (`UserFacingError`); any other error shows the generic text and goes to `console.error`, so a raw "Failed to fetch" never reaches the screen. Replace any of them with the slots of the same name.
 
 Usage: `<UiListState>` (demo page: [UiListDashboard, UiListWidget, UiListState](examples.md#uilistdashboard-uilistwidget-uiliststate)).
+
+**Why**
+
+A list without rows can be loading, empty, filtered to nothing or broken, and each case has to name its cause and offer the next action.
+
+Use it where rows of a list would be and there are none to show; UiListView and UiListWidget already do. Do not use it
+for the failure of a single action on rows that are still on screen.
+
+Requirements (each proved by a test):
+
+- R1: Loading shows a skeleton of the view inside a busy status with a loading text (`tests/skeleton.test.ts`)
+- R2: No results names the active filters and offers to clear them (`tests/listViews.test.ts`)
+- R3: Empty offers the add action when addLabel is set, and not when filters emptied the list (`tests/listShareResetStates.test.ts`)
+- R4: Error is an alert with a retry (`tests/listViews.test.ts`)
+- R5: Only a cause meant for the person is shown; a technical error gets the generic text and goes to the console (`tests/listShareResetStates.test.ts`)
+
+Accessibility: A status region, or an alert for the error state; keyboard: Tab reaches the action button; Enter or Space presses it.
+
+Rejected alternatives:
+
+- showing the message of any error: a raw Failed to fetch would reach the screen
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -3906,6 +4260,23 @@ The row count and the pages under a list: previous / next buttons around numbere
 
 Usage: `<UiListPager>` (demo page: [UiLoadSection, UiListPager](examples.md#uiloadsection-uilistpager)).
 
+**Why**
+
+A paged list needs the row count, numbered pages and a rows-per-page choice in one control that does not depend on the list engine.
+
+Use it under rows the page pages itself. Do not use it under a `useList` list, where UiListPaging binds it to the query
+and the remembered size.
+
+Requirements (each proved by a test):
+
+- R1: It shows the row count and the page of pages, and previous and next move through v-model:page (`tests/loadPager.test.ts`)
+- R2: Numbered pages keep the first, the last and a window with gaps, and mark the current one with aria-current (`tests/loadPager.test.ts`)
+- R3: The size select changes v-model:size, can be replaced by the size slot, and is hidden when one page is enough (`tests/loadPager.test.ts`)
+- R4: Disabled turns every button off (`tests/loadPager.test.ts`)
+- R5: The count, the page buttons and the size select keep a clear gap from each other (`e2e/pager-gap.spec.ts`)
+
+Accessibility: A named nav of buttons with aria-current on the current page and a polite page announcement; keyboard: Tab moves between the buttons and the size select; Enter or Space presses a button.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `total` | `number` |  | yes |
@@ -3938,6 +4309,23 @@ A generic data table: a real `<table>` with `columns`, `rows` and a stable `rowK
 
 Usage: `<UiDataTable>` (demo page: [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](examples.md#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection)).
 
+**Why**
+
+A page with its own rows needs a real table with sortable headers, clickable rows and selection, without adopting the whole list engine.
+
+Use it for rows the page already holds and sorts itself. Do not use it for a list with search, filters, saved views or
+paging kept in the URL; that is `useList` with UiListView.
+
+Requirements (each proved by a test):
+
+- R1: It is a real table whose sorted header carries aria-sort, with an empty text when there are no rows (`tests/listHelpers.test.ts`)
+- R2: A sortable header is a button that emits sort and leaves the sorting to the page (`tests/listHelpers.test.ts`)
+- R3: A clickable row opens on click, Enter and Space, and not from a button inside it (`tests/listHelpers.test.ts`)
+- R4: Selectable rows have named checkboxes and a header checkbox, and the page owns the selected keys (`tests/listHelpers.test.ts`)
+- R5: A table wider than the screen scrolls inside its wrapper (`tests/listHelpers.test.ts`)
+
+Accessibility: Native table with a caption, column headers and aria-sort on sortable ones; keyboard: Tab reaches the sort buttons, checkboxes and clickable rows; Enter or Space on a focused row opens it.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `columns` | `readonly DataTableColumn<T>[]` |  | yes |
@@ -3960,6 +4348,21 @@ Slots: ``cell-${column.key}``, `actions`, `empty`
 A menu to pick which table columns show and in what order: a checkbox per column (a `locked` one stays on), "up" and "down" buttons on each shown column, and a reset to the defaults. `v-model` holds the visible keys in display order: render the table's columns in that order. A hidden column is listed after the column before it in `columns`. For a list built on `useList`, `UiListToolbar` already has a chooser; use this one for a table the page manages itself.
 
 Usage: `<UiColumnsMenu>` (demo page: [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](examples.md#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection)).
+
+**Why**
+
+A table that the page manages itself still needs a way to choose which columns show and in what order, without a drag gesture.
+
+Use it for a table the page manages itself, and render the columns in the order `v-model` gives. Do not use it for a list
+built on `useList`, because UiListToolbar already has a column chooser.
+
+Requirements (each proved by a test):
+
+- R1: A checkbox per column shows or hides it, a locked column stays on, and a reset button emits reset (`tests/listHelpers.test.ts`)
+- R2: Up and down buttons move a shown column, v-model holds the keys in display order and focus follows the column (`tests/listHelpers.test.ts`)
+- R3: Showing or hiding a column keeps the order the person chose, with a hidden one listed after its neighbour (`tests/listHelpers.test.ts`)
+
+Accessibility: Native details disclosure holding checkboxes and named move buttons; keyboard: Enter or Space opens or closes it; Tab moves through the checkboxes and buttons; Escape is not handled by the menu.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -4036,6 +4439,22 @@ Events: `update:modelValue`
 One action on a list row. `tooltip` names the target ("Edit profile X"); it is the accessible name of the inline button. With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is an SVG path (24x24 viewBox) shown before the label.
 
 Usage: `<UiRowActions>` (demo page: [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](examples.md#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection)).
+
+**Why**
+
+Actions on a row have to fit a phone and a wide screen from one list, named after their target, with the dangerous ones set apart.
+
+Use it for the actions of one row, and ask for confirmation in the `run` of a destructive one. Do not use it for actions
+on several selected rows; those belong in a selection bar such as UiSelectionBar.
+
+Requirements (each proved by a test):
+
+- R1: Inline buttons are named by the tooltip and busy disables them (`tests/listHelpers.test.ts`)
+- R2: A link to another origin opens in a new tab and says so, and an in-app link stays in this tab (`tests/listHelpers.test.ts`)
+- R3: On a phone it is a menu that closes after a pick, and Escape returns focus to the trigger (`tests/listHelpers.test.ts`)
+- R4: In the menu a destructive action comes last, after a separator, in the danger colour (`tests/listTable.test.ts`)
+
+Accessibility: Inline buttons and links, or a native details disclosure with them inside; keyboard: Tab reaches each action or the trigger; Enter or Space opens the menu or runs an action; Escape closes the menu.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |

@@ -249,10 +249,9 @@ from the text above, this section wins.
 - UI direction and do/don't rules are in [DESIGN.md](DESIGN.md): read it before UI edits. Stranger agents use the
   public skill `skills/ui/SKILL.md` (no scripts, no fetch; name = folder); `package.json` `files` ships `docs/components.md`,
   `docs/examples.md`, `docs/ux-checklist.md` (DESIGN.md links it), `skills` and `DESIGN.md` ([HQ use-with-ai](https://github.com/evocaslab/hq/blob/main/practices/use-with-ai-for-public-tools.md)).
-- Every exported component has a rationale record `src/<Component>.why.md` (schema `docs/why.schema.json`; shown as "Why" in
+- Every exported component is required to have a rationale record `src/<Component>.why.md` (schema `docs/why.schema.json`; shown as "Why" in
   `docs/components.md` by `just demo-docs` and on the docs site, both from `demo/why.ts`; body = paragraphs only);
-  `tests/whyRecords.test.ts` fails a new component without one, and
-  `tests/whyRatchet.json` lists the ones still missing and may only shrink.
+  `tests/whyRecords.test.ts` fails a component without one.
 - Public API = what `src/index.ts` exports. `vue` and `vuetify` stay `peerDependencies`; never add them to
   `dependencies`.
 - Every component has Vitest tests including an axe check and its keyboard and focus behavior; these are the built-in
