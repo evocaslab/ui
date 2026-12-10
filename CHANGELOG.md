@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.67.0] - 2026-12-10
+
 ### Added
 
 - The sign-in flow level over the credential parts: `UiSignInFlow` (password or passkey, second step or first enrolment
