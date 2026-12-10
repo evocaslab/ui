@@ -827,6 +827,30 @@ Labelled inputs with a leading icon that names the kind of content (user name, e
 
 Usage: `<UiTextField>` (demo page: [UiTextField, UiPasswordField](examples.md#uitextfield-uipasswordfield)).
 
+**Why**
+
+One shared field keeps the form rules in one place: an always visible label, an icon that names the kind of content together with the matching type, inputmode and autocomplete, and hints and errors that are read with the input.
+
+Use it for every free text entry: name, e-mail, code, search, address, telephone. Choose the `kind` rather than setting
+type and autocomplete by hand.
+
+For passwords use UiPasswordField or UiNewPasswordField, and for amounts UiQuantityField.
+
+Requirements (each proved by a test):
+
+- R1: The label is linked to the input, and each kind sets its icon, type, inputmode and autocomplete. (`tests/formFields.test.ts`)
+- R2: Attributes passed by the caller win over the kind, and plain text has no icon. (`tests/formFields.test.ts`)
+- R3: The hint and every error are linked to the input. (`tests/formFields.test.ts`)
+- R4: Multiline mode is a labelled textarea. (`tests/formFields.test.ts`)
+- R5: The help button sits in the box and stays out of the input's accessible name. (`tests/helpHint.test.ts`)
+- R6: The box is 44 px high and its look is set with CSS variables. (`tests/formFields.test.ts`)
+
+Accessibility: native input or textarea with a label and aria-describedby; keyboard: native text input keys.
+
+Rejected alternatives:
+
+- a leading icon in place of the label: an icon never replaces a visible label
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
@@ -850,6 +874,27 @@ Slots: `end`
 A password field: a lock at the start and a reveal button at the end (practices/form-fields.md). It is masked at first; the button is a real `<button type="button">` named by what it will do ("Show the password" / "Hide the password"), at least 44 px wide, and the value hides again on Enter and when the surrounding form is submitted. Paste is never blocked. `autocomplete` is `current-password` for a sign-in; pass `autocomplete="new-password"` when the user creates or changes one. Same props, attributes and CSS variables as `UiTextField`. Texts come from `uiShellConfigKey`.
 
 Usage: `<UiPasswordField>` (demo page: [UiTextField, UiPasswordField](examples.md#uitextfield-uipasswordfield)).
+
+**Why**
+
+Password entry has rules that are easy to get wrong in each app: a reveal control that is a real button, a value hidden again on submit, paste never blocked and the right autocomplete for password managers.
+
+Use it for entering a password or another secret such as a key. Where a person creates a new password with rules to
+meet, use UiNewPasswordField.
+
+Requirements (each proved by a test):
+
+- R1: It starts masked, with a lock icon, a real reveal button and autocomplete current-password. (`tests/formFields.test.ts`)
+- R2: The button toggles the value and is renamed to the action it will do. (`tests/formFields.test.ts`)
+- R3: The value is hidden again on Enter and on form submit. (`tests/formFields.test.ts`)
+- R4: autocomplete can be new-password, paste is never blocked and the texts are translatable. (`tests/formFields.test.ts`)
+- R5: It passes axe both shown and masked. (`tests/formFields.test.ts`)
+
+Accessibility: password input with a labelled reveal button; keyboard: Tab to the reveal button, Enter or Space toggles.
+
+Rejected alternatives:
+
+- blocking paste: it breaks password managers
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -885,6 +930,24 @@ A labelled quantity field: type a decimal with a comma or a dot (`1,5`, `0.25`),
 
 Usage: `<UiQuantityField>` (demo page: [UiQuantityField](examples.md#uiquantityfield)).
 
+**Why**
+
+Amounts are typed with a comma or a dot and must not drift as binary fractions, so the field accepts both and keeps the value as integer thousandths, with null for an amount left to the eye.
+
+Use it for an amount with a unit, such as in a recipe or a stock list. Check `invalid` before saving, because the model
+keeps the last good value while the text is wrong.
+
+It is not for money, and it does not convert between units.
+
+Requirements (each proved by a test):
+
+- R1: A comma or a dot is accepted and the model is an integer number of thousandths; empty is null. (`tests/quantityField.test.ts`)
+- R2: Buttons and Up and Down step by 50 for grams and 1 for pieces, never below zero. (`tests/quantityField.test.ts`)
+- R3: Text that is not a quantity is marked, leaves the model alone and is reported through v-model:invalid. (`tests/quantityField.test.ts`)
+- R4: Disabled turns off the input, both buttons and the arrow keys. (`tests/quantityField.test.ts`)
+
+Accessibility: labelled text input with step buttons; keyboard: type the amount; Up and Down step it.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
@@ -916,6 +979,24 @@ A labelled choice from a short list: a native select in the text field's box, wi
 A labelled choice from a short list: a native `<select>` inside the box of `UiTextField`, so the platform's own list, keyboard (arrows, type to find, Alt+Down or Space to open) and screen-reader support apply. Same label, `hint`, `help`, `error`/`errors`, `icon`, `variant` and `end` slot as `UiTextField`; the model is the chosen option's `value` with its type kept: a string, or a number (numeric ids need no conversion), `""` for none. Values compare as text, so `1` and `"1"` in one list are the same choice; object values are not supported (use an id). `placeholder` adds a first option with the value `""` (it cannot be picked back when the field is `required`). `invalid` marks the field wrong without a message (a form that shows its errors elsewhere); a message always marks it too. Other attributes (`name`, `required`, `disabled`, `autocomplete`) go to the `<select>`. A long list that needs search belongs in a combobox, not here.
 
 Usage: `<UiSelectField>` (demo page: [UiSelectField](examples.md#uiselectfield)).
+
+**Why**
+
+A choice from a short list that looks and reads like the other fields but stays a native select, so the platform's own list, keyboard and screen reader support apply.
+
+Use it when a person picks one value from a short, known list.
+
+A long list that needs searching belongs in a combobox, and it does not select several values.
+
+Requirements (each proved by a test):
+
+- R1: It is a native select linked to its label, with options bound by v-model. (`tests/selectField.test.ts`)
+- R2: A placeholder is the empty value and cannot be picked back when the field is required. (`tests/selectField.test.ts`)
+- R3: The hint and every error are described on the select, which is marked invalid. (`tests/selectField.test.ts`)
+- R4: Number option values stay numbers in the model. (`tests/selectField.test.ts`)
+- R5: It takes focus in Tab order and passes disabled to the select. (`tests/selectField.test.ts`)
+
+Accessibility: native select with a label; keyboard: the platform's select keys.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -955,6 +1036,30 @@ Add files by picker, drag and drop or paste with one set of checks (type, size, 
 Adds files three ways with the same checks: a real "Choose files" button (picker), drag and drop onto the zone, and paste (Ctrl+V while focus is in the zone, or anywhere on the page with `paste-anywhere`). Files that pass `accept`, `max-size` and `max-files` are emitted as `add`; each refused file is listed with its reason (also emitted as `reject`) until dismissed. The app owns the files: pass them back as `items` to get the list with progress, Cancel / Remove / Retry (events `cancel`, `remove`, `retry`) and the `preview` slot. `accept` is a hint for the picker and a first filter, never security: the server checks the bytes. At least 44 px targets; texts come from the shell config (`fileChoose`, …), so an app translates them once. With `drop-anywhere`, a file drag anywhere on the page is accepted: the browser never opens a dropped file in place of the page, a drop outside the zone goes through the same checks, and the zone shows its drop state while files are dragged over the page. The `dragging` event (true / false) tells the app when a file drag is over the page (or, without `drop-anywhere`, over the zone), so it can show its own full-page overlay. Disabled or busy, a drop anywhere is still swallowed but adds nothing.
 
 Usage: `<UiFileInput>` (demo page: [UiFileInput](examples.md#uifileinput)).
+
+**Why**
+
+Every place that takes a file should work the same way: a real button opens the picker, drop and paste are enhancements, and one set of checks covers all three, instead of each app writing its own hidden input and zone.
+
+Use it wherever a person adds a file. The app owns the files and the upload: it passes items back with their progress.
+The `accept`, size and count checks are a courtesy and the server must check again.
+
+An app that builds its own zone can reuse `checkFiles` and the other helpers.
+
+Requirements (each proved by a test):
+
+- R1: A real button opens the hidden input, which is reset after a choice. (`tests/fileInput.test.ts`)
+- R2: Dropped and pasted files pass the same checks, refused ones are listed with a reason, and pasted text is left alone. (`tests/fileInput.test.ts`)
+- R3: Page-wide paste works when asked for, but not inside text fields, and stops on unmount. (`tests/fileInput.test.ts`)
+- R4: A disabled input takes nothing. (`tests/fileInput.test.ts`)
+- R5: Items given by the app are listed with progress, cancel, retry, remove and a preview slot. (`tests/fileInput.test.ts`)
+- R6: The zone has a name and description, item buttons are at least 44 px and it passes axe. (`tests/fileInput.test.ts`)
+
+Accessibility: button plus hidden file input; drop and paste are never the only way; keyboard: Tab to the button, Enter or Space opens the picker.
+
+Rejected alternatives:
+
+- a drop zone as the only control: drop zones are not keyboard or screen reader operable
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1223,6 +1328,25 @@ A "choose a password" pair: the new password, its rules as a checklist and a rep
 
 Usage: `<UiNewPasswordField>` (demo page: [UiNewPasswordField](examples.md#uinewpasswordfield)).
 
+**Why**
+
+Consumer apps had copies of the same new-password form, so the rules checklist, the repeat field and the validity signal were moved into one component.
+
+Use it where a person sets or changes a password: registration, reset, change. Match the rules to what the server
+enforces, since the component only reports them.
+
+For entering an existing password use UiPasswordField.
+
+Requirements (each proved by a test):
+
+- R1: Rules are listed as met or not met in text and linked to the input, and `valid` is emitted each time validity changes. (`tests/newPassword.test.ts`)
+- R2: The repeat field can be turned off, leaving one input. (`tests/newPassword.test.ts`)
+- R3: A strength meter with its level in text appears only when asked for. (`tests/newPassword.test.ts`)
+- R4: A generated password fills the fields, is announced without the password being read out and can be copied. (`tests/generatePassword.test.ts`)
+- R5: A given username is put in a hidden input for password managers. (`tests/newPassword.test.ts`)
+
+Accessibility: password inputs described by a checklist; keyboard: native input keys; the buttons are in the Tab order.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
@@ -1301,6 +1425,25 @@ A calendar day. A native `<input type="date">`, so the browser's own picker, key
 
 Usage: `<UiDateField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
 
+**Why**
+
+A date entry that keeps the browser's own picker, keyboard and locale format by using the native date input, while the value stays an ISO day and the label, hint and errors look and read like the other fields.
+
+Use it for a calendar day with no time of day. Turn on `calendar` when people need to see weekdays or neighbouring
+dates while choosing, or when the browser's picker is not enough.
+
+For a moment in time use UiDateTimeField, and for a time alone use UiTimeField. It does not pick ranges.
+
+Requirements (each proved by a test):
+
+- R1: By default it is the native date input with its label, min, max and an ISO day as the model. (`tests/dateColorFields.test.ts`)
+- R2: Errors are described on the input and the field passes axe. (`tests/dateColorFields.test.ts`)
+- R3: With `calendar`, a button opens a modal date dialog that moves by day, week, month and year from the keyboard. (`tests/calendar.test.ts`)
+- R4: Picking a day or pressing Escape closes the dialog and returns focus to its button; Tab stays inside it. (`tests/calendar.test.ts`)
+- R5: min and max limit both the focus and the buttons of the dialog. (`tests/calendar.test.ts`)
+
+Accessibility: native date input; the optional calendar follows the APG date picker dialog; keyboard: native segments in the input; in the dialog arrows, PageUp and PageDown (with Shift for a year), Home, End, Enter, Space and Escape.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
@@ -1318,6 +1461,29 @@ Events: `update:modelValue`
 A time of day. The model is the canonical `HH:mm` (24h), `""` when empty, whatever the field shows. `hourCycle` (default `h23`) is the user's setting: `h23` shows 21:05, `h12` shows 9:05 PM. The field is a text input that parses what the user types (`930`, `9:30 pm`, `21`) on change and shows it back in the chosen cycle; text that is not a time marks the field invalid (`invalidText`) and leaves the model unchanged. `hourCycle="native"` keeps the browser's `<input type="time">`, whose 24h/AM-PM choice follows the browser locale and cannot be forced. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `name`, `required` and `disabled` go to the input.
 
 Usage: `<UiTimeField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
+
+**Why**
+
+The native time input takes its 24-hour or AM/PM form from the browser locale and cannot be forced, so an app with a user setting for the hour cycle needs a field that shows and parses the time the way the user chose.
+
+Use it for a time of day when the app lets people choose 24-hour or 12-hour display. If the browser locale is good
+enough, set the native cycle and get the platform's picker.
+
+It holds no date or time zone and picks no durations.
+
+Requirements (each proved by a test):
+
+- R1: The default is 24-hour text; typed forms are parsed on change and emitted as HH:mm. (`tests/timeFormat.test.ts`)
+- R2: The 12-hour cycle shows AM or PM and accepts a pm entry. (`tests/timeFormat.test.ts`)
+- R3: Enter commits; invalid text is marked and leaves the model alone; empty text clears it. (`tests/timeFormat.test.ts`)
+- R4: The native cycle keeps the browser's time input. (`tests/timeFormat.test.ts`)
+- R5: Neither cycle has axe violations. (`tests/timeFormat.test.ts`)
+
+Accessibility: labelled text input with aria-invalid, or the native time input; keyboard: type the time and press Enter or leave the field.
+
+Rejected alternatives:
+
+- the native time input as the default: its hour cycle follows the browser locale and cannot be forced
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1337,6 +1503,28 @@ A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `""` until 
 
 Usage: `<UiDateTimeField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
 
+**Why**
+
+The native datetime-local input takes its 24-hour or AM/PM form from the browser locale and cannot be told otherwise, so by default this joins a date input and a UiTimeField that follows the user's own hour cycle.
+
+Use it for a local date and time that a person sets. The value carries no time zone, so the caller decides which zone
+it means.
+
+Pass the user's hour cycle setting. In split mode `min`, `max`, `step`, `required` and `disabled` do not reach the two
+inputs, so use the native cycle where those constraints matter.
+
+Requirements (each proved by a test):
+
+- R1: A date and a typed time join into YYYY-MM-DDTHH:MM; the model is empty until both are set. (`tests/timeFormat.test.ts`)
+- R2: An existing value is shown in the chosen hour cycle and the pair has no axe violations. (`tests/timeFormat.test.ts`)
+- R3: With the native hour cycle it is the browser's datetime-local input. (`tests/dateColorFields.test.ts`)
+
+Accessibility: two labelled inputs, or one native datetime-local input; keyboard: native keys in the date input; Enter commits the typed time.
+
+Rejected alternatives:
+
+- datetime-local as the default: its hour cycle follows the browser locale and cannot be forced
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
@@ -1353,6 +1541,22 @@ Events: `update:modelValue`
 Pick a colour: palette swatches (real buttons named by `swatch.name`, `aria-pressed` on the chosen one), any colour (a native colour input plus a hex field) or none. The model is `#RRGGBB` uppercase, `""` for none. The chosen swatch carries a check mark and a ring, so the state is never only a colour. Pick swatch colours with 3:1 contrast against the page. Texts come from `uiShellConfigKey`; `label` replaces the legend.
 
 Usage: `<UiColorField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
+
+**Why**
+
+No reason to exist is stated in the repository: the source describes what the field does (palette swatches, the native colour input, a hex field and "No colour") but not which need it answers. Experimental until the maintainer records one.
+
+Use it for a colour that a person picks for a thing such as a label or a category, where a few suggested colours cover
+most choices and an exact one is still possible. The empty string means no colour.
+
+It is not a design tool: there is no alpha channel, no HSL editing and no saved custom swatches.
+
+Requirements (each proved by a test):
+
+- R1: The palette is a group with a legend, each swatch a real button named after its colour; the chosen one is pressed and carries a check mark, so the choice is never shown by colour alone. (`tests/dateColorFields.test.ts`)
+- R2: Any colour can be typed as hex or taken from the native picker; the model is #RRGGBB in upper case, a bad hex shows an error and leaves the model alone, and the none button clears it. (`tests/dateColorFields.test.ts`)
+
+Accessibility: fieldset with legend, toggle buttons with aria-pressed; keyboard: every swatch and the none button are in the Tab order; Enter or Space picks; the picker and hex field are native inputs.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
