@@ -78,6 +78,30 @@ The menu of an app, from a definition. `url` is the current route (`route.fullPa
 
 Usage: `<UiNav>` (demo page: [UiNav, UiNavDrawer](examples.md#uinav-uinavdrawer)).
 
+**Why**
+
+An app describes its menu once as a definition, and this draws it: the current entry from the route, entries hidden by permission, groups, child pages, counts and the icon rail, without tying the library to a router.
+
+Use it for the main menu of an app, in the menu slot of UiAppShell or inside UiNavDrawer. Do not use it to switch views
+of one page (that is UiTabs) or for a menu of actions.
+
+Requirements (each proved by a test):
+
+- R1: Only the current entry carries aria-current="page", and a badge is read by its label (`tests/nav.test.ts`)
+- R2: An entry the can callback refuses is not shown (`tests/nav.test.ts`)
+- R3: A plain click emits navigate and a modified click is left to the browser (`tests/nav.test.ts`)
+- R4: The menu is one Tab stop, the current entry or else the first, and Up, Down, Home and End move inside it (`tests/navRoving.test.ts`)
+- R5: Right opens a closed entry and moves into it; Left goes back to the parent and closes it (`tests/navRoving.test.ts`)
+- R6: Child entries open from a button with aria-expanded beside the link, with no ARIA menu or tree roles (`tests/navNesting.test.ts`)
+- R7: A closed parent or group puts the full rolled-up count in its name, without a live region (`tests/navNesting.test.ts`)
+- R8: The icon rail keeps every label for assistive tech and shows it as a tooltip (`tests/nav.test.ts`)
+
+Accessibility: Navigation landmark of links with disclosure buttons for groups and child entries, roving focus; keyboard: One Tab stop; Up, Down, Home, End, Right, Left and typed letters move; Enter follows the link.
+
+Rejected alternatives:
+
+- an ARIA menu for child entries: the parent link has to keep navigating, so its children are disclosure links
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `groups` | `readonly NavGroup[]` |  | yes |
@@ -96,6 +120,23 @@ Slots: `group-icon`, `link`, `icon`
 Holds the menu: always visible on a wide screen, an off-canvas panel on a phone (under 768 px) that `v-model` opens. While open on a phone: Esc and a tap on the scrim close it, focus moves in and returns to the control that opened it, and the rest of the page is `inert` (every sibling of the drawer and of its ancestors), so Tab stays in the menu. `closeLabel` names the scrim button. Put `UiNav` in the default slot.
 
 Usage: `<UiNavDrawer>` (demo page: [UiNav, UiNavDrawer](examples.md#uinav-uinavdrawer)).
+
+**Why**
+
+Holds the menu of a page: always visible on a wide screen and an off-canvas panel on a phone, with the focus and inert handling a modal panel needs.
+
+Use it with UiNav in a page that has no full app frame. Inside a signed-in app prefer UiAppShell, which brings its own
+drawer, top bar and a wider breakpoint.
+
+Requirements (each proved by a test):
+
+- R1: Opening moves focus inside, and Escape closes and returns focus to the control that opened it (`tests/nav.test.ts`)
+- R2: On a phone the rest of the page is inert while open and is given back on close (`tests/nav.test.ts`)
+- R3: On a wide screen the page stays usable while the drawer is open (`tests/nav.test.ts`)
+- R4: The scrim closes it (`tests/nav.test.ts`)
+- R5: It stacks above a Vuetify app bar, panel over scrim (`tests/nav.test.ts`)
+
+Accessibility: Off-canvas panel that makes the rest of the page inert on a phone; keyboard: Tab stays in the panel on a phone; Escape closes.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -127,6 +168,30 @@ One frame for the menu and the top bar: a left rail with the brand, the entries 
 The frame of every signed-in screen: one top bar and one menu that work together. Wide (from `breakpoint`, default 1024 px) the menu is a left rail with its own header (the brand), the entries and the foot (`UiNavFooter`: version and About, the collapse control); the bar has no menu button. Narrow, the rail becomes an off-canvas drawer opened by the menu button at the start of the bar, which shows the brand mark. The rail header and the bar have the same height and border, so the brand and the title sit on one line. Only one control toggles the menu per width: the bar's button when narrow, the rail's collapse control when wide. Bar, left to right: menu button (narrow), brand (narrow or `bare`), the `title` (a page title or breadcrumb; default: `title` as a paragraph, not a heading, the page keeps its own h1), the `actions` slot (page actions), the search button (`search`, emits `search`; open `UiCommandPalette` from it; `searchKeys` shows the shortcut), then `status` (sync, notifications), `tools` (quick language/theme) and `user` (`UiUserMenu`; with `userPlacement="menu"` it sits in the menu foot on desktop instead, and the slot gets `placement` and `collapsed`). Landmarks and focus order: two skip links first ("Skip to content" to `mainId`, "Skip to menu" to the current entry, opening the drawer first when the menu is one), then the bar (banner), the menu (a `group` named by `menuLabel` around the `nav`, which is the landmark), then `main` (focusable with the skip link or `focusMain`). The drawer: Esc and the scrim close it, focus moves in and returns to the button; it closes when `path` changes. While it is open, the skip link, the bar, `main` and the rest of the page are `inert`, so Tab stays in the drawer (its close button and Esc close it). Why 1024 px and not `UiNavDrawer`'s 768 px: the shell puts a rail and a full top bar (title, actions, search, status, account) side by side, which needs more width than a page with a bare drawer; set `breakpoint` for another split. The wide menu has four modes (`menu`: `full`, `compact` the icon rail, `hover`, `hidden`; the v1 names `expanded` and `rail` still work as aliases for one more minor version). `hover` keeps the icon rail in the page and widens it over the page, never pushing the content, when the pointer rests on it (open after 150 ms, close 300 ms after it left) or a keyboard focus enters it; its pin button (top of the widened menu) switches to `full`. `hidden` takes the menu out of the page and puts the menu button in the bar. Wide, that button reveals the full menu as an overlay that does not push or lock the page: hover (open after 150 ms, close 300 ms after the pointer left the button and the panel) or keyboard focus opens it, a click or tap toggles it (no hover on touch), Enter on a revealed panel keeps it open and moves in, Esc and a press outside close it, and no focus is trapped. Narrow it is the modal drawer. The mode is remembered in this browser under `persistKey` (key `ui.shell.<persistKey>.v2`; the v1 key is read once), in the store you pass as `prefs` (`ShellPrefsStore`, for example per user on a server), or controlled with `v-model:menu` (or the older `collapsed`, which knows only compact and full). The foot has the mode chooser (four radio buttons in a disclosure named "Menu: Compact"); the `[` key switches between the last two modes used (wide screens only). `bare` is the signed-out frame: no menu, the bar keeps the brand and the tools, and the title when you give a `title` or the `title` slot (so a narrow page can drop the menu and keep its heading). The page behind the bar is transparent: `--ui-shell-bg` colours the bar only, `--ui-shell-page-bg` the page (default transparent, so a gradient body shows and axe sees the real background). The footer shows the short version; its tooltip holds the full build stamp; `updateAvailable` puts a dot on its About row. A Vuetify app maps `--ui-shell-bg` and `--ui-shell-rail-bg` to its surface (`rgb(var(--v-theme-surface))`). `embedded` is for a framed preview inside another page: the bar, menu and main drop their page landmarks (banner, complementary, main) so the host page keeps its own. Add `RouteAnnouncer` yourself, it needs your route. `contentWidth` limits the page column: `full` (default), `reading` (`--ui-shell-reading-width`, 48rem) or `form` (`--ui-shell-form-width`, 36rem); an app sets it per route. The `notice` slot is in the grid under the bar and is not sticky: a sticky banner in it sticks at `top: 0` and slides under the sticky bar, so give it `top` = the bar height. Bands: `bands` (`{ tablet: 600, desktop: 1024 }`; `breakpoint` is the older name of `bands.desktop`). Under `tablet` it is a phone (the drawer and the tab bar); from `tablet` to under `desktop` a tablet: the menu is the `hover` icon rail whatever the saved mode (a `hidden` menu stays hidden); from `desktop` the wide layout. `side="end"` puts the menu on the end side (mirrored with logical properties, so right-to-left flips it again); the DOM and focus order do not change. `tabs` (from `navTabs(groups)`: the entries with `tabbar: true`) builds the phone tab bar from the same definition as the menu, `tabActive` is the current id, `tab-icon` draws an icon, `navigate` is a click; a `tabbar` slot replaces it. Slots: `brand` (scoped `variant`: `auto`, `mark`, `full`), `title`, `actions`, `status`, `tools`, `user`, `nav` (scoped `collapsed`), `rail` (above the foot, scoped `collapsed`), `notice` (a banner under the bar), default (the page), `footer` (under the page), `tabbar` (a `UiTabBar`, shown fixed to the bottom only below `breakpoint`, never when `bare`; the page gets room under it). Style with `--ui-shell-*` variables (see the catalog).
 
 Usage: `<UiAppShell>` (demo page: [UiAppShell, UiNavFooter](examples.md#uiappshell-uinavfooter)).
+
+**Why**
+
+The frame of every signed-in screen: one top bar and one menu that work together on a phone, a tablet and a desktop, so an app does not build its own layout, drawer, skip links and focus handling.
+
+Use it for the signed-in screens of an app, with UiNav in the menu slot and UiUserMenu in the user slot; use bare for a
+signed-out screen. It does not announce route changes, so add RouteAnnouncer yourself.
+
+Requirements (each proved by a test):
+
+- R1: Skip to content and Skip to menu come first and focus main and the current menu entry (`tests/navRoving.test.ts`)
+- R2: On a phone the menu is a drawer that takes focus, closes on Escape and returns focus to the menu button (`tests/appShell.test.ts`)
+- R3: While the drawer is open the skip link, the bar and main are inert (`tests/appShell.test.ts`)
+- R4: A tablet shows the hover icon rail whatever the saved mode, and a desktop shows the saved mode again (`tests/shellBands.test.ts`)
+- R5: The chosen menu mode is remembered in the browser and restored after a reload (`tests/shellModes.test.ts`)
+- R6: The hover rail widens after a short delay or at once for keyboard focus, and narrows again (`tests/shellModes.test.ts`)
+- R7: A tab bar slot is shown below the breakpoint only and never on a bare shell (`tests/tabBar.test.ts`)
+- R8: An embedded shell drops the page landmarks so the host page keeps its own (`tests/appShell.test.ts`)
+
+Accessibility: Page landmarks with two skip links; the phone drawer makes the rest of the page inert; keyboard: Skip links first; Escape closes the drawer or a revealed menu; the left bracket key switches the last two menu modes.
+
+Rejected alternatives:
+
+- the 768 px breakpoint of UiNavDrawer: a rail and a full top bar side by side need more width than a page with a bare drawer
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -162,6 +227,28 @@ Slots: `brand`, `title`, `actions`, `status`, `tools`, `user`, `notice`, `nav`, 
 The foot of the menu: two quiet rows that line up with the entries of `UiNav` (same height, same icon column). Row one is the About button: an info icon and the version as one short line ("v0.1.0", truncated with an ellipsis when the rail is narrow); the build and the date are in its tooltip and in the About dialog, never wrapped into the menu. It emits `about`; open `UiAboutDialog` from it. Row two is the collapse control (a menu-open icon and "Collapse the menu") that emits `toggle`; hide it with `:collapsible="false"` when the top bar owns the toggle. With `mode` (the shell passes it) row two is the mode chooser instead: a disclosure named "Menu: Compact" that opens a group of four radio buttons (Full, Compact, Hover, Hidden) and emits `update:mode`; Esc closes it and returns the focus. Collapsed (the icon rail) only the icons stay, each with its accessible name and a tooltip. Without `version` the About row reads "About"; `:about="false"` drops the row. Put it in the foot of the menu panel, after `UiNav`. `updateAvailable` puts a dot on the About row and adds "Update available" to its name. Texts come from `uiShellConfigKey`; override one with `aboutLabel`.
 
 Usage: `<UiNavFooter>` (demo page: [UiAppShell, UiNavFooter](examples.md#uiappshell-uinavfooter)).
+
+**Why**
+
+The foot of the menu: the version with About and the control that collapses the menu or picks its mode, as two quiet rows that line up with the entries of UiNav.
+
+Use it in the foot of the menu panel, after UiNav, and open UiAboutDialog from its about event. UiAppShell already
+places it. Turn the collapse control off when the top bar owns the toggle.
+
+Requirements (each proved by a test):
+
+- R1: The version is one short line, with the build and date in the tooltip (`tests/appShell.test.ts`)
+- R2: An available update shows a dot and is named on the About row (`tests/appShell.test.ts`)
+- R3: The collapse control says which way it goes and can be hidden (`tests/appShell.test.ts`)
+- R4: In the icon rail each control keeps an accessible name and a tooltip (`tests/appShell.test.ts`)
+- R5: The rows have the height, padding and gap of the menu entries (`tests/appShell.test.ts`)
+- R6: With a mode the second row is a disclosure of four radio buttons, and Escape closes it and returns focus (`tests/shellModes.test.ts`)
+
+Accessibility: Buttons with accessible names; a disclosure with a radio group for the menu mode; keyboard: Tab reaches each control; Escape closes the mode chooser.
+
+Rejected alternatives:
+
+- the full build stamp as menu text: it would wrap in a narrow menu, so it goes to the tooltip and the About dialog
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -199,6 +286,23 @@ The bottom tab bar of a phone app: links with the current one marked, an optiona
 The bottom tab bar of a phone app: three to five destinations as links, the current one marked with `aria-current="page"` (`active` is its id), and an optional raised centre action (`action`, a button between the middle items, for "add to the current page") that has its own accessible name (`action.label`). Each target is at least 44 px and the bar pads its bottom with `env(safe-area-inset-bottom)` so a home indicator never covers it. Router-agnostic: a plain click emits `navigate` (use the `link` slot for the router's own link). Emits `action` when the raised button is pressed. Put it in the `tabbar` slot of `UiAppShell`, which shows it only below its `breakpoint`, or fix it to the bottom yourself. Slots: `icon` (scoped `item`), `action-icon`, `link` (scoped `item`, `current`, `href`). Style with `--ui-tabbar-bg`, `--ui-tabbar-border`, `--ui-tabbar-action-bg` and `--ui-tabbar-action-fg`.
 
 Usage: `<UiTabBar>` (demo page: [UiTabBar](examples.md#uitabbar)).
+
+**Why**
+
+The bottom tab bar of a phone app: a few destinations within reach of a thumb, with an optional raised action, safe from the home indicator.
+
+Use it for three to five main destinations on a phone, in the tabbar slot of UiAppShell. These are links, not ARIA
+tabs: to switch views of one page use UiTabs.
+
+Requirements (each proved by a test):
+
+- R1: The items are links and only the active one is marked as the current page (`tests/tabBar.test.ts`)
+- R2: A plain click emits navigate and a modified click is left to the browser (`tests/tabBar.test.ts`)
+- R3: The raised action has its own name, sits between the items and emits action (`tests/tabBar.test.ts`)
+- R4: Targets are at least 44 px and the bottom is padded for the safe area (`tests/tabBar.test.ts`)
+- R5: Links and the action are in the tab order, in the order they are shown (`tests/tabBar.test.ts`)
+
+Accessibility: Named navigation landmark of links with aria-current; keyboard: Tab moves through the links and the action; Enter activates.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -553,6 +657,28 @@ Tabs that switch a view of one page (never navigation: a tab has no path or perm
 
 Usage: `<UiTabs>` (demo page: [UiTabs, useTabQuery](examples.md#uitabs-usetabquery)).
 
+**Why**
+
+Switches between views of one page with the WAI-ARIA tabs pattern and its keyboard handling, so an app does not rebuild the roles and the roving focus.
+
+Use it to split one page into views, and useTabQuery to keep the choice in the address. Use keep when a panel holds
+form input. Do not use it to move between pages: use UiNav or UiTabBar.
+
+Requirements (each proved by a test):
+
+- R1: Tabs and panels are linked by ARIA and only the selected tab is a tab stop (`tests/tabs.test.ts`)
+- R2: Arrow keys (wrapping), Home and End move focus and select at once (`tests/tabs.test.ts`)
+- R3: Only the selected panel renders its content (`tests/tabs.test.ts`)
+- R4: With keep every panel keeps its content and the others are hidden (`tests/tabs.test.ts`)
+- R5: Two tab lists on one page get distinct ids (`tests/tabs.test.ts`)
+- R6: Other keys and arrows with a modifier are left alone (`tests/tabs.test.ts`)
+
+Accessibility: WAI-ARIA tabs with automatic activation; keyboard: Arrow keys, Home and End move and select; Tab leaves the list for the panel.
+
+Rejected alternatives:
+
+- tabs as navigation between pages: a tab has no path or permission of its own
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `tabs` | `readonly UiTabItem[]` |  | yes |
@@ -690,6 +816,23 @@ The app's brand mark for the header or the menu: the `logo` slot (an SVG or imag
 
 Usage: `<UiBrand>` (demo page: [UiBrand](examples.md#uibrand)).
 
+**Why**
+
+The brand mark of an app in the header or the menu: its logo, name, tagline and environment, shown the same way in full and in the collapsed rail.
+
+Use it in the brand slot of UiAppShell or in a header. It is not a link by itself, so wrap it in the link to the home
+page when it should be one.
+
+Requirements (each proved by a test):
+
+- R1: The logo is decorative and the name and environment are text (`tests/shell.test.ts`)
+- R2: Collapsed shows the logo while name and environment stay for assistive tech (`tests/shell.test.ts`)
+- R3: A tagline follows the name and is kept for assistive tech when collapsed (`tests/shell.test.ts`)
+- R4: While busy the logo is wrapped in the loader with a status label (`tests/shell.test.ts`)
+- R5: Its texts come from the shell config (`tests/shell.test.ts`)
+
+Accessibility: Text name beside a decorative logo; the environment is text, not only colour; keyboard: Not focusable; wrap it in your own home link.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `name` | `string` |  | yes |
@@ -776,6 +919,29 @@ The account button of the app bar (or the menu foot): avatar or initials, an upd
 The account menu of the app bar: an avatar button (the image `avatarUrl`, else the initials of `name`) that opens a panel with the account (`name`, `role`, `email`, the `account` slot for links), the theme (`v-model:theme`, hide it with `:theme-switch="false"`), the language (`v-model:locale`, shown when `locales` is given), the build versions (`page`, `server`, `api`: any given), the update prompt and Sign out (emits `sign-out`; the app signs out). A dot on the avatar and the words "Update available" in the button's name show `updateAvailable`; Reload emits `reload`. The panel is a disclosure (aria-expanded, a labelled dialog region), not an ARIA menu: it holds form controls. Esc and a click outside close it and Esc returns focus to the button. On a phone it spans the width; it never goes off-screen. Style it with `--ui-usermenu-width` (panel width), `--ui-usermenu-avatar` (button size) and `--ui-usermenu-dot` (dot colour). Slots: `account` (above the settings), `footer` (below Sign out). Panel order: identity (avatar, name, role, email), the access summary (`access`: group chips and an "N permissions" disclosure), the `account` slot, preferences (theme, language), Help (Keyboard shortcuts, About and version, Report a problem: a row shows only when its event has a handler, `@shortcuts`, `@about`, `@report`; `shortcutsKeys` is the hint next to the first), the build versions, the update prompt and Sign out. `placement="menu"` is for the foot of the menu (`UiAppShell` `userPlacement="menu"`): the button also shows the name (not when `compact`) and the panel opens upward. Texts come from `uiShellConfigKey`.
 
 Usage: `<UiUserMenu>` (demo page: [UiUserMenu](examples.md#uiusermenu)).
+
+**Why**
+
+The account menu of the app bar: who is signed in, access, preferences, help, versions, the update prompt and sign out in one panel with one order in every app.
+
+Use it once, in the user slot of UiAppShell or at the end of an app bar. App links go in its account slot. Do not use
+it as a general dropdown for actions.
+
+Requirements (each proved by a test):
+
+- R1: The button shows initials, says whether the panel is open and opens it (`tests/shellExtras.test.ts`)
+- R2: Escape closes the panel and returns focus to the button; a click outside closes it (`tests/shellExtras.test.ts`)
+- R3: An available update is said in words, not only by a dot (`tests/shellExtras.test.ts`)
+- R4: A broken avatar image falls back to initials, and a new address is tried again (`tests/shellExtras.test.ts`)
+- R5: The sections keep one order, from identity to sign out (`tests/shellExtras.test.ts`)
+- R6: Permissions sit behind a disclosure with aria-expanded (`tests/shellExtras.test.ts`)
+- R7: A Help row is shown only when the app handles its event (`tests/shellExtras.test.ts`)
+
+Accessibility: Disclosure button with a labelled group panel, because it holds form controls; keyboard: Enter or Space opens; Tab moves through the panel; Escape closes and returns focus.
+
+Rejected alternatives:
+
+- an ARIA menu: the panel holds form controls, which a menu may not contain
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1600,6 +1766,21 @@ The "discard unsaved changes?" question of a dialog form. "Keep editing" is the 
 
 Usage: `<DiscardDialog>` (demo page: [DiscardDialog, useUnsavedGuard](examples.md#discarddialog-useunsavedguard)).
 
+**Why**
+
+Closing a form with unsaved edits must not lose them by accident, and every form should ask the same question with the same safe default instead of each app writing its own.
+
+Use it together with `useUnsavedGuard` for a hand-made dialog form; `UiFormDialog` already asks this when given a
+guard. Do not use it to confirm an action such as a delete, that is `UiConfirmDialog`.
+
+Requirements (each proved by a test):
+
+- R1: Asks only when the form has changed, and Discard then closes the form. (`tests/dialogs.test.ts`)
+- R2: Puts Keep editing first and focused, so that a reflex Enter keeps the edits, and names the question. (`tests/dialogs.test.ts`)
+- R3: One Esc on a dirty guarded form leaves the question open and a second Esc returns to the form. (`tests/formDialogs.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog; keyboard: Focus starts on Keep editing, Tab moves to Discard, Escape keeps editing.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `guard` | `UnsavedGuard` |  | yes |
@@ -1625,6 +1806,23 @@ A command palette: a dialog (`v-model` is open) with a search field and the matc
 
 Usage: `<UiCommandPalette>` (demo page: [UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts](examples.md#uicommandpalette-uishortcutshelp-usecommands-useshortcuts)).
 
+**Why**
+
+Keyboard users need one searchable place to run any action or jump to any page without hunting through menus, fed by the same command list in every app.
+
+Use it in an app with many pages or actions, opened by Ctrl or Cmd with K. It is a shortcut, not the only way: every
+command must also be reachable from visible navigation or buttons.
+
+Requirements (each proved by a test):
+
+- R1: Is a combobox that filters while typing, moves with the arrows and announces the number of results. (`tests/shellExtras.test.ts`)
+- R2: Closes first and then runs the chosen command. (`tests/shellExtras.test.ts`)
+- R3: Puts focus in the search field once it has opened. (`tests/commandPalette.test.ts`)
+- R4: Gives focus back to the opener once it closes. (`tests/commandPalette.test.ts`)
+- R5: Shows group headings with an empty search, puts commands run last first under Recent and hides those whose `when` is false. (`tests/commandPalette.test.ts`)
+
+Accessibility: WAI-ARIA APG combobox with listbox popup, inside a modal dialog; keyboard: Arrows and Home or End move, Enter runs, Escape closes.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `commands` | `readonly Command[]` |  | yes |
@@ -1640,6 +1838,25 @@ Events: `update:modelValue`
 The keyboard shortcuts help: a dialog (`v-model` is open) that lists every shortcut registered in `registry` (default: the shared one `useShortcuts` fills), grouped by `Shortcut.group` and written as key caps. It reads the registry, so a shortcut an app or a page adds shows up with no second list to keep. Bind it to "?" with a shortcut of your own. When any shortcut is a single key it offers a switch that turns those off (`registry.singleKeys`, WCAG 2.1.4); the keys show as `kbd` caps. Texts come from `uiShellConfigKey`.
 
 Usage: `<UiShortcutsHelp>` (demo page: [UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts](examples.md#uicommandpalette-uishortcutshelp-usecommands-useshortcuts)).
+
+**Why**
+
+Keyboard shortcuts are useless when nobody can find them, and a hand-written list goes stale; this dialog lists what is really registered and lets users switch single-key shortcuts off.
+
+Use it with the shortcut registry and bind a key such as "?" or a menu row to open it. Shortcuts that are handled
+outside the registry do not appear, so register them rather than describing them elsewhere.
+
+Requirements (each proved by a test):
+
+- R1: Lists the registered shortcuts by group as key caps, and hides those whose `when` is false. (`tests/shellExtras.test.ts`)
+- R2: Says so when nothing is registered. (`tests/shellExtras.test.ts`)
+- R3: Offers a switch that turns single-key shortcuts off (WCAG 2.1.4). (`tests/shortcutsSingleKeys.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog; keyboard: Tab reaches the switch and Close, Escape closes.
+
+Rejected alternatives:
+
+- a hand-written list of shortcuts: a second list to keep in step with what pages register
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1668,6 +1885,24 @@ A confirmation on the dialog stack: ask with await confirm({...}) from anywhere,
 A confirmation built on `MovableDialog`: a `title`, a `message`, the `target` it acts on (own line, and part of the confirm button's accessible name: "Delete Report 12"), `confirmLabel`/`cancelLabel`. `v-model` is open. Enter confirms (the confirm button submits the form), Esc and a click outside cancel. A `destructive` question focuses Cancel (`data-autofocus`) and paints the confirm button as an error; otherwise the confirm button is focused. Emits `confirm` or `cancel` (and closes through `v-model`). Use `useConfirm()` with `UiConfirmHost` for the promise form. For a confirmation that does work (a delete request, a form with a reason): `busy` disables the buttons, shows a spinner on the confirm button and blocks every way to close; `error` shows a message (role=alert) under the content; `closeOnConfirm` false keeps the dialog open after `confirm` so the app closes it (`v-model`) when the work succeeds; the default slot holds fields (Enter in a field confirms, Ctrl/Cmd+Enter confirms from anywhere, including a multi-line field). `subtitle` is a second line under the title; `icon` replaces the title icon (a destructive question has a warning icon otherwise) and `confirmIcon` is shown before the confirm label. `confirmValue` asks the user to type that exact text (compared after trimming, case-sensitive) in a field labelled `confirmValueLabel` (default from `uiDialogConfigKey` text); the confirm button stays disabled and Enter does nothing until it matches; the field is cleared whenever the dialog opens. `guard` is asked before the dialog is cancelled (Cancel, Esc, a click outside): when it returns (or resolves to) false the dialog stays open and `cancel` is not emitted; use it to ask about unsaved changes in the slot fields. The action row wraps (labels wrap too, nothing is clipped) and stacks full width under 480 px; the `alt` slot holds extra alternative actions (a passkey button) before Cancel, primary action last.
 
 Usage: `<UiConfirmDialog>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm)).
+
+**Why**
+
+A destructive or irreversible action needs a question that names what it acts on, defaults to the safe answer and cannot be dismissed while the work runs; the library gives every app that behaviour instead of ad hoc dialogs.
+
+Use it for a question before an action, directly or through `useConfirm` with `UiConfirmHost`. Do not use it to edit
+data, that is `UiFormDialog`, and prefer an undo toast when the action can simply be reverted.
+
+Requirements (each proved by a test):
+
+- R1: The confirm button's accessible name includes the target. (`tests/shell.test.ts`)
+- R2: Focuses Cancel for a destructive question and the confirm button otherwise. (`tests/shell.test.ts`)
+- R3: While busy the buttons are disabled and no way of closing works. (`tests/shell.test.ts`)
+- R4: With `confirmValue`, confirm stays disabled until the typed text equals the value. (`tests/shell.test.ts`)
+- R5: A guard that says no keeps the dialog open on Cancel, Escape and a click outside. (`tests/confirmGuard.test.ts`)
+- R6: Ctrl+Enter confirms from a field, and `closeOnConfirm` false keeps the dialog open for the app to close. (`tests/shell.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog, error in an alert region; keyboard: Enter or Ctrl+Enter confirms, Escape cancels.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1698,6 +1933,21 @@ Mount once near the root of the app (inside `v-app`): it shows the question that
 
 Usage: `<UiConfirmHost>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm)).
 
+**Why**
+
+Code that is about to act should be able to await a yes or no in one line, without every page declaring its own dialog and open state; this is the single place where that question is shown.
+
+Mount it once near the root, inside `v-app`, and ask with `useConfirm().confirm(...)`. Use `UiConfirmDialog` directly
+when the question needs its own fields or has to show the progress of the work.
+
+Requirements (each proved by a test):
+
+- R1: Shows the question asked through the confirm store and resolves it true on confirm and false on cancel. (`tests/shell.test.ts`)
+- R2: Escape answers no. (`tests/shell.test.ts`)
+- R3: A new question counts the unanswered earlier one as no. (`tests/shell.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog (through UiConfirmDialog); keyboard: Enter confirms, Escape cancels.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `confirm` | `Confirm \| undefined` |  |  |
@@ -1726,6 +1976,23 @@ A v-dialog whose title bar drags it and expands it to full screen; texts and ico
 
 Usage: `<MovableDialog>` (demo page: [MovableDialog, DialogTitle](examples.md#movabledialog-dialogtitle)).
 
+**Why**
+
+A plain `v-dialog` leaves each app to decide how a dialog moves and fills the screen, where focus goes afterwards and which of several open dialogs Escape closes. This wrapper settles that once for every dialog.
+
+Use it for a dialog with your own content, with `DialogTitle` as its title bar. For a yes or no question, a form or a
+read-only record use `UiConfirmDialog`, `UiFormDialog` or `UiDetailsDialog`, which are built on it.
+
+Requirements (each proved by a test):
+
+- R1: Returns focus to the element that opened it, without stealing focus the user has already moved elsewhere. (`tests/dialogBehavior.test.ts`)
+- R2: With several dialogs open, one Escape closes only the top one. (`tests/guards.test.ts`)
+- R3: The page behind an open dialog is inert and is restored when the last dialog closes. (`tests/guards.test.ts`)
+- R4: The full-screen choice is remembered per dialog name. (`tests/dialogBehavior.test.ts`)
+- R5: A dragged dialog is centred again when it reopens or the window is resized. (`tests/dialogBehavior.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog; keyboard: Escape closes the top dialog, Tab stays inside it, focus returns to the opener.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `name` | `string` |  | yes |
@@ -1741,6 +2008,23 @@ Slots: `default`
 The title bar of a `MovableDialog`: drag it to move the dialog, double-click it or use the button to expand it to full screen. `icon` shows a decorative icon before the text (`iconColor` tints it); the text labels the dialog (`aria-labelledby`). `subtitle` shows a second line; `unsaved` shows the "Unsaved changes" badge; `onClose` adds the close button (a dialog with its own Cancel can leave it out). Outside a `MovableDialog` it is a plain title. Texts and icons come from `uiDialogConfigKey` (English and mdi class names by default).
 
 Usage: `<DialogTitle>` (demo page: [MovableDialog, DialogTitle](examples.md#movabledialog-dialogtitle)).
+
+**Why**
+
+Every dialog needs the same title bar: it names the dialog and carries moving, full screen and closing, so that no dialog in an app redraws these controls or leaves them without an accessible name.
+
+Use it as the first child of the card inside `MovableDialog`. Outside such a dialog it is only a plain title, so do not
+use it as a page or section heading.
+
+Requirements (each proved by a test):
+
+- R1: Its text is the accessible name of the dialog it sits in. (`tests/dialogs.test.ts`)
+- R2: Shows a close button, with an accessible name, only when the dialog gives it a way to close. (`tests/dialogBehavior.test.ts`)
+- R3: Double-clicking the title toggles full screen and the choice is remembered per dialog; a double-click on a control inside it does not. (`tests/dialogBehavior.test.ts`)
+- R4: Dragging the title moves the dialog; a tiny wobble, a press on a button or a secondary mouse button does not start a drag. (`tests/dialogBehavior.test.ts`)
+- R5: A non-expandable dialog has no full-screen button and no double-click expand. (`tests/dialogBehavior.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog (title as the dialog label); keyboard: The full-screen and close buttons are reached with Tab and pressed with Enter or Space; dragging is pointer only and only repositions.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1836,6 +2120,22 @@ A dialog around a few fields (the default slot) with Cancel and one primary acti
 
 Usage: `<UiFormDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard)).
 
+**Why**
+
+Editing in a dialog has the same traps in every app (double submit, lost edits, errors the user does not see, no keyboard submit), and one frame around the fields handles them so apps write only the fields.
+
+Use it to create or edit a record without leaving the page. Do not use it for a plain yes or no question or for a
+read-only view, and give a long, multi-step form its own page.
+
+Requirements (each proved by a test):
+
+- R1: Focuses the first field once the dialog has opened. (`tests/formDialogs.test.ts`)
+- R2: Submits with Enter, Ctrl+Enter and the button, and drops a submit while busy or invalid. (`tests/formDialogs.test.ts`)
+- R3: With a guard, Cancel or Escape on a changed form asks before dropping the edits. (`tests/formDialogs.test.ts`)
+- R4: A submit with errors focuses the first field in error and emits no submit. (`tests/formDialogs.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog, error in an alert region; keyboard: Enter or Ctrl+Enter submits, Escape cancels.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `name` | `string` |  | yes |
@@ -1861,6 +2161,20 @@ A read-only view of one entity in titled sections of label/value rows (`DetailSe
 
 Usage: `<UiDetailsDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard)).
 
+**Why**
+
+Looking at one record from a list needs the same label and value layout everywhere, and values that come from data must not turn into dangerous links.
+
+Use it for a read-only view of one record. Do not use it to edit values, that is `UiFormDialog`.
+
+Requirements (each proved by a test):
+
+- R1: Renders sections of labels and values with links and chips, says when a value is not set, and Close closes it. (`tests/formDialogs.test.ts`)
+- R2: A `javascript:` or `data:` address is plain text, never a link. (`tests/formDialogs.test.ts`)
+- R3: The app can render links itself through the `link` slot. (`tests/formDialogs.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog; keyboard: Tab moves through the links and buttons, Escape closes.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `title` | `string` |  | yes |
@@ -1878,6 +2192,26 @@ Slots: `extra`, `link`, `after`, `actions`
 "About this app": a dialog with a title, the build rows of `UiVersionInfo` (`page`, `server`, `api`) and a Close button that has the focus. The app's own part goes in slots: `title` (default: the "About" text, e.g. a brand mark), `default` (below the versions: links, licences, a reload notice).
 
 Usage: `<UiAboutDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard)).
+
+**Why**
+
+A user reporting a problem has to find which version of the page and the server they run, from any screen, so each app gets one About dialog around the same content as the About panel.
+
+Use it for the app's About entry in the menu or user panel. For an `/about` route mount `UiAboutPanel` directly, and do
+not use this dialog for release notes, that is `UiWhatsNew`.
+
+Requirements (each proved by a test):
+
+- R1: Shows the page and server versions and the app's slot content, focuses Close and closes with it or Escape. (`tests/formDialogs.test.ts`)
+- R2: When `reportable`, offers reporting a problem and re-emits the report to the app. (`tests/formDialogs.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog; keyboard: Focus starts on Close, Escape closes, Tab stays inside.
+
+Static twin: `ui-about (src/static/ui.js)`.
+
+Rejected alternatives:
+
+- keep a small version-only dialog: the branded content should also be mountable on an about page
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -2010,6 +2344,22 @@ Screen readers read the title on a full page load, not on a client-side route ch
 
 Usage: `<RouteAnnouncer>` (demo page: [RouteAnnouncer](examples.md#routeannouncer)).
 
+**Why**
+
+Screen readers read the page title on a full load but not on a client-side route change, so in a single-page app a navigation is silent for their users unless something announces it.
+
+Mount it once in a single-page app and pass it the current path and page title; it does not depend on a router. Do not
+use it for status messages or toasts, and a server-rendered site with full page loads does not need it.
+
+Requirements (each proved by a test):
+
+- R1: Is a polite, atomic live region without accessibility violations. (`tests/routeAnnouncer.test.ts`)
+- R2: Leaves the first load to the browser and announces the new title after a path change, once the title is loaded. (`tests/routeAnnouncer.test.ts`)
+- R3: Does not repeat the title when it changes without a navigation. (`tests/routeAnnouncer.test.ts`)
+- R4: Says the title again for a second navigation to a page with the same title. (`tests/gaps.test.ts`)
+
+Accessibility: WAI-ARIA status live region; keyboard: none, it is not focusable.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `path` | `string` |  | yes |
@@ -2045,6 +2395,21 @@ Usage: `<UiListSkeleton>` (demo page: [UiListSkeleton, UiLogoLoader](examples.md
 An animated loader around the app's own logo: put the SVG (or any image) in the default slot. It pulses and turns a faint ring; with `prefers-reduced-motion` it stays still and only the label tells. `label` is announced (role=status); `size` is the logo box in CSS length.
 
 Usage: `<UiLogoLoader>` (demo page: [UiListSkeleton, UiLogoLoader](examples.md#uilistskeleton-uilogoloader)).
+
+**Why**
+
+A loading animation built around the app's own logo, which stands still for people who ask for reduced motion and still says it is loading.
+
+Use it when a whole screen or a large area is first loading and the logo makes the wait recognisable. For a list use the
+list skeletons, and for a region that is saving use UiBusyOverlay.
+
+Requirements (each proved by a test):
+
+- R1: It is a status with a text label, and the slotted logo is hidden from assistive tech (`tests/skeleton.test.ts`)
+- R2: The size prop sets the logo box (`tests/skeleton.test.ts`)
+- R3: The animation stops under reduced motion (`tests/skeleton.test.ts`)
+
+Accessibility: Status with a text label; logo and ring are decorative; keyboard: Not focusable.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -2108,6 +2473,23 @@ Tell the user what the app is doing: a status bar of "label: value" items with t
 A row of "label: value" items that says what the app is doing (Connection: online, Sync: retrying in 5 s), each with a tone icon (busy spins unless reduced motion is asked for; ok, warning, error and neutral have different shapes). It wraps on a narrow screen, and a long value is cut with an ellipsis but kept whole in its title and accessible text. Two visually hidden live regions exist from the first render: `role=status` reads `announcement` politely and `role=alert` reads `alert` at once, so change those props to speak. The `end` slot holds actions (an "Activity (2 errors)" button that opens `UiActivityLog`). Where it sits is up to the app: for a bar pinned to the bottom put it in a wrapper with `position: sticky; bottom: 0` (or the last row of a grid layout).
 
 Usage: `<UiStatusBar>` (demo page: [UiStatusBar, UiActivityLog](examples.md#uistatusbar-uiactivitylog)).
+
+**Why**
+
+Says what an app is doing as a row of label and value items, in plain Vue without Vuetify, and speaks the changes that matter through its own live regions.
+
+Use it to keep the state of connections, sync or a version in view. Put only the text that should be spoken into
+announcement or alert. Do not use it for a one-off message about an action.
+
+Requirements (each proved by a test):
+
+- R1: Each item reads as label and value, with a decorative icon whose shape differs by tone (`tests/activityComponents.test.ts`)
+- R2: A long value stays whole in the text and the title (`tests/activityComponents.test.ts`)
+- R3: The status and alert live regions exist before any text and are filled in place (`tests/activityComponents.test.ts`)
+- R4: It is a region named by label, Status by default (`tests/activityComponents.test.ts`)
+- R5: Rows and long values wrap, and the busy spinner stops under reduced motion (`tests/activityComponents.test.ts`)
+
+Accessibility: Named region with a polite status and an alert live region; keyboard: Nothing to operate; controls in the end slot are reached by Tab.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -2197,6 +2579,24 @@ A short description of a control in a small bubble: opens on hover and keyboard 
 A short description of the control it wraps, in a small bubble (WCAG 1.4.13: dismissable, hoverable, persistent). It opens on hover and on focus (Tab), stays open while the pointer is on the bubble, and closes on Escape, on blur and when the pointer leaves. Escape is taken only while the bubble is open, so a closed tooltip never steals it from a parent dialog. The bubble is `role="tooltip"` and its id goes into the `aria-describedby` of the trigger: the first focusable element in the default slot (the wrapper itself with `focusable`), so an icon-only button keeps its `aria-label` as the name and the tooltip is its description. The slot also gets `describedby` to bind by hand. Never put information only here: the bubble explains, the control carries the meaning. The text is the `text` prop or the `content` slot; `placement` is `bottom` (default) or `top`. The bubble is positioned over the page, so showing it never moves the layout; the fade is off under `prefers-reduced-motion`.
 
 Usage: `<UiTooltip>` (demo page: [UiTooltip](examples.md#uitooltip)).
+
+**Why**
+
+A short description of a control, such as an icon button, that appears on hover and on keyboard focus and can be dismissed, as WCAG 1.4.13 asks of content that shows on hover or focus.
+
+Use it to add a short hint to a control that already has a name. Never put information only here: it is not on screen
+until someone hovers or focuses the control. Do not use it for content a person has to interact with.
+
+Requirements (each proved by a test):
+
+- R1: The bubble describes the control through aria-describedby and the control keeps its own name (`tests/tooltip.test.ts`)
+- R2: Ids already in aria-describedby stay, and unmounting removes only its own (`tests/tooltip.test.ts`)
+- R3: It opens on hover and on keyboard focus and closes when the pointer or the focus leaves (`tests/tooltip.test.ts`)
+- R4: Escape closes an open bubble and goes no further, and is left alone while the bubble is closed (`tests/tooltip.test.ts`)
+- R5: With focusable the wrapper of plain content becomes a described tab stop (`tests/tooltip.test.ts`)
+- R6: The bubble floats without shifting the layout and its fade is off under reduced motion (`tests/tooltip.test.ts`)
+
+Accessibility: Tooltip with aria-describedby on the trigger; keyboard: Focus opens, Escape dismisses, moving focus away closes.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -2974,6 +3374,22 @@ Events: `update:modelValue`
 Covers a region while it works (saving, a long request): the content under it is `inert` (no focus, no clicks) and `aria-busy`, and a visible message with a polite status tells what is going on. Use it for one region, not the whole page; the message defaults to the shell's "Working…" text.
 
 Usage: `<UiBusyOverlay>` (demo page: [UiStatCard, UiSummaryChips, UiBusyOverlay](examples.md#uistatcard-uisummarychips-uibusyoverlay)).
+
+**Why**
+
+Covers one region while it works, such as saving or a long request, so nobody clicks or types into it again and everyone is told what is going on.
+
+Use it around one region that is working. Do not use it to block the whole page, and use a skeleton or UiLogoLoader
+while content is first loading.
+
+Requirements (each proved by a test):
+
+- R1: While busy the content is inert and the region is marked aria-busy (`tests/dashboardParts.test.ts`)
+- R2: While busy a visible message with a status role says what is happening (`tests/dashboardParts.test.ts`)
+- R3: Without a label the message is the shell's working text (`tests/dashboardParts.test.ts`)
+- R4: The cover goes away when the work ends (`tests/consumers.test.ts`)
+
+Accessibility: Busy region with inert content and a status message; keyboard: Content under the cover cannot take focus.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
