@@ -227,6 +227,27 @@ describe("UiStepUpDialog", () => {
     expect(w.emitted("password")).toEqual([["hunter22"]]);
   });
 
+  it("forgets the typed secret after a submit and on close", async () => {
+    const w = open();
+    await nextTick();
+    const input = () => body().querySelector<HTMLInputElement>("input[type=password]")!;
+    const type = async (value: string) => {
+      input().value = value;
+      input().dispatchEvent(new Event("input"));
+      await nextTick();
+    };
+    await type("hunter22");
+    body().querySelector<HTMLButtonElement>("[data-testid=form-submit]")!.click();
+    await new Promise((done) => setTimeout(done, 20));
+    expect(w.emitted("password")).toHaveLength(1);
+    expect(input().value).toBe("");
+    await type("half-typed");
+    await settable(w).setProps({ modelValue: false });
+    await settable(w).setProps({ modelValue: true });
+    await nextTick();
+    expect(input().value).toBe("");
+  });
+
   it("switches to a code (6 digits only) and to the passkey", async () => {
     const w = open();
     await nextTick();

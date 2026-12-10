@@ -1001,6 +1001,31 @@ The person's passkeys: name, when it was added and last used, Rename (inline, En
 
 Usage: `<UiCredentialList>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
 
+**Why**
+
+People must see, rename and remove their passkeys and other sign-in methods without locking themselves out; the list was taken from an app's own account page so that every app gets the same last-way-in rule.
+
+Use it on an account page for the person's own sign-in methods. It only emits events, so ask first (with `useConfirm`)
+before a removal and check the rule again on the server.
+
+Pass `other-methods` honestly (a password, single sign-on), because it decides whether the last passkey may go. For the
+whole security section of a settings page use `UiSecurityPanel`, which contains this list.
+
+Requirements (each proved by a test):
+
+- R1: Lists each passkey with its name, when it was added and last used (or never), and emits `remove` with its id. (`tests/credentials.test.ts`)
+- R2: Renames inline, emits the trimmed name and returns focus to Rename after saving; Esc cancels, and an empty name is not saved. (`tests/credentials.test.ts`)
+- R3: Disables removing the last way in and links the button to a written reason; one passkey with another way in gets a hint to add a second. (`tests/credentials.test.ts`)
+- R4: Shows other methods with Set up or Remove under the same last-way-in rule, which `wayIn false` leaves out. (`tests/credentials.test.ts`)
+- R5: Shows an empty sentence and an error alert, and disables the buttons while busy. (`tests/credentials.test.ts`)
+
+Accessibility: Labelled section with lists of rows; each button names its row; the blocking reason is linked with aria-describedby; keyboard: Tab moves over the buttons; Enter saves a rename, Esc cancels it.
+
+Rejected alternatives:
+
+- only greying out the last Remove button: the person cannot tell why, so the reason is written next to it
+- the component calling the API: the app does the work and must re-check on the server
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `credentials` | `readonly UiCredential[]` |  | yes |
@@ -1017,6 +1042,28 @@ Events: `rename`, `remove`, `removeMethod`, `setupMethod`
 "Add a passkey": an optional name field (so the list can tell devices apart) and a button. It emits `enrol` with the trimmed name and never runs the browser ceremony itself. It feature-detects `PublicKeyCredential` and its JSON helpers (and a secure address and, with `rp-id`, the relying-party id): when passkeys cannot work the button is disabled and the reason is written under it instead of hiding the control. `problem` overrides the detection; `env` replaces the browser lookup (tests, SSR). `status` ("waiting" while the browser prompt is open, "cancelled" after a cancel or timeout; the app sets it from the ceremony) writes that state under the button. Texts come from `uiShellConfigKey` (`cred*`).
 
 Usage: `<UiPasskeyEnrolButton>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
+
+**Why**
+
+Adding a passkey fails on an insecure address, an old browser or the wrong host, and a button that silently vanishes or fails leaves the person stuck; the name field lets the list tell devices apart.
+
+Use it where a signed-in person adds a passkey. Listen for `enrol`, run the ceremony (`createPasskey` is exported for
+the browser side) and set `status` while the browser prompt is open or after it was cancelled.
+
+If your own form control must start the ceremony, use `UiPasskeyReason` instead, which adds no button.
+
+Requirements (each proved by a test):
+
+- R1: With the name field it needs a name, emits `enrol` with it trimmed and clears the field; without the field it emits an empty name. (`tests/credentials.test.ts`)
+- R2: When passkeys cannot work the button is disabled and the reason is written under it. (`tests/credentials.test.ts`)
+- R3: Writes waiting or cancelled as a status line, and a detected problem wins over it. (`tests/credentials.test.ts`)
+
+Accessibility: Form with a labelled name field, a button and a status line; keyboard: Enter in the name field or Enter/Space on the button submits.
+
+Rejected alternatives:
+
+- hiding the control when unsupported: the person is left wondering where the option went
+- running the browser ceremony inside the component: the app owns the server challenge and verification
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1036,6 +1083,28 @@ Events: `enrol`
 
 Usage: `<UiPasskeySignInButton>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
 
+**Why**
+
+A passkey sign-in cannot work everywhere (insecure address, old browser, wrong host), and the person should see why instead of losing the option; the button does the detection once for every app.
+
+Use it on a sign-in page next to the other ways in. Run the ceremony on `sign-in` (`getPasskey` is exported) and set
+`status` from its outcome.
+
+It is a `type="button"`, so it does not submit a surrounding form; for that case use `UiPasskeyReason`.
+
+Requirements (each proved by a test):
+
+- R1: Emits `sign-in` on a click when passkeys work. (`tests/credentials.test.ts`)
+- R2: When they cannot work the button is disabled, emits nothing and is described by the written reason, which names the right address on a host mismatch. (`tests/credentials.test.ts`)
+- R3: Writes waiting or cancelled as a status line, and a detected problem wins over it. (`tests/credentials.test.ts`)
+
+Accessibility: Button described by a status line when blocked; keyboard: Enter or Space activates.
+
+Rejected alternatives:
+
+- hiding the control when unsupported: the person is left wondering where the option went
+- running the browser ceremony inside the component: the app owns the server challenge and verification
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `rp-id` | `string` | `""` |  |
@@ -1053,6 +1122,27 @@ The passkey reason line alone, for an app that keeps its own control (a submit b
 
 Usage: `<UiPasskeyReason>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
 
+**Why**
+
+The passkey buttons have their own handler and are not submit buttons, so an app whose key step is a form submit could not use them and hid the option; this gives it only the reason and status line.
+
+Use it when the app keeps its own control, such as the submit button of a `UiAuthCard` form or a Vuetify button.
+Disable that control with `blocked` and point `aria-describedby` at `describedBy`.
+
+For a plain button use `UiPasskeySignInButton` or `UiPasskeyEnrolButton`, which already include this line.
+
+Requirements (each proved by a test):
+
+- R1: When passkeys cannot work it writes why as a status line and hands the slot `blocked` and the id that describes the app's control. (`tests/passkeyReason.test.ts`)
+- R2: When they work there is no reason line or description, and `status` still shows. (`tests/passkeyReason.test.ts`)
+- R3: Adds no button or handler, so the parent form's submit runs the ceremony. (`tests/passkeyReason.test.ts`)
+
+Accessibility: Status line linked to the app's control with aria-describedby; keyboard: None of its own; the app's control and form keep theirs.
+
+Rejected alternatives:
+
+- use the passkey buttons as they are: they are type=button with their own handler, so Enter in the parent form could not run the ceremony
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `rp-id` | `string` | `""` |  |
@@ -1067,6 +1157,29 @@ Slots: `default`
 A fresh proof before a sensitive change: choose password, authenticator code or passkey (only the `methods` the person has) and confirm. It calls no API: it emits `password` (the text), `totp` (6 digits) or `passkey`, and the app proves it, then closes the dialog (`v-model`) or sets `error`. Built on `UiFormDialog`: Enter or Ctrl+Enter submits, Esc and Cancel close (not while `busy`), the focus starts in the field. The secret is cleared on close and after each submit. The passkey method is feature-detected like `UiPasskeySignInButton`; when it cannot work it stays listed, disabled, with the reason. Texts come from `uiShellConfigKey` (`credStep*`, `credMethod*`).
 
 Usage: `<UiStepUpDialog>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
+
+**Why**
+
+A sensitive change needs a fresh proof of who is at the keyboard (password, authenticator code or passkey), and the dialog for that was taken from an app's local auth screens so apps do not each build it.
+
+Use it before a change that a stolen session should not be able to make, such as removing a factor or changing the
+email. Pass only the methods the person has, and verify the proof on the server.
+
+Do not use it as a sign-in screen; use `UiAuthCard` there.
+
+Requirements (each proved by a test):
+
+- R1: Emits the password, or a six-digit code, or `passkey` for the chosen method; the code must be six digits to submit. (`tests/credentials.test.ts`)
+- R2: Forgets the typed secret after a submit and when closed. (`tests/credentials.test.ts`)
+- R3: When passkeys cannot work the method stays listed, disabled, with the reason. (`tests/credentials.test.ts`)
+- R4: Shows the app's error and offers no method choice when there is only one method. (`tests/credentials.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog with a native radio group for the method; keyboard: Enter or Ctrl+Enter submits, Esc closes unless busy.
+
+Rejected alternatives:
+
+- hiding the passkey method when it cannot work: the person should see the method and why it is unavailable
+- the dialog verifying the proof itself: only the app and its server can; it closes the dialog or sets an error
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1113,6 +1226,25 @@ The notice of a required second factor. With `deadline` (the day the grace perio
 
 Usage: `<UiSecondFactorBanner>` (demo page: [UiSecondFactorBanner, UiSignInMethodSwitch](examples.md#uisecondfactorbanner-uisigninmethodswitch)).
 
+**Why**
+
+When a second factor is required, people must be told the last day of the grace period, and afterwards why their session is limited; an app kept its own banner for this.
+
+Use it at the top of signed-in pages while a required second factor is missing. It only informs: the server must
+enforce the deadline and the limited session.
+
+Do not use it to suggest an optional factor; it is worded as a requirement. `UiSecurityPanel` already shows it when
+given `deadline` or `must-enrol`.
+
+Requirements (each proved by a test):
+
+- R1: Renders nothing without a deadline or `must-enrol`. (`tests/secondFactorBanner.test.ts`)
+- R2: With a deadline it is an alert-region warning that names the day and has a button emitting `enrol`. (`tests/secondFactorBanner.test.ts`)
+- R3: With `must-enrol` it is an error without a button, and wins over a deadline. (`tests/secondFactorBanner.test.ts`)
+- R4: Takes its texts from the shell config. (`tests/secondFactorBanner.test.ts`)
+
+Accessibility: Banner in an alert region with a button for the next step; keyboard: Tab to the button, Enter or Space activates.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `deadline` | `Date \| string \| null \| undefined` | `null` |  |
@@ -1126,6 +1258,23 @@ Events: `enrol`
 Picks which second factor to use at sign-in: a radio group (a `<fieldset>` with a legend, native radios, so the arrow keys move between them) of `methods` in their order, bound with `v-model`. With one method or none it renders nothing: the app shows that method's form. The app renders the chosen method's form itself. Texts come from `uiShellConfigKey` (`factorMethod`, `factorPasskey`, `factorTotp`, `factorRecovery`); `legend` overrides the legend.
 
 Usage: `<UiSignInMethodSwitch>` (demo page: [UiSecondFactorBanner, UiSignInMethodSwitch](examples.md#uisecondfactorbanner-uisigninmethodswitch)).
+
+**Why**
+
+A person with more than one second factor has to pick which to use at sign-in, and an app kept its own local control for that choice.
+
+Use it on a sign-in step where the account has several second factors. The app renders the chosen method's form itself.
+
+It is not for the proof before a sensitive change inside the app: `UiStepUpDialog` has its own method choice, which
+includes the password.
+
+Requirements (each proved by a test):
+
+- R1: Offers one native radio per method in the given order, in a fieldset with a legend, as one group, bound with `v-model`. (`tests/signInMethodSwitch.test.ts`)
+- R2: Renders nothing with one method or none. (`tests/signInMethodSwitch.test.ts`)
+- R3: Disables every radio when `disabled`. (`tests/signInMethodSwitch.test.ts`)
+
+Accessibility: WAI-ARIA APG radio group, built from native radios in a fieldset; keyboard: Tab enters the group, arrow keys move the choice.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1157,6 +1306,24 @@ One-time recovery codes: the list, "Copy the codes" and "Download the codes" (a 
 
 Usage: `<UiRecoveryCodes>` (demo page: [UiRecoveryCodes](examples.md#uirecoverycodes)).
 
+**Why**
+
+Recovery codes are shown once, and a person who does not save them can be locked out, so copying and downloading them must both be obvious and work.
+
+Use it right after the codes were generated, while they are still on screen. The codes stay selectable by hand if the
+clipboard and the download both fail.
+
+Do not use it to show codes again later: store only their hashes and offer to generate new ones. `UiSecurityPanel`
+places it in the recovery section of a settings page.
+
+Requirements (each proved by a test):
+
+- R1: Lists the codes, copies them one per line and says "Copied" in a status. (`tests/utilities.test.ts`)
+- R2: Downloads them as a file and emits `downloaded`. (`tests/utilities.test.ts`)
+- R3: The downloaded text is the title, a blank line and one code per line. (`tests/utilities.test.ts`)
+
+Accessibility: Labelled list of codes, two buttons and a polite status; keyboard: Tab to a button, Enter or Space activates.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `codes` | `readonly string[]` |  | yes |
@@ -1184,6 +1351,30 @@ The account-security section of a settings page: sign-in factors, signed-in devi
 The account-security section of a settings page, laid out as three `UiSettingsCard`s in this order: sign-in factors (`UiCredentialList`), signed-in devices (a sessions list) and recovery codes (`UiRecoveryCodes`); the second-factor banner shows above them when `deadline` or `must-enrol` is set. It takes data as props and never fetches: `credentials`, `methods` and `other-methods` go to the factor list (same rules as `UiCredentialList`), `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen). A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`, `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol` (the banner's button). Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its title stay). `busy` disables the buttons; `error` shows in an alert under the banner. Texts come from `uiShellConfigKey` (`sec*`).
 
 Usage: `<UiSecurityPanel>` (demo page: [UiSecurityPanel](examples.md#uisecuritypanel)).
+
+**Why**
+
+Two apps built the same account-security section (factors, devices, recovery codes) from parts the library already had, so the layout, empty states and event wiring live here once.
+
+Use it as the security section of a settings page. Leave `recovery-codes` empty unless new codes are on screen, since
+they are shown once.
+
+If a page needs only one of the three parts, use `UiCredentialList` or `UiRecoveryCodes` directly. Replace a section
+through its slot when the app has its own list there.
+
+Requirements (each proved by a test):
+
+- R1: Shows sign-in factors, signed-in devices and recovery codes as three cards in that order. (`tests/securityPanel.test.ts`)
+- R2: The `factors`, `sessions` and `recovery` slots each replace their section's content. (`tests/securityPanel.test.ts`)
+- R3: A section without data shows a sentence, not a blank card. (`tests/securityPanel.test.ts`)
+- R4: Shows the second-factor banner above the cards only when required, and keeps the buttons in visual order. (`tests/securityPanel.test.ts`)
+- R5: Passes on the events of its parts, and the current device has no Sign out button while others name their device. (`tests/securityPanel.test.ts`)
+
+Accessibility: Labelled section of titled cards; row buttons name their device or credential; keyboard: Tab order follows the visual order.
+
+Rejected alternatives:
+
+- the panel fetching its own data: the API calls and checks belong to the app, so it takes props and emits events
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1259,6 +1450,27 @@ The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice
 The authenticator step of a sign-up: the QR code, the secret to type by hand and the 6-digit code field. The page owns the call: this form only collects the code (`v-model:code`) and emits `submit` once it is six digits. The QR is the server's SVG text shown as an `<img>` data URI (an image never runs scripts and the text is never put into the page as HTML) on a white quiet zone in every theme. `busy` disables the button and marks the form `aria-busy`; `error` shows under the code. Texts come from `uiShellConfigKey`.
 
 Usage: `<UiTotpSetup>` (demo page: [UiTotpSetup, UiServerOlderNotice](examples.md#uitotpsetup-uiserveroldernotice)).
+
+**Why**
+
+Setting up an authenticator app needs a QR code, the secret for typing by hand and a code check; an app had its own card for it, and server SVG must be shown without putting it into the page as HTML.
+
+Use it for the enrolment step of an authenticator app, inside the app's own card or page. The page makes the call on
+`submit` and sets `busy` and `error`.
+
+Do not use it to ask for a code at sign-in or before a sensitive change, where no QR or secret may be shown.
+
+Requirements (each proved by a test):
+
+- R1: Shows the QR as an image with alt text and the secret as text. (`tests/totp.test.ts`)
+- R2: Submits only a six-digit code and passes it through `v-model:code`. (`tests/totp.test.ts`)
+- R3: While busy the form is marked busy and cannot be submitted, and an error is shown as text. (`tests/totp.test.ts`)
+
+Accessibility: Form with a described image, a copy button and a labelled code field; keyboard: Enter in the code field confirms; Tab reaches the copy button.
+
+Rejected alternatives:
+
+- inserting the server SVG as HTML: an image never runs scripts
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1743,6 +1955,24 @@ Slots: `logo`, `actions`
 The card of a public page (sign-in, invitation, reset): a heading `h1` with an icon, an inline error, the fields (default slot) and one primary action. Enter in a field and Ctrl/Cmd+Enter submit; a submit is dropped while `busy` or not `valid`, and fields with `rules` show their messages first (a submit with errors focuses the first field in error); the first field has the focus when the card appears (give each step its own `key`). Slots: `brand` (centred above the card: a logo), `actions` (before the primary button: a secondary link). The page title and the `v-main` around it stay with the app.
 
 Usage: `<UiAuthCard>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard)).
+
+**Why**
+
+Sign-in, invitation and reset pages need the same card (heading, inline error, fields, one primary action, keyboard submit and focus), and apps kept their own copies of it.
+
+Use it for a public page with one job and one primary action: sign-in, accepting an invitation, resetting a password.
+Give each step of a multi-step flow its own `key` so the first field gets the focus again.
+
+Do not use it for a form inside the signed-in app; use a page form or `UiFormDialog` there. The page title and the
+surrounding `v-main` stay with the app.
+
+Requirements (each proved by a test):
+
+- R1: Is a group named by its `h1`, shows an error as an alert, renders the brand and actions slots and prints the submit hint. (`tests/formDialogs.test.ts`)
+- R2: Focuses the first field, submits on Ctrl+Enter, and drops a submit that is busy or not valid. (`tests/formDialogs.test.ts`)
+- R3: A submit with field errors focuses the first field in error and emits nothing. (`tests/formDialogs.test.ts`)
+
+Accessibility: Form in a group named by a level 1 heading, with an alert for the error; keyboard: Enter in a field or Ctrl/Cmd+Enter submits; Tab moves over fields and actions.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
