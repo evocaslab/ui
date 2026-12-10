@@ -1388,6 +1388,21 @@ The "discard unsaved changes?" question of a dialog form. "Keep editing" is the 
 
 Usage: `<DiscardDialog>` (demo page: [DiscardDialog, useUnsavedGuard](examples.md#discarddialog-useunsavedguard)).
 
+**Why**
+
+Closing a form with unsaved edits must not lose them by accident, and every form should ask the same question with the same safe default instead of each app writing its own.
+
+Use it together with `useUnsavedGuard` for a hand-made dialog form; `UiFormDialog` already asks this when given a
+guard. Do not use it to confirm an action such as a delete, that is `UiConfirmDialog`.
+
+Requirements (each proved by a test):
+
+- R1: Asks only when the form has changed, and Discard then closes the form. (`tests/dialogs.test.ts`)
+- R2: Puts Keep editing first and focused, so that a reflex Enter keeps the edits, and names the question. (`tests/dialogs.test.ts`)
+- R3: One Esc on a dirty guarded form leaves the question open and a second Esc returns to the form. (`tests/formDialogs.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog; keyboard: Focus starts on Keep editing, Tab moves to Discard, Escape keeps editing.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `guard` | `UnsavedGuard` |  | yes |
@@ -1413,6 +1428,23 @@ A command palette: a dialog (`v-model` is open) with a search field and the matc
 
 Usage: `<UiCommandPalette>` (demo page: [UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts](examples.md#uicommandpalette-uishortcutshelp-usecommands-useshortcuts)).
 
+**Why**
+
+Keyboard users need one searchable place to run any action or jump to any page without hunting through menus, fed by the same command list in every app.
+
+Use it in an app with many pages or actions, opened by Ctrl or Cmd with K. It is a shortcut, not the only way: every
+command must also be reachable from visible navigation or buttons.
+
+Requirements (each proved by a test):
+
+- R1: Is a combobox that filters while typing, moves with the arrows and announces the number of results. (`tests/shellExtras.test.ts`)
+- R2: Closes first and then runs the chosen command. (`tests/shellExtras.test.ts`)
+- R3: Puts focus in the search field once it has opened. (`tests/commandPalette.test.ts`)
+- R4: Gives focus back to the opener once it closes. (`tests/commandPalette.test.ts`)
+- R5: Shows group headings with an empty search, puts commands run last first under Recent and hides those whose `when` is false. (`tests/commandPalette.test.ts`)
+
+Accessibility: WAI-ARIA APG combobox with listbox popup, inside a modal dialog; keyboard: Arrows and Home or End move, Enter runs, Escape closes.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `commands` | `readonly Command[]` |  | yes |
@@ -1428,6 +1460,25 @@ Events: `update:modelValue`
 The keyboard shortcuts help: a dialog (`v-model` is open) that lists every shortcut registered in `registry` (default: the shared one `useShortcuts` fills), grouped by `Shortcut.group` and written as key caps. It reads the registry, so a shortcut an app or a page adds shows up with no second list to keep. Bind it to "?" with a shortcut of your own. When any shortcut is a single key it offers a switch that turns those off (`registry.singleKeys`, WCAG 2.1.4); the keys show as `kbd` caps. Texts come from `uiShellConfigKey`.
 
 Usage: `<UiShortcutsHelp>` (demo page: [UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts](examples.md#uicommandpalette-uishortcutshelp-usecommands-useshortcuts)).
+
+**Why**
+
+Keyboard shortcuts are useless when nobody can find them, and a hand-written list goes stale; this dialog lists what is really registered and lets users switch single-key shortcuts off.
+
+Use it with the shortcut registry and bind a key such as "?" or a menu row to open it. Shortcuts that are handled
+outside the registry do not appear, so register them rather than describing them elsewhere.
+
+Requirements (each proved by a test):
+
+- R1: Lists the registered shortcuts by group as key caps, and hides those whose `when` is false. (`tests/shellExtras.test.ts`)
+- R2: Says so when nothing is registered. (`tests/shellExtras.test.ts`)
+- R3: Offers a switch that turns single-key shortcuts off (WCAG 2.1.4). (`tests/shortcutsSingleKeys.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog; keyboard: Tab reaches the switch and Close, Escape closes.
+
+Rejected alternatives:
+
+- a hand-written list of shortcuts: a second list to keep in step with what pages register
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1456,6 +1507,24 @@ A confirmation on the dialog stack: ask with await confirm({...}) from anywhere,
 A confirmation built on `MovableDialog`: a `title`, a `message`, the `target` it acts on (own line, and part of the confirm button's accessible name: "Delete Report 12"), `confirmLabel`/`cancelLabel`. `v-model` is open. Enter confirms (the confirm button submits the form), Esc and a click outside cancel. A `destructive` question focuses Cancel (`data-autofocus`) and paints the confirm button as an error; otherwise the confirm button is focused. Emits `confirm` or `cancel` (and closes through `v-model`). Use `useConfirm()` with `UiConfirmHost` for the promise form. For a confirmation that does work (a delete request, a form with a reason): `busy` disables the buttons, shows a spinner on the confirm button and blocks every way to close; `error` shows a message (role=alert) under the content; `closeOnConfirm` false keeps the dialog open after `confirm` so the app closes it (`v-model`) when the work succeeds; the default slot holds fields (Enter in a field confirms, Ctrl/Cmd+Enter confirms from anywhere, including a multi-line field). `subtitle` is a second line under the title; `icon` replaces the title icon (a destructive question has a warning icon otherwise) and `confirmIcon` is shown before the confirm label. `confirmValue` asks the user to type that exact text (compared after trimming, case-sensitive) in a field labelled `confirmValueLabel` (default from `uiDialogConfigKey` text); the confirm button stays disabled and Enter does nothing until it matches; the field is cleared whenever the dialog opens. `guard` is asked before the dialog is cancelled (Cancel, Esc, a click outside): when it returns (or resolves to) false the dialog stays open and `cancel` is not emitted; use it to ask about unsaved changes in the slot fields. The action row wraps (labels wrap too, nothing is clipped) and stacks full width under 480 px; the `alt` slot holds extra alternative actions (a passkey button) before Cancel, primary action last.
 
 Usage: `<UiConfirmDialog>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm)).
+
+**Why**
+
+A destructive or irreversible action needs a question that names what it acts on, defaults to the safe answer and cannot be dismissed while the work runs; the library gives every app that behaviour instead of ad hoc dialogs.
+
+Use it for a question before an action, directly or through `useConfirm` with `UiConfirmHost`. Do not use it to edit
+data, that is `UiFormDialog`, and prefer an undo toast when the action can simply be reverted.
+
+Requirements (each proved by a test):
+
+- R1: The confirm button's accessible name includes the target. (`tests/shell.test.ts`)
+- R2: Focuses Cancel for a destructive question and the confirm button otherwise. (`tests/shell.test.ts`)
+- R3: While busy the buttons are disabled and no way of closing works. (`tests/shell.test.ts`)
+- R4: With `confirmValue`, confirm stays disabled until the typed text equals the value. (`tests/shell.test.ts`)
+- R5: A guard that says no keeps the dialog open on Cancel, Escape and a click outside. (`tests/confirmGuard.test.ts`)
+- R6: Ctrl+Enter confirms from a field, and `closeOnConfirm` false keeps the dialog open for the app to close. (`tests/shell.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog, error in an alert region; keyboard: Enter or Ctrl+Enter confirms, Escape cancels.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1486,6 +1555,21 @@ Mount once near the root of the app (inside `v-app`): it shows the question that
 
 Usage: `<UiConfirmHost>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm)).
 
+**Why**
+
+Code that is about to act should be able to await a yes or no in one line, without every page declaring its own dialog and open state; this is the single place where that question is shown.
+
+Mount it once near the root, inside `v-app`, and ask with `useConfirm().confirm(...)`. Use `UiConfirmDialog` directly
+when the question needs its own fields or has to show the progress of the work.
+
+Requirements (each proved by a test):
+
+- R1: Shows the question asked through the confirm store and resolves it true on confirm and false on cancel. (`tests/shell.test.ts`)
+- R2: Escape answers no. (`tests/shell.test.ts`)
+- R3: A new question counts the unanswered earlier one as no. (`tests/shell.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog (through UiConfirmDialog); keyboard: Enter confirms, Escape cancels.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `confirm` | `Confirm \| undefined` |  |  |
@@ -1514,6 +1598,23 @@ A v-dialog whose title bar drags it and expands it to full screen; texts and ico
 
 Usage: `<MovableDialog>` (demo page: [MovableDialog, DialogTitle](examples.md#movabledialog-dialogtitle)).
 
+**Why**
+
+A plain `v-dialog` leaves each app to decide how a dialog moves and fills the screen, where focus goes afterwards and which of several open dialogs Escape closes. This wrapper settles that once for every dialog.
+
+Use it for a dialog with your own content, with `DialogTitle` as its title bar. For a yes or no question, a form or a
+read-only record use `UiConfirmDialog`, `UiFormDialog` or `UiDetailsDialog`, which are built on it.
+
+Requirements (each proved by a test):
+
+- R1: Returns focus to the element that opened it, without stealing focus the user has already moved elsewhere. (`tests/dialogBehavior.test.ts`)
+- R2: With several dialogs open, one Escape closes only the top one. (`tests/guards.test.ts`)
+- R3: The page behind an open dialog is inert and is restored when the last dialog closes. (`tests/guards.test.ts`)
+- R4: The full-screen choice is remembered per dialog name. (`tests/dialogBehavior.test.ts`)
+- R5: A dragged dialog is centred again when it reopens or the window is resized. (`tests/dialogBehavior.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog; keyboard: Escape closes the top dialog, Tab stays inside it, focus returns to the opener.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `name` | `string` |  | yes |
@@ -1529,6 +1630,23 @@ Slots: `default`
 The title bar of a `MovableDialog`: drag it to move the dialog, double-click it or use the button to expand it to full screen. `icon` shows a decorative icon before the text (`iconColor` tints it); the text labels the dialog (`aria-labelledby`). `subtitle` shows a second line; `unsaved` shows the "Unsaved changes" badge; `onClose` adds the close button (a dialog with its own Cancel can leave it out). Outside a `MovableDialog` it is a plain title. Texts and icons come from `uiDialogConfigKey` (English and mdi class names by default).
 
 Usage: `<DialogTitle>` (demo page: [MovableDialog, DialogTitle](examples.md#movabledialog-dialogtitle)).
+
+**Why**
+
+Every dialog needs the same title bar: it names the dialog and carries moving, full screen and closing, so that no dialog in an app redraws these controls or leaves them without an accessible name.
+
+Use it as the first child of the card inside `MovableDialog`. Outside such a dialog it is only a plain title, so do not
+use it as a page or section heading.
+
+Requirements (each proved by a test):
+
+- R1: Its text is the accessible name of the dialog it sits in. (`tests/dialogs.test.ts`)
+- R2: Shows a close button, with an accessible name, only when the dialog gives it a way to close. (`tests/dialogBehavior.test.ts`)
+- R3: Double-clicking the title toggles full screen and the choice is remembered per dialog; a double-click on a control inside it does not. (`tests/dialogBehavior.test.ts`)
+- R4: Dragging the title moves the dialog; a tiny wobble, a press on a button or a secondary mouse button does not start a drag. (`tests/dialogBehavior.test.ts`)
+- R5: A non-expandable dialog has no full-screen button and no double-click expand. (`tests/dialogBehavior.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog (title as the dialog label); keyboard: The full-screen and close buttons are reached with Tab and pressed with Enter or Space; dragging is pointer only and only repositions.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1624,6 +1742,22 @@ A dialog around a few fields (the default slot) with Cancel and one primary acti
 
 Usage: `<UiFormDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard)).
 
+**Why**
+
+Editing in a dialog has the same traps in every app (double submit, lost edits, errors the user does not see, no keyboard submit), and one frame around the fields handles them so apps write only the fields.
+
+Use it to create or edit a record without leaving the page. Do not use it for a plain yes or no question or for a
+read-only view, and give a long, multi-step form its own page.
+
+Requirements (each proved by a test):
+
+- R1: Focuses the first field once the dialog has opened. (`tests/formDialogs.test.ts`)
+- R2: Submits with Enter, Ctrl+Enter and the button, and drops a submit while busy or invalid. (`tests/formDialogs.test.ts`)
+- R3: With a guard, Cancel or Escape on a changed form asks before dropping the edits. (`tests/formDialogs.test.ts`)
+- R4: A submit with errors focuses the first field in error and emits no submit. (`tests/formDialogs.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog, error in an alert region; keyboard: Enter or Ctrl+Enter submits, Escape cancels.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `name` | `string` |  | yes |
@@ -1649,6 +1783,20 @@ A read-only view of one entity in titled sections of label/value rows (`DetailSe
 
 Usage: `<UiDetailsDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard)).
 
+**Why**
+
+Looking at one record from a list needs the same label and value layout everywhere, and values that come from data must not turn into dangerous links.
+
+Use it for a read-only view of one record. Do not use it to edit values, that is `UiFormDialog`.
+
+Requirements (each proved by a test):
+
+- R1: Renders sections of labels and values with links and chips, says when a value is not set, and Close closes it. (`tests/formDialogs.test.ts`)
+- R2: A `javascript:` or `data:` address is plain text, never a link. (`tests/formDialogs.test.ts`)
+- R3: The app can render links itself through the `link` slot. (`tests/formDialogs.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog; keyboard: Tab moves through the links and buttons, Escape closes.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `title` | `string` |  | yes |
@@ -1666,6 +1814,26 @@ Slots: `extra`, `link`, `after`, `actions`
 "About this app": a dialog with a title, the build rows of `UiVersionInfo` (`page`, `server`, `api`) and a Close button that has the focus. The app's own part goes in slots: `title` (default: the "About" text, e.g. a brand mark), `default` (below the versions: links, licences, a reload notice).
 
 Usage: `<UiAboutDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard)).
+
+**Why**
+
+A user reporting a problem has to find which version of the page and the server they run, from any screen, so each app gets one About dialog around the same content as the About panel.
+
+Use it for the app's About entry in the menu or user panel. For an `/about` route mount `UiAboutPanel` directly, and do
+not use this dialog for release notes, that is `UiWhatsNew`.
+
+Requirements (each proved by a test):
+
+- R1: Shows the page and server versions and the app's slot content, focuses Close and closes with it or Escape. (`tests/formDialogs.test.ts`)
+- R2: When `reportable`, offers reporting a problem and re-emits the report to the app. (`tests/formDialogs.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog; keyboard: Focus starts on Close, Escape closes, Tab stays inside.
+
+Static twin: `ui-about (src/static/ui.js)`.
+
+Rejected alternatives:
+
+- keep a small version-only dialog: the branded content should also be mountable on an about page
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1779,6 +1947,22 @@ A polite live region that says the new page title after a client-side navigation
 Screen readers read the title on a full page load, not on a client-side route change: after each navigation (a new `path`; filters in the query string are not one) this live region says the new page's `title`, once it is not empty (the page has named itself and loaded what its title names). The first load is left to the browser. Router-agnostic: pass `route.path` and the formatted title; the title is translated by the app.
 
 Usage: `<RouteAnnouncer>` (demo page: [RouteAnnouncer](examples.md#routeannouncer)).
+
+**Why**
+
+Screen readers read the page title on a full load but not on a client-side route change, so in a single-page app a navigation is silent for their users unless something announces it.
+
+Mount it once in a single-page app and pass it the current path and page title; it does not depend on a router. Do not
+use it for status messages or toasts, and a server-rendered site with full page loads does not need it.
+
+Requirements (each proved by a test):
+
+- R1: Is a polite, atomic live region without accessibility violations. (`tests/routeAnnouncer.test.ts`)
+- R2: Leaves the first load to the browser and announces the new title after a path change, once the title is loaded. (`tests/routeAnnouncer.test.ts`)
+- R3: Does not repeat the title when it changes without a navigation. (`tests/routeAnnouncer.test.ts`)
+- R4: Says the title again for a second navigation to a page with the same title. (`tests/gaps.test.ts`)
+
+Accessibility: WAI-ARIA status live region; keyboard: none, it is not focusable.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
