@@ -375,6 +375,28 @@ The top of a page: breadcrumbs, the `h1` title, a subtitle, an `actions` slot an
 
 Usage: `<UiPageHeader>` (demo page: [UiPageHeader, usePageTitle](examples.md#uipageheader-usepagetitle)).
 
+**Why**
+
+Every page needs the same top (breadcrumbs, one `h1`, actions, per-route help) whatever router the app uses, and the page templates are built on it.
+
+Use it at the top of a page that does not fit one of the page templates; the templates already include it. Do not put a
+second `h1` on the same page.
+
+Requirements (each proved by a test):
+
+- R1: Renders one h1 and the breadcrumbs as an ordered list in a labelled nav, the last one marked as the current page. (`tests/pages.test.ts`)
+- R2: A plain click on a crumb emits navigate and a modified click is left to the browser. (`tests/pages.test.ts`)
+- R3: The link slot swaps in the router's own link for each crumb that leads somewhere. (`tests/pages.test.ts`)
+- R4: The help button toggles its panel and states it with aria-expanded and aria-controls. (`tests/pages.test.ts`)
+- R5: With a helpKey a closed help panel stays closed on the next visit. (`tests/pages.test.ts`)
+- R6: The icon slot sits before the title and is hidden from assistive technology. (`tests/pages.test.ts`)
+
+Accessibility: Breadcrumb navigation, one level 1 heading and a disclosure button for help; keyboard: Tab reaches the crumb links and buttons; Enter follows a link; Enter or Space toggles help.
+
+Rejected alternatives:
+
+- depending on a router for the crumb links: the library is router-agnostic, so a plain link emits an event and a slot takes the app's link
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `title` | `string` |  | yes |
@@ -409,6 +431,27 @@ A list page: `UiPageHeader`, a `toolbar` slot (search, filters, saved views: `Ui
 
 Usage: `<UiPageList>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
+**Why**
+
+A list page needs the same header, toolbar place and loading, empty and error states each time, driven by one status prop, while the list engine and the data stay in the app.
+
+Use it for a page whose main content is a list or table, with `UiListToolbar` in the toolbar slot. Do not use it for
+one record (that is `UiPageDetail`) or a grid of widgets (`UiPageDashboard`).
+
+Requirements (each proved by a test):
+
+- R1: Shows the content only when the status is ready. (`tests/pages.test.ts`)
+- R2: Loading is a busy status with a skeleton and no content. (`tests/pages.test.ts`)
+- R3: Empty names the entity, and error shows the given text with a Try again button that emits retry. (`tests/pages.test.ts`)
+- R4: A slot named after a state replaces that state's default. (`tests/pages.test.ts`)
+- R5: The toolbar stays when the list is empty, so filters can be changed, and is hidden while loading. (`tests/pages.test.ts`)
+
+Accessibility: Page heading with a status region while loading and an alert on error; keyboard: Native controls in reading order; Enter or Space presses Try again.
+
+Rejected alternatives:
+
+- the template fetching or filtering the data: templates are layout and states only; the list engine and the data stay in the app
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `title` | `string` |  | yes |
@@ -430,6 +473,26 @@ A detail page: `UiPageHeader`, the record in the default slot and an optional `a
 
 Usage: `<UiPageDetail>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
+**Why**
+
+A page about one record needs the shared header and states plus one more case, a record that does not exist or was deleted, without each app writing it again.
+
+Use it to show one record, with related facts in the aside (below the record on a phone). Do not use it to edit the
+record: `UiPageForm` has the form and the action bar.
+
+Requirements (each proved by a test):
+
+- R1: Shows the content only when the status is ready. (`tests/pages.test.ts`)
+- R2: Loading is a busy status; error shows its text with a Try again button that emits retry. (`tests/pages.test.ts`)
+- R3: The gone status says the named record was not found, and the gone slot replaces that. (`tests/pages.test.ts`)
+- R4: The aside slot puts a second column beside the record, and there is no aside without it. (`tests/pages.test.ts`)
+
+Accessibility: Page heading with a complementary aside and status and alert regions for the states; keyboard: Native controls in reading order.
+
+Rejected alternatives:
+
+- the template loading the record: templates are layout and states only; the app passes a status
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `title` | `string` |  | yes |
@@ -450,6 +513,28 @@ Slots: `slot`, `default`, `aside`
 A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar (`actions-bar` slot, scoped `busy`) that stays in view on a long form. Enter in a field emits `submit` (the form is not sent to the server). While `busy` the fields are disabled and the form is `aria-busy`; the bar's buttons are yours to disable from the slot's `busy`. The header's own `actions` slot is separate. Pair it with `useUnsavedGuard`. Layout and states only. Slots: `actions`, `footer`, `link`, `actions-bar`, `loading`, `empty`, `error`, `gone`.
 
 Usage: `<UiPageForm>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
+
+**Why**
+
+A long form needs its Save buttons to stay in view and its fields locked while saving, on top of the header and states every page shares.
+
+Use it to create or edit a record that is saved as a whole, and pair it with `useUnsavedGuard`. Do not use it for
+settings that save one by one: `UiPageSettings` with `UiSettingsCard` does that.
+
+The buttons in the bar are the app's: disable them from the slot's `busy`.
+
+Requirements (each proved by a test):
+
+- R1: A form submit emits submit, and the actions-bar slot renders in the action bar. (`tests/pages.test.ts`)
+- R2: While busy the form is aria-busy, its fields are disabled and the action bar is told. (`tests/pages.test.ts`)
+- R3: Shows content only when ready, with loading, empty and error states otherwise. (`tests/pages.test.ts`)
+- R4: The gone status shows a not-found state instead of the form. (`tests/pages.test.ts`)
+
+Accessibility: Native form with a fieldset that disables the fields while busy; keyboard: Tab through the fields; Enter in a field submits.
+
+Rejected alternatives:
+
+- sending the form to the server natively: the app saves through its own API, so the submit is turned into an event
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -473,6 +558,24 @@ A dashboard page: `UiPageHeader` and a responsive grid for the widgets in the de
 
 Usage: `<UiPageDashboard>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
+**Why**
+
+A dashboard needs a responsive grid of widgets under the same header and states as the other pages, one column on a phone and as many as fit above it.
+
+Use it for an overview of cards such as `UiStatCard` or `UiListWidget`. Do not use it for a single list or record.
+
+Requirements (each proved by a test):
+
+- R1: Puts the widgets of the default slot in the grid. (`tests/pages.test.ts`)
+- R2: Shows the widgets only when ready, with loading, empty and error states otherwise. (`tests/pages.test.ts`)
+- R3: Forwards the header slots and the navigate event. (`tests/pages.test.ts`)
+
+Accessibility: Page heading with status and alert regions for the states; keyboard: Native controls in reading order.
+
+Rejected alternatives:
+
+- a widget framework that loads data: templates are layout and states only; any card fits the grid
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `title` | `string` |  | yes |
@@ -493,6 +596,27 @@ Slots: `slot`, `default`
 A settings page: `UiPageHeader`, an "On this page" list of `sections` (anchor links that scroll to and focus the section) and each section in a `<section>` labelled by its heading. Fill section `id` through the slot `section-<id>`; a section may carry a `description`. Layout and states only. One saving rule per page: build the sections from `UiSettingsCard` (autosave on change with a visible "Saved", or one explicit Save for a secret); for a long form that saves as a whole set `dirty` instead, which shows an "Unsaved changes" bar with Save and Discard (events `save`, `discard`). The cards of a section sit in two columns above 1000 px; the section list wraps long labels instead of cutting them. Slots: `actions`, `footer`, `link`, `section-<id>`, `loading`, `empty`, `error`.
 
 Usage: `<UiPageSettings>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
+
+**Why**
+
+Settings are many small groups: a page needs a list of its sections, labelled sections and one saving rule, so users do not have to guess whether a change was kept.
+
+Use it for account or app settings, with each section built from `UiSettingsCard`. Set `dirty` only for a form that
+saves as a whole. Do not use it to edit a single record.
+
+Requirements (each proved by a test):
+
+- R1: Renders a section labelled by its h2 per entry, with its slot and description, and a labelled list of sections. (`tests/pages.test.ts`)
+- R2: Choosing a section in the list moves focus to that section. (`tests/pages.test.ts`)
+- R3: Loading hides the sections and the section list. (`tests/pages.test.ts`)
+- R4: Only while dirty an "Unsaved changes" bar offers Save and Discard, which emit save and discard. (`tests/settingsCard.test.ts`)
+- R5: Section cards sit in two columns above 1000 px and long section labels wrap. (`tests/settingsCard.test.ts`)
+
+Accessibility: In-page navigation to labelled sections; keyboard: Tab to a section link, Enter moves focus to the section.
+
+Rejected alternatives:
+
+- mixing saving rules on one page: use autosave cards, or an explicit Save for a secret, or one page-level bar for a long form
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -516,6 +640,25 @@ Slots: `slot`, ``section-${section.id}``
 One card of a settings page and the page's one saving rule (see `UiPageSettings`). `mode="auto"` (the default) has no Save button: the app saves when a value changes and sets `status` to `saving`, then `saved` (a visible "Saved" line, with an "Undo" button when `undoable`; Undo emits `undo`) or `error`. `mode="explicit"` is for a card that needs a secret (a password, an email change): a `<form autocomplete="off">` with one Save button that emits `save`, so the browser does not fill the fields and a stray click saves nothing. A card is one mode or the other, never both, and the card draws a Save button in explicit mode only. The title is an h3 that labels the card; a `description` is read with it. `wide` spans both columns of the two-column layout (above 1000 px). Slots: default (the fields). Texts come from `uiPageConfigKey`.
 
 Usage: `<UiSettingsCard>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
+
+**Why**
+
+A settings page needs one saving rule: most values save on change with a visible result, and a secret needs one explicit Save that the browser cannot fill and a stray click cannot trigger.
+
+Use it for one setting or a small related group on a `UiPageSettings` section. Use `mode="explicit"` only for a secret
+such as a password or an email change; everything else saves on change and the app sets `status`.
+
+Requirements (each proved by a test):
+
+- R1: In auto mode there is no Save button; a saved card says "Saved" and an undoable one offers Undo, which emits undo. (`tests/settingsCard.test.ts`)
+- R2: In explicit mode it is a form with autocomplete off and one Save button that emits save, disabled while saving. (`tests/settingsCard.test.ts`)
+- R3: An error status shows the error text as an alert. (`tests/settingsCard.test.ts`)
+
+Accessibility: Group or form labelled by its heading, with a status region and an alert for errors; keyboard: Tab through the fields; Enter in an explicit card submits.
+
+Rejected alternatives:
+
+- a card with both autosave and a Save button: the user could not tell whether a change was already kept
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -604,6 +747,31 @@ The "Theme and colors" panel: light, dark or system; named presets (the mode fil
 The "Theme and colors" panel: light, dark or follow the system; a list of named presets (each is light or dark, and the mode filters the list); accent swatches with visible names; a custom accent and a custom background that are applied only when they read at WCAG AA (otherwise a warning and the nearest passing colour); a live preview; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName`, and written to the page (`data-theme`, `color-scheme` and the `--ui-paper`, `--ui-surface`, `--ui-ink`, `--ui-muted`, `--ui-border-strong`, `--ui-primary`, `--ui-primary-text`, `--ui-on-primary` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings.
 
 Usage: `<UiThemePanel>` (demo page: [UiThemePanel](examples.md#uithemepanel)).
+
+**Why**
+
+Users want more than light or dark (named presets, an accent, their own colours), and a free colour choice must never leave the page unreadable.
+
+Use it on a settings page when the app lets users personalise colours. If light, dark or system is all that is needed,
+use `UiThemeSwitch`.
+
+Add `themePanelInitScript` to the page head to avoid a flash of the default colours.
+
+Requirements (each proved by a test):
+
+- R1: Starts on the app's brand default, writes the choice to the page and remembers it for the next mount. (`tests/themePanel.test.ts`)
+- R2: Lists only the allowed presets of the current mode, and follows the system live in system mode. (`tests/themePanel.test.ts`)
+- R3: A custom accent or background that fails AA is not applied; the panel says why and can offer a passing colour. (`tests/themePanel.test.ts`)
+- R4: Reset returns to the brand default, forgets the stored choice and emits reset. (`tests/themePanel.test.ts`)
+- R5: Every preset and swatch has a visible name and every control stays in the tab order. (`tests/themePanel.test.ts`)
+- R6: A head script can paint the remembered choice before the app starts. (`tests/themePanelInitScript.test.ts`)
+- R7: Speaks English, Ukrainian and Russian and takes single text overrides. (`tests/themePanel.test.ts`)
+
+Accessibility: Named region of native radio groups and colour inputs with a polite warning; keyboard: Tab reaches each radio group once, arrows choose; Tab moves between the other controls.
+
+Rejected alternatives:
+
+- applying any custom colour as typed: text could become unreadable, so it is applied only when it reads at WCAG AA
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -752,6 +920,28 @@ The "Start page" personal setting: a titled card with a radio group of the pages
 
 Usage: `<UiStartPageSetting>` (demo page: [UiStartPageSetting, UiSetAsStartPage, startPageTarget](examples.md#uistartpagesetting-uisetasstartpage-startpagetarget)).
 
+**Why**
+
+People work from different pages, so each can choose which one the app opens after login, without a deep link being overridden.
+
+Use it in personal settings, with `startPageTarget` in the router to apply the value only at the app root. Store the
+value per user on the server so it follows them between devices. To set the current page in one click, use
+`UiSetAsStartPage`.
+
+Requirements (each proved by a test):
+
+- R1: Is a radio group labelled and described by its texts; a disabled choice stays visible and cannot be picked. (`tests/startPage.test.ts`)
+- R2: A pick updates the model and calls save. (`tests/startPage.test.ts`)
+- R3: When save fails the previous choice returns and an alert says so. (`tests/startPage.test.ts`)
+- R4: Picking the already chosen page keeps its saved filters and saves nothing. (`tests/setAsStartPage.test.ts`)
+- R5: Embedded drops the card frame and keeps the legend for assistive technology. (`tests/startPage.test.ts`)
+
+Accessibility: Native radio group in a fieldset with a legend; keyboard: Tab reaches the group once, arrows move and select, Space or Enter selects.
+
+Rejected alternatives:
+
+- storing a URL as the start page: a stored choice id and allow-listed query keys cannot redirect off-site
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `choices` | `readonly StartPageChoice[]` |  | yes |
@@ -769,6 +959,26 @@ Events: `update:modelValue`
 "Make this my start page", for the header or overflow area of any page. `page` is the choice id of this page (the same ids as `UiStartPageSetting`), `query` the page's current query and `queryKeys` the keys that count as part of the page (its filters): only those are stored, as one string `page?key=value` (see `encodeStartPage`), never a URL, so nothing can redirect off-site. `saved` is the stored value (the same one the settings card edits). When it is this page with the same filters the button reads `activeLabel` and is pressed (`aria-pressed`), and the action becomes an undo: `save(null)` clears it. `save(value)` stores per user on the server; while it runs the button is busy, when it throws `errorText` shows as an alert and `error` is emitted, after a save `saved` is emitted and `savedText` / `clearedText` is announced in a polite live region. Texts come from the app's own i18n.
 
 Usage: `<UiSetAsStartPage>` (demo page: [UiStartPageSetting, UiSetAsStartPage, startPageTarget](examples.md#uistartpagesetting-uisetasstartpage-startpagetarget)).
+
+**Why**
+
+Setting the start page is easiest from the page itself, with its current filters, instead of finding it in a settings list.
+
+Use it in the header or overflow area of a page that can be a start page, with the same ids and stored value as
+`UiStartPageSetting`. To keep several pages one click away, use pins (`UiPinToggle`).
+
+Requirements (each proved by a test):
+
+- R1: Saves this page with only its allowed filters, never a URL, and announces it. (`tests/setAsStartPage.test.ts`)
+- R2: When this page with these filters is saved it is pressed and labelled so, and pressing again clears it. (`tests/setAsStartPage.test.ts`)
+- R3: The same page with different filters is not shown as pressed. (`tests/setAsStartPage.test.ts`)
+- R4: A failed save shows an alert and emits error, not saved. (`tests/setAsStartPage.test.ts`)
+
+Accessibility: Toggle button with aria-pressed, a changing label and a polite status; keyboard: Enter or Space saves or clears.
+
+Rejected alternatives:
+
+- storing the page URL: a stored choice id and allow-listed query keys cannot redirect off-site
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -842,6 +1052,27 @@ Events: `toggle`
 Whether a pin can still open: the page exists and the user may open it (`gone`: no longer exists).
 
 Usage: `<UiPinnedLinks>` (demo page: [UiPinToggle, UiPinnedLinks, usePins](examples.md#uipintoggle-uipinnedlinks-usepins)).
+
+**Why**
+
+Pinned pages kept one click away need to be renamed, reordered and removed easily, and a pin the user can no longer open must not stay as a dead link or vanish silently.
+
+Use it in the top bar or the nav drawer with `usePins`, and `UiPinToggle` on the pages that can be pinned. Do not use it
+for the app's own menu (`UiNav`).
+
+Requirements (each proved by a test):
+
+- R1: Shows the pins in order as links in a labelled nav and marks the current page. (`tests/pinnedLinks.test.ts`)
+- R2: A pin's menu renames, moves and unpins it, and focus stays on a sensible control afterwards. (`tests/pinnedLinks.test.ts`)
+- R3: A forbidden pin is hidden and a gone one greyed; gone pins are removed only when the user asks. (`tests/pinnedLinks.test.ts`)
+- R4: Arrow keys, Home and End step between the links and Enter still opens the page. (`tests/pinnedLinks.test.ts`)
+- R5: Collapsed, it is one button named by the current pin, and Escape closes the open menu first, then the list. (`tests/pinnedLinks.test.ts`)
+
+Accessibility: Navigation landmark of links with a disclosure menu per pin; keyboard: Tab goes link, menu button, next link; arrows, Home and End move between links; Escape closes.
+
+Rejected alternatives:
+
+- dropping a pin the user cannot open: a role can come back, and the user should decide what is removed
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -922,6 +1153,25 @@ Page build, server build and API revision kept apart, a poll that notices a new 
 Which build runs where: the `page` (the code this tab loaded), the `server` and the `api` revision, each its own row with version, build and date. The API is a separate contract and is never compared with the page. When the page and the server differ the row says so in words ("Differs from the server"), not by colour.
 
 Usage: `<UiVersionInfo>` (demo page: [UiVersionInfo, UiUpdatePrompt, UiWhatsNew, useUpdateCheck](examples.md#uiversioninfo-uiupdateprompt-uiwhatsnew-useupdatecheck)).
+
+**Why**
+
+When something looks wrong, a user or developer has to see which build runs where: the loaded page, the server and the API can each be different.
+
+Use it in an About dialog or a diagnostics page. To tell the user that a newer build is available, use
+`UiUpdatePrompt`.
+
+Requirements (each proved by a test):
+
+- R1: Shows page, server and API as separate rows with version and build. (`tests/shell.test.ts`)
+- R2: Says in words whether the page matches the server, also for two builds of one version. (`tests/shell.test.ts`)
+- R3: The API revision is never compared with the page. (`tests/shell.test.ts`)
+
+Accessibility: Labelled section with a description list; a difference is text, not colour; keyboard: No controls of its own.
+
+Rejected alternatives:
+
+- comparing the API revision with the page: the API is a separate contract with its own numbering
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -2966,6 +3216,27 @@ The short guide of one screen: a title, a few numbered steps and an optional lin
 
 Usage: `<UiScreenGuide>` (demo page: [UiScreenGuide](examples.md#uiscreenguide)).
 
+**Why**
+
+A newcomer needs a few steps on the screen itself, and someone who knows them has to be able to put them away and get them back.
+
+Use it for a short how-to of one screen, a few steps at most, with a link to longer help. Do not use it for warnings the
+user must not hide.
+
+Requirements (each proved by a test):
+
+- R1: Shows the title, numbered steps and an optional help link in a region named by the title. (`tests/screenGuide.test.ts`)
+- R2: Hiding is remembered per screen, and a Show the guide button brings it back. (`tests/screenGuide.test.ts`)
+- R3: Focus moves to the show button on hide and to the guide on show. (`tests/screenGuide.test.ts`)
+- R4: Renders on the server without reading storage and hydrates without a mismatch. (`tests/screenGuide.test.ts`)
+- R5: Blocked or unknown storage values leave the guide shown and never throw. (`tests/screenGuide.test.ts`)
+
+Accessibility: Labelled region with a hide button named after the guide; keyboard: Tab to the buttons and link; Enter or Space hides or shows.
+
+Rejected alternatives:
+
+- reading the stored choice during setup: a server-rendered page would then mismatch on hydration
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `screen` | `string` |  | yes |
@@ -3581,6 +3852,20 @@ Renders its slot (and so starts the slot's requests) only when the section is ab
 
 Usage: `<UiLazySection>` (demo page: [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](examples.md#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection)).
 
+**Why**
+
+A long page should not start the requests of sections the user has not scrolled to, and should not jump when they appear.
+
+Use it around a heavy section low on a page, with a `height` close to the real one. Do not use it for content that must
+be found by in-page search or read right away: it is not in the page until it scrolls near.
+
+Requirements (each proved by a test):
+
+- R1: Holds the given height, hidden from assistive technology, and renders the slot when it nears the viewport. (`tests/listHelpers.test.ts`)
+- R2: Renders at once where IntersectionObserver is missing. (`tests/listHelpers.test.ts`)
+
+Accessibility: No role; the placeholder is hidden from assistive technology; keyboard: No controls of its own.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `height` | `number` | `320` |  |
@@ -3635,6 +3920,28 @@ A figure with its label, counts that also filter, and a cover for a region that 
 One figure on a dashboard: a label, a big value and an optional note under it (a period, a change). By default it is a plain labelled group, so a screen reader hears "Open orders, 12, since Monday" in order. `attention` marks a figure that needs a look (a thicker, bold border; the state is also text for assistive technology), `loading` shows a placeholder for the value, `error` replaces it with the message. Slots: `icon` (beside the label), `caption` (replaces `note`; chips, a sparkline) and `default` (below the caption; chips) and `actions` (a footer row). `valueTestid` sets a `data-testid` on the value. Customize with `--ui-stat-radius`. `variant="header"`: the `icon` slot is a tonal avatar and the label a title row above the value. The accent comes from `--ui-stat-accent` (default: the text colour); `attention` switches it to `--ui-stat-attention-accent` (default `--ui-error`), and an `error` message uses `--ui-stat-error-accent`. In forced colours the avatar gets a border. Interactive: `href` makes the whole card a link (`<a>`); a `click` listener or `pressed` makes it a button (`<button type="button">`), and `pressed` adds `aria-pressed` for a card that filters a list (the active card gets an inset border and a tint, not only a colour). The name is read from the content: label, value, note. In these modes the `actions` slot is not rendered (a link or button inside another is invalid: put actions beside the card) and `caption` and `default` must hold plain text only, no links or buttons. There is no `to`: for a router link, pass the resolved URL as `href` and handle the click.
 
 Usage: `<UiStatCard>` (demo page: [UiStatCard, UiSummaryChips, UiBusyOverlay](examples.md#uistatcard-uisummarychips-uibusyoverlay)).
+
+**Why**
+
+A dashboard figure has to be read as label, value and note together, show loading, errors and "needs attention" in more than colour, and sometimes open or filter what it counts.
+
+Use it for one figure on a dashboard. Put actions beside an interactive card, not inside it: a control inside a link or
+button is invalid. Do not use it for a row of filter chips (`UiSummaryChips`).
+
+Requirements (each proved by a test):
+
+- R1: Without a link or action it is a group named by its label, showing the value and note. (`tests/dashboardParts.test.ts`)
+- R2: Attention is also stated in text, loading sets aria-busy and an error is an alert. (`tests/dashboardParts.test.ts`)
+- R3: With href the whole card is a link named by label, value and note, without the actions slot. (`tests/dashboardParts.test.ts`)
+- R4: With pressed it is a button with aria-pressed; with only a click listener it is a plain button. (`tests/dashboardParts.test.ts`)
+- R5: An interactive card is at least 44 px, has a focus ring and a pressed style that is not only a colour. (`tests/dashboardParts.test.ts`)
+- R6: The header variant puts the icon and label above the value and stays visible in forced colours. (`tests/dashboardParts.test.ts`)
+
+Accessibility: Labelled group, link or toggle button, chosen by the props; keyboard: An interactive card takes focus; Enter follows a link, Enter or Space presses a button.
+
+Rejected alternatives:
+
+- a `to` prop for router links: pass the resolved URL as href and handle the click, so no router is needed
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |

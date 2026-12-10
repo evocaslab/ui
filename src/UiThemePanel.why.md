@@ -1,0 +1,44 @@
+---
+component: UiThemePanel
+status: stable
+since: "0.66.0"
+why: >-
+  Users want more than light or dark (named presets, an accent, their own colours), and a free colour choice must never
+  leave the page unreadable.
+requirements:
+  - id: R1
+    text: Starts on the app's brand default, writes the choice to the page and remembers it for the next mount.
+    test: tests/themePanel.test.ts
+  - id: R2
+    text: Lists only the allowed presets of the current mode, and follows the system live in system mode.
+    test: tests/themePanel.test.ts
+  - id: R3
+    text: A custom accent or background that fails AA is not applied; the panel says why and can offer a passing colour.
+    test: tests/themePanel.test.ts
+  - id: R4
+    text: Reset returns to the brand default, forgets the stored choice and emits reset.
+    test: tests/themePanel.test.ts
+  - id: R5
+    text: Every preset and swatch has a visible name and every control stays in the tab order.
+    test: tests/themePanel.test.ts
+  - id: R6
+    text: A head script can paint the remembered choice before the app starts.
+    test: tests/themePanelInitScript.test.ts
+  - id: R7
+    text: Speaks English, Ukrainian and Russian and takes single text overrides.
+    test: tests/themePanel.test.ts
+a11y:
+  pattern: Named region of native radio groups and colour inputs with a polite warning
+  keyboard: Tab reaches each radio group once, arrows choose; Tab moves between the other controls
+consumers: []
+static_twin: none
+alternatives_rejected:
+  - { option: applying any custom colour as typed, reason: "text could become unreadable, so it is applied only when it reads at WCAG AA" }
+sources:
+  - https://www.w3.org/WAI/ARIA/apg/patterns/radio/
+---
+
+Use it on a settings page when the app lets users personalise colours. If light, dark or system is all that is needed,
+use `UiThemeSwitch`.
+
+Add `themePanelInitScript` to the page head to avoid a flash of the default colours.
