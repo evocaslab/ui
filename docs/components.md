@@ -2320,6 +2320,22 @@ Wraps a table row, card, map point or tag so that an extra actions menu opens on
 
 Usage: `<UiContextActions>` (demo page: [UiContextActions, UiContextMenu, useContextActions, UiClusterBadge](examples.md#uicontextactions-uicontextmenu-usecontextactions-uiclusterbadge)).
 
+**Why**
+
+Rows, cards, map points and tags need extra actions without more buttons on screen. The wrapper adds right click, long press and the context-menu key, and keeps a visible "more" button because a hidden gesture is never the only path.
+
+Use it to wrap one thing that has secondary actions. Do not use it where the actions are the main task; show them as
+buttons or with UiRowActions.
+
+Requirements (each proved by a test):
+
+- R1: Opens on right click, on a 500 ms touch long press that does not also click, and by context-menu key or Shift+F10. (`tests/contextActions.test.ts`)
+- R2: A long press is cancelled by movement, an early release or a second finger. (`tests/contextActions.test.ts`)
+- R3: A visible, named "more" button reaches the same menu. (`tests/contextActions.test.ts`)
+- R4: A disabled wrapper leaves the browser menu alone and shows no "more" button. (`tests/contextActions.test.ts`)
+
+Accessibility: WAI-ARIA menu opened from a wrapper, with a visible menu button; keyboard: Context-menu key or Shift+F10 on the focused wrapper; Enter or Space on the "more" button.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `items` | `readonly RowActionItem[]` |  | yes |
@@ -2337,6 +2353,22 @@ Slots: `default`
 A menu of actions at a point (`point`, viewport coordinates), opened by `UiContextActions` or by your own trigger through `useContextActions`. `v-model:open` shows it; `items` are the same `RowActionItem`s as `UiRowActions` (a `destructive` one is last, after a separator). role=menu with role=menuitem buttons and links; focus moves to the first enabled item when it opens. Arrow keys, Home and End move (wrapping), Escape closes and returns focus to the element that was focused before, Tab closes (focus never leaves into the page behind it), a press outside closes, choosing an item runs it and closes. The panel stays inside the viewport. `label` names the menu.
 
 Usage: `<UiContextMenu>` (demo page: [UiContextActions, UiContextMenu, useContextActions, UiClusterBadge](examples.md#uicontextactions-uicontextmenu-usecontextactions-uiclusterbadge)).
+
+**Why**
+
+A menu opened at a point needs its own focus, key and dismissal handling. It is a separate part so that any trigger, not only the UiContextActions wrapper, can open the same accessible menu.
+
+Use it when you place the trigger yourself, for example on a map point. For an element on the page use
+UiContextActions, which brings the triggers and the "more" button. Do not use it for site navigation.
+
+Requirements (each proved by a test):
+
+- R1: Is a named role=menu that focuses its first enabled item and has no axe violations. (`tests/contextActions.test.ts`)
+- R2: Arrow keys move and wrap, skipping disabled items; Home and End jump to the ends. (`tests/contextActions.test.ts`)
+- R3: Escape closes it and returns focus; Tab and a press outside close it. (`tests/contextActions.test.ts`)
+- R4: Destructive items come last after a separator, a disabled item never runs, and items are at least 44 px high. (`tests/contextActions.test.ts`)
+
+Accessibility: WAI-ARIA menu; keyboard: Arrow keys, Home, End, Enter or Space, Escape, Tab.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -2789,6 +2821,22 @@ What the app did, newest first: each entry shows its level as a word and an icon
 
 Usage: `<UiActivityLog>` (demo page: [UiStatusBar, UiActivityLog](examples.md#uistatusbar-uiactivitylog)).
 
+**Why**
+
+An app has to show what it is doing. The log keeps its messages newest first, with the level, time and source, so a person can read an error later and copy it into a bug report.
+
+Use it for the messages an app collects about its own work, next to a status bar that announces new ones. Do not rely
+on it to announce anything, and do not use it for the audit trail of who changed which item.
+
+Requirements (each proved by a test):
+
+- R1: Lists the entries newest first by time and shows each level as a word with a decorative icon. (`tests/activityComponents.test.ts`)
+- R2: Filters by level through a radio group with counts, and copies the filtered entries as text. (`tests/activityComponents.test.ts`)
+- R3: Offers Dismiss on an open error, Dismiss all errors only while one is open, and Clear only when clearable. (`tests/activityComponents.test.ts`)
+- R4: Is a named region and not a live region. (`tests/activityComponents.test.ts`)
+
+Accessibility: Named region with a radio group filter, an ordered list and native details disclosures; keyboard: Arrow keys move between levels; Enter or Space activates the buttons and opens Details.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `entries` | `readonly ActivityEntry[]` |  | yes |
@@ -3062,6 +3110,21 @@ A screen's "Refresh" button with an auto-refresh choice beside it (off, every mi
 
 Usage: `<UiRefreshButton>` (demo page: [UiRefreshButton, useAutoRefresh](examples.md#uirefreshbutton-useautorefresh)).
 
+**Why**
+
+Refresh with an optional auto-refresh interval was one of the pieces apps had copied from each other. This one remembers the choice, pauses while loading or hidden and can say how old the data is.
+
+Use it above data that can go stale while the page is open. Do not add it to data that already updates by push.
+
+Requirements (each proved by a test):
+
+- R1: Emits refresh on click, is disabled while loading and has a labelled native select for the interval. (`tests/utilities.test.ts`)
+- R2: Ticks at the chosen interval, remembers the choice, and skips a tick while busy or hidden. (`tests/utilities.test.ts`)
+- R3: Says how long ago the data was updated. (`tests/utilities.test.ts`)
+- R4: After a click it announces the update time politely, and not after later updates. (`tests/savedViewAutoRefresh.test.ts`)
+
+Accessibility: Button and native select, with a polite status; keyboard: Enter or Space refreshes; arrow keys change the interval.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `loading` | `boolean` | `false` |  |
@@ -3156,6 +3219,27 @@ The shown filters of a list (`list.shownFilters`: all of them unless the user ch
 
 Usage: `<UiFiltersPanel>` (demo page: [UiFiltersPanel, UiQuickFilters, UiViewMenu](examples.md#uifilterspanel-uiquickfilters-uiviewmenu)).
 
+**Why**
+
+A flat toolbar with search, filters, views, sort, layout and columns side by side read as one long line. All filters now sit in one disclosure with a count, and the active ones stay visible as removable chips.
+
+Use it with a list definition that has filters; UiListToolbar already includes it. Do not use it for the few common
+filters people click many times a day, which belong in UiQuickFilters.
+
+Requirements (each proved by a test):
+
+- R1: Holds every shown filter in one disclosure, with fields by filter kind. (`tests/listToolbar.test.ts`)
+- R2: Shows the number of active filters and removable chips, and clears them all. (`tests/listToolbar.test.ts`)
+- R3: A facet filter cycles off, is, is not, off, shows counts and keeps the URL in step. (`tests/facets.test.ts`)
+- R4: A filter with loader options loads them when the panel first opens, and offers Try again on an error. (`tests/filterOptions.test.ts`)
+- R5: Escape closes the panel and returns focus to the Filters button. (`tests/listToolbar.test.ts`)
+
+Accessibility: Native details disclosure with fieldsets; a bottom sheet under 600 px; keyboard: Enter or Space opens it; Tab moves through the fields; Escape closes it.
+
+Rejected alternatives:
+
+- keeping a consumer app's local patched toolbar: the fix belongs in the shared parts
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `list` | `List<R>` |  | yes |
@@ -3169,6 +3253,21 @@ One-click chips for the quick filters a list definition names (`quickFilters`: "
 
 Usage: `<UiQuickFilters>` (demo page: [UiFiltersPanel, UiQuickFilters, UiViewMenu](examples.md#uifilterspanel-uiquickfilters-uiviewmenu)).
 
+**Why**
+
+Common filters such as "Mine" or "Needs review" should take one click, not a trip into the filters panel. The list definition names them and each chip shows its row count.
+
+Use it for a handful of fixed filter sets that people reach for often. For free choice use UiFiltersPanel, and for
+sets a user names themselves use saved filters in UiSavedViewsMenu.
+
+Requirements (each proved by a test):
+
+- R1: Each chip is a toggle button with a count; a first click sets its filters and a second one clears them. (`tests/quickFilters.test.ts`)
+- R2: Renders nothing when the definition has no quick filters. (`tests/quickFilters.test.ts`)
+- R3: Sits in the toolbar's find group with no axe violations. (`tests/quickFilters.test.ts`)
+
+Accessibility: Named group of toggle buttons with aria-pressed; keyboard: Tab to the group; Enter or Space toggles a chip.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `list` | `List<R>` |  | yes |
@@ -3178,6 +3277,25 @@ Usage: `<UiQuickFilters>` (demo page: [UiFiltersPanel, UiQuickFilters, UiViewMen
 The layout switch (table, cards, board, then the app's `definition.views`) and the options of the current layout (density; the column chooser for a table; a sort control in card layouts, and in every layout with `definition.sorts` (named orders first, then columns); the row height with `definition.table.rowHeights`; "Group by" with `definition.groupBy` in the table and cards; a pin choice per column with `definition.table.sticky`) as two labelled groups. From 820 px they sit on one line; below it they fold into one "View" menu. The pressed layout is `list.view` and a click calls `list.setView`, so with `definition.urlView` it is written to the URL too. With a layout registry (`definition.layouts`) the layout group shows one button per registered layout, and the options group only the settings the current layout declares (table: columns, density; cards: card size; see `ListLayoutOption`), each still needing what its definition key asks for. `UiListToolbar` includes it; it also stands alone. When the chosen order has a `help` (a named sort's or a column's), an info button (`UiHelpHint`) after the sort control shows it. Slots, empty by default: `summary-icon` (before "View") and `extra` (after the groups, e.g. a saved-views menu).
 
 Usage: `<UiViewMenu>` (demo page: [UiFiltersPanel, UiQuickFilters, UiViewMenu](examples.md#uifilterspanel-uiquickfilters-uiviewmenu)).
+
+**Why**
+
+A flat toolbar read as one long line. The layout switch and the options of the current layout form their own two groups, on one line when wide and folded into one "View" menu when narrow.
+
+Use it with a list definition that has more than one layout or layout options; UiListToolbar already includes it. For a
+page without a list engine use UiLayoutToggle.
+
+Requirements (each proved by a test):
+
+- R1: Keeps the groups open from 820 px and folds them into a closed View menu below that. (`tests/listToolbar.test.ts`)
+- R2: Shows only the options the current layout supports. (`tests/listToolbar.test.ts`)
+- R3: Choosing a layout writes it to the URL and remembers it when the definition uses the URL view. (`tests/listLayoutUrl.test.ts`)
+
+Accessibility: Two named groups of toggle buttons and selects, in a native details disclosure when narrow; keyboard: Tab or arrow keys inside a toolbar group; Enter or Space presses a button or opens the menu.
+
+Rejected alternatives:
+
+- keeping a consumer app's local patched toolbar: the fix belongs in the shared parts
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -3238,6 +3356,22 @@ Slots: `slotName`, ``view-${view}``, `cell`, `actions`, `expand`, `card`, `map`,
 The saved views of a list in one disclosure: apply one, save the current search, sort and filters under a name ("Save current view") or only the search and filters as a saved filter ("Save current filters"; applying it keeps the sort and layout), remove one after a confirmation. A saved filter shows a filter icon in its own tone (`--ui-list-saved-filter-tone`) and is named "Saved filter: <name>". Arrow keys move between the entries, Enter applies, Delete asks to remove. With `pins` (from `usePins`), each view gets a pin button and the form a "Save view and pin" button: the pin is `view:<list id>/<name>`, so it keeps the view's name, never its filters. `UiListToolbar` includes it; it also stands alone for a custom toolbar.
 
 Usage: `<UiSavedViewsMenu>` (demo page: [UiListToolbar, UiListView](examples.md#uilisttoolbar-uilistview)).
+
+**Why**
+
+People set up the same search, sort and filters again and again. They save them under a name here, as a whole view or as a filter set that keeps the current sort and layout.
+
+Use it on a list a person returns to with their own settings; UiListToolbar already includes it. For sets the app
+itself names for everyone use UiQuickFilters.
+
+Requirements (each proved by a test):
+
+- R1: Saves the current query under a name and applies a saved view. (`tests/savedViewsMenu.test.ts`)
+- R2: Arrow keys move between the entries and Enter applies; removing, by button or Delete, asks first. (`tests/savedViewsMenu.test.ts`)
+- R3: A saved filter stores only the search and filters, and applying it keeps the sort and the layout. (`tests/savedFilters.test.ts`)
+- R4: With pins, a view is pinned and unpinned by its name, never by its filters. (`tests/viewPins.test.ts`)
+
+Accessibility: Native details disclosure with a list of buttons and an inline remove confirmation; keyboard: Arrow keys between entries, Enter applies, Delete asks to remove.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -3387,6 +3521,22 @@ The header of a list with bulk selection: a page checkbox (indeterminate when on
 
 Usage: `<UiSelectionBar>` (demo page: [UiSelectionBar, UiAvatar](examples.md#uiselectionbar-uiavatar)).
 
+**Why**
+
+Bulk selection needs one header that says how much is selected and what can be done with it. It came from an app so that others do not rebuild the page checkbox, the select-all-matching step and the warnings.
+
+Use it above a list whose rows can be selected for a bulk action. Do not use it where there is nothing to do with
+more than one row.
+
+Requirements (each proved by a test):
+
+- R1: The page checkbox is named by what it will do and is indeterminate when only some rows are selected. (`tests/selection.test.ts`)
+- R2: Offers all matching rows only for a full page with more rows, and Clear and the actions only with a selection. (`tests/selection.test.ts`)
+- R3: Says when all matching rows are selected, warns when that is stale, and has no axe violations. (`tests/selection.test.ts`)
+- R4: Keeps 44 px targets. (`tests/selection.test.ts`)
+
+Accessibility: Named checkbox with a polite count status and buttons; keyboard: Space toggles the page checkbox; Tab reaches the buttons and bulk actions.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `page` | `"all" \| "some" \| "none"` |  | yes |
@@ -3451,6 +3601,21 @@ A page section that loads on its own (placeholder, error with retry, content) an
 One section of a page that loads on its own: a placeholder of about the content's size while the first answer is pending (a labelled spinner joins it after 200 ms, so a fast load never flashes it), an error with a retry button when there is none, else the default slot. Data already on screen stays while it renews: pass `pending` only for a section without data. `error` is a message or an `Error`; the `error` slot (scope `{ message }`) replaces its text and the `hint` slot adds help under it; the `icon` slot puts an icon before the error text. `testid` sets `data-testid` to `<testid>-skeleton` on the placeholder and `<testid>-error` on the error box (it wins over a `data-testid` attribute). The wrapper is `aria-busy` and announces `label` as a polite status. Replace the placeholder with the `skeleton` slot. Attributes (a `data-testid`, a class) go on the placeholder and on the error box, not on the content.
 
 Usage: `<UiLoadSection>` (demo page: [UiLoadSection, UiListPager](examples.md#uiloadsection-uilistpager)).
+
+**Why**
+
+Sections of a page answer at different speeds and fail on their own. Each one shows its own placeholder, error with retry and content, and a fast load never flashes a spinner.
+
+Use it around one part of a page that has its own request. Pass pending only while the section has no data, so data on
+screen stays during a refresh. For a list engine use UiListState instead.
+
+Requirements (each proved by a test):
+
+- R1: Shows a busy, announced placeholder while pending. (`tests/loadPager.test.ts`)
+- R2: Shows an error with Retry, which wins over pending. (`tests/loadPager.test.ts`)
+- R3: Shows the content when loaded, with 44 px targets and reduced motion handled in the CSS. (`tests/loadPager.test.ts`)
+
+Accessibility: aria-busy region with a polite status; an alert with a Retry button on error; keyboard: Tab to Retry; Enter or Space activates it.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -3540,6 +3705,19 @@ The cards / table switch of a list screen as a group of toggle buttons; `v-model
 
 Usage: `<UiLayoutToggle>` (demo page: [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](examples.md#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection)).
 
+**Why**
+
+A page that manages its own table still needs the cards or table switch. This is only that switch, a group of toggle buttons bound with v-model, with no list engine behind it.
+
+Use it on a screen that holds the layout itself. With a list definition use UiViewMenu, which also shows the options
+of the current layout.
+
+Requirements (each proved by a test):
+
+- R1: Is a group of pressed buttons that switches the model between cards and table. (`tests/listHelpers.test.ts`)
+
+Accessibility: Group of toggle buttons with aria-pressed; keyboard: Tab to a button; Enter or Space presses it.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `model-value` | `string` |  | yes |
@@ -3551,6 +3729,26 @@ Events: `update:modelValue`
 The sort levels of a list as chips: a click flips the direction, the remove button drops a level, the select adds one. With several levels each chip shows its place (1, 2, 3) and "earlier" / "later" buttons move it; the first level has no "earlier" and the last no "later", and focus follows the moved level. `v-model` is the ordered levels; `fields` are the fields that can be sorted and `label` names one. `help` describes a field (empty or undefined for none): each chip of a described field gets an info button (`UiHelpHint`).
 
 Usage: `<UiSortChips>` (demo page: [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](examples.md#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection)).
+
+**Why**
+
+Lists need sorting by several fields in an order the person can see and change. Each level is a chip that flips direction, moves or is removed, with buttons so that reordering never needs dragging.
+
+Use it for an ordered list of sort levels, for example in the order slot of UiListToolbar. For a single sort order use
+the sort control in UiViewMenu or the table headers.
+
+Requirements (each proved by a test):
+
+- R1: Flips and adds levels, and removes one only when there are several. (`tests/listHelpers.test.ts`)
+- R2: Reorders levels by button. (`tests/listHelpers.test.ts`)
+- R3: Keeps focus on the moved level. (`tests/listHelpers.test.ts`)
+
+Accessibility: Chips made of buttons, with a named select to add a level; keyboard: Tab to a button; Enter or Space activates; focus follows a moved level.
+
+Rejected alternatives:
+
+- drag as the only way to reorder: no keyboard path
+- a bare "+" button to add a level: it does not say what it adds
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -3608,6 +3806,22 @@ The activity log every app shares, fed by a small cursor-based adapter: time in 
 The activity log every app shares: who did what to which item, and when, newest first. Built on the list parts: `UiListToolbar` (search and the filters panel), `UiListView` (the table, the loading, empty and error states, and a details disclosure per row) and a "Load older entries" button for the cursor pages. Feed it with `useAuditLog(adapter, { timeZone, locale, pageSize })`. The adapter is small, plain and cursor based: - `fetch({ q, filters, exclude, from?, to?, cursor, limit })` returns `{ rows, facets?, next }`. `filters` and `exclude` hold actor ids, action keys and entity types; `from`/`to` are the chosen time range's first and last day ("YYYY-MM-DD", inclusive, in the log's zone); `cursor` is null for the newest page, else the last `next`. A row is `{ id, at (ISO instant), actor { id, label }, action, entity { type, id, label }, details? }`; `details` is a sentence or field -> value pairs. `facets` per field is `[{ value, label?, count }]`: the filter options with counts within the other filters. - `actionLabel` and `entityTypeLabel`: a function or a map from the app's i18n; an unknown key shows as itself. - `itemHref(entityType, entityId)`: the item's link, or undefined for a plain label (deleted, not viewable). Times show with `Intl.DateTimeFormat` in the given zone inside `<time datetime>`. Filters: actor, action, item type (facets with counts, each click cycles off, is, is not) and the time range (relative presets or From/To). Texts (auditLabel, auditTime, auditActor, auditAction, auditEntity, auditEntityType, auditDetails, auditNoDetails, auditEmpty, auditLoadMore, auditLoadingMore, auditShown, auditEnd) come from `uiShellConfigKey`.
 
 Usage: `<UiAuditLog>` (demo page: [UiAuditLog, useAuditLog](examples.md#uiauditlog-useauditlog)).
+
+**Why**
+
+Every app needs the same activity log of who did what to which item and when. It is built once on the list parts, and an app only supplies an adapter that fetches pages and names actions and item types.
+
+Use it for a server-side record of actions that is paged by cursor and filtered by actor, action, item type and time.
+Do not use it for the messages of the running app, which UiActivityLog holds.
+
+Requirements (each proved by a test):
+
+- R1: Shows the time in the given zone, the actor, the action and the item, as a link only when the adapter gives one. (`tests/auditLog.test.ts`)
+- R2: Loads older entries by cursor and says when the end is reached; an answer to an older query is dropped. (`tests/auditLog.test.ts`)
+- R3: Shows the loading, empty and error states, and Try again reloads. (`tests/auditLog.test.ts`)
+- R4: Offers facet filters with counts as keyboard buttons, and a time range of days in the zone. (`tests/auditLog.test.ts`)
+
+Accessibility: Labelled region with a table, disclosure rows and facet toggle buttons; keyboard: Tab through search, filters and rows; Enter or Space opens details; j and k move between rows in the table.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -3832,6 +4046,22 @@ A scrolling box that zooms and pans the picture in its default slot (an `<svg>` 
 
 Usage: `<UiZoomBox>` (demo page: [UiZoomBox, useDiagramZoom](examples.md#uizoombox-usediagramzoom)).
 
+**Why**
+
+A large SVG diagram needs zooming and panning with mouse, touch and keyboard. This box does it without a library and prints the whole picture unzoomed.
+
+Use it for an SVG with a viewBox that is bigger than its place on the page; the picture needs its own text
+alternative. Do not use it for charts, which have their own frame and zoom.
+
+Requirements (each proved by a test):
+
+- R1: Is a focusable group named by the title or a default name, with named zoom buttons that stop at the limits. (`tests/zoomBox.test.ts`)
+- R2: Plus, minus and 0 zoom and reset, and arrow keys pan only while zoomed and only on the box itself. (`tests/zoomBox.test.ts`)
+- R3: Ctrl + wheel, double click, drag and pinch zoom or pan; a plain wheel does not zoom. (`tests/zoomBox.test.ts`)
+- R4: Prints unzoomed and restores the zoom afterwards. (`tests/zoomBox.test.ts`)
+
+Accessibility: Focusable named group with icon buttons and a polite zoom level; keyboard: Plus or equals zooms in, minus out, 0 resets; arrow keys pan while zoomed.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `title` | `string \| undefined` |  |  |
@@ -3863,6 +4093,25 @@ Tasks sorted into named quadrants (an Eisenhower matrix) with move buttons, done
 A board of tasks sorted into named quadrants (an Eisenhower matrix). Each quadrant is a labelled group with a count and an "Add task" button. Every item has a done checkbox and "Move to <quadrant>" buttons, so the keyboard path is complete; dragging an item onto another quadrant (HTML5 drag and drop) is only a shortcut on top of it. The board keeps no state: it emits `move` ({id, from, to}), `toggle-done` ({id, done}) and `add` (the quadrant key) and the parent updates `items`. Slots: `item` (scope `{ item }`, replaces the title) and `focus` (scope `{ item }`). With `focus` set, a line "Do this first" shows the first not-done item of the first quadrant. Quadrants stack on a phone and form a 2x2 grid from 40rem. With `add-title` the "Add task" button opens an inline title field in its quadrant instead of emitting `add`: Enter emits `create` ({quadrant, title}, the title trimmed; an empty one is not sent), Escape cancels, and both put focus back on the button. To show the rows of a list engine (so the toolbar's search and filters apply), map them with `useQuadrantItems(list, toItem)`.
 
 Usage: `<UiQuadrantBoard>` (demo page: [UiQuadrantBoard](examples.md#uiquadrantboard)).
+
+**Why**
+
+A task matrix such as the Eisenhower one must work without dragging. This board moves items with buttons, so the keyboard path is complete and dragging is only a shortcut, and it keeps no state of its own.
+
+Use it for tasks sorted into a few named quadrants, where the parent updates the items from the events. Do not use it
+for a workflow with many columns or for a plain list.
+
+Requirements (each proved by a test):
+
+- R1: Shows labelled quadrants with counts and empty text and has no axe violations. (`tests/quadrantBoard.test.ts`)
+- R2: Moves an item with a keyboard-reachable button and also by drag and drop onto another quadrant. (`tests/quadrantBoard.test.ts`)
+- R3: With add-title, Enter creates a task with the trimmed title and Escape cancels; focus returns to Add task. (`tests/quadrantBoard.test.ts`)
+
+Accessibility: Labelled groups with move buttons and checkboxes; keyboard: Tab to checkboxes, Move to buttons and Add task; Enter adds and Escape cancels in the title field.
+
+Rejected alternatives:
+
+- drag and drop as the only way to move: no complete keyboard path
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |

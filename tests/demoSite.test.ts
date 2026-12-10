@@ -164,9 +164,9 @@ describe("docs site shell", () => {
   });
 
   it("shows no Why for a component without a record", async () => {
-    const { wrapper } = await open("/zoom-box");
-    expect(wrapper.find("main [data-catalog='UiZoomBox']").exists()).toBe(true);
-    expect(wrapper.find("main .why").exists()).toBe(false);
+    const { wrapper } = await open("/list-helpers");
+    expect(wrapper.find("main [data-catalog='UiDataTable']").exists()).toBe(true);
+    expect(wrapper.find("main [data-catalog='UiDataTable'] .why").exists()).toBe(false);
   });
 
   it("focuses the component filter on / outside a field, never inside one", async () => {
