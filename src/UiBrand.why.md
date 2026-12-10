@@ -1,0 +1,34 @@
+---
+component: UiBrand
+status: stable
+since: "0.56.0"
+why: >-
+  The brand mark of an app in the header or the menu: its logo, name, tagline and environment, shown the same way in
+  full and in the collapsed rail.
+requirements:
+  - id: R1
+    text: The logo is decorative and the name and environment are text
+    test: tests/shell.test.ts
+  - id: R2
+    text: Collapsed shows the logo while name and environment stay for assistive tech
+    test: tests/shell.test.ts
+  - id: R3
+    text: A tagline follows the name and is kept for assistive tech when collapsed
+    test: tests/shell.test.ts
+  - id: R4
+    text: While busy the logo is wrapped in the loader with a status label
+    test: tests/shell.test.ts
+  - id: R5
+    text: Its texts come from the shell config
+    test: tests/shell.test.ts
+a11y:
+  pattern: Text name beside a decorative logo; the environment is text, not only colour
+  keyboard: Not focusable; wrap it in your own home link
+consumers: []
+static_twin: none
+alternatives_rejected: []
+sources: []
+---
+
+Use it in the brand slot of UiAppShell or in a header. It is not a link by itself, so wrap it in the link to the home
+page when it should be one.

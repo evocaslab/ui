@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, effectScope, h, nextTick, ref } from "vue";
+import { VDialog } from "vuetify/components";
 
 import {
   DEFAULT_SHELL_TEXT,
@@ -149,6 +150,16 @@ describe("UiCommandPalette registry features", () => {
     expect(run).toHaveBeenCalledTimes(1);
     expect(open.value).toBe(false);
     expect(recents.ids.value).toEqual(["d", "c"]);
+  });
+
+  it("puts focus in the search field once it has opened", async () => {
+    const wrapper = mountAttached(UiCommandPalette, { props: { modelValue: true, commands: sample() }, global: { plugins: [vuetify()] } });
+    await flushPromises();
+    expect(document.activeElement).not.toBe(input());
+    // jsdom runs no transition, so Vuetify's `after-enter` is sent by hand.
+    wrapper.findComponent(VDialog).vm.$emit("afterEnter");
+    await flushPromises();
+    expect(document.activeElement).toBe(input());
   });
 
   it("gives focus back to the opener once it closes", async () => {
