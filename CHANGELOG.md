@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- The sign-in flow level over the credential parts: `UiSignInFlow` (password or passkey, second step or first enrolment
+  of a second factor, recovery codes), `UiTotpEnrol`, `UiPasskeyEnrol`, `UiRecoveryCodesStep`, and `UiStepUpHost` with
+  `createStepUp`. The app passes the calls (`SignInApi`) and the error sentences; the library fetches nothing. New shell
+  texts `signIn*`, `second*`, `enrol*` and `codes*`: an app that translates every `ShellText` key adds them.
 - Every exported component now has a "Why" record (`src/<Component>.why.md`: why it exists, requirements with their
   test, accessibility, rejected alternatives), shown in `docs/components.md` and on the docs site
   (B-261209-ui-why-records-every-component). A component without a record fails the tests.

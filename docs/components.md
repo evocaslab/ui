@@ -2164,6 +2164,196 @@ Accessibility:
 - Confirm stays disabled until the code is six digits, and while busy; the form is aria-busy. The error is text under the field.
 - The older-server notice is a status region that is always in the page, so its text is announced when it appears.
 
+## UiSignInFlow, UiStepUpHost
+
+The whole sign-in on one page (password or passkey, second step or first enrolment of a second factor, recovery codes) and the step-up dialog an app's request layer waits for. The app passes the calls and the error sentences; nothing is fetched here.
+
+### UiSignInFlow
+
+The sign-in page as one flow on one route: the password (or a passkey), then the second step or the first enrolment of a second factor, then the recovery codes, then `done` with the app's session. The calls are `api` (see `SignInApi`); `errorText` turns what a call threw into a sentence and `isExpired` says that the unfinished sign-in is gone, which starts over. The pending token stays in memory, never in the address. The page title, the `v-main` around the flow, the redirect after `done` and the translations stay with the app (`uiShellConfigKey`: `signIn*`, `second*`, `enrol*`, `codes*`). Slot `brand`: a logo above every step.
+
+Usage: `<UiSignInFlow>` (demo page: [UiSignInFlow, UiStepUpHost](examples.md#uisigninflow-uistepuphost)).
+
+**Why**
+
+An app with a second factor needs the same steps in the same order (password, second step or first enrolment, recovery codes); the library had the pieces, and each app wired the order, the focus and the expiry by itself.
+
+Use it as the content of the app's sign-in route. The app implements `SignInApi`, turns errors into sentences and, after
+`done`, goes where the person wanted to go (accepting only its own paths).
+
+Do not use it for sign-up or password reset, which are other flows.
+
+Requirements (each proved by a test):
+
+- R1: Goes from the password to the second step, enrolment or the end as the app's answer says. (`tests/signInFlow.test.ts`)
+- R2: Shows recovery codes before it reports the sign-in as done. (`tests/signInFlow.test.ts`)
+- R3: Starts over with a note when the app says the unfinished sign-in has expired. (`tests/signInFlow.test.ts`)
+- R4: A cancelled passkey prompt is not shown as an error. (`tests/signInFlow.test.ts`)
+
+Accessibility: One form or card per step with a page heading, alerts for failures and statuses for notes; keyboard: The first field or the heading takes focus on each step; Enter or Ctrl+Enter submits.
+
+Rejected alternatives:
+
+- one component per route: the pending token would have to travel in the address or a shared store
+- fetching inside the library: paths, tokens and error codes belong to the app
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `api` | `SignInApi<S>` |  | yes |
+| `error-text` | `(error: unknown) => string` |  | yes |
+| `is-expired` | `((error: unknown) => boolean) \| undefined` |  |  |
+| `fields` | `readonly SignInField[]` | (computed) |  |
+| `identifier-type` | `"email" \| "text"` | `"email"` |  |
+| `notice` | `string \| undefined` |  |  |
+| `enrol-kinds` | `readonly EnrolKind[]` | (computed) |  |
+| `recovery-filename` | `string \| undefined` |  |  |
+| `rp-id` | `string` | `""` |  |
+| `env` | `PasskeyEnvironment \| undefined` |  |  |
+
+Events: `done`
+
+Slots: `brand`
+
+### UiTotpEnrol
+
+The whole authenticator enrolment around `UiTotpSetup`: it calls `start` when it appears (with "Try again" when that fails), then `confirm` with the typed code. `errorText` turns what a call threw into the sentence to show; `failed` hands the app the same error (to leave the step when its token has expired); `enrolled` follows a confirmed code.
+
+Usage: `<UiTotpEnrol>` (demo page: [UiSignInFlow, UiStepUpHost](examples.md#uisigninflow-uistepuphost)).
+
+**Why**
+
+The setup card shows a secret it is given; fetching it, retrying and confirming the code were written again by every page that enrols an authenticator app.
+
+Use it in a security settings page or inside the sign-in flow.
+
+Requirements (each proved by a test):
+
+- R1: Fetches the secret when it appears and offers Try again when that fails. (`tests/signInFlow.test.ts`)
+- R2: Confirms the typed code and reports enrolled. (`tests/signInFlow.test.ts`)
+
+Accessibility: Form with a described image and a labelled code field; status while loading, alert on failure; keyboard: Enter in the code field confirms; Tab reaches Try again.
+
+Rejected alternatives:
+
+- drawing the QR code in the library: it would add a dependency; the app passes the SVG
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `start` | `() => Promise<TotpStart>` |  | yes |
+| `confirm` | `(code: string) => Promise<void>` |  | yes |
+| `error-text` | `(error: unknown) => string` |  | yes |
+
+Events: `enrolled`, `failed`
+
+### UiPasskeyEnrol
+
+The whole passkey (or security key) enrolment around `UiPasskeyEnrolButton`: it asks `options` for the server's creation options, runs the browser ceremony and hands the credential with its name to `register`. A closed prompt reads "cancelled"; any other failure shows `errorText(error)` and is handed to `failed`. `enrolled` follows a registered credential. `label`, `with-name`, `rp-id` and `env` go to the button.
+
+Usage: `<UiPasskeyEnrol>` (demo page: [UiSignInFlow, UiStepUpHost](examples.md#uisigninflow-uistepuphost)).
+
+**Why**
+
+The enrol button only asks for a name; the options call, the browser ceremony, the register call and the cancelled state were the same code in every page that adds a passkey.
+
+Use it where a person adds a passkey or a security key.
+
+Requirements (each proved by a test):
+
+- R1: Runs the ceremony with the app's options and registers the credential with its name. (`tests/signInFlow.test.ts`)
+- R2: Shows a failure as an alert and allows another try. (`tests/signInFlow.test.ts`)
+
+Accessibility: Form with a labelled name field, an alert for failures and a status while waiting; keyboard: Enter in the name field starts the ceremony.
+
+Rejected alternatives:
+
+- calls inside UiPasskeyEnrolButton: the button stays presentational
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `options` | `() => Promise<PublicKeyCredentialCreationOptionsJSON>` |  | yes |
+| `register` | `(name: string, credential: PasskeyCredentialJSON) => Promise<void>` |  | yes |
+| `error-text` | `(error: unknown) => string` |  | yes |
+| `label` | `string \| undefined` |  |  |
+| `with-name` | `boolean` | `true` |  |
+| `rp-id` | `string` | `""` |  |
+| `env` | `PasskeyEnvironment \| undefined` |  |  |
+
+Events: `enrolled`, `failed`
+
+### UiRecoveryCodesStep
+
+The step that shows recovery codes once: a card with a heading (focused when it appears), the sentence that says why, `UiRecoveryCodes` and the button that says they are kept (`done`). `level` is the heading's level: `h1` on a page of its own, `h2` inside a page that has one. `filename` names the downloaded file.
+
+Usage: `<UiRecoveryCodesStep>` (demo page: [UiSignInFlow, UiStepUpHost](examples.md#uisigninflow-uistepuphost)).
+
+**Why**
+
+Recovery codes are shown once, so the step needs a heading that takes focus, the reason and an explicit confirmation before the page moves on.
+
+Use it right after the first second factor is added or the codes are renewed.
+
+Requirements (each proved by a test):
+
+- R1: Focuses its heading at the level the page asks for. (`tests/signInFlow.test.ts`)
+- R2: Reports done only from its button. (`tests/signInFlow.test.ts`)
+
+Accessibility: Card with a focused heading, the code list and one confirming button; keyboard: Focus starts on the heading; Tab reaches copy, download and the button.
+
+Rejected alternatives:
+
+- a dialog: a stray Esc would lose codes that cannot be shown again
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `codes` | `readonly string[]` |  | yes |
+| `level` | `"h1" \| "h2"` | `"h1"` |  |
+| `filename` | `string \| undefined` |  |  |
+
+Events: `done`
+
+### UiStepUpHost
+
+Mounted once by the app: shows `UiStepUpDialog` whenever `stepUp.request()` (see `createStepUp`) is waiting, proves the chosen method with the app's calls and answers the request. A call that throws keeps the dialog open with `errorText(error)`; closing it, or unmounting the host, answers `false`.
+
+Usage: `<UiStepUpHost>` (demo page: [UiSignInFlow, UiStepUpHost](examples.md#uisigninflow-uistepuphost)).
+
+**Why**
+
+The step-up dialog is presentational; an app also needs one shared pending request, the proof calls and an answer for every request that waits.
+
+Mount it once, near the root, with the object from `createStepUp`.
+
+Requirements (each proved by a test):
+
+- R1: One dialog answers every waiting request, and stays open on a refused proof. (`tests/signInFlow.test.ts`)
+- R2: Closing, unmounting or having no method answers false. (`tests/signInFlow.test.ts`)
+
+Accessibility: Modal dialog of UiStepUpDialog; keyboard: Enter submits, Esc closes and focus returns to the opener.
+
+Rejected alternatives:
+
+- a shared module-level state: tests and several app instances would share one dialog
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `step-up` | `StepUp` |  | yes |
+| `prove` | `{ password?: ((password: string) => Promise<unknown>) \| undefined; totp?: ((code: string) => Promise<unknown>) \| undefined; passkey?: \| { options: () => Promise<PublicKeyCredentialRequestOptionsJSON>; verify: (credential: PasskeyCredentialJSON) => Promise<unknown>; } \| undefined; }` |  | yes |
+| `error-text` | `(error: unknown) => string` |  | yes |
+| `rp-id` | `string` | `""` |  |
+| `env` | `PasskeyEnvironment \| undefined` |  |  |
+
+Keyboard:
+
+- Each step focuses its first field, or its heading when it has none; Enter or Ctrl+Enter submits.
+- Second step: Tab to the radio group of methods, the arrow keys pick one, the card's submit proves it; Start again returns to the password.
+- Step-up dialog: Esc closes it and the waiting request answers false.
+
+Accessibility:
+
+- A failed call is a role=alert with the app's sentence; a cancelled passkey prompt is a role=status, not an error; the expired sign-in note is a status too.
+- The enrolment and recovery-code steps move focus to their heading, so a screen reader hears that the page changed.
+- Pending sign-in tokens stay in memory, never in the address.
+
 ## UiDateField, UiTimeField, UiDateTimeField, UiColorField
 
 A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting.

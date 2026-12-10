@@ -132,6 +132,27 @@ export interface ShellText {
   selectionCountMatching: string;
   selectionStale: string;
   serverOlder: string;
+  /** `UiSignInFlow`: the first step. `signInNeedField` fills `{n}` with the field's label. */
+  signInTitle: string;
+  signInSubmit: string;
+  signInIdentifier: string;
+  signInNeedField: string;
+  signInExpired: string;
+  signInStartAgain: string;
+  secondTitle: string;
+  secondIntro: string;
+  secondSubmit: string;
+  secondUsePasskey: string;
+  secondRecoveryCode: string;
+  enrolTitle: string;
+  enrolIntro: string;
+  enrolTotp: string;
+  enrolPasskey: string;
+  enrolSecurityKey: string;
+  enrolBack: string;
+  codesTitle: string;
+  codesIntro: string;
+  codesDone: string;
   totpIntro: string;
   totpQrAlt: string;
   totpSecret: string;
@@ -446,6 +467,26 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   selectionCountMatching: "All {n} matching selected",
   selectionStale: "This selection was made under other filters than the ones shown now.",
   serverOlder: "The server is older than this page expects (server API {server}, page API {page}). Ask for a server update.",
+  signInTitle: "Sign in",
+  signInSubmit: "Sign in",
+  signInIdentifier: "Email",
+  signInNeedField: "Fill in “{n}” first.",
+  signInExpired: "The sign-in took too long. Sign in again.",
+  signInStartAgain: "Start again",
+  secondTitle: "Second step",
+  secondIntro: "Confirm it is you with your second factor.",
+  secondSubmit: "Continue",
+  secondUsePasskey: "Use a passkey or security key",
+  secondRecoveryCode: "Recovery code",
+  enrolTitle: "Set up a second factor",
+  enrolIntro: "Your account needs a second factor before you go on. Choose one.",
+  enrolTotp: "Authenticator app",
+  enrolPasskey: "Passkey",
+  enrolSecurityKey: "Security key",
+  enrolBack: "Choose another way",
+  codesTitle: "Save your recovery codes",
+  codesIntro: "Each code works once. They are shown only now.",
+  codesDone: "I saved the codes",
   totpIntro: "Scan the code with your authenticator app, or type the secret into it, then enter the 6-digit code it shows.",
   totpQrAlt: "QR code for your authenticator app",
   totpSecret: "Secret",
