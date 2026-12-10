@@ -163,12 +163,6 @@ describe("docs site shell", () => {
     expect((await axe.run(wrapper.get(`main [data-catalog='${name}']`).element, axeOptions)).violations).toEqual([]);
   });
 
-  it("shows no Why for a component without a record", async () => {
-    const { wrapper } = await open("/list-helpers");
-    expect(wrapper.find("main [data-catalog='UiDataTable']").exists()).toBe(true);
-    expect(wrapper.find("main [data-catalog='UiDataTable'] .why").exists()).toBe(false);
-  });
-
   it("focuses the component filter on / outside a field, never inside one", async () => {
     const { wrapper } = await open("/collapsible");
     const filter = wrapper.get<HTMLInputElement>("nav input[type=search]").element;

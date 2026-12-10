@@ -6,6 +6,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- Every exported component now has a "Why" record (`src/<Component>.why.md`: why it exists, requirements with their
+  test, accessibility, rejected alternatives), shown in `docs/components.md` and on the docs site
+  (B-261209-ui-why-records-every-component). A component without a record fails the tests.
+
 ### Security
 
 - `UiExternalLink` and the link of `UiScreenGuide` keep only relative, http, https, mailto and tel addresses; any other
