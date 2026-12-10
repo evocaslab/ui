@@ -164,8 +164,8 @@ describe("docs site shell", () => {
   });
 
   it("shows no Why for a component without a record", async () => {
-    const { wrapper } = await open("/collapsible");
-    expect(wrapper.find("main [data-catalog='UiCollapsible']").exists()).toBe(true);
+    const { wrapper } = await open("/zoom-box");
+    expect(wrapper.find("main [data-catalog='UiZoomBox']").exists()).toBe(true);
     expect(wrapper.find("main .why").exists()).toBe(false);
   });
 

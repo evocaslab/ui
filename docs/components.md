@@ -14,6 +14,27 @@ A collapsible section by HQ practices/collapsibles.md (WAI-ARIA APG disclosure):
 
 Usage: `<UiCollapsible>` (demo page: [UiCollapsible](examples.md#uicollapsible)).
 
+**Why**
+
+Sections that open and close need one disclosure that keeps typed values, hides closed content from assistive technology and can remember what the person chose.
+
+Use it for optional or secondary content under a title. Do not use it for switching between views of one page (that is
+UiTabs) or to hide something the person must see to finish the task.
+
+Requirements (each proved by a test):
+
+- R1: The trigger is a real button whose aria-expanded flips and whose aria-controls names the region (`tests/collapsible.test.ts`)
+- R2: A collapsed region is inert and its form field stays mounted, unless lazy (`tests/collapsible.test.ts`)
+- R3: Reveal opens the section and a later false never closes what the person opened (`tests/collapsible.test.ts`)
+- R4: Actions in the header sit outside the trigger and the heading and never toggle the section (`tests/collapsible.test.ts`)
+- R5: The person's toggle is remembered under the persist key and restored after a remount (`tests/gaps.test.ts`)
+
+Accessibility: WAI-ARIA disclosure, with the button inside the heading when there is one; keyboard: Tab reaches the trigger, Enter or Space opens or closes, focus stays on the button.
+
+Rejected alternatives:
+
+- removing the body when closed by default: typed values would be lost; lazy is there for content that is costly to mount
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `lazy` | `boolean` | `false` |  |
@@ -51,6 +72,25 @@ An exclusive group of collapsibles: opening one closes the others; v-model is th
 Exclusive accordion (HQ practices/collapsibles.md, "One or many"): at most one `UiCollapsible` with a `name` is open. `v-model` is the open name or `null`. Independent sections do not use it.
 
 Usage: `<UiAccordion>` (demo page: [UiAccordion](examples.md#uiaccordion)).
+
+**Why**
+
+Some groups of sections should show one at a time, and that rule belongs to the group rather than to each page that wires several collapsibles together.
+
+Use it when opening one section should close the others, with UiCollapsible children that have a name. Do not use it for
+sections a person may want to compare side by side.
+
+Requirements (each proved by a test):
+
+- R1: Only one named section is open at a time (`tests/collapsible.test.ts`)
+- R2: It starts with the section named by v-model, or none, and follows later changes from code (`tests/gaps.test.ts`)
+- R3: Closing the open section reports null through v-model (`tests/gaps.test.ts`)
+
+Accessibility: A group of WAI-ARIA disclosures where at most one is open; keyboard: As UiCollapsible; Tab moves between the triggers.
+
+Rejected alternatives:
+
+- making every group of sections exclusive: independent sections do not use it
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -767,6 +807,25 @@ Pins: the pages a user keeps one click away. usePins holds the list over a store
 The pin button of a page, a saved view or anything else a user can keep one click away (see `usePins`). It only shows state and emits `toggle`; the owner saves. `label` is the button's name and already says the action and the target ("Pin Orders: board", "Unpin Orders: board"); `pinned` sets `aria-pressed` and fills the icon. When the pins are `full` and this one is not pinned, the button stays focusable but is `aria-disabled`, ignores clicks and says `fullText` in its tooltip (a disabled button gets no focus or hover, so its reason could never be read). `busy` marks it `aria-busy` while the store writes. Texts come from the app's own i18n.
 
 Usage: `<UiPinToggle>` (demo page: [UiPinToggle, UiPinnedLinks, usePins](examples.md#uipintoggle-uipinnedlinks-usepins)).
+
+**Why**
+
+Pages and saved views that a person keeps one click away need the same pin button everywhere, one that says why it cannot pin when the pins are full.
+
+Use it next to a page title or a saved view, together with usePins, which holds the list and saves it. It only shows the
+state; do not use it for a favourite or rating that is not a shortcut.
+
+Requirements (each proved by a test):
+
+- R1: It is a native pressed toggle button that emits toggle and passes the accessibility check (`tests/pins.test.ts`)
+- R2: When the pins are full it stays focusable, does nothing and says why (`tests/pins.test.ts`)
+- R3: A pinned one can still be unpinned when full, and it is marked busy while saving (`tests/pins.test.ts`)
+
+Accessibility: A toggle button with aria-pressed, and aria-disabled with a tooltip when it cannot act; keyboard: Tab reaches it, Enter or Space pins or unpins.
+
+Rejected alternatives:
+
+- the disabled attribute when full: a disabled button gets no focus or hover, so its reason could never be read
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -2294,6 +2353,26 @@ A map cluster badge: the number only ("99+" above 99), never a sentence. The sen
 
 Usage: `<UiClusterBadge>` (demo page: [UiContextActions, UiContextMenu, useContextActions, UiClusterBadge](examples.md#uicontextactions-uicontextmenu-usecontextactions-uiclusterbadge)).
 
+**Why**
+
+A map cluster has room for a number only, while a person using a screen reader or a pointer needs the whole sentence, in the plural form of their language.
+
+Use it for a group of points on a map that opens or zooms on a click. Do not use it as a general counter next to a menu
+entry or a tab.
+
+Requirements (each proved by a test):
+
+- R1: It shows only the number, capped at 99+, and the sentence is the name and the tooltip (`tests/contextActions.test.ts`)
+- R2: The sentence uses the plural forms of the locale (`tests/contextActions.test.ts`)
+- R3: It emits click, and a disabled badge does not (`tests/contextActions.test.ts`)
+- R4: It is at least 44 px square and has a forced-colours rule (`tests/contextActions.test.ts`)
+
+Accessibility: A native button whose name contains the visible number; keyboard: Tab reaches it, Enter or Space clicks it.
+
+Rejected alternatives:
+
+- a sentence inside the badge: it does not fit on a map point
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `count` | `number` |  | yes |
@@ -3329,6 +3408,20 @@ A round avatar: an image, or the initials on `color` when there is no image or i
 
 Usage: `<UiAvatar>` (demo page: [UiSelectionBar, UiAvatar](examples.md#uiselectionbar-uiavatar)).
 
+**Why**
+
+A person or account needs a small round picture that still works when there is no image or it fails to load, and that a screen reader hears as one named thing.
+
+Use it to mark a person, an account or a connected provider. Pick an initials colour with a contrast of at least 4.5 to 1
+against white. Do not use it as a button; wrap it in one when it opens something.
+
+Requirements (each proved by a test):
+
+- R1: It is one image named by its label, showing initials or the picture, and falls back to initials when it breaks (`tests/selection.test.ts`)
+- R2: A badge adds its label to the name, and the badge drawing is hidden from assistive technology (`tests/selection.test.ts`)
+
+Accessibility: One image (role img) with an accessible name, its parts decorative; keyboard: Not focusable.
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
@@ -3564,6 +3657,24 @@ Slots: `icon`, `caption`, `default`, `actions`
 A row of counts that also filter: "Failed 3", "Waiting 7". Each chip is a real toggle button (`aria-pressed`, at least 44 px) and says its count in text; the active one is also marked with a check, not only a colour. `modelValue` is the active key (`undefined` for none); pressing the active chip clears it.
 
 Usage: `<UiSummaryChips>` (demo page: [UiStatCard, UiSummaryChips, UiBusyOverlay](examples.md#uistatcard-uisummarychips-uibusyoverlay)).
+
+**Why**
+
+A dashboard or list often shows counts that people want to click to filter, and the active filter must be visible without relying on colour.
+
+Use it for a few counts that filter the content below, one at a time. Do not use it for figures that are only read
+(that is UiStatCard).
+
+Requirements (each proved by a test):
+
+- R1: Each chip toggles with aria-pressed, shows its count and a check when active, and a second press clears it (`tests/dashboardParts.test.ts`)
+- R2: Every chip is a target of at least 44 px (`tests/dashboardParts.test.ts`)
+
+Accessibility: A group of toggle buttons; keyboard: Tab moves between the chips, Enter or Space toggles one.
+
+Rejected alternatives:
+
+- marking the active chip with colour only: colour alone does not carry the state for everyone
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -3830,6 +3941,27 @@ Events: `copied`, `failed`
 
 Usage: `<UiRelativeTime>` (demo page: [UiCopyButton, UiRelativeTime](examples.md#uicopybutton-uirelativetime)).
 
+**Why**
+
+People read "3 days ago" faster than a timestamp but still need the exact time, also on a touch screen and with a screen reader, where a native title alone does not reach them.
+
+Use it for the time of an event, such as when something changed. Do not use it for a business date such as the date of a
+report, which stays absolute.
+
+Requirements (each proved by a test):
+
+- R1: It renders a focusable time element whose name has the relative and the exact time, and it ages while shown (`tests/utilities.test.ts`)
+- R2: A tap or Enter opens the exact time, and a second tap, Escape or a tap outside closes it (`tests/utilities.test.ts`)
+- R3: A tap on the time never reaches a clickable row around it (`tests/utilities.test.ts`)
+- R4: A day-only value is that calendar day in every time zone and ages in whole days (`tests/utilities.test.ts`)
+- R5: An empty or invalid value renders nothing, or the empty text when one is given (`tests/utilities.test.ts`)
+
+Accessibility: A time element with a toggletip (role tooltip) for the exact value; keyboard: Tab reaches it, focus shows the exact time, Enter or Space pins it and Escape closes it.
+
+Rejected alternatives:
+
+- only a native title for the exact time: it does not show on a tap or on keyboard focus
+
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `value` | `Date \| string \| number \| null \| undefined` |  |  |
@@ -3860,6 +3992,26 @@ A link to another site that opens in a new tab with noopener noreferrer, shows a
 A link to another site: opens in a new tab with `rel="noopener noreferrer"`, shows a `↗` indicator after the text and carries a visually hidden, translated "(opens in a new tab)" inside the link, so the accessible name has it. Use it for every external link instead of a hand-written link with a new-tab target. The link text should name the destination. An address with a scheme other than http, https, mailto or tel (`javascript:`) becomes `#`.
 
 Usage: `<UiExternalLink>` (demo page: [UiExternalLink](examples.md#uiexternallink)).
+
+**Why**
+
+A hand-written link that opens a new tab easily misses the rel attribute, the visible mark, the spoken warning or the scheme check, so one component carries all four for every external link.
+
+Use it for every link that leaves the app, with a text that names the destination. Do not use it for routes inside the
+app, which stay in the same tab.
+
+Requirements (each proved by a test):
+
+- R1: The link opens in a new tab with rel="noopener noreferrer" (`tests/externalLink.test.ts`)
+- R2: An address with a scheme such as javascript becomes "#" (`tests/externalLink.test.ts`)
+- R3: The accessible name carries the translated "opens in a new tab" text (`tests/externalLink.test.ts`)
+- R4: The arrow indicator comes from CSS with an empty alternative text (`tests/externalLink.test.ts`)
+
+Accessibility: A native link with visually hidden text that announces the new tab; keyboard: Tab reaches it and Enter follows it.
+
+Rejected alternatives:
+
+- a hand-written anchor with a new-tab target: each copy has to remember the rel, the warning and the scheme check
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
