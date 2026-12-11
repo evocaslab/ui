@@ -9,10 +9,17 @@ const STEPS: readonly (readonly [Intl.RelativeTimeFormatUnit, number])[] = [
   ["minute", 60],
 ];
 
-/** "3 days ago" / "in 2 hours" in `locale` (Intl); under a minute it is "now" style (`numeric: "auto"`). `value` is a Date, a timestamp or an ISO string. */
+const NO_OFFSET = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)$/;
+
+/** The instant a value names. A date-time string without an offset (`2026-11-02T11:55:00`, as many APIs send it) is UTC, never the viewer's local time. */
+export function toInstant(value: Date | string | number): Date {
+  return new Date(typeof value === "string" ? value.replace(NO_OFFSET, "$1T$2Z") : value);
+}
+
+/** "3 days ago" / "in 2 hours" in `locale` (Intl); under a minute it is "now" style (`numeric: "auto"`). `value` is a Date, a timestamp or an ISO string; without an offset it is UTC. */
 export function relativeTime(value: Date | string | number, locale: string | undefined, now: number = Date.now()): string {
   const formatter = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-  const seconds = Math.round((new Date(value).getTime() - now) / 1000);
+  const seconds = Math.round((toInstant(value).getTime() - now) / 1000);
   const abs = Math.abs(seconds);
   for (const [unit, size] of STEPS) {
     if (abs >= size) return formatter.format(Math.trunc(seconds / size), unit);
@@ -42,7 +49,7 @@ export function daysFromToday(value: string, now: number = Date.now()): number {
 /** "12 Oct" (the year is added when it is not the year of `now`); a day-only value is formatted as its own day in any zone. */
 export function shortDate(value: Date | string | number, locale: string | undefined, now: number = Date.now()): string {
   const dayOnly = isDayOnly(value);
-  const date = dayOnly ? dayOnlyDate(value) : new Date(value);
+  const date = dayOnly ? dayOnlyDate(value) : toInstant(value);
   const timeZone = dayOnly ? "UTC" : undefined;
   const year = date.toLocaleDateString("en", { year: "numeric", timeZone });
   const thisYear = new Date(now).toLocaleDateString("en", { year: "numeric" });

@@ -18,6 +18,9 @@ requirements:
   - id: R4
     text: A day-only value is that calendar day in every time zone and ages in whole days
     test: tests/utilities.test.ts
+  - id: R6
+    text: A date-time string without an offset is read as UTC, not as the viewer's local time
+    test: tests/utilities.test.ts
   - id: R5
     text: An empty or invalid value renders nothing, or the empty text when one is given
     test: tests/utilities.test.ts

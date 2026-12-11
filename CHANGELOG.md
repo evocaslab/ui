@@ -6,6 +6,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Changed
+
+- `UiRelativeTime`, `relativeTime`, `shortDate` and the "Updated …" text of `UiRefreshButton` read a date-time string
+  without an offset (`2026-11-02T11:55:00` or `2026-11-02 11:55`) as UTC, no longer as the viewer's local time. An app
+  that passes local wall-clock strings adds the offset or passes a `Date`.
+
 ## [0.67.0] - 2026-12-10
 
 ### Added
