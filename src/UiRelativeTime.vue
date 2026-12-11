@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref, useId, watch } from "vue";
 
 import "./shell/shell.css";
 import "./tooltip.css";
-import { dayOnlyDate, daysFromToday, isDayOnly, relativeTime, shortDate, useNow } from "./shell/relativeTime";
+import { dayOnlyDate, daysFromToday, isDayOnly, relativeTime, shortDate, toInstant, useNow } from "./shell/relativeTime";
 
 /**
  * "3 days ago" for the time of an event, in a real `<time datetime>`. The exact date and time are part of the accessible
@@ -16,12 +16,12 @@ import { dayOnlyDate, daysFromToday, isDayOnly, relativeTime, shortDate, useNow 
  * A day-only value (`YYYY-MM-DD`) is that calendar day in every time zone: it ages in whole days and its exact form is
  * the date alone. `empty` is the text for an empty or invalid value; without it nothing is rendered. `timeZone` (an IANA
  * name such as "Europe/Kyiv") is the zone of the exact date and time in the tooltip and the accessible name; without it
- * the viewer's own zone. A day-only value ignores it.
+ * the viewer's own zone. A day-only value ignores it. A date-time string without an offset is UTC, not local time.
  */
 const props = defineProps<{ value?: Date | string | number | null | undefined; locale?: string | undefined; absoluteAfterDays?: number | undefined; empty?: string | undefined; timeZone?: string | undefined }>();
 const now = useNow();
 const dayOnly = computed(() => props.value !== null && props.value !== undefined && isDayOnly(props.value));
-const date = computed(() => (props.value === null || props.value === undefined || props.value === "" ? new Date(Number.NaN) : dayOnly.value ? dayOnlyDate(props.value as string) : new Date(props.value)));
+const date = computed(() => (props.value === null || props.value === undefined || props.value === "" ? new Date(Number.NaN) : dayOnly.value ? dayOnlyDate(props.value as string) : toInstant(props.value)));
 const valid = computed(() => !Number.isNaN(date.value.getTime()));
 const locale = computed(() => props.locale ?? (document.documentElement.lang || undefined));
 const days = computed(() => (dayOnly.value ? Math.abs(daysFromToday(props.value as string, now.value)) : Math.abs(date.value.getTime() - now.value) / 86_400_000));

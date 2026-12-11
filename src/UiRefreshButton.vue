@@ -5,7 +5,7 @@ import "./shell/shell.css";
 import { AUTO_REFRESH_OPTIONS, isAutoRefreshSeconds, useAutoRefresh } from "./shell/autoRefresh";
 import type { AutoRefreshSeconds } from "./shell/autoRefresh";
 import { fmt } from "./lists/listText";
-import { relativeTime, useNow } from "./shell/relativeTime";
+import { relativeTime, toInstant, useNow } from "./shell/relativeTime";
 import { useShellText } from "./shell/shellText";
 
 /**
@@ -51,7 +51,7 @@ watch(
   (value) => {
     if (!manual || value === null || value === undefined) return;
     manual = false;
-    const date = new Date(value);
+    const date = toInstant(value);
     announced.value = Number.isNaN(date.getTime()) ? "" : fmt(text.refreshUpdated, { when: clock(date) });
   },
 );
@@ -63,7 +63,7 @@ function click(): void {
 const now = useNow();
 const updated = computed(() => {
   if (props.updatedAt === null || props.updatedAt === undefined) return "";
-  const date = new Date(props.updatedAt);
+  const date = toInstant(props.updatedAt);
   if (Number.isNaN(date.getTime())) return "";
   return fmt(text.refreshUpdated, { when: relativeTime(date, document.documentElement.lang || undefined, now.value) });
 });

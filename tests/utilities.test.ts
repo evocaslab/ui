@@ -239,6 +239,19 @@ describe("relativeTime and UiRelativeTime", () => {
     expect(relativeTime("2026-10-30T12:00:00Z", "uk", now)).toContain("3 дні");
   });
 
+  it("reads a date-time without an offset as UTC, whatever the viewer's zone", () => {
+    vi.stubEnv("TZ", "Pacific/Kiritimati");
+    try {
+      for (const value of ["2026-11-02T11:55:00", "2026-11-02 11:55", "2026-11-02T11:55:00.000"]) {
+        expect(relativeTime(value, "en", now), value).toBe("5 minutes ago");
+        const wrapper = mount(UiRelativeTime, { value, locale: "en" });
+        expect(wrapper.get("time").attributes("datetime")?.startsWith("2026-11-02T11:55:00"), value).toBe(true);
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("renders a focusable <time> whose name has both the relative and the exact time; ageing is live", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(now);
