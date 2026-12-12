@@ -38,6 +38,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiSecurityPanel](#uisecuritypanel) | The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot. | `UiSecurityPanel` |
 | [UiNewPasswordField](#uinewpasswordfield) | Choose a password: the field, its rules as a text checklist and a repeat field that says when they differ. | `UiNewPasswordField` |
 | [UiTotpSetup, UiServerOlderNotice](#uitotpsetup-uiserveroldernotice) | The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page. | `UiTotpSetup`, `UiServerOlderNotice` |
+| [UiSignInFlow, UiStepUpHost](#uisigninflow-uistepuphost) | The whole sign-in on one page (password or passkey, second step or first enrolment of a second factor, recovery codes) and the step-up dialog an app's request layer waits for. The app passes the calls and the error sentences; nothing is fetched here. | `UiSignInFlow`, `UiTotpEnrol`, `UiPasskeyEnrol`, `UiRecoveryCodesStep`, `UiStepUpHost`, `createStepUp` |
 | [UiDateField, UiTimeField, UiDateTimeField, UiColorField](#uidatefield-uitimefield-uidatetimefield-uicolorfield) | A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting. | `UiDateField`, `UiTimeField`, `UiDateTimeField`, `UiColorField`, `formatTime`, `formatDate`, `formatDateTime`, `parseTime` |
 | [DiscardDialog, useUnsavedGuard](#discarddialog-useunsavedguard) | Ask before a dialog form with unsaved edits is closed; also guards tab close and route changes. | `DiscardDialog`, `useUnsavedGuard` |
 | [useFormGuard, unsavedLeaveKey](#useformguard-unsavedleavekey) | The same guard for a form that is a page: leaving the page or the tab asks first, the typed values are kept as a draft, and any router plugs in. | `useFormGuard`, `unsavedLeaveKey` |
@@ -1916,6 +1917,99 @@ const done = ref("");
   <UiServerOlderNotice :server-revision="2" :page-revision="3" />
   <UiTotpSetup v-model:code="code" :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" @submit="done = `Confirmed ${code}.`" />
   <p role="status">{{ done }}</p>
+</template>
+```
+
+## UiSignInFlow, UiStepUpHost
+
+The whole sign-in on one page (password or passkey, second step or first enrolment of a second factor, recovery codes) and the step-up dialog an app's request layer waits for. The app passes the calls and the error sentences; nothing is fetched here.
+
+Exports: `UiSignInFlow`, `UiTotpEnrol`, `UiPasskeyEnrol`, `UiRecoveryCodesStep`, `UiStepUpHost`, `createStepUp`
+
+Keyboard:
+
+- Each step focuses its first field, or its heading when it has none; Enter or Ctrl+Enter submits.
+- Second step: Tab to the radio group of methods, the arrow keys pick one, the card's submit proves it; Start again returns to the password.
+- Step-up dialog: Esc closes it and the waiting request answers false.
+
+Accessibility:
+
+- A failed call is a role=alert with the app's sentence; a cancelled passkey prompt is a role=status, not an error; the expired sign-in note is a status too.
+- The enrolment and recovery-code steps move focus to their heading, so a screen reader hears that the page changed.
+- Pending sign-in tokens stay in memory, never in the address.
+
+`demo/examples/SignInFlowExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPasskeyEnrol, UiRecoveryCodesStep, UiSignInFlow, UiTotpEnrol, type SignInApi } from "@evocaslab/ui";
+
+const qr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><rect x="1" y="1" width="3" height="3"/><rect x="6" y="1" width="3" height="3"/><rect x="1" y="6" width="3" height="3"/></svg>';
+const codes = ["k4f9-2hq7", "m8xd-4t6w", "p3zv-7r2n"];
+const out = ref("");
+const part = ref<"totp" | "passkey" | "codes">();
+
+// The calls are the app's; these answer from memory. The password "wrong" is refused, any code is accepted.
+const done = (recoveryCodes?: string[]) => Promise.resolve({ session: "demo", recoveryCodes });
+const api: SignInApi<string> = {
+  password: ({ identifier, password }) => {
+    if (password === "wrong") return Promise.reject(new Error("Wrong email or password."));
+    if (identifier.startsWith("new")) return Promise.resolve({ next: "enrol", pending: "demo" });
+    return Promise.resolve({ next: "second", pending: "demo", factors: ["totp", "recovery"] });
+  },
+  second: { totp: () => done(), recovery: () => done() },
+  enrol: { totp: { start: () => Promise.resolve({ secret: "JBSWY3DPEHPK3PXP", qrSvg: qr }), confirm: () => done(codes) } },
+};
+const errorText = (error: unknown): string => (error instanceof Error ? error.message : "Something went wrong.");
+const options = () => Promise.reject(new Error("This demo has no server."));
+const secret = () => Promise.resolve({ secret: "JBSWY3DPEHPK3PXP", qrSvg: qr });
+const accept = () => Promise.resolve();
+</script>
+
+<template>
+  <p>Try any email and password, or an email that starts with "new" for the first enrolment.</p>
+  <UiSignInFlow :api="api" :error-text="errorText" @done="(session) => (out = `Signed in: ${session}.`)" />
+  <p role="status">{{ out }}</p>
+
+  <h2>The pieces on their own</h2>
+  <button type="button" class="ui-btn" @click="part = 'totp'">Authenticator</button>
+  <button type="button" class="ui-btn" @click="part = 'passkey'">Passkey</button>
+  <button type="button" class="ui-btn" @click="part = 'codes'">Recovery codes</button>
+  <UiTotpEnrol v-if="part === 'totp'" :start="secret" :confirm="accept" :error-text="errorText" @enrolled="out = 'Enrolled.'" />
+  <UiPasskeyEnrol v-else-if="part === 'passkey'" :options="options" :register="accept" :error-text="errorText" />
+  <UiRecoveryCodesStep v-else-if="part === 'codes'" :codes="codes" level="h2" @done="part = undefined" />
+</template>
+```
+
+`demo/examples/StepUpHostExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { createStepUp, UiStepUpHost } from "@evocaslab/ui";
+
+// One for the whole app: the request layer calls `stepUp.request()` when the server asks for a fresh proof.
+const stepUp = createStepUp(() => Promise.resolve(["totp", "password"]));
+const out = ref("");
+
+async function change(): Promise<void> {
+  out.value = (await stepUp.request()) ? "Proven: the change goes on." : "Not proven.";
+}
+
+const prove = {
+  password: () => Promise.resolve(),
+  totp: (code: string) => (code === "000000" ? Promise.reject(new Error("Wrong code.")) : Promise.resolve()),
+};
+const errorText = (error: unknown): string => (error instanceof Error ? error.message : "Something went wrong.");
+</script>
+
+<template>
+  <button type="button" class="ui-btn" @click="change">Make a sensitive change</button>
+  <p role="status">{{ out }}</p>
+  <UiStepUpHost :step-up="stepUp" :prove="prove" :error-text="errorText" />
 </template>
 ```
 

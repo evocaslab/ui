@@ -145,6 +145,17 @@ describe("UiFiltersPanel", () => {
     expect(list.query.filters).toEqual({});
   });
 
+  it("closes on Escape and returns focus to the Filters button", async () => {
+    const { wrapper } = await setup(Filters);
+    const details = wrapper.get<HTMLDetailsElement>('[data-testid="filters-pop"]');
+    details.element.open = true;
+    const field = wrapper.get<HTMLInputElement>("input[type=text]").element;
+    field.focus();
+    await wrapper.get("input[type=text]").trigger("keydown", { key: "Escape" });
+    expect(details.element.open).toBe(false);
+    expect(document.activeElement).toBe(wrapper.get('[data-testid="filters-button"]').element);
+  });
+
   it("leaves the chips to the caller with chips=false", async () => {
     const { wrapper } = await setup(
       defineComponent({ props: { list: { type: Object, required: true } }, render() { return h(Filters, { list: this.list, chips: false }); } }),
