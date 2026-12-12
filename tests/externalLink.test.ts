@@ -23,6 +23,15 @@ describe("UiExternalLink", () => {
     expect(link.attributes("rel")).toBe("noopener noreferrer");
   });
 
+  it("turns a javascript: address into #", () => {
+    const link = mountAttached(UiExternalLink, {
+      props: { href: "javascript:alert(1)" },
+      slots: { default: "Bad" },
+      global: { plugins: [vuetify()] },
+    }).get("a");
+    expect(link.attributes("href")).toBe("#");
+  });
+
   it("carries the hidden new-tab text in its accessible name", () => {
     const link = mount().get("a");
     expect(link.text()).toBe("GitHub profile (opens in a new tab)");

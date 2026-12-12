@@ -53,6 +53,11 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
   `tests/staticBuild.test.ts`. `release.yml` does not read the e2e record, so tag only with the recipe.
 - Changelog: every user-visible change adds its entry under `## [Unreleased]` in the same commit; the release
   section is cut from it, and `changelog-tags` fails when a released section drifts. Internal-only changes are not listed.
+- DAST: none ([HQ security-tooling](https://github.com/evocaslab/hq/blob/main/practices/security-tooling.md#dast-which-tool-which-stage)).
+  The docs site is static: no server code, input or login. A passive `ommascan scan web` of the built demo
+  (2026-12-10) reported only missing response headers (CSP, Referrer-Policy, clickjacking); GitHub Pages sets none, so
+  the site build carries a meta CSP and referrer policy (`demo/vite.config.ts`) and framing stays unrestricted.
+  Reopen at the first runtime endpoint or input, or when the host can set headers.
 - A refusal at commit or landing is fixed at its cause on the branch, then run again. Never `--no-verify` or `SKIP=`,
   never a hand-written push to main; a weakened gate needs a `Gate-change:` line.
 - WIP is committed and pushed to the work branch too. An unlanded or WIP branch merges `origin/main` first, then
@@ -249,10 +254,9 @@ from the text above, this section wins.
 - UI direction and do/don't rules are in [DESIGN.md](DESIGN.md): read it before UI edits. Stranger agents use the
   public skill `skills/ui/SKILL.md` (no scripts, no fetch; name = folder); `package.json` `files` ships `docs/components.md`,
   `docs/examples.md`, `docs/ux-checklist.md` (DESIGN.md links it), `skills` and `DESIGN.md` ([HQ use-with-ai](https://github.com/evocaslab/hq/blob/main/practices/use-with-ai-for-public-tools.md)).
-- Every exported component has a rationale record `src/<Component>.why.md` (schema `docs/why.schema.json`; shown as "Why" in
+- Every exported component is required to have a rationale record `src/<Component>.why.md` (schema `docs/why.schema.json`; shown as "Why" in
   `docs/components.md` by `just demo-docs` and on the docs site, both from `demo/why.ts`; body = paragraphs only);
-  `tests/whyRecords.test.ts` fails a new component without one, and
-  `tests/whyRatchet.json` lists the ones still missing and may only shrink.
+  `tests/whyRecords.test.ts` fails a component without one.
 - Public API = what `src/index.ts` exports. `vue` and `vuetify` stay `peerDependencies`; never add them to
   `dependencies`.
 - Every component has Vitest tests including an axe check and its keyboard and focus behavior; these are the built-in

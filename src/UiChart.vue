@@ -308,6 +308,7 @@ const selection = computed(() => (drag.value === null ? null : { x: Math.min(dra
         >
           <!-- reason: the markup comes from renderChart, which escapes every title, label and cell. -->
           <!-- eslint-disable-next-line vue/no-v-html -->
+          <!-- omma:ignore vue-v-html the markup comes from renderChart, which escapes every title, label and cell -->
           <div v-html="result.svg"></div>
           <svg class="ui-chart-overlay" :width="width" :height="plotHeight" aria-hidden="true" focusable="false">
             <circle v-if="activePoint !== undefined" :cx="activePoint.px" :cy="activePoint.py" r="9" fill="none" stroke="currentColor" stroke-width="2" data-testid="chart-focus" />
@@ -333,6 +334,7 @@ const selection = computed(() => (drag.value === null ? null : { x: Math.min(dra
       <summary>{{ tableLabel }}</summary>
       <!-- reason: the table comes from renderChart, which escapes every cell. -->
       <!-- eslint-disable-next-line vue/no-v-html -->
+      <!-- omma:ignore vue-v-html the table comes from renderChart, which escapes every cell -->
       <div v-html="result.table"></div>
     </details>
   </div>
