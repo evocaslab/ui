@@ -36,7 +36,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # The README masthead is generated from dossier.yaml; drift fails here, also on a docs-only change.
-      - uses: evocaslab/dossier@450d80988da90f4dae0e291d065c1eca8deddbb5 # main, v0.1.1+
+      - uses: evocaslab/dossier@999fd5b4c4c3eec2fc21a5b768ed4737eeef6f5e # main, v0.1.1+
         with:
           mode: masthead-check
       - id: scope
