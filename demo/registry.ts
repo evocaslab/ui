@@ -1294,6 +1294,24 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "sign-in-flow",
+    group: "Forms and inputs",
+    title: "UiSignInFlow, UiStepUpHost",
+    summary: "The whole sign-in on one page (password or passkey, second step or first enrolment of a second factor, recovery codes) and the step-up dialog an app's request layer waits for. The app passes the calls and the error sentences; nothing is fetched here.",
+    exports: ["UiSignInFlow", "UiTotpEnrol", "UiPasskeyEnrol", "UiRecoveryCodesStep", "UiStepUpHost", "createStepUp"],
+    examples: ["SignInFlowExample.vue", "StepUpHostExample.vue"],
+    keyboard: [
+      "Each step focuses its first field, or its heading when it has none; Enter or Ctrl+Enter submits.",
+      "Second step: Tab to the radio group of methods, the arrow keys pick one, the card's submit proves it; Start again returns to the password.",
+      "Step-up dialog: Esc closes it and the waiting request answers false.",
+    ],
+    a11y: [
+      "A failed call is a role=alert with the app's sentence; a cancelled passkey prompt is a role=status, not an error; the expired sign-in note is a status too.",
+      "The enrolment and recovery-code steps move focus to their heading, so a screen reader hears that the page changed.",
+      "Pending sign-in tokens stay in memory, never in the address.",
+    ],
+  },
+  {
     slug: "date-color-fields",
     group: "Forms and inputs",
     title: "UiDateField, UiTimeField, UiDateTimeField, UiColorField",

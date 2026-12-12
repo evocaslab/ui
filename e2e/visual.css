@@ -5,7 +5,15 @@
  * and every baseline failed on a machine that picked another one. DejaVu Sans is in `fonts-dejavu-core` on both.
  * Specs that shoot without this file depend on Liberation Sans instead: see baseline-font.ts.
  * Icons (`.mdi::before` sets its own font) and code keep their fonts.
+ *
+ * The changelog's version blocks are masked in the shot, but their height follows the entries' length, so every longer
+ * `Unreleased` section moved the frame and failed the baseline: they get one height while shooting.
  */
+.changelog-version {
+  height: 120px !important;
+  overflow: hidden !important;
+}
+
 *:not(code, kbd, pre, samp, code *, pre *) {
   font-family: "DejaVu Sans", sans-serif !important;
 }
