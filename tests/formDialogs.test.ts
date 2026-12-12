@@ -50,8 +50,8 @@ function formHost(props: { busy?: boolean; valid?: boolean; withGuard?: boolean;
         );
     },
   });
-  mountAttached(Host, { global });
-  return { open, submitted, form, held };
+  const wrapper = mountAttached(Host, { global });
+  return { wrapper, open, submitted, form, held };
 }
 
 describe("UiFormDialog", () => {
@@ -64,6 +64,16 @@ describe("UiFormDialog", () => {
     expect(q("[data-testid=form-dialog]")?.textContent).toContain("Enter or Ctrl+Enter to save");
     expect(q("[data-testid=form-error]")?.getAttribute("role")).toBe("alert");
     expect((await axe.run(dialogAxeContext, axeOptions)).violations).toEqual([]);
+  });
+
+  it("focuses the first field once it has opened", async () => {
+    const { wrapper } = formHost();
+    await flushPromises();
+    expect(document.activeElement).not.toBe(q("#f1"));
+    // jsdom runs no transition, so Vuetify's `after-enter` is sent by hand.
+    wrapper.findComponent(VDialog).vm.$emit("afterEnter");
+    await flushPromises();
+    expect(document.activeElement).toBe(q("#f1"));
   });
 
   it("submits with Ctrl+Enter, the button and Enter, but not while busy or invalid", async () => {
