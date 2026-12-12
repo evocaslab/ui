@@ -65,6 +65,9 @@ describe("UiNewPasswordField", () => {
     expect(second?.attributes("aria-invalid")).toBeUndefined();
     expect(w.emitted("valid")).toEqual([[true]]);
     expect((await axe.run(w.element as HTMLElement, axeOptions)).violations).toEqual([]);
+    // A form that saves on `valid` must hear when the pair stops being valid.
+    await second?.setValue("abcdefg2");
+    expect(w.emitted("valid")).toEqual([[true], [false]]);
   });
 
   it("works without the repeat field, with a hint and attributes on the one input", async () => {

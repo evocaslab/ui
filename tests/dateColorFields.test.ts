@@ -49,6 +49,8 @@ describe("UiColorField", () => {
     expect(swatches.map((b) => b.attributes("aria-label"))).toEqual(["Colour Blue", "Colour Red"]);
     expect(swatches.map((b) => b.attributes("aria-pressed"))).toEqual(["false", "true"]);
     expect(swatches.every((b) => (b.element as HTMLButtonElement).type === "button" && b.element.getAttribute("tabindex") === null)).toBe(true);
+    // The chosen state is more than a colour or an ARIA attribute: the chosen swatch carries a check mark.
+    expect(swatches.map((b) => b.find("svg").exists())).toEqual([false, true]);
     await swatches[0]?.trigger("click");
     expect(w.emitted("update:modelValue")?.[0]).toEqual(["#3D5A80"]);
   });

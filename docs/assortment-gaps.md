@@ -8,8 +8,8 @@ holds the Done-when lines and tests), **stay** (in the app), **adopt** (`ui` alr
 
 | Need | Apps | Decision | Why |
 | --- | --- | --- | --- |
-| Stale-tab notice (a snackbar when the tab's data is older than the server's) | 2 | **build** `UiStaleTabNotice`: [B-261205-stale-tab-notice](backlog/B-261205-stale-tab-notice.md) | Generic: it takes a `stale` flag and emits `refresh`. `UiServerOlderNotice` is the other direction (server older than the client) and does not cover it. |
-| Account security panel (factors, sessions, recovery in one section) | 2 | **build** `UiSecurityPanel`: [B-261205-security-panel](backlog/B-261205-security-panel.md) | The parts exist (`UiCredentialList`, `UiRecoveryCodes`, `UiTotpSetup`, `UiSecondFactorBanner`); the panel composes them with slots, no fetching. |
+| Stale-tab notice (a snackbar when the tab's data is older than the server's) | 2 | **build** `UiStaleTabNotice`: `B-261205-stale-tab-notice` | Generic: it takes a `stale` flag and emits `refresh`. `UiServerOlderNotice` is the other direction (server older than the client) and does not cover it. |
+| Account security panel (factors, sessions, recovery in one section) | 2 | **build** `UiSecurityPanel`: `B-261205-security-panel` | The parts exist (`UiCredentialList`, `UiRecoveryCodes`, `UiTotpSetup`, `UiSecondFactorBanner`); the panel composes them with slots, no fetching. |
 | Filtered-overview hint ("filters hide N items, clear") | 2 | **stay**, for now: covered by `UiListState` (`active` filters, clear action) and `UiSummaryChips` | Re-check when an app shows the hint above a populated list, not in the empty state; then add a prop, not a component. |
 | Example / sample-data dialog | 2 | **stay** | The dialog's shell is `UiConfirmDialog` / `UiDetailsDialog`; what it says and loads is the app's domain. |
 

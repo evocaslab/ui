@@ -1,6 +1,6 @@
 # Architecture
 
-Reviewed against the code on 2026-12-04.
+Reviewed against the code on 2026-12-10.
 
 `@evocaslab/ui` is the shared Vue/Vuetify component package of the evocaslab apps (HQ web, teleporto and others). It
 ships TypeScript and `.vue` sources from a git tag; consumers compile them. A demo app shows every export; its build is the public docs site
@@ -82,6 +82,9 @@ flowchart TB
   list components, empty, error, gone) that `UiPageHeader` and the five `UiPage*` templates are built on.
 - `src/credentials/` (`credentials.ts`: sign-in method types and the last-way-in rule behind `UiCredentialList`, plus
   `credentials.css`) and `src/files/` (`fileRules.ts`: size and type checks behind `UiFileInput`, plus `fileInput.css`).
+- `src/signIn/`: the private steps of `UiSignInFlow` (password, second step, enrolment), the call types (`SignInApi`) and
+  `createStepUp`, whose pending request `UiStepUpHost` answers. The flow keeps its step and the pending token in memory
+  only.
 - `src/vite/`: the second public entry `@evocaslab/ui/vite` (`index.js`, `buildInfo.js`, with `.d.ts` types); build-time code, not imported by components.
 - `src/activity/`: the activity log store (`activityLog.ts`, an in-memory list, nothing persisted), labels, status bar
   types, icons and `activity.css` behind `UiActivityLog` and `UiStatusBar`; `index.ts` is the public entry
@@ -125,5 +128,25 @@ flowchart TB
   pages and `docs/components.md`.
 - No flow diagram: the update check and "what's new" is one polling composable (`src/shell/version.ts`) with no
   second system of its own; the consumer's server version endpoint is the consumer's.
-- No state diagram: rail mode, toasts, confirm queues and the update check are plain refs and arrays, not state
-  machines with named transitions.
+- No state diagram of the shell: rail mode, toasts, confirm queues and the update check are plain refs and arrays, not
+  state machines with named transitions.
+
+## Sign-in steps
+
+```mermaid
+stateDiagram-v2
+    accTitle: Sign-in steps
+    accDescr: UiSignInFlow starts at the password. It goes to a second step or to the first enrolment, then to recovery codes when the app returns any, then reports done. An expired or restarted sign-in returns to the password.
+    [*] --> password
+    password --> second: factor needed
+    password --> enrol: no factor yet
+    password --> codes: signed in with codes
+    password --> [*]: signed in
+    second --> [*]: proven
+    second --> codes: proven with codes
+    enrol --> codes: enrolled with codes
+    enrol --> [*]: enrolled
+    second --> password: expired or start again
+    enrol --> password: expired or start again
+    codes --> [*]: codes kept
+```
