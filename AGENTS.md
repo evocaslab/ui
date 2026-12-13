@@ -11,9 +11,8 @@ live in HQ: [evocaslab/hq `practices/`](https://github.com/evocaslab/hq/tree/mai
 This file holds only what is specific to this repo; it wins where the two differ.
 
 - **Needs**: `needs.yaml` states what the repo needs per context (tools, packages, services, display, env names,
-  network); add a new need in the same commit that introduces it, then `scripts/needs.py lint` and `render` (the README
-  table between the markers is generated). Never copy a pinned version into it. `scripts/needs.py` is vendored from HQ:
-  do not edit it. Details: HQ
+  network); add a new need in the same commit that introduces it, then `needs lint` and `render` (the README
+  table between the markers is generated). Never copy a pinned version into it. `needs` is an installed app (`evocaslab-needs`, pinned where the hooks call it). Details: HQ
   [needs-by-context](https://github.com/evocaslab/hq/blob/main/practices/needs-by-context.md).
 - To find HQ practices or backlog items, call the `hq` MCP tools first (`practices_for`, `practices_get`,
   `practices_search`, `backlog_list`, `backlog_get`; load them with ToolSearch `hq`); fall back to the HQ checkout's
