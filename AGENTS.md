@@ -335,3 +335,11 @@ Short binding versions of three HQ practices.
 - Components use `useId` for `aria-controls` ids: keep it inside `setup` (SSR-safe), never a module counter.
 - No Vuetify import yet: components are plain HTML + CSS so they work with or without Vuetify; `vuetify` stays a peer
   for components that will wrap it.
+
+## Tasks live in HQ
+
+This repo keeps no `docs/backlog/B-*.md` files: its tasks live in HQ's backlog (`backlog_repo.source = hub`,
+exported at `d16c26a243a6d898d9f7dfb5cf7dbb431c9b362d`). Pick, claim, note, file and close them with the `hq` MCP (`backlog_next`,
+`backlog_file`, `backlog_done`) or `hq backlog`; the `no-backlog-files` hook refuses an item file. The old
+text of an item: `git show d16c26a243a6d898d9f7dfb5cf7dbb431c9b362d:docs/backlog/<id>.md`. Practice:
+[tasks-in-hq](https://github.com/evocaslab/hq/blob/main/practices/tasks-in-hq.md).
