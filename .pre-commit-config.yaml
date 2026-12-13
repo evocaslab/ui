@@ -188,3 +188,12 @@ repos:
         pass_filenames: false
         always_run: true
         stages: [manual]
+- repo: local
+  hooks:
+    - id: no-backlog-files
+      # Items live in the backlog hub: no docs/backlog item file in a commit.
+      name: no backlog item files
+      entry: tierline backlog-files
+      language: python
+      additional_dependencies: ["evocaslab-tierline==0.2.0"]
+      files: ^docs/backlog/B-[^/]*\.md$
