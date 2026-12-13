@@ -154,11 +154,15 @@ function moved(list: readonly Pin[], at: number, direction: "earlier" | "later")
   return next;
 }
 
-/**
- * The user's pins over a store. A change shows at once and is written in the background; writes land in order, and
- * a failed write puts back the last list the store accepted and sets `error`.
- */
-export function usePins(store: PinsStore = browserPinsStore(), options: PinsOptions = {}): Pins {
+/** `list` with the pin at `at` moved to the location `to`; a pin already there is dropped. Null: nothing to change. */
+function relocated(list: readonly Pin[], at: number, to: string): readonly Pin[] | null {
+  const pin = list[at];
+  if (pin === undefined || pin.location === to) return null;
+  return list.flatMap((other, index) => (index === at ? [{ ...pin, location: to }] : other.location === to ? [] : [other]));
+}
+
+/** The store's pins in memory: empty and not `ready` until its read ends, also when the read fails. */
+function openPins(store: PinsStore) {
   const pins = shallowRef<readonly Pin[]>([]);
   const ready = ref(false);
   const error = shallowRef<unknown>(null);
@@ -174,6 +178,15 @@ export function usePins(store: PinsStore = browserPinsStore(), options: PinsOpti
       ready.value = true;
     },
   );
+  return { pins, ready, error, writer };
+}
+
+/**
+ * The user's pins over a store. A change shows at once and is written in the background; writes land in order, and
+ * a failed write puts back the last list the store accepted and sets `error`.
+ */
+export function usePins(store: PinsStore = browserPinsStore(), options: PinsOptions = {}): Pins {
+  const { pins, ready, error, writer } = openPins(store);
 
   const indexOf = (location: string): number => (ready.value ? pins.value.findIndex((pin) => pin.location === location) : -1);
   const canPinMore = computed(() => options.max === undefined || pins.value.length < options.max);
@@ -207,10 +220,8 @@ export function usePins(store: PinsStore = browserPinsStore(), options: PinsOpti
       if (at !== -1) writer.set(without(at));
     },
     relocate(from, to) {
-      const at = indexOf(from);
-      const pin = pins.value[at];
-      if (pin === undefined || from === to) return;
-      writer.set(pins.value.flatMap((other, index) => (index === at ? [{ ...pin, location: to }] : other.location === to ? [] : [other])));
+      const next = relocated(pins.value, indexOf(from), to);
+      if (next !== null) writer.set(next);
     },
   };
 }

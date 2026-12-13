@@ -441,31 +441,37 @@ function removal(state: ViewsState, out: Persist, name: string): RestoreView | n
   };
 }
 
+/** `list` with the view at `at` replaced by `view`. */
+const replaced = (list: SavedView[], at: number, view: SavedView): SavedView[] => list.map((old, index) => (index === at ? view : old));
+
+/** Give an own view a new, free name; the default follows it. False when that cannot be done. */
+function renameView(state: ViewsState, out: Persist, change: { name: string; wanted: string }): boolean {
+  const { views, defaultName } = state;
+  const { name } = change;
+  const next = change.wanted.trim();
+  const at = views.value.findIndex((view) => view.name === name);
+  const view = views.value[at];
+  if (view === undefined || isForeign(view) || next === "") return false;
+  if (next === name) return true;
+  // Saved filters share the names: `isViewName` would let one be taken over.
+  if (views.value.some((other) => other.name === next)) return false;
+  views.value = replaced(views.value, at, { ...view, name: next });
+  if (!state.ready.value) state.removed.add(name);
+  state.removed.delete(next);
+  out.persist();
+  if (defaultName.value === name) {
+    defaultName.value = next;
+    out.persistDefault(next);
+  }
+  return true;
+}
+
 /** Organise the views: rename, reorder, copy and share. Another user's view is only moved or copied. */
 function organise(state: ViewsState, out: Persist): Pick<SavedViews, "rename" | "move" | "duplicate" | "setScope"> {
-  const { views, defaultName } = state;
+  const { views } = state;
   const indexOf = (name: string): number => views.value.findIndex((view) => view.name === name);
-  const replace = (at: number, next: SavedView): void => {
-    views.value = views.value.map((view, index) => (index === at ? next : view));
-  };
   return {
-    rename(name, wanted) {
-      const next = wanted.trim();
-      const at = indexOf(name);
-      const view = views.value[at];
-      if (view === undefined || isForeign(view) || next === "") return false;
-      if (next === name) return true;
-      if (indexOf(next) !== -1) return false;
-      replace(at, { ...view, name: next });
-      if (!state.ready.value) state.removed.add(name);
-      state.removed.delete(next);
-      out.persist();
-      if (defaultName.value === name) {
-        defaultName.value = next;
-        out.persistDefault(next);
-      }
-      return true;
-    },
+    rename: (name, wanted) => renameView(state, out, { name, wanted }),
     move(name, direction) {
       const at = indexOf(name);
       const to = direction === "up" ? at - 1 : at + 1;
@@ -495,7 +501,7 @@ function organise(state: ViewsState, out: Persist): Pick<SavedViews, "rename" | 
       const next = { ...view };
       if (target === null) delete next.sharedWith;
       else next.sharedWith = target;
-      replace(at, next);
+      views.value = replaced(views.value, at, next);
       out.persist();
     },
   };

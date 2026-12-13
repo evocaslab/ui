@@ -399,8 +399,7 @@ export function useListViews<R>(definition: ListDefinition<R>, state: ViewState,
     dropped,
     updateDroppedView() {
       // Another user's view is never written; the notice only closes.
-      if (dropped.value !== null && views.readOnly(dropped.value.view)) return;
-      resaveClean(definition, views, dropped.value?.view);
+      if (dropped.value !== null && !views.readOnly(dropped.value.view)) resaveClean(definition, views, dropped.value.view);
       dropped.value = null;
     },
     dismissDropped() {
