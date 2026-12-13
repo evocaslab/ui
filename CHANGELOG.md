@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Docs site front door: the home page opens with what the library is, the install line and links to Getting started
+  and the evocaslab docs; the page has a descriptive title, a favicon, and the public build adds `llms.txt` and
+  `sitemap.xml`.
+
 - "Manage views": `UiManageViewsDialog`, opened from the saved views menu, renames, reorders (buttons, no dragging
   needed), duplicates, sets the default and removes with Undo. With `shareTargets` on `UiListToolbar` a view is private
   or shared with one target; a shared view of another user (`SavedView.owner`, set by the app's store) is read-only.

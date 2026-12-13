@@ -3,7 +3,12 @@ import { computed, ref } from "vue";
 
 import { pages } from "../registry";
 import { filterGuides, filterPages } from "../search";
-import { features, guides } from "../site";
+import { DOCS_ROOT_URL, features, guides } from "../site";
+import CodeBlock from "./CodeBlock.vue";
+
+// The install line pins the tag of the build the reader is looking at (as the Getting started page does).
+const install = `pnpm add github:evocaslab/ui#v${__BUILD_VERSION__}`;
+const docsRoot = DOCS_ROOT_URL;
 
 const query = ref("");
 const shown = computed(() => filterPages(pages, query.value));
@@ -12,9 +17,15 @@ const shownGuides = computed(() => filterGuides(guides, query.value));
 
 <template>
   <h1 class="text-headline-large mb-2">@evocaslab/ui</h1>
+  <p class="mb-2">
+    Shared Vue components and helpers for evocaslab apps: an app shell, lists, forms and dialogs that work by keyboard
+    and touch. {{ pages.length }} pages, each with a live example, usage, keyboard and accessibility notes.
+  </p>
+  <h2 id="install-heading" class="text-title-large mb-2">Install</h2>
+  <CodeBlock :code="install" label="install command" />
   <p class="mb-4">
-    Shared Vue components and helpers: {{ pages.length }} pages, each with a live example, usage, keyboard and
-    accessibility notes.
+    <RouterLink to="/getting-started" class="link">Getting started</RouterLink>
+    · <a :href="docsRoot" class="link">All evocaslab docs</a>
   </p>
 
   <section class="mb-6" aria-labelledby="features-heading">
@@ -97,6 +108,12 @@ const shownGuides = computed(() => filterGuides(guides, query.value));
   white-space: normal;
   overflow: visible;
   text-overflow: clip;
+}
+/* On a phone the page list is titles only: the summaries made the home page about 16 000 px long. */
+@media (max-width: 600px) {
+  .card:not(.feature) :deep(.v-card-subtitle) {
+    display: none;
+  }
 }
 .card :deep(.v-card-subtitle) {
   opacity: 1;
