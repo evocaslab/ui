@@ -39,7 +39,7 @@ describe("demo home page", () => {
     expect(router.currentRoute.value.path).toBe("/");
     expect(wrapper.get("h1").text()).toBe("@evocaslab/ui");
     expect(wrapper.findAll("ul[aria-label=Pages] > li")).toHaveLength(pages.length);
-    expect(wrapper.get("main [role=status]").text()).toBe(`${pages.length} of ${pages.length} pages`);
+    expect(wrapper.get("main p[role=status]").text()).toBe(`${pages.length} of ${pages.length} pages`);
     expect(wrapper.findAll("nav a").length).toBeGreaterThanOrEqual(pages.length);
     expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
   });
@@ -70,7 +70,7 @@ describe("demo home page", () => {
     expect(wrapper.find("ul[aria-label=Guides]").exists()).toBe(false);
     await wrapper.get("main input[type=search]").setValue("install");
     expect(wrapper.get("ul[aria-label=Guides] a").attributes("href")).toBe("/getting-started");
-    expect(wrapper.get("main [role=status]").text()).toContain("1 guide");
+    expect(wrapper.get("main p[role=status]").text()).toContain("1 guide");
     expect(wrapper.text()).not.toContain("No page matches");
     expect((await axe.run(wrapper.get("main").element, axeOptions)).violations).toEqual([]);
   });
