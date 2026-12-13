@@ -40,6 +40,18 @@ describe("usePins", () => {
     expect(store.read()).toEqual([{ location: "reports?view=board", label: "My board" }]);
   });
 
+  it("moves a pin to a new location, keeping its place and label and replacing a pin already there", () => {
+    const pins = usePins(browserPinsStore("t", memoryStorage()));
+    pins.toggle("a", "First");
+    pins.toggle("b", "Second");
+    pins.toggle("c");
+    pins.relocate("b", "a");
+    expect(pins.pins.value).toEqual([{ location: "a", label: "Second" }, { location: "c" }]);
+    pins.relocate("missing", "c");
+    pins.relocate("c", "c");
+    expect(pins.pins.value).toEqual([{ location: "a", label: "Second" }, { location: "c" }]);
+  });
+
   it("refuses a new pin once max is reached, but still unpins", () => {
     const pins = usePins(browserPinsStore("t", memoryStorage()), { max: 2 });
     pins.toggle("a");

@@ -166,13 +166,29 @@ function resaveClean<R>(definition: ListDefinition<R>, views: SavedViews, name: 
   else views.save(name, clean, views.layout(name));
 }
 
+/** What the list remembers by a view's name, so a rename can follow it. */
+interface NamedRefs {
+  activeView: Ref<string | null>;
+  sharedView: Ref<string | null>;
+  dropped: Ref<DroppedNotice | null>;
+}
+
 /**
  * The views with `save` and `saveFilters` storing only the saveable part; they throw when the entry is too big for a
- * server store. Saving a view makes it the active one; saving a filter leaves the active view as it is.
+ * server store. Saving a view makes it the active one; saving a filter leaves the active view as it is. A rename moves
+ * what the list holds by that name.
  */
-function guardedViews<R>(definition: ListDefinition<R>, views: SavedViews, own: { prefs: ListPrefs; activeView: Ref<string | null>; autoRefresh?: Ref<number> | undefined }): SavedViews {
+function guardedViews<R>(definition: ListDefinition<R>, views: SavedViews, own: NamedRefs & { prefs: ListPrefs; autoRefresh?: Ref<number> | undefined }): SavedViews {
   return {
     ...views,
+    rename(name, wanted) {
+      if (!views.rename(name, wanted)) return false;
+      const next = wanted.trim();
+      if (own.activeView.value === name) own.activeView.value = next;
+      if (own.sharedView.value === name) own.sharedView.value = next;
+      if (own.dropped.value?.view === name) own.dropped.value = { ...own.dropped.value, view: next };
+      return true;
+    },
     save(name, next) {
       viewQuery(definition, next);
       views.save(name, { ...savedPart(definition, next), page: 1 }, layoutOf(definition, own.prefs, own.autoRefresh?.value));
@@ -366,7 +382,7 @@ export function useListViews<R>(definition: ListDefinition<R>, state: ViewState,
   const target = (): ListQuery => views.defaultQuery() ?? defaultListQuery(definition);
   applyInitial(definition, { views, query }, apply);
   const share = shareApi({ definition, views, query, prefs, autoRefresh, activeView });
-  const guarded = guardedViews(definition, views, { prefs, activeView, autoRefresh });
+  const guarded = guardedViews(definition, views, { prefs, activeView, autoRefresh, dropped, sharedView: share.sharedView });
 
   return {
     views: guarded,
@@ -382,6 +398,8 @@ export function useListViews<R>(definition: ListDefinition<R>, state: ViewState,
     ...share,
     dropped,
     updateDroppedView() {
+      // Another user's view is never written; the notice only closes.
+      if (dropped.value !== null && views.readOnly(dropped.value.view)) return;
       resaveClean(definition, views, dropped.value?.view);
       dropped.value = null;
     },
@@ -391,7 +409,7 @@ export function useListViews<R>(definition: ListDefinition<R>, state: ViewState,
     activeView,
     ...changesApi({ definition, views, state, activeView }, apply),
     updateActiveView() {
-      if (activeView.value !== null) guarded.save(activeView.value, query);
+      if (activeView.value !== null && !views.readOnly(activeView.value)) guarded.save(activeView.value, query);
     },
   };
 }

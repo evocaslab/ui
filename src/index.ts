@@ -95,7 +95,7 @@ export type { DateRange, ResolveOptions, WeekStart } from "./lists/relativeDates
 export { createSelection, selectedIds } from "./lists/selection";
 export type { ListSelection } from "./lists/selection";
 export { browserSavedViewsStore, useSavedViews } from "./lists/savedViews";
-export type { MaybePromise, SavedView, SavedViewKind, SavedViews, SavedViewsStore, StoreWriteResult, SyncSavedViewsStore } from "./lists/savedViews";
+export type { MaybePromise, RestoreView, SavedView, SavedViewKind, SavedViews, SavedViewsStore, StoreWriteResult, SyncSavedViewsStore, ViewShareTarget } from "./lists/savedViews";
 export { browserListPrefsStore, defaultPrefs, useListPrefs, viewAllowed } from "./lists/listPrefs";
 export type { BuiltinViewMode, CardSize, Density, ListPrefs, ListPrefsStore, PagingMode, RowHeight, ViewMode } from "./lists/listPrefs";
 export { cardsLayout, defaultListLayouts, defineListLayout, layoutOptions, tableLayout } from "./lists/listLayouts";
@@ -112,6 +112,7 @@ export type { RowGroup } from "./lists/listGroups";
 export { default as UiListState } from "./UiListState.vue";
 export { default as UiListToolbar } from "./UiListToolbar.vue";
 export { default as UiSavedViewsMenu } from "./UiSavedViewsMenu.vue";
+export { default as UiManageViewsDialog } from "./UiManageViewsDialog.vue";
 export { default as UiFiltersPanel } from "./UiFiltersPanel.vue";
 export { default as UiQuickFilters } from "./UiQuickFilters.vue";
 export { default as UiViewMenu } from "./UiViewMenu.vue";

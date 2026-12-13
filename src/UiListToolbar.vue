@@ -3,6 +3,7 @@ import "./lists/lists.css";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 
 import type { List } from "./lists/useList";
+import type { ViewShareTarget } from "./lists/savedViews";
 import type { Pins } from "./shell/pins";
 import { fmt, useListText } from "./lists/listText";
 import { useRovingGroups } from "./lists/useRovingGroup";
@@ -30,7 +31,8 @@ import UiViewMenu from "./UiViewMenu.vue";
  * layout differs from the default. While `useList` refreshes rows already on screen it shows "Refreshing…", and after
  * a skipped or failed automatic refresh "May be out of date" with a Refresh button; both are announced politely.
  * With `list.exports` it shows `UiListExport` (Export CSV dialog, Exports menu, Copy rows). With `pins` (from
- * `usePins`) the saved views menu can pin a view. With two or more filters, "Shown filters" (`UiColumnsMenu`) picks
+ * `usePins`) the saved views menu can pin a view; `shareTargets` are whom a view can be shared with in its "Manage
+ * views" dialog. With two or more filters, "Shown filters" (`UiColumnsMenu`) picks
  * which filters the panel lists and in what order (`prefs.filters`, kept by a saved view); a filter holding a value stays on.
  * A bulk action runs through `list.runBulk`: its buttons are disabled while it runs ("Working…"), and a `BulkResult`
  * it returns shows in `UiListView`'s notice (done, failed and why, Undo).
@@ -39,7 +41,7 @@ import UiViewMenu from "./UiViewMenu.vue";
  * controls of a group and Home/End go to its first and last. Arrows stay with the search box (caret), a select, and an
  * open panel such as the filters panel or saved views, which keep their own keys.
  */
-const props = withDefaults(defineProps<{ list: List<R>; searchDelay?: number; share?: boolean; pins?: Pins | undefined }>(), {
+const props = withDefaults(defineProps<{ list: List<R>; searchDelay?: number; share?: boolean; pins?: Pins | undefined; shareTargets?: readonly ViewShareTarget[] | undefined }>(), {
   searchDelay: 250,
   share: true,
 });
@@ -179,7 +181,7 @@ useRovingGroups(toolbar, ROVING_GROUPS);
     <div class="ui-toolbar__extra">
       <div class="ui-toolbar__group ui-toolbar__views" role="group" :aria-label="text.groupViews" data-group="views">
         <span class="ui-toolbar__title" aria-hidden="true">{{ text.groupViews }}</span>
-        <UiSavedViewsMenu :list="list" :pins="pins" />
+        <UiSavedViewsMenu :list="list" :pins="pins" :share-targets="shareTargets" />
         <button v-if="list.canResetToDefault.value" type="button" class="ui-list__btn" data-reset-default @click="list.resetToDefault()">
           {{ text.resetToDefault }}
         </button>
@@ -208,13 +210,13 @@ useRovingGroups(toolbar, ROVING_GROUPS);
 
     <p v-if="list.activeView.value !== null && list.modified.value" class="ui-list__dropped" role="status" data-modified>
       <span data-modified-changes :title="changeText">{{ text.viewModified }}: {{ list.activeView.value }} ({{ changeText }})</span>
-      <button type="button" class="ui-list__btn" data-modified-update @click="list.updateActiveView()">{{ text.updateView }}</button>
+      <button v-if="!list.views.readOnly(list.activeView.value)" type="button" class="ui-list__btn" data-modified-update @click="list.updateActiveView()">{{ text.updateView }}</button>
       <button type="button" class="ui-list__btn" data-modified-revert @click="list.revertActiveView()">{{ text.revertView }}</button>
     </p>
 
     <p v-if="list.dropped.value" class="ui-list__dropped" role="status" data-dropped>
       {{ fmt(text.droppedFilters, { n: list.dropped.value.view, count: String(list.dropped.value.count) }) }}
-      <button type="button" class="ui-list__btn" data-dropped-update @click="list.updateDroppedView()">{{ text.updateView }}</button>
+      <button v-if="!list.views.readOnly(list.dropped.value.view)" type="button" class="ui-list__btn" data-dropped-update @click="list.updateDroppedView()">{{ text.updateView }}</button>
       <button type="button" class="ui-list__btn" data-dropped-dismiss @click="list.dismissDropped()">{{ text.dismiss }}</button>
     </p>
 

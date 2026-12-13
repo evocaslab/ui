@@ -45,8 +45,9 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/static/|^demo/static-", ("static-layer",)),
     (r"^src/(chart/|UiChart)", ("chart",)),
     (
-        r"^src/(lists/|UiList|UiDataTable|UiFiltersPanel|UiSavedViewsMenu|UiColumnsMenu|UiViewMenu)",
+        r"^src/(lists/|UiList|UiDataTable|UiFiltersPanel|UiSavedViewsMenu|UiManageViewsDialog|UiColumnsMenu|UiViewMenu)",
         (
+            "manage-views",
             "list-phone",
             "list-toolbar",
             "list-toolbar-even",

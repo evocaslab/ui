@@ -79,3 +79,22 @@ test(`keys: ${idOf("chart:0")}`, async ({ page }) => {
   await page.keyboard.press("Space");
   await expect(legend).toHaveAttribute("aria-pressed", "true");
 });
+
+test(`keys: ${idOf("list-views:2")}`, async ({ page }) => {
+  await open(page, "list-views");
+  await page.locator("summary", { hasText: "Saved views" }).click();
+  await page.getByRole("button", { name: "Manage views" }).press("Enter");
+  const dialog = page.getByRole("dialog");
+  // The dialog takes the focus once it has opened: a key pressed by a script before that is not a user's.
+  await expect(page.locator(".v-overlay__content.ui-dialog")).toBeFocused();
+  await dialog.getByRole("button", { name: "Rename view Open tasks" }).press("Enter");
+  await expect(dialog.getByLabel("New name for Open tasks")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog.getByRole("button", { name: "Rename view Open tasks" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Still open");
+  await page.keyboard.press("Enter");
+  await expect(dialog.getByRole("button", { name: "Rename view Still open" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});

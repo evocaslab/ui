@@ -54,6 +54,11 @@ export interface Pins {
   rename: (location: string, label: string) => void;
   move: (location: string, direction: "earlier" | "later") => void;
   remove: (location: string) => void;
+  /**
+   * The same pin at a new location (a renamed saved view): its place and label stay. Nothing without a pin at `from`;
+   * a pin already at `to` is replaced.
+   */
+  relocate: (from: string, to: string) => void;
 }
 
 const DEFAULT_KEY = "ui:pins";
@@ -200,6 +205,12 @@ export function usePins(store: PinsStore = browserPinsStore(), options: PinsOpti
     remove(location) {
       const at = indexOf(location);
       if (at !== -1) writer.set(without(at));
+    },
+    relocate(from, to) {
+      const at = indexOf(from);
+      const pin = pins.value[at];
+      if (pin === undefined || from === to) return;
+      writer.set(pins.value.flatMap((other, index) => (index === at ? [{ ...pin, location: to }] : other.location === to ? [] : [other])));
     },
   };
 }
