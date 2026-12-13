@@ -18,6 +18,9 @@ requirements:
   - id: R4
     text: With pins, a view is pinned and unpinned by its name, never by its filters.
     test: tests/viewPins.test.ts
+  - id: R5
+    text: Opens Manage views; another user's shared view names its owner and cannot be removed or saved over.
+    test: tests/manageViewsDialog.test.ts
 a11y:
   pattern: Native details disclosure with a list of buttons and an inline remove confirmation
   keyboard: Arrow keys between entries, Enter applies, Delete asks to remove

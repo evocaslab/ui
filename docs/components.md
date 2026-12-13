@@ -4009,7 +4009,7 @@ Table, cards and board over one list definition, with search, filter chips, save
 
 ### UiListToolbar
 
-The controls of a list in five labelled groups, all driven by the `list` from `useList`: FIND (search, the filters panel with its count badge and the active filters as removable chips with "clear all"), VIEWS (the saved views menu, "Reset to default" and "Copy link"; the modified badge follows), ORDER (the `order` slot, for example `UiSortChips`; absent without the slot), LAYOUT (table, cards, board) and LAYOUT OPTIONS (density, columns), the last two folded into one "View" menu below 820 px. Equal control height and one gap come from the `--ui-list-control-h` and `--ui-list-gap` tokens. The bulk bar shows while rows are selected. The search box carries `data-list-search="<list id>"` and `name` (`definition.searchName`, default `<list id>-q`, so browser autofill and form checks see a named field), which `UiListView`'s `/` shortcut focuses. On a phone (under 600 px) the toolbar shows only search, "Filters (n)" and a "More" button that unfolds the other controls. Typing reaches `list.query.q` after `searchDelay` ms of quiet (default 250; Enter at once), so a server list fetches once per pause, not per key; with `definition.searchIn` a "Search in" select beside it limits the search to one field (`query.qIn`). "Copy link" (off with `:share="false"`) copies the URL of the exact view, naming the saved view the list is on; a list opened from such a link shows "View: <name>" until the query changes. "Reset to default" shows while the query or the layout differs from the default. While `useList` refreshes rows already on screen it shows "Refreshing…", and after a skipped or failed automatic refresh "May be out of date" with a Refresh button; both are announced politely. With `list.exports` it shows `UiListExport` (Export CSV dialog, Exports menu, Copy rows). With `pins` (from `usePins`) the saved views menu can pin a view. With two or more filters, "Shown filters" (`UiColumnsMenu`) picks which filters the panel lists and in what order (`prefs.filters`, kept by a saved view); a filter holding a value stays on. A bulk action runs through `list.runBulk`: its buttons are disabled while it runs ("Working…"), and a `BulkResult` it returns shows in `UiListView`'s notice (done, failed and why, Undo). Keyboard (WAI-ARIA toolbar pattern, one roving tab stop per group): Tab and Shift+Tab move from group to group, each group keeping one control in the Tab order (the last one focused, at first the first); Left/Right move between the controls of a group and Home/End go to its first and last. Arrows stay with the search box (caret), a select, and an open panel such as the filters panel or saved views, which keep their own keys.
+The controls of a list in five labelled groups, all driven by the `list` from `useList`: FIND (search, the filters panel with its count badge and the active filters as removable chips with "clear all"), VIEWS (the saved views menu, "Reset to default" and "Copy link"; the modified badge follows), ORDER (the `order` slot, for example `UiSortChips`; absent without the slot), LAYOUT (table, cards, board) and LAYOUT OPTIONS (density, columns), the last two folded into one "View" menu below 820 px. Equal control height and one gap come from the `--ui-list-control-h` and `--ui-list-gap` tokens. The bulk bar shows while rows are selected. The search box carries `data-list-search="<list id>"` and `name` (`definition.searchName`, default `<list id>-q`, so browser autofill and form checks see a named field), which `UiListView`'s `/` shortcut focuses. On a phone (under 600 px) the toolbar shows only search, "Filters (n)" and a "More" button that unfolds the other controls. Typing reaches `list.query.q` after `searchDelay` ms of quiet (default 250; Enter at once), so a server list fetches once per pause, not per key; with `definition.searchIn` a "Search in" select beside it limits the search to one field (`query.qIn`). "Copy link" (off with `:share="false"`) copies the URL of the exact view, naming the saved view the list is on; a list opened from such a link shows "View: <name>" until the query changes. "Reset to default" shows while the query or the layout differs from the default. While `useList` refreshes rows already on screen it shows "Refreshing…", and after a skipped or failed automatic refresh "May be out of date" with a Refresh button; both are announced politely. With `list.exports` it shows `UiListExport` (Export CSV dialog, Exports menu, Copy rows). With `pins` (from `usePins`) the saved views menu can pin a view; `shareTargets` are whom a view can be shared with in its "Manage views" dialog. With two or more filters, "Shown filters" (`UiColumnsMenu`) picks which filters the panel lists and in what order (`prefs.filters`, kept by a saved view); a filter holding a value stays on. A bulk action runs through `list.runBulk`: its buttons are disabled while it runs ("Working…"), and a `BulkResult` it returns shows in `UiListView`'s notice (done, failed and why, Undo). Keyboard (WAI-ARIA toolbar pattern, one roving tab stop per group): Tab and Shift+Tab move from group to group, each group keeping one control in the Tab order (the last one focused, at first the first); Left/Right move between the controls of a group and Home/End go to its first and last. Arrows stay with the search box (caret), a select, and an open panel such as the filters panel or saved views, which keep their own keys.
 
 Usage: `<UiListToolbar>` (demo page: [UiListToolbar, UiListView](examples.md#uilisttoolbar-uilistview)).
 
@@ -4042,6 +4042,7 @@ Rejected alternatives:
 | `search-delay` | `number` | `250` |  |
 | `share` | `boolean` | `true` |  |
 | `pins` | `Pins \| undefined` |  |  |
+| `share-targets` | `readonly ViewShareTarget[] \| undefined` |  |  |
 
 Slots: `order`
 
@@ -4085,7 +4086,7 @@ Slots: `slotName`, ``view-${view}``, `cell`, `actions`, `expand`, `card`, `map`,
 
 ### UiSavedViewsMenu
 
-The saved views of a list in one disclosure: apply one, save the current search, sort and filters under a name ("Save current view") or only the search and filters as a saved filter ("Save current filters"; applying it keeps the sort and layout), remove one after a confirmation. A saved filter shows a filter icon in its own tone (`--ui-list-saved-filter-tone`) and is named "Saved filter: <name>". Arrow keys move between the entries, Enter applies, Delete asks to remove. With `pins` (from `usePins`), each view gets a pin button and the form a "Save view and pin" button: the pin is `view:<list id>/<name>`, so it keeps the view's name, never its filters. `UiListToolbar` includes it; it also stands alone for a custom toolbar.
+The saved views of a list in one disclosure: apply one, save the current search, sort and filters under a name ("Save current view") or only the search and filters as a saved filter ("Save current filters"; applying it keeps the sort and layout), remove one after a confirmation. A saved filter shows a filter icon in its own tone (`--ui-list-saved-filter-tone`) and is named "Saved filter: <name>". Arrow keys move between the entries, Enter applies, Delete asks to remove. With `pins` (from `usePins`), each view gets a pin button and the form a "Save view and pin" button: the pin is `view:<list id>/<name>`, so it keeps the view's name, never its filters. "Manage views" opens `UiManageViewsDialog` (rename, reorder, duplicate, share with `shareTargets`, remove with Undo). Another user's view (`SavedView.owner`) says who shared it and cannot be removed or saved over. `UiListToolbar` includes it; it also stands alone for a custom toolbar.
 
 Usage: `<UiSavedViewsMenu>` (demo page: [UiListToolbar, UiListView](examples.md#uilisttoolbar-uilistview)).
 
@@ -4102,6 +4103,7 @@ Requirements (each proved by a test):
 - R2: Arrow keys move between the entries and Enter applies; removing, by button or Delete, asks first. (`tests/savedViewsMenu.test.ts`)
 - R3: A saved filter stores only the search and filters, and applying it keeps the sort and the layout. (`tests/savedFilters.test.ts`)
 - R4: With pins, a view is pinned and unpinned by its name, never by its filters. (`tests/viewPins.test.ts`)
+- R5: Opens Manage views; another user's shared view names its owner and cannot be removed or saved over. (`tests/manageViewsDialog.test.ts`)
 
 Accessibility: Native details disclosure with a list of buttons and an inline remove confirmation; keyboard: Arrow keys between entries, Enter applies, Delete asks to remove.
 
@@ -4109,11 +4111,52 @@ Accessibility: Native details disclosure with a list of buttons and an inline re
 | --- | --- | --- | --- |
 | `list` | `List<R>` |  | yes |
 | `pins` | `Pins \| undefined` |  |  |
+| `share-targets` | `readonly ViewShareTarget[] \| undefined` |  |  |
+
+### UiManageViewsDialog
+
+"Manage views": the list's saved views and filters in their order, each with move up/down, rename in place, duplicate, set default, remove with Undo and, when the app passes `shareTargets`, who can see it (only you, or one target, which sees it read-only). Another user's view (`SavedView.owner`) can only be moved, copied or made the default. Every change is saved at once, so the dialog has no Save button; a removal not undone here is offered again as a toast when the dialog closes. With `pins`, a renamed view keeps its pin. `UiSavedViewsMenu` opens it; `v-model` is open.
+
+Usage: `<UiManageViewsDialog>` (demo page: [UiListToolbar, UiListView](examples.md#uilisttoolbar-uilistview)).
+
+**Why**
+
+The saved views menu applies and saves; tidying them up (a better name, another order, a copy to try a change on, who else sees it) needs room that a disclosure does not have.
+
+UiSavedViewsMenu opens it from "Manage views"; an app that builds its own toolbar can mount it with `v-model`.
+Sharing is the app's job beyond the choice: the server store returns other users' views with `owner` set and enforces
+who may see and change what.
+
+Requirements (each proved by a test):
+
+- R1: Reorders with move up and move down buttons; focus stays on the view and the new place is announced. (`tests/manageViewsDialog.test.ts`)
+- R2: Renames in place; a taken name is refused with a reason, Escape leaves the field and not the dialog, a pin follows. (`tests/manageViewsDialog.test.ts`)
+- R3: Removes at once, with Undo in the dialog and, once it is closed, as a toast. (`tests/manageViewsDialog.test.ts`)
+- R4: Shares a view with one of the app's targets or keeps it private; another user's view cannot be renamed, removed or re-shared. (`tests/manageViewsDialog.test.ts`)
+- R5: Another user's view is never overwritten and never becomes the default by itself; order and copies are the user's. (`tests/manageViews.test.ts`)
+
+Accessibility: Modal dialog with a list; every reorder is a button, so nothing needs dragging; keyboard: Tab between the actions, Enter or Space presses them, Enter saves a new name, Escape cancels it or closes the dialog.
+
+Rejected alternatives:
+
+- Drag to reorder alone: It needs a pointer and precision.
+- A confirmation before removing: Undo costs less and loses nothing.
+- A Save button for the whole dialog: Each change is small and saved at once, so there is nothing to discard.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `list` | `List<R>` |  | yes |
+| `pins` | `Pins \| undefined` |  |  |
+| `share-targets` | `readonly ViewShareTarget[] \| undefined` |  |  |
+| `model-value` | `boolean` | `false` | yes |
+
+Events: `update:modelValue`
 
 Keyboard:
 
 - Saved views: ArrowDown/ArrowUp move between the views and saved filters, Enter applies one, Delete asks to remove it (Remove or Cancel).
 - Saved views: Enter in the name field saves the current view; the Save current filters button saves only the search and filters (applying one keeps the sort and layout).
+- Manage views (a button under Saved views): every action is a button, reordering included (Move up, Move down); Enter saves a new name, Escape cancels it and a second Escape closes the dialog; Remove acts at once and focuses Undo.
 - A date-range filter is a select of relative ranges plus a custom From/To pair of date inputs.
 - Tab to the list, then j/k move the focus from row to row, x selects, Enter opens, Shift+click on a checkbox selects a range, Ctrl/Cmd+A selects the page (not while typing in a field; off with `shortcuts: false`).
 - / focuses the search box; Escape closes an open menu first, then clears the selection; ? shows the shortcut list (Escape or Close returns focus).
@@ -4126,6 +4169,7 @@ Accessibility:
 - A real table with a caption, scope=col headers and aria-sort; row checkboxes are labelled with the row name.
 - The page checkbox is indeterminate for a partial selection; the selection count is a polite live region.
 - Icon-only controls (remove filter chip, remove view) carry an aria-label and title naming the target.
+- Manage views announces moves, renames, copies and removals politely; another user's shared view says who shared it and offers no rename, remove or sharing.
 - A saved filter shows a filter icon (aria-hidden) in its own tone (--ui-list-saved-filter-tone) and a dashed border, and is named "Saved filter: <name>" (list text savedFilter), so it never reads as a filter button.
 - Rows are out of the Tab order (tabindex -1) and take the real focus on j/k, with the shared focus ring; no grid role, the cells hold plain controls.
 - The shortcut list is a dialog labelled by its title; More carries aria-expanded. On a phone a table list shows as cards unless `phoneCards: false`.

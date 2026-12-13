@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watchEffect } from "vue";
 
-import { defineList, UiListToolbar, UiListView, UiRefreshButton, useList } from "@evocaslab/ui";
+import { browserSavedViewsStore, defineList, UiListToolbar, UiListView, UiRefreshButton, UiToastHost, useList } from "@evocaslab/ui";
 
 import { demoData } from "../data";
 
@@ -48,6 +48,15 @@ const definition = defineList<Task>({
   ],
 });
 
+// Sharing is the app's: it names whom a view can be shared with, and its server store returns other users' views with
+// `owner` set (read-only here). The demo has no server, so it puts one such view into the browser store.
+const shareTargets = [{ value: "team", label: "Support team" }];
+const store = browserSavedViewsStore();
+const stored = store.read("demo.views");
+if (!stored.some((view) => view.name === "Team queue")) {
+  store.write("demo.views", [...stored, { name: "Team queue", owner: "Ann", sharedWith: "team", query: { q: "", sort: null, filters: { status: ["doing"] } } }]);
+}
+
 const message = ref("");
 const rows = ref<readonly Task[]>([]);
 const total = ref(0);
@@ -93,7 +102,9 @@ watchEffect(() => {
 </script>
 
 <template>
-  <UiListToolbar :list="list" />
+  <UiListToolbar :list="list" :share-targets="shareTargets" />
+  <!-- The undo of a removed view, once "Manage views" is closed. An app has one host, in its shell. -->
+  <UiToastHost />
   <UiRefreshButton v-model="interval" storage-key="demo.views" :loading="list.refreshing.value" :updated-at="list.updatedAt.value" @refresh="list.refresh?.()" />
   <p data-testid="refresh-count">Refreshed {{ refreshes }} times.</p>
   <UiListView :list="list" label="Tasks" add-label="Add a task" @add="message = 'Add a task'">

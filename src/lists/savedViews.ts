@@ -47,7 +47,23 @@ export interface SavedView {
   layout?: SavedLayout;
   /** Search, sort and filters; the page is never saved. A saved filter keeps `sort: null` and ignores it. */
   query: Omit<ListQuery, "page">;
+  /** The share target (`ViewShareTarget.value`) that may see this view, read-only; absent: private. */
+  sharedWith?: string;
+  /**
+   * Set by the app's store on a view another user shared, to that user's name: the view is read-only here (no rename,
+   * overwrite, delete or scope change). Never set on the user's own views.
+   */
+  owner?: string;
 }
+
+/** Whom a view can be shared with, supplied by the app ("team", "Everyone in Sales"); the store enforces it. */
+export interface ViewShareTarget {
+  value: string;
+  label: string;
+}
+
+/** Puts a removed view back; false when a view of that name exists by now (or it was restored already). */
+export type RestoreView = () => boolean;
 
 /** The default view moved from `from` (removed) to `to`. */
 export interface DefaultChange {
@@ -57,21 +73,39 @@ export interface DefaultChange {
 
 export interface SavedViews {
   views: Ref<SavedView[]>;
-  /** Save under a name; an existing name is replaced. */
+  /**
+   * Save under a name; an existing name is replaced where it stands and keeps its sharing. Throws for the name of
+   * another user's view (`readOnly`).
+   */
   save: (name: string, query: ListQuery, layout?: SavedLayout) => void;
-  /** Save only the search and filters of `query` as a saved filter (`kind: "filters"`); an existing name is replaced. */
+  /** Save only the search and filters of `query` as a saved filter (`kind: "filters"`); as `save` otherwise. */
   saveFilters: (name: string, query: ListQuery) => void;
-  remove: (name: string) => void;
+  /** Remove a view and return how to put it back; null when nothing was removed (unknown or read-only). */
+  remove: (name: string) => RestoreView | null;
+  /** Give a view a new name; false for an empty or taken name, an unknown or a read-only view. */
+  rename: (name: string, next: string) => boolean;
+  /** Move a view one place up or down in the user's order. */
+  move: (name: string, direction: "up" | "down") => void;
+  /**
+   * A private copy right after the view, named `copyName` (numbered when taken); returns the copy's name, or null for
+   * an unknown view. Another user's view can be copied too.
+   */
+  duplicate: (name: string, copyName: string) => string | null;
+  /** Share the view with a target, or make it private again (null); ignored for an unknown or read-only view. */
+  setScope: (name: string, target: string | null) => void;
+  /** True for another user's shared view (`SavedView.owner`). */
+  readOnly: (name: string) => boolean;
   /** Name of the default view (applied when the list opens without query keys), or null. */
   defaultName: Ref<string | null>;
   /**
-   * Mark a view as the default; an unknown name or a saved filter is ignored. With at least one view there is always
-   * exactly one default: the first view saved becomes it, and `null` is ignored until no view is left.
+   * Mark a view as the default; an unknown name or a saved filter is ignored. With at least one view of the user's own
+   * there is always exactly one default: the first view saved becomes it, and `null` is ignored until none is left.
+   * Another user's view can be chosen but never becomes the default by itself.
    */
   setDefault: (name: string | null) => void;
   /**
-   * Set when removing the default view made another one the default (the next in saved order): the app shows it, for
-   * example as a toast. Cleared by the next change or by `dismissDefaultChange`.
+   * Set when removing the default view made another one the default (the first own view in the user's order): the app
+   * shows it, for example as a toast. Cleared by the next change or by `dismissDefaultChange`.
    */
   defaultChange: Ref<DefaultChange | null>;
   dismissDefaultChange: () => void;
@@ -125,6 +159,9 @@ export function versionOf(result: unknown): string | undefined {
  * shows no views (`SavedViews.ready` is false), and a failed read or write sets `SavedViews.error` instead of throwing.
  * `write` may return `{ version }` (`StoreWriteResult`): the next write gets it back, and when the store refuses such a
  * versioned write by rejecting, the list is read again so the other device's change shows instead of being lost.
+ * With sharing: `read` also returns the views others shared with this user, each with `owner` set; `write` gets the
+ * whole list in the user's order, those included. The server keeps only their place: it never lets this user change
+ * another's view, and checks `sharedWith` against the targets the user may share with.
  */
 export interface SavedViewsStore {
   read: (id: string) => MaybePromise<SavedView[]>;
@@ -194,10 +231,30 @@ function writer(error: Ref<unknown>): (call: () => MaybePromise<unknown>, refuse
   };
 }
 
-/** The views read from the store merged with what the user did while it was reading: the user's changes win. */
+/** `next` over `old` under the same name: the sharing stays. */
+function keepScope(old: SavedView | undefined, next: SavedView): SavedView {
+  return old?.sharedWith === undefined || next.sharedWith !== undefined ? next : { ...next, sharedWith: old.sharedWith };
+}
+
+/**
+ * The views read from the store merged with what the user did while it was reading: the user's changes win, in the
+ * stored place; new ones go to the end.
+ */
 function merged(loaded: SavedView[], local: SavedView[], removed: Set<string>): SavedView[] {
-  const own = new Set(local.map((view) => view.name));
-  return [...loaded.filter((view) => isView(view) && !own.has(view.name) && !removed.has(view.name)), ...local];
+  const own = new Map(local.map((view) => [view.name, view]));
+  const stored = loaded
+    .filter((view) => isView(view) && !removed.has(view.name))
+    .map((view) => {
+      const mine = own.get(view.name);
+      own.delete(view.name);
+      return mine === undefined ? view : keepScope(view, mine);
+    });
+  return [...stored, ...own.values()];
+}
+
+/** Another user's shared view. */
+function isForeign(view: SavedView | undefined): boolean {
+  return typeof view?.owner === "string" && view.owner !== "";
 }
 
 /** True when `name` is a saved view (not a saved filter): only a view can be the default. */
@@ -293,13 +350,16 @@ function load(state: ViewsState, out: Persist, reads: [MaybePromise<SavedView[]>
   );
 }
 
+/** A view that may become the default without being asked: the user's own, not a saved filter. */
+const isOwnView = (view: SavedView): boolean => view.kind !== "filters" && !isForeign(view);
+
 /**
- * The rule "with a view there is a default": when none is set, the first view (not a saved filter) in saved order
- * becomes it. Does nothing before the read ends or after it failed (the store's real list is unknown then).
+ * The rule "with a view there is a default": when none is set, the first own view (not a saved filter) in the user's
+ * order becomes it. Does nothing before the read ends or after it failed (the store's real list is unknown then).
  */
 function ensureDefault(state: ViewsState, out: Persist): void {
   if (!state.ready.value || state.readFailed || state.defaultName.value !== null) return;
-  const first = state.views.value.find((view) => view.kind !== "filters");
+  const first = state.views.value.find(isOwnView);
   if (first === undefined) return;
   state.defaultName.value = first.name;
   out.persistDefault(first.name);
@@ -330,11 +390,131 @@ function open(id: string, store: SavedViewsStore): { state: ViewsState; out: Per
   return { state, out };
 }
 
+/** `list` with `view` inserted at `index` (clamped to the list). */
+function inserted(list: SavedView[], index: number, view: SavedView): SavedView[] {
+  const next = [...list];
+  next.splice(index, 0, view);
+  return next;
+}
+
+/** The first of "name", "name 2", "name 3", ... that no view has. */
+function freeName(list: SavedView[], wanted: string): string {
+  const taken = new Set(list.map((view) => view.name));
+  let name = wanted;
+  for (let count = 2; taken.has(name); count += 1) name = `${wanted} ${String(count)}`;
+  return name;
+}
+
+/** Take a view out, and hand back how to put it in the same place (and make it the default again). */
+function removal(state: ViewsState, out: Persist, name: string): RestoreView | null {
+  const { views, defaultName, defaultChange } = state;
+  const index = views.value.findIndex((view) => view.name === name);
+  const view = views.value[index];
+  if (view === undefined || isForeign(view)) return null;
+  views.value = views.value.filter((candidate) => candidate !== view);
+  if (!state.ready.value) state.removed.add(name);
+  out.persist();
+  defaultChange.value = null;
+  const wasDefault = defaultName.value === name;
+  if (wasDefault) {
+    // The first own view left in the user's order takes over.
+    defaultName.value = null;
+    out.persistDefault(null);
+    ensureDefault(state, out);
+    // `ensureDefault` sets the name again; the type checker still sees the null above.
+    const next = defaultName.value as string | null;
+    if (next !== null) defaultChange.value = { from: name, to: next };
+  }
+  let done = false;
+  return () => {
+    if (done || views.value.some((candidate) => candidate.name === name)) return false;
+    done = true;
+    views.value = inserted(views.value, index, view);
+    state.removed.delete(name);
+    out.persist();
+    defaultChange.value = null;
+    if (wasDefault) {
+      defaultName.value = name;
+      out.persistDefault(name);
+    } else ensureDefault(state, out);
+    return true;
+  };
+}
+
+/** `list` with the view at `at` replaced by `view`. */
+const replaced = (list: SavedView[], at: number, view: SavedView): SavedView[] => list.map((old, index) => (index === at ? view : old));
+
+/** Give an own view a new, free name; the default follows it. False when that cannot be done. */
+function renameView(state: ViewsState, out: Persist, change: { name: string; wanted: string }): boolean {
+  const { views, defaultName } = state;
+  const { name } = change;
+  const next = change.wanted.trim();
+  const at = views.value.findIndex((view) => view.name === name);
+  const view = views.value[at];
+  if (view === undefined || isForeign(view) || next === "") return false;
+  if (next === name) return true;
+  // Saved filters share the names: `isViewName` would let one be taken over.
+  if (views.value.some((other) => other.name === next)) return false;
+  views.value = replaced(views.value, at, { ...view, name: next });
+  if (!state.ready.value) state.removed.add(name);
+  state.removed.delete(next);
+  out.persist();
+  if (defaultName.value === name) {
+    defaultName.value = next;
+    out.persistDefault(next);
+  }
+  return true;
+}
+
+/** Organise the views: rename, reorder, copy and share. Another user's view is only moved or copied. */
+function organise(state: ViewsState, out: Persist): Pick<SavedViews, "rename" | "move" | "duplicate" | "setScope"> {
+  const { views } = state;
+  const indexOf = (name: string): number => views.value.findIndex((view) => view.name === name);
+  return {
+    rename: (name, wanted) => renameView(state, out, { name, wanted }),
+    move(name, direction) {
+      const at = indexOf(name);
+      const to = direction === "up" ? at - 1 : at + 1;
+      const view = views.value[at];
+      if (view === undefined || to < 0 || to >= views.value.length) return;
+      views.value = inserted(views.value.filter((candidate) => candidate !== view), to, view);
+      out.persist();
+    },
+    duplicate(name, copyName) {
+      const at = indexOf(name);
+      const view = views.value[at];
+      if (view === undefined) return null;
+      const copy = plain(view);
+      delete copy.owner;
+      delete copy.sharedWith;
+      copy.name = freeName(views.value, copyName.trim() === "" ? name : copyName.trim());
+      views.value = inserted(views.value, at + 1, copy);
+      state.removed.delete(copy.name);
+      out.persist();
+      ensureDefault(state, out);
+      return copy.name;
+    },
+    setScope(name, target) {
+      const at = indexOf(name);
+      const view = views.value[at];
+      if (view === undefined || isForeign(view)) return;
+      const next = { ...view };
+      if (target === null) delete next.sharedWith;
+      else next.sharedWith = target;
+      views.value = replaced(views.value, at, next);
+      out.persist();
+    },
+  };
+}
+
 /** The changes: save a view or a filter, remove one, set the default. */
 function changes(state: ViewsState, out: Persist): Pick<SavedViews, "save" | "saveFilters" | "remove" | "setDefault"> {
   const { views, defaultName } = state;
   const put = (next: SavedView): void => {
-    views.value = [...views.value.filter((view) => view.name !== next.name), next];
+    const at = views.value.findIndex((view) => view.name === next.name);
+    const old = views.value[at];
+    if (isForeign(old)) throw new Error(`"${next.name}" is a shared view of ${String(old?.owner)}: save under another name`);
+    views.value = old === undefined ? [...views.value, next] : views.value.map((view, index) => (index === at ? keepScope(old, next) : view));
     state.removed.delete(next.name);
     if (next.kind === "filters" && defaultName.value === next.name) {
       defaultName.value = null;
@@ -345,7 +525,7 @@ function changes(state: ViewsState, out: Persist): Pick<SavedViews, "save" | "sa
   };
   return {
     setDefault(name) {
-      if (name === null ? views.value.some((view) => view.kind !== "filters") : !isViewName(views.value, name)) return;
+      if (name === null ? views.value.some(isOwnView) : !isViewName(views.value, name)) return;
       state.defaultChange.value = null;
       defaultName.value = name;
       out.persistDefault(name);
@@ -360,18 +540,7 @@ function changes(state: ViewsState, out: Persist): Pick<SavedViews, "save" | "sa
       const trimmed = name.trim();
       if (trimmed !== "") put({ name: trimmed, kind: "filters", query: plain(filtersPart(query)) });
     },
-    remove(name) {
-      views.value = views.value.filter((view) => view.name !== name);
-      if (!state.ready.value) state.removed.add(name);
-      out.persist();
-      state.defaultChange.value = null;
-      if (defaultName.value !== name) return;
-      // The oldest view left (saved order) takes over.
-      defaultName.value = null;
-      out.persistDefault(null);
-      ensureDefault(state, out);
-      if (defaultName.value !== null) state.defaultChange.value = { from: name, to: defaultName.value };
-    },
+    remove: (name) => removal(state, out, name),
   };
 }
 
@@ -395,6 +564,8 @@ export function useSavedViews(id: string, storageOrStore?: KeyValueStorage | Sav
     ready,
     error,
     ...changes(state, out),
+    ...organise(state, out),
+    readOnly: (name) => isForeign(find(name)),
     defaultQuery() {
       return defaultName.value === null ? undefined : queryOf(defaultName.value);
     },

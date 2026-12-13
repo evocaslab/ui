@@ -81,6 +81,18 @@ describe("dropped notice", () => {
     expect(list.dropped.value).toEqual({ view: "Old", count: 1 });
   });
 
+  it("closes the notice of another user's view without writing it, and offers no update", async () => {
+    const { list, wrapper } = await setup({ status: ["open"] });
+    list.views.views.value = [{ name: "Theirs", owner: "Ann", query: { q: "", sort: null, filters: { team: ["a"] } } }];
+    list.applyView("Theirs");
+    await flushPromises();
+    expect(list.dropped.value).toEqual({ view: "Theirs", count: 1 });
+    expect(wrapper.find("[data-dropped-update]").exists()).toBe(false);
+    list.updateDroppedView();
+    expect(list.views.query("Theirs")?.filters).toEqual({ team: ["a"] });
+    expect(list.dropped.value).toBeNull();
+  });
+
   it("changes the stored view only on Update view", async () => {
     const { list, wrapper } = await setup({ status: ["open"], team: ["a"] });
     list.applyView("Old");

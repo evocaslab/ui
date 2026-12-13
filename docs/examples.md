@@ -3964,12 +3964,13 @@ const list = useList(definition, { rows, total: ref(3), error: ref<unknown>(null
 
 Table, cards and board over one list definition, with search, filter chips, saved views, density, column chooser, bulk bar and the empty, no-results and error states.
 
-Exports: `UiListToolbar`, `UiListView`, `UiSavedViewsMenu`
+Exports: `UiListToolbar`, `UiListView`, `UiSavedViewsMenu`, `UiManageViewsDialog`
 
 Keyboard:
 
 - Saved views: ArrowDown/ArrowUp move between the views and saved filters, Enter applies one, Delete asks to remove it (Remove or Cancel).
 - Saved views: Enter in the name field saves the current view; the Save current filters button saves only the search and filters (applying one keeps the sort and layout).
+- Manage views (a button under Saved views): every action is a button, reordering included (Move up, Move down); Enter saves a new name, Escape cancels it and a second Escape closes the dialog; Remove acts at once and focuses Undo.
 - A date-range filter is a select of relative ranges plus a custom From/To pair of date inputs.
 - Tab to the list, then j/k move the focus from row to row, x selects, Enter opens, Shift+click on a checkbox selects a range, Ctrl/Cmd+A selects the page (not while typing in a field; off with `shortcuts: false`).
 - / focuses the search box; Escape closes an open menu first, then clears the selection; ? shows the shortcut list (Escape or Close returns focus).
@@ -3982,6 +3983,7 @@ Accessibility:
 - A real table with a caption, scope=col headers and aria-sort; row checkboxes are labelled with the row name.
 - The page checkbox is indeterminate for a partial selection; the selection count is a polite live region.
 - Icon-only controls (remove filter chip, remove view) carry an aria-label and title naming the target.
+- Manage views announces moves, renames, copies and removals politely; another user's shared view says who shared it and offers no rename, remove or sharing.
 - A saved filter shows a filter icon (aria-hidden) in its own tone (--ui-list-saved-filter-tone) and a dashed border, and is named "Saved filter: <name>" (list text savedFilter), so it never reads as a filter button.
 - Rows are out of the Tab order (tabindex -1) and take the real focus on j/k, with the shared focus ring; no grid role, the cells hold plain controls.
 - The shortcut list is a dialog labelled by its title; More carries aria-expanded. On a phone a table list shows as cards unless `phoneCards: false`.
@@ -3992,7 +3994,7 @@ Accessibility:
 <script setup lang="ts">
 import { computed, ref, watchEffect } from "vue";
 
-import { defineList, UiListToolbar, UiListView, UiRefreshButton, useList } from "@evocaslab/ui";
+import { browserSavedViewsStore, defineList, UiListToolbar, UiListView, UiRefreshButton, UiToastHost, useList } from "@evocaslab/ui";
 
 import { demoData } from "../data";
 
@@ -4039,6 +4041,15 @@ const definition = defineList<Task>({
   ],
 });
 
+// Sharing is the app's: it names whom a view can be shared with, and its server store returns other users' views with
+// `owner` set (read-only here). The demo has no server, so it puts one such view into the browser store.
+const shareTargets = [{ value: "team", label: "Support team" }];
+const store = browserSavedViewsStore();
+const stored = store.read("demo.views");
+if (!stored.some((view) => view.name === "Team queue")) {
+  store.write("demo.views", [...stored, { name: "Team queue", owner: "Ann", sharedWith: "team", query: { q: "", sort: null, filters: { status: ["doing"] } } }]);
+}
+
 const message = ref("");
 const rows = ref<readonly Task[]>([]);
 const total = ref(0);
@@ -4084,7 +4095,9 @@ watchEffect(() => {
 </script>
 
 <template>
-  <UiListToolbar :list="list" />
+  <UiListToolbar :list="list" :share-targets="shareTargets" />
+  <!-- The undo of a removed view, once "Manage views" is closed. An app has one host, in its shell. -->
+  <UiToastHost />
   <UiRefreshButton v-model="interval" storage-key="demo.views" :loading="list.refreshing.value" :updated-at="list.updatedAt.value" @refresh="list.refresh?.()" />
   <p data-testid="refresh-count">Refreshed {{ refreshes }} times.</p>
   <UiListView :list="list" label="Tasks" add-label="Add a task" @add="message = 'Add a task'">
