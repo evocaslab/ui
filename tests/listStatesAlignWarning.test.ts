@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
-import { defineList, UiConfirmDialog, UiListView, useClientList, type List } from "../src";
+import { defineList, UiConfirmDialog, type List } from "../src";
+import ClientListFixture from "./fixtures/ClientListFixture.vue";
 import { axeOptions, cleanup, dialogAxeContext, mountAttached, vuetify } from "./helpers";
 
 interface Row {
@@ -33,10 +34,15 @@ async function mountList(options: { loading?: boolean; error?: unknown; rows?: R
   let list!: List<Row>;
   let retries = 0;
   const Host = defineComponent({
-    setup() {
-      list = useClientList(definition, rows, { loading, error });
-      return () => h(UiListView, { list, label: "Rows", onRetry: () => (retries += 1) });
-    },
+    setup: () => () =>
+      h(ClientListFixture, {
+        definition,
+        rows,
+        loading,
+        error,
+        onRetry: () => (retries += 1),
+        onList: (made: List<Row>) => (list = made),
+      }),
   });
   const wrapper = mountAttached(Host, { global: { plugins: [router] } });
   await flushPromises();
