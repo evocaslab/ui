@@ -21,7 +21,7 @@ import { useShellText } from "./shell/shellText";
  * `closeOnConfirm` false keeps the dialog open after `confirm` so the app closes it (`v-model`) when the work succeeds;
  * the default slot holds fields (Enter in a field confirms, Ctrl/Cmd+Enter confirms from anywhere, including a
  * multi-line field). `subtitle` is a second line under the title; `icon` replaces the title icon (a destructive question
- * has a warning icon otherwise) and `confirmIcon` is shown before the confirm label. `confirmValue` asks the user to
+ * has a warning icon otherwise), `iconColor` tints it (a warning question's icon is warning-coloured by default) and `confirmIcon` is shown before the confirm label. `confirmValue` asks the user to
  * type that exact text (compared after trimming, case-sensitive) in a field labelled `confirmValueLabel` (default from
  * `uiDialogConfigKey` text); the confirm button stays disabled and Enter does nothing until it matches; the field is
  * cleared whenever the dialog opens. `guard` is asked before the dialog is cancelled (Cancel, Esc, a click outside):
@@ -42,6 +42,7 @@ const props = withDefaults(
     error?: string | undefined;
     subtitle?: string | undefined;
     icon?: string | undefined;
+    iconColor?: string | undefined;
     confirmIcon?: string | undefined;
     closeOnConfirm?: boolean;
     confirmValue?: string | undefined;
@@ -60,6 +61,7 @@ const props = withDefaults(
     error: undefined,
     subtitle: undefined,
     icon: undefined,
+    iconColor: undefined,
     confirmIcon: undefined,
     closeOnConfirm: true,
     confirmValue: undefined,
@@ -73,6 +75,8 @@ const shell = useShellText();
 const { icons, text } = useDialogConfig();
 const typed = ref("");
 const cautious = computed(() => props.destructive || props.warning);
+// The built-in warning icon and a warning question's own icon are tinted; `iconColor` overrides both.
+const titleIconColor = computed(() => props.iconColor ?? (props.icon === undefined || props.warning ? "warning" : undefined));
 const matches = computed(() => props.confirmValue === undefined || typed.value.trim() === props.confirmValue);
 watch(open, (value) => {
   if (value) typed.value = "";
@@ -131,7 +135,7 @@ function onKeydown(event: KeyboardEvent): void {
     @after-enter="focusAnswer"
   >
     <v-card data-testid="confirm-dialog">
-      <DialogTitle :icon="icon ?? (cautious ? icons.discardWarning : undefined)" :icon-color="icon === undefined ? 'warning' : undefined" :subtitle="subtitle">{{ title ?? shell.confirmTitle }}</DialogTitle>
+      <DialogTitle :icon="icon ?? (cautious ? icons.discardWarning : undefined)" :icon-color="titleIconColor" :subtitle="subtitle">{{ title ?? shell.confirmTitle }}</DialogTitle>
       <form :aria-busy="busy" @submit.prevent="answer(true)" @keydown="onKeydown">
         <v-card-text>
           <p v-if="message !== undefined" class="ui-confirm__message">{{ message }}</p>

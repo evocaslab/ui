@@ -14,6 +14,8 @@ export interface ConfirmRequest {
   subtitle?: string;
   /** Title icon (a CSS class such as `mdi-delete`); a destructive question has a warning icon otherwise. */
   icon?: string;
+  /** Colour of the title icon (a theme colour name); warning by default on a warning question. */
+  iconColor?: string;
   confirmIcon?: string;
 }
 
