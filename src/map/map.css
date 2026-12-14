@@ -1,0 +1,28 @@
+.ui-map { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+/* `isolation`: Leaflet's z-indices (up to 1000) stay inside the map, under the app's menus and dialogs. */
+.ui-map__frame {
+  position: relative; isolation: isolate; overflow: hidden; height: var(--ui-map-height, 20rem);
+  border: 1px solid var(--ui-field-border, currentColor); border-radius: var(--ui-control-radius, 0.5rem);
+}
+.ui-map__frame:has(.ui-map__view:focus-visible) { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-map .ui-map__view { position: absolute; inset: 0; background: var(--ui-field-bg, Canvas); color: CanvasText; font: inherit; }
+/* No dark tiles from the app: darken the given ones, and only them (the pin and the controls keep their colours). */
+.ui-map--dim .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
+.ui-map .leaflet-bar a.leaflet-control-zoom-in,
+.ui-map .leaflet-bar a.leaflet-control-zoom-out { width: 44px; height: 44px; line-height: 44px; background-color: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText); }
+.ui-map .leaflet-bar a.leaflet-control-zoom-in.leaflet-disabled,
+.ui-map .leaflet-bar a.leaflet-control-zoom-out.leaflet-disabled { opacity: 0.55; }
+.ui-map__credit {
+  position: absolute; z-index: 1000; inset-inline-end: 0; bottom: 0; box-sizing: border-box; max-width: 100%; margin: 0; padding: 0.125rem 0.375rem;
+  background: color-mix(in srgb, Canvas 88%, transparent); color: CanvasText; font-size: 0.75rem; overflow-wrap: anywhere;
+}
+.ui-map__credit a { color: inherit; }
+.ui-map__hint, .ui-map__chosen { margin: 0; font-size: 0.875rem; }
+.ui-map__chosen { font-weight: 600; }
+.ui-map__pin svg { display: block; width: 44px; height: 44px; fill: var(--ui-map-pin, #c62828); stroke: var(--ui-map-pin-edge, #fff); stroke-width: 1.5; }
+/* The middle of the map, where Enter puts the point: shown to the keyboard only. */
+.ui-map__cross {
+  display: none; position: absolute; z-index: 999; top: 50%; left: 50%; width: 2rem; height: 2rem; transform: translate(-50%, -50%); pointer-events: none;
+  background: linear-gradient(CanvasText, CanvasText) center / 2px 100% no-repeat, linear-gradient(CanvasText, CanvasText) center / 100% 2px no-repeat;
+}
+.ui-map__view:focus-visible ~ .ui-map__cross { display: block; }

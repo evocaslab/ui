@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import * as library from "../src";
+import { library } from "../demo/library";
 import { pageComponents, type ComponentDoc } from "../demo/catalog";
 import { pages } from "../demo/registry";
 import { renderWhy } from "../demo/why";

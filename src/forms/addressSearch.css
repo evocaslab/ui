@@ -1,0 +1,24 @@
+.ui-search__anchor { position: relative; }
+.ui-search__popup { position: absolute; z-index: 10; inset-inline: 0; top: 0; }
+.ui-search__popup--open {
+  border: 1px solid var(--ui-field-border, currentColor); border-radius: var(--ui-field-radius, 6px); background: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText);
+  box-shadow: var(--ui-shadow-overlay, 0 4px 16px rgb(0 0 0 / 25%));
+}
+/* Specific on purpose: a host's list styles must not indent or bullet the options. */
+.ui-search .ui-search__list { max-height: var(--ui-search-height, 18rem); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.ui-search .ui-search__option { display: flex; flex-direction: column; justify-content: center; min-height: 44px; margin: 0; padding: 0.25rem 0.75rem; overflow-wrap: anywhere; cursor: pointer; }
+.ui-search__option[aria-selected="true"] { background: color-mix(in srgb, currentColor 14%, transparent); }
+.ui-search__detail { font-size: 0.875rem; color: var(--ui-muted, color-mix(in srgb, currentColor 80%, Canvas)); }
+.ui-search__state { margin: 0; padding: 0.625rem 0.75rem; }
+.ui-search__state--hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ui-search .ui-search__retry {
+  min-height: 44px; margin: 0 0.75rem 0.5rem; padding: 0 1rem; border: 1px solid currentColor; border-radius: var(--ui-control-radius, 0.5rem);
+  background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.ui-search__retry:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-search__credit { padding: 0.25rem 0.75rem; border-top: 1px solid var(--ui-field-border, currentColor); font-size: 0.75rem; }
+.ui-search__credit a { color: inherit; }
+@media (forced-colors: active) {
+  .ui-search__option[aria-selected="true"] { background: SelectedItem; color: SelectedItemText; }
+  .ui-search__option[aria-selected="true"] .ui-search__detail { color: SelectedItemText; }
+}

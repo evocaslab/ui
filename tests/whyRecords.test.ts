@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import * as library from "../src";
+import { library } from "../demo/library";
 import { whyProblems, whyPath, withoutRecord } from "./whyRecords";
 
 const root = process.cwd();

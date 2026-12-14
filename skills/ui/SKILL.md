@@ -21,7 +21,8 @@ Do not install or upgrade the package yourself: tell the user the exact tag to s
 2. Read `DESIGN.md` in the package: the direction, the tokens by name and the do and don't list. Follow it for any
    look decision.
 3. Import only what `@evocaslab/ui` exports (`src/index.ts`); never a deep path into `src/`. Exceptions are the
-   documented subpaths `@evocaslab/ui/vite`, `@evocaslab/ui/static/*` and `@evocaslab/ui/testing` (tests only).
+   documented subpaths `@evocaslab/ui/map` (needs the `leaflet` peer), `@evocaslab/ui/vite`, `@evocaslab/ui/static/*`
+   and `@evocaslab/ui/testing` (tests only).
 
 ## Rules
 

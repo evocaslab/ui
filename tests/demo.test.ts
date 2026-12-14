@@ -4,7 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import * as library from "../src";
+import { library } from "../demo/library";
 import { pages } from "../demo/registry";
 
 const root = process.cwd();

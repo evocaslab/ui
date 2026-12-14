@@ -26,4 +26,8 @@ export const COVERED: Readonly<Record<string, Cover>> = {
   "sign-in-flow:2": { vitest: "tests/signInFlow.test.ts" },
   "list-views:2": { e2e: "Enter saves a view's new name, Escape cancels it and then closes Manage views" },
   "list-toolbar-parts:2": { vitest: "tests/listToolbarCompact.test.ts" },
+  "address-search:0": { vitest: "tests/addressSearch.test.ts" },
+  "address-search:1": { vitest: "tests/addressSearch.test.ts" },
+  "map-picker:0": { vitest: "tests/mapPicker.test.ts" },
+  "map-picker:1": { vitest: "tests/mapPicker.test.ts" },
 };

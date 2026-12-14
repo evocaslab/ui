@@ -8,6 +8,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `@evocaslab/ui/map`: `UiMap`, a themed map base over a tile URL and credit the app gives (dark mode, resize,
+  translated zoom buttons), and `UiPointPicker`, which sets one point by click or keyboard. It needs the new optional
+  peer `leaflet` (`^1.9.4`, and `@types/leaflet` to type-check); the root entry does not import it.
+- `UiAddressSearch`: an address or place search field over the app's async search, with a keyboard-usable result list,
+  loading, empty and error states and a credit slot.
+- Shell texts `map*` and `search*` for them.
 - `UiFileInput` takes `sizeUnits` (`binary`: 1 KB = 1024 B, so a 20 MiB `maxSize` reads "20 MB" in the limit line,
   the refusal and the file list) and `sizeLimitText` (rewords the size limit line, `{n}` is the size; `""` hides it).
   The default output does not change.

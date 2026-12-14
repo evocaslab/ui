@@ -159,6 +159,8 @@ export { default as UiQuantityField } from "./UiQuantityField.vue";
 export { default as UiPasswordField } from "./UiPasswordField.vue";
 export { default as UiSelectField } from "./UiSelectField.vue";
 export type { UiSelectOption } from "./forms/select";
+export { default as UiAddressSearch } from "./UiAddressSearch.vue";
+export type { UiAddressResult, UiAddressSearchFn } from "./forms/addressSearch";
 export type { FieldKind } from "./forms/fieldKinds";
 export { default as UiCommandPalette } from "./UiCommandPalette.vue";
 export { default as UiShortcutsHelp } from "./UiShortcutsHelp.vue";

@@ -37,7 +37,8 @@ pnpm add github:evocaslab/ui#v0.68.0
 First steps (setup, a first component, upgrading): [getting started](https://docs.evocaslab.com/ui/#/getting-started)
 on the hosted demo. The package is not on a registry yet.
 
-`vue` and `vuetify` are peer dependencies: the consumer's single copy is used. The package ships TypeScript and
+`vue` and `vuetify` are peer dependencies: the consumer's single copy is used (`leaflet` too, only for
+`@evocaslab/ui/map`). The package ships TypeScript and
 `.vue` sources (`exports` points at `src/index.ts`), so the consumer's Vite compiles them; there is no `dist/`.
 CI runs the gate (`.github/workflows/check.yml`, once a day through `nightly.yml`), a tag build (`.github/workflows/release.yml`, no publish step) and
 the docs site (`.github/workflows/pages.yml`, below).
@@ -51,6 +52,7 @@ One package, separate `exports` entries; each is imported alone and pulls nothin
 | --- | --- | --- |
 | `@evocaslab/ui` | the Vue components and composables | `vue` (peer), `vuetify` and `vue-router` (optional peers) |
 | `@evocaslab/ui/chart` | `UiChart.vue` (inside `UiChartFrame`) | the root's peers, chart core |
+| `@evocaslab/ui/map` | `UiMap` and `UiPointPicker` over the app's own raster tiles ([choice of library](docs/design/map-picker.md)) | the root's peers, `leaflet` (optional peer; `@types/leaflet` to type-check) |
 | `@evocaslab/ui/chart/core` | pure chart renderer: spec and rows in, SVG and table HTML out | nothing (no Vue, no DOM) |
 | `@evocaslab/ui/static/ui.css`, `/static/ui.js`, `/static/manifest.json` | the framework-free static layer | nothing |
 | `@evocaslab/ui/static/chart.js`, `/static/chart.css` | `<ui-chart>`: a server-drawn chart made interactive, no framework | nothing |

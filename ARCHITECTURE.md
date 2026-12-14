@@ -1,6 +1,6 @@
 # Architecture
 
-Reviewed against the code on 2026-12-10.
+Reviewed against the code on 2026-12-14.
 
 `@evocaslab/ui` is the shared Vue/Vuetify component package of the evocaslab apps (HQ web and others). It
 ships TypeScript and `.vue` sources from a git tag; consumers compile them. A demo app shows every export; its build is the public docs site
@@ -16,16 +16,17 @@ see the palette in the `architecture-diagrams` practice.
 ```mermaid
 flowchart LR
     accTitle: Context
-    accDescr: The maintainer releases the package as a git tag; consumer apps depend on that tag and compile its sources; GitHub Actions builds the demo into the docs site on GitHub Pages.
+    accDescr: The maintainer releases the package as a git tag; consumer apps depend on that tag and compile its sources; an app that uses the map entry has the browser load tiles from the tile server the app chose; GitHub Actions builds the demo into the docs site on GitHub Pages.
     user(["Maintainer [person]"]) -->|"tags a release [git]"| lib["@evocaslab/ui [Vue package]"]
     app["Consumer app [Vue + Vuetify]"] -->|"imports, pinned by tag [pnpm git dependency]"| lib
     lib -->|"demo build on every push to main [Actions pages.yml]"| pages["Docs site: docs.evocaslab.com/ui [GitHub Pages]"]
+    app -.->|"[optional] map entry: the browser loads tiles from the URL the app gives [HTTPS]"| tiles["Tile server, chosen by the app [external]"]
     classDef person fill:#F2E6ED,stroke:#A8558A,stroke-width:2px,color:#1B1F24
     classDef service fill:#D9EAF3,stroke:#0072B2,stroke-width:2px,color:#1B1F24
     classDef external fill:#E9E9E9,stroke:#6E6E6E,stroke-width:2px,color:#1B1F24,stroke-dasharray:5 3
     class user person
     class lib service
-    class app,pages external
+    class app,pages,tiles external
 ```
 
 ## Containers
@@ -67,6 +68,8 @@ flowchart TB
 ## Codemap
 
 - `src/`: the shipped package; `index.ts` is the public API. Knows nothing of the demo or the tests.
+- `src/map/`: the separate entry `@evocaslab/ui/map` (`index.ts` exports `UiMap` and `UiPointPicker`; the Leaflet
+  setup, the dark-page watcher and `map.css`). Only this entry imports `leaflet`, an optional peer.
 - `src/nav/`: the app-shell navigation logic (`navDefinition.ts`: definition types, permission filter, the
   subtree/query/`activeFor` matcher; `rail.ts`: the v1 rail mode, `localStorage` key `ui.rail.<key>.v1`, and the mode names) and `nav.css`; `UiNav` and `UiNavDrawer` are the components over it.
 - `src/shell/`: logic of the app-shell pieces beyond navigation: `shellText.ts` (texts over English defaults), `shellPrefs.ts` (the shell preferences, menu mode and side: `ShellPrefsStore`, default `localStorage` key `ui.shell.<key>.v2`, the v1 key read once; an app passes its own store to keep them per user), `version.ts`
