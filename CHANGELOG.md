@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Changed
+
+- `UiFormDialog` on a narrow screen (under 480 px) keeps its actions in one row, wrapping only when the labels do
+  not fit, and hides the keyboard hint, so the fields get the height.
+
 ### Added
 
 - `UiConfirmDialog` and `confirm()` take `iconColor` for the title icon; a warning question tints its own icon.
