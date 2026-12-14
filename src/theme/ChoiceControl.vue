@@ -44,6 +44,8 @@ const props = defineProps<{
   filterLabel?: string;
   /** Shown when the filter matches nothing. */
   noMatchText?: string;
+  /** `data-testid` of the menu button (or the segmented group); each option is `<testId>-<value>`. */
+  testId: string;
 }>();
 const model = defineModel<T>({ required: true });
 const query = ref("");
@@ -182,6 +184,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointer));
       ref="button"
       type="button"
       class="ui-choice__button"
+      :data-testid="testId"
       :aria-label="buttonLabel"
       :title="buttonName"
       aria-haspopup="menu"
@@ -215,6 +218,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointer));
           type="button"
           class="ui-choice__item"
           role="menuitemradio"
+          :data-testid="`${testId}-${option.value}`"
           :aria-checked="option.value === model"
           tabindex="-1"
           :lang="option.lang"
@@ -230,10 +234,10 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointer));
       <p v-if="searchable && shown.length === 0" class="ui-choice__empty" role="status">{{ noMatchText ?? "No match" }}</p>
     </div>
   </div>
-  <fieldset v-else class="ui-choice ui-choice--segmented" :class="{ 'ui-choice--flags': flags }">
+  <fieldset v-else class="ui-choice ui-choice--segmented" :class="{ 'ui-choice--flags': flags }" :data-testid="testId">
     <legend class="ui-choice__legend" :class="{ 'ui-choice__legend--sr': hideCaption }">{{ caption }}</legend>
     <div class="ui-choice__group">
-      <label v-for="option in options" :key="option.value" class="ui-choice__segment" :lang="option.lang" :dir="option.dir">
+      <label v-for="option in options" :key="option.value" class="ui-choice__segment" :lang="option.lang" :dir="option.dir" :data-testid="`${testId}-${option.value}`">
         <input v-model="model" type="radio" :name="name" :value="option.value" />
         <svg v-if="option.icon" class="ui-choice__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="option.icon" /></svg>
         <LocaleFlag v-if="flags" :region="option.flag" />

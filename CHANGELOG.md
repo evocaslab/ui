@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiConfirmDialog` and `confirm()` take `iconColor` for the title icon; a warning question tints its own icon.
+- `UiThemeSwitch` and `UiLanguageSwitch` have test ids (`theme-switch`, `theme-switch-<mode>`, `language-switch`,
+  `language-switch-<code>`) and follow a language change when the injected `text` is reactive or a getter.
 - `useClientList` takes `loading` and `error` refs (as `useList` does): the list shows its skeleton and the error with
   Retry. A list column takes `align: "end"` (header and cells at the end edge with tabular figures, table layout).
   `UiConfirmDialog` and `confirm()` take `warning` for a risky but not destructive question: a warning icon and
@@ -38,6 +41,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiRelativeTime`, `relativeTime`, `shortDate` and the "Updated …" text of `UiRefreshButton` read a date-time string
   without an offset (`2026-11-02T11:55:00` or `2026-11-02 11:55`) as UTC, no longer as the viewer's local time. An app
   that passes local wall-clock strings adds the offset or passes a `Date`.
+
+### Fixed
+
+- The theme and language switches no longer shrink below their buttons in a crowded bar.
 
 ## [0.67.0] - 2026-12-10
 
