@@ -32,7 +32,7 @@ static_twin: none
 alternatives_rejected:
   - { option: "a leading icon in place of the label", reason: "an icon never replaces a visible label" }
 sources:
-  - https://github.com/evocaslab/hq/blob/main/practices/form-fields.md
+  - the org's form-fields practice
 ---
 
 Use it for every free text entry: name, e-mail, code, search, address, telephone. Choose the `kind` rather than setting

@@ -2,14 +2,14 @@
 
 Reviewed against the code on 2026-12-10.
 
-`@evocaslab/ui` is the shared Vue/Vuetify component package of the evocaslab apps (HQ web, teleporto and others). It
+`@evocaslab/ui` is the shared Vue/Vuetify component package of the evocaslab apps (HQ web and others). It
 ships TypeScript and `.vue` sources from a git tag; consumers compile them. A demo app shows every export; its build is the public docs site
 (<https://docs.evocaslab.com/ui/>, GitHub Pages).
-Rules: [HQ architecture-diagrams](https://github.com/evocaslab/hq/blob/main/practices/architecture-diagrams.md),
-[HQ shared-libraries](https://github.com/evocaslab/hq/blob/main/practices/shared-libraries.md).
+Rules: the org's `architecture-diagrams` practice,
+the org's `shared-libraries` practice.
 
 Colours repeat what the shapes already say (person: stadium, service: box, store: cylinder, external: dashed outline),
-see the [palette](https://github.com/evocaslab/hq/blob/main/practices/architecture-diagrams.md#colour).
+see the palette in the `architecture-diagrams` practice.
 
 ## Context
 

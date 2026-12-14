@@ -10,7 +10,7 @@ A disclosure section: a real button, the region it controls, optional heading, l
 
 ### UiCollapsible
 
-A collapsible section by HQ practices/collapsibles.md (WAI-ARIA APG disclosure): a real button with `aria-expanded` and `aria-controls`, and the region it controls. The body stays mounted while collapsed (typed values survive) unless `lazy`; a collapsed region is `inert`. `reveal` opens it when it turns true and never closes it. `headingLevel` wraps the button in an `h<n>` when the title is a heading. Inside a `UiAccordion`, `name` identifies the section and only one is open. `variant`: `plain` (default), `card` (bordered, tinted header) or `link` (a text-style trigger with a small chevron). `storagePrefix` overrides the key prefix of `persistKey`. Slots: `title` (scoped `open`), the default body, and `actions` (scoped `open`): buttons or links shown in the header row beside the trigger, outside the button and the heading, so they never toggle the section or become part of its name; with it, the heading and the actions sit in a `.ui-collapsible__bar` flex row. Without `actions` the markup is unchanged.
+A collapsible section by the org's `collapsibles` practice (WAI-ARIA APG disclosure): a real button with `aria-expanded` and `aria-controls`, and the region it controls. The body stays mounted while collapsed (typed values survive) unless `lazy`; a collapsed region is `inert`. `reveal` opens it when it turns true and never closes it. `headingLevel` wraps the button in an `h<n>` when the title is a heading. Inside a `UiAccordion`, `name` identifies the section and only one is open. `variant`: `plain` (default), `card` (bordered, tinted header) or `link` (a text-style trigger with a small chevron). `storagePrefix` overrides the key prefix of `persistKey`. Slots: `title` (scoped `open`), the default body, and `actions` (scoped `open`): buttons or links shown in the header row beside the trigger, outside the button and the heading, so they never toggle the section or become part of its name; with it, the heading and the actions sit in a `.ui-collapsible__bar` flex row. Without `actions` the markup is unchanged.
 
 Usage: `<UiCollapsible>` (demo page: [UiCollapsible](examples.md#uicollapsible)).
 
@@ -69,7 +69,7 @@ An exclusive group of collapsibles: opening one closes the others; v-model is th
 
 ### UiAccordion
 
-Exclusive accordion (HQ practices/collapsibles.md, "One or many"): at most one `UiCollapsible` with a `name` is open. `v-model` is the open name or `null`. Independent sections do not use it.
+Exclusive accordion (the org's `collapsibles` practice, "One or many"): at most one `UiCollapsible` with a `name` is open. `v-model` is the open name or `null`. Independent sections do not use it.
 
 Usage: `<UiAccordion>` (demo page: [UiAccordion](examples.md#uiaccordion)).
 

@@ -2,14 +2,14 @@
 
 Source of truth for colours, fonts and assets: `brand.yaml`. The name lives in `brand.config.json` (`product`).
 `ui` is the short name of the package `@evocaslab/ui`; it is a library, so its mark is a family mark and not a
-product logo (see HQ `docs/design/brand-rollout.md`).
+product logo (see the org's brand rollout plan).
 
 - [English](#english)
 - [Українською](#українською)
 
 ## English
 
-**Audience.** Developers of evocaslab apps (HQ web, teleporto and others) who need a screen part that
+**Audience.** Developers of evocaslab apps (HQ web and others) who need a screen part that
 already works, is accessible and speaks Ukrainian and English. Their users are never the reader of this page.
 
 **Positioning.** For developers of evocaslab apps who need the same dialog, list, form field or shell in every app,
@@ -57,7 +57,7 @@ neutrals as the other evocaslab kits.
 
 ## Українською
 
-**Аудиторія.** Розробники застосунків evocaslab (HQ web, teleporto та інші), яким потрібна частина
+**Аудиторія.** Розробники застосунків evocaslab (HQ web та інші), яким потрібна частина
 екрана, що вже працює, доступна й говорить українською та англійською.
 
 **Позиціювання.** Для розробників застосунків evocaslab, яким у кожному потрібні однакові діалог, список, поле форми чи

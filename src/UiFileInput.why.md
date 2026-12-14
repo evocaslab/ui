@@ -33,7 +33,7 @@ alternatives_rejected:
   - { option: "a drop zone as the only control", reason: "drop zones are not keyboard or screen reader operable" }
 sources:
   - docs/changelog/2026-11-02-file-input.md
-  - https://github.com/evocaslab/hq/blob/main/practices/file-upload-ui.md
+  - the org's file-upload-ui practice
 ---
 
 Use it wherever a person adds a file. The app owns the files and the upload: it passes items back with their progress.
