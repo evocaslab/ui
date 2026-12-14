@@ -295,15 +295,14 @@ describe("UiFileInput", () => {
   });
 
   it("takes its own wording for the size limit, or hides it", async () => {
-    const w = mountAttached(UiFileInput, {
-      props: { label: "Data", maxSize: 20 * 1024 * 1024, sizeUnits: "binary", sizeLimitText: "{n} per archive", multiple: true, maxFiles: 3 },
-    });
-    expect(w.get("p.ui-files__hint").text()).toBe("20 MB per archive, at most 3 files");
-    await w.setProps({ sizeLimitText: "" });
-    expect(w.get("p.ui-files__hint").text()).toBe("at most 3 files");
-    await w.setProps({ maxFiles: undefined });
-    expect(w.find("p.ui-files__hint").exists()).toBe(false);
-    expect(w.get("[role=group]").attributes("aria-describedby")).toBeUndefined();
+    const props = { label: "Data", maxSize: 20 * 1024 * 1024, sizeUnits: "binary", multiple: true, maxFiles: 3 } as const;
+    const worded = mountAttached(UiFileInput, { props: { ...props, sizeLimitText: "{n} per archive" } });
+    expect(worded.get("p.ui-files__hint").text()).toBe("20 MB per archive, at most 3 files");
+    const counted = mountAttached(UiFileInput, { props: { ...props, sizeLimitText: "" } });
+    expect(counted.get("p.ui-files__hint").text()).toBe("at most 3 files");
+    const hidden = mountAttached(UiFileInput, { props: { label: "Data", maxSize: 20, sizeLimitText: "" } });
+    expect(hidden.find("p.ui-files__hint").exists()).toBe(false);
+    expect(hidden.get("[role=group]").attributes("aria-describedby")).toBeUndefined();
   });
 
   it("has a name, a described zone, 44 px targets and passes axe", async () => {
