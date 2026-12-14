@@ -46,4 +46,19 @@
   .ui-dialog-actions .v-spacer {
     display: none;
   }
+
+  /* A form dialog fills the phone screen, so its fields need the height: one row, wrapping only when the labels do
+     not fit, and no keyboard hint. (In a column the hint's flex basis would be a height of 8rem.) */
+  .ui-dialog-actions--compact {
+    flex-direction: row;
+  }
+
+  .ui-dialog-actions--compact .v-btn {
+    flex: 1 1 auto;
+    width: auto;
+  }
+
+  .ui-dialog-actions--compact .ui-dialog-actions__hint {
+    display: none;
+  }
 }
