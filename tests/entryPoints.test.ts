@@ -67,7 +67,9 @@ const ENTRIES: Entry[] = [
   { name: "static/chart.js", file: "src/static/chart.js", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "static/chart.css", file: "src/static/chart.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "chart", file: "src/UiChart.vue", packages: ["vue", "vuetify"], forbidden: ["src/static/"] },
-  { name: "root", file: "src/index.ts", packages: ["vue", "vue-router", "vuetify"], forbidden: ["src/static/ui.", "src/static/chart", "src/static/language-picker"] },
+  { name: "map", file: "src/map/index.ts", packages: ["vue", "leaflet"], forbidden: ["src/static/", "src/index.ts", "src/chart/"] },
+  // Leaflet is an optional peer: the root entry imports neither it nor the map files.
+  { name: "root", file: "src/index.ts", packages: ["vue", "vue-router", "vuetify"], forbidden: ["src/static/ui.", "src/static/chart", "src/static/language-picker", "src/map/", "src/UiMap", "src/UiPointPicker"] },
 ];
 
 const budgets = JSON.parse(readFileSync(resolve(ROOT, "tests/entryBudgets.json"), "utf8")) as Record<string, number>;
@@ -99,9 +101,18 @@ describe("entry points imported alone", () => {
     expect(Object.keys(budgets).sort()).toEqual(ENTRIES.map((entry) => entry.name).sort());
   });
 
-  it("package.json exports the chart entries", () => {
-    const exported = (JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")) as { exports: Record<string, unknown> }).exports;
-    for (const key of ["./chart/core", "./chart", "./static/ui.js", "./static/ui.css", "./static/chart.js", "./static/chart.css", "./static/manifest.json"]) {
+  it("package.json exports the chart and map entries, and leaflet is an optional peer", () => {
+    const manifest = JSON.parse(readFileSync(resolve(ROOT, "package.json"), "utf8")) as {
+      exports: Record<string, unknown>;
+      dependencies?: Record<string, string>;
+      peerDependencies: Record<string, string>;
+      peerDependenciesMeta: Record<string, { optional?: boolean }>;
+    };
+    const exported = manifest.exports;
+    expect(manifest.peerDependencies.leaflet).toBeDefined();
+    expect(manifest.peerDependenciesMeta.leaflet?.optional).toBe(true);
+    expect(manifest.dependencies?.leaflet).toBeUndefined();
+    for (const key of ["./map", "./chart/core", "./chart","./static/ui.js", "./static/ui.css", "./static/chart.js", "./static/chart.css", "./static/manifest.json"]) {
       expect(Object.keys(exported), key).toContain(key);
     }
   });

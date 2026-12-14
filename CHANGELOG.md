@@ -6,6 +6,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `@evocaslab/ui/map`: `UiMap`, a themed map base over a tile URL and credit the app gives (dark mode, resize,
+  translated zoom buttons), and `UiPointPicker`, which sets one point by click or keyboard. It needs the new optional
+  peer `leaflet` (`^1.9.4`, and `@types/leaflet` to type-check); the root entry does not import it.
+- `UiAddressSearch`: an address or place search field over the app's async search, with a keyboard-usable result list,
+  loading, empty and error states and a credit slot.
+- Shell texts `map*` and `search*` for them.
+
 ## [0.68.0] - 2026-12-15
 
 ### Changed

@@ -1005,6 +1005,40 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "address-search",
+    group: "Forms and inputs",
+    title: "UiAddressSearch",
+    summary: "An address or place search field over the app's async search: a result list with loading, empty and error states and a slot for the geocoder's credit.",
+    exports: ["UiAddressSearch"],
+    examples: ["AddressSearchExample.vue"],
+    keyboard: [
+      "Type at least three characters; Up and Down move through the results, Enter takes the marked one.",
+      "Escape closes the list, a second Escape clears the field; after a failed search Enter (or the Retry button) searches again.",
+    ],
+    a11y: [
+      "A combobox with a listbox: focus stays in the input and aria-activedescendant names the marked result.",
+      "Searching, the number of results, nothing found and a failure are written as text and announced (role=status).",
+      "Customize: props (label, search, hint, placeholder, min-length, delay), slots credit and result, shell texts search*, CSS variables --ui-search-height and the --ui-field-* set.",
+    ],
+  },
+  {
+    slug: "map-picker",
+    group: "Forms and inputs",
+    title: "Map and point picker",
+    summary: "From @evocaslab/ui/map (needs the leaflet peer): a themed map base over the app's tiles with its credit, and a picker that sets one point by click or keyboard.",
+    exports: ["UiPointPicker", "UiMap"],
+    examples: ["MapPickerExample.vue"],
+    keyboard: [
+      "Tab reaches the map and its zoom buttons; on the map the arrows move it and plus and minus zoom (Shift: three times as far).",
+      "In the picker, Enter or Space sets the point at the cross in the middle of the map.",
+    ],
+    a11y: [
+      "The map is a named application region that says its keys in text under it; the zoom buttons are 44 px with translated names.",
+      "The chosen coordinates are written under the map and announced (role=status), so the pin is not the only sign.",
+      "Customize: props (tile-url, dark-tile-url, credit, center, zoom, max-zoom, dark), slot credit, shell texts map*, CSS variables --ui-map-height, --ui-map-pin, --ui-map-pin-edge.",
+    ],
+  },
+  {
     slug: "banner",
     group: "Feedback",
     title: "UiBanner",

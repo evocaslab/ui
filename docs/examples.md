@@ -31,6 +31,8 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiTextField, UiPasswordField](#uitextfield-uipasswordfield) | Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button. | `UiTextField`, `UiPasswordField` |
 | [UiQuantityField](#uiquantityfield) | A quantity input: a comma or a dot, empty for "by eye", integer thousandths as the model, and − / + buttons stepped by unit (50 for g and ml, 1 for pieces). | `UiQuantityField` |
 | [UiSelectField](#uiselectfield) | A labelled choice from a short list: a native select in the text field's box, with the same label, hint, help, errors, icon and filled variant; options are { value, title, disabled? } and the model is the chosen value. | `UiSelectField` |
+| [UiAddressSearch](#uiaddresssearch) | An address or place search field over the app's async search: a result list with loading, empty and error states and a slot for the geocoder's credit. | `UiAddressSearch` |
+| [Map and point picker](#map-and-point-picker) | From @evocaslab/ui/map (needs the leaflet peer): a themed map base over the app's tiles with its credit, and a picker that sets one point by click or keyboard. | `UiPointPicker`, `UiMap` |
 | [UiFileInput](#uifileinput) | Add files by picker, drag and drop or paste with one set of checks (type, size, count, duplicates), a reason for each refused file, and an optional list with progress, cancel, retry and a preview slot; compact or zone layout, busy and disabled states. | `UiFileInput` |
 | [UiCredentialList](#uicredentiallist) | A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options. | `UiCredentialList`, `UiPasskeyEnrolButton`, `UiPasskeySignInButton`, `UiPasskeyReason`, `UiStepUpDialog`, `UiReadinessNotice` |
 | [UiSecondFactorBanner, UiSignInMethodSwitch](#uisecondfactorbanner-uisigninmethodswitch) | The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form. | `UiSecondFactorBanner`, `UiSignInMethodSwitch` |
@@ -1530,6 +1532,109 @@ const unitError = computed(() => (unit.value === "" ? "Pick a unit." : undefined
     <UiSelectField data-demo-state="select-disabled" model-value="name" label="Disabled" :options="[{ value: 'name', title: 'Name' }]" disabled />
     <p role="status">{{ unit || "no unit" }}, {{ sort }}, {{ status || "any status" }}, size {{ size }} ({{ typeof size }})</p>
   </form>
+</template>
+```
+
+## UiAddressSearch
+
+An address or place search field over the app's async search: a result list with loading, empty and error states and a slot for the geocoder's credit.
+
+Exports: `UiAddressSearch`
+
+Keyboard:
+
+- Type at least three characters; Up and Down move through the results, Enter takes the marked one.
+- Escape closes the list, a second Escape clears the field; after a failed search Enter (or the Retry button) searches again.
+
+Accessibility:
+
+- A combobox with a listbox: focus stays in the input and aria-activedescendant names the marked result.
+- Searching, the number of results, nothing found and a failure are written as text and announced (role=status).
+- Customize: props (label, search, hint, placeholder, min-length, delay), slots credit and result, shell texts search*, CSS variables --ui-search-height and the --ui-field-* set.
+
+`demo/examples/AddressSearchExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiAddressSearch } from "@evocaslab/ui";
+import type { UiAddressResult } from "@evocaslab/ui";
+
+interface Place extends UiAddressResult {
+  lat: number;
+  lng: number;
+}
+
+const PLACES: Place[] = [
+  { id: "1", label: "1 Station Square", detail: "Old Town", lat: 50.441, lng: 30.489 },
+  { id: "2", label: "12 Station Road", detail: "Riverside", lat: 50.452, lng: 30.514 },
+  { id: "3", label: "7 Market Street", detail: "Old Town", lat: 50.447, lng: 30.521 },
+];
+// A stand-in for the app's geocoder call; a real one passes `signal` to fetch.
+const search = async (query: string, _signal: AbortSignal): Promise<Place[]> => {
+  if (query.toLowerCase() === "fail") throw new Error("offline");
+  return PLACES.filter((place) => place.label.toLowerCase().includes(query.toLowerCase()));
+};
+
+const query = ref("");
+const chosen = ref<Place | null>(null);
+</script>
+
+<template>
+  <div style="display: grid; gap: 0.75rem; max-width: 28rem">
+    <UiAddressSearch v-model="query" label="Address" :search="search" hint="Try “station”; “fail” shows the error." @select="(place) => (chosen = place)">
+      <template #credit>Addresses: the demo's own list</template>
+    </UiAddressSearch>
+    <p>{{ chosen === null ? "No address chosen." : `Chosen: ${chosen.label} (${chosen.lat}, ${chosen.lng})` }}</p>
+  </div>
+</template>
+```
+
+## Map and point picker
+
+From @evocaslab/ui/map (needs the leaflet peer): a themed map base over the app's tiles with its credit, and a picker that sets one point by click or keyboard.
+
+Exports: `UiPointPicker`, `UiMap`
+
+Keyboard:
+
+- Tab reaches the map and its zoom buttons; on the map the arrows move it and plus and minus zoom (Shift: three times as far).
+- In the picker, Enter or Space sets the point at the cross in the middle of the map.
+
+Accessibility:
+
+- The map is a named application region that says its keys in text under it; the zoom buttons are 44 px with translated names.
+- The chosen coordinates are written under the map and announced (role=status), so the pin is not the only sign.
+- Customize: props (tile-url, dark-tile-url, credit, center, zoom, max-zoom, dark), slot credit, shell texts map*, CSS variables --ui-map-height, --ui-map-pin, --ui-map-pin-edge.
+
+`demo/examples/MapPickerExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiExternalLink } from "@evocaslab/ui";
+import { UiMap, UiPointPicker } from "@evocaslab/ui/map";
+import type { MapPoint } from "@evocaslab/ui/map";
+
+// The demo draws its own tiles and fetches nothing: an app gives its provider's template and credit.
+import { demoTiles } from "../data/tiles";
+
+const point = ref<MapPoint | null>(null);
+const office: MapPoint = { lat: 50.4501, lng: 30.5234 };
+</script>
+
+<template>
+  <div style="display: grid; gap: 1rem; max-width: 36rem">
+    <UiPointPicker v-model="point" :tile-url="demoTiles" credit="Demo tiles" label="Delivery point" :center="office" :zoom="13" />
+    <div>
+      <button type="button" :disabled="point === null" @click="point = null">Clear the point</button>
+    </div>
+    <UiMap :tile-url="demoTiles" credit="Demo tiles" label="Office location" :center="office" :zoom="15" style="--ui-map-height: 12rem">
+      <template #credit>Demo tiles, <UiExternalLink href="https://leafletjs.com">Leaflet</UiExternalLink></template>
+    </UiMap>
+  </div>
 </template>
 ```
 

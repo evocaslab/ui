@@ -20,6 +20,19 @@ export interface ShellText {
   quantityIncrease: string;
   quantityDecrease: string;
   quantityInvalid: string;
+  /** `UiMap`, `UiPointPicker` (`@evocaslab/ui/map`): the zoom buttons, the keys under the map, the chosen point. */
+  mapZoomIn: string;
+  mapZoomOut: string;
+  mapKeys: string;
+  mapPickKeys: string;
+  mapNoPoint: string;
+  mapPoint: string;
+  /** `UiAddressSearch`: what the result list says. */
+  searchLoading: string;
+  searchEmpty: string;
+  searchFailed: string;
+  searchResults: string;
+  searchResultsOne: string;
   /** `UiDateField` with `calendar`: the button that opens the month grid, and the dialog's name. */
   calendarOpen: string;
   calendarPrevMonth: string;
@@ -370,6 +383,17 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   quantityIncrease: "Increase",
   quantityDecrease: "Decrease",
   quantityInvalid: "Enter a number, for example 1.5",
+  mapZoomIn: "Zoom in",
+  mapZoomOut: "Zoom out",
+  mapKeys: "Keyboard: arrows move the map, plus and minus zoom.",
+  mapPickKeys: "Click or tap the map to set the point. Keyboard: arrows move the map, plus and minus zoom, Enter sets the point at the cross in the middle.",
+  mapNoPoint: "No point set yet.",
+  mapPoint: "Point set: {lat}, {lng}",
+  searchLoading: "Searching…",
+  searchEmpty: "Nothing found. Try other words.",
+  searchFailed: "The search did not work.",
+  searchResults: "{n} results",
+  searchResultsOne: "{n} result",
   calendarOpen: "Choose a date",
   calendarPrevMonth: "Previous month",
   calendarNextMonth: "Next month",

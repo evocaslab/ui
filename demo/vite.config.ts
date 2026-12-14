@@ -98,12 +98,13 @@ export default defineConfig({
   plugins: [highlightPlugin(), vue(), stamp.plugin, siteHead, siteFiles, themeInitPlugin],
   // The `?data=worst|empty|one` switch (demo/data/index.ts) is a dev and test aid: the public site is built without it.
   define: { ...stamp.define, __DEMO_DATA_SWITCH__: JSON.stringify(siteUrl === "") },
-  resolve: { alias: { "@evocaslab/ui": here("../src/index.ts") } },
+  // The longer name first: an alias also matches the paths under it.
+  resolve: { alias: { "@evocaslab/ui/map": here("../src/map/index.ts"), "@evocaslab/ui": here("../src/index.ts") } },
   // A worktree's node_modules may be a link into another checkout: let the dev server serve the real path
   // (the icon font is a file there), or Vite answers 403 and every icon is blank.
   server: { fs: { allow: [here(".."), realpathSync(here("../node_modules"))] } },
   // Pre-bundle every bare import up front: a dependency found while a page loads makes Vite re-optimize and reload
   // the page, and a test that was waiting for `.v-main` then times out (the phone-width flake).
-  optimizeDeps: { include: ["vue", "vue-router", "vuetify", "vuetify/components", "vuetify/directives"] },
+  optimizeDeps: { include: ["vue", "vue-router", "vuetify", "vuetify/components", "vuetify/directives", "leaflet"] },
   build: { outDir: here("../dist-demo"), emptyOutDir: true },
 });

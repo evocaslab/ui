@@ -2,7 +2,7 @@
 // type, default, required), events and slots, read from the components themselves, and their rationale record. The demo
 // page renders it and tests/components.test.ts writes docs/components.md from it, so the two cannot differ. Dev-only:
 // not in the package.
-import * as library from "../src";
+import { library } from "./library";
 import type { DemoPage } from "./registry";
 import { whyOf, type WhyFile } from "./why";
 

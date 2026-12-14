@@ -1536,6 +1536,163 @@ Accessibility:
 - The hint and the error are linked with aria-describedby; an error or the invalid prop sets aria-invalid, and an error is text, not only a colour.
 - Customize: props (label, options, placeholder, icon, hint, help, error, errors, invalid, variant), the end slot, any select attribute (name, required, disabled, autocomplete), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, --ui-field-bg, --ui-field-fg.
 
+## UiAddressSearch
+
+An address or place search field over the app's async search: a result list with loading, empty and error states and a slot for the geocoder's credit.
+
+### UiAddressSearch
+
+An address (or place) search field over the app's async `search(query, signal)`: a combobox with a list of results. Typing waits `delay` ms (400) and needs `min-length` characters (3) before it calls; an older call is aborted. Arrow Up and Down move through the results, Enter takes one (`select`, with the app's whole result object), Escape closes the list, then clears the field. Loading, nothing found and a failed search (with a retry button; Enter retries too) are written in the list and announced. `v-model` is the typed text. The `credit` slot is under the results, for what the app's geocoder asks to show; the `result` slot draws one result. No map and no geocoder are built in.
+
+Usage: `<UiAddressSearch>` (demo page: [UiAddressSearch](examples.md#uiaddresssearch)).
+
+**Why**
+
+Search-as-you-type over a geocoder needs a pause before calling, dropping overtaken answers, a keyboard-usable result list and three states that are easy to forget, so one field carries them over the app's own search function.
+
+Use it where the matches come from a server. A short fixed list is `UiSelectField`. It needs no map, so it lives in the
+root entry; the app's geocoder rules (rate limits, autocomplete terms, credit) stay with the app, through `delay`,
+`min-length` and the `credit` slot.
+
+Requirements (each proved by a test):
+
+- R1: It asks only after a pause and enough characters, and drops an overtaken answer (`tests/addressSearch.test.ts`)
+- R2: A result is chosen by keyboard or click and the app gets its whole result object (`tests/addressSearch.test.ts`)
+- R3: Loading, nothing found and a failed search are written and announced, and a failure can be retried (`tests/addressSearch.test.ts`)
+- R4: The app's credit is shown under the results (`tests/addressSearch.test.ts`)
+
+Accessibility: The ARIA combobox with a listbox popup, focus kept in the input, and a status line; keyboard: Up and Down move, Enter takes or retries, Escape closes then clears.
+
+Rejected alternatives:
+
+- a built-in geocoder: each service has its own terms, rate limits and key
+- a Vuetify autocomplete: the root entry's fields are plain HTML, and filtering is the server's here
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `search` | `UiAddressSearchFn<R>` |  | yes |
+| `hint` | `string \| undefined` |  |  |
+| `placeholder` | `string \| undefined` |  |  |
+| `min-length` | `number` | `3` |  |
+| `delay` | `number` | `400` |  |
+| `model-value` | `string` | `""` |  |
+
+Events: `select`, `update:modelValue`
+
+Slots: `result`, `credit`
+
+Keyboard:
+
+- Type at least three characters; Up and Down move through the results, Enter takes the marked one.
+- Escape closes the list, a second Escape clears the field; after a failed search Enter (or the Retry button) searches again.
+
+Accessibility:
+
+- A combobox with a listbox: focus stays in the input and aria-activedescendant names the marked result.
+- Searching, the number of results, nothing found and a failure are written as text and announced (role=status).
+- Customize: props (label, search, hint, placeholder, min-length, delay), slots credit and result, shell texts search*, CSS variables --ui-search-height and the --ui-field-* set.
+
+## Map and point picker
+
+From @evocaslab/ui/map (needs the leaflet peer): a themed map base over the app's tiles with its credit, and a picker that sets one point by click or keyboard.
+
+### UiPointPicker
+
+Pick one point on a map (`@evocaslab/ui/map`, needs the `leaflet` peer); `v-model` is `{ lat, lng }` or `null`. A click or a tap sets it, the pin drags, and on the focused map Enter or Space sets it at the cross in the middle after the arrows moved the map there. The chosen coordinates are written under the map and announced. The map is `UiMap`: the same `tile-url`, `credit` (and slot), `label`, `dark-tile-url`, `dark`, `zoom`, `max-zoom`; `center` is where it starts (by default the point it got, else 0, 0).
+
+Usage: `<UiPointPicker>` (demo page: [Map and point picker](examples.md#map-and-point-picker)).
+
+**Why**
+
+A map picker written by hand usually works only with a mouse and shows the choice only as a pin; this one also sets the point from the keyboard and writes the coordinates as text.
+
+Use it in a form that needs one point, such as a delivery or meeting place; the model is `{ lat, lng }` or `null`. Pair
+it with `UiAddressSearch` by setting the model from a result, for people who know the address and not the spot.
+
+Requirements (each proved by a test):
+
+- R1: A click or tap on the map sets the point (`tests/mapPicker.test.ts`)
+- R2: Enter or Space on the focused map sets the point at the middle of the view (`tests/mapPicker.test.ts`)
+- R3: The pin follows the model and the coordinates are written and announced (`tests/mapPicker.test.ts`)
+- R4: A real browser sets a point by click and by keyboard, readable in light and dark, with no tile request to the network (`e2e/map-picker.spec.ts`)
+
+Accessibility: An application region with a visible cross for the keyboard and a status line with the chosen point; keyboard: Arrows move the map, plus and minus zoom, Enter or Space sets the point.
+
+Rejected alternatives:
+
+- a focusable pin moved by arrows: a second tab stop and a second set of arrow keys on top of the map's own
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `tile-url` | `string` |  | yes |
+| `credit` | `string` |  | yes |
+| `label` | `string` |  | yes |
+| `dark-tile-url` | `string \| undefined` |  |  |
+| `center` | `MapPoint \| undefined` |  |  |
+| `zoom` | `number` | `2` |  |
+| `max-zoom` | `number` | `19` |  |
+| `dark` | `boolean \| undefined` |  |  |
+| `model-value` | `object \| any` | `null` |  |
+
+Events: `update:modelValue`
+
+Slots: `credit`
+
+### UiMap
+
+A themed map base (`@evocaslab/ui/map`, needs the `leaflet` peer): raster tiles from the app's `tile-url` template (`{z}`, `{x}`, `{y}`) with the app's `credit` shown on the map (the `credit` slot when it needs links); no provider is built in. The keyboard works on the focused map (arrows move it, `+` and `-` zoom), and `hint` says so under it. In a dark page (`data-theme`, or the `dark` prop) it takes `dark-tile-url`, or darkens the given tiles. It measures itself again when its size changes; the height is `--ui-map-height`. `ready` gives the Leaflet map for the app's own layers; the `overlay` slot lies over the map. Other attributes go to the focusable map element.
+
+Usage: `<UiMap>` (demo page: [Map and point picker](examples.md#map-and-point-picker)).
+
+**Why**
+
+An app that shows a map has to solve dark mode, resizing, the provider's credit, translated zoom buttons and saying the keyboard keys again each time, so one themed base carries them over a tile URL the app gives.
+
+Use it where an app shows a place, or as the base for the app's own layers (`ready` gives the Leaflet map). Why Leaflet
+and what else was looked at: `docs/design/map-picker.md`.
+
+Requirements (each proved by a test):
+
+- R1: The map is a named, focusable region drawn from the app's tile URL, with the app's credit and translated zoom buttons (`tests/mapPicker.test.ts`)
+- R2: In a dark page it takes the dark tile URL, or darkens the given tiles (`tests/mapPicker.test.ts`)
+- R3: It measures itself again when its size changes and removes the map with the component (`tests/mapPicker.test.ts`)
+- R4: The root entry imports neither Leaflet nor the map files (`tests/entryPoints.test.ts`)
+
+Accessibility: A named application region with its keys written under it, and native zoom links; keyboard: Tab reaches the map and the zoom buttons; arrows move the map, plus and minus zoom.
+
+Rejected alternatives:
+
+- MapLibre GL: vector tiles and WebGL are far heavier than a raster picker needs
+- a built-in tile provider: each app has its own provider terms, key and credit
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `tile-url` | `string` |  | yes |
+| `credit` | `string` |  | yes |
+| `label` | `string` |  | yes |
+| `dark-tile-url` | `string \| undefined` |  |  |
+| `center` | `MapPoint \| undefined` |  |  |
+| `zoom` | `number` | `2` |  |
+| `max-zoom` | `number` | `19` |  |
+| `dark` | `boolean \| undefined` |  |  |
+| `hint` | `string \| undefined` |  |  |
+
+Events: `ready`
+
+Slots: `overlay`, `credit`
+
+Keyboard:
+
+- Tab reaches the map and its zoom buttons; on the map the arrows move it and plus and minus zoom (Shift: three times as far).
+- In the picker, Enter or Space sets the point at the cross in the middle of the map.
+
+Accessibility:
+
+- The map is a named application region that says its keys in text under it; the zoom buttons are 44 px with translated names.
+- The chosen coordinates are written under the map and announced (role=status), so the pin is not the only sign.
+- Customize: props (tile-url, dark-tile-url, credit, center, zoom, max-zoom, dark), slot credit, shell texts map*, CSS variables --ui-map-height, --ui-map-pin, --ui-map-pin-edge.
+
 ## UiFileInput
 
 Add files by picker, drag and drop or paste with one set of checks (type, size, count, duplicates), a reason for each refused file, and an optional list with progress, cancel, retry and a preview slot; compact or zone layout, busy and disabled states.
