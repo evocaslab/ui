@@ -23,8 +23,8 @@ keyboard and screen-reader behaviour tested on every component, light and dark t
 with or without Vuetify (a peer dependency). Docs and a live page per component: <https://docs.evocaslab.com/ui/>.
 
 evocaslab shared Vue package. One component. Every app. Brand kit (mission, vision, voice, mark, colours):
-[brand/BRAND.md](brand/BRAND.md); check it with `brandkit check . --strict` (from the brandkit tool). Rules for libraries: HQ
-[shared-libraries](https://github.com/evocaslab/hq/blob/main/practices/shared-libraries.md).
+[brand/BRAND.md](brand/BRAND.md); check it with `brandforge check . --strict`
+([brandforge](https://github.com/evocaslab/brandforge)).
 
 ## Install
 
@@ -56,7 +56,7 @@ One package, separate `exports` entries; each is imported alone and pulls nothin
 | `@evocaslab/ui/static/chart.js`, `/static/chart.css` | `<ui-chart>`: a server-drawn chart made interactive, no framework | nothing |
 | `@evocaslab/ui/focus.css` | the shared focus ring | nothing |
 
-Not there yet: generated `tokens.css`, `tokens.json` and `base.css` (backlog `B-261206-ui-tokens-and-base-entries`).
+Not there yet: generated `tokens.css`, `tokens.json` and `base.css`.
 
 ## Where it runs
 
@@ -65,8 +65,8 @@ No CDN or network is needed at run time, but the consumer bundles its own fonts 
 
 | Place | Constraints | Example or test |
 | --- | --- | --- |
-| Web pages and apps (Vite + Vue 3) | Pin a tag (Install); `vue` and `vuetify` are the app's single copies. | The demo and [docs site](https://docs.evocaslab.com/ui/); the HQ web app (`web/hq` in [evocaslab/hq](https://github.com/evocaslab/hq)) |
-| Tauri 2 desktop GUI | WebKitGTK (Linux), WebView2 (Windows), WKWebView (macOS): no CDN, fonts bundled; the backend is the shell's `invoke`. | A private desktop app pins a tag; `createBackendCall` and `useFileDrop` (Desktop app pieces below), `tests/appPieces.test.ts` |
+| Web pages and apps (Vite + Vue 3) | Pin a tag (Install); `vue` and `vuetify` are the app's single copies. | The demo and [docs site](https://docs.evocaslab.com/ui/) |
+| Tauri 2 desktop GUI | WebKitGTK (Linux), WebView2 (Windows), WKWebView (macOS): no CDN, fonts bundled; the backend is the shell's `invoke`. | `createBackendCall` and `useFileDrop` (Desktop app pieces below), `tests/appPieces.test.ts` |
 | Offline single-file HTML (reports, generated sites) | No Vue at all: the framework-free language picker, its CSS and JS inlined, under 2 KB of script. | [docs/static-language-picker.md](docs/static-language-picker.md), `tests/staticLanguagePicker.test.ts` |
 | Offline single-file HTML with Vue components | One inlined bundle (a single-file Vite plugin); fonts and icons as data URLs. | Not tried yet |
 | WXT browser extensions (MV3) | The extension CSP forbids remote code and `eval`: SFCs are precompiled, so the runtime-only Vue build is enough; popups are narrow. | Not tried yet |
@@ -121,8 +121,7 @@ import { UiAccordion, UiCollapsible } from "@evocaslab/ui";
   one height transition switched off by `prefers-reduced-motion`. Screen specs in a consumer click
   `.ui-collapsible__trigger`.
 
-Built-in practice tests (`tests/collapsible.test.ts`) follow
-[HQ collapsibles](https://github.com/evocaslab/hq/blob/main/practices/collapsibles.md): axe, button/region ARIA link,
+Built-in practice tests (`tests/collapsible.test.ts`) cover: axe, button/region ARIA link,
 inert collapsed region, heading structure, reveal without auto-close, persistence fallbacks, reduced-motion rule.
 
 ## Use with AI agents
@@ -238,7 +237,7 @@ an ancestor sets a Vuetify-like preset (muted outline, blue focus, card shadow, 
 
 1. Change the tag in the consumer's `package.json` (`#vX.Y.Z`), run `pnpm install`.
 2. Read [CHANGELOG.md](CHANGELOG.md) between the two tags, the **Migration** lines first.
-3. Run the consumer's gate and its compatibility test; if red, stay on the old tag and file an item.
+3. Run your tests; if they fail, stay on the old tag and open an issue.
 
 A fix needed in the library is a branch here and a new patch release, never a local override in the consumer.
 
