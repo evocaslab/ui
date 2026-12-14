@@ -27,6 +27,9 @@ requirements:
   - id: R7
     text: Bulk buttons are disabled while an action runs
     test: tests/listGroupEdit.test.ts
+  - id: R8
+    text: The views and layout groups can be hidden or folded into one menu, and a single layout shows no layout group
+    test: tests/listToolbarCompact.test.ts
 a11y:
   pattern: A search landmark and named groups with one roving tab stop each, after the WAI-ARIA toolbar keyboard model
   keyboard: Tab and Shift+Tab move between groups; Left and Right move within one; Home and End go to its first and last control

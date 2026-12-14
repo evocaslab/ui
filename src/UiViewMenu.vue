@@ -19,10 +19,12 @@ import UiHelpHint from "./UiHelpHint.vue";
  * `ListLayoutOption`), each still needing what its definition key asks for.
  * `UiListToolbar` includes it; it also stands alone. When the chosen order has a `help` (a named sort's or a column's),
  * an info button (`UiHelpHint`) after the sort control shows it.
+ * A list with one layout has no layout group, only the options. With `inline` the groups are not folded into a menu
+ * of their own at any width (for a panel that is already a menu, like the compact `UiListToolbar`).
  * Slots, empty by default: `summary-icon` (before "View") and `extra` (after the groups, e.g. a saved-views menu).
  */
-const props = defineProps<{ list: List<R> }>();
-defineSlots<{ "summary-icon"?: () => unknown; extra?: () => unknown }>();
+const props = defineProps<{ list: List<R>; inline?: boolean }>();
+const slots = defineSlots<{ "summary-icon"?: () => unknown; extra?: () => unknown }>();
 const text = useListText();
 
 // Under this width the groups are a menu (keep in step with lists.css).
@@ -86,6 +88,8 @@ const PIN_LABELS = { none: "pinNone", start: "pinStart", end: "pinEnd" } as cons
 const groupFields = computed(() => (props.list.definition.groupBy ?? []).flatMap((key) => props.list.definition.columns.filter((column) => column.key === key)));
 const showGroup = computed(() => groupFields.value.length > 0 && allows("groupBy", isTable.value || props.list.view.value === "cards"));
 const hasOptions = computed(() => showColumns.value || showDensity.value || showCardSize.value || showSort.value || showRowHeight.value || showGroup.value);
+// Without a registry table and cards are always both there, so only a registry can leave nothing to switch.
+const showSwitch = computed(() => props.list.definition.layouts === undefined || registry.value.length > 1);
 
 function setGroup(event: Event): void {
   const key = (event.target as HTMLSelectElement).value; // reason: the handler is bound to a <select>
@@ -145,10 +149,17 @@ function setWidth(key: string, event: Event): void {
 </script>
 
 <template>
-  <details class="ui-viewmenu" :open="wide ? true : undefined" data-testid="view-menu">
-    <summary class="ui-list__btn"><slot name="summary-icon" />{{ text.viewMenu }}</summary>
+  <component
+    :is="inline ? 'div' : 'details'"
+    v-if="showSwitch || hasOptions || slots.extra"
+    class="ui-viewmenu"
+    :class="{ 'ui-viewmenu--inline': inline }"
+    :open="!inline && wide ? true : undefined"
+    data-testid="view-menu"
+  >
+    <summary v-if="!inline" class="ui-list__btn"><slot name="summary-icon" />{{ text.viewMenu }}</summary>
     <div class="ui-viewmenu__body">
-      <div class="ui-toolbar__group" role="group" :aria-label="text.groupLayout" data-group="layout">
+      <div v-if="showSwitch" class="ui-toolbar__group" role="group" :aria-label="text.groupLayout" data-group="layout">
         <span class="ui-toolbar__title" aria-hidden="true">{{ text.groupLayout }}</span>
         <template v-if="list.definition.layouts">
           <button
@@ -287,5 +298,5 @@ function setWidth(key: string, event: Event): void {
       </div>
       <slot name="extra" />
     </div>
-  </details>
+  </component>
 </template>

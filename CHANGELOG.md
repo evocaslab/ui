@@ -8,6 +8,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- A compact list toolbar: `UiListToolbar` takes `:saved-views="false"` (no Views group), `:layout="false"` (no layout
+  and layout options groups) and `compact` (views and layout in one "View" menu; Escape closes the innermost open menu).
+  `UiViewMenu` takes `inline` (no menu of its own). A list whose `definition.layouts` leaves one layout has no Layout
+  group any more.
+
 - Docs site front door: the home page opens with what the library is, the install line and links to Getting started
   and the evocaslab docs; the page has a descriptive title, a favicon, and the public build adds `llms.txt` and
   `sitemap.xml`.

@@ -202,12 +202,13 @@ const entries: readonly DemoPage[] = [
     group: "Lists and data",
     title: "UiFiltersPanel, UiQuickFilters, UiViewMenu",
     summary:
-      "The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px.",
+      "The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px. The toolbar can drop the views and layout groups, or fold them into one menu (compact).",
     exports: ["UiFiltersPanel", "UiQuickFilters", "UiViewMenu"],
     examples: ["ListToolbarPartsExample.vue"],
     keyboard: [
       "In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel.",
       "The filters panel and the columns list are native disclosures (Enter or Space opens); inside an open panel Tab moves through its fields.",
+      "The compact toolbar's View menu is a disclosure with one Tab stop; inside it Tab moves through the menus and layout groups, and Escape closes the innermost open menu and returns focus to its button.",
       "A chip's remove button and Clear all are buttons; the sort add control is a select named Add sort level.",
     ],
     a11y: [

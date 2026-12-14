@@ -21,7 +21,9 @@ import UiViewMenu from "./UiViewMenu.vue";
  * views menu, "Reset to default" and "Copy link"; the modified badge follows), ORDER (the `order` slot, for example `UiSortChips`; absent without the slot), LAYOUT (table, cards, board) and
  * LAYOUT OPTIONS (density, columns), the last two folded into one "View" menu below 820 px. Equal control height and
  * one gap come from the `--ui-list-control-h` and `--ui-list-gap` tokens. The bulk bar shows while rows are
- * selected. The search box carries `data-list-search="<list id>"` and `name` (`definition.searchName`, default
+ * selected. A smaller toolbar: `:saved-views="false"` drops the VIEWS group (menu, reset and copy link),
+ * `:layout="false"` drops LAYOUT and LAYOUT OPTIONS, and `compact` folds VIEWS and both layout groups into one "View"
+ * menu (Escape closes the innermost open menu). A list with one layout has no LAYOUT group. The search box carries `data-list-search="<list id>"` and `name` (`definition.searchName`, default
  * `<list id>-q`, so browser autofill and form checks see a named field), which `UiListView`'s `/` shortcut focuses. On a
  * phone (under 600 px) the toolbar shows only search, "Filters (n)" and a "More" button that unfolds the other controls. Typing reaches `list.query.q` after
  * `searchDelay` ms of quiet (default 250; Enter at once), so a server list fetches once per pause, not per key; with
@@ -41,10 +43,19 @@ import UiViewMenu from "./UiViewMenu.vue";
  * controls of a group and Home/End go to its first and last. Arrows stay with the search box (caret), a select, and an
  * open panel such as the filters panel or saved views, which keep their own keys.
  */
-const props = withDefaults(defineProps<{ list: List<R>; searchDelay?: number; share?: boolean; pins?: Pins | undefined; shareTargets?: readonly ViewShareTarget[] | undefined }>(), {
-  searchDelay: 250,
-  share: true,
-});
+const props = withDefaults(
+  defineProps<{
+    list: List<R>;
+    searchDelay?: number;
+    share?: boolean;
+    savedViews?: boolean;
+    layout?: boolean;
+    compact?: boolean;
+    pins?: Pins | undefined;
+    shareTargets?: readonly ViewShareTarget[] | undefined;
+  }>(),
+  { searchDelay: 250, share: true, savedViews: true, layout: true },
+);
 defineSlots<{ order?: () => unknown }>();
 const text = useListText();
 const ROVING_GROUPS = '[data-group="find"], [data-group="views"], [data-group="order"], [data-group="layout"], [data-group="options"]';
@@ -127,6 +138,17 @@ const more = ref(false);
 const toolbar = ref<HTMLElement | null>(null);
 useRovingGroups(toolbar, ROVING_GROUPS);
 
+/** Escape in the compact menu closes the innermost open disclosure and focuses its button; a dialog keeps its own. */
+function closeMenu(event: KeyboardEvent): void {
+  const target = event.target;
+  if (!props.compact || event.defaultPrevented || !(target instanceof HTMLElement) || target.closest("dialog, [role=dialog]") !== null) return;
+  const open = target.closest<HTMLDetailsElement>("details[open]");
+  if (open === null || !(toolbar.value?.contains(open) ?? false)) return;
+  event.preventDefault();
+  event.stopPropagation();
+  open.open = false;
+  open.querySelector<HTMLElement>(":scope > summary")?.focus();
+}
 </script>
 
 <template>
@@ -179,14 +201,29 @@ useRovingGroups(toolbar, ROVING_GROUPS);
     </div>
 
     <div class="ui-toolbar__extra">
-      <div class="ui-toolbar__group ui-toolbar__views" role="group" :aria-label="text.groupViews" data-group="views">
+      <div
+        v-if="compact ? savedViews || layout : savedViews"
+        class="ui-toolbar__group ui-toolbar__views"
+        :class="{ 'ui-toolbar__compact': compact }"
+        role="group"
+        :aria-label="text.groupViews"
+        data-group="views"
+      >
         <span class="ui-toolbar__title" aria-hidden="true">{{ text.groupViews }}</span>
-        <UiSavedViewsMenu :list="list" :pins="pins" :share-targets="shareTargets" />
-        <button v-if="list.canResetToDefault.value" type="button" class="ui-list__btn" data-reset-default @click="list.resetToDefault()">
-          {{ text.resetToDefault }}
-        </button>
-        <button v-if="share" type="button" class="ui-list__btn" data-copy-link @click="copyLink()">{{ text.copyLink }}</button>
-        <span v-if="copied !== ''" data-copy-status aria-hidden="true">{{ copied }}</span>
+        <component :is="compact ? 'details' : 'div'" :class="compact ? 'ui-list__pop ui-toolbar__menu' : 'ui-toolbar__flat'" @keydown.esc="closeMenu">
+          <summary v-if="compact" class="ui-list__btn">{{ text.viewMenu }}</summary>
+          <div :class="compact ? 'ui-toolbar__menubody' : 'ui-toolbar__flat'">
+            <template v-if="savedViews">
+              <UiSavedViewsMenu :list="list" :pins="pins" :share-targets="shareTargets" />
+              <button v-if="list.canResetToDefault.value" type="button" class="ui-list__btn" data-reset-default @click="list.resetToDefault()">
+                {{ text.resetToDefault }}
+              </button>
+              <button v-if="share" type="button" class="ui-list__btn" data-copy-link @click="copyLink()">{{ text.copyLink }}</button>
+              <span v-if="copied !== ''" data-copy-status aria-hidden="true">{{ copied }}</span>
+            </template>
+            <UiViewMenu v-if="compact && layout" :list="list" inline />
+          </div>
+        </component>
       </div>
     </div>
 
@@ -226,7 +263,7 @@ useRovingGroups(toolbar, ROVING_GROUPS);
         <slot name="order" />
       </div>
 
-      <UiViewMenu :list="list" />
+      <UiViewMenu v-if="layout && !compact" :list="list" />
     </div>
   </div>
 

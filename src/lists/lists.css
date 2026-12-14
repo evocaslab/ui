@@ -155,6 +155,15 @@
    the filters panel is a bottom sheet over a backdrop (the open <details> itself); no animation, nothing wider
    than the screen. The extras are display: contents wrappers, so on wider screens the layout is unchanged. */
 .ui-toolbar__extra { display: contents; }
+.ui-toolbar__flat { display: contents; }
+/* The compact toolbar's one menu, at the end of its row; below 820 px the groups take a row each, so it opens in place. */
+.ui-toolbar__compact { margin-inline-start: auto; }
+.ui-toolbar__menubody { position: absolute; inset-inline-end: 0; top: 100%; z-index: 5; width: max-content; max-width: min(28rem, 90vw);
+  margin-block-start: 0.25rem; background: Canvas; color: CanvasText; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--ui-control-radius, 0.5rem); }
+.ui-toolbar__menu:not([open]) > .ui-toolbar__menubody { display: none; }
+@media (max-width: 819.98px) {
+  .ui-toolbar__menubody { position: static; width: auto; max-width: none; }
+}
 .ui-toolbar__more, .ui-filters__close { display: none; }
 @media (max-width: 599.98px) {
   .ui-toolbar__more, .ui-filters__close { display: inline-flex; align-items: center; justify-content: center; }

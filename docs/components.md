@@ -3899,7 +3899,7 @@ Accessibility:
 
 ## UiFiltersPanel, UiQuickFilters, UiViewMenu
 
-The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px.
+The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px. The toolbar can drop the views and layout groups, or fold them into one menu (compact).
 
 ### UiFiltersPanel
 
@@ -3962,7 +3962,7 @@ Accessibility: Named group of toggle buttons with aria-pressed; keyboard: Tab to
 
 ### UiViewMenu
 
-The layout switch (table, cards, board, then the app's `definition.views`) and the options of the current layout (density; the column chooser for a table; a sort control in card layouts, and in every layout with `definition.sorts` (named orders first, then columns); the row height with `definition.table.rowHeights`; "Group by" with `definition.groupBy` in the table and cards; a pin choice per column with `definition.table.sticky`) as two labelled groups. From 820 px they sit on one line; below it they fold into one "View" menu. The pressed layout is `list.view` and a click calls `list.setView`, so with `definition.urlView` it is written to the URL too. With a layout registry (`definition.layouts`) the layout group shows one button per registered layout, and the options group only the settings the current layout declares (table: columns, density; cards: card size; see `ListLayoutOption`), each still needing what its definition key asks for. `UiListToolbar` includes it; it also stands alone. When the chosen order has a `help` (a named sort's or a column's), an info button (`UiHelpHint`) after the sort control shows it. Slots, empty by default: `summary-icon` (before "View") and `extra` (after the groups, e.g. a saved-views menu).
+The layout switch (table, cards, board, then the app's `definition.views`) and the options of the current layout (density; the column chooser for a table; a sort control in card layouts, and in every layout with `definition.sorts` (named orders first, then columns); the row height with `definition.table.rowHeights`; "Group by" with `definition.groupBy` in the table and cards; a pin choice per column with `definition.table.sticky`) as two labelled groups. From 820 px they sit on one line; below it they fold into one "View" menu. The pressed layout is `list.view` and a click calls `list.setView`, so with `definition.urlView` it is written to the URL too. With a layout registry (`definition.layouts`) the layout group shows one button per registered layout, and the options group only the settings the current layout declares (table: columns, density; cards: card size; see `ListLayoutOption`), each still needing what its definition key asks for. `UiListToolbar` includes it; it also stands alone. When the chosen order has a `help` (a named sort's or a column's), an info button (`UiHelpHint`) after the sort control shows it. A list with one layout has no layout group, only the options. With `inline` the groups are not folded into a menu of their own at any width (for a panel that is already a menu, like the compact `UiListToolbar`). Slots, empty by default: `summary-icon` (before "View") and `extra` (after the groups, e.g. a saved-views menu).
 
 Usage: `<UiViewMenu>` (demo page: [UiFiltersPanel, UiQuickFilters, UiViewMenu](examples.md#uifilterspanel-uiquickfilters-uiviewmenu)).
 
@@ -3988,6 +3988,7 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `list` | `List<R>` |  | yes |
+| `inline` | `boolean` | `false` |  |
 
 Slots: `summary-icon`, `extra`
 
@@ -3995,6 +3996,7 @@ Keyboard:
 
 - In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel.
 - The filters panel and the columns list are native disclosures (Enter or Space opens); inside an open panel Tab moves through its fields.
+- The compact toolbar's View menu is a disclosure with one Tab stop; inside it Tab moves through the menus and layout groups, and Escape closes the innermost open menu and returns focus to its button.
 - A chip's remove button and Clear all are buttons; the sort add control is a select named Add sort level.
 
 Accessibility:
@@ -4009,7 +4011,7 @@ Table, cards and board over one list definition, with search, filter chips, save
 
 ### UiListToolbar
 
-The controls of a list in five labelled groups, all driven by the `list` from `useList`: FIND (search, the filters panel with its count badge and the active filters as removable chips with "clear all"), VIEWS (the saved views menu, "Reset to default" and "Copy link"; the modified badge follows), ORDER (the `order` slot, for example `UiSortChips`; absent without the slot), LAYOUT (table, cards, board) and LAYOUT OPTIONS (density, columns), the last two folded into one "View" menu below 820 px. Equal control height and one gap come from the `--ui-list-control-h` and `--ui-list-gap` tokens. The bulk bar shows while rows are selected. The search box carries `data-list-search="<list id>"` and `name` (`definition.searchName`, default `<list id>-q`, so browser autofill and form checks see a named field), which `UiListView`'s `/` shortcut focuses. On a phone (under 600 px) the toolbar shows only search, "Filters (n)" and a "More" button that unfolds the other controls. Typing reaches `list.query.q` after `searchDelay` ms of quiet (default 250; Enter at once), so a server list fetches once per pause, not per key; with `definition.searchIn` a "Search in" select beside it limits the search to one field (`query.qIn`). "Copy link" (off with `:share="false"`) copies the URL of the exact view, naming the saved view the list is on; a list opened from such a link shows "View: <name>" until the query changes. "Reset to default" shows while the query or the layout differs from the default. While `useList` refreshes rows already on screen it shows "Refreshing…", and after a skipped or failed automatic refresh "May be out of date" with a Refresh button; both are announced politely. With `list.exports` it shows `UiListExport` (Export CSV dialog, Exports menu, Copy rows). With `pins` (from `usePins`) the saved views menu can pin a view; `shareTargets` are whom a view can be shared with in its "Manage views" dialog. With two or more filters, "Shown filters" (`UiColumnsMenu`) picks which filters the panel lists and in what order (`prefs.filters`, kept by a saved view); a filter holding a value stays on. A bulk action runs through `list.runBulk`: its buttons are disabled while it runs ("Working…"), and a `BulkResult` it returns shows in `UiListView`'s notice (done, failed and why, Undo). Keyboard (WAI-ARIA toolbar pattern, one roving tab stop per group): Tab and Shift+Tab move from group to group, each group keeping one control in the Tab order (the last one focused, at first the first); Left/Right move between the controls of a group and Home/End go to its first and last. Arrows stay with the search box (caret), a select, and an open panel such as the filters panel or saved views, which keep their own keys.
+The controls of a list in five labelled groups, all driven by the `list` from `useList`: FIND (search, the filters panel with its count badge and the active filters as removable chips with "clear all"), VIEWS (the saved views menu, "Reset to default" and "Copy link"; the modified badge follows), ORDER (the `order` slot, for example `UiSortChips`; absent without the slot), LAYOUT (table, cards, board) and LAYOUT OPTIONS (density, columns), the last two folded into one "View" menu below 820 px. Equal control height and one gap come from the `--ui-list-control-h` and `--ui-list-gap` tokens. The bulk bar shows while rows are selected. A smaller toolbar: `:saved-views="false"` drops the VIEWS group (menu, reset and copy link), `:layout="false"` drops LAYOUT and LAYOUT OPTIONS, and `compact` folds VIEWS and both layout groups into one "View" menu (Escape closes the innermost open menu). A list with one layout has no LAYOUT group. The search box carries `data-list-search="<list id>"` and `name` (`definition.searchName`, default `<list id>-q`, so browser autofill and form checks see a named field), which `UiListView`'s `/` shortcut focuses. On a phone (under 600 px) the toolbar shows only search, "Filters (n)" and a "More" button that unfolds the other controls. Typing reaches `list.query.q` after `searchDelay` ms of quiet (default 250; Enter at once), so a server list fetches once per pause, not per key; with `definition.searchIn` a "Search in" select beside it limits the search to one field (`query.qIn`). "Copy link" (off with `:share="false"`) copies the URL of the exact view, naming the saved view the list is on; a list opened from such a link shows "View: <name>" until the query changes. "Reset to default" shows while the query or the layout differs from the default. While `useList` refreshes rows already on screen it shows "Refreshing…", and after a skipped or failed automatic refresh "May be out of date" with a Refresh button; both are announced politely. With `list.exports` it shows `UiListExport` (Export CSV dialog, Exports menu, Copy rows). With `pins` (from `usePins`) the saved views menu can pin a view; `shareTargets` are whom a view can be shared with in its "Manage views" dialog. With two or more filters, "Shown filters" (`UiColumnsMenu`) picks which filters the panel lists and in what order (`prefs.filters`, kept by a saved view); a filter holding a value stays on. A bulk action runs through `list.runBulk`: its buttons are disabled while it runs ("Working…"), and a `BulkResult` it returns shows in `UiListView`'s notice (done, failed and why, Undo). Keyboard (WAI-ARIA toolbar pattern, one roving tab stop per group): Tab and Shift+Tab move from group to group, each group keeping one control in the Tab order (the last one focused, at first the first); Left/Right move between the controls of a group and Home/End go to its first and last. Arrows stay with the search box (caret), a select, and an open panel such as the filters panel or saved views, which keep their own keys.
 
 Usage: `<UiListToolbar>` (demo page: [UiListToolbar, UiListView](examples.md#uilisttoolbar-uilistview)).
 
@@ -4029,6 +4031,7 @@ Requirements (each proved by a test):
 - R5: Shown filters picks which filters the panel lists, and a filter holding a value stays on (`tests/shownFilters.test.ts`)
 - R6: On a phone only search, Filters and More show until More unfolds the rest (`tests/listPhoneKeyboard.test.ts`)
 - R7: Bulk buttons are disabled while an action runs (`tests/listGroupEdit.test.ts`)
+- R8: The views and layout groups can be hidden or folded into one menu, and a single layout shows no layout group (`tests/listToolbarCompact.test.ts`)
 
 Accessibility: A search landmark and named groups with one roving tab stop each, after the WAI-ARIA toolbar keyboard model; keyboard: Tab and Shift+Tab move between groups; Left and Right move within one; Home and End go to its first and last control.
 
@@ -4041,6 +4044,9 @@ Rejected alternatives:
 | `list` | `List<R>` |  | yes |
 | `search-delay` | `number` | `250` |  |
 | `share` | `boolean` | `true` |  |
+| `saved-views` | `boolean` | `true` |  |
+| `layout` | `boolean` | `true` |  |
+| `compact` | `boolean` | `false` |  |
 | `pins` | `Pins \| undefined` |  |  |
 | `share-targets` | `readonly ViewShareTarget[] \| undefined` |  |  |
 
