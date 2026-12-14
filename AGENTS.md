@@ -28,7 +28,7 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
 
 | Tier | Where | What runs |
 | --- | --- | --- |
-| T0 commit | prek hooks (`.pre-commit-config.yaml`) | seconds only: fixers, lint, secrets, changelog-tags |
+| T0 commit | `prek` hooks (`.pre-commit-config.yaml`) | seconds only: fixers, lint, secrets, changelog-tags |
 | T1 push | `just q-check` before hand-back (types and Vitest are also pre-push hooks) | types, Vitest, browser smoke + mapped specs, audit, script checks |
 | T2 landing | `check.yml` on a pull request, required check `gate` | `scope` + `checks` (`GATE_SKIP_E2E=1`) + `smoke` (smoke + mapped specs); no full suite |
 | T3 main | `check.yml` on push to main | `checks` + the full suite in 8 Playwright `e2e` legs |
