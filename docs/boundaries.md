@@ -1,6 +1,6 @@
 # What the library owns, what apps own
 
-Rule: [HQ service-boundaries](https://github.com/evocaslab/hq/blob/main/practices/service-boundaries.md). `ui` is one
+Rule: the org's `service-boundaries` practice. `ui` is one
 package with one language: UI building blocks. Nothing here is split.
 
 | `ui` owns | Apps own |

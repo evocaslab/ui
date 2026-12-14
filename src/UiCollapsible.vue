@@ -6,7 +6,7 @@ import { accordionKey } from "./accordion";
 import { useDisclosure } from "./useDisclosure";
 
 /**
- * A collapsible section by HQ practices/collapsibles.md (WAI-ARIA APG disclosure): a real button with `aria-expanded`
+ * A collapsible section by the org's collapsibles practice (WAI-ARIA APG disclosure): a real button with `aria-expanded`
  * and `aria-controls`, and the region it controls. The body stays mounted while collapsed (typed values survive)
  * unless `lazy`; a collapsed region is `inert`. `reveal` opens it when it turns true and never closes it.
  * `headingLevel` wraps the button in an `h<n>` when the title is a heading. Inside a `UiAccordion`, `name` identifies

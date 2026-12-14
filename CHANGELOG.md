@@ -406,7 +406,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - Toast actions: `useToasts().push({ message, actions: [{ label: "Undo", run }] })` shows a button per action before
   the close button; a click closes the toast and runs the action once (`Toasts.act`). A toast with actions is never
-  merged with a repeat. New type `ToastAction`. For optiomni's undo bars (optiomni `B-261124-toast-action-ui-lib`).
+  merged with a repeat. New type `ToastAction`. For an app's undo bars.
 
 ## [0.62.0] - 2026-11-29
 

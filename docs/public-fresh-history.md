@@ -1,7 +1,7 @@
 # Going public: fresh-history dry run
 
-Item `B-261124-public-emails`; rule 2 of HQ's
-[public-repo-standard](https://github.com/evocaslab/hq/blob/main/practices/public-repo-standard.md). Dry run of
+Item `B-261124-public-emails`; rule 2 of the org's
+`public-repo-standard` practice. Dry run of
 2026-11-24: nothing was created or changed outside this file.
 
 ## Why
