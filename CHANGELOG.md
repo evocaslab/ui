@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.68.0] - 2026-12-15
+
 ### Changed
 
 - `UiFormDialog` on a narrow screen (under 480 px) keeps its actions in one row, wrapping only when the labels do
