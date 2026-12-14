@@ -43,7 +43,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [DiscardDialog, useUnsavedGuard](#discarddialog-useunsavedguard) | Ask before a dialog form with unsaved edits is closed; also guards tab close and route changes. | `DiscardDialog`, `useUnsavedGuard` |
 | [useFormGuard, unsavedLeaveKey](#useformguard-unsavedleavekey) | The same guard for a form that is a page: leaving the page or the tab asks first, the typed values are kept as a draft, and any router plugs in. | `useFormGuard`, `unsavedLeaveKey` |
 | [UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts](#uicommandpalette-uishortcutshelp-usecommands-useshortcuts) | One keyboard registry: bind shortcuts with useShortcuts, search them and any other command in the palette (Ctrl/Cmd+K), and list them in the help dialog (?). Nothing to keep in a second list. Pages register commands with useCommands (id, label, group, keywords, keys, when, run) and they leave with the page; the palette searches fuzzily, shows recent commands first under group headings, and builtinCommands adds go-to-page, language, theme, About, user panel and report-a-problem from callbacks. | `UiCommandPalette`, `UiShortcutsHelp`, `useShortcuts`, `useCommands`, `useCommandPaletteKeys`, `builtinCommands` |
-| [UiConfirmDialog, UiConfirmHost, useConfirm](#uiconfirmdialog-uiconfirmhost-useconfirm) | A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive question focuses Cancel and names its target. | `UiConfirmDialog`, `UiConfirmHost`, `useConfirm` |
+| [UiConfirmDialog, UiConfirmHost, useConfirm](#uiconfirmdialog-uiconfirmhost-useconfirm) | A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. | `UiConfirmDialog`, `UiConfirmHost`, `useConfirm` |
 | [MovableDialog, DialogTitle](#movabledialog-dialogtitle) | A v-dialog whose title bar drags it and expands it to full screen; texts and icons are configurable. | `MovableDialog`, `DialogTitle`, `uiDialogConfigKey` |
 | [useModalStack, stacked dialogs](#usemodalstack-stacked-dialogs) | Open dialogs form one stack: a dialog opened over another sits above it, Esc closes only the top one and focus goes back down. | `useModalStack` |
 | [UiContextActions, UiContextMenu, useContextActions, UiClusterBadge](#uicontextactions-uicontextmenu-usecontextactions-uiclusterbadge) | An extra actions menu on the right mouse button, a long press and the context-menu key, always with a visible "more" button as well; and a map cluster badge that shows the count only. Fits table rows, cards, map points and tags. | `UiContextActions`, `UiClusterBadge` |
@@ -2319,13 +2319,13 @@ const recents = createRecents({ storageKey: "ui-demo-palette-recents" });
 
 ## UiConfirmDialog, UiConfirmHost, useConfirm
 
-A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive question focuses Cancel and names its target.
+A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target.
 
 Exports: `UiConfirmDialog`, `UiConfirmHost`, `useConfirm`, `createConfirm`, `sharedConfirm`
 
 Keyboard:
 
-- Enter confirms the focused default (Cancel when destructive, so a reflexive Enter changes nothing); Esc and a click outside cancel.
+- Enter confirms the focused default (Cancel when destructive or warning, so a reflexive Enter changes nothing); Esc and a click outside cancel.
 - Focus returns to the control that opened the dialog.
 - With confirmValue: the confirm button is disabled and Enter does nothing until the typed text matches.
 - The action row wraps and its labels wrap (nothing is clipped); under 480 px the buttons stack full width, the primary one last (first when destructive). The alt slot adds extra actions, such as a passkey button, before Cancel.
@@ -2348,6 +2348,7 @@ import { UiConfirmDialog, UiConfirmHost, useConfirm } from "@evocaslab/ui";
 const { confirm } = useConfirm();
 const answer = ref("No question asked yet.");
 const direct = ref(false);
+const caution = ref(false);
 const work = ref(false);
 const busy = ref(false);
 const failure = ref("");
@@ -2388,6 +2389,7 @@ async function publish(): Promise<void> {
 <template>
   <button type="button" data-demo-state="confirm-destructive" @click="remove">Delete (Cancel is focused)</button>
   <button type="button" @click="publish">Publish (Confirm is focused)</button>
+  <button type="button" @click="caution = true">Warning tone (risky, not destructive; Cancel is focused)</button>
   <button type="button" @click="direct = true">The dialog on its own</button>
   <button type="button" data-demo-state="confirm-busy-error" @click="work = true">With fields, busy and error</button>
   <button type="button" @click="typed = true">Type the name to confirm</button>
@@ -2420,6 +2422,15 @@ async function publish(): Promise<void> {
   <UiConfirmDialog v-model="unsaved" title="Edit note" confirm-label="Save" :guard="leaveEditor" @confirm="answer = 'Note saved.'" @cancel="answer = 'Note discarded.'">
     <label>Note <input v-model="note" /></label>
   </UiConfirmDialog>
+  <UiConfirmDialog
+    v-model="caution"
+    title="Change the shared rate?"
+    message="Every team that uses it sees the new value."
+    confirm-label="Change rate"
+    warning
+    @confirm="answer = 'Rate changed.'"
+    @cancel="answer = 'Rate kept.'"
+  />
   <UiConfirmDialog v-model="direct" title="Archive list?" target="Lists / 2020" confirm-label="Archive" @confirm="answer = 'Archived.'" @cancel="answer = 'Not archived.'" />
   <UiConfirmDialog
     v-model="work"
@@ -4169,7 +4180,7 @@ Accessibility:
 
 ```vue
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 
 import { applyListQuery, defineList, emptyQuery, listOptionsOf, UiListPaging, UiListToolbar, UiListView, useClientList } from "@evocaslab/ui";
 
@@ -4180,6 +4191,7 @@ interface Shipment {
   placeName: string;
   /** ISO day. */
   due: string;
+  weight: number;
 }
 
 const places = [
@@ -4192,7 +4204,7 @@ const shipments: Shipment[] = Array.from({ length: 14 }, (_, index) => {
   const place = places[index % places.length] ?? { id: "", name: "" };
   const day = String(1 + ((index * 7) % 28)).padStart(2, "0");
   const month = String(1 + ((index * 5) % 12)).padStart(2, "0");
-  return { id: String(index + 1), title: `Shipment ${String(index + 1)}`, placeId: place.id, placeName: place.name, due: `2026-${month}-${day}` };
+  return { id: String(index + 1), title: `Shipment ${String(index + 1)}`, placeId: place.id, placeName: place.name, due: `2026-${month}-${day}`, weight: 1200 - index * 87 };
 });
 
 const shownDay = (iso: string): string => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -4209,6 +4221,8 @@ const base = defineList<Shipment>({
     { key: "place", label: "Place", sortable: true, value: (row) => row.placeName, filterValue: (row) => row.placeId },
     // Shown as "5 Mar 2026", sorted by the ISO day.
     { key: "due", label: "Due", sortable: true, value: (row) => shownDay(row.due), sortValue: (row) => row.due },
+    // `align: "end"`: the header and the cells sit at the end edge, with tabular figures.
+    { key: "weight", label: "Weight, kg", sortable: true, align: "end", value: (row) => String(row.weight), sortValue: (row) => row.weight },
   ],
 });
 // The facet's options come from the rows themselves: id as value, the shown name as label.
@@ -4217,7 +4231,11 @@ const definition = defineList<Shipment>({
   filters: [{ key: "place", label: "Place", kind: "multi", facet: true, options: listOptionsOf(shipments, base, "place") }],
 });
 
-const list = useClientList(definition, shipments);
+// `loading` and `error` are the refs of the page's own fetch: the list shows its skeleton and the error with Retry
+// (`UiListView` emits `retry`). This page holds its rows already, so both stay off.
+const loading = ref(false);
+const error = ref<unknown>(null);
+const list = useClientList(definition, shipments, { loading, error });
 
 // The same rules without a list, for a summary or a test: the first three Kyiv shipments by due day.
 const nextInKyiv = computed(() =>
