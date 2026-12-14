@@ -14,6 +14,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiAddressSearch`: an address or place search field over the app's async search, with a keyboard-usable result list,
   loading, empty and error states and a credit slot.
 - Shell texts `map*` and `search*` for them.
+- `UiFileInput` takes `sizeUnits` (`binary`: 1 KB = 1024 B, so a 20 MiB `maxSize` reads "20 MB" in the limit line,
+  the refusal and the file list) and `sizeLimitText` (rewords the size limit line, `{n}` is the size; `""` hides it).
+  The default output does not change.
 
 ## [0.68.0] - 2026-12-15
 

@@ -332,7 +332,7 @@ export { default as UiAuthCard } from "./UiAuthCard.vue";
 export type { DetailRow, DetailSection } from "./dialogs/details";
 export { default as UiFileInput } from "./UiFileInput.vue";
 export { checkFiles, dragHasFiles, filesOf, formatBytes, matchesAccept } from "./files/fileRules";
-export type { FileReject, FileRejectReason, FileRules, UiFileEntry } from "./files/fileRules";
+export type { FileReject, FileRejectReason, FileRules, SizeUnits, UiFileEntry } from "./files/fileRules";
 export { default as UiCredentialList } from "./UiCredentialList.vue";
 export { default as UiPasskeyEnrolButton } from "./UiPasskeyEnrolButton.vue";
 export { default as UiPasskeySignInButton } from "./UiPasskeySignInButton.vue";

@@ -61,17 +61,25 @@ export function checkFiles(files: readonly File[], rules: FileRules = {}): { acc
   return { accepted, rejected };
 }
 
-/** `1536` → `1.5 KB`; decimal units, like the file dialogs of macOS and phones. */
-export function formatBytes(bytes: number): string {
-  if (bytes < 1000) return `${bytes} B`;
+/** `decimal`: 1 KB = 1000 B. `binary`: 1 KB = 1024 B, so a 20 MiB limit reads "20 MB". */
+export type SizeUnits = "decimal" | "binary";
+
+export function formatSize(bytes: number, sizeUnits: SizeUnits): string {
+  const step = sizeUnits === "binary" ? 1024 : 1000;
+  if (bytes < step) return `${bytes} B`;
   const units = ["KB", "MB", "GB", "TB"];
   let value = bytes;
   let unit = -1;
-  while (value >= 1000 && unit < units.length - 1) {
-    value /= 1000;
+  while (value >= step && unit < units.length - 1) {
+    value /= step;
     unit += 1;
   }
   return `${value >= 100 ? Math.round(value) : Math.round(value * 10) / 10} ${units[unit]}`;
+}
+
+/** `1536` → `1.5 KB`; decimal units, like the file dialogs of macOS and phones. */
+export function formatBytes(bytes: number): string {
+  return formatSize(bytes, "decimal");
 }
 
 /** The files of a drag/drop or paste event (`DataTransfer`); real files only, never the text or links on it. */

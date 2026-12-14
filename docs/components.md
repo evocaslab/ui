@@ -1699,7 +1699,7 @@ Add files by picker, drag and drop or paste with one set of checks (type, size, 
 
 ### UiFileInput
 
-Adds files three ways with the same checks: a real "Choose files" button (picker), drag and drop onto the zone, and paste (Ctrl+V while focus is in the zone, or anywhere on the page with `paste-anywhere`). Files that pass `accept`, `max-size` and `max-files` are emitted as `add`; each refused file is listed with its reason (also emitted as `reject`) until dismissed. The app owns the files: pass them back as `items` to get the list with progress, Cancel / Remove / Retry (events `cancel`, `remove`, `retry`) and the `preview` slot. `accept` is a hint for the picker and a first filter, never security: the server checks the bytes. At least 44 px targets; texts come from the shell config (`fileChoose`, …), so an app translates them once. With `drop-anywhere`, a file drag anywhere on the page is accepted: the browser never opens a dropped file in place of the page, a drop outside the zone goes through the same checks, and the zone shows its drop state while files are dragged over the page. The `dragging` event (true / false) tells the app when a file drag is over the page (or, without `drop-anywhere`, over the zone), so it can show its own full-page overlay. Disabled or busy, a drop anywhere is still swallowed but adds nothing.
+Adds files three ways with the same checks: a real "Choose files" button (picker), drag and drop onto the zone, and paste (Ctrl+V while focus is in the zone, or anywhere on the page with `paste-anywhere`). Files that pass `accept`, `max-size` and `max-files` are emitted as `add`; each refused file is listed with its reason (also emitted as `reject`) until dismissed. The app owns the files: pass them back as `items` to get the list with progress, Cancel / Remove / Retry (events `cancel`, `remove`, `retry`) and the `preview` slot. `accept` is a hint for the picker and a first filter, never security: the server checks the bytes. At least 44 px targets; texts come from the shell config (`fileChoose`, …), so an app translates them once. Sizes are decimal; with `size-units="binary"` (1 KB = 1024 B) a 20 MiB `max-size` reads "20 MB". `size-limit-text` rewords the size limit line of this input (`{n}` is the formatted size) and an empty string hides it. With `drop-anywhere`, a file drag anywhere on the page is accepted: the browser never opens a dropped file in place of the page, a drop outside the zone goes through the same checks, and the zone shows its drop state while files are dragged over the page. The `dragging` event (true / false) tells the app when a file drag is over the page (or, without `drop-anywhere`, over the zone), so it can show its own full-page overlay. Disabled or busy, a drop anywhere is still swallowed but adds nothing.
 
 Usage: `<UiFileInput>` (demo page: [UiFileInput](examples.md#uifileinput)).
 
@@ -1720,6 +1720,7 @@ Requirements (each proved by a test):
 - R4: A disabled input takes nothing. (`tests/fileInput.test.ts`)
 - R5: Items given by the app are listed with progress, cancel, retry, remove and a preview slot. (`tests/fileInput.test.ts`)
 - R6: The zone has a name and description, item buttons are at least 44 px and it passes axe. (`tests/fileInput.test.ts`)
+- R7: The size limit line can be reworded or hidden, and binary units show a 20 MiB limit as 20 MB everywhere. (`tests/fileInput.test.ts`)
 
 Accessibility: button plus hidden file input; drop and paste are never the only way; keyboard: Tab to the button, Enter or Space opens the picker.
 
@@ -1744,6 +1745,8 @@ Rejected alternatives:
 | `capture` | `"environment" \| "user"` |  |  |
 | `directory` | `boolean` | `false` |  |
 | `hint` | `string` |  |  |
+| `size-units` | `SizeUnits` | `"decimal"` |  |
+| `size-limit-text` | `string` |  |  |
 
 Events: `add`, `reject`, `remove`, `cancel`, `retry`, `dragging`
 
