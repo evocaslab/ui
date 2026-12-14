@@ -65,7 +65,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [pageCount, pageOffset](#pagecount-pageoffset) | The arithmetic of a paged list; pages count from 1 and an empty list still has page 1. | `pageCount`, `pageOffset` |
 | [useUrlState](#useurlstate) | A list screen's filters and page kept in the URL query: reloads, shared links and Back/Forward work. | `useUrlState` |
 | [defineList, useList](#definelist-uselist) | One list definition (columns, filters, sort, actions) and the state of a list page: query in the URL, selection with all matching, saved views, preferences and j/k/x/Enter keys. With selectable the rows get checkboxes without bulk actions, and selectedIds(list) returns the picked ids. | `defineList`, `useList` |
-| [UiFiltersPanel, UiQuickFilters, UiViewMenu](#uifilterspanel-uiquickfilters-uiviewmenu) | The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px. | `UiFiltersPanel`, `UiQuickFilters`, `UiViewMenu` |
+| [UiFiltersPanel, UiQuickFilters, UiViewMenu](#uifilterspanel-uiquickfilters-uiviewmenu) | The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px. The toolbar can drop the views and layout groups, or fold them into one menu (compact). | `UiFiltersPanel`, `UiQuickFilters`, `UiViewMenu` |
 | [Layout registry](#layout-registry) | Layouts as data (definition.layouts): each declares the settings it supports, so the layout options group shows only those (table: columns and density; cards: card size), and a saved view keeps the layout with its settings. | `defineListLayout`, `tableLayout`, `cardsLayout` |
 | [UiListToolbar, UiListView](#uilisttoolbar-uilistview) | Table, cards and board over one list definition, with search, filter chips, saved views, density, column chooser, bulk bar and the empty, no-results and error states. | `UiListToolbar`, `UiListView` |
 | [useClientList, applyListQuery, listOptionsOf](#useclientlist-applylistquery-listoptionsof) | A list over rows the page already holds: search, filters (is, is not, none), multi-level sort and paging applied in the browser, with facet counts and Export. A column can sort by sortValue (an ISO date shown formatted) and filter by filterValue (ids in the URL, names on screen). | `useClientList`, `applyListQuery`, `listOptionsOf` |
@@ -3812,7 +3812,7 @@ const exported = ref("");
 
 ## UiFiltersPanel, UiQuickFilters, UiViewMenu
 
-The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px.
+The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px. The toolbar can drop the views and layout groups, or fold them into one menu (compact).
 
 Exports: `UiFiltersPanel`, `UiQuickFilters`, `UiViewMenu`
 
@@ -3820,6 +3820,7 @@ Keyboard:
 
 - In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel.
 - The filters panel and the columns list are native disclosures (Enter or Space opens); inside an open panel Tab moves through its fields.
+- The compact toolbar's View menu is a disclosure with one Tab stop; inside it Tab moves through the menus and layout groups, and Escape closes the innermost open menu and returns focus to its button.
 - A chip's remove button and Clear all are buttons; the sort add control is a select named Add sort level.
 
 Accessibility:
@@ -3878,15 +3879,29 @@ const longList = useList(longDefinition, { rows: ref<readonly Item[]>([]), total
 longList.prefs.filters = ["status", "owner", "team", "region"];
 // One toolbar on the page (a second would repeat the "Find" landmark): this switch shows the long set in it.
 const showLong = ref(false);
+// The toolbar's smaller variants, again in the same toolbar: search and filters only, or views and layout in one menu.
+const variant = ref<"full" | "plain" | "compact">("full");
 </script>
 
 <template>
-  <label>
-    <input v-model="showLong" type="checkbox" />
-    A long filter set: the chooser counts the filters that are tucked away
-  </label>
-  <UiListToolbar :list="showLong ? longList : list">
-    <template #order>
+  <p>
+    <label>
+      <input v-model="showLong" type="checkbox" />
+      A long filter set: the chooser counts the filters that are tucked away
+    </label>
+  </p>
+  <p>
+    <label>
+      Toolbar variant
+      <select v-model="variant" data-variant style="max-width: 100%">
+        <option value="full">All groups</option>
+        <option value="plain">Search and filters only</option>
+        <option value="compact">Compact: views and layout in one menu</option>
+      </select>
+    </label>
+  </p>
+  <UiListToolbar :key="variant" :list="showLong ? longList : list" :saved-views="variant !== 'plain'" :layout="variant !== 'plain'" :compact="variant === 'compact'">
+    <template v-if="variant === 'full'" #order>
       <UiSortChips v-model="levels" :fields="['title', 'status']" :label="(field) => field" />
     </template>
   </UiListToolbar>
