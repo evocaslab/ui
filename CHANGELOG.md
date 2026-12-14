@@ -8,6 +8,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `useClientList` takes `loading` and `error` refs (as `useList` does): the list shows its skeleton and the error with
+  Retry. A list column takes `align: "end"` (header and cells at the end edge with tabular figures, table layout).
+  `UiConfirmDialog` and `confirm()` take `warning` for a risky but not destructive question: a warning icon and
+  button, focus on Cancel.
+
 - A compact list toolbar: `UiListToolbar` takes `:saved-views="false"` (no Views group), `:layout="false"` (no layout
   and layout options groups) and `compact` (views and layout in one "View" menu; Escape closes the innermost open menu).
   `UiViewMenu` takes `inline` (no menu of its own). A list whose `definition.layouts` leaves one layout has no Layout

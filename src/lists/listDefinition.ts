@@ -23,6 +23,8 @@ export interface ListColumn<R> {
    */
   filterValue?: (row: R) => string | readonly string[];
   sortable?: boolean;
+  /** `end` aligns the header and the cells at the end edge, with tabular figures (amounts, counts); table layout. */
+  align?: "start" | "end";
   /** Shown in the column chooser's default set; `false` starts hidden. */
   visible?: boolean;
   /** The first column is the row's name in cards and boards and cannot be hidden. */

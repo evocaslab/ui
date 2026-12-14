@@ -9,6 +9,8 @@ export interface ConfirmRequest {
   cancelLabel?: string;
   /** Focus lands on Cancel, so a reflexive Enter does not delete anything. */
   destructive?: boolean;
+  /** Risky but not destructive: the same safe focus on Cancel, a warning icon and a warning-coloured confirm button. */
+  warning?: boolean;
   subtitle?: string;
   /** Title icon (a CSS class such as `mdi-delete`); a destructive question has a warning icon otherwise. */
   icon?: string;
