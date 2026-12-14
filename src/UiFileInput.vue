@@ -3,8 +3,8 @@ import { computed, getCurrentScope, onBeforeUnmount, onMounted, ref, useId } fro
 
 import "./shell/shell.css";
 import "./files/fileInput.css";
-import { checkFiles, dragHasFiles, filesOf, formatBytes } from "./files/fileRules";
-import type { FileReject, UiFileEntry } from "./files/fileRules";
+import { checkFiles, dragHasFiles, filesOf, formatSize } from "./files/fileRules";
+import type { FileReject, SizeUnits, UiFileEntry } from "./files/fileRules";
 import { fmt } from "./lists/listText";
 import { useShellText } from "./shell/shellText";
 
@@ -15,7 +15,9 @@ import { useShellText } from "./shell/shellText";
  * emitted as `reject`) until dismissed. The app owns the files: pass them back as `items` to get the list with
  * progress, Cancel / Remove / Retry (events `cancel`, `remove`, `retry`) and the `preview` slot. `accept` is a hint for
  * the picker and a first filter, never security: the server checks the bytes. At least 44 px targets; texts come
- * from the shell config (`fileChoose`, …), so an app translates them once.
+ * from the shell config (`fileChoose`, …), so an app translates them once. Sizes are decimal; with
+ * `size-units="binary"` (1 KB = 1024 B) a 20 MiB `max-size` reads "20 MB". `size-limit-text` rewords the size limit
+ * line of this input (`{n}` is the formatted size) and an empty string hides it.
  * With `drop-anywhere`, a file drag anywhere on the page is accepted: the browser never opens a dropped file in place
  * of the page, a drop outside the zone goes through the same checks, and the zone shows its drop state while files
  * are dragged over the page. The `dragging` event (true / false) tells the app when a file drag is over the page (or,
@@ -45,8 +47,12 @@ const props = withDefaults(
     /** The picker chooses a folder (`webkitdirectory`) and adds every file in it; implies several files. */
     directory?: boolean;
     hint?: string;
+    /** Units of every size shown; `binary` counts 1024 B as 1 KB. */
+    sizeUnits?: SizeUnits;
+    /** Replaces the size limit line (`fileLimitSize` by default); `""` hides it. */
+    sizeLimitText?: string;
   }>(),
-  { multiple: false },
+  { multiple: false, sizeUnits: "decimal" },
 );
 const emit = defineEmits<{
   add: [files: File[]];
@@ -73,11 +79,12 @@ let dragging = false;
 const several = computed(() => props.multiple || props.directory === true);
 const choose = computed(() => props.buttonLabel ?? (several.value ? text.fileChooseMany : text.fileChoose));
 const off = computed(() => props.disabled === true || props.busy === true);
+const size = (bytes: number): string => formatSize(bytes, props.sizeUnits);
 const limits = computed(() => {
   const parts: string[] = [];
-  if (props.maxSize !== undefined) parts.push(fmt(text.fileLimitSize, { n: formatBytes(props.maxSize) }));
+  if (props.maxSize !== undefined) parts.push(fmt(props.sizeLimitText ?? text.fileLimitSize, { n: size(props.maxSize) }));
   if (props.multiple && props.maxFiles !== undefined) parts.push(fmt(text.fileLimitCount, { n: props.maxFiles }));
-  return parts.join(", ");
+  return parts.filter((part) => part !== "").join(", ");
 });
 const hintText = computed(() => [props.hint, limits.value].filter((part) => part !== undefined && part !== "").join(" · "));
 
@@ -85,7 +92,7 @@ function reasonText(reject: FileReject): string {
   const n = reject.file.name;
   switch (reject.reason) {
     case "type": return fmt(text.fileRejectType, { n });
-    case "size": return fmt(text.fileRejectSize, { n, m: formatBytes(reject.limit ?? 0) });
+    case "size": return fmt(text.fileRejectSize, { n, m: size(reject.limit ?? 0) });
     case "count": return fmt(text.fileRejectCount, { n, m: reject.limit ?? 0 });
     case "empty": return fmt(text.fileRejectEmpty, { n });
     default: return fmt(text.fileRejectDuplicate, { n });
@@ -255,7 +262,7 @@ function percent(entry: UiFileEntry): number {
         <span v-if="$slots.preview" class="ui-files__preview"><slot name="preview" :entry="entry" /></span>
         <span class="ui-files__meta">
           <span class="ui-files__name">{{ entry.file.name }}</span>
-          <span class="ui-files__size">{{ formatBytes(entry.file.size) }}<template v-if="entry.state === 'done'"> ✓</template></span>
+          <span class="ui-files__size">{{ size(entry.file.size) }}<template v-if="entry.state === 'done'"> ✓</template></span>
           <progress
             v-if="entry.state === 'uploading'"
             class="ui-files__bar"

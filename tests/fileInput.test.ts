@@ -281,6 +281,31 @@ describe("UiFileInput", () => {
     expect(w.text()).toContain("До 5 MB кожен");
   });
 
+  it("shows a binary limit as 20 MB in the hint, the refusal and the list", async () => {
+    const limit = 20 * 1024 * 1024;
+    const held = new File([new Uint8Array(1536)], "a.bin");
+    const w = mountAttached(UiFileInput, { props: { label: "Data", maxSize: limit, sizeUnits: "binary", items: [{ id: 1, file: held }] } });
+    expect(w.get("p.ui-files__hint").text()).toBe("Up to 20 MB each");
+    expect(w.get(".ui-files__size").text()).toBe("1.5 KB");
+    const big = file("big.bin");
+    Object.defineProperty(big, "size", { value: limit + 1 });
+    fire(w.get(".ui-files__zone").element, "drop", transfer([big]), "dataTransfer");
+    await nextTick();
+    expect(w.get("[role=alert]").text()).toContain("big.bin: larger than 20 MB");
+  });
+
+  it("takes its own wording for the size limit, or hides it", async () => {
+    const w = mountAttached(UiFileInput, {
+      props: { label: "Data", maxSize: 20 * 1024 * 1024, sizeUnits: "binary", sizeLimitText: "{n} per archive", multiple: true, maxFiles: 3 },
+    });
+    expect(w.get("p.ui-files__hint").text()).toBe("20 MB per archive, at most 3 files");
+    await w.setProps({ sizeLimitText: "" });
+    expect(w.get("p.ui-files__hint").text()).toBe("at most 3 files");
+    await w.setProps({ maxFiles: undefined });
+    expect(w.find("p.ui-files__hint").exists()).toBe(false);
+    expect(w.get("[role=group]").attributes("aria-describedby")).toBeUndefined();
+  });
+
   it("has a name, a described zone, 44 px targets and passes axe", async () => {
     const w = mountAttached(UiFileInput, { props: { label: "Photos", hint: "PNG or JPEG", maxSize: 1000, items: [{ id: 1, file: file("a.png"), state: "done" }] } });
     const zone = w.get("[role=group]");
