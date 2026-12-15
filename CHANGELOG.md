@@ -8,6 +8,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiChangePasswordForm`: the current password, the new one with its rules and repeat, the app's `change` call and its
+  result, as one card. Shell texts `changePassword*` for it.
 - `UiNav` takes `initialOpen`: `"all"` (the default, unchanged) or `"current"`, which starts with only the current
   page's group open. A choice remembered by `persistKey` wins, and a new current page opens its group without folding
   the others.

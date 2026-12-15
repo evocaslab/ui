@@ -1285,6 +1285,20 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "change-password",
+    group: "Forms and inputs",
+    title: "UiChangePasswordForm",
+    summary: "Change a password: the current one, the new one with its rules and a repeat, and the result of the app's call.",
+    exports: ["UiChangePasswordForm"],
+    examples: ["ChangePasswordExample.vue"],
+    keyboard: ["Tab moves current password, its reveal button, new password, its reveal button, repeat, its reveal button, Save; Enter submits."],
+    a11y: [
+      "A success is said in a status region; a failure, the app's own sentence or a broken rule, is an alert.",
+      "A missing current password is an error text on its field (aria-invalid).",
+      "current-password and new-password autocomplete, and the account name in a hidden field, let password managers update the saved password.",
+    ],
+  },
+  {
     slug: "error-snack",
     group: "Feedback",
     title: "UiErrorSnack",

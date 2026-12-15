@@ -20,6 +20,7 @@ export const COVERED: Readonly<Record<string, Cover>> = {
   "banner:0": { e2e: "Enter dismisses" },
   "chart:0": { e2e: "Enter and Space toggle a legend button" },
   "chart:1": { vitest: "tests/uiChart.test.ts" },
+  "change-password:0": { vitest: "tests/changePasswordForm.test.ts" },
   "help-hint:2": { vitest: "tests/helpHintMedia.test.ts" },
   "sign-in-flow:0": { vitest: "tests/signInFlow.test.ts" },
   "sign-in-flow:1": { vitest: "tests/signInFlow.test.ts" },

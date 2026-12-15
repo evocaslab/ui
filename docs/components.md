@@ -2255,6 +2255,60 @@ Accessibility:
 - The mismatch is an error text on the repeat field (aria-invalid), shown once it has a value.
 - autocomplete is new-password on both fields so password managers offer to generate one; paste is never blocked.
 
+## UiChangePasswordForm
+
+Change a password: the current one, the new one with its rules and a repeat, and the result of the app's call.
+
+### UiChangePasswordForm
+
+A change-password form: the current password, then `UiNewPasswordField` (rules and repeat), in one explicit-save `UiSettingsCard`. `change` is the app's call: resolve and the card says "Saved", the fields are cleared and `changed` is emitted; reject and `errorText(error)` is shown as an alert with the fields kept. With no current password, or a new one that breaks the rules or differs from its repeat, `change` is not called and the form says why. The server stays the judge of both passwords. `username`, `minLength`, `requireDigit`, `generate`, `meter` and `commonPasswords` go to the new password field; `title` replaces the card's title. Texts come from `uiShellConfigKey` and `uiPageConfigKey`.
+
+Usage: `<UiChangePasswordForm>` (demo page: [UiChangePasswordForm](examples.md#uichangepasswordform)).
+
+**Why**
+
+There was a new-password field but no form for the current plus the new password with the result of the call, so each app wrote its own.
+
+Use it on an account or security page where a signed-in person changes their password.
+
+For a reset by e-mail link, where there is no current password, use UiNewPasswordField.
+
+Requirements (each proved by a test):
+
+- R1: One form takes the current password, the new one and its repeat and calls the app's function. (`tests/changePasswordForm.test.ts`)
+- R2: The result is shown: Saved with the fields cleared, or the app's message with the fields kept. (`tests/changePasswordForm.test.ts`)
+- R3: A missing current password or a new one that breaks the rules is named and the app is not called. (`tests/changePasswordForm.test.ts`)
+
+Accessibility: one form with labelled password inputs, a status region and an alert; keyboard: native input keys; Enter submits; the buttons are in the Tab order.
+
+Rejected alternatives:
+
+- emit a save event and let the app pass status and error: every app would repeat the same busy, cleared-fields and message wiring
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `change` | `(values: { current: string; password: string }) => Promise<void>` |  | yes |
+| `error-text` | `(error: unknown) => string` |  | yes |
+| `title` | `string \| undefined` |  |  |
+| `username` | `string \| undefined` |  |  |
+| `min-length` | `number` | `12` |  |
+| `require-digit` | `boolean` | `false` |  |
+| `generate` | `boolean` | `false` |  |
+| `meter` | `boolean` | `false` |  |
+| `common-passwords` | `readonly string[]` | (computed) |  |
+
+Events: `changed`
+
+Keyboard:
+
+- Tab moves current password, its reveal button, new password, its reveal button, repeat, its reveal button, Save; Enter submits.
+
+Accessibility:
+
+- A success is said in a status region; a failure, the app's own sentence or a broken rule, is an alert.
+- A missing current password is an error text on its field (aria-invalid).
+- current-password and new-password autocomplete, and the account name in a hidden field, let password managers update the saved password.
+
 ## UiTotpSetup, UiServerOlderNotice
 
 The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page.

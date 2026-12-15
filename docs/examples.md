@@ -39,6 +39,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiRecoveryCodes](#uirecoverycodes) | One-time recovery codes with Copy and Download, so the user can keep them before leaving the screen. | `UiRecoveryCodes` |
 | [UiSecurityPanel](#uisecuritypanel) | The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot. | `UiSecurityPanel` |
 | [UiNewPasswordField](#uinewpasswordfield) | Choose a password: the field, its rules as a text checklist and a repeat field that says when they differ. | `UiNewPasswordField` |
+| [UiChangePasswordForm](#uichangepasswordform) | Change a password: the current one, the new one with its rules and a repeat, and the result of the app's call. | `UiChangePasswordForm` |
 | [UiTotpSetup, UiServerOlderNotice](#uitotpsetup-uiserveroldernotice) | The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page. | `UiTotpSetup`, `UiServerOlderNotice` |
 | [UiSignInFlow, UiStepUpHost](#uisigninflow-uistepuphost) | The whole sign-in on one page (password or passkey, second step or first enrolment of a second factor, recovery codes) and the step-up dialog an app's request layer waits for. The app passes the calls and the error sentences; nothing is fetched here. | `UiSignInFlow`, `UiTotpEnrol`, `UiPasskeyEnrol`, `UiRecoveryCodesStep`, `UiStepUpHost`, `createStepUp` |
 | [UiDateField, UiTimeField, UiDateTimeField, UiColorField](#uidatefield-uitimefield-uidatetimefield-uicolorfield) | A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting. | `UiDateField`, `UiTimeField`, `UiDateTimeField`, `UiColorField`, `formatTime`, `formatDate`, `formatDateTime`, `parseTime` |
@@ -2001,6 +2002,40 @@ const phraseRepeat = ref("");
   <form style="display: grid; gap: 1rem; max-width: 28rem; margin-top: 2rem" @submit.prevent>
     <UiNewPasswordField v-model="phrase" v-model:repeat="phraseRepeat" label="New passphrase" name="new-passphrase" generate generate-kind="passphrase" meter />
   </form>
+</template>
+```
+
+## UiChangePasswordForm
+
+Change a password: the current one, the new one with its rules and a repeat, and the result of the app's call.
+
+Exports: `UiChangePasswordForm`
+
+Keyboard:
+
+- Tab moves current password, its reveal button, new password, its reveal button, repeat, its reveal button, Save; Enter submits.
+
+Accessibility:
+
+- A success is said in a status region; a failure, the app's own sentence or a broken rule, is an alert.
+- A missing current password is an error text on its field (aria-invalid).
+- current-password and new-password autocomplete, and the account name in a hidden field, let password managers update the saved password.
+
+`demo/examples/ChangePasswordExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiChangePasswordForm } from "@evocaslab/ui";
+
+// Stands in for the app's request: the current password "wrong" is refused.
+async function change({ current }: { current: string; password: string }): Promise<void> {
+  if (current === "wrong") throw new Error("The current password is not right.");
+}
+const errorText = (error: unknown): string => (error instanceof Error ? error.message : "Not saved.");
+</script>
+
+<template>
+  <UiChangePasswordForm style="max-width: 32rem" :change="change" :error-text="errorText" username="ann@example.org" meter />
 </template>
 ```
 

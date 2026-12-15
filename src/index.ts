@@ -281,6 +281,7 @@ export type { Quadrant, QuadrantItem } from "./quadrantBoard";
 export { default as UiSummaryChips } from "./UiSummaryChips.vue";
 export type { SummaryChip } from "./shell/summaryChip";
 export { default as UiNewPasswordField } from "./UiNewPasswordField.vue";
+export { default as UiChangePasswordForm } from "./UiChangePasswordForm.vue";
 export { generatePassword, randomBelow } from "./credentials/generatePassword";
 export type { GenerateOptions } from "./credentials/generatePassword";
 export { generatePassphrase, randomIndex } from "./credentials/generatePassphrase";
