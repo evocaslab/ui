@@ -5790,6 +5790,155 @@ Accessibility:
 - The time is a <time datetime> whose accessible name has both forms ("5 minutes ago, 2 Nov 2026, 10:15"); it ages by itself every minute and follows the page language or the locale prop. Not for business dates.
 - absolute-after-days switches to a short date ("12 Oct") past that many days; a day-only value (YYYY-MM-DD) is that day in every time zone; the empty text replaces an empty or invalid value.
 
+## UiHotkeyHelp
+
+A panel that lists the keys of a screen with a close button; Escape and the button close it and focus goes back. UiSlideDeck uses it.
+
+### UiHotkeyHelp
+
+A panel that lists the keys of a screen: a key (or keys) and what it does, with a close button. `v-model:open` shows it; Esc inside it and the close button hide it, and focus moves to the close button on opening and back to where it was on closing. The panel is positioned over its nearest positioned parent (give that parent `position: relative`), so a deck or a page area can host it; it is hidden on paper. The page opens it with its own key (conventionally ?). `UiSlideDeck` uses it for its key help. The texts default to English.
+
+Usage: `<UiHotkeyHelp>` (demo page: [UiHotkeyHelp](examples.md#uihotkeyhelp)).
+
+**Why**
+
+Every screen with keys needs a list of them that opens from the keyboard, names its action and gives focus back; hand-written copies forget the focus move, the Escape key or the print rule, so one panel carries them.
+
+Use it to list the keys of one screen or widget, opened by the page's own key (conventionally ?). Do not use it for
+long documentation; link to a help page instead.
+
+Requirements (each proved by a test):
+
+- R1: The panel is a named group with a heading and a list of keys and actions, and it passes axe (`tests/hotkeyHelp.test.ts`)
+- R2: Focus moves to the Close button on opening and back to where it was on closing (`tests/hotkeyHelp.test.ts`)
+- R3: Escape and the Close button hide it (`tests/hotkeyHelp.test.ts`)
+
+Accessibility: A named group with a heading and a description list; focus moves in and back (a non-modal panel); keyboard: Escape or the Close button closes it.
+
+Rejected alternatives:
+
+- a modal dialog: the keys are help for the screen behind it and the person keeps working there
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `title` | `string` | `"Keyboard shortcuts"` |  |
+| `rows` | `readonly { keys: string; text: string }[]` |  | yes |
+| `close-label` | `string` | `"Close"` |  |
+| `open` | `boolean` | `false` |  |
+
+Events: `update:open`
+
+Keyboard:
+
+- The page opens it with its own key (conventionally ?); focus moves to the Close button.
+- Escape or Enter on Close hides it and focus returns to where it was.
+
+Accessibility:
+
+- A named group (the title) with a heading and a definition list of key and action.
+- The Close button is at least 44 px; the panel is hidden on paper.
+
+## UiLinkChip
+
+A link as a chip: a brand icon (or your own), an optional name and the address as visible text; opens in a new tab like UiExternalLink.
+
+### UiLinkChip
+
+A link drawn as a chip: an icon, an optional name and the address as visible text, so a person (and a printed page) sees where it goes. Like `UiExternalLink` it opens in a new tab with `rel="noopener noreferrer"`, says "(opens in a new tab)" to a screen reader and turns an address with another scheme (`javascript:`) into `#`. The icon is a `brand` from `brandIcons` or the `icon` slot, and is decorative: the name and address carry the meaning. The address shows without its scheme and a trailing slash (`mailto:` and `tel:` links show the bare address) and breaks inside a long word, so a chip never makes a phone-width page scroll sideways. At least 44 px tall.
+
+Usage: `<UiLinkChip>` (demo page: [UiLinkChip](examples.md#uilinkchip)).
+
+**Why**
+
+A contact or profile link reads best as an icon with its address in plain sight, and the address has to stay visible on paper and to a screen reader; a chip built on the external-link rules keeps the new-tab, rel and scheme safety.
+
+Use it for a short row of contact, profile or source links where the address is worth showing. Use `UiExternalLink` for a
+link inside a sentence.
+
+Requirements (each proved by a test):
+
+- R1: The chip opens in a new tab with rel="noopener noreferrer" and turns a javascript address into "#" (`tests/linkChip.test.ts`)
+- R2: The address shows as text without its scheme and the accessible name carries the translated "opens in a new tab" (`tests/linkChip.test.ts`)
+- R3: A brand icon is decorative and every shipped icon names the simple-icons version it was copied from (`tests/linkChip.test.ts`)
+- R4: The chip passes axe and is at least 44 px tall with a long address that breaks inside the word (`tests/linkChip.test.ts`)
+
+Accessibility: A native link whose name is its visible text plus a hidden new-tab notice; the icon is decorative; keyboard: Tab reaches it and Enter follows it.
+
+Rejected alternatives:
+
+- an icon-only link: it hides where the link goes and has no name unless every author adds one
+- a runtime icon package: it adds a dependency for icons that change rarely; icons are copied one by one with their version
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `href` | `string` |  | yes |
+| `label` | `string` |  |  |
+| `brand` | `BrandIconName` |  |  |
+
+Slots: `icon`
+
+Keyboard:
+
+- An ordinary link in the tab order; Enter follows it.
+
+Accessibility:
+
+- The icon is decorative (aria-hidden); the name and the address are real text, so the link's name says where it goes.
+- A visually hidden, translated "(opens in a new tab)" ends the accessible name; a javascript: address becomes #.
+- At least 44 px tall; a long address breaks inside the word, so a phone-width page does not scroll sideways.
+
+## UiChipFilter
+
+Chips filtered by a row of tabs, with a line of detail for the chip that was tapped.
+
+### UiChipFilter
+
+The id of the group (tab) the chip belongs to.
+
+Usage: `<UiChipFilter>` (demo page: [UiChipFilter](examples.md#uichipfilter)).
+
+**Why**
+
+A short set of skills, tags or topics reads best as chips grouped by tabs with a sentence for the one tapped; a hand-made version usually loses the tab keys, the pressed state or the announcement of the detail.
+
+Use it for a short list (a few dozen chips at most) with a sentence of detail per chip. For a long or searchable list use
+a list view with filters.
+
+Requirements (each proved by a test):
+
+- R1: A tab shows only its group's chips, "All" shows every chip, and the tabs move with the arrow, Home and End keys (`tests/chipFilter.test.ts`)
+- R2: A chip is a toggle button; pressing it shows its detail in a polite live line and pressing it again clears it (`tests/chipFilter.test.ts`)
+- R3: Changing the tab drops a selection that is no longer shown (`tests/chipFilter.test.ts`)
+- R4: The filter passes axe and its buttons are at least 44 px (`tests/chipFilter.test.ts`)
+
+Accessibility: WAI-ARIA tabs (automatic activation) over a group of toggle buttons with a polite live detail line; keyboard: Left, Right, Home and End move between tabs; Tab leaves for the chips; Enter or Space toggles a chip.
+
+Rejected alternatives:
+
+- a select that filters: it hides the chips and needs two taps where the tabs need one
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `groups` | `readonly { id: string; label: string }[]` |  | yes |
+| `items` | `readonly ChipFilterItem[]` |  | yes |
+| `all-label` | `string` | `"All"` |  |
+| `tabs-label` | `string` | `"Filter"` |  |
+| `model-value` | `string \| any` | `null` |  |
+
+Events: `update:modelValue`
+
+Keyboard:
+
+- The tabs are one tab stop: Left and Right arrows move and select, Home and End jump to the first and last.
+- Tab leaves the tabs for the chips; Enter or Space on a chip shows its detail, again clears it.
+
+Accessibility:
+
+- Tabs, tab panel and aria-selected as in the WAI-ARIA tabs pattern; the chips are toggle buttons with aria-pressed.
+- The detail line is a polite live region and keeps its height, so nothing below it jumps.
+- Chips and tabs are at least 44 px and wrap; a long label breaks inside the word.
+
 ## UiExternalLink
 
 A link to another site that opens in a new tab with noopener noreferrer, shows a ↗ indicator and says "(opens in a new tab)" to a screen reader.

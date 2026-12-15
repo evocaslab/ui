@@ -95,6 +95,9 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiZoomBox, useDiagramZoom](#uizoombox-usediagramzoom) | A scrolling box that zooms and pans the SVG in its slot (buttons, Ctrl + wheel, drag, double click, pinch, keys) without a library; useDiagramZoom is the same logic for a box of your own. | `UiZoomBox`, `useDiagramZoom` |
 | [UiQuadrantBoard](#uiquadrantboard) | Tasks sorted into named quadrants (an Eisenhower matrix) with move buttons, done checkboxes and optional drag and drop. | `UiQuadrantBoard`, `useQuadrantItems` |
 | [UiCopyButton, UiRelativeTime](#uicopybutton-uirelativetime) | Copy a value with one real button that says what happened, and show when something happened as "5 minutes ago" with the exact time one hover, focus or tap away. | `UiCopyButton`, `UiRelativeTime` |
+| [UiHotkeyHelp](#uihotkeyhelp) | A panel that lists the keys of a screen with a close button; Escape and the button close it and focus goes back. UiSlideDeck uses it. | `UiHotkeyHelp` |
+| [UiLinkChip](#uilinkchip) | A link as a chip: a brand icon (or your own), an optional name and the address as visible text; opens in a new tab like UiExternalLink. | `UiLinkChip`, `brandIcons` |
+| [UiChipFilter](#uichipfilter) | Chips filtered by a row of tabs, with a line of detail for the chip that was tapped. | `UiChipFilter` |
 | [UiExternalLink](#uiexternallink) | A link to another site that opens in a new tab with noopener noreferrer, shows a ↗ indicator and says "(opens in a new tab)" to a screen reader. | `UiExternalLink` |
 | [uiPlural, pluralFormProblems, parseQuantity](#uiplural-pluralformproblems-parsequantity) | Pure helpers: the word for a count from two or three forms by the locale's rules, a test helper that fails when locales give a count message a different number of forms, and decimals typed with a comma or a dot kept as integer thousandths. | `uiPlural`, `parseQuantity`, `fromMilli`, `quantityStep` |
 
@@ -6311,6 +6314,124 @@ const broken = (): Promise<string> => Promise.reject(new Error("The report is no
     <UiRelativeTime value="2026-10-12" :absolute-after-days="7" /> · no value: <UiRelativeTime :value="null" empty="—" />
   </p>
   <p>Exact time in a chosen zone (hover, focus or tap): <UiRelativeTime :value="fiveMinutesAgo" time-zone="Asia/Tokyo" /></p>
+</template>
+```
+
+## UiHotkeyHelp
+
+A panel that lists the keys of a screen with a close button; Escape and the button close it and focus goes back. UiSlideDeck uses it.
+
+Exports: `UiHotkeyHelp`
+
+Keyboard:
+
+- The page opens it with its own key (conventionally ?); focus moves to the Close button.
+- Escape or Enter on Close hides it and focus returns to where it was.
+
+Accessibility:
+
+- A named group (the title) with a heading and a definition list of key and action.
+- The Close button is at least 44 px; the panel is hidden on paper.
+
+`demo/examples/HotkeyHelpExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiHotkeyHelp } from "@evocaslab/ui";
+
+const open = ref(false);
+const rows = [
+  { keys: "J, K", text: "Next or previous row" },
+  { keys: "Enter", text: "Open the row" },
+  { keys: "?", text: "This list" },
+];
+</script>
+
+<template>
+  <div style="position: relative; min-height: 14rem">
+    <button type="button" @click="open = true">Show the keys</button>
+    <UiHotkeyHelp v-model:open="open" :rows="rows" />
+  </div>
+</template>
+```
+
+## UiLinkChip
+
+A link as a chip: a brand icon (or your own), an optional name and the address as visible text; opens in a new tab like UiExternalLink.
+
+Exports: `UiLinkChip`, `brandIcons`
+
+Keyboard:
+
+- An ordinary link in the tab order; Enter follows it.
+
+Accessibility:
+
+- The icon is decorative (aria-hidden); the name and the address are real text, so the link's name says where it goes.
+- A visually hidden, translated "(opens in a new tab)" ends the accessible name; a javascript: address becomes #.
+- At least 44 px tall; a long address breaks inside the word, so a phone-width page does not scroll sideways.
+
+`demo/examples/LinkChipExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiLinkChip, brandIcons } from "@evocaslab/ui";
+
+const brandNames = Object.values(brandIcons)
+  .map((icon) => icon.title)
+  .join(", ");
+</script>
+
+<template>
+  <p style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+    <UiLinkChip href="https://github.com/evocaslab/ui" label="Source" brand="github" />
+    <UiLinkChip href="https://t.me/example_channel_with_a_very_long_name_for_a_narrow_phone_screen" brand="telegram" />
+    <UiLinkChip href="mailto:hello@example.com" label="Write to us" />
+  </p>
+  <p>Brand icons shipped: {{ brandNames }}.</p>
+</template>
+```
+
+## UiChipFilter
+
+Chips filtered by a row of tabs, with a line of detail for the chip that was tapped.
+
+Exports: `UiChipFilter`
+
+Keyboard:
+
+- The tabs are one tab stop: Left and Right arrows move and select, Home and End jump to the first and last.
+- Tab leaves the tabs for the chips; Enter or Space on a chip shows its detail, again clears it.
+
+Accessibility:
+
+- Tabs, tab panel and aria-selected as in the WAI-ARIA tabs pattern; the chips are toggle buttons with aria-pressed.
+- The detail line is a polite live region and keeps its height, so nothing below it jumps.
+- Chips and tabs are at least 44 px and wrap; a long label breaks inside the word.
+
+`demo/examples/ChipFilterExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiChipFilter } from "@evocaslab/ui";
+
+const groups = [
+  { id: "web", label: "Web" },
+  { id: "ops", label: "Operations" },
+];
+const items = [
+  { id: "vue", label: "Vue", group: "web", detail: "Single-file components, Vitest and axe checks." },
+  { id: "ts", label: "TypeScript", group: "web", detail: "Strict mode, no casts." },
+  { id: "docker", label: "Docker", group: "ops", detail: "Small images, rootless where possible." },
+  { id: "ci", label: "Continuous integration", group: "ops", detail: "One required check per pull request." },
+];
+const selected = ref<string | null>(null);
+</script>
+
+<template>
+  <UiChipFilter v-model="selected" label="Skills" :groups="groups" :items="items" />
 </template>
 ```
 

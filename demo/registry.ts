@@ -930,6 +930,53 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "hotkey-help",
+    group: "Helpers",
+    title: "UiHotkeyHelp",
+    summary: "A panel that lists the keys of a screen with a close button; Escape and the button close it and focus goes back. UiSlideDeck uses it.",
+    exports: ["UiHotkeyHelp"],
+    examples: ["HotkeyHelpExample.vue"],
+    keyboard: [
+      "The page opens it with its own key (conventionally ?); focus moves to the Close button.",
+      "Escape or Enter on Close hides it and focus returns to where it was.",
+    ],
+    a11y: [
+      "A named group (the title) with a heading and a definition list of key and action.",
+      "The Close button is at least 44 px; the panel is hidden on paper.",
+    ],
+  },
+  {
+    slug: "link-chip",
+    group: "Helpers",
+    title: "UiLinkChip",
+    summary: "A link as a chip: a brand icon (or your own), an optional name and the address as visible text; opens in a new tab like UiExternalLink.",
+    exports: ["UiLinkChip", "brandIcons"],
+    examples: ["LinkChipExample.vue"],
+    keyboard: ["An ordinary link in the tab order; Enter follows it."],
+    a11y: [
+      "The icon is decorative (aria-hidden); the name and the address are real text, so the link's name says where it goes.",
+      "A visually hidden, translated \"(opens in a new tab)\" ends the accessible name; a javascript: address becomes #.",
+      "At least 44 px tall; a long address breaks inside the word, so a phone-width page does not scroll sideways.",
+    ],
+  },
+  {
+    slug: "chip-filter",
+    group: "Helpers",
+    title: "UiChipFilter",
+    summary: "Chips filtered by a row of tabs, with a line of detail for the chip that was tapped.",
+    exports: ["UiChipFilter"],
+    examples: ["ChipFilterExample.vue"],
+    keyboard: [
+      "The tabs are one tab stop: Left and Right arrows move and select, Home and End jump to the first and last.",
+      "Tab leaves the tabs for the chips; Enter or Space on a chip shows its detail, again clears it.",
+    ],
+    a11y: [
+      "Tabs, tab panel and aria-selected as in the WAI-ARIA tabs pattern; the chips are toggle buttons with aria-pressed.",
+      "The detail line is a polite live region and keeps its height, so nothing below it jumps.",
+      "Chips and tabs are at least 44 px and wrap; a long label breaks inside the word.",
+    ],
+  },
+  {
     slug: "external-link",
     group: "Helpers",
     title: "UiExternalLink",

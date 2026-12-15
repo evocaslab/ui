@@ -4,6 +4,7 @@ import "./slideDeck.css";
 import { computed, ref } from "vue";
 
 import { useSwipe } from "./gestures/useSwipe";
+import UiHotkeyHelp from "./UiHotkeyHelp.vue";
 
 /**
  * A deck of slides, one in view at a time, by the WAI-ARIA carousel pattern: the region has
@@ -207,16 +208,7 @@ const announced = computed(() => fill(props.announcement, current.value + 1, pro
       </button>
       <div v-if="$slots.toolbar" class="ui-slide-deck__toolbar"><slot name="toolbar" /></div>
     </div>
-    <div v-if="helpOpen" class="ui-slide-deck__help" role="group" :aria-label="helpTitle">
-      <h2 class="ui-slide-deck__help-title">{{ helpTitle }}</h2>
-      <dl class="ui-slide-deck__help-list">
-        <template v-for="row in helpRows" :key="row.keys">
-          <dt>{{ row.keys }}</dt>
-          <dd>{{ row.text }}</dd>
-        </template>
-      </dl>
-      <button type="button" class="ui-slide-deck__help-close" @click="helpOpen = false">{{ helpCloseLabel }}</button>
-    </div>
+    <UiHotkeyHelp v-model:open="helpOpen" :title="helpTitle" :rows="helpRows" :close-label="helpCloseLabel" />
     <p class="ui-sr" aria-live="polite" aria-atomic="true">{{ announced }}</p>
   </section>
 </template>
