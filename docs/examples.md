@@ -51,6 +51,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [useFormGuard, unsavedLeaveKey](#useformguard-unsavedleavekey) | The same guard for a form that is a page: leaving the page or the tab asks first, the typed values are kept as a draft, and any router plugs in. | `useFormGuard`, `unsavedLeaveKey` |
 | [UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts](#uicommandpalette-uishortcutshelp-usecommands-useshortcuts) | One keyboard registry: bind shortcuts with useShortcuts, search them and any other command in the palette (Ctrl/Cmd+K), and list them in the help dialog (?). Nothing to keep in a second list. Pages register commands with useCommands (id, label, group, keywords, keys, when, run) and they leave with the page; the palette searches fuzzily, shows recent commands first under group headings, and builtinCommands adds go-to-page, language, theme, About, user panel and report-a-problem from callbacks. | `UiCommandPalette`, `UiShortcutsHelp`, `useShortcuts`, `useCommands`, `useCommandPaletteKeys`, `builtinCommands` |
 | [UiConfirmDialog, UiConfirmHost, useConfirm](#uiconfirmdialog-uiconfirmhost-useconfirm) | A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. | `UiConfirmDialog`, `UiConfirmHost`, `useConfirm` |
+| [UiImportDialog](#uiimportdialog) | Import a file in two steps: the picked file is checked without writing, problems are listed by row, and only a clean file can be imported. The app supplies the check and importer callbacks; a help slot carries the format help. | `UiImportDialog` |
 | [UiPageHelp](#uipagehelp) | Per-page help from one definition: a top-bar help button and F1 open a dialog with the current page's title, intro and sections; Esc closes it. A page without a definition shows no button. | `UiPageHelp` |
 | [MovableDialog, DialogTitle](#movabledialog-dialogtitle) | A v-dialog whose title bar drags it and expands it to full screen; texts and icons are configurable. | `MovableDialog`, `DialogTitle`, `uiDialogConfigKey` |
 | [useModalStack, stacked dialogs](#usemodalstack-stacked-dialogs) | Open dialogs form one stack: a dialog opened over another sits above it, Esc closes only the top one and focus goes back down. | `useModalStack` |
@@ -2899,6 +2900,57 @@ async function publish(): Promise<void> {
   >
     <label>Reason <input v-model="reason" /></label>
   </UiConfirmDialog>
+</template>
+```
+
+## UiImportDialog
+
+Import a file in two steps: the picked file is checked without writing, problems are listed by row, and only a clean file can be imported. The app supplies the check and importer callbacks; a help slot carries the format help.
+
+Exports: `UiImportDialog`
+
+Keyboard:
+
+- Tab reaches Choose file, Cancel and Import; Import stays disabled until the check is clean.
+- Esc and Cancel close the dialog, except while a check or the import is running.
+
+Accessibility:
+
+- The check result is a polite role=status line; the problems are a list, each "Row N: message", capped with an "and N more" line.
+- A callback that fails shows its message in a role=alert; texts come from the shell config (import* keys), so an app translates them once.
+
+`demo/examples/ImportDialogExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiImportDialog } from "@evocaslab/ui";
+import type { ImportCheck } from "@evocaslab/ui";
+
+const open = ref(false);
+const done = ref("");
+
+// The app's check: read the file and report rows and problems, without writing anything.
+async function check(file: File): Promise<ImportCheck> {
+  const lines = (await file.text()).split(/\r?\n/).filter((line) => line.trim() !== "");
+  const errors = lines.flatMap((line, index) => (line.split(",").length === 2 ? [] : [{ row: index + 1, message: "Expected two columns: name, email." }]));
+  return { rows: lines.length, errors };
+}
+// The app's write: only called for a clean file.
+async function importer(file: File): Promise<void> {
+  done.value = `Imported ${file.name}`;
+}
+</script>
+
+<template>
+  <v-btn @click="open = true">Import people</v-btn>
+  <p>Pick a text file with lines like "Ada, ada@example.org". A line with another number of columns is listed by row.</p>
+  <p v-if="done" role="status">{{ done }}</p>
+  <UiImportDialog v-model="open" name="demo-import" title="Import people" accept=".csv,.txt,text/plain" :check="check" :importer="importer">
+    <template #help>
+      <p>One person per line: name, email.</p>
+    </template>
+  </UiImportDialog>
 </template>
 ```
 

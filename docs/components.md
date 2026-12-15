@@ -3129,6 +3129,61 @@ Accessibility:
 - A labelled role=dialog; the target has its own line and is part of the confirm button's accessible name (Delete Report 12).
 - Destructive confirmation is the error colour and its label says the action, never a bare OK.
 
+## UiImportDialog
+
+Import a file in two steps: the picked file is checked without writing, problems are listed by row, and only a clean file can be imported. The app supplies the check and importer callbacks; a help slot carries the format help.
+
+### UiImportDialog
+
+Imports one file in two steps: a picked file is first checked without writing anything, the problems are listed by row, and only a clean file can be imported. The app supplies both steps: `check(file)` returns `{ rows, errors }` (`ImportCheck`; no errors means clean) and `importer(file)` does the write; a callback that throws shows its message in an alert. The `help` slot carries the format help (columns, an example, limits) above the file field. The check runs by itself when a file is picked; picking another file checks it again. The result is announced politely (`role="status"`), the problems are a list named "Row N: message", the first `maxErrors` (default 50) of them, then "and N more". Esc and Cancel close unless a check or the import is running; a successful import closes the dialog and emits `imported`. `name` keys the remembered full-screen choice, so it is unique per dialog; `accept` is a hint for the picker, never security: the app's check and the server read the bytes. Texts: shell texts `import*` and `cancel`.
+
+Usage: `<UiImportDialog>` (demo page: [UiImportDialog](examples.md#uiimportdialog)).
+
+**Why**
+
+An import that writes straight away punishes a typo in row 400; checking the file first, listing every problem by row and importing only a clean file lets the person fix the file once.
+
+The library holds only the flow. The app parses the file in `check` (returning the row count and the problems) and
+writes in `importer`; the server still validates what it receives.
+
+Requirements (each proved by a test):
+
+- R1: A picked file is checked without writing, and the import button stays off until the check is clean. (`tests/importDialog.test.ts`)
+- R2: Problems are listed by row in a list, capped at maxErrors with an "and N more" line, and the result is announced in a status region. (`tests/importDialog.test.ts`)
+- R3: A clean file imports through the app's callback, closes the dialog and emits imported; a failing callback shows an alert and keeps the dialog open. (`tests/importDialog.test.ts`)
+- R4: The format help slot shows above the file field, and the open dialog passes axe. (`tests/importDialog.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog with a polite status line and a list of problems; keyboard: Tab reaches the file button, Cancel and Import; Escape closes unless a check or import is running.
+
+Rejected alternatives:
+
+- import with a report afterwards: a half-written import is hard to undo
+- a generic CSV parser in the library: the formats and rules belong to the app
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `name` | `string` |  | yes |
+| `title` | `string` |  | yes |
+| `check` | `(file: File) => Promise<ImportCheck>` |  | yes |
+| `importer` | `(file: File) => Promise<void>` |  | yes |
+| `accept` | `string` |  |  |
+| `max-errors` | `number` | `50` |  |
+| `model-value` | `boolean` | `false` | yes |
+
+Events: `imported`, `update:modelValue`
+
+Slots: `help`
+
+Keyboard:
+
+- Tab reaches Choose file, Cancel and Import; Import stays disabled until the check is clean.
+- Esc and Cancel close the dialog, except while a check or the import is running.
+
+Accessibility:
+
+- The check result is a polite role=status line; the problems are a list, each "Row N: message", capped with an "and N more" line.
+- A callback that fails shows its message in a role=alert; texts come from the shell config (import* keys), so an app translates them once.
+
 ## UiPageHelp
 
 Per-page help from one definition: a top-bar help button and F1 open a dialog with the current page's title, intro and sections; Esc closes it. A page without a definition shows no button.

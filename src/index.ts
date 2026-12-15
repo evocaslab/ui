@@ -336,6 +336,8 @@ export { buildAboutDiagnostics } from "./shell/aboutDiagnostics";
 export type { AboutDiagnosticsInput, AboutRow } from "./shell/aboutDiagnostics";
 export type { ChangelogEntry, ChangelogItem } from "./shell/changelog";
 export { default as UiFormDialog } from "./UiFormDialog.vue";
+export { default as UiImportDialog } from "./UiImportDialog.vue";
+export type { ImportCheck, ImportRowError } from "./dialogs/importCheck";
 export { default as UiDetailsDialog } from "./UiDetailsDialog.vue";
 export { default as UiAuthCard } from "./UiAuthCard.vue";
 export type { DetailRow, DetailSection } from "./dialogs/details";

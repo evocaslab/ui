@@ -959,6 +959,22 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "import-dialog",
+    group: "Dialogs",
+    title: "UiImportDialog",
+    summary: "Import a file in two steps: the picked file is checked without writing, problems are listed by row, and only a clean file can be imported. The app supplies the check and importer callbacks; a help slot carries the format help.",
+    exports: ["UiImportDialog"],
+    examples: ["ImportDialogExample.vue"],
+    keyboard: [
+      "Tab reaches Choose file, Cancel and Import; Import stays disabled until the check is clean.",
+      "Esc and Cancel close the dialog, except while a check or the import is running.",
+    ],
+    a11y: [
+      "The check result is a polite role=status line; the problems are a list, each \"Row N: message\", capped with an \"and N more\" line.",
+      "A callback that fails shows its message in a role=alert; texts come from the shell config (import* keys), so an app translates them once.",
+    ],
+  },
+  {
     slug: "page-help",
     group: "Dialogs",
     title: "UiPageHelp",
