@@ -11,6 +11,16 @@ async function saveViews(page: Page, ...names: string[]): Promise<void> {
   }
 }
 
+/**
+ * Vuetify's dialog focus trap looks at the first focus after the dialog opens one animation frame later, and moves
+ * focus to the dialog's first control when that element is no longer in it. The journey below renames the row whose
+ * button took that first focus, which removes the button; a test faster than one frame then loses the rename field's
+ * focus (B-261215-manage-views-keyboard-flake). Waiting two frames lets the check finish before the rename starts.
+ * A person cannot act within one frame, so the component needs no change.
+ */
+const settleFocusTrap = (page: Page): Promise<void> =>
+  page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+
 const rows = (page: Page) => page.getByRole("dialog").locator("[data-view-row]");
 const order = (page: Page) => rows(page).evaluateAll((items) => items.map((item) => item.getAttribute("data-view-row")));
 
@@ -26,6 +36,7 @@ test("the views are reordered, renamed, removed and brought back by keyboard alo
   expect(await order(page)).toEqual(["Team queue", "Open tasks", "Alpha", "Beta"]);
 
   await dialog.getByRole("button", { name: "Move Beta up" }).focus();
+  await settleFocusTrap(page);
   await page.keyboard.press("Enter");
   await expect.poll(() => order(page)).toEqual(["Team queue", "Open tasks", "Beta", "Alpha"]);
   await expect(dialog.getByRole("button", { name: "Move Beta up" })).toBeFocused();
