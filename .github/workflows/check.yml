@@ -80,6 +80,8 @@ jobs:
       - run: uv tool install rust-just
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck:ts6
+      # Publish dry run: the package must stay publishable (no registry call, no token).
+      - run: pnpm publish --dry-run --no-git-checks
       - run: just q-check
       # Fixers must not change anything in CI: a diff means someone skipped the hooks.
       - run: git diff --exit-code

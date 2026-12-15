@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- The package is publishable to npm as `@evocaslab/ui` (`private` removed, repository, homepage, public access and
+  provenance set); `release.yml` has a `publish` job behind the repository variable `PUBLISH_NPM`, and every PR runs
+  `pnpm publish --dry-run`. Nothing is published yet. Source (`.ts`/`.vue`) ships as before.
+
 - `docs/components.json` carries a `types` map with the shape of every exported type that a prop or an event names
   (`DataTableColumn`, `PageSection`, `PageDetailStatus`, …), and composition hints (`useInsteadOf`, `neverCombineWith`)
   for `UiConfirmDialog`, `UiPageSettings` and `UiSettingsCard`.
