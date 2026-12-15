@@ -1020,6 +1020,7 @@ Accessibility:
 - The environment (staging, dev) is a text badge with a border, not colour alone.
 - While busy the loader announces its label through role=status; its spin and pulse stop under prefers-reduced-motion.
 - Content of the name slot must read as the app's name: text, or an image with that alt text.
+- In wordmark mode the logo stays decorative and the name is its text alternative, kept for assistive tech.
 - With loader off nothing is announced while busy (only aria-busy is set): the app's own mark or page says it.
 
 `demo/examples/BrandExample.vue`
@@ -1051,6 +1052,15 @@ const env = ref(true);
       <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="currentColor" /></svg>
     </template>
     <template #name><span style="font-family: serif; letter-spacing: 0.15em">LAB APP</span></template>
+  </UiBrand>
+  <p>A wide logo that already spells the name: <code>wordmark</code> shows the logo only.</p>
+  <UiBrand name="Lab App" wordmark :collapsed="collapsed" :busy="busy">
+    <template #logo>
+      <svg viewBox="0 0 160 40">
+        <rect x="2" y="2" width="156" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="3" />
+        <path d="M16 20h128" stroke="currentColor" stroke-width="8" stroke-dasharray="20 10" />
+      </svg>
+    </template>
   </UiBrand>
 </template>
 ```

@@ -25,4 +25,13 @@ const env = ref(true);
     </template>
     <template #name><span style="font-family: serif; letter-spacing: 0.15em">LAB APP</span></template>
   </UiBrand>
+  <p>A wide logo that already spells the name: <code>wordmark</code> shows the logo only.</p>
+  <UiBrand name="Lab App" wordmark :collapsed="collapsed" :busy="busy">
+    <template #logo>
+      <svg viewBox="0 0 160 40">
+        <rect x="2" y="2" width="156" height="36" rx="8" fill="none" stroke="currentColor" stroke-width="3" />
+        <path d="M16 20h128" stroke="currentColor" stroke-width="8" stroke-dasharray="20 10" />
+      </svg>
+    </template>
+  </UiBrand>
 </template>
