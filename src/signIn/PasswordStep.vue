@@ -73,7 +73,7 @@ function passkey(): void {
       required
     />
     <UiTextField v-model="identifier" kind="username" :type="identifierType" :label="text.signInIdentifier" name="username" required />
-    <UiPasswordField v-model="password" :label="text.credMethodPassword" name="password" autocomplete="current-password" required />
+    <UiPasswordField v-model="password" :label="text.signInPassword" name="password" autocomplete="current-password" required />
     <UiPasskeySignInButton
       v-if="api.passkey"
       class="ui-signin__more"
