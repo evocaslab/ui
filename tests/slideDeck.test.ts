@@ -108,6 +108,19 @@ describe("UiSlideDeck", () => {
     expect(css).toContain("@media print");
   });
 
+  it("staggers the entrance of the slide in view, on screen and with motion only", async () => {
+    const { model, wrapper } = mountDeck();
+    const active = () => wrapper.findAll(".ui-slide-deck__slide--active");
+    expect(active()).toHaveLength(1);
+    model.value = 1;
+    await nextTick();
+    expect(active()).toHaveLength(1);
+    expect(active()[0]?.attributes("aria-label")).toContain("2");
+    const css = readFileSync(resolve(process.cwd(), "src/slideDeck.css"), "utf8");
+    expect(css).toContain("@media screen and (prefers-reduced-motion: no-preference)");
+    expect(css).toContain("@keyframes ui-slide-deck-enter");
+  });
+
   it("moves on a far drag and springs back a short one", async () => {
     const { model, root } = mountDeck();
     pointer(root, "pointerdown", 300);

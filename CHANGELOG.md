@@ -12,7 +12,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   Home, End and digit keys, a `toolbar` slot, print layout of one slide per page), driven by the new `useSwipe`
   composable (and its pure `SwipeTracker`): a drag that follows the pointer with resistance at the ends, a far or fast
   flick, a tap in the left or right third, a long press and a sideways wheel; vertical scrolling and reduced motion
-  are respected.
+  are respected. The content of the slide in view fades up in turn, only on screen and with motion allowed.
 
 - `useFormDraft` / `clearFormDrafts`: a form's draft kept in `sessionStorage`, read back as untrusted data (bad JSON or
   shape is ignored and removed), cleared when the form closes (`open`) and on sign-out (`clearFormDrafts()`).
