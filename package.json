@@ -55,6 +55,7 @@
   "files": [
     "src",
     "docs/components.md",
+    "docs/components.json",
     "docs/examples.md",
     "docs/form-rules.md",
     "docs/ux-checklist.md",

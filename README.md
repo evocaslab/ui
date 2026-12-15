@@ -131,7 +131,8 @@ inert collapsed region, heading structure, reveal without auto-close, persistenc
 ## Use with AI agents
 
 The package ships what a coding agent needs to use it: the typed exports (`src/index.ts`), the catalog
-[docs/components.md](docs/components.md) (props, events, slots, keyboard and a11y notes), snippets in
+[docs/components.md](docs/components.md) (props, events, slots, keyboard and a11y notes) and the same catalog as data,
+[docs/components.json](docs/components.json), snippets in
 [docs/examples.md](docs/examples.md), the look rules in [DESIGN.md](DESIGN.md) and one skill,
 [skills/ui/SKILL.md](skills/ui/SKILL.md) (Agent Skills format, no scripts). Needs `@evocaslab/ui` 0.38 or newer.
 

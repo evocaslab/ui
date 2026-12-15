@@ -22,6 +22,8 @@ defineOptions({ inheritAttrs: false });
  * leaves the two buttons out (a narrow table cell; the keys still step). Other attributes (`name`, `required`,
  * `disabled`, `readonly`, `placeholder`) go to the `<input>`, which is a `spinbutton`. For an amount with a unit kept
  * as integer thousandths use `UiQuantityField`.
+ *
+ * Use instead of: `UiTextField` with `type="number"` for a count, weight or rate.
  */
 const props = withDefaults(
   defineProps<{

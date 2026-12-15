@@ -1,5 +1,5 @@
 import vue from "@vitejs/plugin-vue";
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 
@@ -81,6 +81,11 @@ const siteFiles: Plugin = {
       "> accessibility notes. Install by tag: pnpm add github:evocaslab/ui#vX.Y.Z",
       "",
       `- [Components and guides](${siteUrl})`,
+      `- [Component catalog as JSON](${siteUrl}components.json): every component with purpose, props, emits, slots and`,
+      "  composition hints (`useInsteadOf`, `neverCombineWith`); read it before writing a screen part",
+      "- [Component catalog as text](https://github.com/evocaslab/ui/blob/main/docs/components.md)",
+      "- [Design rules](https://github.com/evocaslab/ui/blob/main/DESIGN.md)",
+      "- [Agent skill](https://github.com/evocaslab/ui/blob/main/skills/ui/SKILL.md)",
       "- [Source and changelog](https://github.com/evocaslab/ui)",
       "- [All evocaslab docs](https://docs.evocaslab.com/)",
       "",
@@ -88,6 +93,7 @@ const siteFiles: Plugin = {
     const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${siteUrl}</loc></url>\n</urlset>\n`;
     this.emitFile({ type: "asset", fileName: "llms.txt", source: llms });
     this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap });
+    this.emitFile({ type: "asset", fileName: "components.json", source: readFileSync(here("../docs/components.json"), "utf8") });
   },
 };
 
