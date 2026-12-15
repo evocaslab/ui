@@ -380,6 +380,13 @@ export interface ShellText {
   auditLoadingMore: string;
   auditShown: string;
   auditEnd: string;
+  auditOutcome: string;
+  auditAddress: string;
+  auditEntityId: string;
+  auditExport: string;
+  auditForbidden: string;
+  auditStepUp: string;
+  auditRetry: string;
 }
 
 // omma:ignore js-hardcoded-secret UI labels ("Show the password", "Secret"), not credentials
@@ -723,6 +730,13 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   auditLoadingMore: "Loading older entries",
   auditShown: "{n} entries shown",
   auditEnd: "{n} entries shown, no older ones",
+  auditOutcome: "Outcome",
+  auditAddress: "Address",
+  auditEntityId: "Item ID",
+  auditExport: "Export CSV",
+  auditForbidden: "You do not have access to this log.",
+  auditStepUp: "Confirm it is you to see this log.",
+  auditRetry: "Try again",
 };
 
 export interface ShellConfig {
