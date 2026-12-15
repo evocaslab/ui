@@ -99,6 +99,40 @@ describe("UiSecurityPanel", () => {
     expect(new Set(order).size).toBe(4);
   });
 
+  it("shows a method set up with an unknown date as Set up, with no date and a Remove button", async () => {
+    const panel = mountAttached(UiSecurityPanel, { props: { ...full, methods: [{ id: "totp", label: "Authenticator app", created: true }], locale: "en" } });
+    const row = panel.get("[data-testid=method-row]");
+    expect(row.text()).toContain("Set up");
+    expect(row.text()).not.toMatch(/added|Not set up/iu);
+    expect(row.find("[data-testid=method-remove]").exists()).toBe(true);
+    expect(row.find("[data-testid=method-setup]").exists()).toBe(false);
+    expect(await axe.run(panel.element as HTMLElement, axeOptions).then((r) => r.violations)).toEqual([]);
+  });
+
+  it("shows the number of unused recovery codes without the codes, and nothing when it is not given", async () => {
+    const panel = mountAttached(UiSecurityPanel, { props: { ...full, recoveryCodes: [], recoveryCodesLeft: 7 } });
+    expect(panel.get("[data-testid=sec-recovery-left]").text()).toBe("Unused recovery codes: 7");
+    expect(panel.find(".ui-codes__code").exists()).toBe(false);
+    await panel.setProps({ recoveryCodesLeft: 0 });
+    expect(panel.get("[data-testid=sec-recovery-left]").text()).toBe("Unused recovery codes: 0");
+    await panel.setProps({ recoveryCodesLeft: undefined });
+    expect(panel.find("[data-testid=sec-recovery-left]").exists()).toBe(false);
+    await panel.setProps({ recoveryCodesLeft: 3 });
+    expect(await axe.run(panel.element as HTMLElement, axeOptions).then((r) => r.violations)).toEqual([]);
+  });
+
+  it("emits revoke-others from a Sign out all other devices button, only when another device is listed", async () => {
+    const panel = mountAttached(UiSecurityPanel, { props: full });
+    await panel.get("[data-testid=sessions-revoke-others]").trigger("click");
+    expect(panel.emitted("revokeOthers")).toHaveLength(1);
+    await panel.setProps({ sessions: [{ id: "s1", label: "Firefox", current: true }] });
+    expect(panel.find("[data-testid=sessions-revoke-others]").exists()).toBe(false);
+    await panel.setProps({ sessions: [{ id: "s2", label: "Phone" }], busy: true });
+    expect(panel.get("[data-testid=sessions-revoke-others]").attributes("disabled")).toBeDefined();
+    await panel.setProps({ busy: false });
+    expect(await axe.run(panel.element as HTMLElement, axeOptions).then((r) => r.violations)).toEqual([]);
+  });
+
   it("passes axe, filled and empty", async () => {
     for (const props of [full, {}, { ...full, mustEnrol: true, error: "Not saved" }]) {
       const panel = mountAttached(UiSecurityPanel, { props });

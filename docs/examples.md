@@ -2159,7 +2159,8 @@ import type { UiCredential, UiMethod, UiSession } from "@evocaslab/ui";
 
 // The app owns the data and the calls: the panel only shows and emits.
 const keys = ref<UiCredential[]>([{ id: "a", label: "Work laptop", created: "2026-10-01T10:00:00Z", lastUsed: "2026-11-01T10:00:00Z" }]);
-const totp = ref<UiMethod>({ id: "totp", label: "Authenticator app", created: null });
+// `created: true` = set up, date unknown (the row says "Set up" with no date).
+const totp = ref<UiMethod>({ id: "totp", label: "Authenticator app", created: true });
 const sessions = ref<UiSession[]>([
   { id: "s1", label: "Firefox on Linux", detail: "Kyiv, Ukraine", lastActive: new Date(), current: true },
   { id: "s2", label: "Phone", detail: "Warsaw, Poland", lastActive: "2026-11-30T08:00:00Z" },
@@ -2181,7 +2182,9 @@ function generate(): void {
     :methods="[totp]"
     :sessions="sessions"
     :recovery-codes="codes"
+    :recovery-codes-left="codes.length === 0 ? 8 : codes.length"
     deadline="2026-12-31T00:00:00Z"
+    @revoke-others="sessions = sessions.filter((session) => session.current === true)"
     @rename="rename"
     @remove="(id) => (keys = keys.filter((key) => key.id !== id))"
     @setup-method="totp = { ...totp, created: new Date() }"
@@ -2295,6 +2298,7 @@ import { UiServerOlderNotice, UiTotpSetup } from "@evocaslab/ui";
 
 const qr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><rect x="1" y="1" width="3" height="3"/><rect x="6" y="1" width="3" height="3"/><rect x="1" y="6" width="3" height="3"/></svg>';
 const code = ref("");
+const bareCode = ref("");
 const done = ref("");
 </script>
 
@@ -2302,6 +2306,11 @@ const done = ref("");
   <UiServerOlderNotice :server-revision="2" :page-revision="3" />
   <UiTotpSetup v-model:code="code" :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" @submit="done = `Confirmed ${code}.`" />
   <p role="status">{{ done }}</p>
+  <!-- `bare`: no form and no button, so it sits inside the host's own form and button. -->
+  <form class="ui-totp-bare-host" @submit.prevent="done = `Host form sent ${bareCode}.`">
+    <UiTotpSetup v-model:code="bareCode" bare :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" />
+    <button type="submit" class="ui-btn">Verify and continue</button>
+  </form>
 </template>
 ```
 
