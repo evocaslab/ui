@@ -18,4 +18,11 @@ const env = ref(true);
       <svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8" fill="currentColor" /></svg>
     </template>
   </UiBrand>
+  <p>An own wordmark in the <code>name</code> slot, and an own busy mark: <code>:loader="false"</code> only sets <code>aria-busy</code>.</p>
+  <UiBrand name="Lab App" :collapsed="collapsed" :busy="busy" :loader="false">
+    <template #logo>
+      <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="currentColor" /></svg>
+    </template>
+    <template #name><span style="font-family: serif; letter-spacing: 0.15em">LAB APP</span></template>
+  </UiBrand>
 </template>
