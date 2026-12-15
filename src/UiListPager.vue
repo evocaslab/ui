@@ -19,17 +19,21 @@ import { useShellText } from "./shell/shellText";
  * the next rows are on the way: the button keeps focus, says it is loading and ignores presses. When the last rows
  * arrive and the focused button goes away, focus moves to the count. The page keeps the cursor and the rows.
  */
+// A union, so numbered pages require their four values and "more" does not. Both arms declare the same names with the
+// same types: Vue merges a union into one runtime declaration, where a name that any arm marks optional is optional.
 const props = withDefaults(
-  defineProps<{
-    total?: number;
-    sizes?: readonly number[];
-    disabled?: boolean;
-    visible?: number;
-    mode?: "pages" | "more";
-    shown?: number;
-    hasMore?: boolean;
-    loading?: boolean;
-  }>(),
+  defineProps<
+    {
+      disabled?: boolean;
+      visible?: number;
+      shown?: number;
+      hasMore?: boolean;
+      loading?: boolean;
+    } & (
+      | { mode?: "pages"; total: number; sizes: readonly number[]; page: number; size: number }
+      | { mode: "more"; total?: number; sizes?: readonly number[]; page?: number; size?: number }
+    )
+  >(),
   { total: 0, sizes: () => [], visible: 7, mode: "pages", shown: 0 },
 );
 const page = defineModel<number>("page", { default: 1 });

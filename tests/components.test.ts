@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { library } from "../demo/library";
-import { pageComponents, type ComponentDoc } from "../demo/catalog";
+import { pageComponents, tsTypes, type ComponentDoc } from "../demo/catalog";
 import { pages } from "../demo/registry";
 import { renderWhy } from "../demo/why";
 
@@ -56,6 +56,22 @@ describe("component catalog", () => {
     const components = Object.entries(library).filter(([, value]) => (value as { __file?: string }).__file !== undefined);
     expect(components.length).toBeGreaterThan(40);
     for (const [name] of components) expect(text, name).toContain(`### ${name}\n`);
+  });
+
+  it("reads the prop types of a union defineProps, each name with the types of all arms", () => {
+    const source = `defineProps<
+      { busy?: boolean; format: (n: number) => string } & (
+        | { mode?: "pages"; total: number; next?: never }
+        | { mode: "more"; total?: number; next: () => void }
+      )
+    >()`;
+    expect(Object.fromEntries(tsTypes(source, "../src/Union.vue"))).toEqual({
+      busy: "boolean",
+      format: "(n: number) => string",
+      mode: '"pages" | "more"',
+      total: "number",
+      next: "() => void",
+    });
   });
 
   it("keeps docs/components.md equal to the components (run `just demo-docs` to update)", () => {

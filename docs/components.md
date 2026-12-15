@@ -4753,14 +4753,14 @@ Accessibility: A named nav of buttons with aria-current on the current page and 
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
-| `total` | `number` | `0` |  |
-| `sizes` | `readonly number[]` | (computed) |  |
 | `disabled` | `boolean` | `false` |  |
 | `visible` | `number` | `7` |  |
-| `mode` | `"pages" \| "more"` | `"pages"` |  |
 | `shown` | `number` | `0` |  |
 | `has-more` | `boolean` | `false` |  |
 | `loading` | `boolean` | `false` |  |
+| `mode` | `"pages" \| "more"` | `"pages"` |  |
+| `total` | `number` | `0` |  |
+| `sizes` | `readonly number[]` | (computed) |  |
 | `page` | `number` | `1` |  |
 | `size` | `number` | `10` |  |
 
