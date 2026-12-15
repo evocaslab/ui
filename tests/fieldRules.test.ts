@@ -121,6 +121,18 @@ describe("rules in a Vuetify form", () => {
     expect(wrapper.get(".ui-field__error").text()).toBe("Taken");
   });
 
+  it("validate() counts an outside error, also with rules=[]", async () => {
+    for (const rules of [[], [required]]) {
+      const { wrapper, api } = form({ rules, error: "Taken" });
+      await wrapper.get("input").setValue("Ada");
+      await flushPromises();
+      const result = await api().validate();
+      expect(result.valid).toBe(false);
+      expect(result.errors.map((item) => item.errorMessages)).toEqual([["Taken"]]);
+      cleanup();
+    }
+  });
+
   it("a field without rules stays out of the form", async () => {
     const { state, api } = form({ rules: undefined, error: "Taken" });
     await flushPromises();
@@ -218,6 +230,51 @@ describe("useFieldRules without a form", () => {
     pending.get("new")?.(true);
     pending.get("old")?.("Taken");
     await flushPromises();
+    expect(api.messages.value).toEqual([]);
+  });
+
+  /** A rule that answers when the test says so, for the value it was asked about. */
+  function deferred() {
+    const pending = new Map<string, (result: boolean | string) => void>();
+    const rule: UiFieldRule<string> = (text) =>
+      new Promise<boolean | string>((resolve) => {
+        pending.set(text, resolve);
+      });
+    const answer = async (text: string, result: boolean | string): Promise<void> => {
+      const resolve = pending.get(text);
+      if (resolve === undefined) throw new Error(`the rule was not asked about "${text}"`);
+      pending.delete(text);
+      resolve(result);
+      await flushPromises();
+    };
+    return { rule, answer };
+  }
+
+  it.each(["input", "submit"])("validate() resolves for the value changed while a rule was pending (validate-on %s)", async (validateOn) => {
+    const { rule, answer } = deferred();
+    const { value, api } = mountRules([rule], { validateOn });
+    await answer("", true);
+    value.value = "old";
+    await flushPromises();
+    const result = api.validate();
+    value.value = "new";
+    await flushPromises();
+    await answer("old", true);
+    await answer("new", "Taken");
+    await expect(result).resolves.toEqual(["Taken"]);
+    expect(api.messages.value).toEqual(["Taken"]);
+  });
+
+  it("validate() still answers when the messages are reset while a rule is pending", async () => {
+    const { rule, answer } = deferred();
+    const { value, api } = mountRules([rule], { validateOn: "lazy" });
+    value.value = "a";
+    await flushPromises();
+    const result = api.validate();
+    await api.resetValidation();
+    await answer("a", "Taken");
+    await answer("a", "Taken");
+    await expect(result).resolves.toEqual(["Taken"]);
     expect(api.messages.value).toEqual([]);
   });
 });

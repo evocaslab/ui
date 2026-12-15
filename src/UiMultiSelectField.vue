@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="V extends string | number">
-import { computed, nextTick, ref, useAttrs, useId } from "vue";
+import { computed, nextTick, ref, useAttrs, useId, watch } from "vue";
 
 import "./forms/fields.css";
 import "./forms/multiSelect.css";
@@ -116,6 +116,10 @@ function hide(returnFocus: boolean): void {
   open.value = false;
   if (returnFocus) opener.value?.focus();
 }
+
+watch(disabled, (off) => {
+  if (off) hide(false);
+});
 
 /** The chosen values in the options' order; a value the options no longer list stays. */
 function toggle(value: V, on: boolean): void {

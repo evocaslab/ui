@@ -34,7 +34,7 @@ export interface UiFieldRules {
   error: ComputedRef<string | undefined>;
   /** Whether to mark the field: a rule that returns `false` marks it without a message. */
   invalid: ComputedRef<boolean>;
-  /** Run the rules and show the result; resolves to the failures (empty when the value passes). */
+  /** Run the rules and show the result; resolves, for the current value, to the outside messages, else the failures. */
   validate: () => Promise<string[]>;
   /** Forget the messages, as on a fresh form. */
   resetValidation: () => Promise<void>;
@@ -100,6 +100,47 @@ function joinForm(form: FormContext, item: FormItem, report: { changed: () => un
   watch(report.changed, report.update);
 }
 
+/**
+ * Runs of the rules over a changing value. Every caller of `check` gets the answer for the current value: an older run
+ * hands over to the newer one, and a run whose value changed under it starts again. `show` gets only such answers.
+ */
+function ruleRuns<T>(
+  value: MaybeRefOrGetter<T>,
+  rules: MaybeRefOrGetter<readonly UiFieldRule<T>[] | undefined>,
+  show: (failures: string[], silent: boolean) => string[],
+) {
+  let changes = 0;
+  watch(
+    () => toValue(value),
+    () => {
+      changes += 1;
+    },
+    { deep: true, flush: "sync" },
+  );
+  let run = 0;
+  /** The newest run; none after `forget`. */
+  let latest: Promise<string[]> | undefined;
+
+  async function answer(silent: boolean, mine: number, asked: number): Promise<string[]> {
+    const found = await firstFailure(toValue(rules) ?? [], toValue(value));
+    if (mine !== run) return latest ?? check(true);
+    if (asked !== changes) return check(silent);
+    return show(found, silent);
+  }
+
+  function check(silent: boolean): Promise<string[]> {
+    latest = answer(silent, ++run, changes);
+    return latest;
+  }
+
+  function forget(): void {
+    run += 1;
+    latest = undefined;
+  }
+
+  return { check, forget };
+}
+
 /** The rules' answers and what they make of the field; `check` runs them, `forget` drops the answers. */
 function ruleState<T>(
   value: MaybeRefOrGetter<T>,
@@ -109,7 +150,6 @@ function ruleState<T>(
   /** `null` until the rules ran; a silent run (on mount) keeps the messages hidden. */
   const failures = shallowRef<string[]>([]);
   const pristine = ref(true);
-  let run = 0;
 
   const outside = computed(state.external);
   const isValid = computed<boolean | null>(() => {
@@ -123,24 +163,20 @@ function ruleState<T>(
   const error = computed(() => messages.value[0]);
   const invalid = computed(() => outside.value.length > 0 || shown.value.length > 0);
 
-  async function check(silent: boolean): Promise<string[]> {
-    const current = ++run;
-    const found = await firstFailure(toValue(rules) ?? [], toValue(value));
-    // A slower, older run must not overwrite the answer for the newer value.
-    if (current === run) {
-      failures.value = found;
-      pristine.value = silent;
-    }
-    return found;
-  }
+  const runs = ruleRuns(value, rules, (found, silent) => {
+    failures.value = found;
+    pristine.value = silent;
+    // The outside messages count, as on a Vuetify input: a form must not pass while one shows.
+    return outside.value.length > 0 ? [...outside.value] : found;
+  });
 
   function forget(): void {
-    run += 1;
+    runs.forget();
     pristine.value = true;
     failures.value = [];
   }
 
-  return { isValid, messages, error, invalid, check, forget };
+  return { isValid, messages, error, invalid, check: runs.check, forget };
 }
 
 export function useFieldRules<T>(

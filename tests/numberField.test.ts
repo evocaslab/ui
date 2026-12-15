@@ -137,3 +137,30 @@ describe("UiNumberField", () => {
     expect(wrapper.find(".ui-field__error").exists()).toBe(false);
   });
 });
+
+describe("UiNumberField, changes from outside", () => {
+  it("a new model replaces text that was wrong", async () => {
+    const wrapper = mount({ modelValue: 3, max: 10 });
+    const input = wrapper.get("input");
+    await input.setValue("x");
+    const next: Record<string, unknown> = { modelValue: 8 };
+    await wrapper.setProps(next);
+    await flushPromises();
+    expect(input.element.value).toBe("8");
+    expect(input.attributes("aria-invalid")).toBeUndefined();
+    expect(invalids(wrapper)?.at(-1)).toBe(false);
+  });
+
+  it.each(["Decrease", "Increase", "About Guests"])("validate-on blur runs when focus leaves from the %s button", async (name) => {
+    const wrapper = mount({ rules: [(value: number | null) => value !== null || "Required"], validateOn: "blur", help: "How many come" });
+    await flushPromises();
+    const input = wrapper.get("input");
+    const button = wrapper.get(`button[aria-label="${name}"]`);
+    input.element.dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: button.element }));
+    await flushPromises();
+    expect(wrapper.find(".ui-field__error").exists()).toBe(false);
+    button.element.dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: null }));
+    await flushPromises();
+    expect(wrapper.get(".ui-field__error").text()).toBe("Required");
+  });
+});

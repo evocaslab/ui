@@ -12,7 +12,8 @@ failing rule wins. A field inside a form registers only when it has `rules` when
 come later. `UiNumberField` always registers, because its own text can be wrong. A changed `rules` array does not run by
 itself; the next change of the value, a focus loss or `validate()` does.
 
-`error` and `errors` (a server answer) win over the rules' message and make the form invalid.
+`error` and `errors` (a server answer) win over the rules' message and make the form invalid. `validate()` resolves to them
+while they show, and always answers for the current value.
 
 A field validates when its value changes or it loses focus. `validate-on` of the form, or `validateOn` of the field,
 changes that (`blur`, `submit`, `lazy`, `eager`, `invalid-input`).

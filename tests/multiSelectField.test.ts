@@ -134,3 +134,17 @@ describe("UiMultiSelectField", () => {
     expect(wrapper.find(".ui-field__error").exists()).toBe(false);
   });
 });
+
+describe("UiMultiSelectField turned off", () => {
+  it("closes its open list, so nothing changes any more", async () => {
+    const wrapper = mount();
+    await button(wrapper).trigger("click");
+    await flushPromises();
+    const next: Record<string, unknown> = { disabled: true };
+    await wrapper.setProps(next);
+    await flushPromises();
+    expect(panel(wrapper).exists()).toBe(false);
+    expect(button(wrapper).attributes("aria-expanded")).toBe("false");
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+  });
+});

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs, useId, watch } from "vue";
+import { computed, onMounted, ref, useAttrs, useId, useTemplateRef, watch } from "vue";
 
 import { formatNumber, parseNumber, stepNumber } from "./forms/number";
 import "./forms/number.css";
@@ -95,8 +95,9 @@ watch(
 watch(current, (value) => {
   if (value !== model.value) model.value = value;
 });
+// While the text is wrong the component writes no model, so a change then comes from outside and replaces the text.
 watch(model, (value) => {
-  if (value !== current.value) shown.value = value === null ? "" : formatNumber(value, props.separator);
+  if (problem.value !== undefined || value !== current.value) shown.value = value === null ? "" : formatNumber(value, props.separator);
 });
 
 const given = computed(() => (props.errors !== undefined && props.errors.length > 0 ? props.errors : props.error ? [props.error] : []));
@@ -118,6 +119,13 @@ const checked = useFieldRules(
   },
 );
 defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
+
+// On the field's root, not the input: focus may leave from the help or a step button.
+const field = useTemplateRef<InstanceType<typeof UiTextField>>("field");
+onMounted(() => {
+  const element: unknown = field.value?.$el;
+  if (element instanceof HTMLElement) element.addEventListener("focusout", checked.onFocusout);
+});
 
 const set = (name: string): boolean => attrs[name] !== undefined && attrs[name] !== false && attrs[name] !== null;
 const locked = computed(() => set("disabled") || set("readonly"));
@@ -154,6 +162,7 @@ const inputmode = computed(() => {
 
 <template>
   <UiTextField
+    ref="field"
     :id="id"
     v-bind="attrs"
     v-model="shown"
@@ -175,7 +184,6 @@ const inputmode = computed(() => {
     :aria-valuemax="max"
     :aria-valuetext="shown === '' ? undefined : shown"
     @keydown="onKey"
-    @focusout="checked.onFocusout"
   >
     <template v-if="steppers" #end>
       <button type="button" class="ui-field__toggle" :aria-label="text.quantityDecrease" :disabled="set('disabled')" :aria-disabled="atMin ? 'true' : undefined" @click="step(-1)">
