@@ -4,7 +4,7 @@ import { computed, useAttrs, useId } from "vue";
 import "./forms/fields.css";
 import "./forms/select.css";
 import type { UiSelectOption } from "./forms/select";
-import { useFieldRules } from "./forms/useFieldRules";
+import { useFieldRules, useFieldState } from "./forms/useFieldRules";
 import type { UiFieldRule } from "./forms/useFieldRules";
 import UiHelpHint from "./UiHelpHint.vue";
 
@@ -64,6 +64,7 @@ const checked = useFieldRules<V | "">(model, () => props.rules, {
   register: props.rules !== undefined,
 });
 const messages = checked.messages;
+const state = useFieldState(attrs);
 const isInvalid = computed(() => props.invalid || checked.invalid.value);
 defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
 const required = computed(() => attrs.required !== undefined && attrs.required !== false && attrs.required !== null);
@@ -75,8 +76,17 @@ const describedBy = computed(() => {
 });
 const selectAttrs = computed<Record<string, unknown>>(() => {
   const { class: _class, style: _style, ...rest } = attrs;
-  return rest;
+  // A native <select> has no `readonly`: it is kept from opening and changing below.
+  const { readonly: _readonly, ...others } = state.apply(rest);
+  return others;
 });
+/** Readonly: the list does not open and the value does not change, but the field stays focusable and posts its value. */
+function blockWhenReadonly(event: Event): void {
+  if (state.readonly.value) event.preventDefault();
+}
+function blockKeyWhenReadonly(event: KeyboardEvent): void {
+  if (state.readonly.value && event.key !== "Tab") event.preventDefault();
+}
 </script>
 
 <template>
@@ -90,7 +100,7 @@ const selectAttrs = computed<Record<string, unknown>>(() => {
     <div class="ui-field__box">
       <svg v-if="path !== ''" class="ui-field__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="path" /></svg>
       <span class="ui-select__control">
-        <select :id="id" v-model="selected" class="ui-field__input ui-select__input" v-bind="selectAttrs" :aria-invalid="isInvalid ? 'true' : undefined" :aria-describedby="describedBy">
+        <select :id="id" v-model="selected" class="ui-field__input ui-select__input" v-bind="selectAttrs" :aria-invalid="isInvalid ? 'true' : undefined" :aria-readonly="state.readonly.value ? 'true' : undefined" :aria-describedby="describedBy" @mousedown="blockWhenReadonly" @keydown="blockKeyWhenReadonly">
           <option v-if="placeholder !== undefined" value="" :disabled="required">{{ placeholder }}</option>
           <option v-for="option in options" :key="option.value" :value="String(option.value)" :disabled="option.disabled === true">{{ option.title }}</option>
         </select>

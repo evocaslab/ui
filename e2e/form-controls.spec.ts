@@ -19,6 +19,25 @@ test("a compact table cell: the choices float over the clipping wrapper and a pr
   await expect(list).toBeHidden();
 });
 
+// A host's broad `.page button:not(.x)` reset (specificity 0,2,1) must not reshape the multi-select's button, as for
+// `.ui-field__toggle`: the box keeps no padding of its own, no border and a transparent background.
+test("the multi-select button keeps its look under a broad host button style", async ({ page }) => {
+  await openStyled(page, "/#/select-field");
+  const button = page.locator('[data-demo-state="select-compact"]').getByRole("combobox", { name: "Tags, row 2" });
+  const before = await button.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { border: style.borderTopWidth, background: style.backgroundColor, margin: style.marginTop, font: style.fontSize, padding: style.paddingLeft };
+  });
+  await page.addStyleTag({
+    content: ".v-main button:not(.nope) { margin: 17px; padding: 23px; border: 5px solid red; background: yellow; font: 31px serif; color: red; border-radius: 20px; }",
+  });
+  const after = await button.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { border: style.borderTopWidth, background: style.backgroundColor, margin: style.marginTop, font: style.fontSize, padding: style.paddingLeft };
+  });
+  expect(after).toEqual(before);
+});
+
 test("compact is lower than the default height", async ({ page }) => {
   await openStyled(page, "/#/select-field");
   const cell = await page.locator('[data-demo-state="select-compact"] .ui-field__box').first().boundingBox();

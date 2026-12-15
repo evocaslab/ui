@@ -4,6 +4,7 @@ import { computed, nextTick, ref, useAttrs, useId } from "vue";
 import "./forms/calendar.css";
 import { addDays, addMonths, clampDay, firstDayOfWeek, fullDay, inRange, isDay, monthTitle, monthWeeks, today, weekdayNames, weekEnd, weekStart } from "./forms/calendar";
 import { useFieldPopover } from "./forms/useFieldPopover";
+import { useFieldState } from "./forms/useFieldRules";
 import type { UiFieldRule } from "./forms/useFieldRules";
 import { useShellText } from "./shell/shellText";
 import UiTextField from "./UiTextField.vue";
@@ -61,7 +62,9 @@ const fieldAttrs = computed(() => {
 const attrText = (name: string): string | undefined => (typeof attrs[name] === "string" ? attrs[name] : undefined);
 const min = computed(() => attrText("min"));
 const max = computed(() => attrText("max"));
-const disabled = computed(() => attrs.disabled !== undefined && attrs.disabled !== false && attrs.disabled !== null);
+const state = useFieldState(attrs);
+/** The calendar button is off while the field is disabled or read-only (the input itself follows the same flags in `UiTextField`). */
+const disabled = computed(() => state.disabled.value || state.readonly.value);
 const lang = computed(() => props.locale ?? (document.documentElement.lang || undefined));
 const firstDay = computed(() => firstDayOfWeek(lang.value));
 const names = computed(() => weekdayNames(lang.value, firstDay.value));

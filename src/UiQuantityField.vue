@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs, watch } from "vue";
+import { computed, ref, useAttrs, useId, watch } from "vue";
 
 import { fromMilli, parseQuantity, quantityStep } from "./forms/quantity";
+import { useFieldRules, useFieldState } from "./forms/useFieldRules";
+import type { UiFieldRule } from "./forms/useFieldRules";
 import { useShellText } from "./shell/shellText";
 import UiTextField from "./UiTextField.vue";
 
@@ -14,6 +16,10 @@ import UiTextField from "./UiTextField.vue";
  * over it. `v-model:invalid` is `true` exactly while the typed text is not a quantity (`false` once it parses or is
  * empty, or after a step), so a form can block saving. `separator` sets the decimal mark the step buttons write. Other
  * attributes (`name`, `required`, `disabled`, `placeholder`) go to the `<input>`; `disabled` also turns off the − and + buttons and the Up and Down keys.
+ * `rules` (they get the model, `number | null`) and `validateOn` work as on `UiTextField`. The field always joins a
+ * surrounding `<v-form>`, because its own text can be wrong: that fails `validate()` and the form. `errors` is a list of
+ * messages that wins over `error`. `<v-form disabled>` and `readonly` apply as to `UiTextField`.
+ * `validate()` and `resetValidation()` are exposed.
  */
 const props = withDefaults(
   defineProps<{
@@ -21,17 +27,35 @@ const props = withDefaults(
     unit?: string;
     hint?: string | undefined;
     error?: string | undefined;
+    errors?: string[] | undefined;
+    rules?: readonly UiFieldRule<number | null>[] | undefined;
+    validateOn?: string | undefined;
     separator?: "." | ",";
     variant?: "outlined" | "filled";
   }>(),
-  { unit: "", hint: undefined, error: undefined, separator: ".", variant: "outlined" },
+  { unit: "", hint: undefined, error: undefined, errors: undefined, rules: undefined, validateOn: undefined, separator: ".", variant: "outlined" },
 );
 const model = defineModel<number | null>({ default: null });
 const text = useShellText();
 
 const shown = ref(model.value === null ? "" : fromMilli(model.value, props.separator));
 const parsed = computed(() => parseQuantity(shown.value));
-const message = computed(() => props.error ?? (parsed.value.kind === "invalid" ? text.quantityInvalid : undefined));
+const given = computed(() => (props.errors !== undefined && props.errors.length > 0 ? props.errors : props.error ? [props.error] : []));
+const problem = computed(() => (parsed.value.kind === "invalid" ? text.quantityInvalid : undefined));
+const attrs = useAttrs();
+const generated = `ui-quantity-${useId()}`;
+const id = typeof attrs.id === "string" ? attrs.id : generated;
+const checked = useFieldRules<number | null>(model, () => props.rules, {
+  id,
+  external: () => (given.value.length > 0 ? given.value : problem.value === undefined ? [] : [problem.value]),
+  reset: () => {
+    shown.value = "";
+    model.value = null;
+  },
+  validateOn: () => props.validateOn,
+});
+defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
+const state = useFieldState(attrs);
 const invalid = defineModel<boolean>("invalid", { default: false });
 
 watch(
@@ -55,12 +79,11 @@ watch(model, (value) => {
   }
 });
 
-const attrs = useAttrs();
-/** `disabled` falls through to the `<input>`; the − and + buttons and the Up/Down keys follow it. */
-const disabled = computed(() => attrs.disabled !== undefined && attrs.disabled !== false && attrs.disabled !== null);
+/** `disabled` falls through to the `<input>`; the − and + buttons and the Up/Down keys follow it, and `readonly` stops them. */
+const disabled = state.disabled;
 
 function step(direction: 1 | -1): void {
-  if (disabled.value) return;
+  if (disabled.value || state.readonly.value) return;
   const base = model.value ?? 0;
   const next = Math.max(0, base + direction * quantityStep(props.unit) * 1000);
   model.value = next;
@@ -81,7 +104,10 @@ function onKey(event: KeyboardEvent): void {
     class="ui-quantity"
     :label="unit === '' ? label : `${label} (${unit})`"
     :hint="hint"
-    :error="message"
+    :id="id"
+    :errors="checked.messages.value"
+    :invalid="checked.invalid.value"
+    @focusout="checked.onFocusout"
     :variant="variant"
     icon="none"
     inputmode="decimal"
