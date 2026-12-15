@@ -24,6 +24,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiFileInput` takes `sizeUnits` (`binary`: 1 KB = 1024 B, so a 20 MiB `maxSize` reads "20 MB" in the limit line,
   the refusal and the file list) and `sizeLimitText` (rewords the size limit line, `{n}` is the size; `""` hides it).
   The default output does not change.
+- `UiListPager` takes `mode="more"` for APIs that page by cursor: `shown`, `has-more` and `loading`, and a `loadMore`
+  event, in place of page numbers. Shell texts `pagerLoadMore`, `pagerShown` and `pagerShownOne`. Numbered pages do not
+  change.
 
 ## [0.68.0] - 2026-12-15
 

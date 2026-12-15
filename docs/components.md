@@ -4682,7 +4682,7 @@ Accessibility:
 
 ## UiLoadSection, UiListPager
 
-A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select under a list.
+A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.
 
 ### UiLoadSection
 
@@ -4719,16 +4719,19 @@ Slots: `skeleton`, `icon`, `error`, `hint`, `default`
 
 ### UiListPager
 
-The row count and the pages under a list: previous / next buttons around numbered pages (the first, the last and a window around the current one; 3 numbers on a phone, `visible` otherwise) and a rows-per-page select when `total` exceeds the smallest size. `v-model:page` counts from 1; `v-model:size` is one of `sizes`. The `size` slot (scope `{ size, sizes, disabled, update }`) replaces the select, for an app's own control. Changing the size is the page's cue to go back to page 1 (it watches `size`). Targets are at least 44 px.
+The row count and the pages under a list: previous / next buttons around numbered pages (the first, the last and a window around the current one; 3 numbers on a phone, `visible` otherwise) and a rows-per-page select when `total` exceeds the smallest size. `v-model:page` counts from 1; `v-model:size` is one of `sizes`. The `size` slot (scope `{ size, sizes, disabled, update }`) replaces the select, for an app's own control. Changing the size is the page's cue to go back to page 1 (it watches `size`). Targets are at least 44 px. Numbered pages need `total`, `sizes`, `v-model:page` and `v-model:size`. `mode="more"` is for an API that pages by cursor and has no page numbers or total: the count of rows on screen (`shown`, a polite live region) and, while `hasMore`, a "Load more" button that emits `loadMore`. Set `loading` while the next rows are on the way: the button keeps focus, says it is loading and ignores presses. When the last rows arrive and the focused button goes away, focus moves to the count. The page keeps the cursor and the rows.
 
 Usage: `<UiListPager>` (demo page: [UiLoadSection, UiListPager](examples.md#uiloadsection-uilistpager)).
 
 **Why**
 
-A paged list needs the row count, numbered pages and a rows-per-page choice in one control that does not depend on the list engine.
+A paged list needs the row count, numbered pages and a rows-per-page choice in one control that does not depend on the list engine, and a list over a cursor API needs a Load more button in the same control.
 
 Use it under rows the page pages itself. Do not use it under a `useList` list, where UiListPaging binds it to the query
 and the remembered size.
+
+Use mode "more" when the API pages by cursor, so there are no page numbers and no total. Do not use it when the total is
+known and people jump between pages.
 
 Requirements (each proved by a test):
 
@@ -4737,30 +4740,37 @@ Requirements (each proved by a test):
 - R3: The size select changes v-model:size, can be replaced by the size slot, and is hidden when one page is enough (`tests/loadPager.test.ts`)
 - R4: Disabled turns every button off (`tests/loadPager.test.ts`)
 - R5: The count, the page buttons and the size select keep a clear gap from each other (`e2e/pager-gap.spec.ts`)
+- R6: In load more mode a cursor list grows with the button until hasMore is false, with a polite count of rows shown (`tests/loadPager.test.ts`)
+- R7: While loading the button keeps focus and ignores presses; when the focused button goes, focus moves to the count (`tests/loadPager.test.ts`)
 
-Accessibility: A named nav of buttons with aria-current on the current page and a polite page announcement; keyboard: Tab moves between the buttons and the size select; Enter or Space presses a button.
+Accessibility: A named nav of buttons with aria-current on the current page and a polite page announcement; in load more mode a polite count and a button that is aria-disabled while loading; keyboard: Tab moves between the buttons and the size select; Enter or Space presses a button.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
-| `total` | `number` |  | yes |
-| `sizes` | `readonly number[]` |  | yes |
+| `total` | `number` | `0` |  |
+| `sizes` | `readonly number[]` | (computed) |  |
 | `disabled` | `boolean` | `false` |  |
 | `visible` | `number` | `7` |  |
-| `page` | `number` |  | yes |
-| `size` | `number` |  | yes |
+| `mode` | `"pages" \| "more"` | `"pages"` |  |
+| `shown` | `number` | `0` |  |
+| `has-more` | `boolean` | `false` |  |
+| `loading` | `boolean` | `false` |  |
+| `page` | `number` | `1` |  |
+| `size` | `number` | `10` |  |
 
-Events: `update:page`, `update:size`
+Events: `loadMore`, `update:page`, `update:size`
 
 Slots: `size`
 
 Keyboard:
 
-- Tab: Retry, then the previous / next buttons and the rows-per-page select.
+- Tab: Retry, then the previous / next buttons and the rows-per-page select, then Load more.
 
 Accessibility:
 
 - A pending section is aria-busy and announces its label as a status; the spinner appears after 200 ms and stops with reduced motion.
 - An error is a role=alert with a 44 px Retry button. The pager is a labelled nav; the page number is a polite live region.
+- In load more mode the count of rows shown is a polite live region. The button stays focusable while loading (aria-disabled); when it goes away with the last rows, focus moves to the count.
 
 ## UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection
 

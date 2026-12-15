@@ -79,7 +79,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiListDashboard, UiListWidget, UiListState](#uilistdashboard-uilistwidget-uiliststate) | A grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message. | `UiListDashboard`, `UiListWidget`, `UiListState` |
 | [uiListConfigKey, useListText](#uilistconfigkey-uselisttext) | Every string of the list components, translatable once with a provided config over English defaults; Ukrainian and Russian sets ship opt-in. | `uiListConfigKey`, `useListText`, `DEFAULT_LIST_TEXT`, `LIST_TEXT_UK`, `LIST_TEXT_RU`, `fmt` |
 | [UiSelectionBar, UiAvatar](#uiselectionbar-uiavatar) | The header of a list with bulk selection (page checkbox, count, select all matching, bulk actions) and a round avatar of an image or initials. | `UiSelectionBar`, `UiAvatar` |
-| [UiLoadSection, UiListPager](#uiloadsection-uilistpager) | A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select under a list. | `UiLoadSection`, `UiListPager` |
+| [UiLoadSection, UiListPager](#uiloadsection-uilistpager) | A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list. | `UiLoadSection`, `UiListPager` |
 | [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection) | Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport. | `UiDataTable`, `UiColumnsMenu`, `UiLayoutToggle`, `UiSortChips`, `UiRowActions`, `UiLazySection` |
 | [UiAuditLog, useAuditLog](#uiauditlog-useauditlog) | The activity log every app shares, fed by a small cursor-based adapter: time in a given zone, who, action and item (a link when the app has a page for it), details on demand, facet filters with counts and a time range, and Load older entries. | `UiAuditLog`, `useAuditLog` |
 | [UiStatCard, UiSummaryChips, UiBusyOverlay](#uistatcard-uisummarychips-uibusyoverlay) | A figure with its label, counts that also filter, and a cover for a region that is working. | `UiStatCard`, `UiSummaryChips`, `UiBusyOverlay` |
@@ -5155,18 +5155,19 @@ const star = "M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9
 
 ## UiLoadSection, UiListPager
 
-A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select under a list.
+A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.
 
 Exports: `UiLoadSection`, `UiListPager`
 
 Keyboard:
 
-- Tab: Retry, then the previous / next buttons and the rows-per-page select.
+- Tab: Retry, then the previous / next buttons and the rows-per-page select, then Load more.
 
 Accessibility:
 
 - A pending section is aria-busy and announces its label as a status; the spinner appears after 200 ms and stops with reduced motion.
 - An error is a role=alert with a 44 px Retry button. The pager is a labelled nav; the page number is a polite live region.
+- In load more mode the count of rows shown is a polite live region. The button stays focusable while loading (aria-disabled); when it goes away with the last rows, focus moves to the count.
 
 `demo/examples/LoadPagerExample.vue`
 
@@ -5180,6 +5181,10 @@ const pending = ref(false);
 const error = ref("");
 const page = ref(1);
 const size = ref(10);
+
+// A cursor API gives some rows and, while there are more, where the next ones start. Here the cursor is an index.
+const events = ["Signed in", "Renamed a file", "Added a tag", "Shared a link", "Signed out", "Restored a file", "Removed a tag", "Signed in"];
+const shown = ref(3);
 </script>
 
 <template>
@@ -5193,6 +5198,10 @@ const size = ref(10);
     <p>The section's content.</p>
   </UiLoadSection>
   <UiListPager v-model:page="page" v-model:size="size" :total="95" :sizes="[10, 25, 50]" />
+  <ul aria-label="Recent events">
+    <li v-for="(event, i) in events.slice(0, shown)" :key="i">{{ event }}</li>
+  </ul>
+  <UiListPager mode="more" :shown="Math.min(shown, events.length)" :has-more="shown < events.length" @load-more="shown += 3" />
 </template>
 ```
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import "./shell/shell.css";
 import { fmt } from "./lists/listText";
@@ -11,12 +11,45 @@ import { useShellText } from "./shell/shellText";
  * window around the current one; 3 numbers on a phone, `visible` otherwise) and a rows-per-page select when `total`
  * exceeds the smallest size. `v-model:page` counts from 1; `v-model:size` is one of `sizes`. The `size` slot (scope
  * `{ size, sizes, disabled, update }`) replaces the select, for an app's own control. Changing the size is the page's cue
- * to go back to page 1 (it watches `size`). Targets are at least 44 px.
+ * to go back to page 1 (it watches `size`). Targets are at least 44 px. Numbered pages need `total`, `sizes`,
+ * `v-model:page` and `v-model:size`.
+ *
+ * `mode="more"` is for an API that pages by cursor and has no page numbers or total: the count of rows on screen
+ * (`shown`, a polite live region) and, while `hasMore`, a "Load more" button that emits `loadMore`. Set `loading` while
+ * the next rows are on the way: the button keeps focus, says it is loading and ignores presses. When the last rows
+ * arrive and the focused button goes away, focus moves to the count. The page keeps the cursor and the rows.
  */
-const props = withDefaults(defineProps<{ total: number; sizes: readonly number[]; disabled?: boolean; visible?: number }>(), { visible: 7 });
-const page = defineModel<number>("page", { required: true });
-const size = defineModel<number>("size", { required: true });
+const props = withDefaults(
+  defineProps<{
+    total?: number;
+    sizes?: readonly number[];
+    disabled?: boolean;
+    visible?: number;
+    mode?: "pages" | "more";
+    shown?: number;
+    hasMore?: boolean;
+    loading?: boolean;
+  }>(),
+  { total: 0, sizes: () => [], visible: 7, mode: "pages", shown: 0 },
+);
+const page = defineModel<number>("page", { default: 1 });
+const size = defineModel<number>("size", { default: 10 });
+const emit = defineEmits<{ loadMore: [] }>();
 const text = useShellText();
+const count = ref<HTMLElement>();
+const button = ref<HTMLButtonElement>();
+function loadMore(): void {
+  if (props.loading !== true) emit("loadMore");
+}
+// Runs before the DOM update, while the button that is about to go can still hold focus.
+watch(
+  () => props.hasMore,
+  async (more) => {
+    if (more === true || button.value === undefined || document.activeElement !== button.value) return;
+    await nextTick();
+    count.value?.focus();
+  },
+);
 const pages = computed(() => pageCount(props.total, size.value));
 const showSize = computed(() => props.total > Math.min(...props.sizes));
 const phone = ref(false);
@@ -58,7 +91,13 @@ function onSize(event: Event): void {
 </script>
 
 <template>
-  <div class="ui-pager">
+  <div v-if="mode === 'more'" class="ui-pager">
+    <span ref="count" class="ui-pager__rows" tabindex="-1" aria-live="polite">{{ fmt(shown === 1 ? text.pagerShownOne : text.pagerShown, { n: shown }) }}</span>
+    <button v-if="hasMore" ref="button" type="button" class="ui-pager__more" data-load-more :disabled="disabled === true" :aria-disabled="loading === true ? 'true' : undefined" @click="loadMore">
+      {{ loading === true ? text.busy : text.pagerLoadMore }}
+    </button>
+  </div>
+  <div v-else class="ui-pager">
     <span class="ui-pager__rows">{{ fmt(total === 1 ? text.pagerRowsOne : text.pagerRows, { n: total }) }}</span>
     <nav v-if="pages > 1" class="ui-pager__nav" :aria-label="text.pagerNav">
       <button type="button" class="ui-pager__btn" :disabled="disabled === true || page <= 1" :aria-label="text.pagerPrev" @click="page -= 1">‹</button>
