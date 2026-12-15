@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiNav` takes `initialOpen`: `"all"` (the default, unchanged) or `"current"`, which starts with only the current
+  page's group open. A choice remembered by `persistKey` wins, and a new current page opens its group without folding
+  the others.
 - `@evocaslab/ui/map`: `UiMap`, a themed map base over a tile URL and credit the app gives (dark mode, resize,
   translated zoom buttons), and `UiPointPicker`, which sets one point by click or keyboard. It needs the new optional
   peer `leaflet` (`^1.9.4`, and `@types/leaflet` to type-check); the root entry does not import it.

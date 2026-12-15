@@ -14,7 +14,9 @@ import { useShellText } from "./shell/shellText";
  * whole subtree and with any query string (`/lists` is current on `/lists?status=x` and `/lists/42/edit`), or where its
  * `activeFor` patterns say; the most specific entry wins and carries `aria-current="page"`. Entries the `can`
  * callback refuses are hidden (a refused child adds nothing to a count). Groups are collapsible (the one holding the
- * current entry opens; with `persistKey` each is remembered); `collapsed` is the icon rail: labels stay for assistive
+ * current entry opens; with `persistKey` each is remembered); `initialOpen: "current"` starts with only that group open
+ * (a remembered choice wins; a new current page opens its group and folds none; a group the user closed stays closed
+ * until the current page leaves it and comes back). `collapsed` is the icon rail: labels stay for assistive
  * tech and as the tooltip. An item may have one level of `items` (children): the link keeps navigating and a button
  * beside it opens the children (disclosure links, not an ARIA menu); the parent of the current child opens.
  * Counts roll up: a closed group, a parent with closed children and every group in the rail show the sum of the
@@ -33,8 +35,10 @@ const props = withDefaults(
     can?: (permission: string) => boolean;
     collapsed?: boolean;
     persistKey?: string | undefined;
+    /** Which groups start open when nothing is remembered; read once, when a group first shows. */
+    initialOpen?: "all" | "current";
   }>(),
-  { can: () => true, collapsed: false, persistKey: undefined },
+  { can: () => true, collapsed: false, persistKey: undefined, initialOpen: "all" },
 );
 const emit = defineEmits<{ navigate: [item: NavItem] }>();
 
@@ -48,6 +52,9 @@ const opened = reactive<Record<string, boolean>>({});
 const openItems = reactive<Record<string, boolean>>({});
 const root = ref<HTMLElement | null>(null);
 const groupIds = computed(() => new Set(shown.value.map((group) => group.id)));
+// Frozen at first sight: a group that stops being current must not fold by itself.
+const starts: Record<string, boolean> = {};
+const isOpen = (id: string): boolean => opened[id] ?? (starts[id] ??= props.initialOpen === "all" || currentGroup.value === id);
 
 watch(
   () => activeNavParentId(shown.value, props.url),
@@ -59,7 +66,7 @@ watch(
 
 // A single group has no header, so it is never closed; in the rail `rollUpBadges` closes everything itself.
 const rolled = computed(() =>
-  rollUpBadges(shown.value, (id) => (groupIds.value.has(id) ? flat.value || (opened[id] ?? true) : openItems[id] === true), props.collapsed),
+  rollUpBadges(shown.value, (id) => (groupIds.value.has(id) ? flat.value || isOpen(id) : openItems[id] === true), props.collapsed),
 );
 
 interface Mark {
@@ -189,7 +196,7 @@ function onKey(event: KeyboardEvent): void {
       </div>
       <component
         :is="flat ? 'div' : UiCollapsible"
-        v-bind="flat ? {} : { modelValue: opened[group.id] ?? true, reveal: currentGroup === group.id, persistKey: persistKey === undefined ? undefined : `${persistKey}.${group.id}`, headingLevel: 2 }"
+        v-bind="flat ? {} : { modelValue: isOpen(group.id), reveal: currentGroup === group.id, persistKey: persistKey === undefined ? undefined : `${persistKey}.${group.id}`, headingLevel: 2 }"
         @update:model-value="(value: boolean) => (opened[group.id] = value)"
       >
         <template v-if="!flat" #title>
