@@ -27,6 +27,9 @@ requirements:
   - id: R7
     text: With the loader off, busy keeps the app's mark and only sets aria-busy
     test: tests/shell.test.ts
+  - id: R8
+    text: A wordmark shows the logo only, keeps the name as its text alternative and stays within a phone's width
+    test: tests/shell.test.ts
 a11y:
   pattern: Text name beside a decorative logo; the environment is text, not only colour
   keyboard: Not focusable; wrap it in your own home link
