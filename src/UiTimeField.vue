@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref, useAttrs, useId, watch } from "vue";
 
 import { formatTime, parseTime, type HourCycle } from "./forms/timeFormat";
+import { useFieldRules } from "./forms/useFieldRules";
+import type { UiFieldRule } from "./forms/useFieldRules";
 import UiTextField from "./UiTextField.vue";
 
 /**
@@ -12,6 +14,9 @@ import UiTextField from "./UiTextField.vue";
  * browser's `<input type="time">`, whose 24h/AM-PM choice follows the browser locale and cannot be forced.
  * The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `name`, `required` and `disabled`
  * go to the input.
+ * `rules` (they get the canonical `HH:mm`) and `validateOn` work as on `UiTextField`. The field always joins a surrounding
+ * `<v-form>`, because typed text that is not a time must fail it; `validate()` and `resetValidation()` are exposed.
+ * `<v-form disabled>` and `readonly` apply to the input.
  */
 const props = withDefaults(
   defineProps<{
@@ -22,9 +27,13 @@ const props = withDefaults(
     hourCycle?: HourCycle | "native";
     /** Shown when the typed text is not a time. */
     invalidText?: string;
+    rules?: readonly UiFieldRule<string>[] | undefined;
+    validateOn?: string | undefined;
   }>(),
-  { hourCycle: "h23", invalidText: "Enter a time such as 21:05" },
+  { hourCycle: "h23", invalidText: "Enter a time such as 21:05", rules: undefined, validateOn: undefined },
 );
+defineOptions({ inheritAttrs: false });
+const attrs = useAttrs();
 const model = defineModel<string>({ default: "" });
 const ICON = "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16m.5-13H11v6l5.2 3.1.8-1.2-4.5-2.7z";
 
@@ -50,13 +59,41 @@ function commit(): void {
   model.value = parsed;
   text.value = formatTime(parsed, { hourCycle: cycle.value });
 }
-const problem = computed(() => (bad.value && props.error === undefined ? props.invalidText : props.error));
+const given = computed(() => (props.errors !== undefined && props.errors.length > 0 ? props.errors : props.error ? [props.error] : []));
+const problem = computed(() => (bad.value && given.value.length === 0 ? [props.invalidText] : given.value));
+const generated = `ui-time-${useId()}`;
+const id = typeof attrs.id === "string" ? attrs.id : generated;
+// Rules get the canonical value; typed text that is not a time is an outside message, so the form fails on it too.
+const checked = useFieldRules<string>(model, () => props.rules, {
+  id,
+  external: () => problem.value,
+  reset: () => {
+    model.value = "";
+    text.value = "";
+    bad.value = false;
+  },
+  validateOn: () => props.validateOn,
+});
+defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
+const fieldAttrs = computed(() => ({ ...attrs, id }));
 </script>
 
 <template>
-  <UiTextField v-if="native" v-model="model" type="time" :label="label" :hint="hint" :error="error" :errors="errors" :icon="ICON" />
+  <UiTextField
+    v-if="native"
+    v-bind="fieldAttrs"
+    v-model="model"
+    type="time"
+    :label="label"
+    :hint="hint"
+    :errors="checked.messages.value"
+    :invalid="checked.invalid.value"
+    :icon="ICON"
+    @focusout="checked.onFocusout"
+  />
   <UiTextField
     v-else
+    v-bind="fieldAttrs"
     v-model="text"
     type="text"
     inputmode="numeric"
@@ -64,10 +101,11 @@ const problem = computed(() => (bad.value && props.error === undefined ? props.i
     :placeholder="cycle === 'h12' ? 'h:mm AM' : 'HH:mm'"
     :label="label"
     :hint="hint"
-    :error="problem"
-    :errors="errors"
+    :errors="checked.messages.value"
+    :invalid="checked.invalid.value"
     :icon="ICON"
     @change="commit"
     @keydown.enter="commit"
+    @focusout="checked.onFocusout"
   />
 </template>

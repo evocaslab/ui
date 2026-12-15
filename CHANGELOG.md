@@ -15,6 +15,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `help` slot carries the format help; shell texts `import*`.
 - `UiPageHelp`: per-page help from one `PageHelp` definition (title, intro, sections): a top-bar help button and F1
   open a dialog with it, Esc closes it, a page without a definition shows no button; shell text `pageHelp`.
+- `UiPasswordField`, `UiQuantityField`, `UiTimeField` and `UiDateTimeField` take `rules` and `validate-on` and join a
+  `v-form` (`validate()`, `reset()`, v-model validity). Every shared field now follows `<v-form disabled>` and
+  `readonly` (own attribute wins). `.ui-multiselect__button` keeps its look under a broad
+  host `button` style.
 - The package is publishable to npm as `@evocaslab/ui` (`private` removed, repository, homepage, public access and
   provenance set); `release.yml` has a `publish` job behind the repository variable `PUBLISH_NPM`, and every PR runs
   `pnpm publish --dry-run`. Nothing is published yet. Source (`.ts`/`.vue`) ships as before.

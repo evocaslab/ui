@@ -1403,7 +1403,7 @@ Slots: `end`
 
 ### UiPasswordField
 
-A password field: a lock at the start and a reveal button at the end (practices/form-fields.md). It is masked at first; the button is a real `<button type="button">` named by what it will do ("Show the password" / "Hide the password"), at least 44 px wide, and the value hides again on Enter and when the surrounding form is submitted. Paste is never blocked. `autocomplete` is `current-password` for a sign-in; pass `autocomplete="new-password"` when the user creates or changes one. Same props, attributes and CSS variables as `UiTextField`. Texts come from `uiShellConfigKey`.
+A password field: a lock at the start and a reveal button at the end (practices/form-fields.md). It is masked at first; the button is a real `<button type="button">` named by what it will do ("Show the password" / "Hide the password"), at least 44 px wide, and the value hides again on Enter and when the surrounding form is submitted. Paste is never blocked. `autocomplete` is `current-password` for a sign-in; pass `autocomplete="new-password"` when the user creates or changes one. Same props, attributes and CSS variables as `UiTextField`. Texts come from `uiShellConfigKey`. `rules` and `validateOn` work as on `UiTextField`: inside a `<v-form>` the field registers with it, and `validate()` and `resetValidation()` are exposed.
 
 Usage: `<UiPasswordField>` (demo page: [UiTextField, UiPasswordField](examples.md#uitextfield-uipasswordfield)).
 
@@ -1435,6 +1435,8 @@ Rejected alternatives:
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
 | `icon` | `string \| undefined` |  |  |
+| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
 
 Events: `update:modelValue`
@@ -1458,7 +1460,7 @@ A quantity input: a comma or a dot, empty for "by eye", integer thousandths as t
 
 ### UiQuantityField
 
-A labelled quantity field: type a decimal with a comma or a dot (`1,5`, `0.25`), or step it with the − and + buttons or the Up and Down keys. The model is integer thousandths (`1500` for `1.5`, so `0.1 + 0.2` stays `0.3`) or `null` when the field is empty ("by eye"). The step is `quantityStep(unit)` whole units: 50 for g and ml, 1 for anything else; it never goes below 0. Text that is not a quantity (letters, a sign, more than three decimals) keeps the model as it was and shows the invalid-quantity text (shell text `quantityInvalid`) as the field's error; `error` wins over it. `v-model:invalid` is `true` exactly while the typed text is not a quantity (`false` once it parses or is empty, or after a step), so a form can block saving. `separator` sets the decimal mark the step buttons write. Other attributes (`name`, `required`, `disabled`, `placeholder`) go to the `<input>`; `disabled` also turns off the − and + buttons and the Up and Down keys.
+A labelled quantity field: type a decimal with a comma or a dot (`1,5`, `0.25`), or step it with the − and + buttons or the Up and Down keys. The model is integer thousandths (`1500` for `1.5`, so `0.1 + 0.2` stays `0.3`) or `null` when the field is empty ("by eye"). The step is `quantityStep(unit)` whole units: 50 for g and ml, 1 for anything else; it never goes below 0. Text that is not a quantity (letters, a sign, more than three decimals) keeps the model as it was and shows the invalid-quantity text (shell text `quantityInvalid`) as the field's error; `error` wins over it. `v-model:invalid` is `true` exactly while the typed text is not a quantity (`false` once it parses or is empty, or after a step), so a form can block saving. `separator` sets the decimal mark the step buttons write. Other attributes (`name`, `required`, `disabled`, `placeholder`) go to the `<input>`; `disabled` also turns off the − and + buttons and the Up and Down keys. `rules` (they get the model, `number | null`) and `validateOn` work as on `UiTextField`. The field always joins a surrounding `<v-form>`, because its own text can be wrong: that fails `validate()` and the form. `errors` is a list of messages that wins over `error`. `<v-form disabled>` and `readonly` apply as to `UiTextField`. `validate()` and `resetValidation()` are exposed.
 
 Usage: `<UiQuantityField>` (demo page: [UiQuantityField](examples.md#uiquantityfield)).
 
@@ -1486,6 +1488,9 @@ Accessibility: labelled text input with step buttons; keyboard: type the amount;
 | `unit` | `string` | `""` |  |
 | `hint` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `rules` | `readonly UiFieldRule<number \| null>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `separator` | `"." \| "` | `"."` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
 | `model-value` | `number \| any` | `null` |  |
@@ -2785,7 +2790,7 @@ Events: `update:modelValue`
 
 ### UiTimeField
 
-A time of day. The model is the canonical `HH:mm` (24h), `""` when empty, whatever the field shows. `hourCycle` (default `h23`) is the user's setting: `h23` shows 21:05, `h12` shows 9:05 PM. The field is a text input that parses what the user types (`930`, `9:30 pm`, `21`) on change and shows it back in the chosen cycle; text that is not a time marks the field invalid (`invalidText`) and leaves the model unchanged. `hourCycle="native"` keeps the browser's `<input type="time">`, whose 24h/AM-PM choice follows the browser locale and cannot be forced. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `name`, `required` and `disabled` go to the input.
+A time of day. The model is the canonical `HH:mm` (24h), `""` when empty, whatever the field shows. `hourCycle` (default `h23`) is the user's setting: `h23` shows 21:05, `h12` shows 9:05 PM. The field is a text input that parses what the user types (`930`, `9:30 pm`, `21`) on change and shows it back in the chosen cycle; text that is not a time marks the field invalid (`invalidText`) and leaves the model unchanged. `hourCycle="native"` keeps the browser's `<input type="time">`, whose 24h/AM-PM choice follows the browser locale and cannot be forced. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `name`, `required` and `disabled` go to the input. `rules` (they get the canonical `HH:mm`) and `validateOn` work as on `UiTextField`. The field always joins a surrounding `<v-form>`, because typed text that is not a time must fail it; `validate()` and `resetValidation()` are exposed. `<v-form disabled>` and `readonly` apply to the input.
 
 Usage: `<UiTimeField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
 
@@ -2820,13 +2825,15 @@ Rejected alternatives:
 | `errors` | `string[] \| undefined` |  |  |
 | `hour-cycle` | `HourCycle \| "native"` | `"h23"` |  |
 | `invalid-text` | `string` | `"Enter a time such as 21:05"` |  |
+| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
 
 Events: `update:modelValue`
 
 ### UiDateTimeField
 
-A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `""` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle="native"` keeps one browser `<input type="datetime-local">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step`, `name`, `required` and `disabled` go to the native input only.
+A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `""` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle="native"` keeps one browser `<input type="datetime-local">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step`, `name`, `required` and `disabled` go to the native input only. `rules` (they get the combined value, `""` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.
 
 Usage: `<UiDateTimeField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
 
@@ -2859,6 +2866,8 @@ Rejected alternatives:
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
 | `hour-cycle` | `HourCycle \| "native"` | `"h23"` |  |
+| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
 
 Events: `update:modelValue`
@@ -2890,7 +2899,8 @@ Accessibility: fieldset with legend, toggle buttons with aria-pressed; keyboard:
 | `palette` | `readonly ColorSwatch[]` | (computed) |  |
 | `label` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
-| `disabled` | `boolean` | `false` |  |
+| `disabled` | `boolean \| undefined` |  |  |
+| `readonly` | `boolean \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
 
 Events: `update:modelValue`

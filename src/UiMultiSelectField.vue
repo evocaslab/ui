@@ -5,7 +5,7 @@ import "./forms/fields.css";
 import "./forms/multiSelect.css";
 import type { UiSelectOption } from "./forms/select";
 import { useFieldPopover } from "./forms/useFieldPopover";
-import { useFieldRules } from "./forms/useFieldRules";
+import { useFieldRules, useFieldState } from "./forms/useFieldRules";
 import type { UiFieldRule } from "./forms/useFieldRules";
 import UiHelpHint from "./UiHelpHint.vue";
 
@@ -60,12 +60,14 @@ const attrs = useAttrs();
 const generated = `ui-multiselect-${useId()}`;
 const id = typeof attrs.id === "string" ? attrs.id : generated;
 const set = (name: string): boolean => attrs[name] !== undefined && attrs[name] !== false && attrs[name] !== null;
-const disabled = computed(() => set("disabled"));
+const state = useFieldState(attrs);
+const disabled = state.disabled;
+const readonly = state.readonly;
 const required = computed(() => set("required"));
 const name = computed(() => (typeof attrs.name === "string" ? attrs.name : undefined));
 const buttonAttrs = computed<Record<string, unknown>>(() => {
-  const { class: _class, style: _style, name: _name, required: _required, ...rest } = attrs;
-  return rest;
+  const { class: _class, style: _style, name: _name, required: _required, readonly: _readonly, ...rest } = attrs;
+  return state.apply(rest);
 });
 
 const chosen = computed(() => props.options.filter((option) => model.value.includes(option.value)));
@@ -105,7 +107,7 @@ const { popover, reveal } = useFieldPopover(open, panel, {
 const boxes = (): HTMLInputElement[] => [...(panel.value?.querySelectorAll<HTMLInputElement>("input:not([disabled])") ?? [])];
 
 function show(start: "chosen" | "last" = "chosen"): void {
-  if (disabled.value) return;
+  if (disabled.value || readonly.value) return;
   open.value = true;
   void nextTick(() => {
     reveal();
@@ -203,6 +205,7 @@ function onFocusout(event: FocusEvent): void {
         :aria-controls="open ? `${id}-panel` : undefined"
         :aria-invalid="isInvalid ? 'true' : undefined"
         :aria-required="required ? 'true' : undefined"
+        :aria-readonly="readonly ? 'true' : undefined"
         :aria-describedby="describedBy"
         @click="open ? hide(false) : show()"
         @keydown="onButtonKey"

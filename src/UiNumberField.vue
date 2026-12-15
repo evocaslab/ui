@@ -3,7 +3,7 @@ import { computed, onMounted, ref, useAttrs, useId, useTemplateRef, watch } from
 
 import { formatNumber, parseNumber, stepNumber } from "./forms/number";
 import "./forms/number.css";
-import { useFieldRules } from "./forms/useFieldRules";
+import { useFieldRules, useFieldState } from "./forms/useFieldRules";
 import type { UiFieldRule } from "./forms/useFieldRules";
 import { fmt } from "./lists/listText";
 import { useShellText } from "./shell/shellText";
@@ -129,8 +129,8 @@ onMounted(() => {
   if (element instanceof HTMLElement) element.addEventListener("focusout", checked.onFocusout);
 });
 
-const set = (name: string): boolean => attrs[name] !== undefined && attrs[name] !== false && attrs[name] !== null;
-const locked = computed(() => set("disabled") || set("readonly"));
+const state = useFieldState(attrs);
+const locked = computed(() => state.disabled.value || state.readonly.value);
 const atMin = computed(() => props.min !== undefined && current.value !== null && current.value <= props.min);
 const atMax = computed(() => props.max !== undefined && current.value !== null && current.value >= props.max);
 
@@ -188,10 +188,10 @@ const inputmode = computed(() => {
     @keydown="onKey"
   >
     <template v-if="steppers" #end>
-      <button type="button" class="ui-field__toggle" :aria-label="text.quantityDecrease" :disabled="set('disabled')" :aria-disabled="atMin ? 'true' : undefined" @click="step(-1)">
+      <button type="button" class="ui-field__toggle" :aria-label="text.quantityDecrease" :disabled="state.disabled.value" :aria-disabled="atMin ? 'true' : undefined" @click="step(-1)">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 13H5v-2h14z" /></svg>
       </button>
-      <button type="button" class="ui-field__toggle" :aria-label="text.quantityIncrease" :disabled="set('disabled')" :aria-disabled="atMax ? 'true' : undefined" @click="step(1)">
+      <button type="button" class="ui-field__toggle" :aria-label="text.quantityIncrease" :disabled="state.disabled.value" :aria-disabled="atMax ? 'true' : undefined" @click="step(1)">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z" /></svg>
       </button>
     </template>
