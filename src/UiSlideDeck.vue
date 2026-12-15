@@ -70,19 +70,22 @@ const trackStyle = computed(() => ({
   transform: `translateX(calc(${String(-current.value * 100)}% + ${String(swipe.offset.value)}px))`,
 }));
 
+/** The slide a key goes to, or undefined when the key means nothing here. */
+function keyTarget(key: string, shift: boolean): number | undefined {
+  if (key === "ArrowRight" || key === "PageDown" || (key === " " && !shift)) return current.value + 1;
+  if (key === "ArrowLeft" || key === "PageUp" || (key === " " && shift)) return current.value - 1;
+  if (key === "Home") return 0;
+  if (key === "End") return last.value;
+  return /^[1-9]$/.test(key) ? Number(key) - 1 : undefined;
+}
+
 function onKey(event: KeyboardEvent): void {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
-  // Keys typed in a control inside a slide keep their meaning there.
-  if (event.target instanceof Element && event.target.closest("input, select, textarea, [contenteditable='true']")) return;
-  const key = event.key;
-  // Space on a focused button or link activates it.
-  if (key === " " && event.target instanceof Element && event.target.closest("button, a[href]")) return;
-  let target: number | undefined;
-  if (key === "ArrowRight" || key === "PageDown" || (key === " " && !event.shiftKey)) target = current.value + 1;
-  else if (key === "ArrowLeft" || key === "PageUp" || (key === " " && event.shiftKey)) target = current.value - 1;
-  else if (key === "Home") target = 0;
-  else if (key === "End") target = last.value;
-  else if (/^[1-9]$/.test(key)) target = Number(key) - 1;
+  const origin = event.target instanceof Element ? event.target : null;
+  // Keys typed in a control inside a slide keep their meaning there; Space on a button or link activates it.
+  if (origin?.closest("input, select, textarea, [contenteditable='true']")) return;
+  if (event.key === " " && origin?.closest("button, a[href]")) return;
+  const target = keyTarget(event.key, event.shiftKey);
   if (target === undefined) return;
   event.preventDefault();
   go(target);
@@ -96,7 +99,6 @@ const announced = computed(() => fill(props.announcement, current.value + 1, pro
     ref="root"
     class="ui-slide-deck"
     :class="{ 'ui-slide-deck--dragging': swipe.dragging.value, 'ui-slide-deck--still': swipe.reducedMotion.value }"
-    role="region"
     aria-roledescription="carousel"
     :aria-label="label"
     tabindex="0"

@@ -120,10 +120,10 @@ describe("SwipeTracker", () => {
 
   it("moves on a sideways wheel once per cooldown and ignores a vertical one", () => {
     const { tracker, log } = setup();
-    expect(tracker.wheel(2, 80, 0, 400)).toBe(false);
-    expect(tracker.wheel(60, 4, 1000, 400)).toBe(true);
-    expect(tracker.wheel(60, 4, 1100, 400)).toBe(false);
-    expect(tracker.wheel(-60, 4, 1600, 400)).toBe(true);
+    expect(tracker.wheel({ x: 2, y: 80, t: 0 }, 400)).toBe(false);
+    expect(tracker.wheel({ x: 60, y: 4, t: 1000 }, 400)).toBe(true);
+    expect(tracker.wheel({ x: 60, y: 4, t: 1100 }, 400)).toBe(false);
+    expect(tracker.wheel({ x: -60, y: 4, t: 1600 }, 400)).toBe(true);
     expect(log.commits).toEqual(["next", "previous"]);
   });
 });

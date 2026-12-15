@@ -63,7 +63,6 @@ export const SWIPE_DEFAULTS = {
 export class SwipeTracker {
   private phase: Phase = "idle";
   private start: Point = { x: 0, y: 0, t: 0 };
-  private last: Point = { x: 0, y: 0, t: 0 };
   private longPressed = false;
   private longPressTimer: ReturnType<typeof setTimeout> | undefined;
   private lastWheel = Number.NEGATIVE_INFINITY;
@@ -96,7 +95,6 @@ export class SwipeTracker {
     this.clearTimer();
     this.phase = "pending";
     this.start = point;
-    this.last = point;
     this.longPressed = false;
     const delay = this.options.longPressMs ?? SWIPE_DEFAULTS.longPressMs;
     this.longPressTimer = setTimeout(() => {
@@ -109,7 +107,6 @@ export class SwipeTracker {
 
   move(point: Point): void {
     if (this.phase === "idle" || this.phase === "ignored") return;
-    this.last = point;
     const dx = point.x - this.start.x;
     const dy = point.y - this.start.y;
     if (this.phase === "pending") {
@@ -143,7 +140,8 @@ export class SwipeTracker {
   }
 
   /** A wheel step. Only a mostly sideways one counts, once per cooldown. Returns true when it moved. */
-  wheel(deltaX: number, deltaY: number, now: number, width: number): boolean {
+  wheel(step: Point, width: number): boolean {
+    const { x: deltaX, y: deltaY, t: now } = step;
     if (Math.abs(deltaX) <= Math.abs(deltaY)) return false;
     if (Math.abs(deltaX) < Math.min(this.thresholdFor(width), 30)) return false;
     if (now - this.lastWheel < (this.options.wheelCooldownMs ?? SWIPE_DEFAULTS.wheelCooldownMs)) return false;

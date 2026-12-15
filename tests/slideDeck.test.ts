@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { nextTick, ref } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 
 import { UiSlideDeck } from "../src";
 import { cleanup, mountAttached, runAxe, settleAxe, vuetify } from "./helpers";
@@ -13,25 +13,32 @@ afterEach(async () => {
 
 const titles = ["One", "Two", "Three", "Four"];
 
-function mountDeck(props: Record<string, unknown> = {}) {
+function mountDeck() {
   const model = ref(0);
-  const wrapper = mountAttached(UiSlideDeck, {
-    props: {
-      label: "Tour",
-      slides: titles,
-      modelValue: model.value,
-      "onUpdate:modelValue": (value: number) => {
-        model.value = value;
-        void wrapper.setProps({ modelValue: value });
-      },
-      ...props,
-    },
-    slots: { slide: `<template #slide="{ title }"><p>Body of {{ title }}</p></template>` },
-    global: { plugins: [vuetify()] },
+  const longpresses = ref(0);
+  // A small parent that holds the v-model, as a real consumer does.
+  const host = defineComponent({
+    render: () =>
+      h(
+        UiSlideDeck,
+        {
+          label: "Tour",
+          slides: titles,
+          modelValue: model.value,
+          "onUpdate:modelValue": (value: number) => {
+            model.value = value;
+          },
+          onLongpress: () => {
+            longpresses.value += 1;
+          },
+        },
+        { slide: ({ title }: { title: string }) => h("p", `Body of ${title}`) },
+      ),
   });
+  const wrapper = mountAttached(host, { global: { plugins: [vuetify()] } });
   const root = wrapper.get(".ui-slide-deck").element as HTMLElement;
   root.getBoundingClientRect = () => ({ left: 0, width: 400, top: 0, height: 200, right: 400, bottom: 200, x: 0, y: 0, toJSON: () => ({}) });
-  return { wrapper, model, root };
+  return { wrapper, model, longpresses, root };
 }
 
 function pointer(root: HTMLElement, type: string, x: number, y = 20): void {
@@ -141,10 +148,10 @@ describe("UiSlideDeck", () => {
   });
 
   it("emits longpress for a still press", async () => {
-    const { wrapper, root } = mountDeck();
+    const { longpresses, root } = mountDeck();
     pointer(root, "pointerdown", 200);
     await new Promise((done) => setTimeout(done, 560));
-    expect(wrapper.emitted("longpress")).toHaveLength(1);
+    expect(longpresses.value).toBe(1);
     pointer(root, "pointerup", 200);
   });
 

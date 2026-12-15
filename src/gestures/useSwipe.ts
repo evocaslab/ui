@@ -1,6 +1,6 @@
 import { onBeforeUnmount, ref, watch, type Ref } from "vue";
 
-import { SwipeTracker, type SwipeHandlers, type SwipeOptions } from "./swipeTracker";
+import { SwipeTracker, type Point, type SwipeHandlers, type SwipeOptions } from "./swipeTracker";
 
 /** Controls a press on these keeps its own meaning: a tap on a link or a button is never a "next" tap. */
 const INTERACTIVE = "a[href], button, input, select, textarea, summary, [role='button'], [contenteditable='true']";
@@ -18,6 +18,65 @@ export interface Swipe {
   reducedMotion: Ref<boolean>;
 }
 
+const prefersReducedMotion = (): boolean =>
+  typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    : false;
+
+const point = (event: PointerEvent): Point => ({ x: event.clientX, y: event.clientY, t: event.timeStamp });
+
+/** Feeds one element's pointer and wheel events to a tracker; returns the function that removes them again. */
+function listen(element: HTMLElement, tracker: SwipeTracker, ignore: string): () => void {
+  let pointerId: number | undefined;
+  const ignored = (event: Event): boolean => event.target instanceof Element && event.target.closest(ignore) !== null;
+
+  const onDown = (event: PointerEvent): void => {
+    if (pointerId !== undefined || (event.pointerType === "mouse" && event.button !== 0) || ignored(event)) return;
+    pointerId = event.pointerId;
+    tracker.down(point(event));
+  };
+  const onMove = (event: PointerEvent): void => {
+    if (event.pointerId !== pointerId) return;
+    const wasDragging = tracker.dragging;
+    tracker.move(point(event));
+    if (!wasDragging && tracker.dragging) {
+      try {
+        element.setPointerCapture(event.pointerId);
+      } catch {
+        // A pointer that is already gone cannot be captured; the drag still works inside the element.
+      }
+    }
+  };
+  const onUp = (event: PointerEvent): void => {
+    if (event.pointerId !== pointerId) return;
+    pointerId = undefined;
+    const rect = element.getBoundingClientRect();
+    tracker.up(point(event), rect.width, rect.left);
+  };
+  const onCancel = (event: PointerEvent): void => {
+    if (event.pointerId !== pointerId) return;
+    pointerId = undefined;
+    tracker.cancel();
+  };
+  const onWheel = (event: WheelEvent): void => {
+    const step = { x: event.deltaX, y: event.deltaY, t: event.timeStamp };
+    if (tracker.wheel(step, element.getBoundingClientRect().width)) event.preventDefault();
+  };
+
+  element.addEventListener("pointerdown", onDown);
+  element.addEventListener("pointermove", onMove);
+  element.addEventListener("pointerup", onUp);
+  element.addEventListener("pointercancel", onCancel);
+  element.addEventListener("wheel", onWheel, { passive: false });
+  return () => {
+    element.removeEventListener("pointerdown", onDown);
+    element.removeEventListener("pointermove", onMove);
+    element.removeEventListener("pointerup", onUp);
+    element.removeEventListener("pointercancel", onCancel);
+    element.removeEventListener("wheel", onWheel);
+  };
+}
+
 /**
  * Horizontal swipe gestures on one element, on pointer events (touch, pen and mouse): a drag that follows the pointer
  * with resistance where there is nothing further, a far or fast flick that commits, a tap in the left or right third, a
@@ -31,11 +90,11 @@ export function useSwipe(
 ): Swipe {
   const offset = ref(0);
   const dragging = ref(false);
-  const reducedMotion = ref(
-    typeof window !== "undefined" && typeof window.matchMedia === "function"
-      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      : false,
-  );
+  const reducedMotion = ref(prefersReducedMotion());
+  const rest = (): void => {
+    dragging.value = false;
+    offset.value = 0;
+  };
 
   const tracker = new SwipeTracker(
     {
@@ -46,89 +105,30 @@ export function useSwipe(
         handlers.onDrag?.(value);
       },
       onCommit: (direction) => {
-        dragging.value = false;
-        offset.value = 0;
+        rest();
         handlers.onCommit?.(direction);
       },
       onCancel: () => {
-        dragging.value = false;
-        offset.value = 0;
+        rest();
         handlers.onCancel?.();
       },
     },
     options,
   );
 
-  const ignored = (event: Event): boolean => {
-    const node = event.target;
-    return node instanceof Element && node.closest(options.ignore ?? INTERACTIVE) !== null;
-  };
-  const point = (event: PointerEvent) => ({ x: event.clientX, y: event.clientY, t: event.timeStamp });
-  let pointerId: number | undefined;
-
-  const onDown = (event: PointerEvent): void => {
-    if (pointerId !== undefined || (event.pointerType === "mouse" && event.button !== 0) || ignored(event)) return;
-    pointerId = event.pointerId;
-    tracker.down(point(event));
-  };
-  const onMove = (event: PointerEvent): void => {
-    if (event.pointerId !== pointerId) return;
-    const wasDragging = tracker.dragging;
-    tracker.move(point(event));
-    if (!wasDragging && tracker.dragging) {
-      try {
-        target.value?.setPointerCapture(event.pointerId);
-      } catch {
-        // A pointer that is already gone cannot be captured; the drag still works inside the element.
-      }
-    }
-  };
-  const onUp = (event: PointerEvent): void => {
-    if (event.pointerId !== pointerId) return;
-    pointerId = undefined;
-    const rect = target.value?.getBoundingClientRect();
-    tracker.up(point(event), rect?.width ?? 0, rect?.left ?? 0);
-  };
-  const onCancel = (event: PointerEvent): void => {
-    if (event.pointerId !== pointerId) return;
-    pointerId = undefined;
-    tracker.cancel();
-  };
-  const onWheel = (event: WheelEvent): void => {
-    const width = target.value?.getBoundingClientRect().width ?? 0;
-    if (tracker.wheel(event.deltaX, event.deltaY, event.timeStamp, width)) event.preventDefault();
-  };
-
+  let detach: (() => void) | undefined;
+  // `sync`: the listeners exist as soon as the element does, not a tick later.
   watch(
     target,
-    (element, previous) => {
-      if (previous) {
-        previous.removeEventListener("pointerdown", onDown);
-        previous.removeEventListener("pointermove", onMove);
-        previous.removeEventListener("pointerup", onUp);
-        previous.removeEventListener("pointercancel", onCancel);
-        previous.removeEventListener("wheel", onWheel);
-      }
-      if (element) {
-        element.addEventListener("pointerdown", onDown);
-        element.addEventListener("pointermove", onMove);
-        element.addEventListener("pointerup", onUp);
-        element.addEventListener("pointercancel", onCancel);
-        element.addEventListener("wheel", onWheel, { passive: false });
-      }
+    (element) => {
+      detach?.();
+      detach = element ? listen(element, tracker, options.ignore ?? INTERACTIVE) : undefined;
     },
     { immediate: true, flush: "sync" },
   );
   onBeforeUnmount(() => {
     tracker.cancel();
-    const element = target.value;
-    if (element) {
-      element.removeEventListener("pointerdown", onDown);
-      element.removeEventListener("pointermove", onMove);
-      element.removeEventListener("pointerup", onUp);
-      element.removeEventListener("pointercancel", onCancel);
-      element.removeEventListener("wheel", onWheel);
-    }
+    detach?.();
   });
 
   return { offset, dragging, reducedMotion };
