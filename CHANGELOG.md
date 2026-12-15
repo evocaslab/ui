@@ -9,7 +9,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Added
 
 - Security panel fit: `UiMethod.created: true` marks a method set up with an unknown date (the row says "Set up", no
-  date; shell text `credMethodSetUp`); `UiTotpSetup` takes `bare` (no form, no button, so it fits inside `UiAuthCard`
+  date; it reuses the shell text `credMethodSetUp`); `UiTotpSetup` takes `bare` (no form, no button, so it fits inside `UiAuthCard`
   or `UiFormDialog` and the host's form submits; `v-model:code` still works); `UiSecurityPanel` takes
   `recoveryCodesLeft` (shows "Unused recovery codes: N" without the codes) and emits `revoke-others` from a "Sign out
   all other devices" button under the sessions list (shell texts `secRecoveryLeft`, `secSessionsRevokeOthers`).

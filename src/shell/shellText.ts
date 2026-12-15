@@ -310,7 +310,6 @@ export interface ShellText {
   credLastWay: string;
   credMethodNotSet: string;
   credMethodSetUp: string;
-  credMethodSetUp: string;
   credMethodSetUpFor: string;
   credAddSecond: string;
   credEnrol: string;
@@ -662,7 +661,6 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   credRemoveFor: "Remove {n}",
   credLastWay: "This is your only way to sign in. Add a password or another passkey before you remove it.",
   credMethodNotSet: "Not set up",
-  credMethodSetUp: "Set up",
   credMethodSetUp: "Set up",
   credMethodSetUpFor: "Set up {n}",
   credAddSecond: "You have one passkey. Add a second one so losing a device does not lock you out.",
