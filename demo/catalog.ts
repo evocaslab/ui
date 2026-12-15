@@ -18,6 +18,9 @@ export interface PropDoc {
 export interface ComponentDoc {
   name: string;
   purpose: string;
+  /** From the lines `Use instead of: …` and `Never combine with: …` of the doc comment. */
+  useInsteadOf: string[];
+  neverCombineWith: string[];
   props: PropDoc[];
   events: string[];
   slots: string[];
@@ -167,9 +170,16 @@ export function tsTypes(source: string, file: string): Map<string, string> {
   return types;
 }
 
-function purpose(source: string): string {
+const HINT = /^(Use instead of|Never combine with):\s*(.+)$/;
+
+/** The doc comment of the file: its text as the purpose, and its composition hint lines (convention: docs/README.md). */
+function docComment(source: string): { purpose: string; useInsteadOf: string[]; neverCombineWith: string[] } {
   const block = /\/\*\*([\s\S]*?)\*\//.exec(source)?.[1] ?? "";
-  return block.replaceAll(/^\s*\* ?/gm, "").replaceAll(/\s+/g, " ").trim();
+  const lines = block.split("\n").map((line) => line.replace(/^\s*\* ?/, "").trim());
+  const hints = lines.map((line) => HINT.exec(line));
+  const of = (kind: string): string[] => hints.flatMap((hint) => (hint?.[1] === kind && hint[2] ? [hint[2]] : []));
+  const text = lines.filter((_, i) => hints[i] === null).join(" ").replaceAll(/\s+/g, " ").trim();
+  return { purpose: text, useInsteadOf: of("Use instead of"), neverCombineWith: of("Never combine with") };
 }
 
 function slotsOf(source: string): string[] {
@@ -200,7 +210,8 @@ export function componentDoc(name: string): ComponentDoc | undefined {
       };
     });
   const emits = Array.isArray(component.emits) ? component.emits : Object.keys(component.emits ?? {});
-  return { name, purpose: purpose(source), props, events: emits, slots: slotsOf(source), why: whyOf(name) };
+  const { purpose, useInsteadOf, neverCombineWith } = docComment(source);
+  return { name, purpose, useInsteadOf, neverCombineWith, props, events: emits, slots: slotsOf(source), why: whyOf(name) };
 }
 
 /** The components a page exports (plain functions and types are not components). */
