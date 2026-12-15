@@ -14,6 +14,9 @@ export default defineConfig({
   // The built demo is served (one bundle, not hundreds of module requests), so a host network change cannot abort a
   // module in flight and leave a page without `.v-main` (net::ERR_NETWORK_CHANGED).
   workers: 4,
+  // One retry (HQ practices/testing.md): a spec that passes on it is reported "flaky" in the summary and goes into
+  // docs/FLAKY_TESTS.md; two failures block.
+  retries: 1,
   timeout: 60_000,
   expect: { timeout: 30_000 },
   reporter: [["list"]],

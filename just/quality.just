@@ -20,6 +20,11 @@ q-e2e:
 q-e2e-full:
     uv run --script scripts/quality/e2e.py full
 
+# The quarantined browser specs (flaky ones, left out of the landing set); never fails
+[group('quality')]
+q-e2e-quarantine:
+    uv run --script scripts/quality/e2e.py quarantine
+
 # Bulwark static scan with the public profile; one result line, findings are fixed or recorded in docs/security.md
 [group('quality')]
 q-bulwark *args:

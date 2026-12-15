@@ -78,6 +78,21 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^demo/(src/|registry|search|catalog)", ("docs-nav", "site-header", "example-popups")),
 )
 
+# Pages of the slow `visual` suite that show a release's own data (CHANGELOG.md, the package version): a changed path
+# runs only these shots at the landing, so a release cannot turn main's `e2e` red on a stale baseline.
+VISUAL_SPEC: Final[str] = "visual"
+SHOT_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
+    (
+        r"^(CHANGELOG\.md|package\.json|demo/changelog\.ts|demo/src/ChangelogPage\.vue)$",
+        ("changelog", "home", "getting-started"),
+    ),
+)
+
+# The quarantine lane (HQ practices/testing.md): a spec failing over 10 % of runs is listed here with its backlog item
+# and date. It is left out of the landing set, `just q-e2e-quarantine` still runs it, and the list has a cap.
+QUARANTINE: Final[dict[str, str]] = {}
+QUARANTINE_CAP: Final[int] = 3
+
 _OWN_SPEC: Final[re.Pattern[str]] = re.compile(r"^e2e/([\w-]+)\.spec\.ts")
 _WORKFLOW: Final[str] = "check.yml"
 _LEG_PREFIX: Final[str] = "e2e ("
@@ -99,7 +114,17 @@ def select(changed: Iterable[str]) -> list[str]:
         for pattern, specs in PATH_MAP:
             if re.search(pattern, path):
                 chosen.update(specs)
-    return sorted(chosen)
+    return sorted(chosen - QUARANTINE.keys())
+
+
+def select_shots(changed: Iterable[str]) -> list[str]:
+    """Page slugs of the visual suite whose screenshot the changed paths can move."""
+    slugs: set[str] = set()
+    for path in changed:
+        for pattern, pages in SHOT_MAP:
+            if re.search(pattern, path):
+                slugs.update(pages)
+    return sorted(slugs)
 
 
 def leg_verdict(jobs: Iterable[tuple[str, str]]) -> bool | None:
@@ -146,9 +171,17 @@ def _record(tree: str) -> Path:
     return Path(common) / "quality-passed" / f"e2e-{tree}"
 
 
-def _playwright(specs: Sequence[str]) -> int:
+def _playwright(specs: Sequence[str], *extra: str) -> int:
     files = [f"e2e/{name}.spec.ts" for name in specs]
-    return subprocess.run(["pnpm", "exec", "playwright", "test", *files], check=False).returncode  # noqa: S603, S607 - pnpm from PATH, no shell
+    return subprocess.run(["pnpm", "exec", "playwright", "test", *files, *extra], check=False).returncode  # noqa: S603, S607 - pnpm from PATH, no shell
+
+
+def _playwright_shots(shots: Sequence[str]) -> int:
+    """The visual shots of these pages only (their titles are "<slug> matches the baseline"); 0 when there are none."""
+    if not shots:
+        return 0
+    pattern = f"(?:{'|'.join(re.escape(slug) for slug in shots)}) matches"
+    return _playwright([VISUAL_SPEC], "--grep", pattern)
 
 
 app = typer.Typer(add_completion=False, no_args_is_help=True, help="Browser tests by tier.")
@@ -158,7 +191,11 @@ app = typer.Typer(add_completion=False, no_args_is_help=True, help="Browser test
 def list_specs() -> None:
     """Print the specs `run` would run."""
     changed = _changed()
-    typer.echo("full suite (no merge base with origin/main)" if changed is None else "\n".join(select(changed)))
+    if changed is None:
+        typer.echo("full suite (no merge base with origin/main)")
+        return
+    typer.echo("\n".join(select(changed)))
+    typer.echo("\n".join(f"{VISUAL_SPEC} shot: {slug}" for slug in select_shots(changed)))
 
 
 @app.command()
@@ -166,8 +203,22 @@ def run() -> None:
     """Run the smoke journeys and the specs mapped to the changed paths."""
     changed = _changed()
     specs = [] if changed is None else select(changed)
+    shots = [] if changed is None else select_shots(changed)
     typer.echo(f"e2e: {', '.join(specs) if specs else 'full suite (no merge base with origin/main)'}")
-    raise typer.Exit(_playwright(specs))
+    if shots:
+        typer.echo(f"e2e: visual shots of {', '.join(shots)}")
+    code = _playwright(specs)
+    raise typer.Exit(code or _playwright_shots(shots))
+
+
+@app.command()
+def quarantine() -> None:
+    """Run the quarantined specs; never blocks (exit 0), so a fixed one shows as green here."""
+    if not QUARANTINE:
+        typer.echo("e2e quarantine: empty")
+        return
+    typer.echo(f"e2e quarantine: {', '.join(QUARANTINE)}")
+    _ = _playwright(list(QUARANTINE))
 
 
 @app.command()
