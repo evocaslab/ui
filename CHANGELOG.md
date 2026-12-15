@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiPasswordField`, `UiQuantityField`, `UiTimeField` and `UiDateTimeField` take `rules` and `validate-on` and join a
+  `v-form` (`validate()`, `reset()`, v-model validity). Every shared field now follows `<v-form disabled>` and
+  `readonly` (own attribute wins). `.ui-multiselect__button` keeps its look under a broad
+  host `button` style.
 - The package is publishable to npm as `@evocaslab/ui` (`private` removed, repository, homepage, public access and
   provenance set); `release.yml` has a `publish` job behind the repository variable `PUBLISH_NPM`, and every PR runs
   `pnpm publish --dry-run`. Nothing is published yet. Source (`.ts`/`.vue`) ships as before.

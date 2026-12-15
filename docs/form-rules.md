@@ -3,7 +3,9 @@
 The shared fields take the `rules` array of a Vuetify input, join a surrounding `<v-form>` and need no Vuetify without
 one. Demo page: `field-rules`.
 
-Fields with `rules`: `UiTextField`, `UiSelectField`, `UiMultiSelectField`, `UiNumberField`, `UiDateField`.
+Fields with `rules`: `UiTextField`, `UiSelectField`, `UiMultiSelectField`, `UiNumberField`, `UiDateField`,
+`UiPasswordField`, `UiQuantityField`, `UiTimeField`, `UiDateTimeField`. A quantity or time field whose own text is no
+quantity or time fails the form too.
 
 ## A rule
 
@@ -50,7 +52,9 @@ async function submit(): Promise<void> {
 `form.reset()` empties the fields; `form.resetValidation()` only forgets the messages. Shared fields and Vuetify inputs
 work in the same form, so a form can move one field at a time.
 
-Not covered: `<v-form disabled>` and `readonly` do not reach the shared fields; pass the attribute to each.
+`<v-form disabled>` and `<v-form readonly>` reach every shared field; a field's own
+`disabled` or `readonly` attribute, also `false`, wins over the form. A readonly select or multi-select keeps its value
+and does not open.
 
 ## Without a form
 

@@ -179,6 +179,29 @@ function ruleState<T>(
   return { isValid, messages, error, invalid, check: runs.check, forget };
 }
 
+export interface UiFieldState {
+  /** Whether the field is off: its own `disabled` attribute when set, else the surrounding `<v-form disabled>`. */
+  disabled: ComputedRef<boolean>;
+  /** Whether the field only shows its value: its own `readonly` when set, else `<v-form readonly>`. */
+  readonly: ComputedRef<boolean>;
+  /** The attributes for the field's control: `rest` with `disabled`/`readonly` filled in from the form when `rest` has none. */
+  apply: (rest: Record<string, unknown>) => Record<string, unknown>;
+}
+
+/** `disabled` and `readonly` of a field, as Vuetify's inputs take them from a surrounding `<v-form>` unless the field says otherwise. */
+export function useFieldState(attrs: Record<string, unknown>): UiFieldState {
+  const form = inject<{ isDisabled?: Ref<boolean | null>; isReadonly?: Ref<boolean | null> } | null>(Symbol.for("vuetify:form"), null);
+  const flag = (own: unknown, inherited: boolean | null | undefined): boolean => (own === undefined ? inherited === true : own !== false && own !== null);
+  const disabled = computed(() => flag(attrs.disabled, form?.isDisabled?.value));
+  const readonly = computed(() => flag(attrs.readonly, form?.isReadonly?.value));
+  const apply = (rest: Record<string, unknown>): Record<string, unknown> => ({
+    ...rest,
+    ...(rest.disabled === undefined && disabled.value ? { disabled: true } : {}),
+    ...(rest.readonly === undefined && readonly.value ? { readonly: true } : {}),
+  });
+  return { disabled, readonly, apply };
+}
+
 export function useFieldRules<T>(
   value: MaybeRefOrGetter<T>,
   rules: MaybeRefOrGetter<readonly UiFieldRule<T>[] | undefined>,

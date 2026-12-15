@@ -4,7 +4,7 @@ import { computed, useAttrs, useId } from "vue";
 import "./forms/fields.css";
 import { FIELD_KINDS } from "./forms/fieldKinds";
 import type { FieldKind } from "./forms/fieldKinds";
-import { useFieldRules } from "./forms/useFieldRules";
+import { useFieldRules, useFieldState } from "./forms/useFieldRules";
 import type { UiFieldRule } from "./forms/useFieldRules";
 import UiHelpHint from "./UiHelpHint.vue";
 
@@ -78,6 +78,7 @@ const checked = useFieldRules(model, () => props.rules, {
   register: props.rules !== undefined,
 });
 const messages = checked.messages;
+const state = useFieldState(attrs);
 defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
 const floated = computed(() => model.value !== "" || attrs.placeholder !== undefined);
 const isInvalid = computed(() => props.invalid || checked.invalid.value);
@@ -87,7 +88,8 @@ const describedBy = computed(() => {
   return ids.length > 0 ? ids.join(" ") : undefined;
 });
 const inputAttrs = computed<Record<string, unknown>>(() => {
-  const { class: _class, style: _style, ...rest } = attrs;
+  const { class: _class, style: _style, ...own } = attrs;
+  const rest = state.apply(own);
   if (props.multiline === true) return { rows: props.rows, ...rest };
   return {
     type: spec.value.type,
