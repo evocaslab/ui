@@ -11,6 +11,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiCollapsible](#uicollapsible) | A disclosure section: a real button, the region it controls, optional heading, lazy body and memory. | `UiCollapsible` |
 | [UiAccordion](#uiaccordion) | An exclusive group of collapsibles: opening one closes the others; v-model is the open name. | `UiAccordion` |
 | [useDisclosure](#usedisclosure) | The state and ARIA wiring alone, for a custom shell such as a table row that expands. | `useDisclosure` |
+| [UiSlideDeck](#uislidedeck) | Slides one at a time with dots, keys and swipe gestures (drag, flick, tap zones, long press, sideways wheel), as an accessible carousel. | `UiSlideDeck` |
 | [UiNav, UiNavDrawer](#uinav-uinavdrawer) | The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string. | `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId` |
 | [UiAppShell, UiNavFooter](#uiappshell-uinavfooter) | One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens. | `UiAppShell`, `UiNavFooter` |
 | [UiTabBar](#uitabbar) | The bottom tab bar of a phone app: links with the current one marked, an optional raised centre action with its own name, 44 px targets and safe-area padding. UiAppShell shows it in its tabbar slot below its breakpoint. | `UiTabBar` |
@@ -252,6 +253,48 @@ const row = useDisclosure({ persistKey: "demo.disclosure.row" });
     </tbody>
   </table>
   <button type="button" @click="row.reveal()">reveal() from code</button>
+</template>
+```
+
+## UiSlideDeck
+
+Slides one at a time with dots, keys and swipe gestures (drag, flick, tap zones, long press, sideways wheel), as an accessible carousel.
+
+Exports: `UiSlideDeck`, `useSwipe`, `SwipeTracker`
+
+Keyboard:
+
+- Tab reaches the deck; Right arrow, Page Down or Space go to the next slide, Left arrow, Page Up or Shift+Space to the previous.
+- Home and End jump to the first and last slide; the digits 1 to 9 jump to that slide.
+- The dots and the previous and next buttons are real buttons in the tab order.
+
+Accessibility:
+
+- The deck is a region with aria-roledescription="carousel"; each slide is a group with aria-roledescription="slide" named "N of M: title".
+- The slide in view is announced politely when it changes; slides out of view are inert.
+- Dots, buttons and the keys are the same moves as the gestures, so nothing needs a finger; targets are at least 44 px.
+- Vertical scrolling stays with the browser (touch-action: pan-y); with reduced motion the slides change without sliding; on print every slide shows, one per page.
+
+`demo/examples/SlideDeckExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiSlideDeck } from "@evocaslab/ui";
+
+const titles = ["Welcome", "Lists", "Forms", "Done"];
+const index = ref(0);
+const pressed = ref(false);
+</script>
+
+<template>
+  <UiSlideDeck v-model="index" label="What's new" :slides="titles" @longpress="pressed = true">
+    <template #slide="{ title, index: n }">
+      <h3 data-demo-state="slide-title">{{ title }}</h3>
+      <p>Slide {{ n + 1 }}. Swipe, tap the left or right third, use the arrow keys, or press a dot.</p>
+    </template>
+  </UiSlideDeck>
+  <p>Slide in view: {{ index + 1 }}. <span v-if="pressed">Long press seen.</span></p>
 </template>
 ```
 

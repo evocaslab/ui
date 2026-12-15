@@ -272,6 +272,11 @@ export { applyViewPin, parseViewPin, viewPinAccess, viewPinLocation } from "./sh
 export type { ViewPin } from "./shell/viewPins";
 export { default as UiCopyButton } from "./UiCopyButton.vue";
 export { default as UiExternalLink } from "./UiExternalLink.vue";
+export { default as UiSlideDeck } from "./UiSlideDeck.vue";
+export { useSwipe } from "./gestures/useSwipe";
+export type { Swipe, UseSwipeOptions } from "./gestures/useSwipe";
+export { SwipeTracker } from "./gestures/swipeTracker";
+export type { Point, SwipeDirection, SwipeHandlers, SwipeOptions } from "./gestures/swipeTracker";
 export { default as UiTooltip } from "./UiTooltip.vue";
 export { default as UiHelpHint } from "./UiHelpHint.vue";
 export type { HelpMedia } from "./helpMedia";
