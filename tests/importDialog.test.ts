@@ -95,6 +95,19 @@ describe("UiImportDialog", () => {
     expect(open.value).toBe(true);
   });
 
+  it("closes with Cancel and with Esc when nothing is running", async () => {
+    const { open } = mountDialog(() => Promise.resolve({ rows: 1, errors: [] }));
+    await flushPromises();
+    document.querySelector<HTMLButtonElement>("[data-testid=import-cancel]")?.click();
+    await flushPromises();
+    expect(open.value).toBe(false);
+    open.value = true;
+    await flushPromises();
+    document.querySelector(".v-overlay__content")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await flushPromises();
+    expect(open.value).toBe(false);
+  });
+
   it("shows the format help slot above the field and passes axe", async () => {
     mountDialog(() => Promise.resolve({ rows: 2, errors: [{ row: 1, message: "Bad." }] }));
     await flushPromises();

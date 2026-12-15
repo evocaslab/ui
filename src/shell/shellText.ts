@@ -510,7 +510,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   guideHideLabel: "Hide the guide: {n}",
   guideMore: "Read the full guide",
   pageHelp: "Help for this page",
-  importFile: "File to import",
+  importFile: "File",
   importChecking: "Checking the file. Nothing is imported yet.",
   importClean: "No problems found in {n} rows. Nothing is imported until you press Import.",
   importProblems: "{n} problem found. Nothing was imported. | {n} problems found. Nothing was imported.",

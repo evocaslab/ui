@@ -3158,7 +3158,7 @@ Accessibility: WAI-ARIA APG modal dialog with a polite status line and a list of
 Rejected alternatives:
 
 - import with a report afterwards: a half-written import is hard to undo
-- a generic CSV parser in the library: the formats and rules belong to the app
+- a generic CSV parser in the library: the formats and rules belong to the app, which supplies check and importer
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |

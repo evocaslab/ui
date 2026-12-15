@@ -25,7 +25,7 @@ consumers: []
 static_twin: none
 alternatives_rejected:
   - { option: import with a report afterwards, reason: a half-written import is hard to undo }
-  - { option: a generic CSV parser in the library, reason: the formats and rules belong to the app, which supplies check and importer }
+  - { option: a generic CSV parser in the library, reason: "the formats and rules belong to the app, which supplies check and importer" }
 sources:
   - https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
 ---
