@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiSignInFlow` has its own shell texts for the password field (`signInPassword`) and the second step's code field
+  (`secondCode`), so both can be worded apart from the step-up dialog and authenticator setup. An app that provides only
+  `credMethodPassword` or `totpCode` keeps its wording; the English defaults are unchanged.
 - Shell texts follow a language change: `useShellText()` reads the provided texts when a component renders, so an app
   that provides a reactive config (`reactive({ text })`) and assigns `config.text` retranslates every mounted component
   at once, with no `:key` re-creation and no lost step in a multi-step flow. A plain config behaves as before.

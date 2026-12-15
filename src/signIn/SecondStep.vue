@@ -61,7 +61,7 @@ function submit(): void {
   <!-- With no code to type, the card's own submit asks for the passkey. -->
   <UiAuthCard :title="text.secondTitle" :submit-label="method === 'passkey' ? text.secondUsePasskey : text.secondSubmit" :busy="busy" :valid="valid" :error="error" @submit="submit">
     <p class="ui-signin__note">{{ text.secondIntro }}</p>
-    <UiTextField v-if="method === 'totp'" key="totp" v-model="code" kind="code" name="otp" maxlength="6" :label="text.totpCode" />
+    <UiTextField v-if="method === 'totp'" key="totp" v-model="code" kind="code" name="otp" maxlength="6" :label="text.secondCode" />
     <UiTextField v-else-if="method === 'recovery'" key="recovery" v-model="code" name="recovery-code" autocomplete="off" autocapitalize="none" spellcheck="false" :label="text.secondRecoveryCode" />
     <template v-else-if="method === 'passkey'">
       <p v-if="problem !== null" class="ui-passkey__reason" role="status" data-testid="passkey-unsupported">{{ reason }}</p>
