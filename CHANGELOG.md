@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Shell texts follow a language change: `useShellText()` reads the provided texts when a component renders, so an app
+  that provides a reactive config (`reactive({ text })`) and assigns `config.text` retranslates every mounted component
+  at once, with no `:key` re-creation and no lost step in a multi-step flow. A plain config behaves as before.
 - `UiCredentialList` and `UiSecurityPanel` take `renamable` (default `true`; `false` leaves Rename out), the panel takes
   `showSessions` (default `true`; `false` leaves the devices card out), and a `UiCredential` takes `detail`, a line
   under its name (the kind of key, for example).
