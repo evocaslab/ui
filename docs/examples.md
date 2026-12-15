@@ -1012,6 +1012,8 @@ Accessibility:
 - The logo is decorative (aria-hidden); the name is text, kept for assistive tech when collapsed.
 - The environment (staging, dev) is a text badge with a border, not colour alone.
 - While busy the loader announces its label through role=status; its spin and pulse stop under prefers-reduced-motion.
+- Content of the name slot must read as the app's name: text, or an image with that alt text.
+- With loader off nothing is announced while busy (only aria-busy is set): the app's own mark or page says it.
 
 `demo/examples/BrandExample.vue`
 
@@ -1035,6 +1037,13 @@ const env = ref(true);
       <!-- The app's own logo goes here; this stand-in is a plain SVG. -->
       <svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8" fill="currentColor" /></svg>
     </template>
+  </UiBrand>
+  <p>An own wordmark in the <code>name</code> slot, and an own busy mark: <code>:loader="false"</code> only sets <code>aria-busy</code>.</p>
+  <UiBrand name="Lab App" :collapsed="collapsed" :busy="busy" :loader="false">
+    <template #logo>
+      <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="currentColor" /></svg>
+    </template>
+    <template #name><span style="font-family: serif; letter-spacing: 0.15em">LAB APP</span></template>
   </UiBrand>
 </template>
 ```

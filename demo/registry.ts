@@ -675,6 +675,8 @@ const entries: readonly DemoPage[] = [
       "The logo is decorative (aria-hidden); the name is text, kept for assistive tech when collapsed.",
       "The environment (staging, dev) is a text badge with a border, not colour alone.",
       "While busy the loader announces its label through role=status; its spin and pulse stop under prefers-reduced-motion.",
+      "Content of the name slot must read as the app's name: text, or an image with that alt text.",
+      "With loader off nothing is announced while busy (only aria-busy is set): the app's own mark or page says it.",
     ],
   },
   {

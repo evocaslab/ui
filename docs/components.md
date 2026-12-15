@@ -1102,7 +1102,7 @@ The app's mark for the header or menu: logo, name and an environment badge in wo
 
 ### UiBrand
 
-The app's brand mark for the header or the menu: the `logo` slot (an SVG or image, decorative), the `name`, and an optional `tagline` (a short line after the name, hidden visually when collapsed) and an optional `env` badge ("staging", "dev") that is text, not colour alone. `collapsed` shows the logo only (icon rail); the name and the environment stay for assistive tech. `busy` wraps the logo in `UiLogoLoader`, so the mark itself tells the app is working. Wrap it in your own link to the home page.
+The app's brand mark for the header or the menu: the `logo` slot (an SVG or image, decorative), the `name`, and an optional `tagline` (a short line after the name, hidden visually when collapsed) and an optional `env` badge ("staging", "dev") that is text, not colour alone. `collapsed` shows the logo only (icon rail); the name and the environment stay for assistive tech. The `name` slot draws the name itself (a wordmark in the brand font); it keeps the same place and hiding. `busy` wraps the logo in `UiLogoLoader`, so the mark itself tells the app is working. An app whose own mark already shows that sets `loader` to false: `busy` then only sets `aria-busy` on the lockup, and nothing is announced. Wrap it in your own link to the home page.
 
 Usage: `<UiBrand>` (demo page: [UiBrand](examples.md#uibrand)).
 
@@ -1120,6 +1120,8 @@ Requirements (each proved by a test):
 - R3: A tagline follows the name and is kept for assistive tech when collapsed (`tests/shell.test.ts`)
 - R4: While busy the logo is wrapped in the loader with a status label (`tests/shell.test.ts`)
 - R5: Its texts come from the shell config (`tests/shell.test.ts`)
+- R6: The name slot draws the name in the same place, hidden visually when collapsed (`tests/shell.test.ts`)
+- R7: With the loader off, busy keeps the app's mark and only sets aria-busy (`tests/shell.test.ts`)
 
 Accessibility: Text name beside a decorative logo; the environment is text, not only colour; keyboard: Not focusable; wrap it in your own home link.
 
@@ -1130,9 +1132,10 @@ Accessibility: Text name beside a decorative logo; the environment is text, not 
 | `tagline` | `string \| undefined` |  |  |
 | `collapsed` | `boolean` | `false` |  |
 | `busy` | `boolean` | `false` |  |
+| `loader` | `boolean` | `true` |  |
 | `logo-size` | `string` | `"2rem"` |  |
 
-Slots: `logo`
+Slots: `logo`, `name`
 
 Keyboard:
 
@@ -1143,6 +1146,8 @@ Accessibility:
 - The logo is decorative (aria-hidden); the name is text, kept for assistive tech when collapsed.
 - The environment (staging, dev) is a text badge with a border, not colour alone.
 - While busy the loader announces its label through role=status; its spin and pulse stop under prefers-reduced-motion.
+- Content of the name slot must read as the app's name: text, or an image with that alt text.
+- With loader off nothing is announced while busy (only aria-busy is set): the app's own mark or page says it.
 
 ## UiVersionInfo, UiUpdatePrompt, UiWhatsNew, useUpdateCheck
 
