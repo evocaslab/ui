@@ -15,7 +15,9 @@ Do not install or upgrade the package yourself: tell the user the exact tag to s
 
 ## Before you write a screen part
 
-1. Look for an existing component first: the package's `docs/components.md` is the catalog (what each component is for,
+1. Look for an existing component first: `docs/components.json` is the same catalog as data (one record per component:
+   `purpose`, `props`, `emits`, `slots`, and the hints `useInsteadOf` and `neverCombineWith`; the docs site's
+   `llms.txt` links to it), and the package's `docs/components.md` is the catalog (what each component is for,
    props with type and default, events, slots, keyboard and accessibility notes). `docs/examples.md` has a usage
    snippet per component. Both live in the installed package (`node_modules/@evocaslab/ui/docs/`).
 2. Read `DESIGN.md` in the package: the direction, the tokens by name and the do and don't list. Follow it for any

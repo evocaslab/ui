@@ -18,6 +18,8 @@ const cell = (text: string): string => text.replaceAll("|", "\\|");
 function entry(doc: ComponentDoc, pageTitle: string): string {
   const out = [`### ${doc.name}\n`];
   if (doc.purpose) out.push(`${doc.purpose}\n`);
+  for (const text of doc.useInsteadOf) out.push(`Use instead of: ${text}\n`);
+  for (const text of doc.neverCombineWith) out.push(`Never combine with: ${text}\n`);
   out.push(`Usage: \`<${doc.name}>\` (demo page: [${pageTitle}](examples.md#${anchor(pageTitle)})).\n`);
   if (doc.why !== undefined) out.push(renderWhy(doc.why));
   if (doc.props.length > 0) {
@@ -50,6 +52,25 @@ function catalog(): string {
   return `${parts.join("\n").trimEnd()}\n`;
 }
 
+/** docs/components.json: the same catalog as data, one record per exported component, for agents and tools. */
+function catalogJson(): string {
+  const components = pages.flatMap((page) =>
+    pageComponents(page).map(({ name, purpose, useInsteadOf, neverCombineWith, props, events, slots }) => ({
+      name,
+      purpose,
+      useInsteadOf,
+      neverCombineWith,
+      props,
+      emits: events,
+      slots,
+    })),
+  );
+  return `${JSON.stringify({ package: "@evocaslab/ui", components }, null, 2)}\n`;
+}
+
+const data = (): { name: string; purpose: string; useInsteadOf: string[] }[] =>
+  (JSON.parse(catalogJson()) as { components: { name: string; purpose: string; useInsteadOf: string[] }[] }).components;
+
 describe("component catalog", () => {
   it("lists every exported component", () => {
     const text = catalog();
@@ -78,5 +99,19 @@ describe("component catalog", () => {
     const file = resolve(root, "docs/components.md");
     if (process.env.UPDATE_EXAMPLES === "1") writeFileSync(file, catalog());
     expect(readFileSync(file, "utf8")).toBe(catalog());
+  });
+
+  it("keeps docs/components.json equal to the components (run `just demo-docs` to update)", () => {
+    const file = resolve(root, "docs/components.json");
+    if (process.env.UPDATE_EXAMPLES === "1") writeFileSync(file, catalogJson());
+    expect(readFileSync(file, "utf8")).toBe(catalogJson());
+    const data = JSON.parse(catalogJson()) as { components: { name: string; props: unknown[] }[] };
+    expect(data.components.map((c) => c.name)).toContain("UiNumberField");
+  });
+
+  it("reads the composition hint lines of a doc comment out of the purpose", () => {
+    const hinted = data().find((c) => c.name === "UiNumberField");
+    expect(hinted?.useInsteadOf.length).toBeGreaterThan(0);
+    expect(hinted?.purpose).not.toContain("Use instead of");
   });
 });

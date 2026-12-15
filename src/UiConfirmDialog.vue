@@ -28,6 +28,8 @@ import { useShellText } from "./shell/shellText";
  * when it returns (or resolves to) false the dialog stays open and `cancel` is not emitted; use it to ask about unsaved
  * changes in the slot fields. The action row wraps (labels wrap too, nothing is clipped) and stacks full width under
  * 480 px; the `alt` slot holds extra alternative actions (a passkey button) before Cancel, primary action last.
+ *
+ * Use instead of: `window.confirm` or a hand-built dialog for a yes/no question.
  */
 const props = withDefaults(
   defineProps<{

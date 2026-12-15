@@ -20,6 +20,8 @@ defineOptions({ inheritAttrs: false });
  * `hint`, `help`, `error`/`errors`, `invalid`, `icon`, `variant`, the `end` slot and the exposed `validate()` and
  * `resetValidation()` work as on `UiSelectField`. `required` marks the button (`aria-required`; check it with a rule),
  * `disabled` turns it off, `name` adds one hidden input per value for a native form post.
+ *
+ * Use instead of: a row of loose checkboxes or a `multiple` native select for several choices from a short list.
  */
 const props = withDefaults(
   defineProps<{

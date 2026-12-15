@@ -1502,6 +1502,8 @@ A plain number: whole or decimal, a comma or a dot, min, max and step, − / + b
 
 A labelled plain number (a count, a weight, a rate): type it with a comma or a dot, or step it with the − and + buttons or the keys (Up and Down by `step`, PageUp and PageDown by ten steps, Home and End to `min` and `max`). The model is a `number`, `null` when the field is empty. `decimals` is the most decimal places it takes (`0` for whole numbers; default: any). Text that is not such a number, or one outside `min`..`max`, is shown as the field's error, keeps the model as it was, sets `v-model:invalid` and fails `validate()` and a surrounding `<v-form>`; `error` and `errors` win over that message. A step stays inside `min`..`max` and does not drift (`0.1 + 0.2` is `0.3`). `rules` (they get the model), `validateOn`, `density` and `hideLabel` work as on `UiTextField`; `steppers: false` leaves the two buttons out (a narrow table cell; the keys still step). Other attributes (`name`, `required`, `disabled`, `readonly`, `placeholder`) go to the `<input>`, which is a `spinbutton`. For an amount with a unit kept as integer thousandths use `UiQuantityField`.
 
+Use instead of: `UiTextField` with `type="number"` for a count, weight or rate.
+
 Usage: `<UiNumberField>` (demo page: [UiNumberField](examples.md#uinumberfield)).
 
 **Why**
@@ -1566,6 +1568,8 @@ Several choices from a short list as chips in the text field's box; the panel is
 ### UiMultiSelectField
 
 Several choices from a short list, shown as chips in the box of `UiTextField`. The box is one button (a `combobox` whose value is the chips) that opens a panel of native checkboxes: Down or Up opens it and moves between them, Space toggles one, Home and End jump, Escape or Enter closes it and returns to the button. The panel floats above clipping and scrolling parents. The model is the chosen values with their types kept, in the options' order; `[]` for none. `placeholder` shows while nothing is chosen. `rules` (they get the array), `validateOn`, `density`, `hideLabel`, `hint`, `help`, `error`/`errors`, `invalid`, `icon`, `variant`, the `end` slot and the exposed `validate()` and `resetValidation()` work as on `UiSelectField`. `required` marks the button (`aria-required`; check it with a rule), `disabled` turns it off, `name` adds one hidden input per value for a native form post.
+
+Use instead of: a row of loose checkboxes or a `multiple` native select for several choices from a short list.
 
 Usage: `<UiMultiSelectField>` (demo page: [UiMultiSelectField](examples.md#uimultiselectfield)).
 
@@ -3021,6 +3025,8 @@ A confirmation on the dialog stack: ask with await confirm({...}) from anywhere,
 
 A confirmation built on `MovableDialog`: a `title`, a `message`, the `target` it acts on (own line, and part of the confirm button's accessible name: "Delete Report 12"), `confirmLabel`/`cancelLabel`. `v-model` is open. Enter confirms (the confirm button submits the form), Esc and a click outside cancel. A `destructive` question focuses Cancel (`data-autofocus`) and paints the confirm button as an error; a `warning` question (risky, not destructive: it changes something others rely on) also focuses Cancel, with a warning icon and a warning-coloured confirm button; otherwise the confirm button is focused. Emits `confirm` or `cancel` (and closes through `v-model`). Use `useConfirm()` with `UiConfirmHost` for the promise form. For a confirmation that does work (a delete request, a form with a reason): `busy` disables the buttons, shows a spinner on the confirm button and blocks every way to close; `error` shows a message (role=alert) under the content; `closeOnConfirm` false keeps the dialog open after `confirm` so the app closes it (`v-model`) when the work succeeds; the default slot holds fields (Enter in a field confirms, Ctrl/Cmd+Enter confirms from anywhere, including a multi-line field). `subtitle` is a second line under the title; `icon` replaces the title icon (a destructive question has a warning icon otherwise), `iconColor` tints it (a warning question's icon is warning-coloured by default) and `confirmIcon` is shown before the confirm label. `confirmValue` asks the user to type that exact text (compared after trimming, case-sensitive) in a field labelled `confirmValueLabel` (default from `uiDialogConfigKey` text); the confirm button stays disabled and Enter does nothing until it matches; the field is cleared whenever the dialog opens. `guard` is asked before the dialog is cancelled (Cancel, Esc, a click outside): when it returns (or resolves to) false the dialog stays open and `cancel` is not emitted; use it to ask about unsaved changes in the slot fields. The action row wraps (labels wrap too, nothing is clipped) and stacks full width under 480 px; the `alt` slot holds extra alternative actions (a passkey button) before Cancel, primary action last.
 
+Use instead of: `window.confirm` or a hand-built dialog for a yes/no question.
+
 Usage: `<UiConfirmDialog>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm)).
 
 **Why**
@@ -3069,6 +3075,8 @@ Slots: `default`, `alt`
 ### UiConfirmHost
 
 Mount once near the root of the app (inside `v-app`): it shows the question that `useConfirm().confirm(...)` asks and resolves its promise with the answer. Pass `confirm` (from `createConfirm()`) to use a private instance.
+
+Never combine with: a second `UiConfirmHost` for the same `createConfirm()` instance (the question would show twice).
 
 Usage: `<UiConfirmHost>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm)).
 
