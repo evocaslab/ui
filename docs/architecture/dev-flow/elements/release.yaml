@@ -1,6 +1,6 @@
 id: release
 kind: container
-name: "Release: just release X.Y.Z tags vX.Y.Z; tarball, checksums, provenance"
+name: "Release: just release X.Y.Z tags vX.Y.Z; tarball, checksums, provenance; npm publish when PUBLISH_NPM is true"
 parent: ui
 tech: "just, GitHub Actions"
 sources:

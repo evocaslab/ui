@@ -1,6 +1,6 @@
 # Release on a version tag (`vX.Y.Z`, cut by `just release <version>`): checks the tag against package.json, builds the
-# package tarball, writes checksums and a build provenance attestation. There is no publish step: publishing is the
-# maintainer's decision. Actions are pinned by commit SHA. Runner: GitHub-hosted only (a public repo never uses a
+# package tarball, writes checksums and a build provenance attestation. The `publish` job runs only when the repository
+# variable PUBLISH_NPM is "true": publishing is the maintainer's decision. Actions are pinned by commit SHA. Runner: GitHub-hosted only (a public repo never uses a
 # self-hosted runner). Never cancelled: no concurrency group.
 name: release
 
@@ -46,3 +46,27 @@ jobs:
         with:
           name: release-${{ github.ref_name }}
           path: dist-release/
+
+  # Publishes to npm with provenance, only when the repository variable PUBLISH_NPM is "true" (the maintainer's switch).
+  # Auth: npm trusted publishing (OIDC, no token in the repo); until a trusted publisher exists for the package, the
+  # first publish is done by hand (see the manual-action issue).
+  publish:
+    needs: build
+    if: vars.PUBLISH_NPM == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing and provenance
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: lts/*
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm publish --no-git-checks --access public

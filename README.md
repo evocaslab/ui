@@ -35,7 +35,8 @@ pnpm add github:evocaslab/ui#v0.68.0
 ```
 
 First steps (setup, a first component, upgrading): [getting started](https://docs.evocaslab.com/ui/#/getting-started)
-on the hosted demo. The package is not on a registry yet.
+on the hosted demo. From the first npm release the package is also `pnpm add @evocaslab/ui@<version>`
+(exact version); until then use the git tag.
 
 `vue` and `vuetify` are peer dependencies: the consumer's single copy is used (`leaflet` too, only for
 `@evocaslab/ui/map`). The package ships TypeScript and

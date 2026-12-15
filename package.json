@@ -3,7 +3,26 @@
   "version": "0.68.0",
   "license": "MIT",
   "description": "evocaslab shared Vue components: ui",
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/evocaslab/ui.git"
+  },
+  "homepage": "https://docs.evocaslab.com/ui/",
+  "bugs": {
+    "url": "https://github.com/evocaslab/ui/issues"
+  },
+  "keywords": [
+    "vue",
+    "vue3",
+    "components",
+    "accessibility",
+    "a11y",
+    "vuetify"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"
