@@ -258,7 +258,7 @@
     },
     {
       "name": "UiSlideDeck",
-      "purpose": "A deck of slides, one in view at a time, by the WAI-ARIA carousel pattern: the region has `aria-roledescription=\"carousel\"` and each slide `aria-roledescription=\"slide\"` with a name \"N of M: title\"; the slide in view is announced politely when it changes and the others are `inert`. `slides` holds the titles (they name the dots and the announcement); the `slide` slot (scoped `index`, `title`, `active`) draws each one. `v-model` is the index. Moves by the dots, the previous and next buttons, the keys (arrows, Space, Page Up and Down, Home, End, digits 1 to 9 to jump), and the gestures of `useSwipe`: a drag that follows the finger (with resistance at the ends), a far or fast flick, a tap in the left or right third, and a sideways wheel; a long press emits `longpress`. Vertical scrolling is left to the browser. The `toolbar` slot sits beside the dots (a language toggle, for example). With reduced motion the slides change without sliding. On print every slide is shown, one per page. The text props default to English.",
+      "purpose": "A deck of slides, one in view at a time, by the WAI-ARIA carousel pattern: the region has `aria-roledescription=\"carousel\"` and each slide `aria-roledescription=\"slide\"` with a name \"N of M: title\"; the slide in view is announced politely when it changes and the others are `inert`. `slides` holds the titles (they name the dots and the announcement); the `slide` slot (scoped `index`, `title`, `active`) draws each one. `v-model` is the index. Moves by the dots, the previous and next buttons, the keys (arrows, Space, Page Up and Down, Home, End, digits 1 to 9 to jump; `[` and `]` emit `group` with -1 or 1 for decks that group slides in tabs, L emits `language`, F toggles full screen, ? opens a help list of these keys and Esc closes it), and the gestures of `useSwipe`: a drag that follows the finger (with resistance at the ends), a far or fast flick, a tap in the left or right third, and a sideways wheel; a long press emits `longpress`. Vertical scrolling is left to the browser. The `toolbar` slot sits beside the dots (a language toggle, for example). With reduced motion the slides change without sliding. On print every slide is shown, one per page. The text props default to English.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -305,6 +305,24 @@
           "required": false
         },
         {
+          "name": "help-title",
+          "type": "string",
+          "default": "\"Keyboard shortcuts\"",
+          "required": false
+        },
+        {
+          "name": "help-rows",
+          "type": "readonly { keys: string; text: string }[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "help-close-label",
+          "type": "string",
+          "default": "\"Close\"",
+          "required": false
+        },
+        {
           "name": "model-value",
           "type": "number",
           "default": "0",
@@ -313,6 +331,8 @@
       ],
       "emits": [
         "longpress",
+        "language",
+        "group",
         "update:modelValue"
       ],
       "slots": [

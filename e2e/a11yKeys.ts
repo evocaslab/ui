@@ -30,6 +30,7 @@ export const COVERED: Readonly<Record<string, Cover>> = {
   "page-help:1": { vitest: "tests/pageHelp.test.ts" },
   "slide-deck:0": { vitest: "tests/slideDeck.test.ts" },
   "slide-deck:1": { vitest: "tests/slideDeck.test.ts" },
+  "slide-deck:2": { vitest: "tests/slideDeck.test.ts" },
   "sign-in-flow:0": { vitest: "tests/signInFlow.test.ts" },
   "sign-in-flow:1": { vitest: "tests/signInFlow.test.ts" },
   "sign-in-flow:2": { vitest: "tests/signInFlow.test.ts" },
