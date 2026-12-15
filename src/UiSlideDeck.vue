@@ -110,6 +110,7 @@ const announced = computed(() => fill(props.announcement, current.value + 1, pro
           v-for="(title, i) in slides"
           :key="i"
           class="ui-slide-deck__slide"
+          :class="{ 'ui-slide-deck__slide--active': i === current }"
           role="group"
           aria-roledescription="slide"
           :aria-label="fill('{n} of {total}: {title}', i + 1, title)"
