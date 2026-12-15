@@ -11,6 +11,8 @@ export type { PagedState, UrlStateKeys } from "./lists/useUrlState";
 export { default as MovableDialog } from "./MovableDialog.vue";
 export { default as DialogTitle } from "./DialogTitle.vue";
 export { default as DiscardDialog } from "./DiscardDialog.vue";
+export { clearFormDrafts, useFormDraft } from "./forms/formDraft";
+export type { DraftStorage, FormDraft, FormDraftOptions } from "./forms/formDraft";
 export { useUnsavedGuard, useFormGuard } from "./forms/useUnsavedGuard";
 export type { UnsavedGuard, FormGuard, GuardOptions } from "./forms/useUnsavedGuard";
 export { unsavedLeaveKey } from "./forms/unsavedLeave";

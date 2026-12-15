@@ -47,6 +47,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiSignInFlow, UiStepUpHost](#uisigninflow-uistepuphost) | The whole sign-in on one page (password or passkey, second step or first enrolment of a second factor, recovery codes) and the step-up dialog an app's request layer waits for. The app passes the calls and the error sentences; nothing is fetched here. | `UiSignInFlow`, `UiTotpEnrol`, `UiPasskeyEnrol`, `UiRecoveryCodesStep`, `UiStepUpHost`, `createStepUp` |
 | [UiDateField, UiTimeField, UiDateTimeField, UiColorField](#uidatefield-uitimefield-uidatetimefield-uicolorfield) | A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting. | `UiDateField`, `UiTimeField`, `UiDateTimeField`, `UiColorField`, `formatTime`, `formatDate`, `formatDateTime`, `parseTime` |
 | [DiscardDialog, useUnsavedGuard](#discarddialog-useunsavedguard) | Ask before a dialog form with unsaved edits is closed; also guards tab close and route changes. | `DiscardDialog`, `useUnsavedGuard` |
+| [useFormDraft, clearFormDrafts](#useformdraft-clearformdrafts) | Keep a form's draft in sessionStorage so a reload does not lose typed work; read back as untrusted data (bad JSON or shape is ignored), cleared when the form closes and on sign-out. | `useFormDraft` |
 | [useFormGuard, unsavedLeaveKey](#useformguard-unsavedleavekey) | The same guard for a form that is a page: leaving the page or the tab asks first, the typed values are kept as a draft, and any router plugs in. | `useFormGuard`, `unsavedLeaveKey` |
 | [UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts](#uicommandpalette-uishortcutshelp-usecommands-useshortcuts) | One keyboard registry: bind shortcuts with useShortcuts, search them and any other command in the palette (Ctrl/Cmd+K), and list them in the help dialog (?). Nothing to keep in a second list. Pages register commands with useCommands (id, label, group, keywords, keys, when, run) and they leave with the page; the palette searches fuzzily, shows recent commands first under group headings, and builtinCommands adds go-to-page, language, theme, About, user panel and report-a-problem from callbacks. | `UiCommandPalette`, `UiShortcutsHelp`, `useShortcuts`, `useCommands`, `useCommandPaletteKeys`, `builtinCommands` |
 | [UiConfirmDialog, UiConfirmHost, useConfirm](#uiconfirmdialog-uiconfirmhost-useconfirm) | A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. | `UiConfirmDialog`, `UiConfirmHost`, `useConfirm` |
@@ -2548,6 +2549,62 @@ function save(): void {
     </v-card>
   </MovableDialog>
   <DiscardDialog :guard="guard" />
+</template>
+```
+
+## useFormDraft, clearFormDrafts
+
+Keep a form's draft in sessionStorage so a reload does not lose typed work; read back as untrusted data (bad JSON or shape is ignored), cleared when the form closes and on sign-out.
+
+Exports: `useFormDraft`, `clearFormDrafts`
+
+Keyboard:
+
+- No keys of its own: the form keeps its usual behavior.
+
+Accessibility:
+
+- A draft changes no markup. Tell the person when one was restored.
+- Keep secrets (passwords, codes) out of a draft: it is plain text in the browser until the tab closes.
+
+`demo/examples/FormDraftExample.vue`
+
+```vue
+<script setup lang="ts">
+import { onBeforeUnmount, reactive, ref } from "vue";
+import { clearFormDrafts, useFormDraft } from "@evocaslab/ui";
+
+interface Person {
+  name: string;
+  note: string;
+}
+const isPerson = (value: unknown): value is Person =>
+  typeof value === "object" && value !== null && typeof (value as Person).name === "string" && typeof (value as Person).note === "string";
+
+const open = ref(true);
+// Keep the draft while the form is open; closing it (Cancel, or a finished save) clears it.
+const draft = useFormDraft("demo-person", { validate: isPerson, open });
+const form = reactive<Person>(draft.restore() ?? { name: "", note: "" });
+const restored = draft.restore() !== undefined;
+let timer: ReturnType<typeof setTimeout> | undefined;
+function changed(): void {
+  clearTimeout(timer);
+  timer = setTimeout(() => draft.save({ ...form }), 300);
+}
+onBeforeUnmount(() => clearTimeout(timer));
+</script>
+
+<template>
+  <form v-if="open" @submit.prevent="open = false">
+    <p v-if="restored">Your earlier draft was restored. Reload the page: typed text stays until you close the form.</p>
+    <v-text-field v-model="form.name" label="Name" @update:model-value="changed" />
+    <v-text-field v-model="form.note" label="Note" @update:model-value="changed" />
+    <v-btn type="submit" color="primary" variant="flat">Save and close</v-btn>
+    <v-btn @click="open = false">Cancel</v-btn>
+  </form>
+  <p v-else>Closed: the draft is gone.</p>
+  <!-- On sign-out call clearFormDrafts() so the next person never sees the last one's work. -->
+  <v-btn variant="text" @click="clearFormDrafts()">Simulate sign-out</v-btn>
 </template>
 ```
 

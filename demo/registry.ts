@@ -1514,6 +1514,20 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "form-draft",
+    group: "Forms and inputs",
+    title: "useFormDraft, clearFormDrafts",
+    summary: "Keep a form's draft in sessionStorage so a reload does not lose typed work; read back as untrusted data (bad JSON or shape is ignored), cleared when the form closes and on sign-out.",
+    exports: ["useFormDraft", "clearFormDrafts"],
+    advanced: ["clearFormDrafts"],
+    examples: ["FormDraftExample.vue"],
+    keyboard: ["No keys of its own: the form keeps its usual behavior."],
+    a11y: [
+      "A draft changes no markup. Tell the person when one was restored.",
+      "Keep secrets (passwords, codes) out of a draft: it is plain text in the browser until the tab closes.",
+    ],
+  },
+  {
     slug: "form-guard",
     group: "Forms and inputs",
     title: "useFormGuard, unsavedLeaveKey",
