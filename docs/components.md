@@ -3166,7 +3166,7 @@ Rejected alternatives:
 | `title` | `string` |  | yes |
 | `check` | `(file: File) => Promise<ImportCheck>` |  | yes |
 | `importer` | `(file: File) => Promise<void>` |  | yes |
-| `accept` | `string` |  |  |
+| `accept` | `string` | `""` |  |
 | `max-errors` | `number` | `50` |  |
 | `model-value` | `boolean` | `false` | yes |
 
@@ -3190,7 +3190,7 @@ Per-page help from one definition: a top-bar help button and F1 open a dialog wi
 
 ### UiPageHelp
 
-Help for the current page: a help button for the top bar (put it in the shell's `tools` or `actions` slot) and the dialog it opens, which shows the page's `help` (a `PageHelp`: title, intro, sections of short points), defined once per page, for example in the route's `meta`. Without `help` (a page that has none) the button is not shown and F1 does nothing, so the browser's own F1 is left alone there. F1 (`keys`) opens the dialog from anywhere on the page, and is listed in `UiShortcutsHelp`; Esc and Close shut it and focus returns to what had it. `v-model` is the open state when the app wants to control it. The button is named by shell text `pageHelp` and points to its key with `aria-keyshortcuts`. F1 is a single key, so (like every one) it does not fire while typing in a field and the single-key switch turns it off.
+Help for the current page: a help button for the top bar (put it in the shell's `tools` or `actions` slot) and the dialog it opens, which shows the page's `help` (a `PageHelpDefinition`: title, intro, sections of short points), defined once per page, for example in the route's `meta`. Without `help` (a page that has none) the button is not shown and F1 does nothing, so the browser's own F1 is left alone there. F1 (`keys`) opens the dialog from anywhere on the page, and is listed in `UiShortcutsHelp`; Esc and Close shut it and focus returns to what had it. `v-model` is the open state when the app wants to control it. The button is named by shell text `pageHelp` and points to its key with `aria-keyshortcuts`. F1 is a single key, so (like every one) it does not fire while typing in a field and the single-key switch turns it off.
 
 Usage: `<UiPageHelp>` (demo page: [UiPageHelp](examples.md#uipagehelp)).
 
@@ -3216,7 +3216,7 @@ Rejected alternatives:
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
-| `help` | `PageHelp \| undefined` |  |  |
+| `help` | `PageHelpDefinition \| undefined` |  |  |
 | `keys` | `string` | `"f1"` |  |
 | `registry` | `ShortcutRegistry` | (computed) |  |
 | `model-value` | `boolean` | `false` |  |

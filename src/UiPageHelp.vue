@@ -4,21 +4,21 @@ import { computed } from "vue";
 import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
 import "./shell/shell.css";
-import type { PageHelp } from "./shell/pageHelp";
+import type { PageHelpDefinition } from "./shell/pageHelp";
 import { ariaKeyshortcuts, sharedShortcuts, useShortcuts } from "./shell/shortcuts";
 import type { ShortcutRegistry } from "./shell/shortcuts";
 import { useShellText } from "./shell/shellText";
 
 /**
  * Help for the current page: a help button for the top bar (put it in the shell's `tools` or `actions` slot) and the
- * dialog it opens, which shows the page's `help` (a `PageHelp`: title, intro, sections of short points), defined once
+ * dialog it opens, which shows the page's `help` (a `PageHelpDefinition`: title, intro, sections of short points), defined once
  * per page, for example in the route's `meta`. Without `help` (a page that has none) the button is not shown and F1 does
  * nothing, so the browser's own F1 is left alone there. F1 (`keys`) opens the dialog from anywhere on the page, and is
  * listed in `UiShortcutsHelp`; Esc and Close shut it and focus returns to what had it. `v-model` is the open state when
  * the app wants to control it. The button is named by shell text `pageHelp` and points to its key with `aria-keyshortcuts`.
  * F1 is a single key, so (like every one) it does not fire while typing in a field and the single-key switch turns it off.
  */
-const props = withDefaults(defineProps<{ help?: PageHelp | undefined; keys?: string; registry?: ShortcutRegistry }>(), {
+const props = withDefaults(defineProps<{ help?: PageHelpDefinition | undefined; keys?: string; registry?: ShortcutRegistry }>(), {
   help: undefined,
   keys: "f1",
   registry: () => sharedShortcuts,

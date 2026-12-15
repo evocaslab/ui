@@ -31,7 +31,7 @@ const props = withDefaults(
     accept?: string;
     maxErrors?: number;
   }>(),
-  { accept: undefined, maxErrors: 50 },
+  { accept: "", maxErrors: 50 },
 );
 const open = defineModel<boolean>({ required: true });
 const emit = defineEmits<{ imported: [file: File] }>();
@@ -109,7 +109,7 @@ const summary = computed(() => {
 <template>
   <MovableDialog v-model="open" :name="name" max-width="640" :persistent="busy">
     <v-card data-testid="import-dialog">
-      <DialogTitle :on-close="busy ? undefined : () => (open = false)" icon="mdi-file-upload-outline">{{ title }}</DialogTitle>
+      <DialogTitle :on-close="() => { if (!busy) open = false; }" icon="mdi-file-upload-outline">{{ title }}</DialogTitle>
       <v-card-text>
         <div v-if="$slots['help']" class="mb-3" data-testid="import-help"><slot name="help" /></div>
         <UiFileInput :label="text.importFile" compact :accept="accept" :disabled="busy" @add="pick" />

@@ -4,8 +4,8 @@ export interface PageHelpSection {
   items: readonly string[];
 }
 
-/** The help of one page, defined once next to the page (a route's `meta`, a page's own constant). */
-export interface PageHelp {
+/** The help dialog's content for one page (not the header's `PageHelp` line), defined once next to the page (a route's `meta`, a page's own constant). */
+export interface PageHelpDefinition {
   title: string;
   /** One or two sentences under the title. */
   intro?: string | undefined;

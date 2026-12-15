@@ -4,12 +4,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 
 import { UiPageHelp, UiShortcutsHelp, createShortcuts } from "../src";
-import type { PageHelp } from "../src";
+import type { PageHelpDefinition } from "../src";
 import { axeOptions, cleanup, dialogAxeContext, mountAttached, vuetify } from "./helpers";
 
 afterEach(cleanup);
 
-const help: PageHelp = {
+const help: PageHelpDefinition = {
   title: "Help: Tasks",
   intro: "Find and finish tasks.",
   sections: [{ heading: "Finding", items: ["Type in the search box."] }],
@@ -19,7 +19,7 @@ const press = (init: KeyboardEventInit): void => {
   document.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init }));
 };
 
-function mountHelp(page: PageHelp | undefined) {
+function mountHelp(page: PageHelpDefinition | undefined) {
   const registry = createShortcuts({ mac: false });
   const current = ref(page);
   const wrapper = mountAttached(

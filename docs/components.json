@@ -88,6 +88,8 @@
     "PageDetailStatus": "PageStatus | \"gone\"",
     "PageHeaderProps": "{ title: string; subtitle?: string | undefined; crumbs?: readonly PageCrumb[] | undefined; help?: PageHelp | undefined; helpKey?: string | undefined; }",
     "PageHelp": "{ summary: string; href?: string; label?: string; }",
+    "PageHelpDefinition": "{ title: string; intro?: string | undefined; sections?: readonly PageHelpSection[] | undefined; }",
+    "PageHelpSection": "{ heading: string; items: readonly string[]; }",
     "PageSection": "{ id: string; label: string; description?: string; }",
     "PageStatus": "\"loading\" | \"ready\" | \"empty\" | \"error\"",
     "PagingMode": "\"pages\" | \"more\"",
@@ -4050,7 +4052,7 @@
         {
           "name": "accept",
           "type": "string",
-          "default": "",
+          "default": "\"\"",
           "required": false
         },
         {
@@ -4076,13 +4078,13 @@
     },
     {
       "name": "UiPageHelp",
-      "purpose": "Help for the current page: a help button for the top bar (put it in the shell's `tools` or `actions` slot) and the dialog it opens, which shows the page's `help` (a `PageHelp`: title, intro, sections of short points), defined once per page, for example in the route's `meta`. Without `help` (a page that has none) the button is not shown and F1 does nothing, so the browser's own F1 is left alone there. F1 (`keys`) opens the dialog from anywhere on the page, and is listed in `UiShortcutsHelp`; Esc and Close shut it and focus returns to what had it. `v-model` is the open state when the app wants to control it. The button is named by shell text `pageHelp` and points to its key with `aria-keyshortcuts`. F1 is a single key, so (like every one) it does not fire while typing in a field and the single-key switch turns it off.",
+      "purpose": "Help for the current page: a help button for the top bar (put it in the shell's `tools` or `actions` slot) and the dialog it opens, which shows the page's `help` (a `PageHelpDefinition`: title, intro, sections of short points), defined once per page, for example in the route's `meta`. Without `help` (a page that has none) the button is not shown and F1 does nothing, so the browser's own F1 is left alone there. F1 (`keys`) opens the dialog from anywhere on the page, and is listed in `UiShortcutsHelp`; Esc and Close shut it and focus returns to what had it. `v-model` is the open state when the app wants to control it. The button is named by shell text `pageHelp` and points to its key with `aria-keyshortcuts`. F1 is a single key, so (like every one) it does not fire while typing in a field and the single-key switch turns it off.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
         {
           "name": "help",
-          "type": "PageHelp | undefined",
+          "type": "PageHelpDefinition | undefined",
           "default": "",
           "required": false
         },

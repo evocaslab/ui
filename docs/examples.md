@@ -2976,10 +2976,10 @@ Accessibility:
 <script setup lang="ts">
 import { ref } from "vue";
 import { UiPageHelp } from "@evocaslab/ui";
-import type { PageHelp } from "@evocaslab/ui";
+import type { PageHelpDefinition } from "@evocaslab/ui";
 
 // One definition per page: here two pages, switched by a button. An app reads it from the route (`route.meta.help`).
-const pages: Record<string, PageHelp | undefined> = {
+const pages: Record<string, PageHelpDefinition | undefined> = {
   tasks: {
     title: "Help: Tasks",
     intro: "Find, open and finish your tasks.",
