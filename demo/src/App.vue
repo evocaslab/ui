@@ -131,7 +131,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 /* Plain buttons in the examples stand for the app's own: give them a visible shape in both themes. The library's own
    buttons (.ui-list__btn) keep their own box: this margin once lifted them 4 px above the menus beside them. The copy
    button of a code sample (.code-block) is the site's, not an example's. */
-.v-main button:not(.v-btn):not(.ui-collapsible__trigger):not(:where(.ui-choice__button, .ui-choice__item, .ui-nav-footer__row, .ui-shell__button, .ui-shell__search, .ui-list__btn, .ui-stat, .ui-help__btn, .ui-help__play, .ui-pin-toggle, .ui-field-row > button, .ui-collapsible__actions > button, .ui-copy--text, .code-block *)) {
+.v-main button:not(.v-btn):not(.ui-collapsible__trigger):not(:where(.ui-choice__button, .ui-choice__item, .ui-nav-footer__row, .ui-shell__button, .ui-shell__search, .ui-list__btn, .ui-stat, .ui-help__btn, .ui-help__play, .ui-pin-toggle, .ui-field-row > button, .ui-collapsible__actions > button, .ui-copy--text, .ui-multiselect__button, .code-block *)) {
   margin: 0 8px 8px 0;
   padding: 6px 12px;
   border: 1px solid currentcolor;

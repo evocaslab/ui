@@ -22,7 +22,7 @@ test("a compact table cell: the choices float over the clipping wrapper and a pr
 test("compact is lower than the default height", async ({ page }) => {
   await openStyled(page, "/#/select-field");
   const cell = await page.locator('[data-demo-state="select-compact"] .ui-field__box').first().boundingBox();
-  const normal = await page.locator('[data-demo-state="select-error"] .ui-field__box').boundingBox();
+  const normal = await page.locator('.ui-field:has([data-demo-state="select-error"]) .ui-field__box').boundingBox();
   expect(cell).not.toBeNull();
   expect(normal).not.toBeNull();
   if (cell !== null && normal !== null) expect(cell.height).toBeLessThan(normal.height);
