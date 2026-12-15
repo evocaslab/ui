@@ -175,6 +175,28 @@ describe("UiSlideDeck", () => {
     expect(model.value).toBe(1);
   });
 
+  it("emits language and group from L, [ and ], and opens and closes the key help with ? and Escape", async () => {
+    const { wrapper, root } = mountDeck();
+    const press = async (key: string) => {
+      root.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+      await nextTick();
+    };
+    const deck = wrapper.getComponent(UiSlideDeck);
+    await press("l");
+    await press("[");
+    await press("]");
+    expect(deck.emitted("language")).toHaveLength(1);
+    expect(deck.emitted("group")).toEqual([[-1], [1]]);
+    expect(wrapper.find(".ui-slide-deck__help").exists()).toBe(false);
+    await press("?");
+    const help = wrapper.get(".ui-slide-deck__help");
+    expect(help.attributes("aria-label")).toBe("Keyboard shortcuts");
+    expect((await runAxe(wrapper.element)).violations).toEqual([]);
+    await press("Escape");
+    expect(wrapper.find(".ui-slide-deck__help").exists()).toBe(false);
+    await press("f");
+  });
+
   it("passes axe", async () => {
     const { wrapper } = mountDeck();
     const results = await runAxe(wrapper.element);

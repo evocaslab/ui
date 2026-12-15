@@ -114,7 +114,7 @@ Slides one at a time with dots, keys and swipe gestures (drag, flick, tap zones,
 
 ### UiSlideDeck
 
-A deck of slides, one in view at a time, by the WAI-ARIA carousel pattern: the region has `aria-roledescription="carousel"` and each slide `aria-roledescription="slide"` with a name "N of M: title"; the slide in view is announced politely when it changes and the others are `inert`. `slides` holds the titles (they name the dots and the announcement); the `slide` slot (scoped `index`, `title`, `active`) draws each one. `v-model` is the index. Moves by the dots, the previous and next buttons, the keys (arrows, Space, Page Up and Down, Home, End, digits 1 to 9 to jump), and the gestures of `useSwipe`: a drag that follows the finger (with resistance at the ends), a far or fast flick, a tap in the left or right third, and a sideways wheel; a long press emits `longpress`. Vertical scrolling is left to the browser. The `toolbar` slot sits beside the dots (a language toggle, for example). With reduced motion the slides change without sliding. On print every slide is shown, one per page. The text props default to English.
+A deck of slides, one in view at a time, by the WAI-ARIA carousel pattern: the region has `aria-roledescription="carousel"` and each slide `aria-roledescription="slide"` with a name "N of M: title"; the slide in view is announced politely when it changes and the others are `inert`. `slides` holds the titles (they name the dots and the announcement); the `slide` slot (scoped `index`, `title`, `active`) draws each one. `v-model` is the index. Moves by the dots, the previous and next buttons, the keys (arrows, Space, Page Up and Down, Home, End, digits 1 to 9 to jump; `[` and `]` emit `group` with -1 or 1 for decks that group slides in tabs, L emits `language`, F toggles full screen, ? opens a help list of these keys and Esc closes it), and the gestures of `useSwipe`: a drag that follows the finger (with resistance at the ends), a far or fast flick, a tap in the left or right third, and a sideways wheel; a long press emits `longpress`. Vertical scrolling is left to the browser. The `toolbar` slot sits beside the dots (a language toggle, for example). With reduced motion the slides change without sliding. On print every slide is shown, one per page. The text props default to English.
 
 Usage: `<UiSlideDeck>` (demo page: [UiSlideDeck](examples.md#uislidedeck)).
 
@@ -132,6 +132,7 @@ Requirements (each proved by a test):
 - R3: A far or fast drag, a tap in the left or right third and a sideways wheel move it; a long press emits longpress (`tests/slideDeck.test.ts`)
 - R4: Slides out of view are inert and the deck passes axe (`tests/slideDeck.test.ts`)
 - R5: The drag follows the pointer, resists at the ends, and a short slow drag springs back (`tests/swipeTracker.test.ts`)
+- R6: L, [ and ] emit language and group, F toggles full screen, ? opens a key help and Escape closes it (`tests/slideDeck.test.ts`)
 
 Accessibility: WAI-ARIA APG carousel (region with aria-roledescription, slide groups, polite live region); keyboard: Tab reaches the deck, arrows, Space, Page Up and Down, Home, End and 1 to 9 move; dots and buttons are real buttons.
 
@@ -149,9 +150,12 @@ Rejected alternatives:
 | `dots-label` | `string` | `"Slides"` |  |
 | `announcement` | `string` | `"Slide {n} of {total}: {title}"` |  |
 | `dot-label` | `string` | `"Go to slide {n}: {title}"` |  |
+| `help-title` | `string` | `"Keyboard shortcuts"` |  |
+| `help-rows` | `readonly { keys: string; text: string }[]` | (computed) |  |
+| `help-close-label` | `string` | `"Close"` |  |
 | `model-value` | `number` | `0` |  |
 
-Events: `longpress`, `update:modelValue`
+Events: `longpress`, `language`, `group`, `update:modelValue`
 
 Slots: `slide`, `toolbar`
 
@@ -159,6 +163,7 @@ Keyboard:
 
 - Tab reaches the deck; Right arrow, Page Down or Space go to the next slide, Left arrow, Page Up or Shift+Space to the previous.
 - Home and End jump to the first and last slide; the digits 1 to 9 jump to that slide.
+- [ and ] emit group, L emits language, F toggles full screen, ? opens the list of keys and Escape closes it.
 - The dots and the previous and next buttons are real buttons in the tab order.
 
 Accessibility:

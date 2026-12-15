@@ -266,6 +266,7 @@ Keyboard:
 
 - Tab reaches the deck; Right arrow, Page Down or Space go to the next slide, Left arrow, Page Up or Shift+Space to the previous.
 - Home and End jump to the first and last slide; the digits 1 to 9 jump to that slide.
+- [ and ] emit group, L emits language, F toggles full screen, ? opens the list of keys and Escape closes it.
 - The dots and the previous and next buttons are real buttons in the tab order.
 
 Accessibility:

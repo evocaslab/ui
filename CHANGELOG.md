@@ -13,6 +13,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   composable (and its pure `SwipeTracker`): a drag that follows the pointer with resistance at the ends, a far or fast
   flick, a tap in the left or right third, a long press and a sideways wheel; vertical scrolling and reduced motion
   are respected. The content of the slide in view fades up in turn, only on screen and with motion allowed.
+- `UiSlideDeck` keys: `[` and `]` emit `group` (-1 or 1), L emits `language`, F toggles full screen, ? opens a help
+  list of the keys (props `helpTitle`, `helpRows`, `helpCloseLabel`) and Esc closes it.
 
 - `useFormDraft` / `clearFormDrafts`: a form's draft kept in `sessionStorage`, read back as untrusted data (bad JSON or
   shape is ignored and removed), cleared when the form closes (`open`) and on sign-out (`clearFormDrafts()`).
