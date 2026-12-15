@@ -30,6 +30,9 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [uiShellConfigKey, useShellText](#uishellconfigkey-useshelltext) | Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults. | `uiShellConfigKey`, `useShellText`, `DEFAULT_SHELL_TEXT` |
 | [UiTextField, UiPasswordField](#uitextfield-uipasswordfield) | Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button. | `UiTextField`, `UiPasswordField` |
 | [UiQuantityField](#uiquantityfield) | A quantity input: a comma or a dot, empty for "by eye", integer thousandths as the model, and − / + buttons stepped by unit (50 for g and ml, 1 for pieces). | `UiQuantityField` |
+| [UiNumberField](#uinumberfield) | A plain number: whole or decimal, a comma or a dot, min, max and step, − / + buttons; the model is a number or null. | `UiNumberField` |
+| [UiMultiSelectField](#uimultiselectfield) | Several choices from a short list as chips in the text field's box; the panel is a list of native checkboxes and the model is an array of values. | `UiMultiSelectField` |
+| [useFieldRules](#usefieldrules) | Vuetify-style rules on the shared fields: they join a v-form, so validate(), v-model validity and reset() work; useFieldRules does the same for any other input. | `useFieldRules` |
 | [UiSelectField](#uiselectfield) | A labelled choice from a short list: a native select in the text field's box, with the same label, hint, help, errors, icon and filled variant; options are { value, title, disabled? } and the model is the chosen value. | `UiSelectField` |
 | [UiAddressSearch](#uiaddresssearch) | An address or place search field over the app's async search: a result list with loading, empty and error states and a slot for the geocoder's credit. | `UiAddressSearch` |
 | [Map and point picker](#map-and-point-picker) | From @evocaslab/ui/map (needs the leaflet peer): a themed map base over the app's tiles with its credit, and a picker that sets one point by click or keyboard. | `UiPointPicker`, `UiMap` |
@@ -1482,6 +1485,176 @@ const locked = ref<number | null>(2_000);
 </template>
 ```
 
+## UiNumberField
+
+A plain number: whole or decimal, a comma or a dot, min, max and step, − / + buttons; the model is a number or null.
+
+Exports: `UiNumberField`
+
+Keyboard:
+
+- Up and Down step the value, PageUp and PageDown by ten steps, Home and End go to min and max; the − and + buttons are in the tab order.
+
+Accessibility:
+
+- A labelled spinbutton (aria-valuenow, aria-valuemin, aria-valuemax) with inputmode numeric or decimal, so a phone shows the number pad.
+- Text out of range or not a number is aria-invalid with a message in words (quantityInvalid, numberWhole, numberDecimals, numberMin, numberMax).
+- The − and + buttons are at least 44 px; at a bound a button stays focusable and is aria-disabled.
+
+`demo/examples/NumberFieldExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiNumberField } from "@evocaslab/ui";
+
+const guests = ref<number | null>(2);
+const rate = ref<number | null>(1.5);
+const temperature = ref<number | null>(-18);
+const wrong = ref<number | null>(150);
+const locked = ref<number | null>(3);
+</script>
+
+<template>
+  <div style="display: grid; gap: 1rem; max-width: 20rem">
+    <UiNumberField v-model="guests" label="Guests" :min="1" :max="12" :decimals="0" hint="A whole number from 1 to 12" />
+    <UiNumberField v-model="rate" label="Rate" :step="0.1" :min="0" :decimals="2" separator="," />
+    <UiNumberField v-model="temperature" label="Freezer, degrees" :min="-30" :max="0" variant="filled" />
+    <UiNumberField v-model="wrong" data-demo-state="number-invalid" label="Percent" :max="100" />
+    <UiNumberField v-model="locked" data-demo-state="number-disabled" label="Seats (locked)" disabled />
+    <p role="status">{{ guests ?? "empty" }}, {{ rate ?? "empty" }}, {{ temperature ?? "empty" }}</p>
+  </div>
+</template>
+```
+
+## UiMultiSelectField
+
+Several choices from a short list as chips in the text field's box; the panel is a list of native checkboxes and the model is an array of values.
+
+Exports: `UiMultiSelectField`
+
+Keyboard:
+
+- Tab reaches the box; Enter or Space opens the list, Down or Up opens it and moves between the checkboxes, Home and End jump, Space toggles.
+- Escape or Enter closes the list and returns to the box; Tab out of the field closes it.
+
+Accessibility:
+
+- The box is a combobox button named by its visible label, whose value is the chosen chips; aria-expanded and aria-controls tie it to a dialog with the same name.
+- The choices are native checkboxes in rows of at least 44 px; the panel is in the top layer, so no table or dialog clips it.
+- The hint and the error are linked with aria-describedby; an error sets aria-invalid and is text, not only a colour.
+
+`demo/examples/MultiSelectFieldExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { UiMultiSelectField } from "@evocaslab/ui";
+
+const allergens = [
+  { value: "gluten", title: "Gluten" },
+  { value: "milk", title: "Milk" },
+  { value: "eggs", title: "Eggs" },
+  { value: "nuts", title: "Tree nuts" },
+  { value: "soy", title: "Soy (not tracked)", disabled: true },
+];
+const chosen = ref<string[]>(["gluten", "milk"]);
+const days = ref<number[]>([]);
+const error = computed(() => (days.value.length === 0 ? "Pick at least one day." : undefined));
+</script>
+
+<template>
+  <form style="display: grid; gap: 1rem; max-width: 24rem" @submit.prevent>
+    <UiMultiSelectField v-model="chosen" label="Allergens" :options="allergens" hint="Pick all that apply" />
+    <UiMultiSelectField
+      v-model="days"
+      data-demo-state="multiselect-error"
+      label="Delivery days"
+      placeholder="No day yet"
+      variant="filled"
+      :options="[
+        { value: 1, title: 'Monday' },
+        { value: 3, title: 'Wednesday' },
+        { value: 5, title: 'Friday' },
+      ]"
+      :error="error"
+    />
+    <UiMultiSelectField :model-value="['milk']" data-demo-state="multiselect-disabled" label="Locked" :options="allergens" disabled />
+    <p role="status">{{ chosen.join(", ") || "none" }}; days {{ days.join(", ") || "none" }}</p>
+  </form>
+</template>
+```
+
+## useFieldRules
+
+Vuetify-style rules on the shared fields: they join a v-form, so validate(), v-model validity and reset() work; useFieldRules does the same for any other input.
+
+Exports: `useFieldRules`
+
+Keyboard:
+
+- Enter in a text input submits the form; a refused submit moves focus to the first wrong field.
+
+Accessibility:
+
+- A message appears after the value changed, the field lost focus or the form was validated, never on first sight; it is linked with aria-describedby and sets aria-invalid.
+- Gate a submit with the form's validate() and focusFirstError; keep the submit button enabled, so the reason can be found.
+
+`demo/examples/FieldRulesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { reactive, ref } from "vue";
+import { focusFirstError, UiDateField, UiMultiSelectField, UiNumberField, UiSelectField, UiTextField, useFieldRules } from "@evocaslab/ui";
+import type { UiFieldRule, ValidatingForm } from "@evocaslab/ui";
+
+const order = reactive({ name: "", unit: "" as "" | "g" | "pcs", guests: null as number | null, day: "", tags: [] as string[] });
+const required: UiFieldRule<string> = (value) => value !== "" || "Required";
+const atLeastOne: UiFieldRule<number | null> = (value) => (value !== null && value > 0) || "At least 1";
+const someTag: UiFieldRule<string[]> = (value) => value.length > 0 || "Pick at least one";
+
+const form = ref<(ValidatingForm & { reset: () => void }) | null>(null);
+const valid = ref<boolean | null>(null);
+const sent = ref("");
+
+/** Gate the submit: run every rule, then either send or move to the first wrong field. */
+async function submit(): Promise<void> {
+  const result = await form.value?.validate();
+  if (result?.valid !== true) {
+    sent.value = "";
+    await focusFirstError(form.value);
+    return;
+  }
+  sent.value = `Sent: ${order.name}`;
+}
+
+// Without a form: the same rules on a plain input.
+const code = ref("");
+const check = useFieldRules(code, [required, (value) => /^\d{4}$/u.test(value) || "Four digits"]);
+</script>
+
+<template>
+  <v-form ref="form" v-model="valid" data-demo-state="field-rules-form" style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent="submit">
+    <UiTextField v-model="order.name" label="Name" :rules="[required]" />
+    <UiSelectField v-model="order.unit" label="Unit" placeholder="Choose a unit" :options="[{ value: 'g', title: 'Grams' }, { value: 'pcs', title: 'Pieces' }]" :rules="[(value) => value !== '' || 'Pick a unit']" />
+    <UiNumberField v-model="order.guests" label="Guests" :min="0" :decimals="0" :rules="[atLeastOne]" />
+    <UiDateField v-model="order.day" label="Day" :rules="[required]" />
+    <UiMultiSelectField v-model="order.tags" label="Tags" :options="[{ value: 'new', title: 'New' }, { value: 'cold', title: 'Keep cold' }]" :rules="[someTag]" />
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+      <v-btn type="submit" color="primary">Send</v-btn>
+      <v-btn variant="text" @click="form?.reset()">Reset</v-btn>
+    </div>
+    <p role="status">{{ sent || (valid === true ? "Ready to send" : valid === false ? "Fix the marked fields" : "Not checked yet") }}</p>
+  </v-form>
+
+  <p>
+    <label>Door code <input v-model="code" inputmode="numeric" :aria-invalid="check.invalid.value" aria-describedby="door-code-error" @focusout="check.onFocusout" /></label>
+    <span id="door-code-error"> {{ check.error.value }}</span>
+    <button type="button" @click="check.validate()">Check</button>
+  </p>
+</template>
+```
+
 ## UiSelectField
 
 A labelled choice from a short list: a native select in the text field's box, with the same label, hint, help, errors, icon and filled variant; options are { value, title, disabled? } and the model is the chosen value.
@@ -1497,7 +1670,7 @@ Accessibility:
 
 - A native <select> with a visible <label for>: the platform's own list, keyboard and screen-reader support; the chevron is decorative.
 - The hint and the error are linked with aria-describedby; an error or the invalid prop sets aria-invalid, and an error is text, not only a colour.
-- Customize: props (label, options, placeholder, icon, hint, help, error, errors, invalid, variant), the end slot, any select attribute (name, required, disabled, autocomplete), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, --ui-field-bg, --ui-field-fg.
+- Customize: props (label, options, placeholder, icon, hint, help, error, errors, invalid, rules, validateOn, density, hideLabel, variant), the end slot, any select attribute (name, required, disabled, autocomplete), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, --ui-field-bg, --ui-field-fg.
 
 `demo/examples/SelectFieldExample.vue`
 
@@ -1558,6 +1731,53 @@ const unitError = computed(() => (unit.value === "" ? "Pick a unit." : undefined
     <UiSelectField data-demo-state="select-disabled" model-value="name" label="Disabled" :options="[{ value: 'name', title: 'Name' }]" disabled />
     <p role="status">{{ unit || "no unit" }}, {{ sort }}, {{ status || "any status" }}, size {{ size }} ({{ typeof size }})</p>
   </form>
+</template>
+```
+
+`demo/examples/CompactTableExample.vue`
+
+```vue
+<script setup lang="ts">
+import { reactive } from "vue";
+import { UiMultiSelectField, UiNumberField, UiSelectField, UiTextField } from "@evocaslab/ui";
+
+const rows = reactive([
+  { id: 1, name: "Flour", unit: "g", count: 500 as number | null, tags: ["dry"] },
+  { id: 2, name: "Milk", unit: "ml", count: 1000 as number | null, tags: ["cold"] },
+]);
+const units = [
+  { value: "g", title: "g" },
+  { value: "ml", title: "ml" },
+];
+const tags = [
+  { value: "dry", title: "Dry" },
+  { value: "cold", title: "Cold" },
+];
+</script>
+
+<template>
+  <!-- An editable table: compact fields, their labels hidden from sight because the column header names the cell. -->
+  <div style="overflow-x: auto">
+    <table data-demo-state="select-compact" style="width: 100%; min-width: 30rem; border-collapse: collapse; text-align: start">
+      <caption style="text-align: start">Stock</caption>
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Unit</th>
+          <th scope="col">Count</th>
+          <th scope="col">Tags</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="row in rows" :key="row.id">
+          <td><UiTextField v-model="row.name" :label="`Name, row ${row.id}`" density="compact" hide-label /></td>
+          <td><UiSelectField v-model="row.unit" :label="`Unit, row ${row.id}`" :options="units" density="compact" hide-label /></td>
+          <td><UiNumberField v-model="row.count" :label="`Count, row ${row.id}`" :min="0" :steppers="false" density="compact" hide-label /></td>
+          <td><UiMultiSelectField v-model="row.tags" :label="`Tags, row ${row.id}`" :options="tags" density="compact" hide-label /></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </template>
 ```
 

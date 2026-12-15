@@ -8,6 +8,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Rules on the shared fields: `UiTextField`, `UiSelectField` and `UiDateField` take `rules` (the Vuetify array) and
+  `validateOn`, join a surrounding `<v-form>` (`validate()`, `v-model` validity, `reset()`) and expose `validate()` and
+  `resetValidation()`; a field without `rules` behaves as before. `useFieldRules` and `UiFieldRule` do the same for
+  other inputs. Recipe for gating a submit: `docs/form-rules.md`.
+- `UiMultiSelectField`: several choices as chips, with a keyboard-usable list of checkboxes and an array model.
+- `UiNumberField`: a whole or decimal number with `min`, `max`, `step` and a numeric model. Shell texts `numberWhole`,
+  `numberDecimals`, `numberMin`, `numberMax`.
+- `density="compact"` and `hideLabel` on the text, select, multi-select, number and date fields (table cells), and
+  `invalid` on `UiTextField`.
 - `UiSignInFlow` has its own shell texts for the password field (`signInPassword`) and the second step's code field
   (`secondCode`), so both can be worded apart from the step-up dialog and authenticator setup. An app that provides only
   `credMethodPassword` or `totpCode` keeps its wording; the English defaults are unchanged.

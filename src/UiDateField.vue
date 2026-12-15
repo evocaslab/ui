@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, useAttrs, useId, watch } from "vue";
+import { computed, nextTick, ref, useAttrs, useId } from "vue";
 
 import "./forms/calendar.css";
 import { addDays, addMonths, clampDay, firstDayOfWeek, fullDay, inRange, isDay, monthTitle, monthWeeks, today, weekdayNames, weekEnd, weekStart } from "./forms/calendar";
+import { useFieldPopover } from "./forms/useFieldPopover";
+import type { UiFieldRule } from "./forms/useFieldRules";
 import { useShellText } from "./shell/shellText";
 import UiTextField from "./UiTextField.vue";
 
@@ -19,6 +21,8 @@ defineOptions({ inheritAttrs: false });
  * `<html lang>`). The days of the months before and after fill the grid's edges, muted; a click on one shows its month.
  * Typing into the input keeps working. Texts: shell texts `calendarOpen`, `calendarPrevMonth`, `calendarNextMonth`,
  * `close` (Ukrainian: "Вибрати дату", "Попередній місяць", "Наступний місяць", "Закрити").
+ * `rules`, `validateOn`, `density` and `hideLabel` work as on `UiTextField`; the exposed `validate()` and
+ * `resetValidation()` do too.
  */
 const props = withDefaults(
   defineProps<{
@@ -26,15 +30,26 @@ const props = withDefaults(
     hint?: string | undefined;
     error?: string | undefined;
     errors?: string[] | undefined;
+    /** Rules over the ISO day, as on `UiTextField`. */
+    rules?: readonly UiFieldRule<string>[] | undefined;
+    validateOn?: string | undefined;
+    density?: "default" | "compact";
+    hideLabel?: boolean;
     /** Show the calendar button and its month grid (off by default: the native input stays the only picker). */
     calendar?: boolean;
     /** BCP 47 tag for the grid's names and week start; default `<html lang>`, else the browser's. */
     locale?: string | undefined;
   }>(),
-  { hint: undefined, error: undefined, errors: undefined, calendar: false, locale: undefined },
+  { hint: undefined, error: undefined, errors: undefined, rules: undefined, validateOn: undefined, density: "default", calendar: false, locale: undefined },
 );
 const model = defineModel<string>({ default: "" });
 const ICON = "M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m0 16H5V10h14zm0-12H5V6h14z";
+
+const field = ref<InstanceType<typeof UiTextField> | null>(null);
+defineExpose({
+  validate: (): Promise<string[]> => field.value?.validate() ?? Promise.resolve([]),
+  resetValidation: (): Promise<void> => field.value?.resetValidation() ?? Promise.resolve(),
+});
 
 const attrs = useAttrs();
 const text = useShellText();
@@ -66,51 +81,12 @@ function focusActive(): void {
   void nextTick(() => dialog.value?.querySelector<HTMLElement>(`[data-day="${active.value}"]`)?.focus());
 }
 
-// The panel goes to the top layer (Popover API), so a clipping or scrolling parent never cuts it off; it is placed at
-// the input box, below it or above when the room below is smaller, inside the viewport. Without the API (old browsers,
-// jsdom) it stays the absolutely positioned panel under the field.
-const GAP = 4;
-const EDGE = 8;
-// Set the attribute only with the API: a browser (or jsdom) that knows `[popover]` but not `showPopover` hides it.
-const popover = typeof HTMLElement !== "undefined" && typeof HTMLElement.prototype.showPopover === "function" ? "manual" : undefined;
-let layered = false;
-// A month of six week rows is taller than one of five: place the panel again when its size changes.
-let resized: ResizeObserver | null = null;
-
-function place(): void {
-  const panel = dialog.value;
-  const box = opener.value?.closest(".ui-field__box");
-  if (!layered || panel === null || box === null || box === undefined) return;
-  const rect = box.getBoundingClientRect();
-  const viewWidth = document.documentElement.clientWidth;
-  const viewHeight = document.documentElement.clientHeight;
-  const width = panel.offsetWidth;
-  const height = panel.offsetHeight;
-  const roomBelow = viewHeight - rect.bottom - GAP - EDGE;
-  const roomAbove = rect.top - GAP - EDGE;
-  const up = roomBelow < height && roomAbove > roomBelow;
-  const top = up ? rect.top - GAP - height : rect.bottom + GAP;
-  const rtl = getComputedStyle(panel).direction === "rtl";
-  const left = rtl ? rect.right - width : rect.left;
-  panel.style.top = `${String(Math.max(EDGE, Math.min(top, viewHeight - height - EDGE)))}px`;
-  panel.style.left = `${String(Math.max(EDGE, Math.min(left, viewWidth - width - EDGE)))}px`;
-}
-
-function reveal(): void {
-  const panel = dialog.value;
-  if (panel === null || popover === undefined) return;
-  try {
-    panel.showPopover();
-    layered = true;
-    place();
-    if (typeof ResizeObserver === "function") {
-      resized ??= new ResizeObserver(place);
-      resized.observe(panel);
-    }
-  } catch {
-    // Not in the document or already shown elsewhere: keep the absolute placement.
-  }
-}
+const { popover, reveal } = useFieldPopover(open, dialog, {
+  opener: () => opener.value,
+  outside: () => {
+    hide(false);
+  },
+});
 
 function show(): void {
   todayDay.value = today();
@@ -196,36 +172,12 @@ function onDialogKey(event: KeyboardEvent): void {
     first?.focus();
   }
 }
-
-function onOutside(event: PointerEvent): void {
-  const node = event.target instanceof Node ? event.target : null;
-  if (node !== null && (dialog.value?.contains(node) === true || opener.value?.contains(node) === true)) return;
-  hide(false);
-}
-
-function listen(on: boolean): void {
-  if (on) {
-    document.addEventListener("pointerdown", onOutside);
-    window.addEventListener("scroll", place, true);
-    window.addEventListener("resize", place);
-  } else {
-    layered = false;
-    resized?.disconnect();
-    document.removeEventListener("pointerdown", onOutside);
-    window.removeEventListener("scroll", place, true);
-    window.removeEventListener("resize", place);
-  }
-}
-
-watch(open, listen);
-onBeforeUnmount(() => {
-  listen(false);
-});
 </script>
 
 <template>
   <div class="ui-datefield" :class="attrs.class" :style="attrs.style as never">
     <UiTextField
+      ref="field"
       v-model="model"
       type="date"
       v-bind="fieldAttrs"
@@ -234,6 +186,10 @@ onBeforeUnmount(() => {
       :hint="hint"
       :error="error"
       :errors="errors"
+      :rules="rules"
+      :validate-on="validateOn"
+      :density="density"
+      :hide-label="hideLabel"
       :icon="calendar ? 'none' : ICON"
     >
       <template v-if="calendar" #end>
@@ -252,7 +208,7 @@ onBeforeUnmount(() => {
         </button>
       </template>
     </UiTextField>
-    <div v-if="open" :id="id" ref="dialog" class="ui-calendar" :popover="popover" role="dialog" aria-modal="true" :aria-label="text.calendarOpen" @keydown="onDialogKey">
+    <div v-if="open" :id="id" ref="dialog" class="ui-calendar" data-ui-field-popup :popover="popover" role="dialog" aria-modal="true" :aria-label="text.calendarOpen" @keydown="onDialogKey">
       <div class="ui-calendar__head">
         <button type="button" class="ui-calendar__nav" :aria-label="text.calendarPrevMonth" :disabled="prevDisabled" @click="shiftMonth(-1)">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.41 16.59 10.83 12l4.58-4.59L14 6l-6 6 6 6z" /></svg>

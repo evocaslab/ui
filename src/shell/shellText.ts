@@ -20,6 +20,11 @@ export interface ShellText {
   quantityIncrease: string;
   quantityDecrease: string;
   quantityInvalid: string;
+  /** `UiNumberField`: what is wrong with the typed number (`{n}` is the limit). */
+  numberWhole: string;
+  numberDecimals: string;
+  numberMin: string;
+  numberMax: string;
   /** `UiMap`, `UiPointPicker` (`@evocaslab/ui/map`): the zoom buttons, the keys under the map, the chosen point. */
   mapZoomIn: string;
   mapZoomOut: string;
@@ -397,6 +402,10 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   quantityIncrease: "Increase",
   quantityDecrease: "Decrease",
   quantityInvalid: "Enter a number, for example 1.5",
+  numberWhole: "Enter a whole number",
+  numberDecimals: "No more than {n} decimal places",
+  numberMin: "Must be {n} or more",
+  numberMax: "Must be {n} or less",
   mapZoomIn: "Zoom in",
   mapZoomOut: "Zoom out",
   mapKeys: "Keyboard: arrows move the map, plus and minus zoom.",

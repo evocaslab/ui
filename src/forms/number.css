@@ -1,0 +1,2 @@
+/* UiNumberField: a step button at its bound stays focusable and reads as unavailable. */
+.ui-number .ui-field__toggle[aria-disabled="true"] { opacity: 0.4; cursor: default; }

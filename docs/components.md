@@ -1342,7 +1342,7 @@ Labelled inputs with a leading icon that names the kind of content (user name, e
 
 ### UiTextField
 
-`kind="newEmail"` is a change-address field (`type="email"`, `autocomplete="off"`) so a password manager never fills it with the login name; `kind="username"` (a name or an email) gives `autocomplete="username"`, `email` gives `email`. A labelled text input with a leading icon that names the kind of content, and the `type`, `inputmode` and `autocomplete` that go with it (practices/form-fields.md): `kind="email"` gives an envelope and `type="email"`. The label is always visible (an icon or a placeholder never replaces it). `hint` and `error` are read with the field (`aria-describedby`, `aria-invalid`); the error is text, never only a colour. Other attributes (`name`, `required`, `disabled`, `placeholder`, `maxlength`, `autocomplete`, `inputmode`, `type`) go to the `<input>`, and win over the kind's defaults. `icon="none"` drops the icon, `icon="<svg path>"` swaps it (24x24 viewBox). The `end` slot adds a control after the input; a decorative icon is hidden from assistive technology. `variant="filled"` is the Material/Vuetify look: a tinted box with a bottom line and the label inside it, small above the value while the field is focused or holds a value (it is still always visible); a long one is cut with an ellipsis before the `end` controls. A host's global `input { … }` or `label { … }` rule restyles the field's own parts: exclude `.ui-field__input` and `.ui-field__label` there, as for Vuetify's `.v-field__input`. `multiline` renders a `<textarea>` (`rows`, default 3) with the same label, hint and errors; the kind's `type` is dropped. `errors` is a list of messages (all shown, all read with the field) and wins over `error`. The hint is always visible. `help` puts a longer description behind an info button (`UiHelpHint`, named "About <label>") at the end of the box. Customize with `--ui-field-height`, `--ui-field-radius`, `--ui-field-error`, `--ui-field-bg` and `--ui-field-fg` (under Vuetify: `--ui-field-bg: rgb(var(--v-theme-surface))`, `--ui-field-fg: rgb(var(--v-theme-on-surface))`, `--ui-field-error: rgb(var(--v-theme-error))`).
+`kind="newEmail"` is a change-address field (`type="email"`, `autocomplete="off"`) so a password manager never fills it with the login name; `kind="username"` (a name or an email) gives `autocomplete="username"`, `email` gives `email`. A labelled text input with a leading icon that names the kind of content, and the `type`, `inputmode` and `autocomplete` that go with it (practices/form-fields.md): `kind="email"` gives an envelope and `type="email"`. The label is always visible (an icon or a placeholder never replaces it). `hint` and `error` are read with the field (`aria-describedby`, `aria-invalid`); the error is text, never only a colour. Other attributes (`name`, `required`, `disabled`, `placeholder`, `maxlength`, `autocomplete`, `inputmode`, `type`) go to the `<input>`, and win over the kind's defaults. `icon="none"` drops the icon, `icon="<svg path>"` swaps it (24x24 viewBox). The `end` slot adds a control after the input; a decorative icon is hidden from assistive technology. `variant="filled"` is the Material/Vuetify look: a tinted box with a bottom line and the label inside it, small above the value while the field is focused or holds a value (it is still always visible); a long one is cut with an ellipsis before the `end` controls. A host's global `input { … }` or `label { … }` rule restyles the field's own parts: exclude `.ui-field__input` and `.ui-field__label` there, as for Vuetify's `.v-field__input`. `multiline` renders a `<textarea>` (`rows`, default 3) with the same label, hint and errors; the kind's `type` is dropped. `errors` is a list of messages (all shown, all read with the field) and wins over `error`. The hint is always visible. `help` puts a longer description behind an info button (`UiHelpHint`, named "About <label>") at the end of the box. Customize with `--ui-field-height`, `--ui-field-radius`, `--ui-field-error`, `--ui-field-bg` and `--ui-field-fg` (under Vuetify: `--ui-field-bg: rgb(var(--v-theme-surface))`, `--ui-field-fg: rgb(var(--v-theme-on-surface))`, `--ui-field-error: rgb(var(--v-theme-error))`). `rules` is Vuetify's array (`true` passes, a string is the message, `false` fails without one); the first failing rule's message shows after the value changed or the field lost focus (`validateOn`, else the form's `validate-on`). Inside a `<v-form>` the field registers with it, so `validate()`, its `v-model` and `reset()` work; pass `[]` when the rules come later. `error`/`errors` win over a rule's message. `validate()` and `resetValidation()` are exposed. `density="compact"` is the table-cell height (44 px again on a touch screen) and `hideLabel` hides the label from sight only, for a cell whose column header names it. A hint or error takes room only while there is one.
 
 Usage: `<UiTextField>` (demo page: [UiTextField, UiPasswordField](examples.md#uitextfield-uipasswordfield)).
 
@@ -1379,6 +1379,11 @@ Rejected alternatives:
 | `help` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `density` | `"default" \| "compact"` | `"default"` |  |
+| `hide-label` | `boolean` | `false` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
 | `multiline` | `boolean` | `false` |  |
 | `rows` | `number` | `3` |  |
@@ -1489,13 +1494,145 @@ Accessibility:
 - A labelled input with inputmode=decimal, so a phone shows the number pad with a decimal mark; the unit is part of the label.
 - The − and + buttons are at least 44 px with translated names (shell texts quantityDecrease, quantityIncrease); text that is not a quantity is aria-invalid with a message in words (quantityInvalid), never only a colour.
 
+## UiNumberField
+
+A plain number: whole or decimal, a comma or a dot, min, max and step, − / + buttons; the model is a number or null.
+
+### UiNumberField
+
+A labelled plain number (a count, a weight, a rate): type it with a comma or a dot, or step it with the − and + buttons or the keys (Up and Down by `step`, PageUp and PageDown by ten steps, Home and End to `min` and `max`). The model is a `number`, `null` when the field is empty. `decimals` is the most decimal places it takes (`0` for whole numbers; default: any). Text that is not such a number, or one outside `min`..`max`, is shown as the field's error, keeps the model as it was, sets `v-model:invalid` and fails `validate()` and a surrounding `<v-form>`; `error` and `errors` win over that message. A step stays inside `min`..`max` and does not drift (`0.1 + 0.2` is `0.3`). `rules` (they get the model), `validateOn`, `density` and `hideLabel` work as on `UiTextField`; `steppers: false` leaves the two buttons out (a narrow table cell; the keys still step). Other attributes (`name`, `required`, `disabled`, `readonly`, `placeholder`) go to the `<input>`, which is a `spinbutton`. For an amount with a unit kept as integer thousandths use `UiQuantityField`.
+
+Usage: `<UiNumberField>` (demo page: [UiNumberField](examples.md#uinumberfield)).
+
+**Why**
+
+Forms need a plain count or decimal with limits and a numeric model. A native number input loses a comma in some locales, changes on a mouse wheel and reports no text for a bad entry, and UiQuantityField is integer thousandths.
+
+Use it for a count, a weight or a rate that the app keeps as a number.
+
+It is not for money, and it shows no unit and no digit grouping.
+
+Requirements (each proved by a test):
+
+- R1: A comma or a dot is accepted and the model is a number; empty is null. (`tests/numberField.test.ts`)
+- R2: Text out of min and max, with too many decimals or not a number is said in words, keeps the model and fails validation. (`tests/numberField.test.ts`)
+- R3: Buttons and the arrow, page, Home and End keys step inside min and max without float drift. (`tests/numberField.test.ts`)
+- R4: It joins a v-form, so validate() and reset() cover it. (`tests/numberField.test.ts`)
+
+Accessibility: spinbutton with step buttons; keyboard: type the number; Up and Down step it, PageUp and PageDown by ten steps, Home and End go to the limits.
+
+Rejected alternatives:
+
+- a native input type=number: browsers disagree on the decimal mark, the wheel changes the value and bad text reads as empty
+- a decimal mode of UiQuantityField: its model is integer thousandths with a unit; changing it would break consumers
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `min` | `number \| undefined` |  |  |
+| `max` | `number \| undefined` |  |  |
+| `step` | `number` | `1` |  |
+| `decimals` | `number \| undefined` |  |  |
+| `separator` | `"." \| "` | `"."` |  |
+| `steppers` | `boolean` | `true` |  |
+| `hint` | `string \| undefined` |  |  |
+| `help` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `rules` | `readonly UiFieldRule<number \| null>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `density` | `"default" \| "compact"` | `"default"` |  |
+| `hide-label` | `boolean` | `false` |  |
+| `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
+| `model-value` | `number \| any` | `null` |  |
+| `invalid` | `boolean` | `false` |  |
+
+Events: `update:modelValue`, `update:invalid`
+
+Keyboard:
+
+- Up and Down step the value, PageUp and PageDown by ten steps, Home and End go to min and max; the − and + buttons are in the tab order.
+
+Accessibility:
+
+- A labelled spinbutton (aria-valuenow, aria-valuemin, aria-valuemax) with inputmode numeric or decimal, so a phone shows the number pad.
+- Text out of range or not a number is aria-invalid with a message in words (quantityInvalid, numberWhole, numberDecimals, numberMin, numberMax).
+- The − and + buttons are at least 44 px; at a bound a button stays focusable and is aria-disabled.
+
+## UiMultiSelectField
+
+Several choices from a short list as chips in the text field's box; the panel is a list of native checkboxes and the model is an array of values.
+
+### UiMultiSelectField
+
+Several choices from a short list, shown as chips in the box of `UiTextField`. The box is one button (a `combobox` whose value is the chips) that opens a panel of native checkboxes: Down or Up opens it and moves between them, Space toggles one, Home and End jump, Escape or Enter closes it and returns to the button. The panel floats above clipping and scrolling parents. The model is the chosen values with their types kept, in the options' order; `[]` for none. `placeholder` shows while nothing is chosen. `rules` (they get the array), `validateOn`, `density`, `hideLabel`, `hint`, `help`, `error`/`errors`, `invalid`, `icon`, `variant`, the `end` slot and the exposed `validate()` and `resetValidation()` work as on `UiSelectField`. `required` marks the button (`aria-required`; check it with a rule), `disabled` turns it off, `name` adds one hidden input per value for a native form post.
+
+Usage: `<UiMultiSelectField>` (demo page: [UiMultiSelectField](examples.md#uimultiselectfield)).
+
+**Why**
+
+Forms and editable tables need several choices from a short list. A native multiple select needs modifier keys and is unusable on many phones, and widening the model of UiSelectField would break the types of its consumers.
+
+Use it when a person picks several values from a short, known list.
+
+It has no search and no free entry; a long list needs a searchable control.
+
+Requirements (each proved by a test):
+
+- R1: The chosen values are chips in a combobox button named by the visible label. (`tests/multiSelectField.test.ts`)
+- R2: The model keeps the values' types and the options' order. (`tests/multiSelectField.test.ts`)
+- R3: The keyboard opens, moves, toggles and closes the list and focus returns to the button. (`tests/multiSelectField.test.ts`)
+- R4: The list floats above a clipping parent and closes on a press outside. (`e2e/form-controls.spec.ts`)
+- R5: Rules get the array, and the message is described on the button. (`tests/multiSelectField.test.ts`)
+
+Accessibility: combobox button that opens a dialog of checkboxes; keyboard: Enter, Space, Down or Up opens; Up, Down, Home, End move; Space toggles; Escape or Enter closes.
+
+Rejected alternatives:
+
+- a multiple mode of UiSelectField: its model type would become a value or an array, which breaks v-model type checks in existing apps
+- a native select with the multiple attribute: needs Ctrl or long press to pick several and shows no chips
+- an ARIA listbox with aria-multiselectable: native checkboxes bring their own state, keys and screen reader support
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `options` | `readonly UiSelectOption<V>[]` |  | yes |
+| `placeholder` | `string \| undefined` |  |  |
+| `icon` | `string \| undefined` |  |  |
+| `hint` | `string \| undefined` |  |  |
+| `help` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<V[]>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `density` | `"default" \| "compact"` | `"default"` |  |
+| `hide-label` | `boolean` | `false` |  |
+| `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
+| `model-value` | `array` | (computed) |  |
+
+Events: `update:modelValue`
+
+Slots: `end`
+
+Keyboard:
+
+- Tab reaches the box; Enter or Space opens the list, Down or Up opens it and moves between the checkboxes, Home and End jump, Space toggles.
+- Escape or Enter closes the list and returns to the box; Tab out of the field closes it.
+
+Accessibility:
+
+- The box is a combobox button named by its visible label, whose value is the chosen chips; aria-expanded and aria-controls tie it to a dialog with the same name.
+- The choices are native checkboxes in rows of at least 44 px; the panel is in the top layer, so no table or dialog clips it.
+- The hint and the error are linked with aria-describedby; an error sets aria-invalid and is text, not only a colour.
+
 ## UiSelectField
 
 A labelled choice from a short list: a native select in the text field's box, with the same label, hint, help, errors, icon and filled variant; options are { value, title, disabled? } and the model is the chosen value.
 
 ### UiSelectField
 
-A labelled choice from a short list: a native `<select>` inside the box of `UiTextField`, so the platform's own list, keyboard (arrows, type to find, Alt+Down or Space to open) and screen-reader support apply. Same label, `hint`, `help`, `error`/`errors`, `icon`, `variant` and `end` slot as `UiTextField`; the model is the chosen option's `value` with its type kept: a string, or a number (numeric ids need no conversion), `""` for none. Values compare as text, so `1` and `"1"` in one list are the same choice; object values are not supported (use an id). `placeholder` adds a first option with the value `""` (it cannot be picked back when the field is `required`). `invalid` marks the field wrong without a message (a form that shows its errors elsewhere); a message always marks it too. Other attributes (`name`, `required`, `disabled`, `autocomplete`) go to the `<select>`. A long list that needs search belongs in a combobox, not here.
+A labelled choice from a short list: a native `<select>` inside the box of `UiTextField`, so the platform's own list, keyboard (arrows, type to find, Alt+Down or Space to open) and screen-reader support apply. Same label, `hint`, `help`, `error`/`errors`, `icon`, `variant` and `end` slot as `UiTextField`; the model is the chosen option's `value` with its type kept: a string, or a number (numeric ids need no conversion), `""` for none. Values compare as text, so `1` and `"1"` in one list are the same choice; object values are not supported (use an id). `placeholder` adds a first option with the value `""` (it cannot be picked back when the field is `required`). `invalid` marks the field wrong without a message (a form that shows its errors elsewhere); a message always marks it too. Other attributes (`name`, `required`, `disabled`, `autocomplete`) go to the `<select>`. A long list that needs search belongs in a combobox, not here; several choices are `UiMultiSelectField`. `rules`, `validateOn`, `density` and `hideLabel` work as on `UiTextField` (the rules get the model), as do the exposed `validate()` and `resetValidation()`.
 
 Usage: `<UiSelectField>` (demo page: [UiSelectField](examples.md#uiselectfield)).
 
@@ -1505,7 +1642,7 @@ A choice from a short list that looks and reads like the other fields but stays 
 
 Use it when a person picks one value from a short, known list.
 
-A long list that needs searching belongs in a combobox, and it does not select several values.
+A long list that needs searching belongs in a combobox, and several values are `UiMultiSelectField`.
 
 Requirements (each proved by a test):
 
@@ -1528,6 +1665,10 @@ Accessibility: native select with a label; keyboard: the platform's select keys.
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
 | `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<V \| "">[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `density` | `"default" \| "compact"` | `"default"` |  |
+| `hide-label` | `boolean` | `false` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
 | `model-value` | `any` | `""` |  |
 
@@ -1544,7 +1685,7 @@ Accessibility:
 
 - A native <select> with a visible <label for>: the platform's own list, keyboard and screen-reader support; the chevron is decorative.
 - The hint and the error are linked with aria-describedby; an error or the invalid prop sets aria-invalid, and an error is text, not only a colour.
-- Customize: props (label, options, placeholder, icon, hint, help, error, errors, invalid, variant), the end slot, any select attribute (name, required, disabled, autocomplete), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, --ui-field-bg, --ui-field-fg.
+- Customize: props (label, options, placeholder, icon, hint, help, error, errors, invalid, rules, validateOn, density, hideLabel, variant), the end slot, any select attribute (name, required, disabled, autocomplete), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, --ui-field-bg, --ui-field-fg.
 
 ## UiAddressSearch
 
@@ -2587,7 +2728,7 @@ A native date input, time and date-time fields that follow the user's hour cycle
 
 ### UiDateField
 
-A calendar day. A native `<input type="date">`, so the browser's own picker, keyboard entry and locale format apply; the label, hint, `error`/`errors` and theme variables are those of `UiTextField`. The model is the ISO day `2026-09-28`, `""` when empty. `min`, `max`, `step`, `name`, `required` and `disabled` go to the input. `calendar` adds a button at the end of the box that opens a month grid in a dialog (the APG date picker dialog): arrows move by day, PageUp/PageDown by month (with Shift by year), Home/End to the week's start and end, Enter or Space picks the day, Escape closes and returns focus to the button. Today and the chosen day are marked, days outside `min`/`max` cannot be picked, and the week start and the month and day names come from `Intl` for `locale` (default: `<html lang>`). The days of the months before and after fill the grid's edges, muted; a click on one shows its month. Typing into the input keeps working. Texts: shell texts `calendarOpen`, `calendarPrevMonth`, `calendarNextMonth`, `close` (Ukrainian: "Вибрати дату", "Попередній місяць", "Наступний місяць", "Закрити").
+A calendar day. A native `<input type="date">`, so the browser's own picker, keyboard entry and locale format apply; the label, hint, `error`/`errors` and theme variables are those of `UiTextField`. The model is the ISO day `2026-09-28`, `""` when empty. `min`, `max`, `step`, `name`, `required` and `disabled` go to the input. `calendar` adds a button at the end of the box that opens a month grid in a dialog (the APG date picker dialog): arrows move by day, PageUp/PageDown by month (with Shift by year), Home/End to the week's start and end, Enter or Space picks the day, Escape closes and returns focus to the button. Today and the chosen day are marked, days outside `min`/`max` cannot be picked, and the week start and the month and day names come from `Intl` for `locale` (default: `<html lang>`). The days of the months before and after fill the grid's edges, muted; a click on one shows its month. Typing into the input keeps working. Texts: shell texts `calendarOpen`, `calendarPrevMonth`, `calendarNextMonth`, `close` (Ukrainian: "Вибрати дату", "Попередній місяць", "Наступний місяць", "Закрити"). `rules`, `validateOn`, `density` and `hideLabel` work as on `UiTextField`; the exposed `validate()` and `resetValidation()` do too.
 
 Usage: `<UiDateField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
 
@@ -2616,6 +2757,10 @@ Accessibility: native date input; the optional calendar follows the APG date pic
 | `hint` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
+| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `density` | `"default" \| "compact"` | `"default"` |  |
+| `hide-label` | `boolean` | `false` |  |
 | `calendar` | `boolean` | `false` |  |
 | `locale` | `string \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
