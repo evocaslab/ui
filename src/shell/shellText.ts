@@ -727,7 +727,11 @@ export function missingShellText(config: ShellConfig, keys?: readonly (keyof She
 
 const warned = new Set<string>();
 
-/** The provided texts over the English defaults. */
+/**
+ * The provided texts over the English defaults. Each text is read from the provided config when it is used, not copied at
+ * setup: provide a reactive config (`reactive({ text })`, then assign `config.text = other`) and every mounted component
+ * re-renders in the new language, with no `:key` and no lost state.
+ */
 export function useShellText(): ShellText {
   const config = inject(uiShellConfigKey, {});
   if (config.warnMissing === true && import.meta.env.DEV) {
@@ -738,7 +742,12 @@ export function useShellText(): ShellText {
       }
     }
   }
-  return { ...DEFAULT_SHELL_TEXT, ...config.text };
+  return new Proxy({ ...DEFAULT_SHELL_TEXT }, {
+    get(defaults, key) {
+      const provided: Partial<Record<string | symbol, unknown>> = config.text ?? {};
+      return provided[key] ?? Reflect.get(defaults, key);
+    },
+  });
 }
 
 /** Forget which missing texts were already warned about (tests). */
