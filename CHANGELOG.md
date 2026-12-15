@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiAuditLog` / `useAuditLog`: optional `outcome` and `address` columns (`columns`), an Item ID filter
+  (`entityIdFilter`), the app's own `extraFilters`, a CSV export button (`exportable`), click-to-filter on the actor and
+  item type (`clickToFilter`), and a `blocked` slot for a refused read (`classifyError` returns `"forbidden"` or
+  `"step-up"`). The request gains optional `entityId` and `extra`.
 - Security panel fit: `UiMethod.created: true` marks a method set up with an unknown date (the row says "Set up", no
   date; it reuses the shell text `credMethodSetUp`); `UiTotpSetup` takes `bare` (no form, no button, so it fits inside `UiAuthCard`
   or `UiFormDialog` and the host's form submits; `v-model:code` still works); `UiSecurityPanel` takes

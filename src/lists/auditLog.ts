@@ -3,6 +3,7 @@ import { computed, reactive, ref, shallowRef, watch, watchEffect, type ComputedR
 import { useShellText, type ShellText } from "../shell/shellText";
 import type { FacetCounts } from "./facets";
 import type { FilterOption, ListDefinition, ListFilter, ListQuery } from "./listDefinition";
+import { toCsv } from "./csv";
 import { resolveDateRange, todayIn } from "./relativeDates";
 import { useList, type List } from "./useList";
 
@@ -16,6 +17,10 @@ export interface AuditEntry {
   action: string;
   entity: { type: string; id: string; label: string };
   /** Shown on demand under the row: a sentence, or field -> value pairs. */
+  /** How it ended ("success", "denied"); shown in the Outcome column when the log asks for it. */
+  outcome?: string;
+  /** The network address it came from; shown in the Address column when the log asks for it. */
+  address?: string;
   details?: string | Readonly<Record<string, string | number | boolean | null>>;
 }
 
@@ -30,6 +35,10 @@ export interface AuditLogRequest {
   filters: Readonly<Record<AuditFacetKey, readonly string[]>>;
   /** Values the entries must not have ("is not"). */
   exclude: Readonly<Record<AuditFacetKey, readonly string[]>>;
+  /** The item id typed in the "Item ID" filter ("" or absent for any); only with `entityIdFilter`. */
+  entityId?: string;
+  /** Values of the app's own `extraFilters`, by filter key; only filters with a value are listed. */
+  extra?: Readonly<Record<string, readonly string[]>>;
   /** First and last day of the chosen time range, inclusive, "YYYY-MM-DD" in the log's time zone; absent for all time. */
   from?: string;
   to?: string;
@@ -79,9 +88,23 @@ export interface AuditLogOptions {
   id?: string;
   /** Put in front of the URL keys, for a second log on the same route. */
   urlPrefix?: string;
+  /** Extra columns after the item column. */
+  columns?: readonly ("outcome" | "address")[];
+  /** Adds an "Item ID" text filter; its value goes to the request as `entityId`. */
+  entityIdFilter?: boolean;
+  /** The app's own filters (not facets); their chosen values go to the request as `extra`. */
+  extraFilters?: readonly ListFilter[];
+  /**
+   * Tells a refused read from a plain failure: given the fetch's error, return "forbidden" (no right to read) or
+   * "step-up" (needs a fresh proof); the log then sets `blocked` and `UiAuditLog` shows its `blocked` slot.
+   */
+  classifyError?: (error: unknown) => AuditBlocked | undefined;
   /** First day of the week for "this week": 0 = Sunday, 1 = Monday (default). */
   weekStart?: 0 | 1;
 }
+
+/** Why a read was refused. */
+export type AuditBlocked = "forbidden" | "step-up";
 
 /** A log from `useAuditLog`, for `UiAuditLog`. */
 export interface AuditLog {
@@ -94,6 +117,12 @@ export interface AuditLog {
   loadingMore: Ref<boolean>;
   /** Load from the newest entry again, keeping the filters. */
   reload: () => Promise<void>;
+  /** Set when the last fetch was refused (see `classifyError`); the rows are empty then. */
+  blocked: ComputedRef<AuditBlocked | undefined>;
+  /** Filter on one value (an actor id, an action key, an entity type, or an item id with `entityIdFilter`), as a click on a cell does. */
+  filterBy: (key: AuditFacetKey | "entityId", value: string) => void;
+  /** The shown rows as CSV text (the columns the table shows). */
+  csv: () => string;
   /** The entry's time as text in the log's zone. */
   formatTime: (at: string) => string;
   actionLabel: (action: string) => string;
@@ -104,6 +133,8 @@ export interface AuditLog {
 
 const KEYS: readonly AuditFacetKey[] = ["actor", "action", "entityType"];
 const RANGE = "at";
+const ENTITY_ID = "entityId";
+const OWN_KEYS: ReadonlySet<string> = new Set([...KEYS, RANGE, ENTITY_ID]);
 
 interface Labels {
   formatTime: (at: string) => string;
@@ -182,6 +213,11 @@ function definitionOf(text: ShellText, labels: Labels, options: AuditLogOptions 
       { key: "actor", label: text.auditActor, value: (row) => row.actor.label },
       { key: "action", label: text.auditAction, value: (row) => labels.actionLabel(row.action) },
       { key: "entity", label: text.auditEntity, value: (row) => `${labels.entityTypeLabel(row.entity.type)}: ${row.entity.label}` },
+      ...(options.columns ?? []).map((key) =>
+        key === "outcome"
+          ? { key, label: text.auditOutcome, value: (row: AuditEntry) => row.outcome ?? "" }
+          : { key, label: text.auditAddress, value: (row: AuditEntry) => row.address ?? "" },
+      ),
     ],
   };
 }
@@ -190,10 +226,16 @@ function requestOf(query: ListQuery, options: AuditLogOptions, cursor: string | 
   const range = query.filters[RANGE]?.[0];
   const week = options.weekStart === undefined ? {} : { weekStart: options.weekStart };
   const days = range === undefined ? undefined : resolveDateRange(range, { today: todayIn(options.timeZone), ...week });
+  const entityId = query.filters[ENTITY_ID]?.[0];
+  const extra = Object.fromEntries(
+    Object.entries(query.filters).filter(([key, values]) => !OWN_KEYS.has(key) && values.length > 0),
+  );
   return {
     q: query.q,
     filters: perKey(query.filters),
     exclude: perKey(query.exclude),
+    ...(entityId === undefined || entityId === "" ? {} : { entityId }),
+    ...(Object.keys(extra).length === 0 ? {} : { extra }),
     ...(days === undefined ? {} : { from: days.from, to: days.to }),
     cursor,
     limit: options.pageSize ?? 50,
@@ -254,7 +296,12 @@ export function useAuditLog(adapter: AuditLogAdapter, options: AuditLogOptions =
   // the first page fills them.
   const names: Record<AuditFacetKey, string> = { actor: text.auditActor, action: text.auditAction, entityType: text.auditEntityType };
   const facetFilters = KEYS.map((key) => ({ key, filter: reactive<ListFilter>({ key, label: names[key], kind: "multi", facet: true }) }));
-  const filters = [...facetFilters.map(({ filter }) => filter), { key: RANGE, label: text.auditTime, kind: "date-range" as const }];
+  const filters: ListFilter[] = [
+    ...facetFilters.map(({ filter }) => filter),
+    { key: RANGE, label: text.auditTime, kind: "date-range" as const },
+    ...(options.entityIdFilter === true ? [{ key: ENTITY_ID, label: text.auditEntityId, kind: "text" as const }] : []),
+    ...(options.extraFilters ?? []),
+  ];
   const definition = definitionOf(text, labels, { ...options, filters });
   let query: ListQuery | undefined;
   const pages = pager((cursor) => adapter.fetch(requestOf(query ?? { page: 1, q: "", sort: null, filters: {} }, options, cursor)), facets.remember);
@@ -268,8 +315,12 @@ export function useAuditLog(adapter: AuditLogAdapter, options: AuditLogOptions =
     }
   });
   watch(() => JSON.stringify([list.query.q, list.query.filters, list.query.exclude ?? {}]), () => void pages.reload(), { immediate: true });
+  const blocked = computed(() => (pages.error.value === null ? undefined : options.classifyError?.(pages.error.value)));
   return {
     list,
+    blocked,
+    filterBy: (key, value) => list.setFilter(key, [value]),
+    csv: () => toCsv(definition.columns, pages.rows.value),
     loadMore: pages.loadMore,
     hasMore: computed(() => pages.next.value !== null),
     loadingMore: pages.loadingMore,
