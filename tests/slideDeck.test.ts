@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 
 import { UiSlideDeck } from "../src";
@@ -187,14 +187,37 @@ describe("UiSlideDeck", () => {
     await press("]");
     expect(deck.emitted("language")).toHaveLength(1);
     expect(deck.emitted("group")).toEqual([[-1], [1]]);
-    expect(wrapper.find(".ui-slide-deck__help").exists()).toBe(false);
+    expect(wrapper.find(".ui-hotkey-help").exists()).toBe(false);
     await press("?");
-    const help = wrapper.get(".ui-slide-deck__help");
+    const help = wrapper.get(".ui-hotkey-help");
     expect(help.attributes("aria-label")).toBe("Keyboard shortcuts");
     expect((await runAxe(wrapper.element)).violations).toEqual([]);
     await press("Escape");
-    expect(wrapper.find(".ui-slide-deck__help").exists()).toBe(false);
-    await press("f");
+    expect(wrapper.find(".ui-hotkey-help").exists()).toBe(false);
+  });
+
+  it("toggles full screen with F: enters on the deck, leaves when already in full screen", async () => {
+    const { root } = mountDeck();
+    const enter = vi.fn(() => Promise.resolve());
+    const leave = vi.fn(() => Promise.resolve());
+    root.requestFullscreen = enter;
+    Object.defineProperty(document, "exitFullscreen", { value: leave, configurable: true });
+    const press = async () => {
+      root.dispatchEvent(new KeyboardEvent("keydown", { key: "F", bubbles: true, cancelable: true }));
+      await nextTick();
+    };
+    try {
+      await press();
+      expect(enter).toHaveBeenCalledTimes(1);
+      expect(leave).not.toHaveBeenCalled();
+      Object.defineProperty(document, "fullscreenElement", { value: root, configurable: true });
+      await press();
+      expect(leave).toHaveBeenCalledTimes(1);
+      expect(enter).toHaveBeenCalledTimes(1);
+    } finally {
+      Reflect.deleteProperty(document, "fullscreenElement");
+      Reflect.deleteProperty(document, "exitFullscreen");
+    }
   });
 
   it("passes axe", async () => {

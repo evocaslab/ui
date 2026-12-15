@@ -15,6 +15,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   are respected. The content of the slide in view fades up in turn, only on screen and with motion allowed.
 - `UiSlideDeck` keys: `[` and `]` emit `group` (-1 or 1), L emits `language`, F toggles full screen, ? opens a help
   list of the keys (props `helpTitle`, `helpRows`, `helpCloseLabel`) and Esc closes it.
+- `UiHotkeyHelp`: a panel that lists the keys of a screen (`v-model:open`, `title`, `rows`, `closeLabel`); focus goes
+  to Close on opening and back on closing, Escape closes it. `UiSlideDeck` now uses it for its key help.
+- `UiLinkChip`: a link as a chip with an icon (a `brand` or the `icon` slot), an optional `label` and the address as
+  visible text; opens in a new tab like `UiExternalLink`. `brandIcons`: github, gitlab and telegram marks copied from
+  simple-icons (CC0), each naming the release it came from.
+- `UiChipFilter`: chips filtered by a row of tabs (All plus one per group) with a polite detail line for the pressed chip.
 
 - `useFormDraft` / `clearFormDrafts`: a form's draft kept in `sessionStorage`, read back as untrusted data (bad JSON or
   shape is ignored and removed), cleared when the form closes (`open`) and on sign-out (`clearFormDrafts()`).

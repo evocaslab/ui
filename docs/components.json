@@ -13,6 +13,7 @@
     "AuditLog": "{ list: List<AuditEntry>; loadMore: () => Promise<void>; hasMore: ComputedRef<boolean>; loadingMore: Ref<boolean>; reload: () => Promise<void>; blocked: ComputedRef<AuditBlocked | undefined>; filterBy: (key: AuditFacetKey | \"entityId\", value: string) => void; csv: () => string; formatTime: (at: string) => string; actionLabel: (action: string) => string; entityTypeLabel: (type: string) => string; href: (entry: AuditEntry) => string | undefined; }",
     "BadgeKind": "\"count\" | \"dot\"",
     "BooleanCellEdit": "{ kind: \"boolean\"; value?: (row: R) => boolean; save: (row: R, value: boolean) => Promise<void>; }",
+    "BrandIconName": "keyof typeof brandIcons",
     "BuiltinViewMode": "\"table\" | \"cards\" | \"board\" | \"map\" | \"table+map\" | \"calendar\" | \"list+calendar\"",
     "BulkAction": "{ key: string; label: string; destructive?: boolean; run: (target: SelectionTarget) => unknown; undo?: (target: SelectionTarget, result: BulkResult) => unknown; }",
     "BulkResult": "{ done: number; failed?: readonly { id: string; reason: string }[]; }",
@@ -26,6 +27,7 @@
     "ChartKind": "\"bar\" | \"grouped-bar\" | \"line\" | \"scatter\"",
     "ChartRow": "Readonly<Record<string, string | number | null>>",
     "ChartSpec": "{ kind: ChartKind; title: string; summary?: string; x: ChartAxis; y: ChartAxis; series?: string; width?: number; height?: number; }",
+    "ChipFilterItem": "{ id: string; label: string; group: string; detail?: string; }",
     "ColorSwatch": "{ color: string; name: string; }",
     "ColumnPin": "\"start\" | \"end\" | \"none\"",
     "ColumnsMenuColumn": "{ key: string; label: string; locked?: boolean; }",
@@ -6718,6 +6720,120 @@
         }
       ],
       "emits": [],
+      "slots": []
+    },
+    {
+      "name": "UiHotkeyHelp",
+      "purpose": "A panel that lists the keys of a screen: a key (or keys) and what it does, with a close button. `v-model:open` shows it; Esc inside it and the close button hide it, and focus moves to the close button on opening and back to where it was on closing. The panel is positioned over its nearest positioned parent (give that parent `position: relative`), so a deck or a page area can host it; it is hidden on paper. The page opens it with its own key (conventionally ?). `UiSlideDeck` uses it for its key help. The texts default to English.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "default": "\"Keyboard shortcuts\"",
+          "required": false
+        },
+        {
+          "name": "rows",
+          "type": "readonly { keys: string; text: string }[]",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "close-label",
+          "type": "string",
+          "default": "\"Close\"",
+          "required": false
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        }
+      ],
+      "emits": [
+        "update:open"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiLinkChip",
+      "purpose": "A link drawn as a chip: an icon, an optional name and the address as visible text, so a person (and a printed page) sees where it goes. Like `UiExternalLink` it opens in a new tab with `rel=\"noopener noreferrer\"`, says \"(opens in a new tab)\" to a screen reader and turns an address with another scheme (`javascript:`) into `#`. The icon is a `brand` from `brandIcons` or the `icon` slot, and is decorative: the name and address carry the meaning. The address shows without its scheme and a trailing slash (`mailto:` and `tel:` links show the bare address) and breaks inside a long word, so a chip never makes a phone-width page scroll sideways. At least 44 px tall.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "href",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "brand",
+          "type": "BrandIconName",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": [
+        "icon"
+      ]
+    },
+    {
+      "name": "UiChipFilter",
+      "purpose": "The id of the group (tab) the chip belongs to.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "groups",
+          "type": "readonly { id: string; label: string }[]",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "items",
+          "type": "readonly ChipFilterItem[]",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "all-label",
+          "type": "string",
+          "default": "\"All\"",
+          "required": false
+        },
+        {
+          "name": "tabs-label",
+          "type": "string",
+          "default": "\"Filter\"",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "string | any",
+          "default": "null",
+          "required": false
+        }
+      ],
+      "emits": [
+        "update:modelValue"
+      ],
       "slots": []
     },
     {
