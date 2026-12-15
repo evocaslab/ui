@@ -25,14 +25,16 @@ const groups = defineNav([
     ],
   },
   { id: "admin", label: "Admin", icon: "A", items: [{ id: "users", label: "Users", to: "/users", permission: "users:read", badge: 2 }] },
+  { id: "help", label: "Help", icon: "H", items: [{ id: "guide", label: "Guide", to: "/guide" }] },
 ]);
 const url = ref("/lists/42/edit?tab=history");
 const admin = ref(false);
 const drawer = ref(false);
+const folded = ref(false);
 // The rail mode is remembered in this browser.
 const { collapsed, toggle: toggleRail } = useRailMode("demo");
 const current = computed(() => activeNavId(visibleNav(groups, (p) => admin.value || p !== "users:read"), url.value));
-const samples = ["/", "/lists?status=open", "/lists/42/edit?tab=history", "/archive/2020", "/reports/7", "/reports/monthly", "/users"];
+const samples = ["/", "/lists?status=open", "/lists/42/edit?tab=history", "/archive/2020", "/reports/7", "/reports/monthly", "/users", "/guide"];
 </script>
 
 <template>
@@ -42,10 +44,14 @@ const samples = ["/", "/lists?status=open", "/lists/42/edit?tab=history", "/arch
   <button type="button" :aria-pressed="collapsed" @click="toggleRail">Icon rail</button>
   <label><input v-model="admin" type="checkbox" /> may read users</label>
   <label><input v-model="collapsed" type="checkbox" /> icon rail</label>
+  <!-- `initial-open` is read once, so the key remounts the menu; a remembered group keeps its state. -->
+  <label><input v-model="folded" type="checkbox" /> start with only the current group open</label>
   <button type="button" @click="drawer = true">Open menu (phone width)</button>
   <p>Current entry: {{ current ?? "none" }}</p>
   <UiNavDrawer v-model="drawer" close-label="Close the menu">
     <UiNav
+      :key="String(folded)"
+      :initial-open="folded ? 'current' : 'all'"
       :groups="groups"
       :url="url"
       label="Main"

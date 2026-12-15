@@ -30,6 +30,9 @@ requirements:
   - id: R8
     text: The icon rail keeps every label for assistive tech and shows it as a tooltip
     test: tests/nav.test.ts
+  - id: R9
+    text: A menu can start with only the current page's group open; a remembered choice wins and no group folds by itself
+    test: tests/navInitialOpen.test.ts
 a11y:
   pattern: Navigation landmark of links with disclosure buttons for groups and child entries, roving focus
   keyboard: One Tab stop; Up, Down, Home, End, Right, Left and typed letters move; Enter follows the link
