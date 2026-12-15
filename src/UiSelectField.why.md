@@ -32,4 +32,4 @@ sources: []
 
 Use it when a person picks one value from a short, known list.
 
-A long list that needs searching belongs in a combobox, and it does not select several values.
+A long list that needs searching belongs in a combobox, and several values are `UiMultiSelectField`.

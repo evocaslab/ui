@@ -8,6 +8,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Rules on the shared fields: `UiTextField`, `UiSelectField` and `UiDateField` take `rules` (the Vuetify array) and
+  `validateOn`, join a surrounding `<v-form>` (`validate()`, `v-model` validity, `reset()`) and expose `validate()` and
+  `resetValidation()`; a field without `rules` behaves as before. `useFieldRules` and `UiFieldRule` do the same for
+  other inputs. Recipe for gating a submit: `docs/form-rules.md`.
+- `UiMultiSelectField`: several choices as chips, with a keyboard-usable list of checkboxes and an array model.
+- `UiNumberField`: a whole or decimal number with `min`, `max`, `step` and a numeric model. Shell texts `numberWhole`,
+  `numberDecimals`, `numberMin`, `numberMax`.
+- `density="compact"` and `hideLabel` on the text, select, multi-select, number and date fields (table cells), and
+  `invalid` on `UiTextField`.
 - Shell texts follow a language change: `useShellText()` reads the provided texts when a component renders, so an app
   that provides a reactive config (`reactive({ text })`) and assigns `config.text` retranslates every mounted component
   at once, with no `:key` re-creation and no lost step in a multi-step flow. A plain config behaves as before.

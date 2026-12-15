@@ -86,6 +86,8 @@ required), events and slots, and the keyboard and accessibility notes. Copy-past
 [docs/examples.md](docs/examples.md): an index of every page with its exports, then a usage snippet for each. Both are
 generated (`just demo-docs`) and a test fails when they are stale. The snippets below show only a few.
 
+Forms that validate with `rules` arrays and `v-form`: [docs/form-rules.md](docs/form-rules.md).
+
 Reviewing a screen built with the package: cite the [UX checklist](docs/ux-checklist.md) (keyboard, focus, 375 px, states, uk, dark, motion).
 
 HTML-only artifacts (reports, atlases, generated sites) use the framework-free language picker, `src/static/language-picker.{css,js}`

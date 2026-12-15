@@ -4,6 +4,8 @@ import { computed, useAttrs, useId } from "vue";
 import "./forms/fields.css";
 import { FIELD_KINDS } from "./forms/fieldKinds";
 import type { FieldKind } from "./forms/fieldKinds";
+import { useFieldRules } from "./forms/useFieldRules";
+import type { UiFieldRule } from "./forms/useFieldRules";
 import UiHelpHint from "./UiHelpHint.vue";
 
 defineOptions({ inheritAttrs: false });
@@ -28,6 +30,12 @@ defineOptions({ inheritAttrs: false });
  * Customize with `--ui-field-height`, `--ui-field-radius`, `--ui-field-error`, `--ui-field-bg` and `--ui-field-fg`
  * (under Vuetify: `--ui-field-bg: rgb(var(--v-theme-surface))`, `--ui-field-fg: rgb(var(--v-theme-on-surface))`,
  * `--ui-field-error: rgb(var(--v-theme-error))`).
+ * `rules` is Vuetify's array (`true` passes, a string is the message, `false` fails without one); the first failing
+ * rule's message shows after the value changed or the field lost focus (`validateOn`, else the form's `validate-on`).
+ * Inside a `<v-form>` the field registers with it, so `validate()`, its `v-model` and `reset()` work; pass `[]` when the
+ * rules come later. `error`/`errors` win over a rule's message. `validate()` and `resetValidation()` are exposed.
+ * `density="compact"` is the table-cell height (44 px again on a touch screen) and `hideLabel` hides the label from
+ * sight only, for a cell whose column header names it. A hint or error takes room only while there is one.
  */
 const props = withDefaults(
   defineProps<{
@@ -39,25 +47,43 @@ const props = withDefaults(
     help?: string | undefined;
     error?: string | undefined;
     errors?: string[] | undefined;
+    /** Mark the field wrong without a message. */
+    invalid?: boolean;
+    rules?: readonly UiFieldRule<string>[] | undefined;
+    validateOn?: string | undefined;
+    density?: "default" | "compact";
+    hideLabel?: boolean;
     variant?: "outlined" | "filled";
     /** A `<textarea>` instead of an `<input>` (several lines); `rows` sets its height. */
     multiline?: boolean;
     rows?: number;
   }>(),
-  { kind: "text", variant: "outlined", rows: 3 },
+  { kind: "text", variant: "outlined", rows: 3, rules: undefined, validateOn: undefined, density: "default" },
 );
 const model = defineModel<string>({ default: "" });
 const attrs = useAttrs();
 
-const id = `ui-field-${useId()}`;
+const generated = `ui-field-${useId()}`;
+const id = typeof attrs.id === "string" ? attrs.id : generated;
 const spec = computed(() => FIELD_KINDS[props.kind]);
 const path = computed(() => (props.icon === "none" ? "" : (props.icon ?? spec.value.icon)));
-const messages = computed(() => (props.errors !== undefined && props.errors.length > 0 ? props.errors : props.error ? [props.error] : []));
+const given = computed(() => (props.errors !== undefined && props.errors.length > 0 ? props.errors : props.error ? [props.error] : []));
+const checked = useFieldRules(model, () => props.rules, {
+  id,
+  external: () => given.value,
+  reset: () => {
+    model.value = "";
+  },
+  validateOn: () => props.validateOn,
+  register: props.rules !== undefined,
+});
+const messages = checked.messages;
+defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
 const floated = computed(() => model.value !== "" || attrs.placeholder !== undefined);
-const invalid = computed(() => messages.value.length > 0);
+const isInvalid = computed(() => props.invalid || checked.invalid.value);
 const describedBy = computed(() => {
   const own = typeof attrs["aria-describedby"] === "string" ? attrs["aria-describedby"] : "";
-  const ids = [props.hint ? `${id}-hint` : "", invalid.value ? `${id}-error` : "", own].filter(Boolean);
+  const ids = [props.hint ? `${id}-hint` : "", messages.value.length > 0 ? `${id}-error` : "", own].filter(Boolean);
   return ids.length > 0 ? ids.join(" ") : undefined;
 });
 const inputAttrs = computed<Record<string, unknown>>(() => {
@@ -73,7 +99,15 @@ const inputAttrs = computed<Record<string, unknown>>(() => {
 </script>
 
 <template>
-  <div class="ui-field" :class="[{ 'ui-field--invalid': invalid, 'ui-field--filled': variant === 'filled', 'ui-field--icon': path !== '', 'ui-field--floated': floated }, attrs.class]" :style="attrs.style as never">
+  <div
+    class="ui-field"
+    :class="[
+      { 'ui-field--invalid': isInvalid, 'ui-field--filled': variant === 'filled', 'ui-field--icon': path !== '', 'ui-field--floated': floated, 'ui-field--compact': density === 'compact', 'ui-field--nolabel': hideLabel },
+      attrs.class,
+    ]"
+    :style="attrs.style as never"
+    @focusout="checked.onFocusout"
+  >
     <label :for="id" class="ui-field__label">{{ label }}</label>
     <div class="ui-field__box">
       <svg v-if="path !== ''" class="ui-field__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="path" /></svg>
@@ -83,7 +117,7 @@ const inputAttrs = computed<Record<string, unknown>>(() => {
         v-model="model"
         class="ui-field__input ui-field__input--multiline"
         v-bind="inputAttrs"
-        :aria-invalid="invalid ? 'true' : undefined"
+        :aria-invalid="isInvalid ? 'true' : undefined"
         :aria-describedby="describedBy"
       ></textarea>
       <input
@@ -92,14 +126,14 @@ const inputAttrs = computed<Record<string, unknown>>(() => {
         v-model="model"
         class="ui-field__input"
         v-bind="inputAttrs"
-        :aria-invalid="invalid ? 'true' : undefined"
+        :aria-invalid="isInvalid ? 'true' : undefined"
         :aria-describedby="describedBy"
       />
       <span v-if="help" class="ui-field__end ui-field__help"><UiHelpHint :text="help" :about="label" /></span>
       <span v-if="$slots.end" class="ui-field__end"><slot name="end" /></span>
     </div>
     <p v-if="hint" :id="`${id}-hint`" class="ui-field__hint">{{ hint }}</p>
-    <div v-if="invalid" :id="`${id}-error`" class="ui-field__errors">
+    <div v-if="messages.length > 0" :id="`${id}-error`" class="ui-field__errors">
       <p v-for="message in messages" :key="message" class="ui-field__error">{{ message }}</p>
     </div>
   </div>
