@@ -186,6 +186,12 @@ export interface ShellText {
   passwordGeneratedLabel: string;
   passwordCopy: string;
   passwordCopied: string;
+  /** `UiChangePasswordForm`: the card's title, the two field labels and what stops a submit. */
+  changePasswordTitle: string;
+  changePasswordCurrent: string;
+  changePasswordNew: string;
+  changePasswordNeedCurrent: string;
+  changePasswordRules: string;
   autoRefreshMinute: string;
   autoRefreshTenMinutes: string;
   autoRefreshHour: string;
@@ -531,6 +537,11 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   passwordGeneratedLabel: "Generated password",
   passwordCopy: "Copy the password",
   passwordCopied: "The password was copied.",
+  changePasswordTitle: "Change the password",
+  changePasswordCurrent: "Current password",
+  changePasswordNew: "New password",
+  changePasswordNeedCurrent: "Enter your current password.",
+  changePasswordRules: "The new password does not meet the rules above, or the two do not match.",
   autoRefreshMinute: "Every minute",
   autoRefreshTenMinutes: "Every 10 minutes",
   autoRefreshHour: "Every hour",
