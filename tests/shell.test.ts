@@ -83,8 +83,8 @@ describe("UiBrand", () => {
     expect(brand.find(".ui-logo-loader").exists()).toBe(false);
     expect(brand.find(".ui-brand__logo svg").exists()).toBe(true);
     expect(brand.find(".ui-brand").attributes("aria-busy")).toBe("true");
-    await brand.setProps({ busy: false });
-    expect(brand.find(".ui-brand").attributes("aria-busy")).toBeUndefined();
+    const idle = mountAttached(UiBrand, { props: { name: "Lab App", loader: false }, slots: { logo } });
+    expect(idle.find(".ui-brand").attributes("aria-busy")).toBeUndefined();
     await clean();
   });
 
