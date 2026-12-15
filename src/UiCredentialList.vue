@@ -17,11 +17,21 @@ import UiTextField from "./UiTextField.vue";
  * reason is written next to it (not only a greyed button). One passkey with another way in gets a hint to add a second.
  * `methods` adds rows for other sign-in methods (an authenticator app): a set-up one (`created` set) offers Remove
  * (`remove-method`), one not set up offers Set up (`setup-method`); a method counts as a way in unless `wayIn` is
- * `false`, and the same last-way-in rule applies to it and to the passkeys. `busy` disables the buttons; `error` shows in an alert. Texts come from `uiShellConfigKey` (`cred*`).
+ * `false`, and the same last-way-in rule applies to it and to the passkeys. `renamable` (default `true`) set to `false`
+ * leaves Rename out for an app that cannot rename; a credential's optional `detail` is shown as a line under its name.
+ * `busy` disables the buttons; `error` shows in an alert. Texts come from `uiShellConfigKey` (`cred*`).
  */
 const props = withDefaults(
-  defineProps<{ credentials: readonly UiCredential[]; methods?: readonly UiMethod[]; otherMethods?: number; busy?: boolean; error?: string | undefined; locale?: string | undefined }>(),
-  { methods: () => [], otherMethods: 0, busy: false, error: undefined, locale: undefined },
+  defineProps<{
+    credentials: readonly UiCredential[];
+    methods?: readonly UiMethod[];
+    otherMethods?: number;
+    renamable?: boolean;
+    busy?: boolean;
+    error?: string | undefined;
+    locale?: string | undefined;
+  }>(),
+  { methods: () => [], otherMethods: 0, renamable: true, busy: false, error: undefined, locale: undefined },
 );
 const emit = defineEmits<{ rename: [id: string, label: string]; remove: [id: string]; removeMethod: [id: string]; setupMethod: [id: string] }>();
 const text = useShellText();
@@ -78,10 +88,11 @@ async function save(id: string): Promise<void> {
         <template v-else>
           <div class="ui-creds__main">
             <strong class="ui-creds__name">{{ credential.label }}</strong>
+            <span v-if="credential.detail !== undefined && credential.detail !== ''" class="ui-creds__when" data-testid="credential-detail">{{ credential.detail }}</span>
             <span class="ui-creds__when">{{ when(credential) }}</span>
           </div>
           <div class="ui-creds__actions">
-            <button type="button" class="ui-btn" :data-rename="credential.id" :aria-label="fmt(text.credRenameFor, { n: credential.label })" :disabled="busy" @click="start(credential)">{{ text.credRename }}</button>
+            <button v-if="renamable" type="button" class="ui-btn" :data-rename="credential.id" :aria-label="fmt(text.credRenameFor, { n: credential.label })" :disabled="busy" @click="start(credential)">{{ text.credRename }}</button>
             <button
               type="button"
               class="ui-btn"

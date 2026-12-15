@@ -29,6 +29,14 @@ describe("UiSecurityPanel", () => {
     expect(panel.findAll(".ui-codes__code")).toHaveLength(2);
   });
 
+  it("leaves the sessions card out with show-sessions false, and Rename out with renamable false", () => {
+    const panel = mountAttached(UiSecurityPanel, { props: { ...full, showSessions: false, renamable: false } });
+    expect(panel.findAll(".ui-settings-card__title").map((title) => title.text())).toEqual(["Ways to sign in", "Recovery codes"]);
+    expect(panel.find("[data-testid=sec-sessions]").exists()).toBe(false);
+    expect(panel.find("[data-rename]").exists()).toBe(false);
+    expect(mountAttached(UiSecurityPanel, { props: full }).find("[data-rename]").exists()).toBe(true);
+  });
+
   it("each slot replaces its section's content", () => {
     const panel = mountAttached(UiSecurityPanel, {
       props: full,

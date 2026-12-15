@@ -8,6 +8,8 @@ export interface UiCredential {
   created: Date | string | number;
   /** `null` or missing: never used. */
   lastUsed?: Date | string | number | null;
+  /** An extra line under the name, such as the kind of key ("Security key") or the device it lives on. */
+  detail?: string | undefined;
 }
 
 /**

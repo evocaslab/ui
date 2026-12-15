@@ -20,7 +20,8 @@ import UiSettingsCard from "./UiSettingsCard.vue";
  * `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen).
  * A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`,
  * `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol`
- * (the banner's button). Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its
+ * (the banner's button). `renamable` (default `true`) goes to the factor list and hides Rename when `false`;
+ * `show-sessions` (default `true`) set to `false` leaves the devices card out for an app without a sessions API. Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its
  * title stay). `busy` disables the buttons; `error` shows in an alert under the banner. Texts come from `uiShellConfigKey` (`sec*`).
  */
 const props = withDefaults(
@@ -28,6 +29,8 @@ const props = withDefaults(
     credentials?: readonly UiCredential[];
     methods?: readonly UiMethod[];
     otherMethods?: number;
+    renamable?: boolean;
+    showSessions?: boolean;
     sessions?: readonly UiSession[];
     recoveryCodes?: readonly string[];
     deadline?: Date | string | null | undefined;
@@ -36,7 +39,7 @@ const props = withDefaults(
     error?: string | undefined;
     locale?: string | undefined;
   }>(),
-  { credentials: () => [], methods: () => [], otherMethods: 0, sessions: () => [], recoveryCodes: () => [], deadline: null, mustEnrol: false, busy: false, error: undefined, locale: undefined },
+  { credentials: () => [], methods: () => [], otherMethods: 0, renamable: true, showSessions: true, sessions: () => [], recoveryCodes: () => [], deadline: null, mustEnrol: false, busy: false, error: undefined, locale: undefined },
 );
 const emit = defineEmits<{
   rename: [id: string, label: string];
@@ -71,6 +74,7 @@ function active(session: UiSession): string {
           :credentials="credentials"
           :methods="methods"
           :other-methods="otherMethods"
+          :renamable="renamable"
           :busy="busy"
           :locale="locale"
           @rename="(id, label) => emit('rename', id, label)"
@@ -82,7 +86,7 @@ function active(session: UiSession): string {
       </slot>
     </UiSettingsCard>
 
-    <UiSettingsCard :title="text.secSessionsTitle" :description="text.secSessionsNote" data-testid="sec-sessions">
+    <UiSettingsCard v-if="showSessions" :title="text.secSessionsTitle" :description="text.secSessionsNote" data-testid="sec-sessions">
       <slot name="sessions">
         <ul v-if="sessions.length > 0" class="ui-sec__sessions" :aria-label="text.secSessionsTitle">
           <li v-for="session in sessions" :key="session.id" class="ui-sec__session" data-testid="session-row">

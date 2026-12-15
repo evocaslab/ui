@@ -59,6 +59,17 @@ describe("UiCredentialList", () => {
     expect((await axe.run(w.element as HTMLElement, axeOptions)).violations).toEqual([]);
   });
 
+  it("shows a credential's detail line, and no Rename button with renamable false", async () => {
+    const detailed = [{ ...keys[0]!, detail: "Security key" }, keys[1]!];
+    const w = mountAttached(UiCredentialList, { props: { credentials: detailed, otherMethods: 1, renamable: false, locale: "en" }, global });
+    const details = w.findAll("[data-testid=credential-detail]");
+    expect(details).toHaveLength(1);
+    expect(details[0]?.text()).toBe("Security key");
+    expect(w.find("[data-rename]").exists()).toBe(false);
+    expect(w.findAll("[data-testid=credential-remove]")).toHaveLength(2);
+    expect((await axe.run(w.element as HTMLElement, axeOptions)).violations).toEqual([]);
+  });
+
   it("renames with Enter, cancels with Esc and returns the focus to Rename", async () => {
     const w = mountAttached(UiCredentialList, { props: { credentials: keys, otherMethods: 1 }, global });
     const rename = () => w.find("[data-rename=a]");

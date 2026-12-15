@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiCredentialList` and `UiSecurityPanel` take `renamable` (default `true`; `false` leaves Rename out), the panel takes
+  `showSessions` (default `true`; `false` leaves the devices card out), and a `UiCredential` takes `detail`, a line
+  under its name (the kind of key, for example).
 - `UiBrand` takes `wordmark`: a wide logo that spells the name is shown alone, `logoSize` high and at most
   `--ui-brand-wordmark-max` (12rem) wide; the name stays for assistive tech.
 - `UiChangePasswordForm`: the current password, the new one with its rules and repeat, the app's `change` call and its
