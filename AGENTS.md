@@ -44,7 +44,8 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
   CI skipped (docs only, or a cancelled run) start one with `gh workflow run check.yml --ref main`.
 - A red `e2e` on main is fixed forward before the next feature landing.
 - Deviation from gate-tiers: a changed path that the map does not know adds no spec at the landing (smoke only), because
-  main, the nightly run and the release run everything.
+  main, the nightly run and the release run everything. One exception: `SHOT_MAP` runs the `visual` shots of the
+  changelog, home and getting-started pages when `CHANGELOG.md` or `package.json` change, since they show release data.
 
 - Environments: none deployed except the docs site (`pages.yml`, on push to main). Promotion is by tag: `just release <version>`
   (`scripts/release/release.sh`: clean green main, CHANGELOG section, green full browser suite, annotated `vX.Y.Z`),
@@ -168,8 +169,8 @@ fix the test or file a backlog item.
 Opt in later, once the suite takes minutes or there is browser e2e (not shipped here, the reasoning is in
 [HQ quality-gate](https://github.com/evocaslab/hq/blob/main/practices/quality-gate.md)): a heavy-check lock so
 parallel agent sessions run one full suite per machine (`heavy-lock.sh`, `q-lock`, `GATE_PRIORITY=land` for a
-landing run), and a `docs/FLAKY_TESTS.md` table for tests that pass on retry
-([HQ testing](https://github.com/evocaslab/hq/blob/main/practices/testing.md#flaky_tests-doc)).
+landing run). Tests that pass on retry are in `docs/FLAKY_TESTS.md` (HQ practice "testing", FLAKY_TESTS doc);
+Playwright retries once, and `scripts/quality/e2e.py` holds the quarantine lane.
 
 ## Git flow
 

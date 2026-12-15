@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Final
 
-from e2e import PATH_MAP, SLOW, SMOKE, Run, ci_verdict, leg_verdict, select
+from e2e import PATH_MAP, QUARANTINE, QUARANTINE_CAP, SLOW, SMOKE, Run, ci_verdict, leg_verdict, select, select_shots
 
 _ROOT: Final[Path] = Path(__file__).resolve().parent.parent
 _SPECS: Final[frozenset[str]] = frozenset(p.name.removesuffix(".spec.ts") for p in (_ROOT / "e2e").glob("*.spec.ts"))
@@ -38,6 +38,22 @@ def test_changed_source_adds_its_specs() -> None:
 def test_changed_spec_runs_itself_but_a_slow_one_does_not() -> None:
     assert "app-shell" in select(["e2e/app-shell.spec.ts"])
     assert "visual" not in select(["e2e/visual.spec.ts", "e2e/visual.spec.ts-snapshots/a.png"])
+
+
+def test_release_data_runs_its_screenshots() -> None:
+    assert select_shots(["CHANGELOG.md"]) == ["changelog", "getting-started", "home"]
+    assert select_shots(["package.json"]) == ["changelog", "getting-started", "home"]
+    assert select_shots(["src/UiZoomBox.vue"]) == []
+
+
+def test_quarantine_has_a_cap_and_leaves_the_landing_set() -> None:
+    assert len(QUARANTINE) <= QUARANTINE_CAP
+    assert set(QUARANTINE) <= _SPECS
+    assert not set(QUARANTINE) & set(select([]))
+
+
+def test_flaky_doc_exists() -> None:
+    assert (_ROOT / "docs" / "FLAKY_TESTS.md").is_file()
 
 
 def test_leg_verdict() -> None:
