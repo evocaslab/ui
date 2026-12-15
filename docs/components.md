@@ -3129,6 +3129,55 @@ Accessibility:
 - A labelled role=dialog; the target has its own line and is part of the confirm button's accessible name (Delete Report 12).
 - Destructive confirmation is the error colour and its label says the action, never a bare OK.
 
+## UiPageHelp
+
+Per-page help from one definition: a top-bar help button and F1 open a dialog with the current page's title, intro and sections; Esc closes it. A page without a definition shows no button.
+
+### UiPageHelp
+
+Help for the current page: a help button for the top bar (put it in the shell's `tools` or `actions` slot) and the dialog it opens, which shows the page's `help` (a `PageHelp`: title, intro, sections of short points), defined once per page, for example in the route's `meta`. Without `help` (a page that has none) the button is not shown and F1 does nothing, so the browser's own F1 is left alone there. F1 (`keys`) opens the dialog from anywhere on the page, and is listed in `UiShortcutsHelp`; Esc and Close shut it and focus returns to what had it. `v-model` is the open state when the app wants to control it. The button is named by shell text `pageHelp` and points to its key with `aria-keyshortcuts`. F1 is a single key, so (like every one) it does not fire while typing in a field and the single-key switch turns it off.
+
+Usage: `<UiPageHelp>` (demo page: [UiPageHelp](examples.md#uipagehelp)).
+
+**Why**
+
+Every page needs its own short help, found in the same place and by the same key; one definition per page feeds a top-bar button and F1, so there is no second place to keep in step.
+
+Define the help next to the page (or in its route meta) and pass the current one as `help`. Keep it to a few short
+points; a longer guide belongs in a help page that the dialog's text links to.
+
+Requirements (each proved by a test):
+
+- R1: Shows a help button only when the page has a help definition, and the button opens a dialog with the page's title, intro and sections. (`tests/pageHelp.test.ts`)
+- R2: F1 opens the dialog, is listed in the shortcuts help, and does nothing on a page without help. (`tests/pageHelp.test.ts`)
+- R3: Esc closes the dialog and the dialog passes axe. (`tests/pageHelp.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog opened by a button with aria-keyshortcuts; keyboard: F1 or Enter on the button opens it, Tab reaches Close, Escape closes.
+
+Rejected alternatives:
+
+- a help route per page: it leaves the page and loses the user's place
+- a help list kept apart from the pages: it goes stale when a page changes
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `help` | `PageHelp \| undefined` |  |  |
+| `keys` | `string` | `"f1"` |  |
+| `registry` | `ShortcutRegistry` | (computed) |  |
+| `model-value` | `boolean` | `false` |  |
+
+Events: `update:modelValue`
+
+Keyboard:
+
+- F1 opens the help of the current page from anywhere on it (not while typing in a field); it is listed in the keyboard shortcuts help.
+- Tab reaches the help button; Enter or Space opens it. Tab reaches Close; Esc closes and focus returns.
+
+Accessibility:
+
+- The button is named "Help for this page" (shell text pageHelp) and has aria-keyshortcuts; at least 44 px.
+- The dialog is a labelled modal named by the page's help title; sections are headings with lists.
+
 ## MovableDialog, DialogTitle
 
 A v-dialog whose title bar drags it and expands it to full screen; texts and icons are configurable.

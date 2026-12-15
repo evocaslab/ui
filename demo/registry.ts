@@ -959,6 +959,22 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "page-help",
+    group: "Dialogs",
+    title: "UiPageHelp",
+    summary: "Per-page help from one definition: a top-bar help button and F1 open a dialog with the current page's title, intro and sections; Esc closes it. A page without a definition shows no button.",
+    exports: ["UiPageHelp"],
+    examples: ["PageHelpExample.vue"],
+    keyboard: [
+      "F1 opens the help of the current page from anywhere on it (not while typing in a field); it is listed in the keyboard shortcuts help.",
+      "Tab reaches the help button; Enter or Space opens it. Tab reaches Close; Esc closes and focus returns.",
+    ],
+    a11y: [
+      "The button is named \"Help for this page\" (shell text pageHelp) and has aria-keyshortcuts; at least 44 px.",
+      "The dialog is a labelled modal named by the page's help title; sections are headings with lists.",
+    ],
+  },
+  {
     slug: "screen-guide",
     group: "Feedback",
     title: "UiScreenGuide",

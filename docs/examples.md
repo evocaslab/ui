@@ -51,6 +51,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [useFormGuard, unsavedLeaveKey](#useformguard-unsavedleavekey) | The same guard for a form that is a page: leaving the page or the tab asks first, the typed values are kept as a draft, and any router plugs in. | `useFormGuard`, `unsavedLeaveKey` |
 | [UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts](#uicommandpalette-uishortcutshelp-usecommands-useshortcuts) | One keyboard registry: bind shortcuts with useShortcuts, search them and any other command in the palette (Ctrl/Cmd+K), and list them in the help dialog (?). Nothing to keep in a second list. Pages register commands with useCommands (id, label, group, keywords, keys, when, run) and they leave with the page; the palette searches fuzzily, shows recent commands first under group headings, and builtinCommands adds go-to-page, language, theme, About, user panel and report-a-problem from callbacks. | `UiCommandPalette`, `UiShortcutsHelp`, `useShortcuts`, `useCommands`, `useCommandPaletteKeys`, `builtinCommands` |
 | [UiConfirmDialog, UiConfirmHost, useConfirm](#uiconfirmdialog-uiconfirmhost-useconfirm) | A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. | `UiConfirmDialog`, `UiConfirmHost`, `useConfirm` |
+| [UiPageHelp](#uipagehelp) | Per-page help from one definition: a top-bar help button and F1 open a dialog with the current page's title, intro and sections; Esc closes it. A page without a definition shows no button. | `UiPageHelp` |
 | [MovableDialog, DialogTitle](#movabledialog-dialogtitle) | A v-dialog whose title bar drags it and expands it to full screen; texts and icons are configurable. | `MovableDialog`, `DialogTitle`, `uiDialogConfigKey` |
 | [useModalStack, stacked dialogs](#usemodalstack-stacked-dialogs) | Open dialogs form one stack: a dialog opened over another sits above it, Esc closes only the top one and focus goes back down. | `useModalStack` |
 | [UiContextActions, UiContextMenu, useContextActions, UiClusterBadge](#uicontextactions-uicontextmenu-usecontextactions-uiclusterbadge) | An extra actions menu on the right mouse button, a long press and the context-menu key, always with a visible "more" button as well; and a map cluster badge that shows the count only. Fits table rows, cards, map points and tags. | `UiContextActions`, `UiClusterBadge` |
@@ -2898,6 +2899,53 @@ async function publish(): Promise<void> {
   >
     <label>Reason <input v-model="reason" /></label>
   </UiConfirmDialog>
+</template>
+```
+
+## UiPageHelp
+
+Per-page help from one definition: a top-bar help button and F1 open a dialog with the current page's title, intro and sections; Esc closes it. A page without a definition shows no button.
+
+Exports: `UiPageHelp`
+
+Keyboard:
+
+- F1 opens the help of the current page from anywhere on it (not while typing in a field); it is listed in the keyboard shortcuts help.
+- Tab reaches the help button; Enter or Space opens it. Tab reaches Close; Esc closes and focus returns.
+
+Accessibility:
+
+- The button is named "Help for this page" (shell text pageHelp) and has aria-keyshortcuts; at least 44 px.
+- The dialog is a labelled modal named by the page's help title; sections are headings with lists.
+
+`demo/examples/PageHelpExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiPageHelp } from "@evocaslab/ui";
+import type { PageHelp } from "@evocaslab/ui";
+
+// One definition per page: here two pages, switched by a button. An app reads it from the route (`route.meta.help`).
+const pages: Record<string, PageHelp | undefined> = {
+  tasks: {
+    title: "Help: Tasks",
+    intro: "Find, open and finish your tasks.",
+    sections: [
+      { heading: "Finding tasks", items: ["Type in the search box.", "Use the filters to show only what you need now."] },
+      { heading: "Keys", items: ["Press F1 to open this help from anywhere on the page.", "Press Esc to close it."] },
+    ],
+  },
+  about: undefined,
+};
+const page = ref<"tasks" | "about">("tasks");
+</script>
+
+<template>
+  <!-- Put the button in the shell's `tools` or `actions` slot; without help it is not shown and F1 does nothing. -->
+  <UiPageHelp :help="pages[page]" />
+  <v-btn @click="page = page === 'tasks' ? 'about' : 'tasks'">Switch to the {{ page === "tasks" ? "page without help" : "Tasks page" }}</v-btn>
+  <p>Current page: {{ page }}. Press F1 (not while typing in a field).</p>
 </template>
 ```
 

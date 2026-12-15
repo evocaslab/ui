@@ -170,6 +170,8 @@ export type { UiAddressResult, UiAddressSearchFn } from "./forms/addressSearch";
 export type { FieldKind } from "./forms/fieldKinds";
 export { default as UiCommandPalette } from "./UiCommandPalette.vue";
 export { default as UiShortcutsHelp } from "./UiShortcutsHelp.vue";
+export { default as UiPageHelp } from "./UiPageHelp.vue";
+export type { PageHelp, PageHelpSection } from "./shell/pageHelp";
 export { ariaKeyshortcuts, createShortcuts, filterCommands, formatKeys, isSingleKey, sharedShortcuts, useShortcuts } from "./shell/shortcuts";
 export type { Command, Shortcut, ShortcutRegistry } from "./shell/shortcuts";
 export { builtinCommands } from "./shell/builtinCommands";

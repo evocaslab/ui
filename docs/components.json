@@ -4016,6 +4016,42 @@
       "slots": []
     },
     {
+      "name": "UiPageHelp",
+      "purpose": "Help for the current page: a help button for the top bar (put it in the shell's `tools` or `actions` slot) and the dialog it opens, which shows the page's `help` (a `PageHelp`: title, intro, sections of short points), defined once per page, for example in the route's `meta`. Without `help` (a page that has none) the button is not shown and F1 does nothing, so the browser's own F1 is left alone there. F1 (`keys`) opens the dialog from anywhere on the page, and is listed in `UiShortcutsHelp`; Esc and Close shut it and focus returns to what had it. `v-model` is the open state when the app wants to control it. The button is named by shell text `pageHelp` and points to its key with `aria-keyshortcuts`. F1 is a single key, so (like every one) it does not fire while typing in a field and the single-key switch turns it off.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "help",
+          "type": "PageHelp | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "keys",
+          "type": "string",
+          "default": "\"f1\"",
+          "required": false
+        },
+        {
+          "name": "registry",
+          "type": "ShortcutRegistry",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        }
+      ],
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": []
+    },
+    {
       "name": "MovableDialog",
       "purpose": "`v-dialog` that its `DialogTitle` can drag and expand to full screen (`dialogs/movableDialog.ts`). Every other attribute (`max-width`, `persistent`, ...) goes to `v-dialog`; `fullscreen` is set here. The dialog is `scrollable` (header and actions stay in view, only the body scrolls) and its content gets the `ui-dialog` class. `name` keys the remembered full-screen choice, so it is unique per dialog; `expandable` off leaves out full screen. Focus returns to the element that had it when the dialog opened (`v-dialog` only does that for its own activator), so a dialog opened over another gives focus back down the stack. Open dialogs form one page-wide stack (`useModalStack`): Esc closes only the top one, and a `persistent` dialog (which `v-dialog` leaves open on Esc) emits `update:modelValue(false)` so its owner (an unsaved-changes guard) can ask.",
       "useInsteadOf": [],
