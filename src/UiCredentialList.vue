@@ -15,7 +15,7 @@ import UiTextField from "./UiTextField.vue";
  * does the work (ask first with `useConfirm`, and re-check on the server). `other-methods` is how many other ways in the
  * person has (a password, SSO, ...): when the last passkey is the only way in, its Remove button is disabled and the
  * reason is written next to it (not only a greyed button). One passkey with another way in gets a hint to add a second.
- * `methods` adds rows for other sign-in methods (an authenticator app): a set-up one (`created` set) offers Remove
+ * `methods` adds rows for other sign-in methods (an authenticator app): a set-up one (`created` set; `true` when the date is unknown, then the row says "Set up" and no date) offers Remove
  * (`remove-method`), one not set up offers Set up (`setup-method`); a method counts as a way in unless `wayIn` is
  * `false`, and the same last-way-in rule applies to it and to the passkeys. `renamable` (default `true`) set to `false`
  * leaves Rename out for an app that cannot rename; a credential's optional `detail` is shown as a line under its name.
@@ -55,7 +55,10 @@ function when(credential: UiCredential): string {
 }
 
 function methodWhen(method: UiMethod): string {
-  return isSet(method) ? fmt(text.credCreated, { n: formatCredentialDate(method.created ?? 0, locale.value) }) : text.credMethodNotSet;
+  const created = method.created;
+  if (created === undefined || created === null) return text.credMethodNotSet;
+  if (created === true) return text.credMethodSetUp;
+  return fmt(text.credCreated, { n: formatCredentialDate(created, locale.value) });
 }
 
 function start(credential: UiCredential): void {

@@ -328,6 +328,8 @@ export interface ShellText {
   secRecoveryTitle: string;
   secRecoveryNote: string;
   secRecoveryEmpty: string;
+  secRecoveryLeft: string;
+  secSessionsRevokeOthers: string;
   secRecoveryGenerate: string;
   credUnsupported: string;
   credInsecure: string;
@@ -685,6 +687,8 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   secRecoveryTitle: "Recovery codes",
   secRecoveryNote: "One-time codes for when you lose your other ways to sign in.",
   secRecoveryEmpty: "You have no recovery codes yet.",
+  secRecoveryLeft: "Unused recovery codes: {n}",
+  secSessionsRevokeOthers: "Sign out all other devices",
   secRecoveryGenerate: "Generate new codes",
   credUnsupported: "This browser cannot use passkeys. Use a current browser, or sign in another way.",
   credInsecure: "Passkeys work only on a secure (https) address. Open the app through its https address.",

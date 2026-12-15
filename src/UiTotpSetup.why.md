@@ -15,6 +15,9 @@ requirements:
   - id: R3
     text: While busy the form is marked busy and cannot be submitted, and an error is shown as text.
     test: tests/totp.test.ts
+  - id: R4
+    text: With `bare` it is a plain `div` with no form and no button, so a host form can submit it, and the code still reaches `v-model:code`.
+    test: tests/totp.test.ts
 a11y:
   pattern: Form with a described image, a copy button and a labelled code field
   keyboard: Enter in the code field confirms; Tab reaches the copy button

@@ -2463,7 +2463,7 @@
     },
     {
       "name": "UiCredentialList",
-      "purpose": "The person's passkeys: name, when it was added and last used, Rename (inline, Enter saves, Esc cancels, focus goes back to the Rename button) and Remove. It never calls an API: it emits `rename` (id, new name) and `remove` (id) and the app does the work (ask first with `useConfirm`, and re-check on the server). `other-methods` is how many other ways in the person has (a password, SSO, ...): when the last passkey is the only way in, its Remove button is disabled and the reason is written next to it (not only a greyed button). One passkey with another way in gets a hint to add a second. `methods` adds rows for other sign-in methods (an authenticator app): a set-up one (`created` set) offers Remove (`remove-method`), one not set up offers Set up (`setup-method`); a method counts as a way in unless `wayIn` is `false`, and the same last-way-in rule applies to it and to the passkeys. `renamable` (default `true`) set to `false` leaves Rename out for an app that cannot rename; a credential's optional `detail` is shown as a line under its name. `busy` disables the buttons; `error` shows in an alert. Texts come from `uiShellConfigKey` (`cred*`).",
+      "purpose": "The person's passkeys: name, when it was added and last used, Rename (inline, Enter saves, Esc cancels, focus goes back to the Rename button) and Remove. It never calls an API: it emits `rename` (id, new name) and `remove` (id) and the app does the work (ask first with `useConfirm`, and re-check on the server). `other-methods` is how many other ways in the person has (a password, SSO, ...): when the last passkey is the only way in, its Remove button is disabled and the reason is written next to it (not only a greyed button). One passkey with another way in gets a hint to add a second. `methods` adds rows for other sign-in methods (an authenticator app): a set-up one (`created` set; `true` when the date is unknown, then the row says \"Set up\" and no date) offers Remove (`remove-method`), one not set up offers Set up (`setup-method`); a method counts as a way in unless `wayIn` is `false`, and the same last-way-in rule applies to it and to the passkeys. `renamable` (default `true`) set to `false` leaves Rename out for an app that cannot rename; a credential's optional `detail` is shown as a line under its name. `busy` disables the buttons; `error` shows in an alert. Texts come from `uiShellConfigKey` (`cred*`).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -2840,7 +2840,7 @@
     },
     {
       "name": "UiSecurityPanel",
-      "purpose": "The account-security section of a settings page, laid out as three `UiSettingsCard`s in this order: sign-in factors (`UiCredentialList`), signed-in devices (a sessions list) and recovery codes (`UiRecoveryCodes`); the second-factor banner shows above them when `deadline` or `must-enrol` is set. It takes data as props and never fetches: `credentials`, `methods` and `other-methods` go to the factor list (same rules as `UiCredentialList`), `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen). A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`, `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol` (the banner's button). `renamable` (default `true`) goes to the factor list and hides Rename when `false`; `show-sessions` (default `true`) set to `false` leaves the devices card out for an app without a sessions API. Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its title stay). `busy` disables the buttons; `error` shows in an alert under the banner. Texts come from `uiShellConfigKey` (`sec*`).",
+      "purpose": "The account-security section of a settings page, laid out as three `UiSettingsCard`s in this order: sign-in factors (`UiCredentialList`), signed-in devices (a sessions list) and recovery codes (`UiRecoveryCodes`); the second-factor banner shows above them when `deadline` or `must-enrol` is set. It takes data as props and never fetches: `credentials`, `methods` and `other-methods` go to the factor list (same rules as `UiCredentialList`), `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen). A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`, `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol` (the banner's button). `renamable` (default `true`) goes to the factor list and hides Rename when `false`; `recovery-codes-left` (a number) shows \"Unused recovery codes: N\" in the recovery card without the codes themselves (leave it out to show nothing); `revoke-others` is emitted by a \"Sign out all other devices\" button under the sessions list, which appears when at least one session is not the current one. `show-sessions` (default `true`) set to `false` leaves the devices card out for an app without a sessions API. Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its title stay). `busy` disables the buttons; `error` shows in an alert under the banner. Texts come from `uiShellConfigKey` (`sec*`).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -2887,6 +2887,12 @@
           "required": false
         },
         {
+          "name": "recovery-codes-left",
+          "type": "number | undefined",
+          "default": "",
+          "required": false
+        },
+        {
           "name": "deadline",
           "type": "Date | string | null | undefined",
           "default": "null",
@@ -2923,6 +2929,7 @@
         "removeMethod",
         "setupMethod",
         "revokeSession",
+        "revokeOthers",
         "generateCodes",
         "copied",
         "downloaded",
@@ -3082,7 +3089,7 @@
     },
     {
       "name": "UiTotpSetup",
-      "purpose": "The authenticator step of a sign-up: the QR code, the secret to type by hand and the 6-digit code field. The page owns the call: this form only collects the code (`v-model:code`) and emits `submit` once it is six digits. The QR is the server's SVG text shown as an `<img>` data URI (an image never runs scripts and the text is never put into the page as HTML) on a white quiet zone in every theme. `busy` disables the button and marks the form `aria-busy`; `error` shows under the code. Texts come from `uiShellConfigKey`.",
+      "purpose": "The authenticator step of a sign-up: the QR code, the secret to type by hand and the 6-digit code field. The page owns the call: this form only collects the code (`v-model:code`) and emits `submit` once it is six digits. The QR is the server's SVG text shown as an `<img>` data URI (an image never runs scripts and the text is never put into the page as HTML) on a white quiet zone in every theme. `busy` disables the button and marks the form `aria-busy`; `error` shows under the code. `bare` leaves out the `<form>` and the button (a plain `div` with the QR, the secret and the code field), so it can sit inside a host form such as `UiAuthCard` or `UiFormDialog`: that form's own submit button sends it, and `v-model:code` still holds the code (the field is named `otp`). Texts come from `uiShellConfigKey`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -3108,6 +3115,12 @@
           "name": "error",
           "type": "string | undefined",
           "default": "",
+          "required": false
+        },
+        {
+          "name": "bare",
+          "type": "boolean",
+          "default": "false",
           "required": false
         },
         {

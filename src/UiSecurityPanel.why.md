@@ -21,6 +21,9 @@ requirements:
   - id: R5
     text: Passes on the events of its parts, and the current device has no Sign out button while others name their device.
     test: tests/securityPanel.test.ts
+  - id: R6
+    text: Shows how many recovery codes are unused without holding them, and offers Sign out all other devices when another device is listed.
+    test: tests/securityPanel.test.ts
 a11y:
   pattern: Labelled section of titled cards; row buttons name their device or credential
   keyboard: Tab order follows the visual order

@@ -14,13 +14,13 @@ export interface UiCredential {
 
 /**
  * Another sign-in method listed next to the passkeys, such as an authenticator app (TOTP). `created` missing or `null`
- * means it is not set up yet (the row offers Set up); a date means it is set up (the row offers Remove). `wayIn: false`
+ * means it is not set up yet (the row offers Set up); a date means it is set up (the row offers Remove and prints "added <date>"); `true` means set up with the date unknown (the row prints "Set up"). `wayIn: false`
  * marks a second factor that cannot sign anyone in alone: it is always removable and does not count as a way in.
  */
 export interface UiMethod {
   id: string;
   label: string;
-  created?: Date | string | number | null;
+  created?: Date | string | number | true | null;
   /** Default `true`: a set-up method counts as a way in for the last-way-in rule. */
   wayIn?: boolean;
 }
