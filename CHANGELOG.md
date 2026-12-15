@@ -25,8 +25,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   the refusal and the file list) and `sizeLimitText` (rewords the size limit line, `{n}` is the size; `""` hides it).
   The default output does not change.
 - `UiListPager` takes `mode="more"` for APIs that page by cursor: `shown`, `has-more` and `loading`, and a `loadMore`
-  event, in place of page numbers. Shell texts `pagerLoadMore`, `pagerShown` and `pagerShownOne`. Numbered pages do not
-  change.
+  event, in place of page numbers. Shell texts `pagerLoadMore`, `pagerShown` and `pagerShownOne`. Numbered pages behave
+  the same, but `total`, `sizes`, `page` and `size` are now optional in the types (defaults 0, none, 1, 10), so a missing
+  one is no longer a type error.
 
 ## [0.68.0] - 2026-12-15
 
