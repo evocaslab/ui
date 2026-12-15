@@ -98,6 +98,11 @@
 .ui-shortcuts__row dt { flex: 1 1 10rem; }
 .ui-shortcuts__row dd { margin: 0; white-space: nowrap; }
 
+.ui-import__errors { margin: 0; padding-inline-start: 1.25rem; overflow-wrap: anywhere; }
+.ui-pagehelp__heading { margin: 1rem 0 0.25rem; font-size: 0.9375rem; }
+.ui-pagehelp__section:first-of-type .ui-pagehelp__heading { margin-top: 0; }
+.ui-pagehelp__list { margin: 0; padding-inline-start: 1.25rem; }
+
 .ui-palette { display: flex; flex-direction: column; gap: 0.5rem; }
 .ui-palette__input { min-height: 44px; padding: 0 0.75rem; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; }
 .ui-palette__input:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }

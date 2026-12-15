@@ -125,6 +125,17 @@ export interface ShellText {
   guideHide: string;
   guideHideLabel: string;
   guideMore: string;
+  /** `UiPageHelp`: the name of the top-bar help button. */
+  pageHelp: string;
+  /** `UiImportDialog`: the file field, the check and result lines (`{n}` counts rows or problems), the row label, the buttons. */
+  importFile: string;
+  importChecking: string;
+  importClean: string;
+  importProblems: string;
+  importMore: string;
+  importRow: string;
+  importCheckFailed: string;
+  importAction: string;
   copyCodes: string;
   downloadCodes: string;
   recoveryCodesList: string;
@@ -498,6 +509,15 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   guideHide: "Hide",
   guideHideLabel: "Hide the guide: {n}",
   guideMore: "Read the full guide",
+  pageHelp: "Help for this page",
+  importFile: "File",
+  importChecking: "Checking the file. Nothing is imported yet.",
+  importClean: "No problems found in {n} rows. Nothing is imported until you press Import.",
+  importProblems: "{n} problem found. Nothing was imported. | {n} problems found. Nothing was imported.",
+  importMore: "and {n} more",
+  importRow: "Row {n}",
+  importCheckFailed: "The file could not be checked.",
+  importAction: "Import",
   copyCodes: "Copy the codes",
   downloadCodes: "Download the codes",
   recoveryCodesList: "Recovery codes",

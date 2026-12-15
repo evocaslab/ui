@@ -959,6 +959,38 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "import-dialog",
+    group: "Dialogs",
+    title: "UiImportDialog",
+    summary: "Import a file in two steps: the picked file is checked without writing, problems are listed by row, and only a clean file can be imported. The app supplies the check and importer callbacks; a help slot carries the format help.",
+    exports: ["UiImportDialog"],
+    examples: ["ImportDialogExample.vue"],
+    keyboard: [
+      "Tab reaches Choose file, Cancel and Import; Import stays disabled until the check is clean.",
+      "Esc and Cancel close the dialog, except while a check or the import is running.",
+    ],
+    a11y: [
+      "The check result is a polite role=status line; the problems are a list, each \"Row N: message\", capped with an \"and N more\" line.",
+      "A callback that fails shows its message in a role=alert; texts come from the shell config (import* keys), so an app translates them once.",
+    ],
+  },
+  {
+    slug: "page-help",
+    group: "Dialogs",
+    title: "UiPageHelp",
+    summary: "Per-page help from one definition: a top-bar help button and F1 open a dialog with the current page's title, intro and sections; Esc closes it. A page without a definition shows no button.",
+    exports: ["UiPageHelp"],
+    examples: ["PageHelpExample.vue"],
+    keyboard: [
+      "F1 opens the help of the current page from anywhere on it (not while typing in a field); it is listed in the keyboard shortcuts help.",
+      "Tab reaches the help button; Enter or Space opens it. Tab reaches Close; Esc closes and focus returns.",
+    ],
+    a11y: [
+      "The button is named \"Help for this page\" (shell text pageHelp) and has aria-keyshortcuts; at least 44 px.",
+      "The dialog is a labelled modal named by the page's help title; sections are headings with lists.",
+    ],
+  },
+  {
     slug: "screen-guide",
     group: "Feedback",
     title: "UiScreenGuide",
@@ -1511,6 +1543,20 @@ const entries: readonly DemoPage[] = [
     a11y: [
       "The question is a labelled dialog; the safe answer comes first and is focused.",
       "beforeunload and a route change are blocked only while the form is dirty.",
+    ],
+  },
+  {
+    slug: "form-draft",
+    group: "Forms and inputs",
+    title: "useFormDraft, clearFormDrafts",
+    summary: "Keep a form's draft in sessionStorage so a reload does not lose typed work; read back as untrusted data (bad JSON or shape is ignored), cleared when the form closes and on sign-out.",
+    exports: ["useFormDraft", "clearFormDrafts"],
+    advanced: ["clearFormDrafts"],
+    examples: ["FormDraftExample.vue"],
+    keyboard: ["No keys of its own: the form keeps its usual behavior."],
+    a11y: [
+      "A draft changes no markup. Tell the person when one was restored.",
+      "Keep secrets (passwords, codes) out of a draft: it is plain text in the browser until the tab closes.",
     ],
   },
   {

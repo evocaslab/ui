@@ -8,6 +8,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `useFormDraft` / `clearFormDrafts`: a form's draft kept in `sessionStorage`, read back as untrusted data (bad JSON or
+  shape is ignored and removed), cleared when the form closes (`open`) and on sign-out (`clearFormDrafts()`).
+- `UiImportDialog`: a two-step file import: the picked file is checked without writing, problems are listed by row
+  (accessible list, capped by `maxErrors`), and only a clean file imports. The app supplies `check` and `importer`; a
+  `help` slot carries the format help; shell texts `import*`.
+- `UiPageHelp`: per-page help from one `PageHelp` definition (title, intro, sections): a top-bar help button and F1
+  open a dialog with it, Esc closes it, a page without a definition shows no button; shell text `pageHelp`.
 - `UiPasswordField`, `UiQuantityField`, `UiTimeField` and `UiDateTimeField` take `rules` and `validate-on` and join a
   `v-form` (`validate()`, `reset()`, v-model validity). Every shared field now follows `<v-form disabled>` and
   `readonly` (own attribute wins). `.ui-multiselect__button` keeps its look under a broad

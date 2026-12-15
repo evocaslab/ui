@@ -47,9 +47,12 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiSignInFlow, UiStepUpHost](#uisigninflow-uistepuphost) | The whole sign-in on one page (password or passkey, second step or first enrolment of a second factor, recovery codes) and the step-up dialog an app's request layer waits for. The app passes the calls and the error sentences; nothing is fetched here. | `UiSignInFlow`, `UiTotpEnrol`, `UiPasskeyEnrol`, `UiRecoveryCodesStep`, `UiStepUpHost`, `createStepUp` |
 | [UiDateField, UiTimeField, UiDateTimeField, UiColorField](#uidatefield-uitimefield-uidatetimefield-uicolorfield) | A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting. | `UiDateField`, `UiTimeField`, `UiDateTimeField`, `UiColorField`, `formatTime`, `formatDate`, `formatDateTime`, `parseTime` |
 | [DiscardDialog, useUnsavedGuard](#discarddialog-useunsavedguard) | Ask before a dialog form with unsaved edits is closed; also guards tab close and route changes. | `DiscardDialog`, `useUnsavedGuard` |
+| [useFormDraft, clearFormDrafts](#useformdraft-clearformdrafts) | Keep a form's draft in sessionStorage so a reload does not lose typed work; read back as untrusted data (bad JSON or shape is ignored), cleared when the form closes and on sign-out. | `useFormDraft` |
 | [useFormGuard, unsavedLeaveKey](#useformguard-unsavedleavekey) | The same guard for a form that is a page: leaving the page or the tab asks first, the typed values are kept as a draft, and any router plugs in. | `useFormGuard`, `unsavedLeaveKey` |
 | [UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts](#uicommandpalette-uishortcutshelp-usecommands-useshortcuts) | One keyboard registry: bind shortcuts with useShortcuts, search them and any other command in the palette (Ctrl/Cmd+K), and list them in the help dialog (?). Nothing to keep in a second list. Pages register commands with useCommands (id, label, group, keywords, keys, when, run) and they leave with the page; the palette searches fuzzily, shows recent commands first under group headings, and builtinCommands adds go-to-page, language, theme, About, user panel and report-a-problem from callbacks. | `UiCommandPalette`, `UiShortcutsHelp`, `useShortcuts`, `useCommands`, `useCommandPaletteKeys`, `builtinCommands` |
 | [UiConfirmDialog, UiConfirmHost, useConfirm](#uiconfirmdialog-uiconfirmhost-useconfirm) | A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. | `UiConfirmDialog`, `UiConfirmHost`, `useConfirm` |
+| [UiImportDialog](#uiimportdialog) | Import a file in two steps: the picked file is checked without writing, problems are listed by row, and only a clean file can be imported. The app supplies the check and importer callbacks; a help slot carries the format help. | `UiImportDialog` |
+| [UiPageHelp](#uipagehelp) | Per-page help from one definition: a top-bar help button and F1 open a dialog with the current page's title, intro and sections; Esc closes it. A page without a definition shows no button. | `UiPageHelp` |
 | [MovableDialog, DialogTitle](#movabledialog-dialogtitle) | A v-dialog whose title bar drags it and expands it to full screen; texts and icons are configurable. | `MovableDialog`, `DialogTitle`, `uiDialogConfigKey` |
 | [useModalStack, stacked dialogs](#usemodalstack-stacked-dialogs) | Open dialogs form one stack: a dialog opened over another sits above it, Esc closes only the top one and focus goes back down. | `useModalStack` |
 | [UiContextActions, UiContextMenu, useContextActions, UiClusterBadge](#uicontextactions-uicontextmenu-usecontextactions-uiclusterbadge) | An extra actions menu on the right mouse button, a long press and the context-menu key, always with a visible "more" button as well; and a map cluster badge that shows the count only. Fits table rows, cards, map points and tags. | `UiContextActions`, `UiClusterBadge` |
@@ -2551,6 +2554,62 @@ function save(): void {
 </template>
 ```
 
+## useFormDraft, clearFormDrafts
+
+Keep a form's draft in sessionStorage so a reload does not lose typed work; read back as untrusted data (bad JSON or shape is ignored), cleared when the form closes and on sign-out.
+
+Exports: `useFormDraft`, `clearFormDrafts`
+
+Keyboard:
+
+- No keys of its own: the form keeps its usual behavior.
+
+Accessibility:
+
+- A draft changes no markup. Tell the person when one was restored.
+- Keep secrets (passwords, codes) out of a draft: it is plain text in the browser until the tab closes.
+
+`demo/examples/FormDraftExample.vue`
+
+```vue
+<script setup lang="ts">
+import { onBeforeUnmount, reactive, ref } from "vue";
+import { clearFormDrafts, useFormDraft } from "@evocaslab/ui";
+
+interface Person {
+  name: string;
+  note: string;
+}
+const isPerson = (value: unknown): value is Person =>
+  typeof value === "object" && value !== null && typeof (value as Person).name === "string" && typeof (value as Person).note === "string";
+
+const open = ref(true);
+// Keep the draft while the form is open; closing it (Cancel, or a finished save) clears it.
+const draft = useFormDraft("demo-person", { validate: isPerson, open });
+const form = reactive<Person>(draft.restore() ?? { name: "", note: "" });
+const restored = draft.restore() !== undefined;
+let timer: ReturnType<typeof setTimeout> | undefined;
+function changed(): void {
+  clearTimeout(timer);
+  timer = setTimeout(() => draft.save({ ...form }), 300);
+}
+onBeforeUnmount(() => clearTimeout(timer));
+</script>
+
+<template>
+  <form v-if="open" @submit.prevent="open = false">
+    <p v-if="restored">Your earlier draft was restored. Reload the page: typed text stays until you close the form.</p>
+    <v-text-field v-model="form.name" label="Name" @update:model-value="changed" />
+    <v-text-field v-model="form.note" label="Note" @update:model-value="changed" />
+    <v-btn type="submit" color="primary" variant="flat">Save and close</v-btn>
+    <v-btn @click="open = false">Cancel</v-btn>
+  </form>
+  <p v-else>Closed: the draft is gone.</p>
+  <!-- On sign-out call clearFormDrafts() so the next person never sees the last one's work. -->
+  <v-btn variant="text" @click="clearFormDrafts()">Simulate sign-out</v-btn>
+</template>
+```
+
 ## useFormGuard, unsavedLeaveKey
 
 The same guard for a form that is a page: leaving the page or the tab asks first, the typed values are kept as a draft, and any router plugs in.
@@ -2841,6 +2900,104 @@ async function publish(): Promise<void> {
   >
     <label>Reason <input v-model="reason" /></label>
   </UiConfirmDialog>
+</template>
+```
+
+## UiImportDialog
+
+Import a file in two steps: the picked file is checked without writing, problems are listed by row, and only a clean file can be imported. The app supplies the check and importer callbacks; a help slot carries the format help.
+
+Exports: `UiImportDialog`
+
+Keyboard:
+
+- Tab reaches Choose file, Cancel and Import; Import stays disabled until the check is clean.
+- Esc and Cancel close the dialog, except while a check or the import is running.
+
+Accessibility:
+
+- The check result is a polite role=status line; the problems are a list, each "Row N: message", capped with an "and N more" line.
+- A callback that fails shows its message in a role=alert; texts come from the shell config (import* keys), so an app translates them once.
+
+`demo/examples/ImportDialogExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiImportDialog } from "@evocaslab/ui";
+import type { ImportCheck } from "@evocaslab/ui";
+
+const open = ref(false);
+const done = ref("");
+
+// The app's check: read the file and report rows and problems, without writing anything.
+async function check(file: File): Promise<ImportCheck> {
+  const lines = (await file.text()).split(/\r?\n/).filter((line) => line.trim() !== "");
+  const errors = lines.flatMap((line, index) => (line.split(",").length === 2 ? [] : [{ row: index + 1, message: "Expected two columns: name, email." }]));
+  return { rows: lines.length, errors };
+}
+// The app's write: only called for a clean file.
+async function importer(file: File): Promise<void> {
+  done.value = `Imported ${file.name}`;
+}
+</script>
+
+<template>
+  <v-btn @click="open = true">Import people</v-btn>
+  <p>Pick a text file with lines like "Ada, ada@example.org". A line with another number of columns is listed by row.</p>
+  <p v-if="done" role="status">{{ done }}</p>
+  <UiImportDialog v-model="open" name="demo-import" title="Import people" accept=".csv,.txt,text/plain" :check="check" :importer="importer">
+    <template #help>
+      <p>One person per line: name, email.</p>
+    </template>
+  </UiImportDialog>
+</template>
+```
+
+## UiPageHelp
+
+Per-page help from one definition: a top-bar help button and F1 open a dialog with the current page's title, intro and sections; Esc closes it. A page without a definition shows no button.
+
+Exports: `UiPageHelp`
+
+Keyboard:
+
+- F1 opens the help of the current page from anywhere on it (not while typing in a field); it is listed in the keyboard shortcuts help.
+- Tab reaches the help button; Enter or Space opens it. Tab reaches Close; Esc closes and focus returns.
+
+Accessibility:
+
+- The button is named "Help for this page" (shell text pageHelp) and has aria-keyshortcuts; at least 44 px.
+- The dialog is a labelled modal named by the page's help title; sections are headings with lists.
+
+`demo/examples/PageHelpExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiPageHelp } from "@evocaslab/ui";
+import type { PageHelpDefinition } from "@evocaslab/ui";
+
+// One definition per page: here two pages, switched by a button. An app reads it from the route (`route.meta.help`).
+const pages: Record<string, PageHelpDefinition | undefined> = {
+  tasks: {
+    title: "Help: Tasks",
+    intro: "Find, open and finish your tasks.",
+    sections: [
+      { heading: "Finding tasks", items: ["Type in the search box.", "Use the filters to show only what you need now."] },
+      { heading: "Keys", items: ["Press F1 to open this help from anywhere on the page.", "Press Esc to close it."] },
+    ],
+  },
+  about: undefined,
+};
+const page = ref<"tasks" | "about">("tasks");
+</script>
+
+<template>
+  <!-- Put the button in the shell's `tools` or `actions` slot; without help it is not shown and F1 does nothing. -->
+  <UiPageHelp :help="pages[page]" />
+  <v-btn @click="page = page === 'tasks' ? 'about' : 'tasks'">Switch to the {{ page === "tasks" ? "page without help" : "Tasks page" }}</v-btn>
+  <p>Current page: {{ page }}. Press F1 (not while typing in a field).</p>
 </template>
 ```
 

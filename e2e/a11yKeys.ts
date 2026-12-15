@@ -26,6 +26,8 @@ export const COVERED: Readonly<Record<string, Cover>> = {
   "chart:1": { vitest: "tests/uiChart.test.ts" },
   "change-password:0": { vitest: "tests/changePasswordForm.test.ts" },
   "help-hint:2": { vitest: "tests/helpHintMedia.test.ts" },
+  "import-dialog:1": { vitest: "tests/importDialog.test.ts" },
+  "page-help:1": { vitest: "tests/pageHelp.test.ts" },
   "sign-in-flow:0": { vitest: "tests/signInFlow.test.ts" },
   "sign-in-flow:1": { vitest: "tests/signInFlow.test.ts" },
   "sign-in-flow:2": { vitest: "tests/signInFlow.test.ts" },

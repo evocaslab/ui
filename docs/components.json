@@ -57,6 +57,8 @@
     "FilterOptionsLoader": "() => Promise<readonly FilterOption[]>",
     "HelpMedia": "{ description: string; poster: string; src?: string; }",
     "HourCycle": "\"h23\" | \"h12\"",
+    "ImportCheck": "{ rows: number; errors: readonly ImportRowError[]; }",
+    "ImportRowError": "{ row: number; message: string; }",
     "KeyValueStorage": "Pick<Storage, \"getItem\" | \"setItem\">",
     "List": "extends ListChanges<R> { definition: ListDefinition<R>; query: ListQuery; rows: Ref<readonly R[]>; total: Ref<number>; pages: ComputedRef<number>; pageSize: ComputedRef<number>; range: ComputedRef<{ offset: number; limit: number }>; loadMore: () => void; canLoadMore: ComputedRef<boolean>; pinOf: (key: string) => ColumnPin; status: ComputedRef<ListStatus>; error: Ref<unknown>; refresh?: () => Promise<void>; refreshing: ComputedRef<boolean>; stale: Ref<boolean>; paused: Ref<boolean>; editing: Ref<boolean>; updatedAt: Ref<Date | null>; autoRefresh: Ref<number>; sharedView: Ref<string | null>; shareUrl: () => string; active: ComputedRef<ActiveFilter[]>; setFilter: (key: string, values: string[]) => void; setExclude: (key: string, values: string[]) => void; facets: Ref<FacetCounts>; quickCounts: Ref<Record<string, number>>; quickActive: (key: string) => boolean; toggleQuick: (key: string) => void; fetchAll?: (query: ListQuery) => Promise<readonly R[]>; exports?: ListExport; clearFilters: () => void; toggleSort: (key: string) => void; addSort: (key: string) => void; selection: ListSelection; views: SavedViews; applyView: (name: string) => void; resetToDefault: () => void; canResetToDefault: ComputedRef<boolean>; dropped: Ref<DroppedNotice | null>; updateDroppedView: () => void; dismissDropped: () => void; activeView: Ref<string | null>; modified: ComputedRef<boolean>; changes: ComputedRef<ViewChange[]>; revertActiveView: () => void; updateActiveView: () => void; prefs: ListPrefs; view: ComputedRef<ViewMode>; setView: (view: ViewMode) => void; visibleColumns: ComputedRef<ListDefinition<R>[\"columns\"][number][]>; shownFilters: ComputedRef<ListFilter[]>; filterApplies: (key: string) => boolean; actionsFor: (row: R) => RowAction<R>[]; focusIndex: Ref<number>; focusedId: ComputedRef<string | null>; onKeydown: (event: KeyboardEvent) => void; helpOpen: Ref<boolean>; }",
     "ListChanges": "{ notice: Ref<ListNotice | null>; dismissNotice: () => void; changeBusy: Ref<boolean>; runBulk: (action: BulkAction) => Promise<void>; saveCell: (row: R, column: ListColumn<R>, value: string | boolean) => Promise<void>; }",
@@ -86,6 +88,8 @@
     "PageDetailStatus": "PageStatus | \"gone\"",
     "PageHeaderProps": "{ title: string; subtitle?: string | undefined; crumbs?: readonly PageCrumb[] | undefined; help?: PageHelp | undefined; helpKey?: string | undefined; }",
     "PageHelp": "{ summary: string; href?: string; label?: string; }",
+    "PageHelpDefinition": "{ title: string; intro?: string | undefined; sections?: readonly PageHelpSection[] | undefined; }",
+    "PageHelpSection": "{ heading: string; items: readonly string[]; }",
     "PageSection": "{ id: string; label: string; description?: string; }",
     "PageStatus": "\"loading\" | \"ready\" | \"empty\" | \"error\"",
     "PagingMode": "\"pages\" | \"more\"",
@@ -4073,6 +4077,99 @@
         }
       ],
       "emits": [],
+      "slots": []
+    },
+    {
+      "name": "UiImportDialog",
+      "purpose": "Imports one file in two steps: a picked file is first checked without writing anything, the problems are listed by row, and only a clean file can be imported. The app supplies both steps: `check(file)` returns `{ rows, errors }` (`ImportCheck`; no errors means clean) and `importer(file)` does the write; a callback that throws shows its message in an alert. The `help` slot carries the format help (columns, an example, limits) above the file field. The check runs by itself when a file is picked; picking another file checks it again. The result is announced politely (`role=\"status\"`), the problems are a list named \"Row N: message\", the first `maxErrors` (default 50) of them, then \"and N more\". Esc and Cancel close unless a check or the import is running; a successful import closes the dialog and emits `imported`. `name` keys the remembered full-screen choice, so it is unique per dialog; `accept` is a hint for the picker, never security: the app's check and the server read the bytes. Texts: shell texts `import*` and `cancel`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "check",
+          "type": "(file: File) => Promise<ImportCheck>",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "importer",
+          "type": "(file: File) => Promise<void>",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "accept",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "max-errors",
+          "type": "number",
+          "default": "50",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "boolean",
+          "default": "false",
+          "required": true
+        }
+      ],
+      "emits": [
+        "imported",
+        "update:modelValue"
+      ],
+      "slots": [
+        "help"
+      ]
+    },
+    {
+      "name": "UiPageHelp",
+      "purpose": "Help for the current page: a help button for the top bar (put it in the shell's `tools` or `actions` slot) and the dialog it opens, which shows the page's `help` (a `PageHelpDefinition`: title, intro, sections of short points), defined once per page, for example in the route's `meta`. Without `help` (a page that has none) the button is not shown and F1 does nothing, so the browser's own F1 is left alone there. F1 (`keys`) opens the dialog from anywhere on the page, and is listed in `UiShortcutsHelp`; Esc and Close shut it and focus returns to what had it. `v-model` is the open state when the app wants to control it. The button is named by shell text `pageHelp` and points to its key with `aria-keyshortcuts`. F1 is a single key, so (like every one) it does not fire while typing in a field and the single-key switch turns it off.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "help",
+          "type": "PageHelpDefinition | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "keys",
+          "type": "string",
+          "default": "\"f1\"",
+          "required": false
+        },
+        {
+          "name": "registry",
+          "type": "ShortcutRegistry",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        }
+      ],
+      "emits": [
+        "update:modelValue"
+      ],
       "slots": []
     },
     {
