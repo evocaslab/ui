@@ -597,6 +597,10 @@ Slots: `slot`, `default`
 
 A settings page: `UiPageHeader`, an "On this page" list of `sections` (anchor links that scroll to and focus the section) and each section in a `<section>` labelled by its heading. Fill section `id` through the slot `section-<id>`; a section may carry a `description`. Layout and states only. One saving rule per page: build the sections from `UiSettingsCard` (autosave on change with a visible "Saved", or one explicit Save for a secret); for a long form that saves as a whole set `dirty` instead, which shows an "Unsaved changes" bar with Save and Discard (events `save`, `discard`). The cards of a section sit in two columns above 1000 px; the section list wraps long labels instead of cutting them. Slots: `actions`, `footer`, `link`, `section-<id>`, `loading`, `empty`, `error`.
 
+Use instead of: a hand-built settings page with its own section list and headings.
+
+Never combine with: `dirty` and `UiSettingsCard` saving on the same page: one saving rule per page (cards that save themselves, or the `dirty` bar for the whole page).
+
 Usage: `<UiPageSettings>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
 **Why**
@@ -640,6 +644,10 @@ Slots: `slot`, ``section-${section.id}``
 ### UiSettingsCard
 
 One card of a settings page and the page's one saving rule (see `UiPageSettings`). `mode="auto"` (the default) has no Save button: the app saves when a value changes and sets `status` to `saving`, then `saved` (a visible "Saved" line, with an "Undo" button when `undoable`; Undo emits `undo`) or `error`. `mode="explicit"` is for a card that needs a secret (a password, an email change): a `<form autocomplete="off">` with one Save button that emits `save`, so the browser does not fill the fields and a stray click saves nothing. A card is one mode or the other, never both, and the card draws a Save button in explicit mode only. The title is an h3 that labels the card; a `description` is read with it. `wide` spans both columns of the two-column layout (above 1000 px). Slots: default (the fields). Texts come from `uiPageConfigKey`.
+
+Use instead of: a hand-built card with its own Save button and "Saved" line on a settings page.
+
+Never combine with: the `dirty` bar of `UiPageSettings` on the same page (one saving rule per page), or `mode="auto"` with a Save button of your own.
 
 Usage: `<UiSettingsCard>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
@@ -3030,6 +3038,10 @@ A confirmation on the dialog stack: ask with await confirm({...}) from anywhere,
 A confirmation built on `MovableDialog`: a `title`, a `message`, the `target` it acts on (own line, and part of the confirm button's accessible name: "Delete Report 12"), `confirmLabel`/`cancelLabel`. `v-model` is open. Enter confirms (the confirm button submits the form), Esc and a click outside cancel. A `destructive` question focuses Cancel (`data-autofocus`) and paints the confirm button as an error; a `warning` question (risky, not destructive: it changes something others rely on) also focuses Cancel, with a warning icon and a warning-coloured confirm button; otherwise the confirm button is focused. Emits `confirm` or `cancel` (and closes through `v-model`). Use `useConfirm()` with `UiConfirmHost` for the promise form. For a confirmation that does work (a delete request, a form with a reason): `busy` disables the buttons, shows a spinner on the confirm button and blocks every way to close; `error` shows a message (role=alert) under the content; `closeOnConfirm` false keeps the dialog open after `confirm` so the app closes it (`v-model`) when the work succeeds; the default slot holds fields (Enter in a field confirms, Ctrl/Cmd+Enter confirms from anywhere, including a multi-line field). `subtitle` is a second line under the title; `icon` replaces the title icon (a destructive question has a warning icon otherwise), `iconColor` tints it (a warning question's icon is warning-coloured by default) and `confirmIcon` is shown before the confirm label. `confirmValue` asks the user to type that exact text (compared after trimming, case-sensitive) in a field labelled `confirmValueLabel` (default from `uiDialogConfigKey` text); the confirm button stays disabled and Enter does nothing until it matches; the field is cleared whenever the dialog opens. `guard` is asked before the dialog is cancelled (Cancel, Esc, a click outside): when it returns (or resolves to) false the dialog stays open and `cancel` is not emitted; use it to ask about unsaved changes in the slot fields. The action row wraps (labels wrap too, nothing is clipped) and stacks full width under 480 px; the `alt` slot holds extra alternative actions (a passkey button) before Cancel, primary action last.
 
 Use instead of: `window.confirm` or a hand-built dialog for a yes/no question.
+
+Use instead of: `useConfirm()` when the dialog holds fields, shows `busy` work or an `error`, or asks for a typed `confirmValue`.
+
+Never combine with: `useConfirm()` for the same question (two dialogs would open); `useConfirm()` with `UiConfirmHost` is for a plain yes/no promise.
 
 Usage: `<UiConfirmDialog>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm)).
 

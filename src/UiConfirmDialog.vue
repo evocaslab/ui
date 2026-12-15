@@ -30,6 +30,8 @@ import { useShellText } from "./shell/shellText";
  * 480 px; the `alt` slot holds extra alternative actions (a passkey button) before Cancel, primary action last.
  *
  * Use instead of: `window.confirm` or a hand-built dialog for a yes/no question.
+ * Use instead of: `useConfirm()` when the dialog holds fields, shows `busy` work or an `error`, or asks for a typed `confirmValue`.
+ * Never combine with: `useConfirm()` for the same question (two dialogs would open); `useConfirm()` with `UiConfirmHost` is for a plain yes/no promise.
  */
 const props = withDefaults(
   defineProps<{

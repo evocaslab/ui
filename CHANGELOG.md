@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `docs/components.json` carries a `types` map with the shape of every exported type that a prop or an event names
+  (`DataTableColumn`, `PageSection`, `PageDetailStatus`, …), and composition hints (`useInsteadOf`, `neverCombineWith`)
+  for `UiConfirmDialog`, `UiPageSettings` and `UiSettingsCard`.
 - `UiAuditLog` / `useAuditLog`: optional `outcome` and `address` columns (`columns`), an Item ID filter
   (`entityIdFilter`), the app's own `extraFilters`, a CSV export button (`exportable`), click-to-filter on the actor and
   item type (`clickToFilter`), and a `blocked` slot for a refused read (`classifyError` returns `"forbidden"` or

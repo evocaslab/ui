@@ -13,6 +13,9 @@ import { usePageText } from "./pages/pageText";
  * draws a Save button in explicit mode only. The title is an h3 that labels the card; a `description` is read with it.
  * `wide` spans both columns of the two-column layout (above 1000 px). Slots: default (the fields). Texts come from
  * `uiPageConfigKey`.
+ *
+ * Use instead of: a hand-built card with its own Save button and "Saved" line on a settings page.
+ * Never combine with: the `dirty` bar of `UiPageSettings` on the same page (one saving rule per page), or `mode="auto"` with a Save button of your own.
  */
 const props = withDefaults(
   defineProps<{

@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { library } from "../demo/library";
-import { pageComponents, tsTypes, type ComponentDoc } from "../demo/catalog";
+import { pageComponents, tsTypes, typeShapes, type ComponentDoc } from "../demo/catalog";
 import { pages } from "../demo/registry";
 import { renderWhy } from "../demo/why";
 
@@ -65,7 +65,8 @@ function catalogJson(): string {
       slots,
     })),
   );
-  return `${JSON.stringify({ package: "@evocaslab/ui", components }, null, 2)}\n`;
+  const types = typeShapes(components.map((component) => component.name));
+  return `${JSON.stringify({ package: "@evocaslab/ui", types, components }, null, 2)}\n`;
 }
 
 const data = (): { name: string; purpose: string; useInsteadOf: string[] }[] =>
@@ -107,6 +108,19 @@ describe("component catalog", () => {
     expect(readFileSync(file, "utf8")).toBe(catalogJson());
     const data = JSON.parse(catalogJson()) as { components: { name: string; props: unknown[] }[] };
     expect(data.components.map((c) => c.name)).toContain("UiNumberField");
+  });
+
+  it("gives docs/components.json the shape of every exported type a prop or an event names, and the composition hints", () => {
+    const parsed = JSON.parse(catalogJson()) as {
+      types: Record<string, string>;
+      components: { name: string; useInsteadOf: string[]; neverCombineWith: string[] }[];
+    };
+    for (const name of ["DataTableColumn", "PageSection", "PageDetailStatus"]) expect(parsed.types[name], name).toBeDefined();
+    expect(parsed.types["PageDetailStatus"]).toContain('"gone"');
+    for (const name of ["UiConfirmDialog", "UiPageSettings", "UiSettingsCard"]) {
+      const component = parsed.components.find((item) => item.name === name);
+      expect(component?.neverCombineWith.length, name).toBeGreaterThan(0);
+    }
   });
 
   it("reads the composition hint lines of a doc comment out of the purpose", () => {

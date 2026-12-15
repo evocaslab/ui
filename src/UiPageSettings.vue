@@ -14,6 +14,9 @@ import { usePageText } from "./pages/pageText";
  * (events `save`, `discard`). The cards of a section sit in two columns above 1000 px; the section list wraps long
  * labels instead of cutting them. Slots: `actions`, `footer`, `link`,
  * `section-<id>`, `loading`, `empty`, `error`.
+ *
+ * Use instead of: a hand-built settings page with its own section list and headings.
+ * Never combine with: `dirty` and `UiSettingsCard` saving on the same page: one saving rule per page (cards that save themselves, or the `dirty` bar for the whole page).
  */
 const props = defineProps<PageHeaderProps & { status: Exclude<PageDetailStatus, "gone">; sections: readonly PageSection[]; error?: string | undefined; name?: string | undefined; dirty?: boolean }>();
 const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: []; save: []; discard: [] }>();
