@@ -218,3 +218,51 @@ export function componentDoc(name: string): ComponentDoc | undefined {
 export function pageComponents(page: DemoPage): ComponentDoc[] {
   return page.exports.map(componentDoc).filter((doc): doc is ComponentDoc => doc !== undefined);
 }
+
+/** Every `export interface` and `export type` of src/: name -> its shape as one line of TypeScript, comments removed. */
+function exportedShapes(): Map<string, string> {
+  const shapes = new Map<string, string>();
+  for (const text of Object.values(sources)) {
+    const code = text.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/^\s*\/\/.*$/gm, "");
+    for (const match of code.matchAll(/export\s+(interface|type)\s+([A-Za-z_$][\w$]*)([^{=]*)(=|\{)/g)) {
+      const [, kind, name, head, end] = match;
+      if (name === undefined || shapes.has(name)) continue;
+      const at = match.index + match[0].length;
+      let shape: string;
+      if (kind === "interface") {
+        const body = balanced(code, { start: at - 1, open: "{", close: "}" });
+        const extended = /extends\s+([\w$, <>]+)/.exec(head ?? "")?.[1];
+        shape = `${extended === undefined ? "" : `extends ${extended.trim()} `}{ ${body} }`;
+      } else if (end === "=") shape = split(code.slice(at), ";")[0] ?? "";
+      else continue;
+      shapes.set(name, shape.replaceAll(/\s+/g, " ").trim());
+    }
+  }
+  return shapes;
+}
+
+/** The text of `defineProps<…>()` and `defineEmits<…>()` of a component source: where its types are named. */
+function declaredTypes(source: string): string {
+  return ["defineProps<", "defineEmits<"]
+    .map((marker) => {
+      const at = source.indexOf(marker);
+      return at < 0 ? "" : balanced(source, { start: at + marker.length - 1, open: "<", close: ">" });
+    })
+    .join(" ");
+}
+
+/** Name -> shape of every exported type that a prop or an event of the components `names` refers to, also through the shapes. */
+export function typeShapes(names: string[]): Record<string, string> {
+  const shapes = exportedShapes();
+  const found = new Map<string, string>();
+  const visit = (text: string): void => {
+    for (const word of text.match(/\b[A-Z][\w$]*/g) ?? []) {
+      const shape = shapes.get(word);
+      if (shape === undefined || found.has(word)) continue;
+      found.set(word, shape);
+      visit(shape);
+    }
+  };
+  for (const name of names) visit(declaredTypes(sources[`../src/${name}.vue`] ?? ""));
+  return Object.fromEntries([...found].sort(([a], [b]) => a.localeCompare(b)));
+}
