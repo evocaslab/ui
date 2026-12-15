@@ -1,0 +1,70 @@
+/* One slide in view; the track slides sideways. `touch-action: pan-y` leaves vertical scrolling to the browser, so only a
+   horizontal move reaches the gesture code. */
+.ui-slide-deck {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  max-width: 100%;
+  touch-action: pan-y;
+  user-select: none;
+}
+.ui-slide-deck:focus-visible {
+  outline: var(--focus-ring, 2px solid currentColor);
+  outline-offset: var(--focus-offset, 2px);
+}
+
+.ui-slide-deck__viewport { overflow: hidden; border-radius: var(--ui-control-radius, 0.5rem); }
+.ui-slide-deck__track {
+  display: flex;
+  transition: transform 0.3s ease;
+}
+.ui-slide-deck--dragging .ui-slide-deck__track,
+.ui-slide-deck--still .ui-slide-deck__track { transition: none; }
+@media (prefers-reduced-motion: reduce) { .ui-slide-deck__track { transition: none; } }
+
+.ui-slide-deck__slide { flex: 0 0 100%; min-width: 0; box-sizing: border-box; padding: 0.5rem; user-select: text; }
+
+.ui-slide-deck__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 0.5rem; }
+.ui-slide-deck__toolbar { margin-inline-start: auto; }
+.ui-slide-deck__dots { display: flex; flex-wrap: wrap; justify-content: center; }
+
+.ui-slide-deck .ui-slide-deck__step,
+.ui-slide-deck .ui-slide-deck__dot {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.ui-slide-deck .ui-slide-deck__step:disabled { opacity: 0.4; cursor: default; }
+.ui-slide-deck .ui-slide-deck__step:focus-visible,
+.ui-slide-deck .ui-slide-deck__dot:focus-visible {
+  outline: var(--focus-ring, 2px solid currentColor);
+  outline-offset: var(--focus-offset, 2px);
+}
+.ui-slide-deck__dot-mark {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.ui-slide-deck__dot[aria-current="true"] .ui-slide-deck__dot-mark { background: currentColor; }
+
+@media (forced-colors: active) {
+  .ui-slide-deck__dot[aria-current="true"] .ui-slide-deck__dot-mark { background: SelectedItem; border-color: SelectedItem; }
+}
+
+/* On paper every slide shows, one per page, without the controls. */
+@media print {
+  .ui-slide-deck__viewport { overflow: visible; }
+  .ui-slide-deck__track { display: block; transform: none !important; }
+  .ui-slide-deck__slide { break-after: page; break-inside: avoid; }
+  .ui-slide-deck__slide:last-child { break-after: auto; }
+  .ui-slide-deck__bar { display: none; }
+}

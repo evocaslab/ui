@@ -909,6 +909,26 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "slide-deck",
+    group: "Layout",
+    title: "UiSlideDeck",
+    summary: "Slides one at a time with dots, keys and swipe gestures (drag, flick, tap zones, long press, sideways wheel), as an accessible carousel.",
+    exports: ["UiSlideDeck", "useSwipe", "SwipeTracker"],
+    advanced: ["useSwipe", "SwipeTracker"],
+    examples: ["SlideDeckExample.vue"],
+    keyboard: [
+      "Tab reaches the deck; Right arrow, Page Down or Space go to the next slide, Left arrow, Page Up or Shift+Space to the previous.",
+      "Home and End jump to the first and last slide; the digits 1 to 9 jump to that slide.",
+      "The dots and the previous and next buttons are real buttons in the tab order.",
+    ],
+    a11y: [
+      "The deck is a region with aria-roledescription=\"carousel\"; each slide is a group with aria-roledescription=\"slide\" named \"N of M: title\".",
+      "The slide in view is announced politely when it changes; slides out of view are inert.",
+      "Dots, buttons and the keys are the same moves as the gestures, so nothing needs a finger; targets are at least 44 px.",
+      "Vertical scrolling stays with the browser (touch-action: pan-y); with reduced motion the slides change without sliding; on print every slide shows, one per page.",
+    ],
+  },
+  {
     slug: "external-link",
     group: "Helpers",
     title: "UiExternalLink",

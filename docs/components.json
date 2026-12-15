@@ -257,6 +257,70 @@
       ]
     },
     {
+      "name": "UiSlideDeck",
+      "purpose": "A deck of slides, one in view at a time, by the WAI-ARIA carousel pattern: the region has `aria-roledescription=\"carousel\"` and each slide `aria-roledescription=\"slide\"` with a name \"N of M: title\"; the slide in view is announced politely when it changes and the others are `inert`. `slides` holds the titles (they name the dots and the announcement); the `slide` slot (scoped `index`, `title`, `active`) draws each one. `v-model` is the index. Moves by the dots, the previous and next buttons, the keys (arrows, Space, Page Up and Down, Home, End, digits 1 to 9 to jump), and the gestures of `useSwipe`: a drag that follows the finger (with resistance at the ends), a far or fast flick, a tap in the left or right third, and a sideways wheel; a long press emits `longpress`. Vertical scrolling is left to the browser. The `toolbar` slot sits beside the dots (a language toggle, for example). With reduced motion the slides change without sliding. On print every slide is shown, one per page. The text props default to English.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "slides",
+          "type": "readonly string[]",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "previous-label",
+          "type": "string",
+          "default": "\"Previous slide\"",
+          "required": false
+        },
+        {
+          "name": "next-label",
+          "type": "string",
+          "default": "\"Next slide\"",
+          "required": false
+        },
+        {
+          "name": "dots-label",
+          "type": "string",
+          "default": "\"Slides\"",
+          "required": false
+        },
+        {
+          "name": "announcement",
+          "type": "string",
+          "default": "\"Slide {n} of {total}: {title}\"",
+          "required": false
+        },
+        {
+          "name": "dot-label",
+          "type": "string",
+          "default": "\"Go to slide {n}: {title}\"",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "number",
+          "default": "0",
+          "required": false
+        }
+      ],
+      "emits": [
+        "longpress",
+        "update:modelValue"
+      ],
+      "slots": [
+        "slide",
+        "toolbar"
+      ]
+    },
+    {
       "name": "UiNav",
       "purpose": "The menu of an app, from a definition. `url` is the current route (`route.fullPath`): an entry is current for its whole subtree and with any query string (`/lists` is current on `/lists?status=x` and `/lists/42/edit`), or where its `activeFor` patterns say; the most specific entry wins and carries `aria-current=\"page\"`. Entries the `can` callback refuses are hidden (a refused child adds nothing to a count). Groups are collapsible (the one holding the current entry opens; with `persistKey` each is remembered); `initialOpen: \"current\"` starts with only that group open (a remembered choice wins; a new current page opens its group and folds none; a group the user closed stays closed until the current page leaves it and comes back). `collapsed` is the icon rail: labels stay for assistive tech and as the tooltip. An item may have one level of `items` (children): the link keeps navigating and a button beside it opens the children (disclosure links, not an ARIA menu); the parent of the current child opens. Counts roll up: a closed group, a parent with closed children and every group in the rail show the sum of the counts inside (capped `99+`, a dot when only dots are inside); the full number is in the accessible name, there is no live region; `rollUp: false` on an entry opts it out. Router-agnostic: a plain link emits `navigate` for a normal click; the `link` slot swaps in the router's own link. The menu is one Tab stop (the last focused entry, else the current one, else the first) with roving focus: Up/Down/Home/End move between the visible links and group buttons, Right opens a closed group or entry (focus stays) or moves into an open one, Left closes it or moves to the parent, and typing letters jumps to the next entry that starts with them. Slots: `icon` (scoped `item`, also for children), `group-icon` (scoped `group`), `link` (scoped `item`, `current`, `href`).",
       "useInsteadOf": [],

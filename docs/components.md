@@ -108,6 +108,66 @@ Accessibility:
 
 - Each section keeps its own button/region pair; there is no extra ARIA on the group.
 
+## UiSlideDeck
+
+Slides one at a time with dots, keys and swipe gestures (drag, flick, tap zones, long press, sideways wheel), as an accessible carousel.
+
+### UiSlideDeck
+
+A deck of slides, one in view at a time, by the WAI-ARIA carousel pattern: the region has `aria-roledescription="carousel"` and each slide `aria-roledescription="slide"` with a name "N of M: title"; the slide in view is announced politely when it changes and the others are `inert`. `slides` holds the titles (they name the dots and the announcement); the `slide` slot (scoped `index`, `title`, `active`) draws each one. `v-model` is the index. Moves by the dots, the previous and next buttons, the keys (arrows, Space, Page Up and Down, Home, End, digits 1 to 9 to jump), and the gestures of `useSwipe`: a drag that follows the finger (with resistance at the ends), a far or fast flick, a tap in the left or right third, and a sideways wheel; a long press emits `longpress`. Vertical scrolling is left to the browser. The `toolbar` slot sits beside the dots (a language toggle, for example). With reduced motion the slides change without sliding. On print every slide is shown, one per page. The text props default to English.
+
+Usage: `<UiSlideDeck>` (demo page: [UiSlideDeck](examples.md#uislidedeck)).
+
+**Why**
+
+Onboarding, "what's new" and talk-style pages need slides that work by touch, mouse and keyboard and read correctly to a screen reader; one deck with the carousel roles and the swipe gestures built in saves each app from hand-writing a pager that only works for a finger.
+
+Use it for a short sequence read once, front to back: an onboarding tour, a "what's new" deck, a presentation. Do not use
+it to hide content that people need to compare side by side, or for long lists (use a list or tabs).
+
+Requirements (each proved by a test):
+
+- R1: The deck is a carousel region whose slides are named "N of M" and the slide in view is announced politely (`tests/slideDeck.test.ts`)
+- R2: Dots, the previous and next buttons and the keys (arrows, Space, Page Up and Down, Home, End, digits) move the deck (`tests/slideDeck.test.ts`)
+- R3: A far or fast drag, a tap in the left or right third and a sideways wheel move it; a long press emits longpress (`tests/slideDeck.test.ts`)
+- R4: Slides out of view are inert and the deck passes axe (`tests/slideDeck.test.ts`)
+- R5: The drag follows the pointer, resists at the ends, and a short slow drag springs back (`tests/swipeTracker.test.ts`)
+
+Accessibility: WAI-ARIA APG carousel (region with aria-roledescription, slide groups, polite live region); keyboard: Tab reaches the deck, arrows, Space, Page Up and Down, Home, End and 1 to 9 move; dots and buttons are real buttons.
+
+Rejected alternatives:
+
+- a third-party carousel library: it brings its own styles and rarely the roles and the keys
+- gestures only: a deck nobody can drive by keyboard or with a screen reader is not accessible
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `slides` | `readonly string[]` |  | yes |
+| `previous-label` | `string` | `"Previous slide"` |  |
+| `next-label` | `string` | `"Next slide"` |  |
+| `dots-label` | `string` | `"Slides"` |  |
+| `announcement` | `string` | `"Slide {n} of {total}: {title}"` |  |
+| `dot-label` | `string` | `"Go to slide {n}: {title}"` |  |
+| `model-value` | `number` | `0` |  |
+
+Events: `longpress`, `update:modelValue`
+
+Slots: `slide`, `toolbar`
+
+Keyboard:
+
+- Tab reaches the deck; Right arrow, Page Down or Space go to the next slide, Left arrow, Page Up or Shift+Space to the previous.
+- Home and End jump to the first and last slide; the digits 1 to 9 jump to that slide.
+- The dots and the previous and next buttons are real buttons in the tab order.
+
+Accessibility:
+
+- The deck is a region with aria-roledescription="carousel"; each slide is a group with aria-roledescription="slide" named "N of M: title".
+- The slide in view is announced politely when it changes; slides out of view are inert.
+- Dots, buttons and the keys are the same moves as the gestures, so nothing needs a finger; targets are at least 44 px.
+- Vertical scrolling stays with the browser (touch-action: pan-y); with reduced motion the slides change without sliding; on print every slide shows, one per page.
+
 ## UiNav, UiNavDrawer
 
 The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.
