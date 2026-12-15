@@ -2,7 +2,7 @@
 // memory, a current page that changes after mount, and what a group the user closed does.
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { nextTick } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 
 import { defineNav, UiNav } from "../src";
 import { axeOptions, cleanup, mountAttached } from "./helpers";
@@ -27,8 +27,18 @@ interface Options {
   collapsed?: boolean;
 }
 
+// The app around the menu: `url` and `collapsed` change after mount.
+const url = ref("/lists");
+const collapsed = ref(false);
+
 async function mountNav(options: Options = {}) {
-  const wrapper = mountAttached(UiNav, { props: { groups, url: "/lists", label: "Main", ...options } });
+  url.value = options.url ?? "/lists";
+  collapsed.value = options.collapsed ?? false;
+  const wrapper = mountAttached(
+    defineComponent({
+      render: () => h(UiNav, { ...options, groups, label: "Main", url: url.value, collapsed: collapsed.value }),
+    }),
+  );
   await nextTick();
   return wrapper;
 }
@@ -36,9 +46,18 @@ type Nav = Awaited<ReturnType<typeof mountNav>>;
 
 const triggers = (nav: Nav) => nav.findAll(".ui-collapsible__trigger");
 const open = (nav: Nav): boolean[] => triggers(nav).map((trigger) => trigger.attributes("aria-expanded") === "true");
-async function goTo(nav: Nav, url: string): Promise<void> {
-  await nav.setProps({ url });
+/** The menu settles in two ticks: the props arrive, then a group that opens reports it back. */
+async function settle(): Promise<void> {
   await nextTick();
+  await nextTick();
+}
+async function goTo(next: string): Promise<void> {
+  url.value = next;
+  await settle();
+}
+async function rail(on: boolean): Promise<void> {
+  collapsed.value = on;
+  await settle();
 }
 async function press(nav: Nav, group: number): Promise<void> {
   await triggers(nav)[group]?.trigger("click");
@@ -74,35 +93,33 @@ describe("initialOpen", () => {
 
   it("opens the group of a new current page and leaves the previous one open", async () => {
     const nav = await mountNav({ initialOpen: "current" });
-    await goTo(nav, "/users");
+    await goTo("/users");
     expect(open(nav)).toEqual([true, true, false]);
-    await goTo(nav, "/docs");
+    await goTo("/docs");
     expect(open(nav)).toEqual([true, true, true]);
   });
 
   it("keeps a group the user closed closed while the page moves inside it, and reveals it on coming back", async () => {
     const nav = await mountNav({ initialOpen: "current", url: "/users" });
     await press(nav, 1);
-    await goTo(nav, "/roles");
+    await goTo("/roles");
     expect(open(nav)).toEqual([false, false, false]);
-    await goTo(nav, "/lists");
-    await goTo(nav, "/users");
+    await goTo("/lists");
+    await goTo("/users");
     expect(open(nav)).toEqual([true, true, false]);
   });
 
   it("keeps the folded start after a trip through the icon rail", async () => {
     const nav = await mountNav({ initialOpen: "current" });
-    await nav.setProps({ collapsed: true });
-    await goTo(nav, "/users");
-    await nav.setProps({ collapsed: false });
-    await nextTick();
+    await rail(true);
+    await goTo("/users");
+    await rail(false);
     expect(open(nav)).toEqual([true, true, false]);
   });
 
   it("computes the start of the groups when a menu mounted as a rail unfolds", async () => {
     const nav = await mountNav({ initialOpen: "current", collapsed: true });
-    await nav.setProps({ collapsed: false });
-    await nextTick();
+    await rail(false);
     expect(open(nav)).toEqual([true, false, false]);
   });
 });
@@ -137,7 +154,8 @@ describe("persistKey", () => {
 
   it("does not remember a group that was only revealed", async () => {
     const options: Options = { initialOpen: "current", persistKey: "app.nav" };
-    await goTo(await mountNav(options), "/users");
+    await mountNav(options);
+    await goTo("/users");
     expect(open(await remount(options))).toEqual([true, false, false]);
   });
 });
