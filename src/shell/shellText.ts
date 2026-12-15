@@ -137,6 +137,10 @@ export interface ShellText {
   pagerPrev: string;
   pagerNext: string;
   pagerPage: string;
+  /** `UiListPager` with `mode="more"`: the button and the count of rows on screen (`{n}`). */
+  pagerLoadMore: string;
+  pagerShown: string;
+  pagerShownOne: string;
   selectionSelectPage: string;
   selectionDeselectPage: string;
   selectionSelectMatching: string;
@@ -489,6 +493,9 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   pagerPrev: "Previous page",
   pagerNext: "Next page",
   pagerPage: "Page {page} of {pages}",
+  pagerLoadMore: "Load more",
+  pagerShown: "{n} rows shown",
+  pagerShownOne: "{n} row shown",
   selectionSelectPage: "Select the rows on this page",
   selectionDeselectPage: "Deselect the rows on this page",
   selectionSelectMatching: "Select all {n} matching",

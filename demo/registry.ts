@@ -1403,13 +1403,14 @@ const entries: readonly DemoPage[] = [
     slug: "load-pager",
     group: "Lists and data",
     title: "UiLoadSection, UiListPager",
-    summary: "A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select under a list.",
+    summary: "A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.",
     exports: ["UiLoadSection", "UiListPager"],
     examples: ["LoadPagerExample.vue"],
-    keyboard: ["Tab: Retry, then the previous / next buttons and the rows-per-page select."],
+    keyboard: ["Tab: Retry, then the previous / next buttons and the rows-per-page select, then Load more."],
     a11y: [
       "A pending section is aria-busy and announces its label as a status; the spinner appears after 200 ms and stops with reduced motion.",
       "An error is a role=alert with a 44 px Retry button. The pager is a labelled nav; the page number is a polite live region.",
+      "In load more mode the count of rows shown is a polite live region. The button stays focusable while loading (aria-disabled); when it goes away with the last rows, focus moves to the count.",
     ],
   },
   {

@@ -280,6 +280,9 @@
 .ui-pager__btn { min-width: 44px; min-height: 44px; border: 1px solid currentColor; border-radius: 6px; background: transparent; color: inherit; font: inherit; font-size: 1.25rem; cursor: pointer; }
 .ui-pager__btn:disabled { opacity: 0.5; cursor: default; }
 .ui-pager__btn:focus-visible, .ui-pager__size select:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-pager__more { min-width: 44px; min-height: 44px; padding: 0 1rem; border: 1px solid currentColor; border-radius: var(--ui-control-radius, 0.5rem); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.ui-pager__more:disabled, .ui-pager__more[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+.ui-pager__more:focus-visible, .ui-pager__rows:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-pager__size { display: inline-flex; align-items: center; gap: 0.5rem; }
 .ui-pager__size select { min-height: 44px; padding: 0 0.5rem; border: 1px solid currentColor; border-radius: 6px; background: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText); font: inherit; }
 .ui-details__section { margin-block-end: 1rem; }
