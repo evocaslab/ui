@@ -77,43 +77,62 @@ function balanced(source: string, at: { start: number; open: string; close: stri
   return "";
 }
 
-/** The members of one `{ … }` body as name -> type text. */
-function members(body: string, types: Map<string, string>): void {
+/** `text` cut at every `separators` character that is outside all brackets. */
+function split(text: string, separators: string): string[] {
   const parts: string[] = [];
   let depth = 0;
   let current = "";
-  const code = body.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/^\s*\/\/.*$/gm, "");
-  for (const [index, char] of [...code].entries()) {
+  let previous = "";
+  for (const char of text) {
     if ("{[(<".includes(char)) depth += 1;
-    if ("}])>".includes(char) && !(char === ">" && code[index - 1] === "=")) depth -= 1;
-    if ((char === ";" || char === ",") && depth === 0) {
+    if ("}])>".includes(char) && !(char === ">" && previous === "=")) depth -= 1;
+    if (depth === 0 && separators.includes(char)) {
       parts.push(current);
       current = "";
     } else current += char;
+    previous = char;
   }
   parts.push(current);
-  for (const part of parts) {
+  return parts;
+}
+
+/** The members of one `{ … }` body as name -> type text. */
+function members(body: string, types: Map<string, string>): void {
+  const code = body.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/^\s*\/\/.*$/gm, "");
+  for (const part of split(code, ";,")) {
     const match = /^\s*([A-Za-z_$][\w$]*)\??\s*:\s*([\s\S]+?)\s*$/.exec(part);
     if (match?.[1] && match[2]) types.set(match[1], match[2].replaceAll(/\s+/g, " "));
   }
 }
 
-/** Collect the members of a type expression: `{…}` literals, `A & B`, and named interfaces (here or imported). */
+/** Every arm of a union gives each of its names a type; a name shows the distinct ones, `never` left out. */
+function union(arms: string[], from: { source: string; file: string }, types: Map<string, string>): void {
+  const found = new Map<string, Set<string>>();
+  for (const arm of arms) {
+    const own = new Map<string, string>();
+    collect(arm, from, own);
+    for (const [name, type] of own) {
+      const seen = found.get(name) ?? new Set<string>();
+      if (type !== "never") seen.add(type);
+      found.set(name, seen);
+    }
+  }
+  for (const [name, seen] of found) types.set(name, [...seen].join(" | "));
+}
+
+/** Collect the members of a type expression: `{…}` literals, `A & B`, `A | B`, `(…)` and named interfaces (here or imported). */
 function collect(expression: string, from: { source: string; file: string }, types: Map<string, string>): void {
   const { source, file } = from;
-  const pieces: string[] = [];
-  let depth = 0;
-  let current = "";
-  for (const char of expression) {
-    if ("{[(<".includes(char)) depth += 1;
-    if ("}])>".includes(char)) depth -= 1;
-    if (char === "&" && depth === 0) {
-      pieces.push(current);
-      current = "";
-    } else current += char;
+  const arms = split(expression, "|").filter((arm) => arm.trim() !== "");
+  if (arms.length > 1) {
+    union(arms, from, types);
+    return;
   }
-  pieces.push(current);
-  for (const piece of pieces.map((text) => text.trim())) {
+  for (const piece of split(arms[0] ?? "", "&").map((text) => text.trim())) {
+    if (piece.startsWith("(")) {
+      collect(balanced(piece, { start: 0, open: "(", close: ")" }), from, types);
+      continue;
+    }
     if (piece.startsWith("{")) {
       members(balanced(piece, { start: 0, open: "{", close: "}" }), types);
       continue;
@@ -137,7 +156,7 @@ function collect(expression: string, from: { source: string; file: string }, typ
 }
 
 /** Prop name -> its TypeScript type, read from the `defineProps<…>()` argument. */
-function tsTypes(source: string, file: string): Map<string, string> {
+export function tsTypes(source: string, file: string): Map<string, string> {
   const types = new Map<string, string>();
   const at = source.indexOf("defineProps<");
   if (at >= 0) collect(

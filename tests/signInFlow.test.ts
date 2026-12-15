@@ -3,8 +3,8 @@ import type { VueWrapper } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createStepUp, UiPasskeyEnrol, UiRecoveryCodesStep, UiSignInFlow, UiStepUpHost, UiTotpEnrol } from "../src";
-import type { PasskeyEnvironment, SignInApi } from "../src";
+import { createStepUp, missingShellText, UiPasskeyEnrol, UiRecoveryCodesStep, UiSignInFlow, UiStepUpHost, UiTotpEnrol, uiShellConfigKey } from "../src";
+import type { PasskeyEnvironment, ShellConfig, ShellText, SignInApi } from "../src";
 import { axeOptions, cleanup, dialogAxeContext, mountAttached, vuetify } from "./helpers";
 
 const QR = '<svg xmlns="http://www.w3.org/2000/svg"><rect width="1" height="1"/></svg>';
@@ -183,6 +183,40 @@ describe("UiSignInFlow", () => {
     await submit(w, "form.ui-passkey");
     expect(calls.enrol?.passkey?.register).toHaveBeenCalledWith("p2", "securityKey", { name: "Desk key", credential: { id: "key" } });
     expect(w.emitted("done")).toEqual([["ada"]]);
+  });
+});
+
+describe("UiSignInFlow field labels", () => {
+  async function labels(text: Partial<ShellText>): Promise<{ first: string; second: string; config: ShellConfig }> {
+    const config: ShellConfig = { text };
+    const w = mountAttached(UiSignInFlow, {
+      props: { api: api(), errorText, env: ENV },
+      global: { ...global(), provide: { [uiShellConfigKey as symbol]: config } },
+    }) as VueWrapper;
+    const first = w.text();
+    await password(w);
+    return { first, second: w.text(), config };
+  }
+
+  it("words the password field and the second-step code by their own keys", async () => {
+    const { first, second } = await labels({ signInPassword: "Your password", secondCode: "Sign-in code", credMethodPassword: "By password", totpCode: "Setup code" });
+    expect(first).toContain("Your password");
+    expect(first).not.toContain("By password");
+    expect(second).toContain("Sign-in code");
+    expect(second).not.toContain("Setup code");
+  });
+
+  it("keeps an app's override of the key each one used before", async () => {
+    const { first, second, config } = await labels({ credMethodPassword: "Пароль", totpCode: "Код" });
+    expect(first).toContain("Пароль");
+    expect(second).toContain("Код");
+    expect(missingShellText(config, ["signInPassword", "secondCode"])).toEqual([]);
+  });
+
+  it("shows the same English wording as before", async () => {
+    const { first, second } = await labels({});
+    expect(first).toContain("Password");
+    expect(second).toContain("6-digit code");
   });
 });
 

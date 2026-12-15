@@ -17,6 +17,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `numberDecimals`, `numberMin`, `numberMax`.
 - `density="compact"` and `hideLabel` on the text, select, multi-select, number and date fields (table cells), and
   `invalid` on `UiTextField`.
+- `UiSignInFlow` has its own shell texts for the password field (`signInPassword`) and the second step's code field
+  (`secondCode`), so both can be worded apart from the step-up dialog and authenticator setup. An app that provides only
+  `credMethodPassword` or `totpCode` keeps its wording; the English defaults are unchanged.
 - Shell texts follow a language change: `useShellText()` reads the provided texts when a component renders, so an app
   that provides a reactive config (`reactive({ text })`) and assigns `config.text` retranslates every mounted component
   at once, with no `:key` re-creation and no lost step in a multi-step flow. A plain config behaves as before.
@@ -43,8 +46,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   The default output does not change.
 - `UiListPager` takes `mode="more"` for APIs that page by cursor: `shown`, `has-more` and `loading`, and a `loadMore`
   event, in place of page numbers. Shell texts `pagerLoadMore`, `pagerShown` and `pagerShownOne`. Numbered pages behave
-  the same, but `total`, `sizes`, `page` and `size` are now optional in the types (defaults 0, none, 1, 10), so a missing
-  one is no longer a type error.
+  the same and their types still require `total`, `sizes`, `page` and `size`; with `mode="more"` they are optional.
 
 ## [0.68.0] - 2026-12-15
 

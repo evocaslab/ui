@@ -161,6 +161,10 @@ export interface ShellText {
   signInNeedField: string;
   signInExpired: string;
   signInStartAgain: string;
+  /** The password field of the first step; an app's `credMethodPassword` is used when this is not provided. */
+  signInPassword: string;
+  /** The second step's code field; an app's `totpCode` is used when this is not provided. */
+  secondCode: string;
   secondTitle: string;
   secondIntro: string;
   secondSubmit: string;
@@ -519,6 +523,8 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   signInNeedField: "Fill in “{n}” first.",
   signInExpired: "The sign-in took too long. Sign in again.",
   signInStartAgain: "Start again",
+  signInPassword: "Password",
+  secondCode: "6-digit code",
   secondTitle: "Second step",
   secondIntro: "Confirm it is you with your second factor.",
   secondSubmit: "Continue",
@@ -728,10 +734,23 @@ export interface ShellConfig {
 /** `app.provide(uiShellConfigKey, { text: { reload: "Оновити" } })` translates every app-shell component. */
 export const uiShellConfigKey: InjectionKey<ShellConfig> = Symbol("uiShellConfig");
 
+/** Keys split off an older, shared one: an app that provides only the older key keeps its wording. */
+const SPLIT_FROM: ReadonlyMap<string | symbol, keyof ShellText> = new Map<keyof ShellText, keyof ShellText>([
+  ["signInPassword", "credMethodPassword"],
+  ["secondCode", "totpCode"],
+]);
+
+/** The app's own text for `key`, if any. */
+function providedText(config: ShellConfig, key: string | symbol): unknown {
+  const provided: Partial<Record<string | symbol, unknown>> = config.text ?? {};
+  const older = SPLIT_FROM.get(key);
+  return provided[key] ?? (older === undefined ? undefined : provided[older]);
+}
+
 /** The `ShellText` keys that `config` does not translate: a test in a non-English app asserts this list is empty. */
 export function missingShellText(config: ShellConfig, keys?: readonly (keyof ShellText)[]): (keyof ShellText)[] {
   const wanted = keys ?? (Object.keys(DEFAULT_SHELL_TEXT) as (keyof ShellText)[]);
-  return wanted.filter((key) => config.text?.[key] === undefined);
+  return wanted.filter((key) => providedText(config, key) === undefined);
 }
 
 const warned = new Set<string>();
@@ -753,8 +772,7 @@ export function useShellText(): ShellText {
   }
   return new Proxy({ ...DEFAULT_SHELL_TEXT }, {
     get(defaults, key) {
-      const provided: Partial<Record<string | symbol, unknown>> = config.text ?? {};
-      return provided[key] ?? Reflect.get(defaults, key);
+      return providedText(config, key) ?? Reflect.get(defaults, key);
     },
   });
 }
