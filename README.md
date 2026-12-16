@@ -56,7 +56,8 @@ One package, separate `exports` entries; each is imported alone and pulls nothin
 | `@evocaslab/ui/map` | `UiMap` and `UiPointPicker` over the app's own raster tiles ([choice of library](docs/design/map-picker.md)) | the root's peers, `leaflet` (optional peer; `@types/leaflet` to type-check) |
 | `@evocaslab/ui/chart/core` | pure chart renderer: spec and rows in, SVG and table HTML out | nothing (no Vue, no DOM) |
 | `@evocaslab/ui/static/ui.css`, `/static/ui.js`, `/static/manifest.json` | the framework-free static layer | nothing |
-| `@evocaslab/ui/static/chart.js`, `/static/chart.css` | `<ui-chart>`: a server-drawn chart made interactive, no framework | nothing |
+| `@evocaslab/ui/static/chart.js`, `/static/chart.css` | `<ui-chart>`: a server-drawn chart made interactive, no framework; time-range buttons, hidden text table, bar click lists a period | nothing |
+| `@evocaslab/ui/static/tokens.css`, `/static/parts.css`, `/static/parts.js` | framework-free design tokens, `.ui-card`, `<ui-badge>` with tooltip, `<ui-chips>` filter chips | nothing |
 | `@evocaslab/ui/focus.css` | the shared focus ring | nothing |
 
 Not there yet: generated `tokens.css`, `tokens.json` and `base.css`.

@@ -8,6 +8,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Static layer (no framework): `static/tokens.css` (brand colour roles as `--ui-*`, light and dark), `static/parts.css`
+  and `static/parts.js` with `.ui-card`, `<ui-badge>` (tooltip on hover, focus and tap, Escape closes) and `<ui-chips>`
+  (filter chips), and the page `demo/static-parts.html` under a strict CSP. `<ui-chart>` gains time-range buttons
+  (`data-range`), a visually hidden text table (`data-table="sr"`), tap and Enter to select a point, and a bar click
+  that lists its period's items (`data-list`, `ui-chart-select`). The chart SVG still carries inline `style`
+  attributes, so a strict CSP needs `style-src-attr 'unsafe-inline'` for charts.
 - `UiSlideDeck`: slides one at a time as an accessible carousel (dots, previous and next buttons, arrow, Space, Page,
   Home, End and digit keys, a `toolbar` slot, print layout of one slide per page), driven by the new `useSwipe`
   composable (and its pure `SwipeTracker`): a drag that follows the pointer with resistance at the ends, a far or fast

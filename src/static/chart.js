@@ -431,8 +431,18 @@
     var active = null;
     var hovered = false;
     var drag = null;
+    var dragged = false;
     var result = null;
+    var selected = null;
     var bySeries = new Map();
+    var rangeButtons = Array.prototype.slice.call(host.querySelectorAll("button[data-range]"));
+    var fold = host.querySelector("details.ui-chart-data");
+    if (host.getAttribute("data-table") === "sr" && fold && fold.querySelector("table")) {
+      /* A text table for screen readers only: it leaves the fold and is visually hidden, not display:none. */
+      var sr = el("div", "ui-chart-sr");
+      sr.appendChild(fold.querySelector("table"));
+      fold.parentNode.replaceChild(sr, fold);
+    }
     var text = {
       zoomIn: host.getAttribute("data-zoom-in") || "Zoom in",
       zoomOut: host.getAttribute("data-zoom-out") || "Zoom out",
@@ -523,6 +533,7 @@
       });
       if (rebuildTools || !tools.firstChild) buildTools();
       zoomOut.disabled = !xRange;
+      markRanges();
       overlay.setAttribute("width", String(width));
       overlay.setAttribute("height", String(height));
       mark();
@@ -533,10 +544,70 @@
       return bySeries.get(active.series)[active.i];
     }
 
+    /** Time-range buttons (`<button data-range="30|all">` in the figure): the last N days of the data, or all of it. */
+    function markRanges() {
+      var whole = result.xDomain;
+      rangeButtons.forEach(function (b) {
+        var days = Number(b.getAttribute("data-range"));
+        var on = b.getAttribute("data-range") === "all";
+        if (xRange) on = days > 0 && !!whole && Math.abs(xRange[1] - whole[1]) < 1 && Math.abs(xRange[1] - xRange[0] - days * DAY) < 1000;
+        b.setAttribute("aria-pressed", String(on));
+      });
+    }
+
+    function rangeTo(value) {
+      var whole = result.xDomain;
+      if (!whole || !timeAxis) return;
+      var days = Number(value);
+      if (days > 0) setRange(whole[1] - days * DAY, whole[1]);
+      else setRange(whole[0], whole[1]);
+    }
+
+    /** The visible point under the pointer: the nearest bar by x for bars (a wide target), else the nearest mark. */
+    function pick(x, y) {
+      if (!spec.kind || spec.kind.indexOf("bar") < 0) return nearest(x, y);
+      var best = null;
+      var gap = Math.max(12, result.plot.width / (2 * Math.max(result.points.length, 1)));
+      bySeries.forEach(function (list, series) {
+        list.forEach(function (p, i) {
+          var dx = Math.abs(p.px - x);
+          if (dx <= gap && y >= p.py - 4 && (!best || dx < best.dx)) best = { series: series, i: i, dx: dx };
+        });
+      });
+      return best;
+    }
+
+    function selectedPoint() {
+      if (!selected || !bySeries.has(selected.series)) return undefined;
+      return bySeries.get(selected.series).filter(function (p) {
+        return p.row === selected.row;
+      })[0];
+    }
+
+    /** List the items of the `data-list` target whose `data-period` starts with the chosen x value; the same bar again clears it. */
+    function select(p) {
+      var again = selected && p && selected.series === p.series && selected.row === p.row;
+      selected = p && !again ? { series: p.series, row: p.row } : null;
+      var key = selected ? String(rows[selected.row][spec.x.field]) : "";
+      var target = host.getAttribute("data-list") ? d.querySelector(host.getAttribute("data-list")) : null;
+      var shown = 0;
+      if (target) {
+        Array.prototype.forEach.call(target.querySelectorAll("[data-period]"), function (item) {
+          var match = !selected || (item.getAttribute("data-period") || "").indexOf(key) === 0;
+          item.hidden = !match;
+          if (match) shown++;
+        });
+      }
+      host.dispatchEvent(new w.CustomEvent("ui-chart-select", { bubbles: true, detail: { period: key, row: selected ? rows[selected.row] : null, shown: shown } }));
+      mark();
+    }
+
     /** The focus ring, the zoom selection, the tooltip and the readout for the current state. */
     function mark() {
       var p = current();
       var parts = "";
+      var s = selectedPoint();
+      if (s) parts += '<circle cx="' + s.px + '" cy="' + s.py + '" r="6" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="2"/>';
       if (p) parts += '<circle cx="' + p.px + '" cy="' + p.py + '" r="9" fill="none" stroke="currentColor" stroke-width="2"/>';
       if (drag) {
         var x = Math.min(drag.from, drag.to);
@@ -644,6 +715,9 @@
       } else if (k === "Escape") {
         active = null;
         mark();
+      } else if (k === "Enter" || k === " ") {
+        if (!active) return false;
+        select(current());
       } else if (timeAxis && (k === "+" || k === "=")) zoomBy(0.5);
       else if (timeAxis && k === "-") zoomBy(2);
       else return false;
@@ -678,7 +752,7 @@
       hovered = true;
       var at = local(event);
       if (drag) drag.to = at.x;
-      else active = nearest(at.x, at.y);
+      else active = pick(at.x, at.y);
       mark();
     });
     area.addEventListener("pointerleave", function () {
@@ -704,10 +778,29 @@
       var span = drag;
       drag = null;
       if (!span || Math.abs(span.to - span.from) < 8) return mark();
+      dragged = true;
       setRange(xAt(Math.min(span.from, span.to)), xAt(Math.max(span.from, span.to)));
     }
     area.addEventListener("pointerup", release);
     area.addEventListener("pointercancel", release);
+    /* A click or a tap shows the value of the mark under it and selects it (the `data-list` items of its period). */
+    area.addEventListener("click", function (event) {
+      if (dragged) {
+        dragged = false;
+        return;
+      }
+      var at = local(event);
+      var hit = pick(at.x, at.y);
+      if (!hit) return;
+      active = hit;
+      select(bySeries.get(hit.series)[hit.i]);
+    });
+    rangeButtons.forEach(function (b) {
+      if (!timeAxis) b.hidden = true;
+      b.addEventListener("click", function () {
+        rangeTo(b.getAttribute("data-range"));
+      });
+    });
 
     var lastWidth = 0;
     draw(true);

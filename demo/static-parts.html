@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; base-uri 'none'; form-action 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Static parts</title>
+    <link rel="stylesheet" href="../src/static/tokens.css" />
+    <link rel="stylesheet" href="../src/static/ui.css" />
+    <link rel="stylesheet" href="../src/static/parts.css" />
+    <link rel="stylesheet" href="../src/static/chart.css" />
+    <link rel="stylesheet" href="static-parts.css" />
+    <script src="../src/static/ui.js" defer></script>
+    <script src="../src/static/parts.js" defer></script>
+    <script src="../src/static/chart.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>Static parts</h1>
+      <p>Tokens, card, badge with tooltip, filter chips and charts for a page without a framework: three stylesheets, three small scripts, no inline script or style of our own, no third-party request.</p>
+
+      <ui-theme-switch>
+        <fieldset>
+          <legend>Theme</legend>
+          <label><input type="radio" name="ui-theme" value="light" />Light</label>
+          <label><input type="radio" name="ui-theme" value="dark" />Dark</label>
+          <label><input type="radio" name="ui-theme" value="system" checked />System</label>
+        </fieldset>
+      </ui-theme-switch>
+
+      <section aria-labelledby="cards">
+        <h2 id="cards">Cards, badges and chips</h2>
+        <p>Hover, focus or tap a state badge for its tooltip; Escape closes it. The chips filter the cards.</p>
+        <ui-chips data-target="#project-list" data-status="#project-status" data-status-text="{n} of {total} shown">
+          <div role="group" aria-label="Filter by kind">
+            <button type="button" class="ui-chip" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="ui-chip" data-filter="web" aria-pressed="false">Web</button>
+            <button type="button" class="ui-chip" data-filter="docs" aria-pressed="false">Docs</button>
+            <button type="button" class="ui-chip" data-filter="app" aria-pressed="false">App</button>
+          </div>
+        </ui-chips>
+        <p id="project-status" role="status"></p>
+        <ul id="project-list" class="grid">
+          <li data-tags="web docs">
+            <article class="ui-card">
+              <h3 class="ui-card__title">Docs site</h3>
+              <p class="ui-card__meta">Static, built from the kit</p>
+              <p class="ui-card__body">A short description of docs site on one or two lines.</p>
+              <div class="ui-card__footer">
+                <ui-badge>
+                  <button type="button" class="ui-badge" aria-describedby="tip-docs">Live</button>
+                  <span role="tooltip" id="tip-docs">Deployed on every push to main.</span>
+                </ui-badge>
+                <span class="ui-badge">web, docs</span>
+              </div>
+            </article>
+          </li>
+          <li data-tags="app">
+            <article class="ui-card">
+              <h3 class="ui-card__title">Report tool</h3>
+              <p class="ui-card__meta">Reads a CSV, writes a PDF</p>
+              <p class="ui-card__body">A short description of report tool on one or two lines.</p>
+              <div class="ui-card__footer">
+                <ui-badge>
+                  <button type="button" class="ui-badge" aria-describedby="tip-report">Beta</button>
+                  <span role="tooltip" id="tip-report">Still changing: pin a tag, not main.</span>
+                </ui-badge>
+                <span class="ui-badge">app</span>
+              </div>
+            </article>
+          </li>
+          <li data-tags="web docs">
+            <article class="ui-card">
+              <h3 class="ui-card__title">Brand book</h3>
+              <p class="ui-card__meta">One page per brand</p>
+              <p class="ui-card__body">A short description of brand book on one or two lines.</p>
+              <div class="ui-card__footer">
+                <ui-badge>
+                  <button type="button" class="ui-badge" aria-describedby="tip-brand">Live</button>
+                  <span role="tooltip" id="tip-brand">Deployed on every push to main.</span>
+                </ui-badge>
+                <span class="ui-badge">web, docs</span>
+              </div>
+            </article>
+          </li>
+          <li data-tags="app">
+            <article class="ui-card">
+              <h3 class="ui-card__title">Sync agent</h3>
+              <p class="ui-card__meta">Runs on a schedule</p>
+              <p class="ui-card__body">A short description of sync agent on one or two lines.</p>
+              <div class="ui-card__footer">
+                <ui-badge>
+                  <button type="button" class="ui-badge" aria-describedby="tip-sync">Draft</button>
+                  <span role="tooltip" id="tip-sync">Not released yet; the API may change.</span>
+                </ui-badge>
+                <span class="ui-badge">app</span>
+              </div>
+            </article>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="line">
+        <h2 id="line">Chart with a time range</h2>
+        <ui-chart data-table="sr">
+          <figure>
+            <figcaption>Open items over time</figcaption>
+            <div class="ui-chart-ranges" role="group" aria-label="Time range">
+              <button type="button" class="ui-chart__btn" data-range="30">Last 30 days</button>
+              <button type="button" class="ui-chart__btn" data-range="90">Last 90 days</button>
+              <button type="button" class="ui-chart__btn" data-range="all" aria-pressed="true">All</button>
+            </div>
+            <div data-ui-chart-plot>
+<svg xmlns="http://www.w3.org/2000/svg" class="ui-chart-svg" viewBox="0 0 640 320" width="640" height="320" role="img" font-size="12" font-family="inherit" aria-labelledby="line-title line-desc">
+<title id="line-title">Open items over time</title>
+<desc id="line-desc">Open items fall from 31 in August to 12 in December.</desc>
+<clipPath id="line-clip"><rect x="52" y="12" width="572" height="254"/></clipPath>
+<g class="ui-chart-grid" stroke="currentColor" stroke-opacity="0.2" fill="none">
+<line x1="52" x2="624" y1="266" y2="266"/>
+<line x1="52" x2="624" y1="181.33" y2="181.33"/>
+<line x1="52" x2="624" y1="96.67" y2="96.67"/>
+<line x1="52" x2="624" y1="12" y2="12"/>
+</g>
+<g class="ui-chart-axes" stroke="currentColor" stroke-opacity="0.6" fill="none">
+<line x1="52" x2="52" y1="12" y2="266"/>
+<line x1="52" x2="624" y1="266" y2="266"/>
+</g>
+<g class="ui-chart-ticks" fill="currentColor">
+<text x="46" y="270" text-anchor="end">10</text>
+<text x="46" y="185.33" text-anchor="end">20</text>
+<text x="46" y="100.67" text-anchor="end">30</text>
+<text x="46" y="16" text-anchor="end">40</text>
+<text x="60.6" y="282" text-anchor="middle">2026-08-05</text>
+<text x="189.62" y="282" text-anchor="middle">2026-09-04</text>
+<text x="318.65" y="282" text-anchor="middle">2026-10-04</text>
+<text x="447.67" y="282" text-anchor="middle">2026-11-03</text>
+<text x="576.69" y="282" text-anchor="middle">2026-12-03</text>
+</g>
+<g class="ui-chart-titles" fill="currentColor" font-weight="600"><text x="338" y="312" text-anchor="middle">Week</text><text transform="translate(22 139) rotate(-90)" text-anchor="middle">Open items</text></g>
+<g class="ui-chart-marks" clip-path="url(#line-clip)">
+<path data-series="Open items" d="M52 88.2L82.11 71.27L112.21 96.67L142.32 62.8L172.42 105.13L202.53 122.07L232.63 113.6L262.74 139L292.84 130.53L322.95 147.47L353.05 164.4L383.16 155.93L413.26 172.87L443.37 189.8L473.47 181.33L503.58 198.27L533.68 215.2L563.79 206.73L593.89 232.13L624 249.07" fill="none" stroke-width="2" stroke-linejoin="round" style="stroke:var(--ui-chart-1, #0072b2)"/>
+<circle cx="52" cy="88.2" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="82.11" cy="71.27" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="112.21" cy="96.67" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="142.32" cy="62.8" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="172.42" cy="105.13" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="202.53" cy="122.07" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="232.63" cy="113.6" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="262.74" cy="139" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="292.84" cy="130.53" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="322.95" cy="147.47" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="353.05" cy="164.4" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="383.16" cy="155.93" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="413.26" cy="172.87" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="443.37" cy="189.8" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="473.47" cy="181.33" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="503.58" cy="198.27" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="533.68" cy="215.2" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="563.79" cy="206.73" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="593.89" cy="232.13" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+<circle cx="624" cy="249.07" r="3" data-series="Open items" style="fill:var(--ui-chart-1, #0072b2)"/>
+</g></svg>
+            </div>
+            <details class="ui-chart-data">
+              <summary>Data table</summary>
+<table class="ui-chart-table">
+<caption>Open items over time</caption>
+<thead><tr><th scope="col">Week</th><th scope="col">Open items</th></tr></thead>
+<tbody>
+<tr><td>2026-08-03</td><td>31</td></tr>
+<tr><td>2026-08-10</td><td>33</td></tr>
+<tr><td>2026-08-17</td><td>30</td></tr>
+<tr><td>2026-08-24</td><td>34</td></tr>
+<tr><td>2026-08-31</td><td>29</td></tr>
+<tr><td>2026-09-07</td><td>27</td></tr>
+<tr><td>2026-09-14</td><td>28</td></tr>
+<tr><td>2026-09-21</td><td>25</td></tr>
+<tr><td>2026-09-28</td><td>26</td></tr>
+<tr><td>2026-10-05</td><td>24</td></tr>
+<tr><td>2026-10-12</td><td>22</td></tr>
+<tr><td>2026-10-19</td><td>23</td></tr>
+<tr><td>2026-10-26</td><td>21</td></tr>
+<tr><td>2026-11-02</td><td>19</td></tr>
+<tr><td>2026-11-09</td><td>20</td></tr>
+<tr><td>2026-11-16</td><td>18</td></tr>
+<tr><td>2026-11-23</td><td>16</td></tr>
+<tr><td>2026-11-30</td><td>17</td></tr>
+<tr><td>2026-12-07</td><td>14</td></tr>
+<tr><td>2026-12-14</td><td>12</td></tr>
+</tbody>
+</table>
+            </details>
+            <script type="application/json">
+{
+  "spec": {
+    "kind": "line",
+    "title": "Open items over time",
+    "summary": "Open items fall from 31 in August to 12 in December.",
+    "x": {
+      "field": "at",
+      "label": "Week",
+      "type": "time"
+    },
+    "y": {
+      "field": "open",
+      "label": "Open items"
+    }
+  },
+  "rows": [
+    {
+      "at": "2026-08-03",
+      "open": 31
+    },
+    {
+      "at": "2026-08-10",
+      "open": 33
+    },
+    {
+      "at": "2026-08-17",
+      "open": 30
+    },
+    {
+      "at": "2026-08-24",
+      "open": 34
+    },
+    {
+      "at": "2026-08-31",
+      "open": 29
+    },
+    {
+      "at": "2026-09-07",
+      "open": 27
+    },
+    {
+      "at": "2026-09-14",
+      "open": 28
+    },
+    {
+      "at": "2026-09-21",
+      "open": 25
+    },
+    {
+      "at": "2026-09-28",
+      "open": 26
+    },
+    {
+      "at": "2026-10-05",
+      "open": 24
+    },
+    {
+      "at": "2026-10-12",
+      "open": 22
+    },
+    {
+      "at": "2026-10-19",
+      "open": 23
+    },
+    {
+      "at": "2026-10-26",
+      "open": 21
+    },
+    {
+      "at": "2026-11-02",
+      "open": 19
+    },
+    {
+      "at": "2026-11-09",
+      "open": 20
+    },
+    {
+      "at": "2026-11-16",
+      "open": 18
+    },
+    {
+      "at": "2026-11-23",
+      "open": 16
+    },
+    {
+      "at": "2026-11-30",
+      "open": 17
+    },
+    {
+      "at": "2026-12-07",
+      "open": 14
+    },
+    {
+      "at": "2026-12-14",
+      "open": 12
+    }
+  ]
+}
+            </script>
+          </figure>
+        </ui-chart>
+      </section>
+
+      <section aria-labelledby="bars">
+        <h2 id="bars">Chart whose bars list releases</h2>
+        <p>Click, tap or press Enter on a bar to list that month's releases; the same bar again shows all.</p>
+        <ui-chart data-list="#release-list" data-table="sr">
+          <figure>
+            <figcaption>Releases per month</figcaption>
+
+            <div data-ui-chart-plot>
+<svg xmlns="http://www.w3.org/2000/svg" class="ui-chart-svg" viewBox="0 0 640 320" width="640" height="320" role="img" font-size="12" font-family="inherit" aria-labelledby="bar-title bar-desc">
+<title id="bar-title">Releases per month</title>
+<desc id="bar-desc">Releases per month; October and November have three each.</desc>
+<g class="ui-chart-grid" stroke="currentColor" stroke-opacity="0.2" fill="none">
+<line x1="45" x2="624" y1="266" y2="266"/>
+<line x1="45" x2="624" y1="181.33" y2="181.33"/>
+<line x1="45" x2="624" y1="96.67" y2="96.67"/>
+<line x1="45" x2="624" y1="12" y2="12"/>
+</g>
+<g class="ui-chart-axes" stroke="currentColor" stroke-opacity="0.6" fill="none">
+<line x1="45" x2="45" y1="12" y2="266"/>
+<line x1="45" x2="624" y1="266" y2="266"/>
+</g>
+<g class="ui-chart-ticks" fill="currentColor">
+<text x="39" y="270" text-anchor="end">0</text>
+<text x="39" y="185.33" text-anchor="end">1</text>
+<text x="39" y="100.67" text-anchor="end">2</text>
+<text x="39" y="16" text-anchor="end">3</text>
+<text x="102.9" y="282" text-anchor="middle">2026-08</text>
+<text x="218.7" y="282" text-anchor="middle">2026-09</text>
+<text x="334.5" y="282" text-anchor="middle">2026-10</text>
+<text x="450.3" y="282" text-anchor="middle">2026-11</text>
+<text x="566.1" y="282" text-anchor="middle">2026-12</text>
+</g>
+<g class="ui-chart-titles" fill="currentColor" font-weight="600"><text x="334.5" y="312" text-anchor="middle">Month</text><text transform="translate(22 139) rotate(-90)" text-anchor="middle">Releases</text></g>
+<g class="ui-chart-marks">
+<rect data-series="Releases" x="56.58" y="181.33" width="91.64" height="84.67" style="fill:var(--ui-chart-1, #0072b2)"/>
+<rect data-series="Releases" x="172.38" y="96.67" width="91.64" height="169.33" style="fill:var(--ui-chart-1, #0072b2)"/>
+<rect data-series="Releases" x="288.18" y="12" width="91.64" height="254" style="fill:var(--ui-chart-1, #0072b2)"/>
+<rect data-series="Releases" x="403.98" y="12" width="91.64" height="254" style="fill:var(--ui-chart-1, #0072b2)"/>
+<rect data-series="Releases" x="519.78" y="181.33" width="91.64" height="84.67" style="fill:var(--ui-chart-1, #0072b2)"/>
+</g></svg>
+            </div>
+            <details class="ui-chart-data">
+              <summary>Data table</summary>
+<table class="ui-chart-table">
+<caption>Releases per month</caption>
+<thead><tr><th scope="col">Month</th><th scope="col">Releases</th></tr></thead>
+<tbody>
+<tr><td>2026-08</td><td>1</td></tr>
+<tr><td>2026-09</td><td>2</td></tr>
+<tr><td>2026-10</td><td>3</td></tr>
+<tr><td>2026-11</td><td>3</td></tr>
+<tr><td>2026-12</td><td>1</td></tr>
+</tbody>
+</table>
+            </details>
+            <script type="application/json">
+{
+  "spec": {
+    "kind": "bar",
+    "title": "Releases per month",
+    "summary": "Releases per month; October and November have three each.",
+    "x": {
+      "field": "month",
+      "label": "Month",
+      "type": "category"
+    },
+    "y": {
+      "field": "releases",
+      "label": "Releases"
+    }
+  },
+  "rows": [
+    {
+      "month": "2026-08",
+      "releases": 1
+    },
+    {
+      "month": "2026-09",
+      "releases": 2
+    },
+    {
+      "month": "2026-10",
+      "releases": 3
+    },
+    {
+      "month": "2026-11",
+      "releases": 3
+    },
+    {
+      "month": "2026-12",
+      "releases": 1
+    }
+  ]
+}
+            </script>
+          </figure>
+        </ui-chart>
+        <ul id="release-list" aria-live="polite" class="releases">
+          <li data-period="2026-08-12"><strong>v0.20.0</strong>, 2026-08-12: Static chart element</li>
+          <li data-period="2026-09-02"><strong>v0.21.0</strong>, 2026-09-02: Language picker</li>
+          <li data-period="2026-09-21"><strong>v0.21.1</strong>, 2026-09-21: Fix the 320 px layout</li>
+          <li data-period="2026-10-08"><strong>v0.22.0</strong>, 2026-10-08: Slide deck</li>
+          <li data-period="2026-10-15"><strong>v0.22.1</strong>, 2026-10-15: Fix a tooltip</li>
+          <li data-period="2026-10-29"><strong>v0.23.0</strong>, 2026-10-29: Hotkey help</li>
+          <li data-period="2026-11-05"><strong>v0.24.0</strong>, 2026-11-05: Link chips</li>
+          <li data-period="2026-11-14"><strong>v0.24.1</strong>, 2026-11-14: Fix focus return</li>
+          <li data-period="2026-11-26"><strong>v0.25.0</strong>, 2026-11-26: Static parts</li>
+          <li data-period="2026-12-04"><strong>v0.26.0</strong>, 2026-12-04: Live charts</li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
