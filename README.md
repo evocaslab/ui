@@ -31,7 +31,7 @@ evocaslab shared Vue package. One component. Every app. Brand kit (mission, visi
 A git dependency pinned to an exact tag, never a range or a branch (the lockfile diff is the upgrade):
 
 ```bash
-pnpm add github:evocaslab/ui#v0.69.0
+pnpm add github:evocaslab/ui#v0.69.1
 ```
 
 First steps (setup, a first component, upgrading): [getting started](https://docs.evocaslab.com/ui/#/getting-started)

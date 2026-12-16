@@ -6,6 +6,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.69.1] - 2026-12-16
+
+### Fixed
+
+- `static/parts.js`: a `<ui-badge>` or `<ui-chips>` that moves in the page (a sorted list) no longer adds its listeners
+  again, so one tap opens the tooltip instead of opening and closing it.
+- `static/chart.js`: a chart with one series shows no legend button.
+
 ## [0.69.0] - 2026-12-16
 
 ### Added

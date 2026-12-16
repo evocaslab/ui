@@ -59,6 +59,8 @@ function tap(el: HTMLElement, pointerType: string): void {
   el.dispatchEvent(down);
   el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 }
+/** Re-inserts the element, as a sorted list does: the browser then runs connectedCallback again. */
+const move = (el: Element): void => void el.parentElement?.appendChild(el);
 const hiddenIds = (): string[] => [...document.querySelectorAll<HTMLElement>("#list li")].filter((li) => li.hidden).map((li) => li.id);
 
 describe("static parts: files", () => {
@@ -125,6 +127,13 @@ describe("ui-badge", () => {
     const away = new Event("pointerdown", { bubbles: true });
     document.body.dispatchEvent(away);
     expect(badge(1).hasAttribute("data-open")).toBe(false);
+  });
+
+  it("still toggles once after the element moved in the page", () => {
+    mount();
+    move(badge());
+    tap(button(badge(1)), "touch");
+    expect(badge(1).hasAttribute("data-open")).toBe(true);
   });
 
   it("a mouse click does not pin it (hover already shows it)", () => {
@@ -196,6 +205,15 @@ describe("ui-chips", () => {
     expect(document.querySelector("#status")?.textContent).toBe("2 of 3 shown");
     chip("app").click();
     expect(hiddenIds()).toEqual([]);
+  });
+
+  it("still toggles once after the group moved in the page", () => {
+    mount();
+    const group = document.querySelector("ui-chips");
+    if (group === null) throw new Error("no ui-chips");
+    move(group);
+    group.querySelector<HTMLButtonElement>('[data-filter="app"]')?.click();
+    expect(hiddenIds()).toEqual(["a"]);
   });
 
   it("pressing the chip again, or All, shows everything again", () => {
