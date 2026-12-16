@@ -24,6 +24,9 @@
       connectedCallback() {
         var self = this;
         var pointer = "";
+        /* Runs again when the element moves (a sorted list); a second set of listeners would undo each tap. */
+        if (self.wired) return;
+        self.wired = true;
         self.addEventListener("pointerdown", function (e) {
           pointer = e.pointerType;
         });
@@ -74,6 +77,8 @@
       connectedCallback() {
         var self = this;
         var chips = Array.prototype.slice.call(self.querySelectorAll("button[data-filter]"));
+        if (self.wired) return;
+        self.wired = true;
 
         function items() {
           var list = self.getAttribute("data-target") ? d.querySelector(self.getAttribute("data-target")) : null;

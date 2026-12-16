@@ -494,7 +494,8 @@
 
     function buildTools() {
       tools.textContent = "";
-      result.legend.forEach(function (item) {
+      /* One series needs no toggle: hiding it would only empty the chart. */
+      (result.legend.length > 1 ? result.legend : []).forEach(function (item) {
         var b = el("button", "ui-chart__btn");
         var swatch = el("span", "ui-chart-swatch");
         swatch.style.background = item.colour;
