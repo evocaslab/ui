@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.69.0] - 2026-12-16
+
 ### Added
 
 - Static layer (no framework): `static/tokens.css` (brand colour roles as `--ui-*`, light and dark), `static/parts.css`
