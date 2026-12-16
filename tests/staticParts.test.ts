@@ -220,7 +220,7 @@ describe("ui-chips", () => {
   it("chips are real buttons: Enter and Space work and the group has a name", () => {
     expect(chip("web").tagName).toBe("BUTTON");
     expect(document.querySelector('ui-chips [role="group"]')?.getAttribute("aria-label")).toBe("Filter by kind");
-    expect(partsCss).toMatch(/ui-chips \.ui-chip \{[^}]*min-block-size: 44px/);
+    expect(partsCss).toMatch(/^\.ui-chip \{[^}]*min-block-size: 44px/m);
   });
 
   it("stays hidden without script", () => {

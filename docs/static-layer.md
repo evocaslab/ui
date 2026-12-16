@@ -138,6 +138,8 @@ light and dark, from `brand/generated/tokens.css`; a test keeps them equal; dark
   (space separated) and get `hidden` when no pressed chip matches; `data-status` names a `role="status"` element that
   gets the count; a bubbling `ui-chips-change` event carries `{ tags, shown, total }`. Without script the chips are
   hidden and every item shows.
+- `class="ui-chip"` works without `<ui-chips>` for a page with its own filter script: the look and the `aria-pressed`
+  state only.
 - Motion is only inside `prefers-reduced-motion: no-preference`; forced-colours and print rules are included.
 - Sizes: `parts.js` about 5.4 KB (6.1 KB number), `parts.css` and `tokens.css` under their numbers in
   `tests/entryBudgets.json`.
