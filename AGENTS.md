@@ -39,6 +39,11 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
   map (`PATH_MAP`) and the suites that open every demo page (`SLOW`, never picked by a path). A new spec gets a place
   in one of them or a line in the map (`tests/test_e2e_tiers.py` fails otherwise). `just q-e2e` runs the landing set,
   `just q-e2e-full` the whole suite.
+- The browser is the pinned image in `e2e/playwright-image.env` (digest, version = `@playwright/test`), here through
+  `scripts/quality/pw-image.sh` (Docker; `UI_E2E_BROWSER=host` skips it) and in CI as the job container. Screenshot
+  baselines are made only there: regenerate with `scripts/quality/pw-image.sh pnpm exec playwright test <specs>
+  --update-snapshots`, never with a host browser. Bump version, digest and `check.yml` together
+  (`tests/playwrightImage.test.ts` checks them).
 - The full suite does not block a landing; it blocks the release. The release accepts a `just q-e2e-full` record of the
   same tree, or a `check.yml` run of the same commit with every `e2e` leg green. No record is not a pass; for a commit
   CI skipped (docs only, or a cancelled run) start one with `gh workflow run check.yml --ref main`.
