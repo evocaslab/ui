@@ -36,7 +36,7 @@
 .ui-badge--primary { border-color: var(--ui-primary, Highlight); background: var(--ui-primary, Highlight); color: var(--ui-on-primary, HighlightText); }
 ui-badge { position: relative; display: inline-block; }
 ui-badge button.ui-badge { cursor: help; }
-ui-badge button.ui-badge:focus-visible, ui-chips .ui-chip:focus-visible {
+ui-badge button.ui-badge:focus-visible, .ui-chip:focus-visible {
   outline: var(--focus-ring, 2px solid currentColor);
   outline-offset: var(--focus-offset, 2px);
 }
@@ -72,11 +72,12 @@ ui-badge:has(> .ui-badge:focus-visible):not([data-dismissed]) [role="tooltip"] {
   @keyframes ui-badge-in { from { opacity: 0; } }
 }
 
-/* Filter chips: toggle buttons that show and hide the items of a list (data-target). Without script they stay hidden and every item shows. */
+/* Filter chips: toggle buttons that show and hide the items of a list (data-target). Without script they stay hidden and every item shows.
+   .ui-chip is the look alone too, for a page whose own script filters (it then sets aria-pressed itself). */
 ui-chips { display: block; }
 ui-chips:not(:defined) { display: none; }
 ui-chips [role="group"] { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; }
-ui-chips .ui-chip {
+.ui-chip {
   min-block-size: 44px;
   min-inline-size: 44px;
   max-inline-size: 100%;
@@ -89,10 +90,10 @@ ui-chips .ui-chip {
   overflow-wrap: anywhere;
   cursor: pointer;
 }
-ui-chips .ui-chip:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
-ui-chips .ui-chip[aria-pressed="true"] { border-color: currentColor; background: color-mix(in srgb, currentColor 18%, transparent); font-weight: 600; }
+.ui-chip:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-chip[aria-pressed="true"] { border-color: currentColor; background: color-mix(in srgb, currentColor 18%, transparent); font-weight: 600; }
 @media (forced-colors: active) {
-  ui-badge .ui-badge--primary, ui-chips .ui-chip[aria-pressed="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+  ui-badge .ui-badge--primary, .ui-chip[aria-pressed="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
 }
 @media print {
   ui-chips { display: none; }
