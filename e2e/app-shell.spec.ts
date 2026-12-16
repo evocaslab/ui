@@ -86,6 +86,21 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.locator(".ui-shell")).not.toHaveClass(/ui-shell--collapsed/);
     });
 
+    test("a skip link shows only while focused, also in a shell framed down the page", async ({ page }) => {
+      await open(page, theme);
+      const link = page.locator(".shell-frame .ui-shell__skip").first();
+      await link.scrollIntoViewIfNeeded();
+      // What is drawn at the link's own centre: something else while it is hidden, the link itself once focused.
+      const onTop = () =>
+        link.evaluate((node) => {
+          const box = node.getBoundingClientRect();
+          return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === node;
+        });
+      expect(await onTop()).toBe(false);
+      await link.focus();
+      expect(await onTop()).toBe(true);
+    });
+
     test("tab order: skip link, bar controls, then the menu", async ({ page }) => {
       await open(page, theme);
       await page.locator(".shell-frame").evaluate((node) => (node.querySelector<HTMLElement>(".ui-shell__skip")?.focus(), undefined));
