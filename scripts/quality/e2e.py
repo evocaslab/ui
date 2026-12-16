@@ -14,6 +14,7 @@ Changed paths are the diff against the merge base with origin/main plus untracke
 runs the whole suite. HQ practices/gate-tiers.md; this repo's tiers: AGENTS.md "Dev flow".
 """
 
+import os
 import re
 import subprocess
 from collections.abc import Callable, Iterable, Sequence
@@ -173,7 +174,12 @@ def _record(tree: str) -> Path:
 
 def _playwright(specs: Sequence[str], *extra: str) -> int:
     files = [f"e2e/{name}.spec.ts" for name in specs]
-    return subprocess.run(["pnpm", "exec", "playwright", "test", *files, *extra], check=False).returncode  # noqa: S603, S607 - pnpm from PATH, no shell
+    argv = ["pnpm", "exec", "playwright", "test", *files, *extra]
+    # The screenshot baselines are made in the pinned browser image (e2e/playwright-image.env): the browser runs there
+    # unless UI_E2E_BROWSER=host says it already is (the CI job's container) or the run needs no pixel match.
+    if os.environ.get("UI_E2E_BROWSER", "image") == "image":
+        argv = ["scripts/quality/pw-image.sh", *argv]
+    return subprocess.run(argv, check=False).returncode  # noqa: S603 - pnpm from PATH, no shell
 
 
 def _playwright_shots(shots: Sequence[str]) -> int:

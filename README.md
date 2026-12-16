@@ -254,7 +254,7 @@ A fix needed in the library is a branch here and a new patch release, never a lo
 just setup-all   # tools, hooks (needs Node.js and pnpm)
 just q-fast      # edit loop
 just q-check     # landing gate: vue-tsc, ESLint smell rules, Vitest (with axe a11y checks), browser smoke, script checks
-just q-e2e       # only the browser smoke journeys and the specs mapped to your changed paths
+just q-e2e       # only the browser smoke journeys and the specs mapped to your changed paths (browser in the pinned Docker image)
 just q-e2e-full  # the whole browser suite (about 12 min); also run by CI on main and nightly
 just q-changelog-tags     # released CHANGELOG sections equal their tags (new entries go under Unreleased)
 just q-perf      # list performance: the 10 000-row demo's scroll fps and filter re-render ms (not in the gate)
