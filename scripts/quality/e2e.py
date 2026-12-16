@@ -42,7 +42,7 @@ SLOW: Final[frozenset[str]] = frozenset(
 
 # Changed path (regex) to the specs that look at it.
 PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
-    (r"^src/static/|^demo/static-", ("static-layer",)),
+    (r"^src/static/|^demo/static-", ("static-layer", "static-parts")),
     (r"^src/(chart/|UiChart)", ("chart",)),
     (
         r"^src/(lists/|UiList|UiDataTable|UiFiltersPanel|UiSavedViewsMenu|UiManageViewsDialog|UiColumnsMenu|UiViewMenu)",

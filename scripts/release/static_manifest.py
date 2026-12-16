@@ -18,7 +18,17 @@ app = typer.Typer(add_completion=False, no_args_is_help=True)
 
 STATIC = Path(__file__).resolve().parents[2] / "src" / "static"
 MANIFEST = STATIC / "manifest.json"
-FILES = ("ui.js", "ui.css", "language-picker.js", "language-picker.css", "chart.js", "chart.css")
+FILES = (
+    "ui.js",
+    "ui.css",
+    "language-picker.js",
+    "language-picker.css",
+    "chart.js",
+    "chart.css",
+    "parts.js",
+    "parts.css",
+    "tokens.css",
+)
 
 
 def render() -> str:
