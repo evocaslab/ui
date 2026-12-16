@@ -18,9 +18,9 @@
 .ui-shell--end:dir(rtl) { --ui-shell-slide: -1; }
 .ui-shell__skip {
   position: absolute; z-index: 2000; inset-block-start: 0.5rem; inset-inline-start: 0.5rem; padding: 0.5rem 1rem; border-radius: 6px;
-  background: Canvas; color: CanvasText; border: 2px solid currentColor; transform: translateY(-300%);
+  background: Canvas; color: CanvasText; border: 2px solid currentColor; clip-path: inset(50%); /* not moved away: a framed shell would show it above itself */
 }
-.ui-shell__skip:focus { transform: none; }
+.ui-shell__skip:focus { clip-path: none; }
 .ui-shell__bar {
   grid-area: bar; position: sticky; top: 0; z-index: 30; box-sizing: border-box; display: flex; align-items: center; gap: 0.5rem 0.75rem;
   min-height: var(--ui-shell-bar-h); padding: 0 var(--ui-shell-gutter); background: var(--ui-shell-bg, Canvas);
