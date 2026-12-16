@@ -331,7 +331,6 @@ Generated from `needs.yaml` (`needs render`).
 | `chromium` (data) | develop, test (phone-width) | required | the Playwright checks (q-check smoke, q-e2e-full, e2e/) run the built demo in Chromium |
 | `chromium (ci)` (data) | ci (phone-width) | required | CI runs the Playwright smoke and full suites; the workflow installs Chromium with its libraries |
 | `libnss3,libnspr4,libasound2t64` (package) | develop, test (phone-width) [linux] | required | Chromium's shared libraries (pnpm exec playwright install-deps chromium) |
-| `fonts-dejavu-core` (package) | develop, test, ci (phone-width) [linux] | required | e2e/visual.css pins the screenshots' text font to DejaVu Sans; another font fails every baseline |
 | `fonts-liberation` (package) | develop, test, ci (phone-width) [linux] | required | Chromium's sans-serif in the pins, shell and filled-fields screenshots (e2e/baseline-font.ts) |
 | `registry.npmjs.org,pypi.org,github.com,cdn.playwright.dev` (network) | develop, test, release | required | the first install, the hook repos, Chromium and pnpm audit need it; later runs work offline |
 <!-- needs:end -->
