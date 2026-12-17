@@ -174,7 +174,7 @@ function onKeydown(event: KeyboardEvent): void {
             type="submit"
             variant="flat"
             :color="destructive ? 'error' : warning ? 'warning' : 'primary'"
-            :prepend-icon="confirmIcon"
+            v-bind="confirmIcon === undefined ? {} : { prependIcon: confirmIcon }"
             :loading="busy"
             :disabled="!matches"
             :aria-label="target === undefined ? undefined : `${confirmLabel ?? shell.confirm} ${target}`"
