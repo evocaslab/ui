@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Security
+
+- `static/chart.js`: the redrawn chart SVG and the focus overlay are parsed with `DOMParser` and imported as nodes, no
+  longer set with `innerHTML` (CodeQL `js/xss-through-dom`).
+
 ## [0.69.2] - 2026-12-17
 
 ### Fixed
