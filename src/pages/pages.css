@@ -45,6 +45,8 @@
 .ui-settings-card__status, .ui-settings-card__error { margin: 0; font-size: 0.875rem; }
 .ui-settings-card__error { font-weight: 600; }
 .ui-settings-card__save, .ui-settings-card__undo { min-height: 44px; min-width: 44px; }
+.ui-settings-card__save { padding: 0 1rem; border: 1px solid var(--ui-primary, ButtonBorder); border-radius: var(--ui-button-radius, 4px); background: var(--ui-primary, ButtonFace); color: var(--ui-on-primary, ButtonText); font: inherit; font-weight: 500; cursor: pointer; }
+.ui-settings-card__save:disabled { opacity: 0.6; cursor: default; }
 .ui-page__sections a:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 .ui-page__section { padding-block-end: 1.5rem; scroll-margin-block-start: 1rem; }
 .ui-page__section:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
