@@ -10,6 +10,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - `UiAppShell`: the unfocused "Skip to content" and "Skip to menu" links no longer show over the text above a shell
   that does not start at the top of the page (a framed or demo shell).
+- `UiSettingsCard` (also in `UiChangePasswordForm`): the Save button of an explicit card is styled as the primary
+  button from `--ui-primary` and `--ui-on-primary`, not the browser's grey one.
 
 ## [0.69.1] - 2026-12-16
 
