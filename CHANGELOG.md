@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- `DialogTitle` and `UiConfirmDialog` type-check with vuetify 4.4 in a consumer that uses
+  `exactOptionalPropertyTypes`.
+
 ## [0.69.2] - 2026-12-17
 
 ### Fixed
