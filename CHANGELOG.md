@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.69.2] - 2026-12-17
+
 ### Fixed
 
 - `UiAppShell`: the unfocused "Skip to content" and "Skip to menu" links no longer show over the text above a shell
