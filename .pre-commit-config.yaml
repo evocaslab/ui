@@ -180,10 +180,10 @@ repos:
         files: \.(ts|vue)$
         pass_filenames: false
         stages: [pre-push]
-    -   id: bulwark
-        # OPT-IN (manual stage): bulwark static scan, public profile; findings are fixed or recorded in docs/security.md.
-        name: bulwark scan
-        entry: scripts/quality/bulwark.sh
+    -   id: ommascan
+        # OPT-IN (manual stage): ommascan static scan, public profile; findings are fixed or recorded in docs/security.md.
+        name: ommascan scan
+        entry: scripts/quality/ommascan.sh
         language: system
         pass_filenames: false
         always_run: true
