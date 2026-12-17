@@ -34,7 +34,7 @@ needs:
      os: [linux], level: required, why: "Chromium's shared libraries (pnpm exec playwright install-deps chromium)",
      check: package}
   - {kind: package, apt: [fonts-liberation], contexts: [develop, test, ci], part: phone-width, os: [linux],
-     level: required, why: "The screenshots' text font: pinned in e2e/visual.css, Chromium's sans-serif elsewhere (baseline-font.ts)",
+     level: required, why: "Chromium's sans-serif in the pins, shell and filled-fields screenshots (e2e/baseline-font.ts)",
      check: package}
   - {kind: network, hosts: [registry.npmjs.org, pypi.org, github.com, cdn.playwright.dev], contexts: [develop, test, release],
      level: required, why: "the first install, the hook repos, Chromium and pnpm audit need it; later runs work offline",
