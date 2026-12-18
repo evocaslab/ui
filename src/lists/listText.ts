@@ -531,7 +531,7 @@ export function describeDateRange(token: string, text: ListText): string {
   if (field !== undefined) {
     return fmt(text[field], { n: /^last-(\d+)[dw]$/.exec(token)?.[1] ?? "" });
   }
-  return token.replace("..", " – ");
+  return token.replaceAll("..", " – ");
 }
 
 /** `week:-2` -> "2 weeks ago"; the steps -1, 0 and 1 read as "Last week", "This week" and "Next week". */

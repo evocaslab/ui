@@ -21,7 +21,7 @@ interface Violation {
 async function openParts(page: Page): Promise<string[]> {
   const foreign: string[] = [];
   page.on("request", (request) => {
-    if (!request.url().startsWith(ORIGIN) && !request.url().startsWith("data:")) foreign.push(request.url());
+    if (new URL(request.url()).origin !== ORIGIN && !request.url().startsWith("data:")) foreign.push(request.url());
   });
   await page.route(`${ORIGIN}/**`, async (route) => {
     const path = new URL(route.request().url()).pathname;
