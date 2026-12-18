@@ -8,6 +8,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiNativeConfirmDialog`: the confirmation on a native `<dialog>`, for an app without Vuetify, with the focus and Esc
+  rules of `UiConfirmDialog`, `busy`, `error`, an `alt` action slot and icon slots.
 - `UiAppShell`: on a phone (or the hidden menu), a swipe on the open drawer towards its edge closes it, like Esc and
   the close button, which still work. Swipe on list rows is not added; the row menu already covers touch. Rationale:
   `docs/decisions/0003-touch-gestures.md`.
