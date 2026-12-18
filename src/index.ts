@@ -197,6 +197,7 @@ export type {
 } from "./shell/version";
 export { default as UiConfirmDialog } from "./UiConfirmDialog.vue";
 export { default as UiConfirmHost } from "./UiConfirmHost.vue";
+export { default as UiNativeConfirmDialog } from "./UiNativeConfirmDialog.vue";
 export { createConfirm, sharedConfirm, useConfirm } from "./shell/confirm";
 export type { Confirm, ConfirmRequest, ConfirmState } from "./shell/confirm";
 export { default as UiToastHost } from "./UiToastHost.vue";

@@ -818,11 +818,11 @@ const entries: readonly DemoPage[] = [
   {
     slug: "confirm",
     group: "Dialogs",
-    title: "UiConfirmDialog, UiConfirmHost, useConfirm",
-    summary: "A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target.",
-    exports: ["UiConfirmDialog", "UiConfirmHost", "useConfirm", "createConfirm", "sharedConfirm"],
+    title: "UiConfirmDialog, UiConfirmHost, useConfirm, UiNativeConfirmDialog",
+    summary: "A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. UiNativeConfirmDialog is the same question on a native <dialog>, for an app without Vuetify.",
+    exports: ["UiConfirmDialog", "UiConfirmHost", "useConfirm", "createConfirm", "sharedConfirm", "UiNativeConfirmDialog"],
     advanced: ["createConfirm", "sharedConfirm"],
-    examples: ["ConfirmExample.vue"],
+    examples: ["ConfirmExample.vue", "NativeConfirmExample.vue"],
     states: ["confirm-destructive", "confirm-busy-error"],
     keyboard: [
       "Enter confirms the focused default (Cancel when destructive or warning, so a reflexive Enter changes nothing); Esc and a click outside cancel.",
