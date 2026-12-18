@@ -28,7 +28,7 @@ consumers: ["a consumer app"]
 static_twin: none
 alternatives_rejected: []
 sources:
-  - docs/changelog/2026-11-02-new-password.md
+  - docs/changelog/2026-11-archive.md
 ---
 
 Use it where a person sets or changes a password: registration, reset, change. Match the rules to what the server
