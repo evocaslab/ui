@@ -10,3 +10,4 @@ A decision is never edited away: a later one supersedes it and says so.
 
 - [0001: the language picker scales with the number of languages; flags are opt-in](0001-language-picker.md)
 - [0002: list engine v2: four toolbar groups, ordered sort levels, optional entries](0002-list-engine-v2.md)
+- [0003: touch gestures: swipe closes the shell drawer; no swipe on list rows yet](0003-touch-gestures.md)

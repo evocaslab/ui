@@ -6,6 +6,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `UiAppShell`: on a phone (or the hidden menu), a swipe on the open drawer towards its edge closes it, like Esc and
+  the close button, which still work. Swipe on list rows is not added; the row menu already covers touch. Rationale:
+  `docs/decisions/0003-touch-gestures.md`.
+
 ## [0.70.0] - 2026-12-18
 
 ### Added

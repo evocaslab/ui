@@ -378,3 +378,66 @@ describe("shell stylesheet", () => {
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.ui-shell--narrow \.ui-shell__rail \{ transition: none/);
   });
 });
+
+describe("UiAppShell drawer swipe (B-261206-polish-touch-gestures)", () => {
+  function drag(target: Element, from: number, to: number, y = 40): void {
+    const fire = (type: string, x: number): void => {
+      target.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, pointerId: 1, pointerType: "touch", bubbles: true, button: 0 }));
+    };
+    fire("pointerdown", from);
+    fire("pointermove", (from + to) / 2);
+    fire("pointermove", to);
+    fire("pointerup", to);
+  }
+  const opened = async (props: Record<string, unknown> = {}) => {
+    stubWidth(true);
+    const wrapper = shell(props);
+    await wrapper.get("[data-testid=shell-menu-open]").trigger("click");
+    await nextTick();
+    return wrapper;
+  };
+
+  it("a swipe towards the edge closes the open drawer and the menu button gets the focus back, like Esc and the close button", async () => {
+    const wrapper = await opened();
+    const rail = wrapper.get(".ui-shell__rail").element;
+    drag(rail, 200, 185); // under the flick distance and the threshold: springs back
+    await nextTick();
+    expect(wrapper.get("[data-testid=shell-menu-open]").attributes("aria-expanded")).toBe("true");
+    drag(rail, 250, 100);
+    await nextTick();
+    await nextTick();
+    expect(wrapper.get("[data-testid=shell-menu-open]").attributes("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(wrapper.get("[data-testid=shell-menu-open]").element);
+  });
+
+  it("ignores a swipe away from the edge, and the keyboard closes it as before", async () => {
+    const wrapper = await opened();
+    drag(wrapper.get(".ui-shell__rail").element, 100, 250);
+    await nextTick();
+    expect(wrapper.get("[data-testid=shell-menu-open]").attributes("aria-expanded")).toBe("true");
+    await wrapper.get(".ui-shell").trigger("keydown", { key: "Escape" });
+    await nextTick();
+    expect(wrapper.get("[data-testid=shell-menu-open]").attributes("aria-expanded")).toBe("false");
+  });
+
+  it("closes with a swipe to the right when the menu is on the end side", async () => {
+    const wrapper = await opened({ side: "end" });
+    drag(wrapper.get(".ui-shell__rail").element, 100, 250);
+    await nextTick();
+    expect(wrapper.get("[data-testid=shell-menu-open]").attributes("aria-expanded")).toBe("false");
+  });
+
+  it("does nothing on the wide rail", async () => {
+    const wrapper = shell();
+    const rail = wrapper.get(".ui-shell__rail");
+    drag(rail.element, 250, 100);
+    await nextTick();
+    expect(wrapper.find(".ui-shell__rail").exists()).toBe(true);
+    expect(rail.attributes("style") ?? "").not.toContain("translateX");
+  });
+
+  it("keeps the vertical scroll of the drawer to the browser", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/shell/appShell.css"), "utf8");
+    expect(css).toMatch(/\.ui-shell--drawer \.ui-shell__rail \{ touch-action: pan-y; \}/);
+  });
+});

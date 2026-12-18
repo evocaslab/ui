@@ -66,6 +66,7 @@
   position: fixed; inset-block: 0; inset-inline: 0 auto; z-index: 1100; width: min(20rem, 85vw); box-shadow: var(--ui-shadow-overlay, 0 0 24px rgb(0 0 0 / 30%));
   transform: translateX(calc(var(--ui-shell-slide) * 100%)); visibility: hidden; transition: transform 0.2s, visibility 0.2s;
 }
+.ui-shell--drawer .ui-shell__rail { touch-action: pan-y; }
 .ui-shell--open .ui-shell__rail { transform: none; visibility: visible; }
 .ui-shell--end .ui-shell__rail { inset-inline: auto 0; }
 .ui-shell--drawer .ui-shell__rail-head { padding-inline-end: 3.5rem; }
