@@ -1,22 +1,29 @@
-import { flushPromises } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { UiNativeConfirmDialog } from "../src";
 import { installDialogStandIns } from "../src/testing";
-import { axeOptions, cleanup, mountAttached } from "./helpers";
+import { axeOptions } from "./helpers";
 
 let uninstall: () => void = () => undefined;
 beforeEach(() => {
   uninstall = installDialogStandIns();
 });
 afterEach(() => {
-  cleanup();
+  for (const wrapper of mounted.splice(0)) wrapper.unmount();
+  document.body.innerHTML = "";
   uninstall();
 });
 
+// Not the shared `mountAttached`: its wrapper is untyped, and these tests reopen the dialog with `setProps`.
+const mountDialog = (props: Record<string, unknown>, slots: Record<string, string>) =>
+  mount(UiNativeConfirmDialog, { attachTo: document.body, props: { modelValue: true, title: "Delete report?", ...props }, slots });
+const mounted: ReturnType<typeof mountDialog>[] = [];
+
 async function mountOpen(props: Record<string, unknown> = {}, slots: Record<string, string> = {}) {
-  const wrapper = mountAttached(UiNativeConfirmDialog, { props: { modelValue: true, title: "Delete report?", ...props }, slots });
+  const wrapper = mountDialog(props, slots);
+  mounted.push(wrapper);
   await flushPromises();
   return wrapper;
 }
