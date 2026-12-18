@@ -13,6 +13,26 @@ import { createDemoRouter, scrollTarget } from "../demo/src/router";
 import { whyBlocks, whyOf } from "../demo/why";
 import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
 
+// The page renders every version, so the test gives it two of its own: its time does not grow with the releases.
+vi.mock("../demo/changelog", async (importOriginal) => {
+  const { parseChangelog } = await import("@evocaslab/ui");
+  return {
+    ...(await importOriginal<object>()),
+    versions: parseChangelog(`## [Unreleased]
+
+### Added
+
+- A \`code\` piece and a <script> that stays text.
+
+## [1.0.0] - 2026-01-01
+
+### Fixed
+
+- A __bold__ fix, see [docs](https://example.com/docs).
+`),
+  };
+});
+
 async function open(path: string) {
   const router = createDemoRouter(createMemoryHistory());
   await router.push(path);
