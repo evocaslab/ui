@@ -1,6 +1,6 @@
 import { computed, ref, useId, type ComputedRef, type Ref } from "vue";
 
-/** Bump when the stored shape changes; old keys are then ignored, not migrated (HQ practices/collapsibles.md). */
+/** Bump when the stored shape changes; old keys are then ignored, not migrated (the org's collapsibles practice). */
 export const DEFAULT_DISCLOSURE_PREFIX = "disclosure.v1.";
 
 export interface DisclosureOptions {

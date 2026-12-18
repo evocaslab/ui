@@ -20,10 +20,15 @@ q-e2e:
 q-e2e-full:
     uv run --script scripts/quality/e2e.py full
 
-# Bulwark static scan with the public profile; one result line, findings are fixed or recorded in docs/security.md
+# The quarantined browser specs (flaky ones, left out of the landing set); never fails
 [group('quality')]
-q-bulwark *args:
-    scripts/quality/bulwark.sh {{ args }}
+q-e2e-quarantine:
+    uv run --script scripts/quality/e2e.py quarantine
+
+# Ommascan static scan with the public profile; one result line, findings are fixed or recorded in docs/security.md
+[group('quality')]
+q-ommascan *args:
+    scripts/quality/ommascan.sh {{ args }}
 
 # Tests only (Vitest and the script tests, no fixers); exit code = test result
 [group('quality')]

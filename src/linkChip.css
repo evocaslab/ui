@@ -1,0 +1,26 @@
+.ui-link-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.25rem 0.875rem 0.25rem 0.625rem;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+}
+.ui-link-chip:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.ui-link-chip:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-link-chip__icon { display: inline-grid; place-items: center; flex: none; }
+.ui-link-chip__icon:empty { display: none; }
+.ui-link-chip__text { display: grid; min-width: 0; line-height: 1.25; }
+.ui-link-chip__label { font-weight: 600; }
+.ui-link-chip__address { font-size: 0.875rem; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 0.2em; }
+@media (forced-colors: active) {
+  .ui-link-chip { border-color: LinkText; color: LinkText; }
+}
+@media print {
+  .ui-link-chip { border-color: currentColor; }
+}

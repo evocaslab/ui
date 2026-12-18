@@ -26,6 +26,10 @@ ui-chart .ui-chart-tip {
   color: var(--ui-tip-fg, Canvas); background: var(--ui-tip-bg, CanvasText); border-radius: var(--ui-control-radius, 0.5rem);
 }
 ui-chart .ui-chart-tip[hidden] { display: none; }
+/* Time-range switch (buttons with data-range inside the figure) and the screen-reader-only table (data-table="sr"). */
+ui-chart .ui-chart-ranges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; }
+ui-chart:not([data-ready]) .ui-chart-ranges { display: none; }
+ui-chart .ui-chart-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 ui-chart .ui-chart-readout { margin: 0; min-height: 1.5rem; font-size: 0.875rem; }
 ui-chart .ui-chart-data { overflow-x: auto; }
 ui-chart .ui-chart-data summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }

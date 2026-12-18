@@ -32,7 +32,7 @@ export function createDemoRouter(history: RouterHistory = createWebHashHistory()
     history,
     scrollBehavior,
     routes: [
-      { path: "/", component: HomePage, meta: { title: "Components" } },
+      { path: "/", component: HomePage, meta: { title: "Shared Vue components for apps" } },
       { path: `/${guides[0].slug}`, component: GettingStartedPage, meta: { title: guides[0].title } },
       { path: `/${guides[1].slug}`, component: ChangelogPage, meta: { title: guides[1].title } },
       ...pages.map((page) => ({

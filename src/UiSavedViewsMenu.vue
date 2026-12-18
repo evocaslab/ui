@@ -3,12 +3,13 @@ import "./lists/lists.css";
 import { nextTick, ref, useTemplateRef } from "vue";
 
 import { describeDateRange, fmt, useListText } from "./lists/listText";
-import type { SavedView } from "./lists/savedViews";
+import type { SavedView, ViewShareTarget } from "./lists/savedViews";
 import type { List } from "./lists/useList";
 import type { Pins } from "./shell/pins";
 import { useToasts } from "./shell/toasts";
 import { viewPinLocation } from "./shell/viewPins";
 import { ICON_FILTER_OUTLINE } from "./theme/icons";
+import UiManageViewsDialog from "./UiManageViewsDialog.vue";
 import UiPinToggle from "./UiPinToggle.vue";
 
 /**
@@ -18,14 +19,27 @@ import UiPinToggle from "./UiPinToggle.vue";
  * (`--ui-list-saved-filter-tone`) and is named "Saved filter: <name>". Arrow keys move between the entries, Enter
  * applies, Delete asks to remove. With `pins` (from `usePins`), each view gets a pin button and the form a "Save view
  * and pin" button: the pin is `view:<list id>/<name>`, so it keeps the view's name, never its filters.
+ * "Manage views" opens `UiManageViewsDialog` (rename, reorder, duplicate, share with `shareTargets`, remove with Undo).
+ * Another user's view (`SavedView.owner`) says who shared it and cannot be removed or saved over.
  * `UiListToolbar` includes it; it also stands alone for a custom toolbar.
  */
-const props = defineProps<{ list: List<R>; pins?: Pins | undefined }>();
+const props = defineProps<{ list: List<R>; pins?: Pins | undefined; shareTargets?: readonly ViewShareTarget[] | undefined }>();
 const text = useListText();
 const name = ref("");
 const pending = ref<string | null>(null);
 const saveError = ref("");
 const listEl = useTemplateRef<HTMLUListElement>("listEl");
+const managing = ref(false);
+// The dialog is mounted on first use and stays, so it can close with its own transition and return focus.
+const managed = ref(false);
+
+function manage(): void {
+  managed.value = true;
+  managing.value = true;
+}
+
+/** What the dialog or the list says about another user's view. */
+const sharedBy = (view: SavedView): string => (props.list.views.readOnly(view.name) ? fmt(text.viewSharedBy, { owner: view.owner ?? "" }) : "");
 
 const isFilter = (view: SavedView): boolean => view.kind === "filters";
 const pinOf = (viewName: string): string => viewPinLocation(props.list.definition.id, viewName);
@@ -35,6 +49,11 @@ const fullText = (): string => (props.pins?.max === undefined ? "" : fmt(text.pi
 function save(kind: "filters" | "view" | "pin" = "view"): void {
   try {
     const saved = name.value.trim();
+    const other = props.list.views.views.value.find((view) => view.name === saved && props.list.views.readOnly(view.name));
+    if (other !== undefined) {
+      saveError.value = fmt(text.viewReadOnly, { n: saved, owner: other.owner ?? "" });
+      return;
+    }
     if (kind === "filters") props.list.views.saveFilters(name.value, props.list.query);
     else props.list.views.save(name.value, props.list.query);
     if (kind === "pin" && props.pins?.isPinned(pinOf(saved)) === false) props.pins.toggle(pinOf(saved));
@@ -66,7 +85,7 @@ function onKey(event: KeyboardEvent, viewName: string): void {
     event.preventDefault();
     const next = buttons[(at + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length];
     next?.focus();
-  } else if (event.key === "Delete") {
+  } else if (event.key === "Delete" && !props.list.views.readOnly(viewName)) {
     event.preventDefault();
     pending.value = viewName;
     void nextTick(() => listEl.value?.querySelector<HTMLButtonElement>("[data-confirm-remove]")?.focus());
@@ -115,6 +134,7 @@ function confirmRemove(viewName: string): void {
               {{ view.name }}
             </button>
             <small v-if="tokensOf(view) !== ''" class="ui-views__tokens" data-view-tokens>{{ tokensOf(view) }}</small>
+            <small v-if="sharedBy(view) !== ''" data-view-owner>{{ sharedBy(view) }}</small>
             <button
               v-if="!isFilter(view)"
               type="button"
@@ -139,6 +159,7 @@ function confirmRemove(viewName: string): void {
               @toggle="pins.toggle(pinOf(view.name))"
             />
             <button
+              v-if="!list.views.readOnly(view.name)"
               type="button"
               class="ui-list__btn ui-list__btn--danger"
               :aria-label="fmt(text.removeView, { n: view.name })"
@@ -167,6 +188,10 @@ function confirmRemove(viewName: string): void {
         </button>
       </form>
       <p v-if="saveError !== ''" role="alert">{{ saveError }}</p>
+      <button v-if="list.views.views.value.length > 0" type="button" class="ui-list__btn" data-manage-views aria-haspopup="dialog" @click="manage">
+        {{ text.manageViews }}
+      </button>
+      <UiManageViewsDialog v-if="managed" v-model="managing" :list="list" :pins="pins" :share-targets="shareTargets" />
     </div>
   </details>
 </template>

@@ -1,0 +1,31 @@
+/* UiMultiSelectField: the field box holds one button with the chips; the panel of checkboxes floats below it. */
+.ui-multiselect { position: relative; }
+/* Specificity (0,4,1) beats a host's `.page button:not(.x)` reset (0,2,1), as `.ui-field__toggle` does. */
+.ui-multiselect .ui-field__box button.ui-multiselect__button.ui-multiselect__button {
+  display: flex; flex: 1 1 0; align-items: center; justify-content: space-between; gap: 0.5rem; align-self: stretch; width: 0; min-width: 0;
+  margin: 0; padding: 0.5rem 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.ui-multiselect .ui-field__box button.ui-multiselect__button.ui-multiselect__button:disabled { cursor: default; }
+.ui-multiselect__value { display: flex; flex: 1 1 0; flex-wrap: wrap; gap: 0.25rem; min-width: 0; }
+.ui-multiselect__chip {
+  max-width: 100%; overflow: hidden; padding: 0.125rem 0.5rem; border-radius: var(--ui-chip-radius, 999px); background: color-mix(in srgb, currentColor 10%, transparent);
+  font-size: 0.875rem; line-height: 1.4; white-space: nowrap; text-overflow: ellipsis;
+}
+.ui-multiselect__chevron { flex: none; width: 1.5rem; height: 1.5rem; fill: currentColor; }
+.ui-field--filled.ui-multiselect:not(:has(.ui-field__end)) .ui-field__label { inset-inline-end: 2.75rem; }
+.ui-field--filled.ui-multiselect:has(.ui-field__end) .ui-field__label { inset-inline-end: 5.5rem; }
+.ui-multiselect__panel {
+  position: absolute; z-index: 30; inset-inline-start: 0; top: 100%; box-sizing: border-box; min-width: 100%; max-width: calc(100vw - 1rem); max-height: min(20rem, 60vh); margin: 0; padding: 0.25rem;
+  overflow: auto; border: 1px solid var(--ui-field-border, currentColor); border-radius: var(--ui-field-radius, 6px); background: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText);
+  box-shadow: var(--ui-shadow-overlay, 0 8px 24px rgb(0 0 0 / 24%));
+}
+/* In the top layer the panel is placed by script, in viewport coordinates. */
+.ui-multiselect__panel:popover-open { position: fixed; inset: auto; }
+.ui-multiselect__option { display: flex; align-items: center; gap: 0.75rem; min-height: 44px; padding-inline: 0.75rem; border-radius: var(--ui-control-radius, 0.5rem); cursor: pointer; }
+.ui-multiselect__option:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.ui-multiselect__option:focus-within { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); }
+.ui-multiselect__option:has(input:disabled) { opacity: 0.5; cursor: default; }
+.ui-multiselect__option input { flex: none; width: 1.125rem; height: 1.125rem; margin: 0; }
+@media (forced-colors: active) {
+  .ui-multiselect__chip { border: 1px solid; }
+}

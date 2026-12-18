@@ -11,9 +11,8 @@ live in HQ: [evocaslab/hq `practices/`](https://github.com/evocaslab/hq/tree/mai
 This file holds only what is specific to this repo; it wins where the two differ.
 
 - **Needs**: `needs.yaml` states what the repo needs per context (tools, packages, services, display, env names,
-  network); add a new need in the same commit that introduces it, then `scripts/needs.py lint` and `render` (the README
-  table between the markers is generated). Never copy a pinned version into it. `scripts/needs.py` is vendored from HQ:
-  do not edit it. Details: HQ
+  network); add a new need in the same commit that introduces it, then `needs lint` and `render` (the README
+  table between the markers is generated). Never copy a pinned version into it. `needs` is an installed app (`evocaslab-needs`, pinned where the hooks call it). Details: HQ
   [needs-by-context](https://github.com/evocaslab/hq/blob/main/practices/needs-by-context.md).
 - To find HQ practices or backlog items, call the `hq` MCP tools first (`practices_for`, `practices_get`,
   `practices_search`, `backlog_list`, `backlog_get`; load them with ToolSearch `hq`); fall back to the HQ checkout's
@@ -29,7 +28,7 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
 
 | Tier | Where | What runs |
 | --- | --- | --- |
-| T0 commit | prek hooks (`.pre-commit-config.yaml`) | seconds only: fixers, lint, secrets, changelog-tags |
+| T0 commit | `prek` hooks (`.pre-commit-config.yaml`) | seconds only: fixers, lint, secrets, changelog-tags |
 | T1 push | `just q-check` before hand-back (types and Vitest are also pre-push hooks) | types, Vitest, browser smoke + mapped specs, audit, script checks |
 | T2 landing | `check.yml` on a pull request, required check `gate` | `scope` + `checks` (`GATE_SKIP_E2E=1`) + `smoke` (smoke + mapped specs); no full suite |
 | T3 main | `check.yml` on push to main | `checks` + the full suite in 8 Playwright `e2e` legs |
@@ -40,12 +39,18 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
   map (`PATH_MAP`) and the suites that open every demo page (`SLOW`, never picked by a path). A new spec gets a place
   in one of them or a line in the map (`tests/test_e2e_tiers.py` fails otherwise). `just q-e2e` runs the landing set,
   `just q-e2e-full` the whole suite.
+- The browser is the pinned image in `e2e/playwright-image.env` (digest, version = `@playwright/test`), here through
+  `scripts/quality/pw-image.sh` (Docker; `UI_E2E_BROWSER=host` skips it) and in CI as the job container. Screenshot
+  baselines are made only there: regenerate with `scripts/quality/pw-image.sh pnpm exec playwright test <specs>
+  --update-snapshots`, never with a host browser. Bump version, digest and `check.yml` together
+  (`tests/playwrightImage.test.ts` checks them).
 - The full suite does not block a landing; it blocks the release. The release accepts a `just q-e2e-full` record of the
   same tree, or a `check.yml` run of the same commit with every `e2e` leg green. No record is not a pass; for a commit
   CI skipped (docs only, or a cancelled run) start one with `gh workflow run check.yml --ref main`.
 - A red `e2e` on main is fixed forward before the next feature landing.
 - Deviation from gate-tiers: a changed path that the map does not know adds no spec at the landing (smoke only), because
-  main, the nightly run and the release run everything.
+  main, the nightly run and the release run everything. One exception: `SHOT_MAP` runs the `visual` shots of the
+  changelog, home and getting-started pages when `CHANGELOG.md` or `package.json` change, since they show release data.
 
 - Environments: none deployed except the docs site (`pages.yml`, on push to main). Promotion is by tag: `just release <version>`
   (`scripts/release/release.sh`: clean green main, CHANGELOG section, green full browser suite, annotated `vX.Y.Z`),
@@ -169,8 +174,8 @@ fix the test or file a backlog item.
 Opt in later, once the suite takes minutes or there is browser e2e (not shipped here, the reasoning is in
 [HQ quality-gate](https://github.com/evocaslab/hq/blob/main/practices/quality-gate.md)): a heavy-check lock so
 parallel agent sessions run one full suite per machine (`heavy-lock.sh`, `q-lock`, `GATE_PRIORITY=land` for a
-landing run), and a `docs/FLAKY_TESTS.md` table for tests that pass on retry
-([HQ testing](https://github.com/evocaslab/hq/blob/main/practices/testing.md#flaky_tests-doc)).
+landing run). Tests that pass on retry are in `docs/FLAKY_TESTS.md` (HQ practice "testing", FLAKY_TESTS doc);
+Playwright retries once, and `scripts/quality/e2e.py` holds the quarantine lane.
 
 ## Git flow
 
@@ -335,3 +340,11 @@ Short binding versions of three HQ practices.
 - Components use `useId` for `aria-controls` ids: keep it inside `setup` (SSR-safe), never a module counter.
 - No Vuetify import yet: components are plain HTML + CSS so they work with or without Vuetify; `vuetify` stays a peer
   for components that will wrap it.
+
+## Tasks live in HQ
+
+This repo keeps no `docs/backlog/B-*.md` files: its tasks live in HQ's backlog (`backlog_repo.source = hub`,
+exported at `d16c26a243a6d898d9f7dfb5cf7dbb431c9b362d`). Pick, claim, note, file and close them with the `hq` MCP (`backlog_next`,
+`backlog_file`, `backlog_done`) or `hq backlog`; the `no-backlog-files` hook refuses an item file. The old
+text of an item: `git show d16c26a243a6d898d9f7dfb5cf7dbb431c9b362d:docs/backlog/<id>.md`. Practice:
+[tasks-in-hq](https://github.com/evocaslab/hq/blob/main/practices/tasks-in-hq.md).

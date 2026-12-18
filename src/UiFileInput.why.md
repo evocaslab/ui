@@ -24,6 +24,9 @@ requirements:
   - id: R6
     text: "The zone has a name and description, item buttons are at least 44 px and it passes axe."
     test: tests/fileInput.test.ts
+  - id: R7
+    text: "The size limit line can be reworded or hidden, and binary units show a 20 MiB limit as 20 MB everywhere."
+    test: tests/fileInput.test.ts
 a11y:
   pattern: "button plus hidden file input; drop and paste are never the only way"
   keyboard: "Tab to the button, Enter or Space opens the picker"
@@ -32,8 +35,8 @@ static_twin: none
 alternatives_rejected:
   - { option: "a drop zone as the only control", reason: "drop zones are not keyboard or screen reader operable" }
 sources:
-  - docs/changelog/2026-11-02-file-input.md
-  - https://github.com/evocaslab/hq/blob/main/practices/file-upload-ui.md
+  - docs/changelog/2026-11-archive.md
+  - the org's file-upload-ui practice
 ---
 
 Use it wherever a person adds a file. The app owns the files and the upload: it passes items back with their progress.

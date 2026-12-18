@@ -1,0 +1,254 @@
+/**
+ * `rules` arrays (the `v-text-field` form) for the shared fields, with no Vuetify import.
+ *
+ * A field inside a `<v-form>` joins it through the same injection Vuetify's own inputs use
+ * (`Symbol.for("vuetify:form")`), so `form.validate()`, `v-model` validity, `reset()` and `validate-on` work. Without a
+ * form (or without Vuetify) the injection is empty and only `validate()` of the field itself is left.
+ */
+import { computed, getCurrentInstance, inject, onBeforeMount, onBeforeUnmount, onMounted, ref, shallowRef, toValue, useId, watch } from "vue";
+import type { ComponentInternalInstance, ComputedRef, MaybeRefOrGetter, Ref } from "vue";
+
+/**
+ * One rule: `true` passes, a string is the message, `false` fails without one. A bare string or boolean works too, and a
+ * rule may answer with a promise (a server check).
+ */
+export type UiFieldRule<T = unknown> = ((value: T) => boolean | string | PromiseLike<boolean | string>) | boolean | string;
+
+export interface UseFieldRulesOptions {
+  /** The id a form reports in `errors`: the input's DOM id, so `focusFirstError` can focus it. */
+  id?: string | undefined;
+  /** Messages from outside (a server error): they win over the rules' messages and make the field invalid. */
+  external?: (() => readonly string[]) | undefined;
+  /** Empty the value; `form.reset()` calls it. Without it a reset only forgets the messages. */
+  reset?: (() => void | Promise<void>) | undefined;
+  /** Vuetify's `validate-on` words (`input`, `blur`, `submit`, `lazy`, `eager`, `invalid-input`); default: the form's, else `input`. */
+  validateOn?: MaybeRefOrGetter<string | undefined>;
+  /** `false` never joins a surrounding form. */
+  register?: boolean | undefined;
+}
+
+export interface UiFieldRules {
+  /** The messages to show now: the external ones, else the first failing rule's (none before the value was touched). */
+  messages: ComputedRef<string[]>;
+  /** The first of `messages`, for a field's `error` prop. */
+  error: ComputedRef<string | undefined>;
+  /** Whether to mark the field: a rule that returns `false` marks it without a message. */
+  invalid: ComputedRef<boolean>;
+  /** Run the rules and show the result; resolves, for the current value, to the outside messages, else the failures. */
+  validate: () => Promise<string[]>;
+  /** Forget the messages, as on a fresh form. */
+  resetValidation: () => Promise<void>;
+  /** `@focusout` of the field's root: validates when focus leaves it (not into its own popup). */
+  onFocusout: (event: FocusEvent) => void;
+}
+
+/** What Vuetify's `VForm` provides to its inputs (the same in Vuetify 3 and 4). */
+interface FormContext {
+  register: (item: {
+    id: string;
+    vm: ComponentInternalInstance | null;
+    validate: () => Promise<string[]>;
+    reset: () => Promise<void>;
+    resetValidation: () => Promise<void>;
+  }) => void;
+  unregister: (id: string) => void;
+  update: (id: string, isValid: boolean | null, errorMessages: string[]) => void;
+  validateOn?: Ref<string | undefined>;
+}
+
+function validateWhen(words: string): { input: boolean; blur: boolean; invalidInput: boolean; lazy: boolean; eager: boolean } {
+  const full = words === "lazy" || words === "eager" ? `input ${words}` : words;
+  const set = new Set(full.split(" "));
+  return {
+    input: set.has("input"),
+    blur: set.has("blur") || set.has("input") || set.has("invalid-input"),
+    invalidInput: set.has("invalid-input"),
+    lazy: set.has("lazy"),
+    eager: set.has("eager"),
+  };
+}
+
+/** The first failing rule's message (`""` for `false`), in a list; empty when the value passes. */
+async function firstFailure<T>(rules: readonly UiFieldRule<T>[], subject: T): Promise<string[]> {
+  for (const rule of rules) {
+    const result = await (typeof rule === "function" ? rule(subject) : rule);
+    if (result !== true) return [typeof result === "string" ? result : ""];
+  }
+  return [];
+}
+
+/** Whether focus left the field: not for another of its parts or its own popup. */
+function leavesField(event: FocusEvent): boolean {
+  // Bound to the field's root or to its input: either way the whole field (its own buttons too) is "inside".
+  const current = event.currentTarget;
+  const root = current instanceof Element ? (current.closest(".ui-field") ?? current) : null;
+  const next = event.relatedTarget;
+  return !(next instanceof Element && (root?.contains(next) === true || next.closest("[data-ui-field-popup]") !== null));
+}
+
+type FormItem = Omit<Parameters<FormContext["register"]>[0], "vm">;
+
+/** Register with the form for the component's life and report every change of validity. */
+function joinForm(form: FormContext, item: FormItem, report: { changed: () => unknown; update: () => void }): void {
+  const vm = getCurrentInstance();
+  onBeforeMount(() => {
+    form.register({ ...item, vm });
+  });
+  onBeforeUnmount(() => {
+    form.unregister(item.id);
+  });
+  watch(report.changed, report.update);
+}
+
+/**
+ * Runs of the rules over a changing value. Every caller of `check` gets the answer for the current value: an older run
+ * hands over to the newer one, and a run whose value changed under it starts again. `show` gets only such answers.
+ */
+function ruleRuns<T>(
+  value: MaybeRefOrGetter<T>,
+  rules: MaybeRefOrGetter<readonly UiFieldRule<T>[] | undefined>,
+  show: (failures: string[], silent: boolean) => string[],
+) {
+  let changes = 0;
+  watch(
+    () => toValue(value),
+    () => {
+      changes += 1;
+    },
+    { deep: true, flush: "sync" },
+  );
+  let run = 0;
+  /** The newest run; none after `forget`. */
+  let latest: Promise<string[]> | undefined;
+
+  async function answer(silent: boolean, mine: number, asked: number): Promise<string[]> {
+    const found = await firstFailure(toValue(rules) ?? [], toValue(value));
+    if (mine !== run) return latest ?? check(true);
+    if (asked !== changes) return check(silent);
+    return show(found, silent);
+  }
+
+  function check(silent: boolean): Promise<string[]> {
+    latest = answer(silent, ++run, changes);
+    return latest;
+  }
+
+  function forget(): void {
+    run += 1;
+    latest = undefined;
+  }
+
+  return { check, forget };
+}
+
+/** The rules' answers and what they make of the field; `check` runs them, `forget` drops the answers. */
+function ruleState<T>(
+  value: MaybeRefOrGetter<T>,
+  rules: MaybeRefOrGetter<readonly UiFieldRule<T>[] | undefined>,
+  state: { lazy: () => boolean; external: () => readonly string[] },
+) {
+  /** `null` until the rules ran; a silent run (on mount) keeps the messages hidden. */
+  const failures = shallowRef<string[]>([]);
+  const pristine = ref(true);
+
+  const outside = computed(state.external);
+  const isValid = computed<boolean | null>(() => {
+    if (outside.value.length > 0) return false;
+    if ((toValue(rules) ?? []).length === 0) return true;
+    if (pristine.value) return failures.value.length > 0 || state.lazy() ? null : true;
+    return failures.value.length === 0;
+  });
+  const shown = computed(() => (pristine.value ? [] : failures.value));
+  const messages = computed(() => (outside.value.length > 0 ? [...outside.value] : shown.value.filter((message) => message !== "")));
+  const error = computed(() => messages.value[0]);
+  const invalid = computed(() => outside.value.length > 0 || shown.value.length > 0);
+
+  const runs = ruleRuns(value, rules, (found, silent) => {
+    failures.value = found;
+    pristine.value = silent;
+    // The outside messages count, as on a Vuetify input: a form must not pass while one shows.
+    return outside.value.length > 0 ? [...outside.value] : found;
+  });
+
+  function forget(): void {
+    runs.forget();
+    pristine.value = true;
+    failures.value = [];
+  }
+
+  return { isValid, messages, error, invalid, check: runs.check, forget };
+}
+
+export interface UiFieldState {
+  /** Whether the field is off: its own `disabled` attribute when set, else the surrounding `<v-form disabled>`. */
+  disabled: ComputedRef<boolean>;
+  /** Whether the field only shows its value: its own `readonly` when set, else `<v-form readonly>`. */
+  readonly: ComputedRef<boolean>;
+  /** The attributes for the field's control: `rest` with `disabled`/`readonly` filled in from the form when `rest` has none. */
+  apply: (rest: Record<string, unknown>) => Record<string, unknown>;
+}
+
+/** `disabled` and `readonly` of a field, as Vuetify's inputs take them from a surrounding `<v-form>` unless the field says otherwise. */
+export function useFieldState(attrs: Record<string, unknown>): UiFieldState {
+  const form = inject<{ isDisabled?: Ref<boolean | null>; isReadonly?: Ref<boolean | null> } | null>(Symbol.for("vuetify:form"), null);
+  const flag = (own: unknown, inherited: boolean | null | undefined): boolean => (own === undefined ? inherited === true : own !== false && own !== null);
+  const disabled = computed(() => flag(attrs.disabled, form?.isDisabled?.value));
+  const readonly = computed(() => flag(attrs.readonly, form?.isReadonly?.value));
+  const apply = (rest: Record<string, unknown>): Record<string, unknown> => ({
+    ...rest,
+    ...(rest.disabled === undefined && disabled.value ? { disabled: true } : {}),
+    ...(rest.readonly === undefined && readonly.value ? { readonly: true } : {}),
+  });
+  return { disabled, readonly, apply };
+}
+
+export function useFieldRules<T>(
+  value: MaybeRefOrGetter<T>,
+  rules: MaybeRefOrGetter<readonly UiFieldRule<T>[] | undefined>,
+  options: UseFieldRulesOptions = {},
+): UiFieldRules {
+  const generated = useId();
+  const id = options.id ?? `ui-rules-${generated}`;
+  const form = options.register === false ? null : inject<FormContext | null>(Symbol.for("vuetify:form"), null);
+  const when = computed(() => validateWhen(toValue(options.validateOn) ?? form?.validateOn?.value ?? "input"));
+  const { isValid, messages, error, invalid, check, forget } = ruleState(value, rules, {
+    lazy: () => when.value.lazy,
+    external: () => options.external?.() ?? [],
+  });
+  const validate = (): Promise<string[]> => check(false);
+  let resetting = false; // while `reset` empties the value: that change is not the user's
+  async function resetValidation(): Promise<void> {
+    forget();
+    if (!when.value.lazy) await check(!when.value.eager);
+  }
+
+  async function reset(): Promise<void> {
+    resetting = true;
+    await options.reset?.();
+    // The model change reaches the watcher before the next tick.
+    await Promise.resolve();
+    resetting = false;
+    await resetValidation();
+  }
+
+  watch(
+    () => toValue(value),
+    () => {
+      if (!resetting && (when.value.input || (when.value.invalidInput && isValid.value === false))) void validate();
+    },
+    { deep: true },
+  );
+
+  function onFocusout(event: FocusEvent): void {
+    if (when.value.blur && leavesField(event)) void validate();
+  }
+
+  const update = (): void => form?.update(id, isValid.value, messages.value);
+  if (form !== null) joinForm(form, { id, validate, reset, resetValidation }, { changed: () => [isValid.value, messages.value], update });
+  onMounted(async () => {
+    if (!when.value.lazy) await check(!when.value.eager);
+    update();
+  });
+
+  return { messages, error, invalid, validate, resetValidation, onFocusout };
+}

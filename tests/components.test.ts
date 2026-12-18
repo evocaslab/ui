@@ -5,8 +5,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import * as library from "../src";
-import { pageComponents, type ComponentDoc } from "../demo/catalog";
+import { library } from "../demo/library";
+import { pageComponents, tsTypes, typeShapes, type ComponentDoc } from "../demo/catalog";
 import { pages } from "../demo/registry";
 import { renderWhy } from "../demo/why";
 
@@ -18,6 +18,8 @@ const cell = (text: string): string => text.replaceAll("|", "\\|");
 function entry(doc: ComponentDoc, pageTitle: string): string {
   const out = [`### ${doc.name}\n`];
   if (doc.purpose) out.push(`${doc.purpose}\n`);
+  for (const text of doc.useInsteadOf) out.push(`Use instead of: ${text}\n`);
+  for (const text of doc.neverCombineWith) out.push(`Never combine with: ${text}\n`);
   out.push(`Usage: \`<${doc.name}>\` (demo page: [${pageTitle}](examples.md#${anchor(pageTitle)})).\n`);
   if (doc.why !== undefined) out.push(renderWhy(doc.why));
   if (doc.props.length > 0) {
@@ -50,6 +52,26 @@ function catalog(): string {
   return `${parts.join("\n").trimEnd()}\n`;
 }
 
+/** docs/components.json: the same catalog as data, one record per exported component, for agents and tools. */
+function catalogJson(): string {
+  const components = pages.flatMap((page) =>
+    pageComponents(page).map(({ name, purpose, useInsteadOf, neverCombineWith, props, events, slots }) => ({
+      name,
+      purpose,
+      useInsteadOf,
+      neverCombineWith,
+      props,
+      emits: events,
+      slots,
+    })),
+  );
+  const types = typeShapes(components.map((component) => component.name));
+  return `${JSON.stringify({ package: "@evocaslab/ui", types, components }, null, 2)}\n`;
+}
+
+const data = (): { name: string; purpose: string; useInsteadOf: string[] }[] =>
+  (JSON.parse(catalogJson()) as { components: { name: string; purpose: string; useInsteadOf: string[] }[] }).components;
+
 describe("component catalog", () => {
   it("lists every exported component", () => {
     const text = catalog();
@@ -58,9 +80,52 @@ describe("component catalog", () => {
     for (const [name] of components) expect(text, name).toContain(`### ${name}\n`);
   });
 
+  it("reads the prop types of a union defineProps, each name with the types of all arms", () => {
+    const source = `defineProps<
+      { busy?: boolean; format: (n: number) => string } & (
+        | { mode?: "pages"; total: number; next?: never }
+        | { mode: "more"; total?: number; next: () => void }
+      )
+    >()`;
+    expect(Object.fromEntries(tsTypes(source, "../src/Union.vue"))).toEqual({
+      busy: "boolean",
+      format: "(n: number) => string",
+      mode: '"pages" | "more"',
+      total: "number",
+      next: "() => void",
+    });
+  });
+
   it("keeps docs/components.md equal to the components (run `just demo-docs` to update)", () => {
     const file = resolve(root, "docs/components.md");
     if (process.env.UPDATE_EXAMPLES === "1") writeFileSync(file, catalog());
     expect(readFileSync(file, "utf8")).toBe(catalog());
+  });
+
+  it("keeps docs/components.json equal to the components (run `just demo-docs` to update)", () => {
+    const file = resolve(root, "docs/components.json");
+    if (process.env.UPDATE_EXAMPLES === "1") writeFileSync(file, catalogJson());
+    expect(readFileSync(file, "utf8")).toBe(catalogJson());
+    const data = JSON.parse(catalogJson()) as { components: { name: string; props: unknown[] }[] };
+    expect(data.components.map((c) => c.name)).toContain("UiNumberField");
+  });
+
+  it("gives docs/components.json the shape of every exported type a prop or an event names, and the composition hints", () => {
+    const parsed = JSON.parse(catalogJson()) as {
+      types: Record<string, string>;
+      components: { name: string; useInsteadOf: string[]; neverCombineWith: string[] }[];
+    };
+    for (const name of ["DataTableColumn", "PageSection", "PageDetailStatus"]) expect(parsed.types[name], name).toBeDefined();
+    expect(parsed.types["PageDetailStatus"]).toContain('"gone"');
+    for (const name of ["UiConfirmDialog", "UiPageSettings", "UiSettingsCard"]) {
+      const component = parsed.components.find((item) => item.name === name);
+      expect(component?.neverCombineWith.length, name).toBeGreaterThan(0);
+    }
+  });
+
+  it("reads the composition hint lines of a doc comment out of the purpose", () => {
+    const hinted = data().find((c) => c.name === "UiNumberField");
+    expect(hinted?.useInsteadOf.length).toBeGreaterThan(0);
+    expect(hinted?.purpose).not.toContain("Use instead of");
   });
 });

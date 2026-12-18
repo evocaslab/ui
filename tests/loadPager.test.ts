@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { flushPromises } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
+import { defineComponent, h, onMounted, ref } from "vue";
 
-import { UiListPager, UiLoadSection } from "../src";
+import { UiListPager, uiShellConfigKey, UiLoadSection } from "../src";
 import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
 
 afterEach(cleanup);
@@ -84,6 +86,108 @@ describe("UiListPager", () => {
     const w = pager({ disabled: true });
     expect(w.findAll("button").every((b) => b.attributes("disabled") !== undefined)).toBe(true);
     expect((await axe.run(w.element as HTMLElement, axeOptions)).violations).toEqual([]);
+  });
+});
+
+// A list over a cursor API: each answer has rows and the cursor of the next page, or none. The list keeps both.
+const PAGES: Record<string, { rows: string[]; next?: string }> = {
+  "": { rows: ["a", "b"], next: "c2" },
+  c2: { rows: ["c", "d"], next: "c3" },
+  c3: { rows: ["e"] },
+};
+const CursorList = defineComponent({
+  setup() {
+    const rows = ref<string[]>([]);
+    const next = ref<string | undefined>("");
+    const loading = ref(false);
+    const load = async (): Promise<void> => {
+      loading.value = true;
+      await Promise.resolve();
+      const answer = PAGES[next.value ?? ""];
+      rows.value = [...rows.value, ...(answer?.rows ?? [])];
+      next.value = answer?.next;
+      loading.value = false;
+    };
+    onMounted(load);
+    return () =>
+      h("div", [
+        h("ul", rows.value.map((row) => h("li", { key: row }, row))),
+        h(UiListPager, { mode: "more", shown: rows.value.length, hasMore: next.value !== undefined, loading: loading.value, onLoadMore: load }),
+      ]);
+  },
+});
+
+describe("UiListPager load more mode", () => {
+  const more = (props: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
+    mountAttached(UiListPager, { props: { mode: "more", shown: 20, hasMore: true, ...props }, global, ...extra });
+  // `mountAttached` takes any component, so its `setProps` knows none of this one's props.
+  const set = (w: ReturnType<typeof more>, values: Record<string, unknown>): Promise<void> => w.setProps(values);
+
+  it("pages a cursor list to the end with the button, the count following", async () => {
+    const w = mountAttached(CursorList, { global });
+    await flushPromises();
+    expect(w.findAll("li")).toHaveLength(2);
+    expect(w.find(".ui-pager__rows").text()).toBe("2 rows shown");
+    expect(w.find(".ui-pager__rows").attributes("aria-live")).toBe("polite");
+    await w.find("button").trigger("click");
+    await flushPromises();
+    expect(w.findAll("li")).toHaveLength(4);
+    await w.find("button").trigger("click");
+    await flushPromises();
+    expect(w.findAll("li")).toHaveLength(5);
+    expect(w.find(".ui-pager__rows").text()).toBe("5 rows shown");
+    expect(w.find("button").exists()).toBe(false);
+  });
+
+  it("has no page numbers, total or size select, and is a plain button in the tab order", async () => {
+    const w = more({});
+    expect(w.find("nav").exists()).toBe(false);
+    expect(w.find("select").exists()).toBe(false);
+    const button = w.find("button");
+    expect(button.text()).toBe("Load more");
+    expect(button.attributes("type")).toBe("button");
+    expect(button.attributes("tabindex")).toBeUndefined();
+    expect(w.find(".ui-pager__rows").attributes("tabindex")).toBe("-1");
+    expect((await axe.run(w.element as HTMLElement, axeOptions)).violations).toEqual([]);
+  });
+
+  it("keeps the button focusable while loading, says so and ignores presses", async () => {
+    const w = more({ loading: true });
+    const button = w.find("button");
+    (button.element as HTMLButtonElement).focus();
+    expect(button.text()).toBe("Loading");
+    expect(button.attributes("aria-disabled")).toBe("true");
+    expect(button.attributes("disabled")).toBeUndefined();
+    await button.trigger("click");
+    expect(w.emitted("loadMore")).toBeUndefined();
+    expect((await axe.run(w.element as HTMLElement, axeOptions)).violations).toEqual([]);
+    await set(w, { loading: false, shown: 40 });
+    expect(document.activeElement).toBe(button.element);
+    await button.trigger("click");
+    expect(w.emitted("loadMore")).toHaveLength(1);
+  });
+
+  it("moves focus to the count when the focused button goes away, and leaves other focus alone", async () => {
+    const w = more({});
+    (w.find("button").element as HTMLButtonElement).focus();
+    await set(w, { hasMore: false, shown: 25 });
+    await flushPromises();
+    expect(document.activeElement).toBe(w.find(".ui-pager__rows").element);
+
+    const outside = document.body.appendChild(document.createElement("input"));
+    const other = more({});
+    outside.focus();
+    await set(other, { hasMore: false });
+    await flushPromises();
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it("disables the button, counts one row and takes translated texts", () => {
+    expect(more({ disabled: true }).find("button").attributes("disabled")).toBeDefined();
+    expect(more({ shown: 1 }).find(".ui-pager__rows").text()).toBe("1 row shown");
+    const uk = more({ shown: 3 }, { global: { ...global, provide: { [uiShellConfigKey as symbol]: { text: { pagerLoadMore: "Ще", pagerShown: "Показано: {n}" } } } } });
+    expect(uk.find("button").text()).toBe("Ще");
+    expect(uk.find(".ui-pager__rows").text()).toBe("Показано: 3");
   });
 });
 

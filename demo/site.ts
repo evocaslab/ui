@@ -3,6 +3,9 @@
 
 export const REPO_URL = "https://github.com/evocaslab/ui";
 
+/** The root of the evocaslab docs, linked from the home page (the site's other projects live there). */
+export const DOCS_ROOT_URL = "https://docs.evocaslab.com/";
+
 /** A repository file on the default branch, for "View source" links (`demo/examples/X.vue`, `src/UiX.vue`). */
 export function sourceUrl(path: string): string {
   return `${REPO_URL}/blob/main/${path}`;

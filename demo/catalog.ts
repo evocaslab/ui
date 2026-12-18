@@ -2,7 +2,7 @@
 // type, default, required), events and slots, read from the components themselves, and their rationale record. The demo
 // page renders it and tests/components.test.ts writes docs/components.md from it, so the two cannot differ. Dev-only:
 // not in the package.
-import * as library from "../src";
+import { library } from "./library";
 import type { DemoPage } from "./registry";
 import { whyOf, type WhyFile } from "./why";
 
@@ -18,6 +18,9 @@ export interface PropDoc {
 export interface ComponentDoc {
   name: string;
   purpose: string;
+  /** From the lines `Use instead of: …` and `Never combine with: …` of the doc comment. */
+  useInsteadOf: string[];
+  neverCombineWith: string[];
   props: PropDoc[];
   events: string[];
   slots: string[];
@@ -77,43 +80,62 @@ function balanced(source: string, at: { start: number; open: string; close: stri
   return "";
 }
 
-/** The members of one `{ … }` body as name -> type text. */
-function members(body: string, types: Map<string, string>): void {
+/** `text` cut at every `separators` character that is outside all brackets. */
+function split(text: string, separators: string): string[] {
   const parts: string[] = [];
   let depth = 0;
   let current = "";
-  const code = body.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/^\s*\/\/.*$/gm, "");
-  for (const [index, char] of [...code].entries()) {
+  let previous = "";
+  for (const char of text) {
     if ("{[(<".includes(char)) depth += 1;
-    if ("}])>".includes(char) && !(char === ">" && code[index - 1] === "=")) depth -= 1;
-    if ((char === ";" || char === ",") && depth === 0) {
+    if ("}])>".includes(char) && !(char === ">" && previous === "=")) depth -= 1;
+    if (depth === 0 && separators.includes(char)) {
       parts.push(current);
       current = "";
     } else current += char;
+    previous = char;
   }
   parts.push(current);
-  for (const part of parts) {
+  return parts;
+}
+
+/** The members of one `{ … }` body as name -> type text. */
+function members(body: string, types: Map<string, string>): void {
+  const code = body.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/^\s*\/\/.*$/gm, "");
+  for (const part of split(code, ";,")) {
     const match = /^\s*([A-Za-z_$][\w$]*)\??\s*:\s*([\s\S]+?)\s*$/.exec(part);
     if (match?.[1] && match[2]) types.set(match[1], match[2].replaceAll(/\s+/g, " "));
   }
 }
 
-/** Collect the members of a type expression: `{…}` literals, `A & B`, and named interfaces (here or imported). */
+/** Every arm of a union gives each of its names a type; a name shows the distinct ones, `never` left out. */
+function union(arms: string[], from: { source: string; file: string }, types: Map<string, string>): void {
+  const found = new Map<string, Set<string>>();
+  for (const arm of arms) {
+    const own = new Map<string, string>();
+    collect(arm, from, own);
+    for (const [name, type] of own) {
+      const seen = found.get(name) ?? new Set<string>();
+      if (type !== "never") seen.add(type);
+      found.set(name, seen);
+    }
+  }
+  for (const [name, seen] of found) types.set(name, [...seen].join(" | "));
+}
+
+/** Collect the members of a type expression: `{…}` literals, `A & B`, `A | B`, `(…)` and named interfaces (here or imported). */
 function collect(expression: string, from: { source: string; file: string }, types: Map<string, string>): void {
   const { source, file } = from;
-  const pieces: string[] = [];
-  let depth = 0;
-  let current = "";
-  for (const char of expression) {
-    if ("{[(<".includes(char)) depth += 1;
-    if ("}])>".includes(char)) depth -= 1;
-    if (char === "&" && depth === 0) {
-      pieces.push(current);
-      current = "";
-    } else current += char;
+  const arms = split(expression, "|").filter((arm) => arm.trim() !== "");
+  if (arms.length > 1) {
+    union(arms, from, types);
+    return;
   }
-  pieces.push(current);
-  for (const piece of pieces.map((text) => text.trim())) {
+  for (const piece of split(arms[0] ?? "", "&").map((text) => text.trim())) {
+    if (piece.startsWith("(")) {
+      collect(balanced(piece, { start: 0, open: "(", close: ")" }), from, types);
+      continue;
+    }
     if (piece.startsWith("{")) {
       members(balanced(piece, { start: 0, open: "{", close: "}" }), types);
       continue;
@@ -137,7 +159,7 @@ function collect(expression: string, from: { source: string; file: string }, typ
 }
 
 /** Prop name -> its TypeScript type, read from the `defineProps<…>()` argument. */
-function tsTypes(source: string, file: string): Map<string, string> {
+export function tsTypes(source: string, file: string): Map<string, string> {
   const types = new Map<string, string>();
   const at = source.indexOf("defineProps<");
   if (at >= 0) collect(
@@ -148,9 +170,16 @@ function tsTypes(source: string, file: string): Map<string, string> {
   return types;
 }
 
-function purpose(source: string): string {
+const HINT = /^(Use instead of|Never combine with):\s*(.+)$/;
+
+/** The doc comment of the file: its text as the purpose, and its composition hint lines (convention: docs/README.md). */
+function docComment(source: string): { purpose: string; useInsteadOf: string[]; neverCombineWith: string[] } {
   const block = /\/\*\*([\s\S]*?)\*\//.exec(source)?.[1] ?? "";
-  return block.replaceAll(/^\s*\* ?/gm, "").replaceAll(/\s+/g, " ").trim();
+  const lines = block.split("\n").map((line) => line.replace(/^\s*\* ?/, "").trim());
+  const hints = lines.map((line) => HINT.exec(line));
+  const of = (kind: string): string[] => hints.flatMap((hint) => (hint?.[1] === kind && hint[2] ? [hint[2]] : []));
+  const text = lines.filter((_, i) => hints[i] === null).join(" ").replaceAll(/\s+/g, " ").trim();
+  return { purpose: text, useInsteadOf: of("Use instead of"), neverCombineWith: of("Never combine with") };
 }
 
 function slotsOf(source: string): string[] {
@@ -181,10 +210,59 @@ export function componentDoc(name: string): ComponentDoc | undefined {
       };
     });
   const emits = Array.isArray(component.emits) ? component.emits : Object.keys(component.emits ?? {});
-  return { name, purpose: purpose(source), props, events: emits, slots: slotsOf(source), why: whyOf(name) };
+  const { purpose, useInsteadOf, neverCombineWith } = docComment(source);
+  return { name, purpose, useInsteadOf, neverCombineWith, props, events: emits, slots: slotsOf(source), why: whyOf(name) };
 }
 
 /** The components a page exports (plain functions and types are not components). */
 export function pageComponents(page: DemoPage): ComponentDoc[] {
   return page.exports.map(componentDoc).filter((doc): doc is ComponentDoc => doc !== undefined);
+}
+
+/** Every `export interface` and `export type` of src/: name -> its shape as one line of TypeScript, comments removed. */
+function exportedShapes(): Map<string, string> {
+  const shapes = new Map<string, string>();
+  for (const text of Object.values(sources)) {
+    const code = text.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/^\s*\/\/.*$/gm, "");
+    for (const match of code.matchAll(/export\s+(interface|type)\s+([A-Za-z_$][\w$]*)([^{=]*)(=|\{)/g)) {
+      const [, kind, name, head, end] = match;
+      if (name === undefined || shapes.has(name)) continue;
+      const at = match.index + match[0].length;
+      let shape: string;
+      if (kind === "interface") {
+        const body = balanced(code, { start: at - 1, open: "{", close: "}" });
+        const extended = /extends\s+([\w$, <>]+)/.exec(head ?? "")?.[1];
+        shape = `${extended === undefined ? "" : `extends ${extended.trim()} `}{ ${body} }`;
+      } else if (end === "=") shape = split(code.slice(at), ";")[0] ?? "";
+      else continue;
+      shapes.set(name, shape.replaceAll(/\s+/g, " ").trim());
+    }
+  }
+  return shapes;
+}
+
+/** The text of `defineProps<…>()` and `defineEmits<…>()` of a component source: where its types are named. */
+function declaredTypes(source: string): string {
+  return ["defineProps<", "defineEmits<"]
+    .map((marker) => {
+      const at = source.indexOf(marker);
+      return at < 0 ? "" : balanced(source, { start: at + marker.length - 1, open: "<", close: ">" });
+    })
+    .join(" ");
+}
+
+/** Name -> shape of every exported type that a prop or an event of the components `names` refers to, also through the shapes. */
+export function typeShapes(names: string[]): Record<string, string> {
+  const shapes = exportedShapes();
+  const found = new Map<string, string>();
+  const visit = (text: string): void => {
+    for (const word of text.match(/\b[A-Z][\w$]*/g) ?? []) {
+      const shape = shapes.get(word);
+      if (shape === undefined || found.has(word)) continue;
+      found.set(word, shape);
+      visit(shape);
+    }
+  };
+  for (const name of names) visit(declaredTypes(sources[`../src/${name}.vue`] ?? ""));
+  return Object.fromEntries([...found].sort(([a], [b]) => a.localeCompare(b)));
 }

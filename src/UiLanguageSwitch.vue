@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, inject } from "vue";
 
 import ChoiceControl from "./theme/ChoiceControl.vue";
 import type { ChoiceOption } from "./theme/ChoiceControl.vue";
 import { ICON_TRANSLATE } from "./theme/icons";
 import type { LocaleOption } from "./locale/locale";
 import { localeDirection, shortLocaleName } from "./locale/locale";
-import { useLocaleText } from "./locale/localeText";
+import { DEFAULT_LOCALE_TEXT, uiLocaleConfigKey } from "./locale/localeText";
 
 /**
  * Pick the language from `locales` (`{ code, label, short?, flag?, dir? }`; label in its own language), bound with
@@ -19,7 +19,8 @@ import { useLocaleText } from "./locale/localeText";
  * native name always stays, and an option without a region (or one the lib cannot draw) shows none: a language is not a
  * country, so the app opts in and chooses (see docs/decisions/0001-language-picker.md). The short name is `short`, else the first three
  * letters of the label. Use with `useLocale`. The caption and the filter texts come from `uiLocaleConfigKey` or the
- * `label` prop. `compact` hides the segmented caption visually (it stays the group's legend for screen readers).
+ * `label` prop (a getter or reactive `text`
+ * in the config follows a language change). Test ids: `language-switch` and `language-switch-<code>`. `compact` hides the segmented caption visually (it stays the group's legend for screen readers).
  */
 const props = withDefaults(
   defineProps<{
@@ -37,8 +38,10 @@ const props = withDefaults(
   { compact: false, variant: "menu", flags: false, segmentedMax: 4, searchMin: 12, searchable: "auto" },
 );
 const model = defineModel<string>({ required: true });
-const injected = useLocaleText();
-const caption = computed(() => props.label ?? injected.label);
+// The config is read inside the computed, so a reactive or getter `text` follows a language change.
+const config = inject(uiLocaleConfigKey, {});
+const texts = computed(() => ({ ...DEFAULT_LOCALE_TEXT, ...config.text }));
+const caption = computed(() => props.label ?? texts.value.label);
 const resolved = computed<"menu" | "segmented">(() =>
   props.variant === "auto" ? (props.locales.length <= props.segmentedMax ? "segmented" : "menu") : props.variant,
 );
@@ -72,7 +75,8 @@ const options = computed<ChoiceOption<string>[]>(() =>
     button-text
     :flags="flags"
     :searchable="withFilter"
-    :filter-label="injected.filter"
-    :no-match-text="injected.noMatch"
+    :filter-label="texts.filter"
+    :no-match-text="texts.noMatch"
+    test-id="language-switch"
   />
 </template>

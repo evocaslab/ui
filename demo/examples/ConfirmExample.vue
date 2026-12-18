@@ -6,6 +6,7 @@ import { UiConfirmDialog, UiConfirmHost, useConfirm } from "@evocaslab/ui";
 const { confirm } = useConfirm();
 const answer = ref("No question asked yet.");
 const direct = ref(false);
+const caution = ref(false);
 const work = ref(false);
 const busy = ref(false);
 const failure = ref("");
@@ -46,6 +47,7 @@ async function publish(): Promise<void> {
 <template>
   <button type="button" data-demo-state="confirm-destructive" @click="remove">Delete (Cancel is focused)</button>
   <button type="button" @click="publish">Publish (Confirm is focused)</button>
+  <button type="button" @click="caution = true">Warning tone (risky, not destructive; Cancel is focused)</button>
   <button type="button" @click="direct = true">The dialog on its own</button>
   <button type="button" data-demo-state="confirm-busy-error" @click="work = true">With fields, busy and error</button>
   <button type="button" @click="typed = true">Type the name to confirm</button>
@@ -78,6 +80,15 @@ async function publish(): Promise<void> {
   <UiConfirmDialog v-model="unsaved" title="Edit note" confirm-label="Save" :guard="leaveEditor" @confirm="answer = 'Note saved.'" @cancel="answer = 'Note discarded.'">
     <label>Note <input v-model="note" /></label>
   </UiConfirmDialog>
+  <UiConfirmDialog
+    v-model="caution"
+    title="Change the shared rate?"
+    message="Every team that uses it sees the new value."
+    confirm-label="Change rate"
+    warning
+    @confirm="answer = 'Rate changed.'"
+    @cancel="answer = 'Rate kept.'"
+  />
   <UiConfirmDialog v-model="direct" title="Archive list?" target="Lists / 2020" confirm-label="Archive" @confirm="answer = 'Archived.'" @cancel="answer = 'Not archived.'" />
   <UiConfirmDialog
     v-model="work"

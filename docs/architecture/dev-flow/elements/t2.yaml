@@ -2,6 +2,6 @@ id: t2
 kind: container
 name: "T2 landing: PR check, jobs scope + checks + smoke, required check gate"
 parent: ui
-tech: "GitHub Actions"
+tech: "GitHub Actions (jobs run in the pinned Playwright image)"
 sources:
   - {kind: file, ref: .github/workflows/check.yml}

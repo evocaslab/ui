@@ -29,7 +29,7 @@ static_twin: none
 alternatives_rejected:
   - { option: "blocking paste", reason: "it breaks password managers" }
 sources:
-  - https://github.com/evocaslab/hq/blob/main/practices/form-fields.md
+  - the org's form-fields practice
 ---
 
 Use it for entering a password or another secret such as a key. Where a person creates a new password with rules to

@@ -1,0 +1,40 @@
+.ui-chip-filter { display: grid; gap: 0.5rem; max-width: 100%; }
+.ui-chip-filter__tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.ui-chip-filter__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.ui-chip-filter .ui-chip-filter__tab,
+.ui-chip-filter .ui-chip-filter__chip {
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 0 0.875rem;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.ui-chip-filter .ui-chip-filter__tab { border-color: transparent; border-radius: var(--ui-control-radius, 0.5rem); }
+.ui-chip-filter .ui-chip-filter__tab[aria-selected="true"] {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.ui-chip-filter .ui-chip-filter__chip[aria-pressed="true"] {
+  font-weight: 600;
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+.ui-chip-filter .ui-chip-filter__tab:focus-visible,
+.ui-chip-filter .ui-chip-filter__chip:focus-visible {
+  outline: var(--focus-ring, 2px solid currentColor);
+  outline-offset: var(--focus-offset, 2px);
+}
+/* The detail line keeps its height so tapping a chip does not shift what is below it. */
+.ui-chip-filter__detail { margin: 0; min-height: 1.5em; }
+@media (forced-colors: active) {
+  .ui-chip-filter .ui-chip-filter__tab[aria-selected="true"],
+  .ui-chip-filter .ui-chip-filter__chip[aria-pressed="true"] { background: SelectedItem; color: SelectedItemText; }
+}

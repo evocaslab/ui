@@ -67,6 +67,49 @@ describe("UiBrand", () => {
     await clean();
   });
 
+  it("lets the name slot draw the name, hidden visually but kept when collapsed", async () => {
+    const wordmark = () => h("b", { class: "wordmark" }, "LAB");
+    const brand = mountAttached(UiBrand, { props: { name: "Lab App" }, slots: { logo, name: wordmark } });
+    expect(brand.find(".ui-brand__name .wordmark").text()).toBe("LAB");
+    expect(brand.text()).not.toContain("Lab App");
+    const rail = mountAttached(UiBrand, { props: { name: "Lab App", collapsed: true }, slots: { logo, name: wordmark } });
+    expect(rail.find(".ui-brand__name").classes()).toContain("ui-sr");
+    expect(rail.find(".ui-brand__name .wordmark").exists()).toBe(true);
+    await clean();
+  });
+
+  it("with the loader off keeps the app's own mark and only sets aria-busy while busy", async () => {
+    const brand = mountAttached(UiBrand, { props: { name: "Lab App", loader: false, busy: true }, slots: { logo } });
+    expect(brand.find(".ui-logo-loader").exists()).toBe(false);
+    expect(brand.find(".ui-brand__logo svg").exists()).toBe(true);
+    expect(brand.find(".ui-brand").attributes("aria-busy")).toBe("true");
+    const idle = mountAttached(UiBrand, { props: { name: "Lab App", loader: false }, slots: { logo } });
+    expect(idle.find(".ui-brand").attributes("aria-busy")).toBeUndefined();
+    await clean();
+  });
+
+  it("in wordmark mode shows the logo only and keeps the name as its text alternative", async () => {
+    const brand = mountAttached(UiBrand, { props: { name: "Lab App", tagline: "Reports", env: "dev", wordmark: true }, slots: { logo } });
+    expect(brand.find(".ui-brand__name").classes()).toContain("ui-sr");
+    expect(brand.find(".ui-brand__name").text()).toBe("Lab App");
+    expect(brand.find(".ui-brand__tagline").classes()).toContain("ui-sr");
+    expect(brand.find(".ui-brand__env").classes()).not.toContain("ui-sr");
+    expect(brand.find(".ui-brand__logo").attributes("style")).toContain("height: 2rem");
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const css = readFileSync(resolve(process.cwd(), "src/shell/shell.css"), "utf8");
+    expect(css).toContain("max-width: min(100%, var(--ui-brand-wordmark-max, 12rem))");
+    await clean();
+  });
+
+  it("announces a busy wordmark without the square loader", async () => {
+    const brand = mountAttached(UiBrand, { props: { name: "Lab App", wordmark: true, busy: true }, slots: { logo } });
+    expect(brand.find(".ui-logo-loader").exists()).toBe(false);
+    expect(brand.find(".ui-brand__logo").classes()).toContain("ui-brand__logo--busy");
+    expect(brand.find("[role=status]").text()).toContain("Loading");
+    await clean();
+  });
+
   it("wraps the logo in the loader while busy", async () => {
     const brand = mountAttached(UiBrand, { props: { name: "Lab App", busy: true }, slots: { logo } });
     expect(brand.find("[role=status]").text()).toContain("Loading");

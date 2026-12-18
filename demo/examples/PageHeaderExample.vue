@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { UiPageHeader, usePageTitle } from "@evocaslab/ui";
+import { PAGE_TEXT_UK, UiPageHeader, usePageTitle } from "@evocaslab/ui";
 
 const crumbs = [{ label: "Home", to: "/" }, { label: "Reports", to: "/reports" }, { label: "Weekly report" }];
 const help = {
@@ -28,4 +28,6 @@ usePageTitle(title, { suffix: "Demo app" });
     <template #actions><button type="button" @click="title = title + '!'">Rename</button></template>
   </UiPageHeader>
   <p>Navigated to: {{ where }}. The browser tab title is now "{{ title }} – Demo app".</p>
+  <!-- Ukrainian header and save texts: `app.provide(uiPageConfigKey, { text: PAGE_TEXT_UK })`. -->
+  <p lang="uk">{{ PAGE_TEXT_UK.breadcrumbs }} · {{ PAGE_TEXT_UK.saved }}</p>
 </template>

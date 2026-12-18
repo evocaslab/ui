@@ -1,5 +1,5 @@
 import vue from "@vitejs/plugin-vue";
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 
@@ -67,19 +67,50 @@ const siteHead: Plugin = {
         ],
 };
 
+// `llms.txt` (what the library is, for agents) and `sitemap.xml` for the public site. The pages are hash routes, so the
+// sitemap lists the one URL a crawler can fetch. Local builds and the dev server emit neither.
+const siteFiles: Plugin = {
+  name: "ui-demo-site-files",
+  apply: "build",
+  generateBundle() {
+    if (siteUrl === "") return;
+    const llms = [
+      "# @evocaslab/ui",
+      "",
+      "> Shared Vue components and helpers for evocaslab apps: app shell, lists, forms and dialogs, with keyboard and",
+      "> accessibility notes. Install by tag: pnpm add github:evocaslab/ui#vX.Y.Z",
+      "",
+      `- [Components and guides](${siteUrl})`,
+      `- [Component catalog as JSON](${siteUrl}components.json): every component with purpose, props, emits, slots and`,
+      "  composition hints (`useInsteadOf`, `neverCombineWith`); read it before writing a screen part",
+      "- [Component catalog as text](https://github.com/evocaslab/ui/blob/main/docs/components.md)",
+      "- [Design rules](https://github.com/evocaslab/ui/blob/main/DESIGN.md)",
+      "- [Agent skill](https://github.com/evocaslab/ui/blob/main/skills/ui/SKILL.md)",
+      "- [Source and changelog](https://github.com/evocaslab/ui)",
+      "- [All evocaslab docs](https://docs.evocaslab.com/)",
+      "",
+    ].join("\n");
+    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${siteUrl}</loc></url>\n</urlset>\n`;
+    this.emitFile({ type: "asset", fileName: "llms.txt", source: llms });
+    this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap });
+    this.emitFile({ type: "asset", fileName: "components.json", source: readFileSync(here("../docs/components.json"), "utf8") });
+  },
+};
+
 // The demo imports the library as a consumer does ("@evocaslab/ui"), straight from the sources.
 export default defineConfig({
   root: here("."),
   base: "./",
-  plugins: [highlightPlugin(), vue(), stamp.plugin, siteHead, themeInitPlugin],
+  plugins: [highlightPlugin(), vue(), stamp.plugin, siteHead, siteFiles, themeInitPlugin],
   // The `?data=worst|empty|one` switch (demo/data/index.ts) is a dev and test aid: the public site is built without it.
   define: { ...stamp.define, __DEMO_DATA_SWITCH__: JSON.stringify(siteUrl === "") },
-  resolve: { alias: { "@evocaslab/ui": here("../src/index.ts") } },
+  // The longer name first: an alias also matches the paths under it.
+  resolve: { alias: { "@evocaslab/ui/map": here("../src/map/index.ts"), "@evocaslab/ui": here("../src/index.ts") } },
   // A worktree's node_modules may be a link into another checkout: let the dev server serve the real path
   // (the icon font is a file there), or Vite answers 403 and every icon is blank.
   server: { fs: { allow: [here(".."), realpathSync(here("../node_modules"))] } },
   // Pre-bundle every bare import up front: a dependency found while a page loads makes Vite re-optimize and reload
   // the page, and a test that was waiting for `.v-main` then times out (the phone-width flake).
-  optimizeDeps: { include: ["vue", "vue-router", "vuetify", "vuetify/components", "vuetify/directives"] },
+  optimizeDeps: { include: ["vue", "vue-router", "vuetify", "vuetify/components", "vuetify/directives", "leaflet"] },
   build: { outDir: here("../dist-demo"), emptyOutDir: true },
 });

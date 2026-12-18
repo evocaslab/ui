@@ -1,6 +1,6 @@
 import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
-import { nextTick } from "vue";
+import { defineComponent, nextTick, ref } from "vue";
 
 import { UiServerOlderNotice, UiTotpSetup } from "../src";
 import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
@@ -27,6 +27,32 @@ describe("UiTotpSetup", () => {
     expect(w.emitted("submit")).toHaveLength(1);
     expect(w.emitted("update:code")?.at(-1)).toEqual(["123456"]);
     expect((await axe.run(w.element as HTMLElement, axeOptions)).violations).toEqual([]);
+  });
+
+  it("bare: no form and no button, the code still reaches v-model, and a host form submits it", async () => {
+    const submitted: string[] = [];
+    const host = defineComponent({
+      components: { UiTotpSetup },
+      setup() {
+        const code = ref("");
+        const onSubmit = () => submitted.push(code.value);
+        return { code, onSubmit, QR };
+      },
+      template: '<form @submit.prevent="onSubmit"><UiTotpSetup v-model:code="code" bare :qr-svg="QR" secret="S" /><button type="submit">Go</button></form>',
+    });
+    const w = mountAttached(host, { global });
+    expect(w.findAll("form")).toHaveLength(1);
+    expect(w.findAll("button[type=submit]")).toHaveLength(1);
+    expect(w.find(".ui-totp").element.tagName).toBe("DIV");
+    await w.find("input").setValue("123456");
+    await w.find("form").trigger("submit");
+    expect(submitted).toEqual(["123456"]);
+    expect((await axe.run(w.element as HTMLElement, axeOptions)).violations).toEqual([]);
+    const alone = mountAttached(UiTotpSetup, { props: { qrSvg: QR, secret: "S", bare: true }, global });
+    expect(alone.find("form").exists()).toBe(false);
+    expect(alone.find("button[type=submit]").exists()).toBe(false);
+    await alone.find("input").setValue("123456");
+    expect(alone.emitted("update:code")?.at(-1)).toEqual(["123456"]);
   });
 
   it("is busy and blocked while busy, and shows the error as text", async () => {

@@ -12,7 +12,7 @@ assets is `brand.yaml`. This page lists the files.
 | `logo-mark.svg`, `logo-mark-mono.svg` | The mark alone, in colour and in one colour. |
 | `favicon.svg` | Browser icon. |
 | `fonts/` | Inter (OFL-1.1), Latin and Cyrillic, self-hosted. |
-| `generated/` | Output of `brandkit build` (tokens, dark mark, manifest); never edit by hand. |
+| `generated/` | Output of `brandforge build` (tokens, dark mark, manifest); never edit by hand. |
 
 ## In the README
 

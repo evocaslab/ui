@@ -98,6 +98,26 @@ export interface ListText {
   defaultView: string;
   /** Toast after removing the default view; `{from}` is the removed one, `{to}` the new default. */
   defaultMoved: string;
+  /** The "Manage views" dialog; `{n}` is a view's name. */
+  manageViews: string;
+  rename: string;
+  duplicate: string;
+  renameView: string;
+  duplicateView: string;
+  newViewName: string;
+  viewNameTaken: string;
+  /** The name a copy starts with. */
+  copyName: string;
+  viewRemoved: string;
+  viewDuplicated: string;
+  viewRenamed: string;
+  /** Said after a move; `{i}` is the new place, `{total}` the count. */
+  viewMoved: string;
+  viewScope: string;
+  scopePrivate: string;
+  scopeShared: string;
+  viewSharedBy: string;
+  viewReadOnly: string;
   resetToDefault: string;
   droppedFilters: string;
   updateView: string;
@@ -345,6 +365,23 @@ export const DEFAULT_LIST_TEXT: ListText = {
   clearDefaultView: "Stop using {n} as default",
   defaultView: "Default view",
   defaultMoved: "{from} was the default view; {to} is now the default",
+  manageViews: "Manage views",
+  rename: "Rename",
+  duplicate: "Duplicate",
+  renameView: "Rename view {n}",
+  duplicateView: "Duplicate view {n}",
+  newViewName: "New name for {n}",
+  viewNameTaken: "A view named {n} already exists",
+  copyName: "{n} (copy)",
+  viewRemoved: "View {n} removed",
+  viewDuplicated: "Copy {n} added",
+  viewRenamed: "Renamed to {n}",
+  viewMoved: "{n}: position {i} of {total}",
+  viewScope: "Who can see {n}",
+  scopePrivate: "Only me",
+  scopeShared: "Shared: {target}",
+  viewSharedBy: "Shared by {owner}",
+  viewReadOnly: "{n} is shared by {owner} and read-only. Save under another name.",
   resetToDefault: "Reset to default",
   droppedFilters: "{count} filter value(s) from {n} no longer exist and were left out.",
   updateView: "Update view",

@@ -515,7 +515,7 @@ function onSelect(row: R, event: MouseEvent): void {
               scope="col"
               :data-key="column.key"
               :data-stick="stickOf(column.key)"
-              :class="{ 'ui-list__th--resize': resizable }"
+              :class="{ 'ui-list__th--resize': resizable, 'ui-list__end': column.align === 'end' }"
               :aria-sort="column.sortable ? sortState(column.key) : undefined"
               :style="cellStyle(column.key, true)"
             >
@@ -588,7 +588,7 @@ function onSelect(row: R, event: MouseEvent): void {
                 <span aria-hidden="true">{{ isExpanded(id(row)) ? "▾" : "▸" }}</span>
               </button>
             </td>
-            <td v-for="column in columns" :key="column.key" :data-stick="stickOf(column.key)" :style="cellStyle(column.key, false)" :title="rowHeight === 'compact' ? cell(row, column) : undefined">
+            <td v-for="column in columns" :key="column.key" :class="{ 'ui-list__end': column.align === 'end' }" :data-stick="stickOf(column.key)" :style="cellStyle(column.key, false)" :title="rowHeight === 'compact' ? cell(row, column) : undefined">
               <ListCellEdit v-if="column.edit" :list="list" :row="row" :column="column" :name="name(row)">
                 <slot name="cell" :row="row" :column="column"><template v-for="(part, n) in parts(row, column)" :key="n"><mark v-if="part.match" class="ui-list__mark">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template></slot>
               </ListCellEdit>

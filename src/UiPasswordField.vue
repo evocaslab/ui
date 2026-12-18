@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref, useAttrs } from "vue";
 
 import { EYE_ICON, EYE_OFF_ICON } from "./forms/fieldKinds";
 import { useShellText } from "./shell/shellText";
+import type { UiFieldRule } from "./forms/useFieldRules";
 import UiTextField from "./UiTextField.vue";
 
 defineOptions({ inheritAttrs: false });
@@ -13,8 +14,18 @@ defineOptions({ inheritAttrs: false });
  * password"), at least 44 px wide, and the value hides again on Enter and when the surrounding form is submitted. Paste
  * is never blocked. `autocomplete` is `current-password` for a sign-in; pass `autocomplete="new-password"` when the user
  * creates or changes one. Same props, attributes and CSS variables as `UiTextField`. Texts come from `uiShellConfigKey`.
+ * `rules` and `validateOn` work as on `UiTextField`: inside a `<v-form>` the field registers with it, and `validate()` and
+ * `resetValidation()` are exposed.
  */
-defineProps<{ label: string; hint?: string | undefined; error?: string | undefined; errors?: string[] | undefined; icon?: string | undefined }>();
+defineProps<{
+  label: string;
+  hint?: string | undefined;
+  error?: string | undefined;
+  errors?: string[] | undefined;
+  icon?: string | undefined;
+  rules?: readonly UiFieldRule<string>[] | undefined;
+  validateOn?: string | undefined;
+}>();
 const model = defineModel<string>({ default: "" });
 const attrs = useAttrs();
 const text = useShellText();
@@ -24,6 +35,10 @@ let form: HTMLFormElement | null = null;
 const hide = () => {
   shown.value = false;
 };
+defineExpose({
+  validate: (): Promise<string[]> => root.value?.validate() ?? Promise.resolve([]),
+  resetValidation: (): Promise<void> => root.value?.resetValidation() ?? Promise.resolve(),
+});
 
 onMounted(() => {
   form = (root.value?.$el as HTMLElement | undefined)?.closest("form") ?? null;
@@ -42,6 +57,8 @@ onBeforeUnmount(() => form?.removeEventListener("submit", hide));
     :error="error"
     :errors="errors"
     :icon="icon"
+    :rules="rules"
+    :validate-on="validateOn"
     v-bind="{ ...attrs, type: shown ? 'text' : 'password' }"
     @keydown.enter="hide"
   >

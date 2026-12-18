@@ -29,6 +29,14 @@ describe("UiSecurityPanel", () => {
     expect(panel.findAll(".ui-codes__code")).toHaveLength(2);
   });
 
+  it("leaves the sessions card out with show-sessions false, and Rename out with renamable false", () => {
+    const panel = mountAttached(UiSecurityPanel, { props: { ...full, showSessions: false, renamable: false } });
+    expect(panel.findAll(".ui-settings-card__title").map((title) => title.text())).toEqual(["Ways to sign in", "Recovery codes"]);
+    expect(panel.find("[data-testid=sec-sessions]").exists()).toBe(false);
+    expect(panel.find("[data-rename]").exists()).toBe(false);
+    expect(mountAttached(UiSecurityPanel, { props: full }).find("[data-rename]").exists()).toBe(true);
+  });
+
   it("each slot replaces its section's content", () => {
     const panel = mountAttached(UiSecurityPanel, {
       props: full,
@@ -89,6 +97,37 @@ describe("UiSecurityPanel", () => {
     expect(order.every((index) => index >= 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(new Set(order).size).toBe(4);
+  });
+
+  it("shows a method set up with an unknown date as Set up, with no date and a Remove button", async () => {
+    const panel = mountAttached(UiSecurityPanel, { props: { ...full, methods: [{ id: "totp", label: "Authenticator app", created: true }], locale: "en" } });
+    const row = panel.get("[data-testid=method-row]");
+    expect(row.text()).toContain("Set up");
+    expect(row.text()).not.toMatch(/added|Not set up/iu);
+    expect(row.find("[data-testid=method-remove]").exists()).toBe(true);
+    expect(row.find("[data-testid=method-setup]").exists()).toBe(false);
+    expect(await axe.run(panel.element as HTMLElement, axeOptions).then((r) => r.violations)).toEqual([]);
+  });
+
+  it("shows the number of unused recovery codes without the codes, and nothing when it is not given", async () => {
+    const mount = (left: number | undefined) => mountAttached(UiSecurityPanel, { props: { ...full, recoveryCodes: [], recoveryCodesLeft: left } });
+    const panel = mount(7);
+    expect(panel.get("[data-testid=sec-recovery-left]").text()).toBe("Unused recovery codes: 7");
+    expect(panel.find(".ui-codes__code").exists()).toBe(false);
+    expect(mount(0).get("[data-testid=sec-recovery-left]").text()).toBe("Unused recovery codes: 0");
+    expect(mount(undefined).find("[data-testid=sec-recovery-left]").exists()).toBe(false);
+    expect(await axe.run(panel.element as HTMLElement, axeOptions).then((r) => r.violations)).toEqual([]);
+  });
+
+  it("emits revoke-others from a Sign out all other devices button, only when another device is listed", async () => {
+    const panel = mountAttached(UiSecurityPanel, { props: full });
+    await panel.get("[data-testid=sessions-revoke-others]").trigger("click");
+    expect(panel.emitted("revokeOthers")).toHaveLength(1);
+    const onlyCurrent = mountAttached(UiSecurityPanel, { props: { ...full, sessions: [{ id: "s1", label: "Firefox", current: true }] } });
+    expect(onlyCurrent.find("[data-testid=sessions-revoke-others]").exists()).toBe(false);
+    const busy = mountAttached(UiSecurityPanel, { props: { ...full, busy: true } });
+    expect(busy.get("[data-testid=sessions-revoke-others]").attributes("disabled")).toBeDefined();
+    expect(await axe.run(panel.element as HTMLElement, axeOptions).then((r) => r.violations)).toEqual([]);
   });
 
   it("passes axe, filled and empty", async () => {

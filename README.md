@@ -23,21 +23,23 @@ keyboard and screen-reader behaviour tested on every component, light and dark t
 with or without Vuetify (a peer dependency). Docs and a live page per component: <https://docs.evocaslab.com/ui/>.
 
 evocaslab shared Vue package. One component. Every app. Brand kit (mission, vision, voice, mark, colours):
-[brand/BRAND.md](brand/BRAND.md); check it with `brandkit check . --strict` (from the brandkit tool). Rules for libraries: HQ
-[shared-libraries](https://github.com/evocaslab/hq/blob/main/practices/shared-libraries.md).
+[brand/BRAND.md](brand/BRAND.md); check it with `brandforge check . --strict`
+([brandforge](https://github.com/evocaslab/brandforge)).
 
 ## Install
 
 A git dependency pinned to an exact tag, never a range or a branch (the lockfile diff is the upgrade):
 
 ```bash
-pnpm add github:evocaslab/ui#v0.67.0
+pnpm add github:evocaslab/ui#v0.70.0
 ```
 
 First steps (setup, a first component, upgrading): [getting started](https://docs.evocaslab.com/ui/#/getting-started)
-on the hosted demo. The package is not on a registry yet.
+on the hosted demo. From the first npm release the package is also `pnpm add @evocaslab/ui@<version>`
+(exact version); until then use the git tag.
 
-`vue` and `vuetify` are peer dependencies: the consumer's single copy is used. The package ships TypeScript and
+`vue` and `vuetify` are peer dependencies: the consumer's single copy is used (`leaflet` too, only for
+`@evocaslab/ui/map`). The package ships TypeScript and
 `.vue` sources (`exports` points at `src/index.ts`), so the consumer's Vite compiles them; there is no `dist/`.
 CI runs the gate (`.github/workflows/check.yml`, once a day through `nightly.yml`), a tag build (`.github/workflows/release.yml`, no publish step) and
 the docs site (`.github/workflows/pages.yml`, below).
@@ -51,12 +53,14 @@ One package, separate `exports` entries; each is imported alone and pulls nothin
 | --- | --- | --- |
 | `@evocaslab/ui` | the Vue components and composables | `vue` (peer), `vuetify` and `vue-router` (optional peers) |
 | `@evocaslab/ui/chart` | `UiChart.vue` (inside `UiChartFrame`) | the root's peers, chart core |
+| `@evocaslab/ui/map` | `UiMap` and `UiPointPicker` over the app's own raster tiles ([choice of library](docs/design/map-picker.md)) | the root's peers, `leaflet` (optional peer; `@types/leaflet` to type-check) |
 | `@evocaslab/ui/chart/core` | pure chart renderer: spec and rows in, SVG and table HTML out | nothing (no Vue, no DOM) |
 | `@evocaslab/ui/static/ui.css`, `/static/ui.js`, `/static/manifest.json` | the framework-free static layer | nothing |
-| `@evocaslab/ui/static/chart.js`, `/static/chart.css` | `<ui-chart>`: a server-drawn chart made interactive, no framework | nothing |
+| `@evocaslab/ui/static/chart.js`, `/static/chart.css` | `<ui-chart>`: a server-drawn chart made interactive, no framework; time-range buttons, hidden text table, bar click lists a period | nothing |
+| `@evocaslab/ui/static/tokens.css`, `/static/parts.css`, `/static/parts.js` | framework-free design tokens, `.ui-card`, `<ui-badge>` with tooltip, `<ui-chips>` filter chips | nothing |
 | `@evocaslab/ui/focus.css` | the shared focus ring | nothing |
 
-Not there yet: generated `tokens.css`, `tokens.json` and `base.css` (backlog `B-261206-ui-tokens-and-base-entries`).
+Not there yet: generated `tokens.css`, `tokens.json` and `base.css`.
 
 ## Where it runs
 
@@ -65,8 +69,8 @@ No CDN or network is needed at run time, but the consumer bundles its own fonts 
 
 | Place | Constraints | Example or test |
 | --- | --- | --- |
-| Web pages and apps (Vite + Vue 3) | Pin a tag (Install); `vue` and `vuetify` are the app's single copies. | The demo and [docs site](https://docs.evocaslab.com/ui/); the HQ web app (`web/hq` in [evocaslab/hq](https://github.com/evocaslab/hq)) |
-| Tauri 2 desktop GUI | WebKitGTK (Linux), WebView2 (Windows), WKWebView (macOS): no CDN, fonts bundled; the backend is the shell's `invoke`. | A private desktop app pins a tag; `createBackendCall` and `useFileDrop` (Desktop app pieces below), `tests/appPieces.test.ts` |
+| Web pages and apps (Vite + Vue 3) | Pin a tag (Install); `vue` and `vuetify` are the app's single copies. | The demo and [docs site](https://docs.evocaslab.com/ui/) |
+| Tauri 2 desktop GUI | WebKitGTK (Linux), WebView2 (Windows), WKWebView (macOS): no CDN, fonts bundled; the backend is the shell's `invoke`. | `createBackendCall` and `useFileDrop` (Desktop app pieces below), `tests/appPieces.test.ts` |
 | Offline single-file HTML (reports, generated sites) | No Vue at all: the framework-free language picker, its CSS and JS inlined, under 2 KB of script. | [docs/static-language-picker.md](docs/static-language-picker.md), `tests/staticLanguagePicker.test.ts` |
 | Offline single-file HTML with Vue components | One inlined bundle (a single-file Vite plugin); fonts and icons as data URLs. | Not tried yet |
 | WXT browser extensions (MV3) | The extension CSP forbids remote code and `eval`: SFCs are precompiled, so the runtime-only Vue build is enough; popups are narrow. | Not tried yet |
@@ -83,6 +87,8 @@ public docs site <https://docs.evocaslab.com/ui/> (start with `#/getting-started
 required), events and slots, and the keyboard and accessibility notes. Copy-paste snippets are in
 [docs/examples.md](docs/examples.md): an index of every page with its exports, then a usage snippet for each. Both are
 generated (`just demo-docs`) and a test fails when they are stale. The snippets below show only a few.
+
+Forms that validate with `rules` arrays and `v-form`: [docs/form-rules.md](docs/form-rules.md).
 
 Reviewing a screen built with the package: cite the [UX checklist](docs/ux-checklist.md) (keyboard, focus, 375 px, states, uk, dark, motion).
 
@@ -121,14 +127,14 @@ import { UiAccordion, UiCollapsible } from "@evocaslab/ui";
   one height transition switched off by `prefers-reduced-motion`. Screen specs in a consumer click
   `.ui-collapsible__trigger`.
 
-Built-in practice tests (`tests/collapsible.test.ts`) follow
-[HQ collapsibles](https://github.com/evocaslab/hq/blob/main/practices/collapsibles.md): axe, button/region ARIA link,
+Built-in practice tests (`tests/collapsible.test.ts`) cover: axe, button/region ARIA link,
 inert collapsed region, heading structure, reveal without auto-close, persistence fallbacks, reduced-motion rule.
 
 ## Use with AI agents
 
 The package ships what a coding agent needs to use it: the typed exports (`src/index.ts`), the catalog
-[docs/components.md](docs/components.md) (props, events, slots, keyboard and a11y notes), snippets in
+[docs/components.md](docs/components.md) (props, events, slots, keyboard and a11y notes) and the same catalog as data,
+[docs/components.json](docs/components.json), snippets in
 [docs/examples.md](docs/examples.md), the look rules in [DESIGN.md](DESIGN.md) and one skill,
 [skills/ui/SKILL.md](skills/ui/SKILL.md) (Agent Skills format, no scripts). Needs `@evocaslab/ui` 0.38 or newer.
 
@@ -180,7 +186,8 @@ const uninstall = installDialogStandIns(); // Escape on the document then fires 
 
 An app with plain Vue 3 (no Vuetify, no vue-router), such as a Tauri desktop app, imports from this entry:
 `UiStatusBar`, `UiActivityLog`, `createActivityLog`, `activityText`, `DEFAULT_ACTIVITY_LABELS`, `UiToastHost`,
-`createToasts`, `useToasts`, `UiCopyButton`, `copyText` and their types. `tests/activityEntry.test.ts` fails when any
+`createToasts`, `useToasts`, `UiCopyButton`, `copyText`, `UiTabs`, `UiAboutPanel`, `UiLoadSection`, `UiErrorSnack`
+and their types. Bind `UiTabs` to a local ref with `v-model`. `tests/activityEntry.test.ts` fails when any
 file it reaches imports `vuetify` or `vue-router`.
 
 ```ts
@@ -191,6 +198,33 @@ log.push({ level: "error", source: "Login", message: "Could not sign in", detail
 ```
 
 The status bar is not pinned by itself: put it in a wrapper with `position: sticky; bottom: 0` where the app wants it.
+
+There is no separate inline error component: `UiLoadSection` is already the inline alert, and what belongs in the
+details differs per app. For an inline error with Retry, put expandable details in the `hint` slot of `UiLoadSection`. The app supplies
+safe diagnostic text because only it knows which fields may contain secrets. For errors without a retry action,
+keep the same disclosure in the app's own inline alert. `UiErrorSnack` floats at the bottom of the screen.
+
+```vue
+<script setup lang="ts">
+import { UiCopyButton, UiLoadSection } from "@evocaslab/ui/activity";
+
+defineProps<{ pending: boolean; message: string; detail: string }>();
+defineEmits<{ retry: [] }>();
+</script>
+
+<template>
+  <UiLoadSection label="Inbox" :pending="pending" :error="message" @retry="$emit('retry')">
+    <template #hint>
+      <details v-if="detail">
+        <summary style="min-height: 44px">Technical details</summary>
+        <pre style="white-space: pre-wrap; overflow-wrap: anywhere">{{ detail }}</pre>
+        <UiCopyButton :value="detail" label="technical details" text="Copy" show-error />
+      </details>
+    </template>
+    <slot />
+  </UiLoadSection>
+</template>
+```
 
 ## Desktop app pieces (Tauri or browser)
 
@@ -224,6 +258,23 @@ const t = createTranslator({ defaults: en, locales: { uk }, locale }); // locale
 t("filesTaken", { count: 3 }); // "{count} files taken"
 ```
 
+## Ukrainian texts and sign-in without Vuetify
+
+English is the default. Ukrainian sets ship for the shell and password texts, the page header texts and the list texts;
+provide them once at the root and set `<html lang="uk">`, which picks the plural forms:
+
+```ts
+import { LIST_TEXT_UK, PAGE_TEXT_UK, SHELL_TEXT_UK, uiListConfigKey, uiPageConfigKey, uiShellConfigKey } from "@evocaslab/ui";
+
+app.provide(uiShellConfigKey, { text: SHELL_TEXT_UK });
+app.provide(uiPageConfigKey, { text: PAGE_TEXT_UK }); // also the save states of UiChangePasswordForm
+app.provide(uiListConfigKey, { text: LIST_TEXT_UK });
+```
+
+`UiAuthCard`, `UiSignInFlow` and its steps **need Vuetify** and will not work without it. `UiSignInFlow` also expects
+the second step to take a pending token; an API that wants the same login sent again with the code does not fit it.
+Such an app keeps its own sign-in and register forms. `UiChangePasswordForm` works without Vuetify.
+
 ## Look: `--ui-*` variables
 
 No Vuetify dependency; fields, stat cards and load-section errors follow variables: `--ui-field-border`,
@@ -238,7 +289,7 @@ an ancestor sets a Vuetify-like preset (muted outline, blue focus, card shadow, 
 
 1. Change the tag in the consumer's `package.json` (`#vX.Y.Z`), run `pnpm install`.
 2. Read [CHANGELOG.md](CHANGELOG.md) between the two tags, the **Migration** lines first.
-3. Run the consumer's gate and its compatibility test; if red, stay on the old tag and file an item.
+3. Run your tests; if they fail, stay on the old tag and open an issue.
 
 A fix needed in the library is a branch here and a new patch release, never a local override in the consumer.
 
@@ -248,7 +299,7 @@ A fix needed in the library is a branch here and a new patch release, never a lo
 just setup-all   # tools, hooks (needs Node.js and pnpm)
 just q-fast      # edit loop
 just q-check     # landing gate: vue-tsc, ESLint smell rules, Vitest (with axe a11y checks), browser smoke, script checks
-just q-e2e       # only the browser smoke journeys and the specs mapped to your changed paths
+just q-e2e       # only the browser smoke journeys and the specs mapped to your changed paths (browser in the pinned Docker image)
 just q-e2e-full  # the whole browser suite (about 12 min); also run by CI on main and nightly
 just q-changelog-tags     # released CHANGELOG sections equal their tags (new entries go under Unreleased)
 just q-perf      # list performance: the 10 000-row demo's scroll fps and filter re-render ms (not in the gate)
@@ -309,7 +360,7 @@ Report a vulnerability privately, never in a public issue: [SECURITY.md](SECURIT
 
 ## Needs
 
-Generated from `needs.yaml` (`scripts/needs.py render`).
+Generated from `needs.yaml` (`needs render`).
 
 <!-- needs:begin (generated by scripts/needs.py render; do not edit) -->
 | Need | Contexts | Level | Why |
@@ -325,7 +376,6 @@ Generated from `needs.yaml` (`scripts/needs.py render`).
 | `chromium` (data) | develop, test (phone-width) | required | the Playwright checks (q-check smoke, q-e2e-full, e2e/) run the built demo in Chromium |
 | `chromium (ci)` (data) | ci (phone-width) | required | CI runs the Playwright smoke and full suites; the workflow installs Chromium with its libraries |
 | `libnss3,libnspr4,libasound2t64` (package) | develop, test (phone-width) [linux] | required | Chromium's shared libraries (pnpm exec playwright install-deps chromium) |
-| `fonts-dejavu-core` (package) | develop, test, ci (phone-width) [linux] | required | e2e/visual.css pins the screenshots' text font to DejaVu Sans; another font fails every baseline |
 | `fonts-liberation` (package) | develop, test, ci (phone-width) [linux] | required | Chromium's sans-serif in the pins, shell and filled-fields screenshots (e2e/baseline-font.ts) |
 | `registry.npmjs.org,pypi.org,github.com,cdn.playwright.dev` (network) | develop, test, release | required | the first install, the hook repos, Chromium and pnpm audit need it; later runs work offline |
 <!-- needs:end -->

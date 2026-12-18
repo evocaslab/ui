@@ -13,7 +13,7 @@ import axe from "axe-core";
 const read = (path: string): string => readFileSync(resolve(process.cwd(), path), "utf8");
 const source = read("src/static/chart.js");
 /** The written size number: growth needs a new number here, in `entryBudgets.json` and in docs/static-layer.md. */
-const MAX_BYTES = 32 * 1024;
+const MAX_BYTES = 36 * 1024;
 
 const spec: ChartSpec = {
   kind: "line",
@@ -123,6 +123,145 @@ describe("static chart: element", () => {
   it("passes axe once enhanced", async () => {
     const host = mount();
     const result = await axe.run(host, axeOptions);
+    expect(result.violations.map((v) => v.id)).toEqual([]);
+  });
+});
+
+// B-261210-ui-static-parts-and-live-charts: time-range switch, a visually hidden table, a bar click that lists its period.
+const barSpec: ChartSpec = { kind: "bar", title: "Releases per month", x: { field: "month", label: "Month", type: "category" }, y: { field: "releases", label: "Releases" } };
+const barRows: ChartRow[] = [
+  { month: "2026-09", releases: 2 },
+  { month: "2026-10", releases: 3 },
+  { month: "2026-11", releases: 1 },
+];
+const releases = `<ul id="rel" aria-live="polite"><li data-period="2026-09-02" id="r1">a</li><li data-period="2026-09-21" id="r2">b</li><li data-period="2026-10-08" id="r3">c</li><li data-period="2026-11-14" id="r4">d</li></ul>`;
+
+function figureOf(chartSpec: ChartSpec, chartRows: ChartRow[], attrs: string, extra: string): string {
+  const drawn = renderChart(chartSpec, chartRows, { width: 600, height: 320, idPrefix: "t" });
+  return `<ui-chart${attrs}><figure><figcaption>${chartSpec.title}</figcaption>${extra}<div data-ui-chart-plot>${drawn.svg}</div>
+<details class="ui-chart-data"><summary>Data table</summary>${drawn.table}</details>
+<script type="application/json">${JSON.stringify({ spec: chartSpec, rows: chartRows })}</script></figure></ui-chart>${attrs.includes("data-list") ? releases : ""}`;
+}
+
+function mountWith(html: string): HTMLElement {
+  Object.defineProperty(HTMLElement.prototype, "clientWidth", { configurable: true, get: () => 600 });
+  if (!loaded) {
+    (0, eval)(source);
+    loaded = true;
+  }
+  document.body.innerHTML = html;
+  const host = document.querySelector<HTMLElement>("ui-chart");
+  if (host === null) throw new Error("no ui-chart");
+  return host;
+}
+
+const rangeButtons = `<div class="ui-chart-ranges" role="group" aria-label="Time range"><button type="button" class="ui-chart__btn" data-range="3">Last 3 days</button><button type="button" class="ui-chart__btn" data-range="all" aria-pressed="true">All</button></div>`;
+const longRows: ChartRow[] = Array.from({ length: 10 }, (_, i) => ({ at: `2026-11-${String(i + 1).padStart(2, "0")}`, queue: "main", jobs: i + 1 }));
+const press = (host: HTMLElement, key: string): void => {
+  host.querySelector(".ui-chart-area")?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+};
+const hiddenItems = (): string[] => [...document.querySelectorAll<HTMLElement>("#rel li")].filter((li) => li.hidden).map((li) => li.id);
+
+describe("static chart: time-range switch", () => {
+  it("narrows a time axis to the last N days, shows the pressed state and goes back with All", () => {
+    const host = mountWith(figureOf(spec, longRows, "", rangeButtons));
+    const [last, all] = [...host.querySelectorAll<HTMLButtonElement>("button[data-range]")];
+    expect(all?.getAttribute("aria-pressed")).toBe("true");
+    expect(last?.getAttribute("aria-pressed")).toBe("false");
+    const marks = (): number => host.querySelectorAll("svg circle[data-series]").length;
+    const before = marks();
+    last?.click();
+    expect(last?.getAttribute("aria-pressed")).toBe("true");
+    expect(all?.getAttribute("aria-pressed")).toBe("false");
+    expect(marks()).toBeLessThan(before);
+    all?.click();
+    expect(all?.getAttribute("aria-pressed")).toBe("true");
+    expect(marks()).toBe(before);
+  });
+
+  it("the zoom-out button and the range switch agree", () => {
+    const host = mountWith(figureOf(spec, longRows, "", rangeButtons));
+    const last = host.querySelector<HTMLButtonElement>('button[data-range="3"]');
+    last?.click();
+    const out = [...host.querySelectorAll<HTMLButtonElement>(".ui-chart__btn")].find((b) => b.textContent === "Zoom out");
+    expect(out?.disabled).toBe(false);
+    out?.click();
+    // A custom span matches no preset: none is pressed, and All still resets it.
+    expect(host.querySelector('button[data-range="3"]')?.getAttribute("aria-pressed")).toBe("false");
+    expect(host.querySelector('button[data-range="all"]')?.getAttribute("aria-pressed")).toBe("false");
+    host.querySelector<HTMLButtonElement>('button[data-range="all"]')?.click();
+    expect(out?.disabled).toBe(true);
+  });
+
+  it("is hidden until the chart is enhanced, and on a chart without a time axis", () => {
+    expect(read("src/static/chart.css")).toContain("ui-chart:not([data-ready]) .ui-chart-ranges { display: none; }");
+    const host = mountWith(figureOf(barSpec, barRows, "", rangeButtons));
+    expect(host.querySelector<HTMLButtonElement>("button[data-range]")?.hidden).toBe(true);
+  });
+});
+
+describe("static chart: text table for screen readers", () => {
+  it("data-table=sr moves the table out of the fold into a visually hidden block", () => {
+    const host = mountWith(figureOf(spec, rows, ' data-table="sr"', ""));
+    expect(host.querySelector("details")).toBeNull();
+    const block = host.querySelector(".ui-chart-sr");
+    expect(block?.querySelectorAll("tbody tr")).toHaveLength(rows.length);
+    expect(read("src/static/chart.css")).toMatch(/\.ui-chart-sr \{[^}]*clip-path: inset\(50%\)/);
+    expect(read("src/static/chart.css")).not.toMatch(/\.ui-chart-sr \{[^}]*display: none/);
+  });
+
+  it("without the attribute the fold stays", () => {
+    const host = mountWith(figureOf(spec, rows, "", ""));
+    expect(host.querySelector("details.ui-chart-data table")).not.toBeNull();
+    expect(host.querySelector(".ui-chart-sr")).toBeNull();
+  });
+});
+
+describe("static chart: a bar lists its period", () => {
+  /** Move to the first bar with the keyboard, then read where the focus ring is drawn: that is where a click lands. */
+  function barPoint(host: HTMLElement, index: number): { x: number; y: number } {
+    for (let i = 0; i <= index; i++) press(host, "ArrowRight");
+    const ring = host.querySelector(".ui-chart-overlay circle");
+    return { x: Number(ring?.getAttribute("cx")), y: Number(ring?.getAttribute("cy")) };
+  }
+  const clickAt = (host: HTMLElement, at: { x: number; y: number }): void => {
+    host.querySelector(".ui-chart-area")?.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: at.x, clientY: at.y + 20 }));
+  };
+
+  it("a click on a bar shows its value and lists only that month's items; the same bar again lists all", () => {
+    const host = mountWith(figureOf(barSpec, barRows, ' data-list="#rel"', ""));
+    const at = barPoint(host, 1);
+    press(host, "Escape");
+    clickAt(host, at);
+    expect(host.querySelector(".ui-chart-readout")?.textContent).toContain("2026-10");
+    expect(hiddenItems()).toEqual(["r1", "r2", "r4"]);
+    clickAt(host, at);
+    expect(hiddenItems()).toEqual([]);
+  });
+
+  it("Enter on the focused bar does the same, and the event carries the period and the row", () => {
+    const host = mountWith(figureOf(barSpec, barRows, ' data-list="#rel"', ""));
+    const seen: { period: string; shown: number; row: { releases: number } | null }[] = [];
+    host.addEventListener("ui-chart-select", (e) => seen.push((e as CustomEvent<(typeof seen)[number]>).detail));
+    press(host, "ArrowRight");
+    press(host, "Enter");
+    expect(hiddenItems()).toEqual(["r3", "r4"]);
+    expect(seen).toEqual([{ period: "2026-09", shown: 2, row: { month: "2026-09", releases: 2 } }]);
+  });
+
+  it("Enter with nothing focused leaves the key to the browser", () => {
+    const host = mountWith(figureOf(barSpec, barRows, ' data-list="#rel"', ""));
+    const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    host.querySelector(".ui-chart-area")?.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(hiddenItems()).toEqual([]);
+  });
+
+  it("passes axe with ranges, the hidden table and a selection", async () => {
+    const host = mountWith(figureOf(barSpec, barRows, ' data-list="#rel" data-table="sr"', ""));
+    press(host, "ArrowRight");
+    press(host, "Enter");
+    const result = await axe.run(document.body, axeOptions);
     expect(result.violations.map((v) => v.id)).toEqual([]);
   });
 });

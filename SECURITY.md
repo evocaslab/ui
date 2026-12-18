@@ -12,4 +12,4 @@ GitHub, email **[security@evocaslab.com](mailto:security@evocaslab.com)**.
 
 Include what you found, how to reproduce it and the version. A first answer comes within a week.
 
-The record of the static scans (bulwark findings and their verdicts) is [docs/security.md](docs/security.md).
+The record of the static scans (ommascan findings and their verdicts) is [docs/security.md](docs/security.md).

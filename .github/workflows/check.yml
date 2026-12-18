@@ -36,7 +36,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # The README masthead is generated from dossier.yaml; drift fails here, also on a docs-only change.
-      - uses: evocaslab/dossier@450d80988da90f4dae0e291d065c1eca8deddbb5 # main, v0.1.1+
+      - uses: evocaslab/dossier@999fd5b4c4c3eec2fc21a5b768ed4737eeef6f5e # main, v0.1.1+
         with:
           mode: masthead-check
       - id: scope
@@ -68,6 +68,8 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           enable-cache: true
+      - name: dev-flow rules
+        run: uvx prek run dev-flow --all-files
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         # pnpm version comes from `packageManager` in package.json.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -78,6 +80,8 @@ jobs:
       - run: uv tool install rust-just
       - run: pnpm install --frozen-lockfile
       - run: pnpm run typecheck:ts6
+      # Publish dry run: the package must stay publishable (no registry call, no token).
+      - run: pnpm publish --dry-run --no-git-checks
       - run: just q-check
       # Fixers must not change anything in CI: a diff means someone skipped the hooks.
       - run: git diff --exit-code
@@ -88,6 +92,13 @@ jobs:
     if: needs.scope.outputs.docs_only != 'true' && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # The pinned browser image (e2e/playwright-image.env; tests/playwrightImage.test.ts keeps the two equal): the
+    # screenshot baselines are made in it. The runner is in the container, so the browser is already there.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      options: --user 1001 --init --ipc=host
+    env:
+      UI_E2E_BROWSER: host
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -103,9 +114,7 @@ jobs:
           node-version: lts/*
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      # The screenshot baselines' fonts (needs.yaml, ci context).
-      - run: sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-liberation
+      # The browser, its libraries and fonts come from the job's container (the pinned image).
       - run: uv run --script scripts/quality/e2e.py run
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -121,6 +130,10 @@ jobs:
     if: needs.scope.outputs.docs_only != 'true' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # The pinned browser image, as in `smoke`.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      options: --user 1001 --init --ipc=host
     strategy:
       fail-fast: false
       matrix:
@@ -146,11 +159,7 @@ jobs:
           node-version: lts/*
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # --with-deps installs Chromium's system libraries through sudo apt.
-      - run: pnpm exec playwright install --with-deps chromium
-      # The screenshot baselines' fonts: e2e/visual.css pins DejaVu Sans, e2e/baseline-font.ts needs Liberation Sans
-      # (needs.yaml, ci context).
-      - run: sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-liberation
+      # The browser, its libraries and fonts come from the job's container (the pinned image).
       - run: pnpm exec playwright test ${{ matrix.args }}
       # A failed Playwright test keeps its diff images and trace: a CI-only visual diff cannot be read otherwise.
       - if: failure()

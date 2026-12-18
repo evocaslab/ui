@@ -20,6 +20,24 @@ export interface ShellText {
   quantityIncrease: string;
   quantityDecrease: string;
   quantityInvalid: string;
+  /** `UiNumberField`: what is wrong with the typed number (`{n}` is the limit). */
+  numberWhole: string;
+  numberDecimals: string;
+  numberMin: string;
+  numberMax: string;
+  /** `UiMap`, `UiPointPicker` (`@evocaslab/ui/map`): the zoom buttons, the keys under the map, the chosen point. */
+  mapZoomIn: string;
+  mapZoomOut: string;
+  mapKeys: string;
+  mapPickKeys: string;
+  mapNoPoint: string;
+  mapPoint: string;
+  /** `UiAddressSearch`: what the result list says. */
+  searchLoading: string;
+  searchEmpty: string;
+  searchFailed: string;
+  searchResults: string;
+  searchResultsOne: string;
   /** `UiDateField` with `calendar`: the button that opens the month grid, and the dialog's name. */
   calendarOpen: string;
   calendarPrevMonth: string;
@@ -107,6 +125,17 @@ export interface ShellText {
   guideHide: string;
   guideHideLabel: string;
   guideMore: string;
+  /** `UiPageHelp`: the name of the top-bar help button. */
+  pageHelp: string;
+  /** `UiImportDialog`: the file field, the check and result lines (`{n}` counts rows or problems), the row label, the buttons. */
+  importFile: string;
+  importChecking: string;
+  importClean: string;
+  importProblems: string;
+  importMore: string;
+  importRow: string;
+  importCheckFailed: string;
+  importAction: string;
   copyCodes: string;
   downloadCodes: string;
   recoveryCodesList: string;
@@ -124,6 +153,10 @@ export interface ShellText {
   pagerPrev: string;
   pagerNext: string;
   pagerPage: string;
+  /** `UiListPager` with `mode="more"`: the button and the count of rows on screen (`{n}`). */
+  pagerLoadMore: string;
+  pagerShown: string;
+  pagerShownOne: string;
   selectionSelectPage: string;
   selectionDeselectPage: string;
   selectionSelectMatching: string;
@@ -139,6 +172,10 @@ export interface ShellText {
   signInNeedField: string;
   signInExpired: string;
   signInStartAgain: string;
+  /** The password field of the first step; an app's `credMethodPassword` is used when this is not provided. */
+  signInPassword: string;
+  /** The second step's code field; an app's `totpCode` is used when this is not provided. */
+  secondCode: string;
   secondTitle: string;
   secondIntro: string;
   secondSubmit: string;
@@ -173,6 +210,12 @@ export interface ShellText {
   passwordGeneratedLabel: string;
   passwordCopy: string;
   passwordCopied: string;
+  /** `UiChangePasswordForm`: the card's title, the two field labels and what stops a submit. */
+  changePasswordTitle: string;
+  changePasswordCurrent: string;
+  changePasswordNew: string;
+  changePasswordNeedCurrent: string;
+  changePasswordRules: string;
   autoRefreshMinute: string;
   autoRefreshTenMinutes: string;
   autoRefreshHour: string;
@@ -296,6 +339,8 @@ export interface ShellText {
   secRecoveryTitle: string;
   secRecoveryNote: string;
   secRecoveryEmpty: string;
+  secRecoveryLeft: string;
+  secSessionsRevokeOthers: string;
   secRecoveryGenerate: string;
   credUnsupported: string;
   credInsecure: string;
@@ -348,6 +393,13 @@ export interface ShellText {
   auditLoadingMore: string;
   auditShown: string;
   auditEnd: string;
+  auditOutcome: string;
+  auditAddress: string;
+  auditEntityId: string;
+  auditExport: string;
+  auditForbidden: string;
+  auditStepUp: string;
+  auditRetry: string;
 }
 
 // omma:ignore js-hardcoded-secret UI labels ("Show the password", "Secret"), not credentials
@@ -370,6 +422,21 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   quantityIncrease: "Increase",
   quantityDecrease: "Decrease",
   quantityInvalid: "Enter a number, for example 1.5",
+  numberWhole: "Enter a whole number",
+  numberDecimals: "No more than {n} decimal places",
+  numberMin: "Must be {n} or more",
+  numberMax: "Must be {n} or less",
+  mapZoomIn: "Zoom in",
+  mapZoomOut: "Zoom out",
+  mapKeys: "Keyboard: arrows move the map, plus and minus zoom.",
+  mapPickKeys: "Click or tap the map to set the point. Keyboard: arrows move the map, plus and minus zoom, Enter sets the point at the cross in the middle.",
+  mapNoPoint: "No point set yet.",
+  mapPoint: "Point set: {lat}, {lng}",
+  searchLoading: "Searching…",
+  searchEmpty: "Nothing found. Try other words.",
+  searchFailed: "The search did not work.",
+  searchResults: "{n} results",
+  searchResultsOne: "{n} result",
   calendarOpen: "Choose a date",
   calendarPrevMonth: "Previous month",
   calendarNextMonth: "Next month",
@@ -442,6 +509,15 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   guideHide: "Hide",
   guideHideLabel: "Hide the guide: {n}",
   guideMore: "Read the full guide",
+  pageHelp: "Help for this page",
+  importFile: "File",
+  importChecking: "Checking the file. Nothing is imported yet.",
+  importClean: "No problems found in {n} rows. Nothing is imported until you press Import.",
+  importProblems: "{n} problem found. Nothing was imported. | {n} problems found. Nothing was imported.",
+  importMore: "and {n} more",
+  importRow: "Row {n}",
+  importCheckFailed: "The file could not be checked.",
+  importAction: "Import",
   copyCodes: "Copy the codes",
   downloadCodes: "Download the codes",
   recoveryCodesList: "Recovery codes",
@@ -459,6 +535,9 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   pagerPrev: "Previous page",
   pagerNext: "Next page",
   pagerPage: "Page {page} of {pages}",
+  pagerLoadMore: "Load more",
+  pagerShown: "{n} rows shown",
+  pagerShownOne: "{n} row shown",
   selectionSelectPage: "Select the rows on this page",
   selectionDeselectPage: "Deselect the rows on this page",
   selectionSelectMatching: "Select all {n} matching",
@@ -473,6 +552,8 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   signInNeedField: "Fill in “{n}” first.",
   signInExpired: "The sign-in took too long. Sign in again.",
   signInStartAgain: "Start again",
+  signInPassword: "Password",
+  secondCode: "6-digit code",
   secondTitle: "Second step",
   secondIntro: "Confirm it is you with your second factor.",
   secondSubmit: "Continue",
@@ -507,6 +588,11 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   passwordGeneratedLabel: "Generated password",
   passwordCopy: "Copy the password",
   passwordCopied: "The password was copied.",
+  changePasswordTitle: "Change the password",
+  changePasswordCurrent: "Current password",
+  changePasswordNew: "New password",
+  changePasswordNeedCurrent: "Enter your current password.",
+  changePasswordRules: "The new password does not meet the rules above, or the two do not match.",
   autoRefreshMinute: "Every minute",
   autoRefreshTenMinutes: "Every 10 minutes",
   autoRefreshHour: "Every hour",
@@ -621,6 +707,8 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   secRecoveryTitle: "Recovery codes",
   secRecoveryNote: "One-time codes for when you lose your other ways to sign in.",
   secRecoveryEmpty: "You have no recovery codes yet.",
+  secRecoveryLeft: "Unused recovery codes: {n}",
+  secSessionsRevokeOthers: "Sign out all other devices",
   secRecoveryGenerate: "Generate new codes",
   credUnsupported: "This browser cannot use passkeys. Use a current browser, or sign in another way.",
   credInsecure: "Passkeys work only on a secure (https) address. Open the app through its https address.",
@@ -666,6 +754,13 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   auditLoadingMore: "Loading older entries",
   auditShown: "{n} entries shown",
   auditEnd: "{n} entries shown, no older ones",
+  auditOutcome: "Outcome",
+  auditAddress: "Address",
+  auditEntityId: "Item ID",
+  auditExport: "Export CSV",
+  auditForbidden: "You do not have access to this log.",
+  auditStepUp: "Confirm it is you to see this log.",
+  auditRetry: "Try again",
 };
 
 export interface ShellConfig {
@@ -677,15 +772,32 @@ export interface ShellConfig {
 /** `app.provide(uiShellConfigKey, { text: { reload: "Оновити" } })` translates every app-shell component. */
 export const uiShellConfigKey: InjectionKey<ShellConfig> = Symbol("uiShellConfig");
 
+/** Keys split off an older, shared one: an app that provides only the older key keeps its wording. */
+const SPLIT_FROM: ReadonlyMap<string | symbol, keyof ShellText> = new Map<keyof ShellText, keyof ShellText>([
+  ["signInPassword", "credMethodPassword"],
+  ["secondCode", "totpCode"],
+]);
+
+/** The app's own text for `key`, if any. */
+function providedText(config: ShellConfig, key: string | symbol): unknown {
+  const provided: Partial<Record<string | symbol, unknown>> = config.text ?? {};
+  const older = SPLIT_FROM.get(key);
+  return provided[key] ?? (older === undefined ? undefined : provided[older]);
+}
+
 /** The `ShellText` keys that `config` does not translate: a test in a non-English app asserts this list is empty. */
 export function missingShellText(config: ShellConfig, keys?: readonly (keyof ShellText)[]): (keyof ShellText)[] {
   const wanted = keys ?? (Object.keys(DEFAULT_SHELL_TEXT) as (keyof ShellText)[]);
-  return wanted.filter((key) => config.text?.[key] === undefined);
+  return wanted.filter((key) => providedText(config, key) === undefined);
 }
 
 const warned = new Set<string>();
 
-/** The provided texts over the English defaults. */
+/**
+ * The provided texts over the English defaults. Each text is read from the provided config when it is used, not copied at
+ * setup: provide a reactive config (`reactive({ text })`, then assign `config.text = other`) and every mounted component
+ * re-renders in the new language, with no `:key` and no lost state.
+ */
 export function useShellText(): ShellText {
   const config = inject(uiShellConfigKey, {});
   if (config.warnMissing === true && import.meta.env.DEV) {
@@ -696,7 +808,11 @@ export function useShellText(): ShellText {
       }
     }
   }
-  return { ...DEFAULT_SHELL_TEXT, ...config.text };
+  return new Proxy({ ...DEFAULT_SHELL_TEXT }, {
+    get(defaults, key) {
+      return providedText(config, key) ?? Reflect.get(defaults, key);
+    },
+  });
 }
 
 /** Forget which missing texts were already warned about (tests). */

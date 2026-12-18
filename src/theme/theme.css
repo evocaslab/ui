@@ -21,6 +21,8 @@
 .ui-choice__chevron { width: 1rem; height: 1rem; opacity: 0.7; }
 
 /* Menu variant */
+/* A crowded flex bar must not squeeze the wrapper below its button (the switches would overlap). */
+.ui-choice--menu { flex-shrink: 0; }
 .ui-choice__button {
   display: inline-flex; align-items: center; gap: 0.375rem; box-sizing: border-box; min-width: var(--_target); min-height: var(--_target); padding: 0 0.5rem;
   font: inherit; color: inherit; background: transparent; border: 1px solid var(--_border); border-radius: var(--_radius); cursor: pointer;

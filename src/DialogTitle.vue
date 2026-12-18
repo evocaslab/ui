@@ -38,7 +38,7 @@ const toggleTip = computed(() => (frame?.fullscreen.value ? text.restoreTip : te
     <v-icon
       v-if="icon"
       :icon="icon"
-      :color="iconColor"
+      v-bind="iconColor === undefined ? {} : { color: iconColor }"
       size="28"
       :class="{ 'mt-1': subtitle }"
       data-testid="dialog-icon"

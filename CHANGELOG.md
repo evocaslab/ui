@@ -6,11 +6,180 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.70.0] - 2026-12-18
+
+### Added
+
+- `SHELL_TEXT_UK` and `PAGE_TEXT_UK`: opt-in Ukrainian texts for the shell and password components and for the page
+  header and save states. The README now says that the auth card and sign-in flow need Vuetify.
+- Plain Vue apps can import `UiTabs`, `UiAboutPanel`, `UiLoadSection`, `UiErrorSnack` and their prop types
+  from `@evocaslab/ui/activity` without installing Vuetify or vue-router.
+
+## [0.69.3] - 2026-12-17
+
+### Fixed
+
+- `DialogTitle` and `UiConfirmDialog` type-check with vuetify 4.4 in a consumer that uses
+  `exactOptionalPropertyTypes`.
+
+## [0.69.2] - 2026-12-17
+
+### Fixed
+
+- `UiAppShell`: the unfocused "Skip to content" and "Skip to menu" links no longer show over the text above a shell
+  that does not start at the top of the page (a framed or demo shell).
+- `UiSettingsCard` (also in `UiChangePasswordForm`): the Save button of an explicit card is styled as the primary
+  button from `--ui-primary` and `--ui-on-primary`, not the browser's grey one.
+
+## [0.69.1] - 2026-12-16
+
+### Fixed
+
+- `static/parts.js`: a `<ui-badge>` or `<ui-chips>` that moves in the page (a sorted list) no longer adds its listeners
+  again, so one tap opens the tooltip instead of opening and closing it.
+- `static/chart.js`: a chart with one series shows no legend button.
+
+## [0.69.0] - 2026-12-16
+
+### Added
+
+- Static layer (no framework): `static/tokens.css` (brand colour roles as `--ui-*`, light and dark), `static/parts.css`
+  and `static/parts.js` with `.ui-card`, `<ui-badge>` (tooltip on hover, focus and tap, Escape closes) and `<ui-chips>`
+  (filter chips; the `.ui-chip` class also works alone for a page with its own filter), and the page `demo/static-parts.html` under a strict CSP. `<ui-chart>` gains time-range buttons
+  (`data-range`), a visually hidden text table (`data-table="sr"`), tap and Enter to select a point, and a bar click
+  that lists its period's items (`data-list`, `ui-chart-select`). The chart SVG still carries inline `style`
+  attributes, so a strict CSP needs `style-src-attr 'unsafe-inline'` for charts.
+- `UiSlideDeck`: slides one at a time as an accessible carousel (dots, previous and next buttons, arrow, Space, Page,
+  Home, End and digit keys, a `toolbar` slot, print layout of one slide per page), driven by the new `useSwipe`
+  composable (and its pure `SwipeTracker`): a drag that follows the pointer with resistance at the ends, a far or fast
+  flick, a tap in the left or right third, a long press and a sideways wheel; vertical scrolling and reduced motion
+  are respected. The content of the slide in view fades up in turn, only on screen and with motion allowed.
+- `UiSlideDeck` keys: `[` and `]` emit `group` (-1 or 1), L emits `language`, F toggles full screen, ? opens a help
+  list of the keys (props `helpTitle`, `helpRows`, `helpCloseLabel`) and Esc closes it.
+- `UiHotkeyHelp`: a panel that lists the keys of a screen (`v-model:open`, `title`, `rows`, `closeLabel`); focus goes
+  to Close on opening and back on closing, Escape closes it. `UiSlideDeck` now uses it for its key help.
+- `UiLinkChip`: a link as a chip with an icon (a `brand` or the `icon` slot), an optional `label` and the address as
+  visible text; opens in a new tab like `UiExternalLink`. `brandIcons`: github, gitlab and telegram marks copied from
+  simple-icons (CC0), each naming the release it came from.
+- `UiChipFilter`: chips filtered by a row of tabs (All plus one per group) with a polite detail line for the pressed chip.
+
+- `useFormDraft` / `clearFormDrafts`: a form's draft kept in `sessionStorage`, read back as untrusted data (bad JSON or
+  shape is ignored and removed), cleared when the form closes (`open`) and on sign-out (`clearFormDrafts()`).
+- `UiImportDialog`: a two-step file import: the picked file is checked without writing, problems are listed by row
+  (accessible list, capped by `maxErrors`), and only a clean file imports. The app supplies `check` and `importer`; a
+  `help` slot carries the format help; shell texts `import*`.
+- `UiPageHelp`: per-page help from one `PageHelp` definition (title, intro, sections): a top-bar help button and F1
+  open a dialog with it, Esc closes it, a page without a definition shows no button; shell text `pageHelp`.
+- `UiPasswordField`, `UiQuantityField`, `UiTimeField` and `UiDateTimeField` take `rules` and `validate-on` and join a
+  `v-form` (`validate()`, `reset()`, v-model validity). Every shared field now follows `<v-form disabled>` and
+  `readonly` (own attribute wins). `.ui-multiselect__button` keeps its look under a broad
+  host `button` style.
+- The package is publishable to npm as `@evocaslab/ui` (`private` removed, repository, homepage, public access and
+  provenance set); `release.yml` has a `publish` job behind the repository variable `PUBLISH_NPM`, and every PR runs
+  `pnpm publish --dry-run`. Nothing is published yet. Source (`.ts`/`.vue`) ships as before.
+
+- `docs/components.json` carries a `types` map with the shape of every exported type that a prop or an event names
+  (`DataTableColumn`, `PageSection`, `PageDetailStatus`, …), and composition hints (`useInsteadOf`, `neverCombineWith`)
+  for `UiConfirmDialog`, `UiPageSettings` and `UiSettingsCard`.
+- `UiAuditLog` / `useAuditLog`: optional `outcome` and `address` columns (`columns`), an Item ID filter
+  (`entityIdFilter`), the app's own `extraFilters`, a CSV export button (`exportable`), click-to-filter on the actor and
+  item type (`clickToFilter`), and a `blocked` slot for a refused read (`classifyError` returns `"forbidden"` or
+  `"step-up"`). The request gains optional `entityId` and `extra`.
+- Security panel fit: `UiMethod.created: true` marks a method set up with an unknown date (the row says "Set up", no
+  date; it reuses the shell text `credMethodSetUp`); `UiTotpSetup` takes `bare` (no form, no button, so it fits inside `UiAuthCard`
+  or `UiFormDialog` and the host's form submits; `v-model:code` still works); `UiSecurityPanel` takes
+  `recoveryCodesLeft` (shows "Unused recovery codes: N" without the codes) and emits `revoke-others` from a "Sign out
+  all other devices" button under the sessions list (shell texts `secRecoveryLeft`, `secSessionsRevokeOthers`).
+- `docs/components.json`: the component catalog as data for agents (per component: purpose, props with type and
+  default, emits, slots, and `useInsteadOf` / `neverCombineWith` hints read from `Use instead of:` and
+  `Never combine with:` lines in the doc comment). Generated by `just demo-docs`, shipped in the package and linked from
+  the docs site's `llms.txt`.
+- Rules on the shared fields: `UiTextField`, `UiSelectField` and `UiDateField` take `rules` (the Vuetify array) and
+  `validateOn`, join a surrounding `<v-form>` (`validate()`, `v-model` validity, `reset()`) and expose `validate()` and
+  `resetValidation()`; a field without `rules` behaves as before. `useFieldRules` and `UiFieldRule` do the same for
+  other inputs. Recipe for gating a submit: `docs/form-rules.md`.
+- `UiMultiSelectField`: several choices as chips, with a keyboard-usable list of checkboxes and an array model.
+- `UiNumberField`: a whole or decimal number with `min`, `max`, `step` and a numeric model. Shell texts `numberWhole`,
+  `numberDecimals`, `numberMin`, `numberMax`.
+- `density="compact"` and `hideLabel` on the text, select, multi-select, number and date fields (table cells), and
+  `invalid` on `UiTextField`.
+- `UiSignInFlow` has its own shell texts for the password field (`signInPassword`) and the second step's code field
+  (`secondCode`), so both can be worded apart from the step-up dialog and authenticator setup. An app that provides only
+  `credMethodPassword` or `totpCode` keeps its wording; the English defaults are unchanged.
+- Shell texts follow a language change: `useShellText()` reads the provided texts when a component renders, so an app
+  that provides a reactive config (`reactive({ text })`) and assigns `config.text` retranslates every mounted component
+  at once, with no `:key` re-creation and no lost step in a multi-step flow. A plain config behaves as before.
+- `UiCredentialList` and `UiSecurityPanel` take `renamable` (default `true`; `false` leaves Rename out), the panel takes
+  `showSessions` (default `true`; `false` leaves the devices card out), and a `UiCredential` takes `detail`, a line
+  under its name (the kind of key, for example).
+- `UiBrand` takes `wordmark`: a wide logo that spells the name is shown alone, `logoSize` high and at most
+  `--ui-brand-wordmark-max` (12rem) wide; the name stays for assistive tech.
+- `UiChangePasswordForm`: the current password, the new one with its rules and repeat, the app's `change` call and its
+  result, as one card. Shell texts `changePassword*` for it.
+- `UiNav` takes `initialOpen`: `"all"` (the default, unchanged) or `"current"`, which starts with only the current
+  page's group open. A choice remembered by `persistKey` wins, and a new current page opens its group without folding
+  the others.
+- `@evocaslab/ui/map`: `UiMap`, a themed map base over a tile URL and credit the app gives (dark mode, resize,
+  translated zoom buttons), and `UiPointPicker`, which sets one point by click or keyboard. It needs the new optional
+  peer `leaflet` (`^1.9.4`, and `@types/leaflet` to type-check); the root entry does not import it.
+- `UiAddressSearch`: an address or place search field over the app's async search, with a keyboard-usable result list,
+  loading, empty and error states and a credit slot.
+- Shell texts `map*` and `search*` for them.
+- `UiBrand` takes a `name` slot (a wordmark in the app's own font; the `name` prop stays the default) and `loader`
+  (default `true`): with `false`, `busy` keeps the app's mark as it is and only sets `aria-busy`.
+- `UiFileInput` takes `sizeUnits` (`binary`: 1 KB = 1024 B, so a 20 MiB `maxSize` reads "20 MB" in the limit line,
+  the refusal and the file list) and `sizeLimitText` (rewords the size limit line, `{n}` is the size; `""` hides it).
+  The default output does not change.
+- `UiListPager` takes `mode="more"` for APIs that page by cursor: `shown`, `has-more` and `loading`, and a `loadMore`
+  event, in place of page numbers. Shell texts `pagerLoadMore`, `pagerShown` and `pagerShownOne`. Numbered pages behave
+  the same and their types still require `total`, `sizes`, `page` and `size`; with `mode="more"` they are optional.
+
+## [0.68.0] - 2026-12-15
+
 ### Changed
+
+- `UiFormDialog` on a narrow screen (under 480 px) keeps its actions in one row, wrapping only when the labels do
+  not fit, and hides the keyboard hint, so the fields get the height.
+
+### Added
+
+- `UiConfirmDialog` and `confirm()` take `iconColor` for the title icon; a warning question tints its own icon.
+- `UiThemeSwitch` and `UiLanguageSwitch` have test ids (`theme-switch`, `theme-switch-<mode>`, `language-switch`,
+  `language-switch-<code>`) and follow a language change when the injected `text` is reactive or a getter.
+- `useClientList` takes `loading` and `error` refs (as `useList` does): the list shows its skeleton and the error with
+  Retry. A list column takes `align: "end"` (header and cells at the end edge with tabular figures, table layout).
+  `UiConfirmDialog` and `confirm()` take `warning` for a risky but not destructive question: a warning icon and
+  button, focus on Cancel.
+
+- A compact list toolbar: `UiListToolbar` takes `:saved-views="false"` (no Views group), `:layout="false"` (no layout
+  and layout options groups) and `compact` (views and layout in one "View" menu; Escape closes the innermost open menu).
+  `UiViewMenu` takes `inline` (no menu of its own). A list whose `definition.layouts` leaves one layout has no Layout
+  group any more.
+
+- Docs site front door: the home page opens with what the library is, the install line and links to Getting started
+  and the evocaslab docs; the page has a descriptive title, a favicon, and the public build adds `llms.txt` and
+  `sitemap.xml`.
+
+- "Manage views": `UiManageViewsDialog`, opened from the saved views menu, renames, reorders (buttons, no dragging
+  needed), duplicates, sets the default and removes with Undo. With `shareTargets` on `UiListToolbar` a view is private
+  or shared with one target; a shared view of another user (`SavedView.owner`, set by the app's store) is read-only.
+  `SavedViews` gains `rename`, `move`, `duplicate`, `setScope` and `readOnly`; `Pins` gains `relocate`; new list texts in
+  English, Ukrainian and Russian. A server store must keep the order it is given, return others' views with `owner` set
+  and ignore changes to them. An app that implements `SavedViews`, `Pins` or all of `ListText` itself adds the new
+  members.
+
+### Changed
+
+- Saving a view under an existing name keeps its place instead of moving it to the end. `views.remove` returns how to
+  put the view back, or null. Removing the default view makes the first view in the user's order the default.
 
 - `UiRelativeTime`, `relativeTime`, `shortDate` and the "Updated …" text of `UiRefreshButton` read a date-time string
   without an offset (`2026-11-02T11:55:00` or `2026-11-02 11:55`) as UTC, no longer as the viewer's local time. An app
   that passes local wall-clock strings adds the offset or passes a `Date`.
+
+### Fixed
+
+- The theme and language switches no longer shrink below their buttons in a crowded bar.
 
 ## [0.67.0] - 2026-12-10
 
@@ -379,7 +548,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - Toast actions: `useToasts().push({ message, actions: [{ label: "Undo", run }] })` shows a button per action before
   the close button; a click closes the toast and runs the action once (`Toasts.act`). A toast with actions is never
-  merged with a repeat. New type `ToastAction`. For optiomni's undo bars (optiomni `B-261124-toast-action-ui-lib`).
+  merged with a repeat. New type `ToastAction`. For an app's undo bars.
 
 ## [0.62.0] - 2026-11-29
 

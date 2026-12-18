@@ -31,8 +31,9 @@ const definition = defineList<Row>({
 const Menu: Component = UiSavedViewsMenu;
 const Toolbar: Component = UiListToolbar;
 
-async function setup(url = "/", options: { seed?: boolean; store?: SavedViewsStore; component?: Component } = {}) {
-  localStorage.clear();
+async function setup(url = "/", options: { seed?: boolean; store?: SavedViewsStore; component?: Component; keep?: boolean } = {}) {
+  // `keep`: a second visit in the same browser, with what the first one remembered.
+  if (options.keep !== true) localStorage.clear();
   if (options.seed !== false) {
     const views = useSavedViews(definition.id);
     views.save("Open", { page: 1, q: "", sort: null, filters: { status: ["open"] } });
@@ -53,6 +54,39 @@ async function setup(url = "/", options: { seed?: boolean; store?: SavedViewsSto
 }
 
 afterEach(cleanup);
+
+describe("last used vs default", () => {
+  /** Use a second view and another layout than the default's, then leave the page. */
+  async function useAnotherView() {
+    const first = await setup("/", { seed: false });
+    first.list.prefs.view = "table";
+    first.list.views.save("Mine", first.list.query);
+    first.list.prefs.view = "cards";
+    first.list.setFilter("status", ["open"]);
+    first.list.views.save("Cards", first.list.query);
+    first.list.applyView("Cards");
+    first.list.prefs.density = "compact";
+    await flushPromises();
+    cleanup();
+  }
+
+  it("a visit without a chosen view opens the default, not the view used last", async () => {
+    await useAnotherView();
+    const { list } = await setup("/", { seed: false, keep: true });
+    expect(list.views.defaultName.value).toBe("Mine");
+    expect(list.activeView.value).toBe("Mine");
+    expect(list.query.filters.status).toBeUndefined();
+    expect(list.prefs.view).toBe("table");
+  });
+
+  it("a link with its own query keeps the layout used last", async () => {
+    await useAnotherView();
+    const { list } = await setup("/?q=abc", { seed: false, keep: true });
+    expect(list.activeView.value).toBeNull();
+    expect(list.prefs.view).toBe("cards");
+    expect(list.prefs.density).toBe("compact");
+  });
+});
 
 describe("default view", () => {
   it("is applied when the URL has no list keys", async () => {

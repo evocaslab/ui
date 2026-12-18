@@ -4,6 +4,8 @@ import { computed, useAttrs, useId } from "vue";
 import "./forms/fields.css";
 import "./forms/select.css";
 import type { UiSelectOption } from "./forms/select";
+import { useFieldRules, useFieldState } from "./forms/useFieldRules";
+import type { UiFieldRule } from "./forms/useFieldRules";
 import UiHelpHint from "./UiHelpHint.vue";
 
 defineOptions({ inheritAttrs: false });
@@ -16,7 +18,9 @@ defineOptions({ inheritAttrs: false });
  * `1` and `"1"` in one list are the same choice; object values are not supported (use an id). `placeholder` adds a
  * first option with the value `""` (it cannot be picked back when the field is `required`). `invalid` marks the field wrong without a message (a form that shows its errors
  * elsewhere); a message always marks it too. Other attributes (`name`, `required`, `disabled`, `autocomplete`) go to the
- * `<select>`. A long list that needs search belongs in a combobox, not here.
+ * `<select>`. A long list that needs search belongs in a combobox, not here; several choices are `UiMultiSelectField`.
+ * `rules`, `validateOn`, `density` and `hideLabel` work as on `UiTextField` (the rules get the model), as do the exposed
+ * `validate()` and `resetValidation()`.
  */
 const props = withDefaults(
   defineProps<{
@@ -29,9 +33,13 @@ const props = withDefaults(
     error?: string | undefined;
     errors?: string[] | undefined;
     invalid?: boolean;
+    rules?: readonly UiFieldRule<V | "">[] | undefined;
+    validateOn?: string | undefined;
+    density?: "default" | "compact";
+    hideLabel?: boolean;
     variant?: "outlined" | "filled";
   }>(),
-  { placeholder: undefined, icon: undefined, hint: undefined, help: undefined, error: undefined, errors: undefined, invalid: false, variant: "outlined" },
+  { placeholder: undefined, icon: undefined, hint: undefined, help: undefined, error: undefined, errors: undefined, invalid: false, rules: undefined, validateOn: undefined, density: "default", variant: "outlined" },
 );
 const model = defineModel<V | "">({ default: "" });
 const attrs = useAttrs();
@@ -45,8 +53,20 @@ const selected = computed<string>({
 
 const id = `ui-field-${useId()}`;
 const path = computed(() => (props.icon === undefined || props.icon === "none" ? "" : props.icon));
-const messages = computed(() => (props.errors !== undefined && props.errors.length > 0 ? props.errors : props.error ? [props.error] : []));
-const isInvalid = computed(() => props.invalid || messages.value.length > 0);
+const given = computed(() => (props.errors !== undefined && props.errors.length > 0 ? props.errors : props.error ? [props.error] : []));
+const checked = useFieldRules<V | "">(model, () => props.rules, {
+  id,
+  external: () => given.value,
+  reset: () => {
+    model.value = "";
+  },
+  validateOn: () => props.validateOn,
+  register: props.rules !== undefined,
+});
+const messages = checked.messages;
+const state = useFieldState(attrs);
+const isInvalid = computed(() => props.invalid || checked.invalid.value);
+defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
 const required = computed(() => attrs.required !== undefined && attrs.required !== false && attrs.required !== null);
 const floated = computed(() => model.value !== "" || props.placeholder !== undefined);
 const describedBy = computed(() => {
@@ -56,23 +76,33 @@ const describedBy = computed(() => {
 });
 const selectAttrs = computed<Record<string, unknown>>(() => {
   const { class: _class, style: _style, ...rest } = attrs;
-  return rest;
+  // A native <select> has no `readonly`: it is kept from opening and changing below.
+  const { readonly: _readonly, ...others } = state.apply(rest);
+  return others;
 });
+/** Readonly: the list does not open and the value does not change, but the field stays focusable and posts its value. */
+function blockWhenReadonly(event: Event): void {
+  if (state.readonly.value) event.preventDefault();
+}
+function blockKeyWhenReadonly(event: KeyboardEvent): void {
+  if (state.readonly.value && event.key !== "Tab") event.preventDefault();
+}
 </script>
 
 <template>
   <div
     class="ui-field ui-select"
-    :class="[{ 'ui-field--invalid': isInvalid, 'ui-field--filled': variant === 'filled', 'ui-field--icon': path !== '', 'ui-field--floated': floated }, attrs.class]"
+    :class="[{ 'ui-field--invalid': isInvalid, 'ui-field--filled': variant === 'filled', 'ui-field--icon': path !== '', 'ui-field--floated': floated, 'ui-field--compact': density === 'compact', 'ui-field--nolabel': hideLabel }, attrs.class]"
     :style="attrs.style as never"
+    @focusout="checked.onFocusout"
   >
     <label :for="id" class="ui-field__label">{{ label }}</label>
     <div class="ui-field__box">
       <svg v-if="path !== ''" class="ui-field__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="path" /></svg>
       <span class="ui-select__control">
-        <select :id="id" v-model="selected"class="ui-field__input ui-select__input" v-bind="selectAttrs" :aria-invalid="isInvalid ? 'true' : undefined" :aria-describedby="describedBy">
+        <select :id="id" v-model="selected" class="ui-field__input ui-select__input" v-bind="selectAttrs" :aria-invalid="isInvalid ? 'true' : undefined" :aria-readonly="state.readonly.value ? 'true' : undefined" :aria-describedby="describedBy" @mousedown="blockWhenReadonly" @keydown="blockKeyWhenReadonly">
           <option v-if="placeholder !== undefined" value="" :disabled="required">{{ placeholder }}</option>
-          <option v-for="option in options" :key="option.value" :value="String(option.value)":disabled="option.disabled === true">{{ option.title }}</option>
+          <option v-for="option in options" :key="option.value" :value="String(option.value)" :disabled="option.disabled === true">{{ option.title }}</option>
         </select>
         <svg class="ui-select__chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" /></svg>
       </span>

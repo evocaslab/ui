@@ -64,7 +64,7 @@ are hidden, so the information is still on the page. Give the dialog `aria-label
 ## `ui-chart`
 
 A chart drawn on the server, made interactive. It is a separate opt-in file pair, so a page without charts does not
-pay for it: `chart.js` (about 31 KB raw, under the 32 KB number in `tests/staticChart.test.ts`; most of it is the chart
+pay for it: `chart.js` (about 35 KB raw, under the 36 KB number in `tests/staticChart.test.ts`; most of it is the chart
 core, compiled from `src/chart/core.ts` by `just release-chart-build`) and `chart.css`.
 
 ```html
@@ -90,10 +90,67 @@ and on a time axis drag-to-zoom, `+` and `-`, Shift + arrows to pan, and Zoom in
 port tested against `src/chart/fixtures/`), so the first paint equals the enhanced one. `demo/static-layer.html` holds a
 working page.
 
+More on `<ui-chart>` (all optional, all by attribute or markup, no script of your own):
+
+- Time-range switch: put `<button data-range="30">` (days back from the last point) and `<button data-range="all">` in
+  the `<ui-chart>`; the pressed one gets `aria-pressed="true"`. They are hidden without script and on a chart with no
+  time axis (a bar chart is a category axis).
+- `data-table="sr"`: the data table is moved out of the `<details>` into a visually hidden block (`.ui-chart-sr`), so a
+  screen reader reads the table and sighted users see no fold.
+- Tap, click, Enter or Space on a point or bar shows its value and selects it (the same again clears). With
+  `data-list="#id"` the items of that list whose `data-period` starts with the selected x value stay and the others get
+  `hidden`; a bubbling `ui-chart-select` event carries `{ period, row, shown }`.
+- The chart core writes `style="fill:…"` and `style="stroke:…"` attributes into the SVG. A strict CSP therefore needs
+  `style-src-attr 'unsafe-inline'` for a page with a chart (`style-src 'self'` stays for stylesheets); `demo/static-parts.html`
+  sets exactly that.
+- `chart.js` is now about 35 KB raw (36 KB number in `tests/staticChart.test.ts` and `tests/entryBudgets.json`).
+
+## Tokens, card, badge with tooltip and filter chips
+
+Another opt-in pair for HTML-only pages, no Vue: `tokens.css` (the brand colour roles as `--ui-*` custom properties for
+light and dark, from `brand/generated/tokens.css`; a test keeps them equal; dark follows the system or
+`data-theme="dark"`), `parts.css` and `parts.js`.
+
+```html
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/tokens.css" />
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/parts.css" />
+<script src="node_modules/@evocaslab/ui/src/static/parts.js" defer></script>
+
+<article class="ui-card"><h3 class="ui-card__title">Docs</h3><p class="ui-card__body">Text</p></article>
+
+<ui-badge>
+  <button type="button" class="ui-badge" aria-describedby="tip">Beta</button>
+  <span role="tooltip" id="tip">Still changing</span>
+</ui-badge>
+
+<ui-chips data-target="#list" data-status="#status" data-status-text="{n} of {total} shown">
+  <div role="group" aria-label="Filter by kind">
+    <button type="button" class="ui-chip" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" class="ui-chip" data-filter="web" aria-pressed="false">Web</button>
+  </div>
+</ui-chips>
+<ul id="list"><li data-tags="web">…</li></ul>
+```
+
+- Badge tooltip: shown on hover, on keyboard focus and by a touch tap; Escape closes it (and keeps it closed until the
+  pointer or focus leaves); a tap elsewhere closes it. It is `role="tooltip"` described-by the button.
+- Chips: buttons with `aria-pressed`; several chips add up, All resets; items of `data-target` carry `data-tags`
+  (space separated) and get `hidden` when no pressed chip matches; `data-status` names a `role="status"` element that
+  gets the count; a bubbling `ui-chips-change` event carries `{ tags, shown, total }`. Without script the chips are
+  hidden and every item shows.
+- `class="ui-chip"` works without `<ui-chips>` for a page with its own filter script: the look and the `aria-pressed`
+  state only.
+- Motion is only inside `prefers-reduced-motion: no-preference`; forced-colours and print rules are included.
+- Sizes: `parts.js` about 5.4 KB (6.1 KB number), `parts.css` and `tokens.css` under their numbers in
+  `tests/entryBudgets.json`.
+- `demo/static-parts.html` (with `demo/static-parts.css`) is a working page: a strict CSP (`script-src 'self'`,
+  `style-src 'self'`, no inline script or style, no third-party request); `e2e/static-parts.spec.ts` checks it in a
+  browser (axe light and dark, 320 px, touch, keyboard, reduced motion, CSP).
+
 ## Pin and check a vendored copy
 
 `@evocaslab/ui/static/manifest.json` lists the sha256 and byte size of `ui.js`, `ui.css`, `language-picker.js`,
-`language-picker.css`, `chart.js` and `chart.css` at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
+`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css` and `tokens.css` at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
 `just release-static-manifest` regenerates it (`check` fails when stale); `tests/staticManifest.test.ts` fails in the
 gate when a static file changed without it. Before the element is defined, `ui-copy:not(:defined)` stays hidden (a copy
 button does nothing without script).

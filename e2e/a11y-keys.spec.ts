@@ -79,3 +79,90 @@ test(`keys: ${idOf("chart:0")}`, async ({ page }) => {
   await page.keyboard.press("Space");
   await expect(legend).toHaveAttribute("aria-pressed", "true");
 });
+
+test(`keys: ${idOf("list-views:2")}`, async ({ page }) => {
+  await open(page, "list-views");
+  await page.locator("summary", { hasText: "Saved views" }).click();
+  await page.getByRole("button", { name: "Manage views" }).press("Enter");
+  const dialog = page.getByRole("dialog");
+  // The dialog takes the focus once it has opened: a key pressed by a script before that is not a user's.
+  await expect(page.locator(".v-overlay__content.ui-dialog")).toBeFocused();
+  await dialog.getByRole("button", { name: "Rename view Open tasks" }).press("Enter");
+  await expect(dialog.getByLabel("New name for Open tasks")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog.getByRole("button", { name: "Rename view Open tasks" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Still open");
+  await page.keyboard.press("Enter");
+  await expect(dialog.getByRole("button", { name: "Rename view Still open" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});
+
+test(`keys: ${idOf("number-field:0")}`, async ({ page }) => {
+  await open(page, "number-field");
+  const guests = page.getByRole("spinbutton", { name: "Guests" });
+  await guests.focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(guests).toHaveValue("3");
+  await page.keyboard.press("ArrowDown");
+  await expect(guests).toHaveValue("2");
+  await page.keyboard.press("PageUp");
+  await expect(guests).toHaveValue("12");
+  await page.keyboard.press("Home");
+  await expect(guests).toHaveValue("1");
+  await page.keyboard.press("End");
+  await expect(guests).toHaveValue("12");
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".ui-number").first().getByRole("button", { name: "Decrease" })).toBeFocused();
+});
+
+test(`keys: ${idOf("multi-select-field:0")}`, async ({ page }) => {
+  await open(page, "multi-select-field");
+  const box = page.getByRole("combobox", { name: "Allergens" });
+  await box.focus();
+  await page.keyboard.press("Enter");
+  const list = page.getByRole("dialog", { name: "Allergens" });
+  await expect(list.getByRole("checkbox", { name: "Gluten" })).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(list.getByRole("checkbox", { name: "Tree nuts" })).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(box).toContainText("Tree nuts");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowDown");
+  await expect(list.getByRole("checkbox", { name: "Milk" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(list).toBeHidden();
+  await expect(box).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(list.getByRole("checkbox", { name: "Tree nuts" })).toBeFocused();
+});
+
+test(`keys: ${idOf("multi-select-field:1")}`, async ({ page }) => {
+  await open(page, "multi-select-field");
+  const box = page.getByRole("combobox", { name: "Allergens" });
+  await box.focus();
+  await page.keyboard.press("ArrowDown");
+  const list = page.getByRole("dialog", { name: "Allergens" });
+  await expect(list).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+  await expect(box).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  // Past the last checkbox the focus leaves the field.
+  await page.keyboard.press("End");
+  await page.keyboard.press("Tab");
+  await expect(list).toBeHidden();
+});
+
+test(`keys: ${idOf("field-rules:0")}`, async ({ page }) => {
+  await open(page, "field-rules");
+  const form = page.locator('[data-demo-state="field-rules-form"]');
+  const name = form.getByRole("textbox", { name: "Name" });
+  const guests = form.getByRole("spinbutton", { name: "Guests" });
+  await guests.fill("2");
+  await guests.press("Enter");
+  await expect(name).toBeFocused();
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expect(form.locator('p[role="status"]')).toHaveText("Fix the marked fields");
+});

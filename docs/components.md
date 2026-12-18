@@ -10,7 +10,7 @@ A disclosure section: a real button, the region it controls, optional heading, l
 
 ### UiCollapsible
 
-A collapsible section by HQ practices/collapsibles.md (WAI-ARIA APG disclosure): a real button with `aria-expanded` and `aria-controls`, and the region it controls. The body stays mounted while collapsed (typed values survive) unless `lazy`; a collapsed region is `inert`. `reveal` opens it when it turns true and never closes it. `headingLevel` wraps the button in an `h<n>` when the title is a heading. Inside a `UiAccordion`, `name` identifies the section and only one is open. `variant`: `plain` (default), `card` (bordered, tinted header) or `link` (a text-style trigger with a small chevron). `storagePrefix` overrides the key prefix of `persistKey`. Slots: `title` (scoped `open`), the default body, and `actions` (scoped `open`): buttons or links shown in the header row beside the trigger, outside the button and the heading, so they never toggle the section or become part of its name; with it, the heading and the actions sit in a `.ui-collapsible__bar` flex row. Without `actions` the markup is unchanged.
+A collapsible section by the org's `collapsibles` practice (WAI-ARIA APG disclosure): a real button with `aria-expanded` and `aria-controls`, and the region it controls. The body stays mounted while collapsed (typed values survive) unless `lazy`; a collapsed region is `inert`. `reveal` opens it when it turns true and never closes it. `headingLevel` wraps the button in an `h<n>` when the title is a heading. Inside a `UiAccordion`, `name` identifies the section and only one is open. `variant`: `plain` (default), `card` (bordered, tinted header) or `link` (a text-style trigger with a small chevron). `storagePrefix` overrides the key prefix of `persistKey`. Slots: `title` (scoped `open`), the default body, and `actions` (scoped `open`): buttons or links shown in the header row beside the trigger, outside the button and the heading, so they never toggle the section or become part of its name; with it, the heading and the actions sit in a `.ui-collapsible__bar` flex row. Without `actions` the markup is unchanged.
 
 Usage: `<UiCollapsible>` (demo page: [UiCollapsible](examples.md#uicollapsible)).
 
@@ -69,7 +69,7 @@ An exclusive group of collapsibles: opening one closes the others; v-model is th
 
 ### UiAccordion
 
-Exclusive accordion (HQ practices/collapsibles.md, "One or many"): at most one `UiCollapsible` with a `name` is open. `v-model` is the open name or `null`. Independent sections do not use it.
+Exclusive accordion (the org's `collapsibles` practice, "One or many"): at most one `UiCollapsible` with a `name` is open. `v-model` is the open name or `null`. Independent sections do not use it.
 
 Usage: `<UiAccordion>` (demo page: [UiAccordion](examples.md#uiaccordion)).
 
@@ -108,13 +108,78 @@ Accessibility:
 
 - Each section keeps its own button/region pair; there is no extra ARIA on the group.
 
+## UiSlideDeck
+
+Slides one at a time with dots, keys and swipe gestures (drag, flick, tap zones, long press, sideways wheel), as an accessible carousel.
+
+### UiSlideDeck
+
+A deck of slides, one in view at a time, by the WAI-ARIA carousel pattern: the region has `aria-roledescription="carousel"` and each slide `aria-roledescription="slide"` with a name "N of M: title"; the slide in view is announced politely when it changes and the others are `inert`. `slides` holds the titles (they name the dots and the announcement); the `slide` slot (scoped `index`, `title`, `active`) draws each one. `v-model` is the index. Moves by the dots, the previous and next buttons, the keys (arrows, Space, Page Up and Down, Home, End, digits 1 to 9 to jump; `[` and `]` emit `group` with -1 or 1 for decks that group slides in tabs, L emits `language`, F toggles full screen, ? opens a help list of these keys and Esc closes it), and the gestures of `useSwipe`: a drag that follows the finger (with resistance at the ends), a far or fast flick, a tap in the left or right third, and a sideways wheel; a long press emits `longpress`. Vertical scrolling is left to the browser. The `toolbar` slot sits beside the dots (a language toggle, for example). With reduced motion the slides change without sliding. On print every slide is shown, one per page. The text props default to English.
+
+Usage: `<UiSlideDeck>` (demo page: [UiSlideDeck](examples.md#uislidedeck)).
+
+**Why**
+
+Onboarding, "what's new" and talk-style pages need slides that work by touch, mouse and keyboard and read correctly to a screen reader; one deck with the carousel roles and the swipe gestures built in saves each app from hand-writing a pager that only works for a finger.
+
+Use it for a short sequence read once, front to back: an onboarding tour, a "what's new" deck, a presentation. Do not use
+it to hide content that people need to compare side by side, or for long lists (use a list or tabs).
+
+Requirements (each proved by a test):
+
+- R1: The deck is a carousel region whose slides are named "N of M" and the slide in view is announced politely (`tests/slideDeck.test.ts`)
+- R2: Dots, the previous and next buttons and the keys (arrows, Space, Page Up and Down, Home, End, digits) move the deck (`tests/slideDeck.test.ts`)
+- R3: A far or fast drag, a tap in the left or right third and a sideways wheel move it; a long press emits longpress (`tests/slideDeck.test.ts`)
+- R4: Slides out of view are inert and the deck passes axe (`tests/slideDeck.test.ts`)
+- R5: The drag follows the pointer, resists at the ends, and a short slow drag springs back (`tests/swipeTracker.test.ts`)
+- R6: L, [ and ] emit language and group, F toggles full screen, ? opens a key help and Escape closes it (`tests/slideDeck.test.ts`)
+
+Accessibility: WAI-ARIA APG carousel (region with aria-roledescription, slide groups, polite live region); keyboard: Tab reaches the deck, arrows, Space, Page Up and Down, Home, End and 1 to 9 move; dots and buttons are real buttons.
+
+Rejected alternatives:
+
+- a third-party carousel library: it brings its own styles and rarely the roles and the keys
+- gestures only: a deck nobody can drive by keyboard or with a screen reader is not accessible
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `slides` | `readonly string[]` |  | yes |
+| `previous-label` | `string` | `"Previous slide"` |  |
+| `next-label` | `string` | `"Next slide"` |  |
+| `dots-label` | `string` | `"Slides"` |  |
+| `announcement` | `string` | `"Slide {n} of {total}: {title}"` |  |
+| `dot-label` | `string` | `"Go to slide {n}: {title}"` |  |
+| `help-title` | `string` | `"Keyboard shortcuts"` |  |
+| `help-rows` | `readonly { keys: string; text: string }[]` | (computed) |  |
+| `help-close-label` | `string` | `"Close"` |  |
+| `model-value` | `number` | `0` |  |
+
+Events: `longpress`, `language`, `group`, `update:modelValue`
+
+Slots: `slide`, `toolbar`
+
+Keyboard:
+
+- Tab reaches the deck; Right arrow, Page Down or Space go to the next slide, Left arrow, Page Up or Shift+Space to the previous.
+- Home and End jump to the first and last slide; the digits 1 to 9 jump to that slide.
+- [ and ] emit group, L emits language, F toggles full screen, ? opens the list of keys and Escape closes it.
+- The dots and the previous and next buttons are real buttons in the tab order.
+
+Accessibility:
+
+- The deck is a region with aria-roledescription="carousel"; each slide is a group with aria-roledescription="slide" named "N of M: title".
+- The slide in view is announced politely when it changes; slides out of view are inert.
+- Dots, buttons and the keys are the same moves as the gestures, so nothing needs a finger; targets are at least 44 px.
+- Vertical scrolling stays with the browser (touch-action: pan-y); with reduced motion the slides change without sliding; on print every slide shows, one per page.
+
 ## UiNav, UiNavDrawer
 
 The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.
 
 ### UiNav
 
-The menu of an app, from a definition. `url` is the current route (`route.fullPath`): an entry is current for its whole subtree and with any query string (`/lists` is current on `/lists?status=x` and `/lists/42/edit`), or where its `activeFor` patterns say; the most specific entry wins and carries `aria-current="page"`. Entries the `can` callback refuses are hidden (a refused child adds nothing to a count). Groups are collapsible (the one holding the current entry opens; with `persistKey` each is remembered); `collapsed` is the icon rail: labels stay for assistive tech and as the tooltip. An item may have one level of `items` (children): the link keeps navigating and a button beside it opens the children (disclosure links, not an ARIA menu); the parent of the current child opens. Counts roll up: a closed group, a parent with closed children and every group in the rail show the sum of the counts inside (capped `99+`, a dot when only dots are inside); the full number is in the accessible name, there is no live region; `rollUp: false` on an entry opts it out. Router-agnostic: a plain link emits `navigate` for a normal click; the `link` slot swaps in the router's own link. The menu is one Tab stop (the last focused entry, else the current one, else the first) with roving focus: Up/Down/Home/End move between the visible links and group buttons, Right opens a closed group or entry (focus stays) or moves into an open one, Left closes it or moves to the parent, and typing letters jumps to the next entry that starts with them. Slots: `icon` (scoped `item`, also for children), `group-icon` (scoped `group`), `link` (scoped `item`, `current`, `href`).
+The menu of an app, from a definition. `url` is the current route (`route.fullPath`): an entry is current for its whole subtree and with any query string (`/lists` is current on `/lists?status=x` and `/lists/42/edit`), or where its `activeFor` patterns say; the most specific entry wins and carries `aria-current="page"`. Entries the `can` callback refuses are hidden (a refused child adds nothing to a count). Groups are collapsible (the one holding the current entry opens; with `persistKey` each is remembered); `initialOpen: "current"` starts with only that group open (a remembered choice wins; a new current page opens its group and folds none; a group the user closed stays closed until the current page leaves it and comes back). `collapsed` is the icon rail: labels stay for assistive tech and as the tooltip. An item may have one level of `items` (children): the link keeps navigating and a button beside it opens the children (disclosure links, not an ARIA menu); the parent of the current child opens. Counts roll up: a closed group, a parent with closed children and every group in the rail show the sum of the counts inside (capped `99+`, a dot when only dots are inside); the full number is in the accessible name, there is no live region; `rollUp: false` on an entry opts it out. Router-agnostic: a plain link emits `navigate` for a normal click; the `link` slot swaps in the router's own link. The menu is one Tab stop (the last focused entry, else the current one, else the first) with roving focus: Up/Down/Home/End move between the visible links and group buttons, Right opens a closed group or entry (focus stays) or moves into an open one, Left closes it or moves to the parent, and typing letters jumps to the next entry that starts with them. Slots: `icon` (scoped `item`, also for children), `group-icon` (scoped `group`), `link` (scoped `item`, `current`, `href`).
 
 Usage: `<UiNav>` (demo page: [UiNav, UiNavDrawer](examples.md#uinav-uinavdrawer)).
 
@@ -135,6 +200,7 @@ Requirements (each proved by a test):
 - R6: Child entries open from a button with aria-expanded beside the link, with no ARIA menu or tree roles (`tests/navNesting.test.ts`)
 - R7: A closed parent or group puts the full rolled-up count in its name, without a live region (`tests/navNesting.test.ts`)
 - R8: The icon rail keeps every label for assistive tech and shows it as a tooltip (`tests/nav.test.ts`)
+- R9: A menu can start with only the current page's group open; a remembered choice wins and no group folds by itself (`tests/navInitialOpen.test.ts`)
 
 Accessibility: Navigation landmark of links with disclosure buttons for groups and child entries, roving focus; keyboard: One Tab stop; Up, Down, Home, End, Right, Left and typed letters move; Enter follows the link.
 
@@ -150,6 +216,7 @@ Rejected alternatives:
 | `can` | `(permission: string) => boolean` |  |  |
 | `collapsed` | `boolean` | `false` |  |
 | `persist-key` | `string \| undefined` |  |  |
+| `initial-open` | `"all" \| "current"` | `"all"` |  |
 
 Events: `navigate`
 
@@ -595,6 +662,10 @@ Slots: `slot`, `default`
 
 A settings page: `UiPageHeader`, an "On this page" list of `sections` (anchor links that scroll to and focus the section) and each section in a `<section>` labelled by its heading. Fill section `id` through the slot `section-<id>`; a section may carry a `description`. Layout and states only. One saving rule per page: build the sections from `UiSettingsCard` (autosave on change with a visible "Saved", or one explicit Save for a secret); for a long form that saves as a whole set `dirty` instead, which shows an "Unsaved changes" bar with Save and Discard (events `save`, `discard`). The cards of a section sit in two columns above 1000 px; the section list wraps long labels instead of cutting them. Slots: `actions`, `footer`, `link`, `section-<id>`, `loading`, `empty`, `error`.
 
+Use instead of: a hand-built settings page with its own section list and headings.
+
+Never combine with: `dirty` and `UiSettingsCard` saving on the same page: one saving rule per page (cards that save themselves, or the `dirty` bar for the whole page).
+
 Usage: `<UiPageSettings>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
 **Why**
@@ -638,6 +709,10 @@ Slots: `slot`, ``section-${section.id}``
 ### UiSettingsCard
 
 One card of a settings page and the page's one saving rule (see `UiPageSettings`). `mode="auto"` (the default) has no Save button: the app saves when a value changes and sets `status` to `saving`, then `saved` (a visible "Saved" line, with an "Undo" button when `undoable`; Undo emits `undo`) or `error`. `mode="explicit"` is for a card that needs a secret (a password, an email change): a `<form autocomplete="off">` with one Save button that emits `save`, so the browser does not fill the fields and a stray click saves nothing. A card is one mode or the other, never both, and the card draws a Save button in explicit mode only. The title is an h3 that labels the card; a `description` is read with it. `wide` spans both columns of the two-column layout (above 1000 px). Slots: default (the fields). Texts come from `uiPageConfigKey`.
+
+Use instead of: a hand-built card with its own Save button and "Saved" line on a settings page.
+
+Never combine with: the `dirty` bar of `UiPageSettings` on the same page (one saving rule per page), or `mode="auto"` with a Save button of your own.
 
 Usage: `<UiSettingsCard>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
@@ -692,7 +767,7 @@ Light, dark or follow the system, remembered per browser (and per account throug
 
 ### UiThemeSwitch
 
-Light, dark or follow the system, bound with `v-model`. `variant="menu"` (the default) is one icon button that shows the current mode (sun, moon or monitor) and opens a menu of radio items with a check on the current one; `"segmented"` is the inline group (icon, label, filled and checked when chosen; icon only on a narrow screen). Texts come from `uiThemeConfigKey` or the `text` prop. Use with `useTheme`: `v-model="theme.preference.value"` plus `@update:model-value="theme.setPreference"`.
+Light, dark or follow the system, bound with `v-model`. `variant="menu"` (the default) is one icon button that shows the current mode (sun, moon or monitor) and opens a menu of radio items with a check on the current one; `"segmented"` is the inline group (icon, label, filled and checked when chosen; icon only on a narrow screen). Texts come from `uiThemeConfigKey` or the `text` prop (a getter or reactive `text` in the config follows a language change). Test ids: `theme-switch` (the button or the group) and `theme-switch-light`, `-dark`, `-system`. Use with `useTheme`: `v-model="theme.preference.value"` plus `@update:model-value="theme.setPreference"`.
 
 Usage: `<UiThemeSwitch>` (demo page: [UiThemeSwitch, useTheme](examples.md#uithemeswitch-usetheme)).
 
@@ -803,7 +878,7 @@ Pick the language: the stored choice, else the best browser match (uk-UA gives u
 
 ### UiLanguageSwitch
 
-Pick the language from `locales` (`{ code, label, short?, flag?, dir? }`; label in its own language), bound with `v-model`; it hides itself when fewer than two are offered. `variant="menu"` (the default) is a button with a translate icon and the current short name ("Eng"), opening a menu of the full native names (each with its `lang`, and `dir` for right-to-left ones) and a check on the current one; `"segmented"` is the inline radio group; `"auto"` scales with the number of languages: segmented up to `segmentedMax` (default 4), a menu above it, and a filter field in the menu from `searchMin` options (default 12). `searchable` forces the filter on or off whatever the count. `flags` (off by default) draws a small decorative flag from each option's `flag` region; it is `aria-hidden`, the native name always stays, and an option without a region (or one the lib cannot draw) shows none: a language is not a country, so the app opts in and chooses (see docs/decisions/0001-language-picker.md). The short name is `short`, else the first three letters of the label. Use with `useLocale`. The caption and the filter texts come from `uiLocaleConfigKey` or the `label` prop. `compact` hides the segmented caption visually (it stays the group's legend for screen readers).
+Pick the language from `locales` (`{ code, label, short?, flag?, dir? }`; label in its own language), bound with `v-model`; it hides itself when fewer than two are offered. `variant="menu"` (the default) is a button with a translate icon and the current short name ("Eng"), opening a menu of the full native names (each with its `lang`, and `dir` for right-to-left ones) and a check on the current one; `"segmented"` is the inline radio group; `"auto"` scales with the number of languages: segmented up to `segmentedMax` (default 4), a menu above it, and a filter field in the menu from `searchMin` options (default 12). `searchable` forces the filter on or off whatever the count. `flags` (off by default) draws a small decorative flag from each option's `flag` region; it is `aria-hidden`, the native name always stays, and an option without a region (or one the lib cannot draw) shows none: a language is not a country, so the app opts in and chooses (see docs/decisions/0001-language-picker.md). The short name is `short`, else the first three letters of the label. Use with `useLocale`. The caption and the filter texts come from `uiLocaleConfigKey` or the `label` prop (a getter or reactive `text` in the config follows a language change). Test ids: `language-switch` and `language-switch-<code>`. `compact` hides the segmented caption visually (it stays the group's legend for screen readers).
 
 Usage: `<UiLanguageSwitch>` (demo page: [UiLanguageSwitch, useLocale](examples.md#uilanguageswitch-uselocale)).
 
@@ -1102,7 +1177,7 @@ The app's mark for the header or menu: logo, name and an environment badge in wo
 
 ### UiBrand
 
-The app's brand mark for the header or the menu: the `logo` slot (an SVG or image, decorative), the `name`, and an optional `tagline` (a short line after the name, hidden visually when collapsed) and an optional `env` badge ("staging", "dev") that is text, not colour alone. `collapsed` shows the logo only (icon rail); the name and the environment stay for assistive tech. `busy` wraps the logo in `UiLogoLoader`, so the mark itself tells the app is working. Wrap it in your own link to the home page.
+The app's brand mark for the header or the menu: the `logo` slot (an SVG or image, decorative), the `name`, and an optional `tagline` (a short line after the name, hidden visually when collapsed) and an optional `env` badge ("staging", "dev") that is text, not colour alone. `collapsed` shows the logo only (icon rail); the name and the environment stay for assistive tech. The `name` slot draws the name itself (a wordmark in the brand font); it keeps the same place and hiding. `busy` wraps the logo in `UiLogoLoader`, so the mark itself tells the app is working. An app whose own mark already shows that sets `loader` to false: `busy` then only sets `aria-busy` on the lockup, and nothing is announced. `wordmark` is for a wide logo that already spells the name (a white-label mark): only the logo shows, `logoSize` high and never wider than `--ui-brand-wordmark-max` (12rem); the name and tagline stay as the text alternative for assistive tech, the environment badge stays visible. A collapsed wordmark is scaled into the 2rem square of the icon rail. While busy a wordmark pulses instead of getting the loader's ring, and the busy text is announced. Wrap it in your own link to the home page.
 
 Usage: `<UiBrand>` (demo page: [UiBrand](examples.md#uibrand)).
 
@@ -1120,6 +1195,9 @@ Requirements (each proved by a test):
 - R3: A tagline follows the name and is kept for assistive tech when collapsed (`tests/shell.test.ts`)
 - R4: While busy the logo is wrapped in the loader with a status label (`tests/shell.test.ts`)
 - R5: Its texts come from the shell config (`tests/shell.test.ts`)
+- R6: The name slot draws the name in the same place, hidden visually when collapsed (`tests/shell.test.ts`)
+- R7: With the loader off, busy keeps the app's mark and only sets aria-busy (`tests/shell.test.ts`)
+- R8: A wordmark shows the logo only, keeps the name as its text alternative and stays within a phone's width (`tests/shell.test.ts`)
 
 Accessibility: Text name beside a decorative logo; the environment is text, not only colour; keyboard: Not focusable; wrap it in your own home link.
 
@@ -1130,9 +1208,11 @@ Accessibility: Text name beside a decorative logo; the environment is text, not 
 | `tagline` | `string \| undefined` |  |  |
 | `collapsed` | `boolean` | `false` |  |
 | `busy` | `boolean` | `false` |  |
+| `loader` | `boolean` | `true` |  |
 | `logo-size` | `string` | `"2rem"` |  |
+| `wordmark` | `boolean` | `false` |  |
 
-Slots: `logo`
+Slots: `logo`, `name`
 
 Keyboard:
 
@@ -1143,6 +1223,9 @@ Accessibility:
 - The logo is decorative (aria-hidden); the name is text, kept for assistive tech when collapsed.
 - The environment (staging, dev) is a text badge with a border, not colour alone.
 - While busy the loader announces its label through role=status; its spin and pulse stop under prefers-reduced-motion.
+- Content of the name slot must read as the app's name: text, or an image with that alt text.
+- In wordmark mode the logo stays decorative and the name is its text alternative, kept for assistive tech.
+- With loader off nothing is announced while busy (only aria-busy is set): the app's own mark or page says it.
 
 ## UiVersionInfo, UiUpdatePrompt, UiWhatsNew, useUpdateCheck
 
@@ -1332,7 +1415,7 @@ Labelled inputs with a leading icon that names the kind of content (user name, e
 
 ### UiTextField
 
-`kind="newEmail"` is a change-address field (`type="email"`, `autocomplete="off"`) so a password manager never fills it with the login name; `kind="username"` (a name or an email) gives `autocomplete="username"`, `email` gives `email`. A labelled text input with a leading icon that names the kind of content, and the `type`, `inputmode` and `autocomplete` that go with it (practices/form-fields.md): `kind="email"` gives an envelope and `type="email"`. The label is always visible (an icon or a placeholder never replaces it). `hint` and `error` are read with the field (`aria-describedby`, `aria-invalid`); the error is text, never only a colour. Other attributes (`name`, `required`, `disabled`, `placeholder`, `maxlength`, `autocomplete`, `inputmode`, `type`) go to the `<input>`, and win over the kind's defaults. `icon="none"` drops the icon, `icon="<svg path>"` swaps it (24x24 viewBox). The `end` slot adds a control after the input; a decorative icon is hidden from assistive technology. `variant="filled"` is the Material/Vuetify look: a tinted box with a bottom line and the label inside it, small above the value while the field is focused or holds a value (it is still always visible); a long one is cut with an ellipsis before the `end` controls. A host's global `input { … }` or `label { … }` rule restyles the field's own parts: exclude `.ui-field__input` and `.ui-field__label` there, as for Vuetify's `.v-field__input`. `multiline` renders a `<textarea>` (`rows`, default 3) with the same label, hint and errors; the kind's `type` is dropped. `errors` is a list of messages (all shown, all read with the field) and wins over `error`. The hint is always visible. `help` puts a longer description behind an info button (`UiHelpHint`, named "About <label>") at the end of the box. Customize with `--ui-field-height`, `--ui-field-radius`, `--ui-field-error`, `--ui-field-bg` and `--ui-field-fg` (under Vuetify: `--ui-field-bg: rgb(var(--v-theme-surface))`, `--ui-field-fg: rgb(var(--v-theme-on-surface))`, `--ui-field-error: rgb(var(--v-theme-error))`).
+`kind="newEmail"` is a change-address field (`type="email"`, `autocomplete="off"`) so a password manager never fills it with the login name; `kind="username"` (a name or an email) gives `autocomplete="username"`, `email` gives `email`. A labelled text input with a leading icon that names the kind of content, and the `type`, `inputmode` and `autocomplete` that go with it (practices/form-fields.md): `kind="email"` gives an envelope and `type="email"`. The label is always visible (an icon or a placeholder never replaces it). `hint` and `error` are read with the field (`aria-describedby`, `aria-invalid`); the error is text, never only a colour. Other attributes (`name`, `required`, `disabled`, `placeholder`, `maxlength`, `autocomplete`, `inputmode`, `type`) go to the `<input>`, and win over the kind's defaults. `icon="none"` drops the icon, `icon="<svg path>"` swaps it (24x24 viewBox). The `end` slot adds a control after the input; a decorative icon is hidden from assistive technology. `variant="filled"` is the Material/Vuetify look: a tinted box with a bottom line and the label inside it, small above the value while the field is focused or holds a value (it is still always visible); a long one is cut with an ellipsis before the `end` controls. A host's global `input { … }` or `label { … }` rule restyles the field's own parts: exclude `.ui-field__input` and `.ui-field__label` there, as for Vuetify's `.v-field__input`. `multiline` renders a `<textarea>` (`rows`, default 3) with the same label, hint and errors; the kind's `type` is dropped. `errors` is a list of messages (all shown, all read with the field) and wins over `error`. The hint is always visible. `help` puts a longer description behind an info button (`UiHelpHint`, named "About <label>") at the end of the box. Customize with `--ui-field-height`, `--ui-field-radius`, `--ui-field-error`, `--ui-field-bg` and `--ui-field-fg` (under Vuetify: `--ui-field-bg: rgb(var(--v-theme-surface))`, `--ui-field-fg: rgb(var(--v-theme-on-surface))`, `--ui-field-error: rgb(var(--v-theme-error))`). `rules` is Vuetify's array (`true` passes, a string is the message, `false` fails without one); the first failing rule's message shows after the value changed or the field lost focus (`validateOn`, else the form's `validate-on`). Inside a `<v-form>` the field registers with it, so `validate()`, its `v-model` and `reset()` work; pass `[]` when the rules come later. `error`/`errors` win over a rule's message. `validate()` and `resetValidation()` are exposed. `density="compact"` is the table-cell height (44 px again on a touch screen) and `hideLabel` hides the label from sight only, for a cell whose column header names it. A hint or error takes room only while there is one.
 
 Usage: `<UiTextField>` (demo page: [UiTextField, UiPasswordField](examples.md#uitextfield-uipasswordfield)).
 
@@ -1369,6 +1452,11 @@ Rejected alternatives:
 | `help` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `density` | `"default" \| "compact"` | `"default"` |  |
+| `hide-label` | `boolean` | `false` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
 | `multiline` | `boolean` | `false` |  |
 | `rows` | `number` | `3` |  |
@@ -1380,7 +1468,7 @@ Slots: `end`
 
 ### UiPasswordField
 
-A password field: a lock at the start and a reveal button at the end (practices/form-fields.md). It is masked at first; the button is a real `<button type="button">` named by what it will do ("Show the password" / "Hide the password"), at least 44 px wide, and the value hides again on Enter and when the surrounding form is submitted. Paste is never blocked. `autocomplete` is `current-password` for a sign-in; pass `autocomplete="new-password"` when the user creates or changes one. Same props, attributes and CSS variables as `UiTextField`. Texts come from `uiShellConfigKey`.
+A password field: a lock at the start and a reveal button at the end (practices/form-fields.md). It is masked at first; the button is a real `<button type="button">` named by what it will do ("Show the password" / "Hide the password"), at least 44 px wide, and the value hides again on Enter and when the surrounding form is submitted. Paste is never blocked. `autocomplete` is `current-password` for a sign-in; pass `autocomplete="new-password"` when the user creates or changes one. Same props, attributes and CSS variables as `UiTextField`. Texts come from `uiShellConfigKey`. `rules` and `validateOn` work as on `UiTextField`: inside a `<v-form>` the field registers with it, and `validate()` and `resetValidation()` are exposed.
 
 Usage: `<UiPasswordField>` (demo page: [UiTextField, UiPasswordField](examples.md#uitextfield-uipasswordfield)).
 
@@ -1412,6 +1500,8 @@ Rejected alternatives:
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
 | `icon` | `string \| undefined` |  |  |
+| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
 
 Events: `update:modelValue`
@@ -1435,7 +1525,7 @@ A quantity input: a comma or a dot, empty for "by eye", integer thousandths as t
 
 ### UiQuantityField
 
-A labelled quantity field: type a decimal with a comma or a dot (`1,5`, `0.25`), or step it with the − and + buttons or the Up and Down keys. The model is integer thousandths (`1500` for `1.5`, so `0.1 + 0.2` stays `0.3`) or `null` when the field is empty ("by eye"). The step is `quantityStep(unit)` whole units: 50 for g and ml, 1 for anything else; it never goes below 0. Text that is not a quantity (letters, a sign, more than three decimals) keeps the model as it was and shows the invalid-quantity text (shell text `quantityInvalid`) as the field's error; `error` wins over it. `v-model:invalid` is `true` exactly while the typed text is not a quantity (`false` once it parses or is empty, or after a step), so a form can block saving. `separator` sets the decimal mark the step buttons write. Other attributes (`name`, `required`, `disabled`, `placeholder`) go to the `<input>`; `disabled` also turns off the − and + buttons and the Up and Down keys.
+A labelled quantity field: type a decimal with a comma or a dot (`1,5`, `0.25`), or step it with the − and + buttons or the Up and Down keys. The model is integer thousandths (`1500` for `1.5`, so `0.1 + 0.2` stays `0.3`) or `null` when the field is empty ("by eye"). The step is `quantityStep(unit)` whole units: 50 for g and ml, 1 for anything else; it never goes below 0. Text that is not a quantity (letters, a sign, more than three decimals) keeps the model as it was and shows the invalid-quantity text (shell text `quantityInvalid`) as the field's error; `error` wins over it. `v-model:invalid` is `true` exactly while the typed text is not a quantity (`false` once it parses or is empty, or after a step), so a form can block saving. `separator` sets the decimal mark the step buttons write. Other attributes (`name`, `required`, `disabled`, `placeholder`) go to the `<input>`; `disabled` also turns off the − and + buttons and the Up and Down keys. `rules` (they get the model, `number | null`) and `validateOn` work as on `UiTextField`. The field always joins a surrounding `<v-form>`, because its own text can be wrong: that fails `validate()` and the form. `errors` is a list of messages that wins over `error`. `<v-form disabled>` and `readonly` apply as to `UiTextField`. `validate()` and `resetValidation()` are exposed.
 
 Usage: `<UiQuantityField>` (demo page: [UiQuantityField](examples.md#uiquantityfield)).
 
@@ -1463,6 +1553,9 @@ Accessibility: labelled text input with step buttons; keyboard: type the amount;
 | `unit` | `string` | `""` |  |
 | `hint` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `rules` | `readonly UiFieldRule<number \| null>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `separator` | `"." \| "` | `"."` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
 | `model-value` | `number \| any` | `null` |  |
@@ -1479,13 +1572,149 @@ Accessibility:
 - A labelled input with inputmode=decimal, so a phone shows the number pad with a decimal mark; the unit is part of the label.
 - The − and + buttons are at least 44 px with translated names (shell texts quantityDecrease, quantityIncrease); text that is not a quantity is aria-invalid with a message in words (quantityInvalid), never only a colour.
 
+## UiNumberField
+
+A plain number: whole or decimal, a comma or a dot, min, max and step, − / + buttons; the model is a number or null.
+
+### UiNumberField
+
+A labelled plain number (a count, a weight, a rate): type it with a comma or a dot, or step it with the − and + buttons or the keys (Up and Down by `step`, PageUp and PageDown by ten steps, Home and End to `min` and `max`). The model is a `number`, `null` when the field is empty. `decimals` is the most decimal places it takes (`0` for whole numbers; default: any). Text that is not such a number, or one outside `min`..`max`, is shown as the field's error, keeps the model as it was, sets `v-model:invalid` and fails `validate()` and a surrounding `<v-form>`; `error` and `errors` win over that message. A step stays inside `min`..`max` and does not drift (`0.1 + 0.2` is `0.3`). `rules` (they get the model), `validateOn`, `density` and `hideLabel` work as on `UiTextField`; `steppers: false` leaves the two buttons out (a narrow table cell; the keys still step). Other attributes (`name`, `required`, `disabled`, `readonly`, `placeholder`) go to the `<input>`, which is a `spinbutton`. For an amount with a unit kept as integer thousandths use `UiQuantityField`.
+
+Use instead of: `UiTextField` with `type="number"` for a count, weight or rate.
+
+Usage: `<UiNumberField>` (demo page: [UiNumberField](examples.md#uinumberfield)).
+
+**Why**
+
+Forms need a plain count or decimal with limits and a numeric model. A native number input loses a comma in some locales, changes on a mouse wheel and reports no text for a bad entry, and UiQuantityField is integer thousandths.
+
+Use it for a count, a weight or a rate that the app keeps as a number.
+
+It is not for money, and it shows no unit and no digit grouping.
+
+Requirements (each proved by a test):
+
+- R1: A comma or a dot is accepted and the model is a number; empty is null. (`tests/numberField.test.ts`)
+- R2: Text out of min and max, with too many decimals or not a number is said in words, keeps the model and fails validation. (`tests/numberField.test.ts`)
+- R3: Buttons and the arrow, page, Home and End keys step inside min and max without float drift. (`tests/numberField.test.ts`)
+- R4: It joins a v-form, so validate() and reset() cover it. (`tests/numberField.test.ts`)
+
+Accessibility: spinbutton with step buttons; keyboard: type the number; Up and Down step it, PageUp and PageDown by ten steps, Home and End go to the limits.
+
+Rejected alternatives:
+
+- a native input type=number: browsers disagree on the decimal mark, the wheel changes the value and bad text reads as empty
+- a decimal mode of UiQuantityField: its model is integer thousandths with a unit; changing it would break consumers
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `min` | `number \| undefined` |  |  |
+| `max` | `number \| undefined` |  |  |
+| `step` | `number` | `1` |  |
+| `decimals` | `number \| undefined` |  |  |
+| `separator` | `"." \| "` | `"."` |  |
+| `steppers` | `boolean` | `true` |  |
+| `hint` | `string \| undefined` |  |  |
+| `help` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `rules` | `readonly UiFieldRule<number \| null>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `density` | `"default" \| "compact"` | `"default"` |  |
+| `hide-label` | `boolean` | `false` |  |
+| `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
+| `model-value` | `number \| any` | `null` |  |
+| `invalid` | `boolean` | `false` |  |
+
+Events: `update:modelValue`, `update:invalid`
+
+Keyboard:
+
+- Up and Down step the value, PageUp and PageDown by ten steps, Home and End go to min and max; the − and + buttons are in the tab order.
+
+Accessibility:
+
+- A labelled spinbutton (aria-valuenow, aria-valuemin, aria-valuemax) with inputmode numeric or decimal, so a phone shows the number pad.
+- Text out of range or not a number is aria-invalid with a message in words (quantityInvalid, numberWhole, numberDecimals, numberMin, numberMax).
+- The − and + buttons are at least 44 px; at a bound a button stays focusable and is aria-disabled.
+
+## UiMultiSelectField
+
+Several choices from a short list as chips in the text field's box; the panel is a list of native checkboxes and the model is an array of values.
+
+### UiMultiSelectField
+
+Several choices from a short list, shown as chips in the box of `UiTextField`. The box is one button (a `combobox` whose value is the chips) that opens a panel of native checkboxes: Down or Up opens it and moves between them, Space toggles one, Home and End jump, Escape or Enter closes it and returns to the button. The panel floats above clipping and scrolling parents. The model is the chosen values with their types kept, in the options' order; `[]` for none. `placeholder` shows while nothing is chosen. `rules` (they get the array), `validateOn`, `density`, `hideLabel`, `hint`, `help`, `error`/`errors`, `invalid`, `icon`, `variant`, the `end` slot and the exposed `validate()` and `resetValidation()` work as on `UiSelectField`. `required` marks the button (`aria-required`; check it with a rule), `disabled` turns it off, `name` adds one hidden input per value for a native form post.
+
+Use instead of: a row of loose checkboxes or a `multiple` native select for several choices from a short list.
+
+Usage: `<UiMultiSelectField>` (demo page: [UiMultiSelectField](examples.md#uimultiselectfield)).
+
+**Why**
+
+Forms and editable tables need several choices from a short list. A native multiple select needs modifier keys and is unusable on many phones, and widening the model of UiSelectField would break the types of its consumers.
+
+Use it when a person picks several values from a short, known list.
+
+It has no search and no free entry; a long list needs a searchable control.
+
+Requirements (each proved by a test):
+
+- R1: The chosen values are chips in a combobox button named by the visible label. (`tests/multiSelectField.test.ts`)
+- R2: The model keeps the values' types and the options' order. (`tests/multiSelectField.test.ts`)
+- R3: The keyboard opens, moves, toggles and closes the list and focus returns to the button. (`tests/multiSelectField.test.ts`)
+- R4: The list floats above a clipping parent and closes on a press outside. (`e2e/form-controls.spec.ts`)
+- R5: Rules get the array, and the message is described on the button. (`tests/multiSelectField.test.ts`)
+
+Accessibility: combobox button that opens a dialog of checkboxes; keyboard: Enter, Space, Down or Up opens; Up, Down, Home, End move; Space toggles; Escape or Enter closes.
+
+Rejected alternatives:
+
+- a multiple mode of UiSelectField: its model type would become a value or an array, which breaks v-model type checks in existing apps
+- a native select with the multiple attribute: needs Ctrl or long press to pick several and shows no chips
+- an ARIA listbox with aria-multiselectable: native checkboxes bring their own state, keys and screen reader support
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `options` | `readonly UiSelectOption<V>[]` |  | yes |
+| `placeholder` | `string \| undefined` |  |  |
+| `icon` | `string \| undefined` |  |  |
+| `hint` | `string \| undefined` |  |  |
+| `help` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<V[]>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `density` | `"default" \| "compact"` | `"default"` |  |
+| `hide-label` | `boolean` | `false` |  |
+| `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
+| `model-value` | `array` | (computed) |  |
+
+Events: `update:modelValue`
+
+Slots: `end`
+
+Keyboard:
+
+- Tab reaches the box; Enter or Space opens the list, Down or Up opens it and moves between the checkboxes, Home and End jump, Space toggles.
+- Escape or Enter closes the list and returns to the box; Tab out of the field closes it.
+
+Accessibility:
+
+- The box is a combobox button named by its visible label, whose value is the chosen chips; aria-expanded and aria-controls tie it to a dialog with the same name.
+- The choices are native checkboxes in rows of at least 44 px; the panel is in the top layer, so no table or dialog clips it.
+- The hint and the error are linked with aria-describedby; an error sets aria-invalid and is text, not only a colour.
+
 ## UiSelectField
 
 A labelled choice from a short list: a native select in the text field's box, with the same label, hint, help, errors, icon and filled variant; options are { value, title, disabled? } and the model is the chosen value.
 
 ### UiSelectField
 
-A labelled choice from a short list: a native `<select>` inside the box of `UiTextField`, so the platform's own list, keyboard (arrows, type to find, Alt+Down or Space to open) and screen-reader support apply. Same label, `hint`, `help`, `error`/`errors`, `icon`, `variant` and `end` slot as `UiTextField`; the model is the chosen option's `value` with its type kept: a string, or a number (numeric ids need no conversion), `""` for none. Values compare as text, so `1` and `"1"` in one list are the same choice; object values are not supported (use an id). `placeholder` adds a first option with the value `""` (it cannot be picked back when the field is `required`). `invalid` marks the field wrong without a message (a form that shows its errors elsewhere); a message always marks it too. Other attributes (`name`, `required`, `disabled`, `autocomplete`) go to the `<select>`. A long list that needs search belongs in a combobox, not here.
+A labelled choice from a short list: a native `<select>` inside the box of `UiTextField`, so the platform's own list, keyboard (arrows, type to find, Alt+Down or Space to open) and screen-reader support apply. Same label, `hint`, `help`, `error`/`errors`, `icon`, `variant` and `end` slot as `UiTextField`; the model is the chosen option's `value` with its type kept: a string, or a number (numeric ids need no conversion), `""` for none. Values compare as text, so `1` and `"1"` in one list are the same choice; object values are not supported (use an id). `placeholder` adds a first option with the value `""` (it cannot be picked back when the field is `required`). `invalid` marks the field wrong without a message (a form that shows its errors elsewhere); a message always marks it too. Other attributes (`name`, `required`, `disabled`, `autocomplete`) go to the `<select>`. A long list that needs search belongs in a combobox, not here; several choices are `UiMultiSelectField`. `rules`, `validateOn`, `density` and `hideLabel` work as on `UiTextField` (the rules get the model), as do the exposed `validate()` and `resetValidation()`.
 
 Usage: `<UiSelectField>` (demo page: [UiSelectField](examples.md#uiselectfield)).
 
@@ -1495,7 +1724,7 @@ A choice from a short list that looks and reads like the other fields but stays 
 
 Use it when a person picks one value from a short, known list.
 
-A long list that needs searching belongs in a combobox, and it does not select several values.
+A long list that needs searching belongs in a combobox, and several values are `UiMultiSelectField`.
 
 Requirements (each proved by a test):
 
@@ -1518,6 +1747,10 @@ Accessibility: native select with a label; keyboard: the platform's select keys.
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
 | `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<V \| "">[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `density` | `"default" \| "compact"` | `"default"` |  |
+| `hide-label` | `boolean` | `false` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
 | `model-value` | `any` | `""` |  |
 
@@ -1534,7 +1767,164 @@ Accessibility:
 
 - A native <select> with a visible <label for>: the platform's own list, keyboard and screen-reader support; the chevron is decorative.
 - The hint and the error are linked with aria-describedby; an error or the invalid prop sets aria-invalid, and an error is text, not only a colour.
-- Customize: props (label, options, placeholder, icon, hint, help, error, errors, invalid, variant), the end slot, any select attribute (name, required, disabled, autocomplete), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, --ui-field-bg, --ui-field-fg.
+- Customize: props (label, options, placeholder, icon, hint, help, error, errors, invalid, rules, validateOn, density, hideLabel, variant), the end slot, any select attribute (name, required, disabled, autocomplete), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, --ui-field-bg, --ui-field-fg.
+
+## UiAddressSearch
+
+An address or place search field over the app's async search: a result list with loading, empty and error states and a slot for the geocoder's credit.
+
+### UiAddressSearch
+
+An address (or place) search field over the app's async `search(query, signal)`: a combobox with a list of results. Typing waits `delay` ms (400) and needs `min-length` characters (3) before it calls; an older call is aborted. Arrow Up and Down move through the results, Enter takes one (`select`, with the app's whole result object), Escape closes the list, then clears the field. Loading, nothing found and a failed search (with a retry button; Enter retries too) are written in the list and announced. `v-model` is the typed text. The `credit` slot is under the results, for what the app's geocoder asks to show; the `result` slot draws one result. No map and no geocoder are built in.
+
+Usage: `<UiAddressSearch>` (demo page: [UiAddressSearch](examples.md#uiaddresssearch)).
+
+**Why**
+
+Search-as-you-type over a geocoder needs a pause before calling, dropping overtaken answers, a keyboard-usable result list and three states that are easy to forget, so one field carries them over the app's own search function.
+
+Use it where the matches come from a server. A short fixed list is `UiSelectField`. It needs no map, so it lives in the
+root entry; the app's geocoder rules (rate limits, autocomplete terms, credit) stay with the app, through `delay`,
+`min-length` and the `credit` slot.
+
+Requirements (each proved by a test):
+
+- R1: It asks only after a pause and enough characters, and drops an overtaken answer (`tests/addressSearch.test.ts`)
+- R2: A result is chosen by keyboard or click and the app gets its whole result object (`tests/addressSearch.test.ts`)
+- R3: Loading, nothing found and a failed search are written and announced, and a failure can be retried (`tests/addressSearch.test.ts`)
+- R4: The app's credit is shown under the results (`tests/addressSearch.test.ts`)
+
+Accessibility: The ARIA combobox with a listbox popup, focus kept in the input, and a status line; keyboard: Up and Down move, Enter takes or retries, Escape closes then clears.
+
+Rejected alternatives:
+
+- a built-in geocoder: each service has its own terms, rate limits and key
+- a Vuetify autocomplete: the root entry's fields are plain HTML, and filtering is the server's here
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `search` | `UiAddressSearchFn<R>` |  | yes |
+| `hint` | `string \| undefined` |  |  |
+| `placeholder` | `string \| undefined` |  |  |
+| `min-length` | `number` | `3` |  |
+| `delay` | `number` | `400` |  |
+| `model-value` | `string` | `""` |  |
+
+Events: `select`, `update:modelValue`
+
+Slots: `result`, `credit`
+
+Keyboard:
+
+- Type at least three characters; Up and Down move through the results, Enter takes the marked one.
+- Escape closes the list, a second Escape clears the field; after a failed search Enter (or the Retry button) searches again.
+
+Accessibility:
+
+- A combobox with a listbox: focus stays in the input and aria-activedescendant names the marked result.
+- Searching, the number of results, nothing found and a failure are written as text and announced (role=status).
+- Customize: props (label, search, hint, placeholder, min-length, delay), slots credit and result, shell texts search*, CSS variables --ui-search-height and the --ui-field-* set.
+
+## Map and point picker
+
+From @evocaslab/ui/map (needs the leaflet peer): a themed map base over the app's tiles with its credit, and a picker that sets one point by click or keyboard.
+
+### UiPointPicker
+
+Pick one point on a map (`@evocaslab/ui/map`, needs the `leaflet` peer); `v-model` is `{ lat, lng }` or `null`. A click or a tap sets it, the pin drags, and on the focused map Enter or Space sets it at the cross in the middle after the arrows moved the map there. The chosen coordinates are written under the map and announced. The map is `UiMap`: the same `tile-url`, `credit` (and slot), `label`, `dark-tile-url`, `dark`, `zoom`, `max-zoom`; `center` is where it starts (by default the point it got, else 0, 0).
+
+Usage: `<UiPointPicker>` (demo page: [Map and point picker](examples.md#map-and-point-picker)).
+
+**Why**
+
+A map picker written by hand usually works only with a mouse and shows the choice only as a pin; this one also sets the point from the keyboard and writes the coordinates as text.
+
+Use it in a form that needs one point, such as a delivery or meeting place; the model is `{ lat, lng }` or `null`. Pair
+it with `UiAddressSearch` by setting the model from a result, for people who know the address and not the spot.
+
+Requirements (each proved by a test):
+
+- R1: A click or tap on the map sets the point (`tests/mapPicker.test.ts`)
+- R2: Enter or Space on the focused map sets the point at the middle of the view (`tests/mapPicker.test.ts`)
+- R3: The pin follows the model and the coordinates are written and announced (`tests/mapPicker.test.ts`)
+- R4: A real browser sets a point by click and by keyboard, readable in light and dark, with no tile request to the network (`e2e/map-picker.spec.ts`)
+
+Accessibility: An application region with a visible cross for the keyboard and a status line with the chosen point; keyboard: Arrows move the map, plus and minus zoom, Enter or Space sets the point.
+
+Rejected alternatives:
+
+- a focusable pin moved by arrows: a second tab stop and a second set of arrow keys on top of the map's own
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `tile-url` | `string` |  | yes |
+| `credit` | `string` |  | yes |
+| `label` | `string` |  | yes |
+| `dark-tile-url` | `string \| undefined` |  |  |
+| `center` | `MapPoint \| undefined` |  |  |
+| `zoom` | `number` | `2` |  |
+| `max-zoom` | `number` | `19` |  |
+| `dark` | `boolean \| undefined` |  |  |
+| `model-value` | `object \| any` | `null` |  |
+
+Events: `update:modelValue`
+
+Slots: `credit`
+
+### UiMap
+
+A themed map base (`@evocaslab/ui/map`, needs the `leaflet` peer): raster tiles from the app's `tile-url` template (`{z}`, `{x}`, `{y}`) with the app's `credit` shown on the map (the `credit` slot when it needs links); no provider is built in. The keyboard works on the focused map (arrows move it, `+` and `-` zoom), and `hint` says so under it. In a dark page (`data-theme`, or the `dark` prop) it takes `dark-tile-url`, or darkens the given tiles. It measures itself again when its size changes; the height is `--ui-map-height`. `ready` gives the Leaflet map for the app's own layers; the `overlay` slot lies over the map. Other attributes go to the focusable map element.
+
+Usage: `<UiMap>` (demo page: [Map and point picker](examples.md#map-and-point-picker)).
+
+**Why**
+
+An app that shows a map has to solve dark mode, resizing, the provider's credit, translated zoom buttons and saying the keyboard keys again each time, so one themed base carries them over a tile URL the app gives.
+
+Use it where an app shows a place, or as the base for the app's own layers (`ready` gives the Leaflet map). Why Leaflet
+and what else was looked at: `docs/design/map-picker.md`.
+
+Requirements (each proved by a test):
+
+- R1: The map is a named, focusable region drawn from the app's tile URL, with the app's credit and translated zoom buttons (`tests/mapPicker.test.ts`)
+- R2: In a dark page it takes the dark tile URL, or darkens the given tiles (`tests/mapPicker.test.ts`)
+- R3: It measures itself again when its size changes and removes the map with the component (`tests/mapPicker.test.ts`)
+- R4: The root entry imports neither Leaflet nor the map files (`tests/entryPoints.test.ts`)
+
+Accessibility: A named application region with its keys written under it, and native zoom links; keyboard: Tab reaches the map and the zoom buttons; arrows move the map, plus and minus zoom.
+
+Rejected alternatives:
+
+- MapLibre GL: vector tiles and WebGL are far heavier than a raster picker needs
+- a built-in tile provider: each app has its own provider terms, key and credit
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `tile-url` | `string` |  | yes |
+| `credit` | `string` |  | yes |
+| `label` | `string` |  | yes |
+| `dark-tile-url` | `string \| undefined` |  |  |
+| `center` | `MapPoint \| undefined` |  |  |
+| `zoom` | `number` | `2` |  |
+| `max-zoom` | `number` | `19` |  |
+| `dark` | `boolean \| undefined` |  |  |
+| `hint` | `string \| undefined` |  |  |
+
+Events: `ready`
+
+Slots: `overlay`, `credit`
+
+Keyboard:
+
+- Tab reaches the map and its zoom buttons; on the map the arrows move it and plus and minus zoom (Shift: three times as far).
+- In the picker, Enter or Space sets the point at the cross in the middle of the map.
+
+Accessibility:
+
+- The map is a named application region that says its keys in text under it; the zoom buttons are 44 px with translated names.
+- The chosen coordinates are written under the map and announced (role=status), so the pin is not the only sign.
+- Customize: props (tile-url, dark-tile-url, credit, center, zoom, max-zoom, dark), slot credit, shell texts map*, CSS variables --ui-map-height, --ui-map-pin, --ui-map-pin-edge.
 
 ## UiFileInput
 
@@ -1542,7 +1932,7 @@ Add files by picker, drag and drop or paste with one set of checks (type, size, 
 
 ### UiFileInput
 
-Adds files three ways with the same checks: a real "Choose files" button (picker), drag and drop onto the zone, and paste (Ctrl+V while focus is in the zone, or anywhere on the page with `paste-anywhere`). Files that pass `accept`, `max-size` and `max-files` are emitted as `add`; each refused file is listed with its reason (also emitted as `reject`) until dismissed. The app owns the files: pass them back as `items` to get the list with progress, Cancel / Remove / Retry (events `cancel`, `remove`, `retry`) and the `preview` slot. `accept` is a hint for the picker and a first filter, never security: the server checks the bytes. At least 44 px targets; texts come from the shell config (`fileChoose`, …), so an app translates them once. With `drop-anywhere`, a file drag anywhere on the page is accepted: the browser never opens a dropped file in place of the page, a drop outside the zone goes through the same checks, and the zone shows its drop state while files are dragged over the page. The `dragging` event (true / false) tells the app when a file drag is over the page (or, without `drop-anywhere`, over the zone), so it can show its own full-page overlay. Disabled or busy, a drop anywhere is still swallowed but adds nothing.
+Adds files three ways with the same checks: a real "Choose files" button (picker), drag and drop onto the zone, and paste (Ctrl+V while focus is in the zone, or anywhere on the page with `paste-anywhere`). Files that pass `accept`, `max-size` and `max-files` are emitted as `add`; each refused file is listed with its reason (also emitted as `reject`) until dismissed. The app owns the files: pass them back as `items` to get the list with progress, Cancel / Remove / Retry (events `cancel`, `remove`, `retry`) and the `preview` slot. `accept` is a hint for the picker and a first filter, never security: the server checks the bytes. At least 44 px targets; texts come from the shell config (`fileChoose`, …), so an app translates them once. Sizes are decimal; with `size-units="binary"` (1 KB = 1024 B) a 20 MiB `max-size` reads "20 MB". `size-limit-text` rewords the size limit line of this input (`{n}` is the formatted size) and an empty string hides it. With `drop-anywhere`, a file drag anywhere on the page is accepted: the browser never opens a dropped file in place of the page, a drop outside the zone goes through the same checks, and the zone shows its drop state while files are dragged over the page. The `dragging` event (true / false) tells the app when a file drag is over the page (or, without `drop-anywhere`, over the zone), so it can show its own full-page overlay. Disabled or busy, a drop anywhere is still swallowed but adds nothing.
 
 Usage: `<UiFileInput>` (demo page: [UiFileInput](examples.md#uifileinput)).
 
@@ -1563,6 +1953,7 @@ Requirements (each proved by a test):
 - R4: A disabled input takes nothing. (`tests/fileInput.test.ts`)
 - R5: Items given by the app are listed with progress, cancel, retry, remove and a preview slot. (`tests/fileInput.test.ts`)
 - R6: The zone has a name and description, item buttons are at least 44 px and it passes axe. (`tests/fileInput.test.ts`)
+- R7: The size limit line can be reworded or hidden, and binary units show a 20 MiB limit as 20 MB everywhere. (`tests/fileInput.test.ts`)
 
 Accessibility: button plus hidden file input; drop and paste are never the only way; keyboard: Tab to the button, Enter or Space opens the picker.
 
@@ -1587,6 +1978,8 @@ Rejected alternatives:
 | `capture` | `"environment" \| "user"` |  |  |
 | `directory` | `boolean` | `false` |  |
 | `hint` | `string` |  |  |
+| `size-units` | `SizeUnits` | `"decimal"` |  |
+| `size-limit-text` | `string` |  |  |
 
 Events: `add`, `reject`, `remove`, `cancel`, `retry`, `dragging`
 
@@ -1611,7 +2004,7 @@ A credential-management kit: a passkey list with rename and remove (it refuses t
 
 ### UiCredentialList
 
-The person's passkeys: name, when it was added and last used, Rename (inline, Enter saves, Esc cancels, focus goes back to the Rename button) and Remove. It never calls an API: it emits `rename` (id, new name) and `remove` (id) and the app does the work (ask first with `useConfirm`, and re-check on the server). `other-methods` is how many other ways in the person has (a password, SSO, ...): when the last passkey is the only way in, its Remove button is disabled and the reason is written next to it (not only a greyed button). One passkey with another way in gets a hint to add a second. `methods` adds rows for other sign-in methods (an authenticator app): a set-up one (`created` set) offers Remove (`remove-method`), one not set up offers Set up (`setup-method`); a method counts as a way in unless `wayIn` is `false`, and the same last-way-in rule applies to it and to the passkeys. `busy` disables the buttons; `error` shows in an alert. Texts come from `uiShellConfigKey` (`cred*`).
+The person's passkeys: name, when it was added and last used, Rename (inline, Enter saves, Esc cancels, focus goes back to the Rename button) and Remove. It never calls an API: it emits `rename` (id, new name) and `remove` (id) and the app does the work (ask first with `useConfirm`, and re-check on the server). `other-methods` is how many other ways in the person has (a password, SSO, ...): when the last passkey is the only way in, its Remove button is disabled and the reason is written next to it (not only a greyed button). One passkey with another way in gets a hint to add a second. `methods` adds rows for other sign-in methods (an authenticator app): a set-up one (`created` set; `true` when the date is unknown, then the row says "Set up" and no date) offers Remove (`remove-method`), one not set up offers Set up (`setup-method`); a method counts as a way in unless `wayIn` is `false`, and the same last-way-in rule applies to it and to the passkeys. `renamable` (default `true`) set to `false` leaves Rename out for an app that cannot rename; a credential's optional `detail` is shown as a line under its name. `busy` disables the buttons; `error` shows in an alert. Texts come from `uiShellConfigKey` (`cred*`).
 
 Usage: `<UiCredentialList>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
 
@@ -1645,6 +2038,7 @@ Rejected alternatives:
 | `credentials` | `readonly UiCredential[]` |  | yes |
 | `methods` | `readonly UiMethod[]` | (computed) |  |
 | `other-methods` | `number` | `0` |  |
+| `renamable` | `boolean` | `true` |  |
 | `busy` | `boolean` | `false` |  |
 | `error` | `string \| undefined` |  |  |
 | `locale` | `string \| undefined` |  |  |
@@ -1976,7 +2370,7 @@ The account-security section of a settings page: sign-in factors, signed-in devi
 
 ### UiSecurityPanel
 
-The account-security section of a settings page, laid out as three `UiSettingsCard`s in this order: sign-in factors (`UiCredentialList`), signed-in devices (a sessions list) and recovery codes (`UiRecoveryCodes`); the second-factor banner shows above them when `deadline` or `must-enrol` is set. It takes data as props and never fetches: `credentials`, `methods` and `other-methods` go to the factor list (same rules as `UiCredentialList`), `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen). A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`, `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol` (the banner's button). Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its title stay). `busy` disables the buttons; `error` shows in an alert under the banner. Texts come from `uiShellConfigKey` (`sec*`).
+The account-security section of a settings page, laid out as three `UiSettingsCard`s in this order: sign-in factors (`UiCredentialList`), signed-in devices (a sessions list) and recovery codes (`UiRecoveryCodes`); the second-factor banner shows above them when `deadline` or `must-enrol` is set. It takes data as props and never fetches: `credentials`, `methods` and `other-methods` go to the factor list (same rules as `UiCredentialList`), `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen). A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`, `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol` (the banner's button). `renamable` (default `true`) goes to the factor list and hides Rename when `false`; `recovery-codes-left` (a number) shows "Unused recovery codes: N" in the recovery card without the codes themselves (leave it out to show nothing); `revoke-others` is emitted by a "Sign out all other devices" button under the sessions list, which appears when at least one session is not the current one. `show-sessions` (default `true`) set to `false` leaves the devices card out for an app without a sessions API. Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its title stay). `busy` disables the buttons; `error` shows in an alert under the banner. Texts come from `uiShellConfigKey` (`sec*`).
 
 Usage: `<UiSecurityPanel>` (demo page: [UiSecurityPanel](examples.md#uisecuritypanel)).
 
@@ -1997,6 +2391,7 @@ Requirements (each proved by a test):
 - R3: A section without data shows a sentence, not a blank card. (`tests/securityPanel.test.ts`)
 - R4: Shows the second-factor banner above the cards only when required, and keeps the buttons in visual order. (`tests/securityPanel.test.ts`)
 - R5: Passes on the events of its parts, and the current device has no Sign out button while others name their device. (`tests/securityPanel.test.ts`)
+- R6: Shows how many recovery codes are unused without holding them, and offers Sign out all other devices when another device is listed. (`tests/securityPanel.test.ts`)
 
 Accessibility: Labelled section of titled cards; row buttons name their device or credential; keyboard: Tab order follows the visual order.
 
@@ -2009,15 +2404,18 @@ Rejected alternatives:
 | `credentials` | `readonly UiCredential[]` | (computed) |  |
 | `methods` | `readonly UiMethod[]` | (computed) |  |
 | `other-methods` | `number` | `0` |  |
+| `renamable` | `boolean` | `true` |  |
+| `show-sessions` | `boolean` | `true` |  |
 | `sessions` | `readonly UiSession[]` | (computed) |  |
 | `recovery-codes` | `readonly string[]` | (computed) |  |
+| `recovery-codes-left` | `number \| undefined` |  |  |
 | `deadline` | `Date \| string \| null \| undefined` | `null` |  |
 | `must-enrol` | `boolean` | `false` |  |
 | `busy` | `boolean` | `false` |  |
 | `error` | `string \| undefined` |  |  |
 | `locale` | `string \| undefined` |  |  |
 
-Events: `rename`, `remove`, `removeMethod`, `setupMethod`, `revokeSession`, `generateCodes`, `copied`, `downloaded`, `enrol`
+Events: `rename`, `remove`, `removeMethod`, `setupMethod`, `revokeSession`, `revokeOthers`, `generateCodes`, `copied`, `downloaded`, `enrol`
 
 Slots: `factors`, `sessions`, `recovery`
 
@@ -2088,13 +2486,67 @@ Accessibility:
 - The mismatch is an error text on the repeat field (aria-invalid), shown once it has a value.
 - autocomplete is new-password on both fields so password managers offer to generate one; paste is never blocked.
 
+## UiChangePasswordForm
+
+Change a password: the current one, the new one with its rules and a repeat, and the result of the app's call.
+
+### UiChangePasswordForm
+
+A change-password form: the current password, then `UiNewPasswordField` (rules and repeat), in one explicit-save `UiSettingsCard`. `change` is the app's call: resolve and the card says "Saved", the fields are cleared and `changed` is emitted; reject and `errorText(error)` is shown as an alert with the fields kept. With no current password, or a new one that breaks the rules or differs from its repeat, `change` is not called and the form says why. The server stays the judge of both passwords. `username`, `minLength`, `requireDigit`, `generate`, `meter` and `commonPasswords` go to the new password field; `title` replaces the card's title. Texts come from `uiShellConfigKey` and `uiPageConfigKey`.
+
+Usage: `<UiChangePasswordForm>` (demo page: [UiChangePasswordForm](examples.md#uichangepasswordform)).
+
+**Why**
+
+There was a new-password field but no form for the current plus the new password with the result of the call, so each app wrote its own.
+
+Use it on an account or security page where a signed-in person changes their password.
+
+For a reset by e-mail link, where there is no current password, use UiNewPasswordField.
+
+Requirements (each proved by a test):
+
+- R1: One form takes the current password, the new one and its repeat and calls the app's function. (`tests/changePasswordForm.test.ts`)
+- R2: The result is shown: Saved with the fields cleared, or the app's message with the fields kept. (`tests/changePasswordForm.test.ts`)
+- R3: A missing current password or a new one that breaks the rules is named and the app is not called. (`tests/changePasswordForm.test.ts`)
+
+Accessibility: one form with labelled password inputs, a status region and an alert; keyboard: native input keys; Enter submits; the buttons are in the Tab order.
+
+Rejected alternatives:
+
+- emit a save event and let the app pass status and error: every app would repeat the same busy, cleared-fields and message wiring
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `change` | `(values: { current: string; password: string }) => Promise<void>` |  | yes |
+| `error-text` | `(error: unknown) => string` |  | yes |
+| `title` | `string \| undefined` |  |  |
+| `username` | `string \| undefined` |  |  |
+| `min-length` | `number` | `12` |  |
+| `require-digit` | `boolean` | `false` |  |
+| `generate` | `boolean` | `false` |  |
+| `meter` | `boolean` | `false` |  |
+| `common-passwords` | `readonly string[]` | (computed) |  |
+
+Events: `changed`
+
+Keyboard:
+
+- Tab moves current password, its reveal button, new password, its reveal button, repeat, its reveal button, Save; Enter submits.
+
+Accessibility:
+
+- A success is said in a status region; a failure, the app's own sentence or a broken rule, is an alert.
+- A missing current password is an error text on its field (aria-invalid).
+- current-password and new-password autocomplete, and the account name in a hidden field, let password managers update the saved password.
+
 ## UiTotpSetup, UiServerOlderNotice
 
 The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page.
 
 ### UiTotpSetup
 
-The authenticator step of a sign-up: the QR code, the secret to type by hand and the 6-digit code field. The page owns the call: this form only collects the code (`v-model:code`) and emits `submit` once it is six digits. The QR is the server's SVG text shown as an `<img>` data URI (an image never runs scripts and the text is never put into the page as HTML) on a white quiet zone in every theme. `busy` disables the button and marks the form `aria-busy`; `error` shows under the code. Texts come from `uiShellConfigKey`.
+The authenticator step of a sign-up: the QR code, the secret to type by hand and the 6-digit code field. The page owns the call: this form only collects the code (`v-model:code`) and emits `submit` once it is six digits. The QR is the server's SVG text shown as an `<img>` data URI (an image never runs scripts and the text is never put into the page as HTML) on a white quiet zone in every theme. `busy` disables the button and marks the form `aria-busy`; `error` shows under the code. `bare` leaves out the `<form>` and the button (a plain `div` with the QR, the secret and the code field), so it can sit inside a host form such as `UiAuthCard` or `UiFormDialog`: that form's own submit button sends it, and `v-model:code` still holds the code (the field is named `otp`). Texts come from `uiShellConfigKey`.
 
 Usage: `<UiTotpSetup>` (demo page: [UiTotpSetup, UiServerOlderNotice](examples.md#uitotpsetup-uiserveroldernotice)).
 
@@ -2112,6 +2564,7 @@ Requirements (each proved by a test):
 - R1: Shows the QR as an image with alt text and the secret as text. (`tests/totp.test.ts`)
 - R2: Submits only a six-digit code and passes it through `v-model:code`. (`tests/totp.test.ts`)
 - R3: While busy the form is marked busy and cannot be submitted, and an error is shown as text. (`tests/totp.test.ts`)
+- R4: With `bare` it is a plain `div` with no form and no button, so a host form can submit it, and the code still reaches `v-model:code`. (`tests/totp.test.ts`)
 
 Accessibility: Form with a described image, a copy button and a labelled code field; keyboard: Enter in the code field confirms; Tab reaches the copy button.
 
@@ -2125,6 +2578,7 @@ Rejected alternatives:
 | `secret` | `string` |  | yes |
 | `busy` | `boolean` | `false` |  |
 | `error` | `string \| undefined` |  |  |
+| `bare` | `boolean` | `false` |  |
 | `code` | `string` | `""` |  |
 
 Events: `submit`, `update:code`
@@ -2360,7 +2814,7 @@ A native date input, time and date-time fields that follow the user's hour cycle
 
 ### UiDateField
 
-A calendar day. A native `<input type="date">`, so the browser's own picker, keyboard entry and locale format apply; the label, hint, `error`/`errors` and theme variables are those of `UiTextField`. The model is the ISO day `2026-09-28`, `""` when empty. `min`, `max`, `step`, `name`, `required` and `disabled` go to the input. `calendar` adds a button at the end of the box that opens a month grid in a dialog (the APG date picker dialog): arrows move by day, PageUp/PageDown by month (with Shift by year), Home/End to the week's start and end, Enter or Space picks the day, Escape closes and returns focus to the button. Today and the chosen day are marked, days outside `min`/`max` cannot be picked, and the week start and the month and day names come from `Intl` for `locale` (default: `<html lang>`). The days of the months before and after fill the grid's edges, muted; a click on one shows its month. Typing into the input keeps working. Texts: shell texts `calendarOpen`, `calendarPrevMonth`, `calendarNextMonth`, `close` (Ukrainian: "Вибрати дату", "Попередній місяць", "Наступний місяць", "Закрити").
+A calendar day. A native `<input type="date">`, so the browser's own picker, keyboard entry and locale format apply; the label, hint, `error`/`errors` and theme variables are those of `UiTextField`. The model is the ISO day `2026-09-28`, `""` when empty. `min`, `max`, `step`, `name`, `required` and `disabled` go to the input. `calendar` adds a button at the end of the box that opens a month grid in a dialog (the APG date picker dialog): arrows move by day, PageUp/PageDown by month (with Shift by year), Home/End to the week's start and end, Enter or Space picks the day, Escape closes and returns focus to the button. Today and the chosen day are marked, days outside `min`/`max` cannot be picked, and the week start and the month and day names come from `Intl` for `locale` (default: `<html lang>`). The days of the months before and after fill the grid's edges, muted; a click on one shows its month. Typing into the input keeps working. Texts: shell texts `calendarOpen`, `calendarPrevMonth`, `calendarNextMonth`, `close` (Ukrainian: "Вибрати дату", "Попередній місяць", "Наступний місяць", "Закрити"). `rules`, `validateOn`, `density` and `hideLabel` work as on `UiTextField`; the exposed `validate()` and `resetValidation()` do too.
 
 Usage: `<UiDateField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
 
@@ -2389,6 +2843,10 @@ Accessibility: native date input; the optional calendar follows the APG date pic
 | `hint` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
+| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `density` | `"default" \| "compact"` | `"default"` |  |
+| `hide-label` | `boolean` | `false` |  |
 | `calendar` | `boolean` | `false` |  |
 | `locale` | `string \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
@@ -2397,7 +2855,7 @@ Events: `update:modelValue`
 
 ### UiTimeField
 
-A time of day. The model is the canonical `HH:mm` (24h), `""` when empty, whatever the field shows. `hourCycle` (default `h23`) is the user's setting: `h23` shows 21:05, `h12` shows 9:05 PM. The field is a text input that parses what the user types (`930`, `9:30 pm`, `21`) on change and shows it back in the chosen cycle; text that is not a time marks the field invalid (`invalidText`) and leaves the model unchanged. `hourCycle="native"` keeps the browser's `<input type="time">`, whose 24h/AM-PM choice follows the browser locale and cannot be forced. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `name`, `required` and `disabled` go to the input.
+A time of day. The model is the canonical `HH:mm` (24h), `""` when empty, whatever the field shows. `hourCycle` (default `h23`) is the user's setting: `h23` shows 21:05, `h12` shows 9:05 PM. The field is a text input that parses what the user types (`930`, `9:30 pm`, `21`) on change and shows it back in the chosen cycle; text that is not a time marks the field invalid (`invalidText`) and leaves the model unchanged. `hourCycle="native"` keeps the browser's `<input type="time">`, whose 24h/AM-PM choice follows the browser locale and cannot be forced. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `name`, `required` and `disabled` go to the input. `rules` (they get the canonical `HH:mm`) and `validateOn` work as on `UiTextField`. The field always joins a surrounding `<v-form>`, because typed text that is not a time must fail it; `validate()` and `resetValidation()` are exposed. `<v-form disabled>` and `readonly` apply to the input.
 
 Usage: `<UiTimeField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
 
@@ -2432,13 +2890,15 @@ Rejected alternatives:
 | `errors` | `string[] \| undefined` |  |  |
 | `hour-cycle` | `HourCycle \| "native"` | `"h23"` |  |
 | `invalid-text` | `string` | `"Enter a time such as 21:05"` |  |
+| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
 
 Events: `update:modelValue`
 
 ### UiDateTimeField
 
-A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `""` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle="native"` keeps one browser `<input type="datetime-local">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step`, `name`, `required` and `disabled` go to the native input only.
+A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `""` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle="native"` keeps one browser `<input type="datetime-local">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step`, `name`, `required` and `disabled` go to the native input only. `rules` (they get the combined value, `""` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.
 
 Usage: `<UiDateTimeField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
 
@@ -2471,6 +2931,8 @@ Rejected alternatives:
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
 | `hour-cycle` | `HourCycle \| "native"` | `"h23"` |  |
+| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
 
 Events: `update:modelValue`
@@ -2502,7 +2964,8 @@ Accessibility: fieldset with legend, toggle buttons with aria-pressed; keyboard:
 | `palette` | `readonly ColorSwatch[]` | (computed) |  |
 | `label` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
-| `disabled` | `boolean` | `false` |  |
+| `disabled` | `boolean \| undefined` |  |  |
+| `readonly` | `boolean \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
 
 Events: `update:modelValue`
@@ -2643,11 +3106,17 @@ Accessibility:
 
 ## UiConfirmDialog, UiConfirmHost, useConfirm
 
-A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive question focuses Cancel and names its target.
+A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target.
 
 ### UiConfirmDialog
 
-A confirmation built on `MovableDialog`: a `title`, a `message`, the `target` it acts on (own line, and part of the confirm button's accessible name: "Delete Report 12"), `confirmLabel`/`cancelLabel`. `v-model` is open. Enter confirms (the confirm button submits the form), Esc and a click outside cancel. A `destructive` question focuses Cancel (`data-autofocus`) and paints the confirm button as an error; otherwise the confirm button is focused. Emits `confirm` or `cancel` (and closes through `v-model`). Use `useConfirm()` with `UiConfirmHost` for the promise form. For a confirmation that does work (a delete request, a form with a reason): `busy` disables the buttons, shows a spinner on the confirm button and blocks every way to close; `error` shows a message (role=alert) under the content; `closeOnConfirm` false keeps the dialog open after `confirm` so the app closes it (`v-model`) when the work succeeds; the default slot holds fields (Enter in a field confirms, Ctrl/Cmd+Enter confirms from anywhere, including a multi-line field). `subtitle` is a second line under the title; `icon` replaces the title icon (a destructive question has a warning icon otherwise) and `confirmIcon` is shown before the confirm label. `confirmValue` asks the user to type that exact text (compared after trimming, case-sensitive) in a field labelled `confirmValueLabel` (default from `uiDialogConfigKey` text); the confirm button stays disabled and Enter does nothing until it matches; the field is cleared whenever the dialog opens. `guard` is asked before the dialog is cancelled (Cancel, Esc, a click outside): when it returns (or resolves to) false the dialog stays open and `cancel` is not emitted; use it to ask about unsaved changes in the slot fields. The action row wraps (labels wrap too, nothing is clipped) and stacks full width under 480 px; the `alt` slot holds extra alternative actions (a passkey button) before Cancel, primary action last.
+A confirmation built on `MovableDialog`: a `title`, a `message`, the `target` it acts on (own line, and part of the confirm button's accessible name: "Delete Report 12"), `confirmLabel`/`cancelLabel`. `v-model` is open. Enter confirms (the confirm button submits the form), Esc and a click outside cancel. A `destructive` question focuses Cancel (`data-autofocus`) and paints the confirm button as an error; a `warning` question (risky, not destructive: it changes something others rely on) also focuses Cancel, with a warning icon and a warning-coloured confirm button; otherwise the confirm button is focused. Emits `confirm` or `cancel` (and closes through `v-model`). Use `useConfirm()` with `UiConfirmHost` for the promise form. For a confirmation that does work (a delete request, a form with a reason): `busy` disables the buttons, shows a spinner on the confirm button and blocks every way to close; `error` shows a message (role=alert) under the content; `closeOnConfirm` false keeps the dialog open after `confirm` so the app closes it (`v-model`) when the work succeeds; the default slot holds fields (Enter in a field confirms, Ctrl/Cmd+Enter confirms from anywhere, including a multi-line field). `subtitle` is a second line under the title; `icon` replaces the title icon (a destructive question has a warning icon otherwise), `iconColor` tints it (a warning question's icon is warning-coloured by default) and `confirmIcon` is shown before the confirm label. `confirmValue` asks the user to type that exact text (compared after trimming, case-sensitive) in a field labelled `confirmValueLabel` (default from `uiDialogConfigKey` text); the confirm button stays disabled and Enter does nothing until it matches; the field is cleared whenever the dialog opens. `guard` is asked before the dialog is cancelled (Cancel, Esc, a click outside): when it returns (or resolves to) false the dialog stays open and `cancel` is not emitted; use it to ask about unsaved changes in the slot fields. The action row wraps (labels wrap too, nothing is clipped) and stacks full width under 480 px; the `alt` slot holds extra alternative actions (a passkey button) before Cancel, primary action last.
+
+Use instead of: `window.confirm` or a hand-built dialog for a yes/no question.
+
+Use instead of: `useConfirm()` when the dialog holds fields, shows `busy` work or an `error`, or asks for a typed `confirmValue`.
+
+Never combine with: `useConfirm()` for the same question (two dialogs would open); `useConfirm()` with `UiConfirmHost` is for a plain yes/no promise.
 
 Usage: `<UiConfirmDialog>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm)).
 
@@ -2677,10 +3146,12 @@ Accessibility: WAI-ARIA APG modal dialog, error in an alert region; keyboard: En
 | `confirm-label` | `string \| undefined` |  |  |
 | `cancel-label` | `string \| undefined` |  |  |
 | `destructive` | `boolean` | `false` |  |
+| `warning` | `boolean` | `false` |  |
 | `busy` | `boolean` | `false` |  |
 | `error` | `string \| undefined` |  |  |
 | `subtitle` | `string \| undefined` |  |  |
 | `icon` | `string \| undefined` |  |  |
+| `icon-color` | `string \| undefined` |  |  |
 | `confirm-icon` | `string \| undefined` |  |  |
 | `close-on-confirm` | `boolean` | `true` |  |
 | `confirm-value` | `string \| undefined` |  |  |
@@ -2695,6 +3166,8 @@ Slots: `default`, `alt`
 ### UiConfirmHost
 
 Mount once near the root of the app (inside `v-app`): it shows the question that `useConfirm().confirm(...)` asks and resolves its promise with the answer. Pass `confirm` (from `createConfirm()`) to use a private instance.
+
+Never combine with: a second `UiConfirmHost` for the same `createConfirm()` instance (the question would show twice).
 
 Usage: `<UiConfirmHost>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm)).
 
@@ -2719,7 +3192,7 @@ Accessibility: WAI-ARIA APG modal dialog (through UiConfirmDialog); keyboard: En
 
 Keyboard:
 
-- Enter confirms the focused default (Cancel when destructive, so a reflexive Enter changes nothing); Esc and a click outside cancel.
+- Enter confirms the focused default (Cancel when destructive or warning, so a reflexive Enter changes nothing); Esc and a click outside cancel.
 - Focus returns to the control that opened the dialog.
 - With confirmValue: the confirm button is disabled and Enter does nothing until the typed text matches.
 - The action row wraps and its labels wrap (nothing is clipped); under 480 px the buttons stack full width, the primary one last (first when destructive). The alt slot adds extra actions, such as a passkey button, before Cancel.
@@ -2730,6 +3203,110 @@ Accessibility:
 - busy disables both buttons, shows a spinner on the confirm button and sets aria-busy on the form; error is a role=alert message.
 - A labelled role=dialog; the target has its own line and is part of the confirm button's accessible name (Delete Report 12).
 - Destructive confirmation is the error colour and its label says the action, never a bare OK.
+
+## UiImportDialog
+
+Import a file in two steps: the picked file is checked without writing, problems are listed by row, and only a clean file can be imported. The app supplies the check and importer callbacks; a help slot carries the format help.
+
+### UiImportDialog
+
+Imports one file in two steps: a picked file is first checked without writing anything, the problems are listed by row, and only a clean file can be imported. The app supplies both steps: `check(file)` returns `{ rows, errors }` (`ImportCheck`; no errors means clean) and `importer(file)` does the write; a callback that throws shows its message in an alert. The `help` slot carries the format help (columns, an example, limits) above the file field. The check runs by itself when a file is picked; picking another file checks it again. The result is announced politely (`role="status"`), the problems are a list named "Row N: message", the first `maxErrors` (default 50) of them, then "and N more". Esc and Cancel close unless a check or the import is running; a successful import closes the dialog and emits `imported`. `name` keys the remembered full-screen choice, so it is unique per dialog; `accept` is a hint for the picker, never security: the app's check and the server read the bytes. Texts: shell texts `import*` and `cancel`.
+
+Usage: `<UiImportDialog>` (demo page: [UiImportDialog](examples.md#uiimportdialog)).
+
+**Why**
+
+An import that writes straight away punishes a typo in row 400; checking the file first, listing every problem by row and importing only a clean file lets the person fix the file once.
+
+The library holds only the flow. The app parses the file in `check` (returning the row count and the problems) and
+writes in `importer`; the server still validates what it receives.
+
+Requirements (each proved by a test):
+
+- R1: A picked file is checked without writing, and the import button stays off until the check is clean. (`tests/importDialog.test.ts`)
+- R2: Problems are listed by row in a list, capped at maxErrors with an "and N more" line, and the result is announced in a status region. (`tests/importDialog.test.ts`)
+- R3: A clean file imports through the app's callback, closes the dialog and emits imported; a failing callback shows an alert and keeps the dialog open. (`tests/importDialog.test.ts`)
+- R4: The format help slot shows above the file field, and the open dialog passes axe. (`tests/importDialog.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog with a polite status line and a list of problems; keyboard: Tab reaches the file button, Cancel and Import; Escape closes unless a check or import is running.
+
+Rejected alternatives:
+
+- import with a report afterwards: a half-written import is hard to undo
+- a generic CSV parser in the library: the formats and rules belong to the app, which supplies check and importer
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `name` | `string` |  | yes |
+| `title` | `string` |  | yes |
+| `check` | `(file: File) => Promise<ImportCheck>` |  | yes |
+| `importer` | `(file: File) => Promise<void>` |  | yes |
+| `accept` | `string` | `""` |  |
+| `max-errors` | `number` | `50` |  |
+| `model-value` | `boolean` | `false` | yes |
+
+Events: `imported`, `update:modelValue`
+
+Slots: `help`
+
+Keyboard:
+
+- Tab reaches Choose file, Cancel and Import; Import stays disabled until the check is clean.
+- Esc and Cancel close the dialog, except while a check or the import is running.
+
+Accessibility:
+
+- The check result is a polite role=status line; the problems are a list, each "Row N: message", capped with an "and N more" line.
+- A callback that fails shows its message in a role=alert; texts come from the shell config (import* keys), so an app translates them once.
+
+## UiPageHelp
+
+Per-page help from one definition: a top-bar help button and F1 open a dialog with the current page's title, intro and sections; Esc closes it. A page without a definition shows no button.
+
+### UiPageHelp
+
+Help for the current page: a help button for the top bar (put it in the shell's `tools` or `actions` slot) and the dialog it opens, which shows the page's `help` (a `PageHelpDefinition`: title, intro, sections of short points), defined once per page, for example in the route's `meta`. Without `help` (a page that has none) the button is not shown and F1 does nothing, so the browser's own F1 is left alone there. F1 (`keys`) opens the dialog from anywhere on the page, and is listed in `UiShortcutsHelp`; Esc and Close shut it and focus returns to what had it. `v-model` is the open state when the app wants to control it. The button is named by shell text `pageHelp` and points to its key with `aria-keyshortcuts`. F1 is a single key, so (like every one) it does not fire while typing in a field and the single-key switch turns it off.
+
+Usage: `<UiPageHelp>` (demo page: [UiPageHelp](examples.md#uipagehelp)).
+
+**Why**
+
+Every page needs its own short help, found in the same place and by the same key; one definition per page feeds a top-bar button and F1, so there is no second place to keep in step.
+
+Define the help next to the page (or in its route meta) and pass the current one as `help`. Keep it to a few short
+points; a longer guide belongs in a help page that the dialog's text links to.
+
+Requirements (each proved by a test):
+
+- R1: Shows a help button only when the page has a help definition, and the button opens a dialog with the page's title, intro and sections. (`tests/pageHelp.test.ts`)
+- R2: F1 opens the dialog, is listed in the shortcuts help, and does nothing on a page without help. (`tests/pageHelp.test.ts`)
+- R3: Esc closes the dialog and the dialog passes axe. (`tests/pageHelp.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog opened by a button with aria-keyshortcuts; keyboard: F1 or Enter on the button opens it, Tab reaches Close, Escape closes.
+
+Rejected alternatives:
+
+- a help route per page: it leaves the page and loses the user's place
+- a help list kept apart from the pages: it goes stale when a page changes
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `help` | `PageHelpDefinition \| undefined` |  |  |
+| `keys` | `string` | `"f1"` |  |
+| `registry` | `ShortcutRegistry` | (computed) |  |
+| `model-value` | `boolean` | `false` |  |
+
+Events: `update:modelValue`
+
+Keyboard:
+
+- F1 opens the help of the current page from anywhere on it (not while typing in a field); it is listed in the keyboard shortcuts help.
+- Tab reaches the help button; Enter or Space opens it. Tab reaches Close; Esc closes and focus returns.
+
+Accessibility:
+
+- The button is named "Help for this page" (shell text pageHelp) and has aria-keyshortcuts; at least 44 px.
+- The dialog is a labelled modal named by the page's help title; sections are headings with lists.
 
 ## MovableDialog, DialogTitle
 
@@ -2933,7 +3510,7 @@ The ready dialogs and card of an app: a form dialog with Cancel, one primary act
 
 ### UiFormDialog
 
-A dialog around a few fields (the default slot) with Cancel and one primary action. Enter in a single-line field and Ctrl/Cmd+Enter anywhere submit; Esc and Cancel close (not while `busy`); the first field has the focus when it opens. A submit is dropped while `busy` or `valid` is false, and fields with `rules` show their messages first; a submit with errors focuses the first field in error. With a `guard` (`useUnsavedGuard`) Esc, a click outside, the title and Cancel ask before dropping edits and the title shows the "Unsaved changes" badge. `error` is shown in an alert under the fields. `name` keys the remembered full-screen choice, so it is unique per dialog. The action row wraps and stacks under 480 px; the `alt` slot holds extra alternative actions before Cancel (the primary action stays last).
+A dialog around a few fields (the default slot) with Cancel and one primary action. Enter in a single-line field and Ctrl/Cmd+Enter anywhere submit; Esc and Cancel close (not while `busy`); the first field has the focus when it opens. A submit is dropped while `busy` or `valid` is false, and fields with `rules` show their messages first; a submit with errors focuses the first field in error. With a `guard` (`useUnsavedGuard`) Esc, a click outside, the title and Cancel ask before dropping edits and the title shows the "Unsaved changes" badge. `error` is shown in an alert under the fields. `name` keys the remembered full-screen choice, so it is unique per dialog. The action row wraps; under 480 px it stays one compact row (without the keyboard hint) while the labels fit; the `alt` slot holds extra alternative actions before Cancel (the primary action stays last).
 
 Usage: `<UiFormDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard)).
 
@@ -3899,7 +4476,7 @@ Accessibility:
 
 ## UiFiltersPanel, UiQuickFilters, UiViewMenu
 
-The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px.
+The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px. The toolbar can drop the views and layout groups, or fold them into one menu (compact).
 
 ### UiFiltersPanel
 
@@ -3962,7 +4539,7 @@ Accessibility: Named group of toggle buttons with aria-pressed; keyboard: Tab to
 
 ### UiViewMenu
 
-The layout switch (table, cards, board, then the app's `definition.views`) and the options of the current layout (density; the column chooser for a table; a sort control in card layouts, and in every layout with `definition.sorts` (named orders first, then columns); the row height with `definition.table.rowHeights`; "Group by" with `definition.groupBy` in the table and cards; a pin choice per column with `definition.table.sticky`) as two labelled groups. From 820 px they sit on one line; below it they fold into one "View" menu. The pressed layout is `list.view` and a click calls `list.setView`, so with `definition.urlView` it is written to the URL too. With a layout registry (`definition.layouts`) the layout group shows one button per registered layout, and the options group only the settings the current layout declares (table: columns, density; cards: card size; see `ListLayoutOption`), each still needing what its definition key asks for. `UiListToolbar` includes it; it also stands alone. When the chosen order has a `help` (a named sort's or a column's), an info button (`UiHelpHint`) after the sort control shows it. Slots, empty by default: `summary-icon` (before "View") and `extra` (after the groups, e.g. a saved-views menu).
+The layout switch (table, cards, board, then the app's `definition.views`) and the options of the current layout (density; the column chooser for a table; a sort control in card layouts, and in every layout with `definition.sorts` (named orders first, then columns); the row height with `definition.table.rowHeights`; "Group by" with `definition.groupBy` in the table and cards; a pin choice per column with `definition.table.sticky`) as two labelled groups. From 820 px they sit on one line; below it they fold into one "View" menu. The pressed layout is `list.view` and a click calls `list.setView`, so with `definition.urlView` it is written to the URL too. With a layout registry (`definition.layouts`) the layout group shows one button per registered layout, and the options group only the settings the current layout declares (table: columns, density; cards: card size; see `ListLayoutOption`), each still needing what its definition key asks for. `UiListToolbar` includes it; it also stands alone. When the chosen order has a `help` (a named sort's or a column's), an info button (`UiHelpHint`) after the sort control shows it. A list with one layout has no layout group, only the options. With `inline` the groups are not folded into a menu of their own at any width (for a panel that is already a menu, like the compact `UiListToolbar`). Slots, empty by default: `summary-icon` (before "View") and `extra` (after the groups, e.g. a saved-views menu).
 
 Usage: `<UiViewMenu>` (demo page: [UiFiltersPanel, UiQuickFilters, UiViewMenu](examples.md#uifilterspanel-uiquickfilters-uiviewmenu)).
 
@@ -3988,6 +4565,7 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `list` | `List<R>` |  | yes |
+| `inline` | `boolean` | `false` |  |
 
 Slots: `summary-icon`, `extra`
 
@@ -3995,6 +4573,7 @@ Keyboard:
 
 - In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel.
 - The filters panel and the columns list are native disclosures (Enter or Space opens); inside an open panel Tab moves through its fields.
+- The compact toolbar's View menu is a disclosure with one Tab stop; inside it Tab moves through the menus and layout groups, and Escape closes the innermost open menu and returns focus to its button.
 - A chip's remove button and Clear all are buttons; the sort add control is a select named Add sort level.
 
 Accessibility:
@@ -4009,7 +4588,7 @@ Table, cards and board over one list definition, with search, filter chips, save
 
 ### UiListToolbar
 
-The controls of a list in five labelled groups, all driven by the `list` from `useList`: FIND (search, the filters panel with its count badge and the active filters as removable chips with "clear all"), VIEWS (the saved views menu, "Reset to default" and "Copy link"; the modified badge follows), ORDER (the `order` slot, for example `UiSortChips`; absent without the slot), LAYOUT (table, cards, board) and LAYOUT OPTIONS (density, columns), the last two folded into one "View" menu below 820 px. Equal control height and one gap come from the `--ui-list-control-h` and `--ui-list-gap` tokens. The bulk bar shows while rows are selected. The search box carries `data-list-search="<list id>"` and `name` (`definition.searchName`, default `<list id>-q`, so browser autofill and form checks see a named field), which `UiListView`'s `/` shortcut focuses. On a phone (under 600 px) the toolbar shows only search, "Filters (n)" and a "More" button that unfolds the other controls. Typing reaches `list.query.q` after `searchDelay` ms of quiet (default 250; Enter at once), so a server list fetches once per pause, not per key; with `definition.searchIn` a "Search in" select beside it limits the search to one field (`query.qIn`). "Copy link" (off with `:share="false"`) copies the URL of the exact view, naming the saved view the list is on; a list opened from such a link shows "View: <name>" until the query changes. "Reset to default" shows while the query or the layout differs from the default. While `useList` refreshes rows already on screen it shows "Refreshing…", and after a skipped or failed automatic refresh "May be out of date" with a Refresh button; both are announced politely. With `list.exports` it shows `UiListExport` (Export CSV dialog, Exports menu, Copy rows). With `pins` (from `usePins`) the saved views menu can pin a view. With two or more filters, "Shown filters" (`UiColumnsMenu`) picks which filters the panel lists and in what order (`prefs.filters`, kept by a saved view); a filter holding a value stays on. A bulk action runs through `list.runBulk`: its buttons are disabled while it runs ("Working…"), and a `BulkResult` it returns shows in `UiListView`'s notice (done, failed and why, Undo). Keyboard (WAI-ARIA toolbar pattern, one roving tab stop per group): Tab and Shift+Tab move from group to group, each group keeping one control in the Tab order (the last one focused, at first the first); Left/Right move between the controls of a group and Home/End go to its first and last. Arrows stay with the search box (caret), a select, and an open panel such as the filters panel or saved views, which keep their own keys.
+The controls of a list in five labelled groups, all driven by the `list` from `useList`: FIND (search, the filters panel with its count badge and the active filters as removable chips with "clear all"), VIEWS (the saved views menu, "Reset to default" and "Copy link"; the modified badge follows), ORDER (the `order` slot, for example `UiSortChips`; absent without the slot), LAYOUT (table, cards, board) and LAYOUT OPTIONS (density, columns), the last two folded into one "View" menu below 820 px. Equal control height and one gap come from the `--ui-list-control-h` and `--ui-list-gap` tokens. The bulk bar shows while rows are selected. A smaller toolbar: `:saved-views="false"` drops the VIEWS group (menu, reset and copy link), `:layout="false"` drops LAYOUT and LAYOUT OPTIONS, and `compact` folds VIEWS and both layout groups into one "View" menu (Escape closes the innermost open menu). A list with one layout has no LAYOUT group. The search box carries `data-list-search="<list id>"` and `name` (`definition.searchName`, default `<list id>-q`, so browser autofill and form checks see a named field), which `UiListView`'s `/` shortcut focuses. On a phone (under 600 px) the toolbar shows only search, "Filters (n)" and a "More" button that unfolds the other controls. Typing reaches `list.query.q` after `searchDelay` ms of quiet (default 250; Enter at once), so a server list fetches once per pause, not per key; with `definition.searchIn` a "Search in" select beside it limits the search to one field (`query.qIn`). "Copy link" (off with `:share="false"`) copies the URL of the exact view, naming the saved view the list is on; a list opened from such a link shows "View: <name>" until the query changes. "Reset to default" shows while the query or the layout differs from the default. While `useList` refreshes rows already on screen it shows "Refreshing…", and after a skipped or failed automatic refresh "May be out of date" with a Refresh button; both are announced politely. With `list.exports` it shows `UiListExport` (Export CSV dialog, Exports menu, Copy rows). With `pins` (from `usePins`) the saved views menu can pin a view; `shareTargets` are whom a view can be shared with in its "Manage views" dialog. With two or more filters, "Shown filters" (`UiColumnsMenu`) picks which filters the panel lists and in what order (`prefs.filters`, kept by a saved view); a filter holding a value stays on. A bulk action runs through `list.runBulk`: its buttons are disabled while it runs ("Working…"), and a `BulkResult` it returns shows in `UiListView`'s notice (done, failed and why, Undo). Keyboard (WAI-ARIA toolbar pattern, one roving tab stop per group): Tab and Shift+Tab move from group to group, each group keeping one control in the Tab order (the last one focused, at first the first); Left/Right move between the controls of a group and Home/End go to its first and last. Arrows stay with the search box (caret), a select, and an open panel such as the filters panel or saved views, which keep their own keys.
 
 Usage: `<UiListToolbar>` (demo page: [UiListToolbar, UiListView](examples.md#uilisttoolbar-uilistview)).
 
@@ -4029,6 +4608,7 @@ Requirements (each proved by a test):
 - R5: Shown filters picks which filters the panel lists, and a filter holding a value stays on (`tests/shownFilters.test.ts`)
 - R6: On a phone only search, Filters and More show until More unfolds the rest (`tests/listPhoneKeyboard.test.ts`)
 - R7: Bulk buttons are disabled while an action runs (`tests/listGroupEdit.test.ts`)
+- R8: The views and layout groups can be hidden or folded into one menu, and a single layout shows no layout group (`tests/listToolbarCompact.test.ts`)
 
 Accessibility: A search landmark and named groups with one roving tab stop each, after the WAI-ARIA toolbar keyboard model; keyboard: Tab and Shift+Tab move between groups; Left and Right move within one; Home and End go to its first and last control.
 
@@ -4041,7 +4621,11 @@ Rejected alternatives:
 | `list` | `List<R>` |  | yes |
 | `search-delay` | `number` | `250` |  |
 | `share` | `boolean` | `true` |  |
+| `saved-views` | `boolean` | `true` |  |
+| `layout` | `boolean` | `true` |  |
+| `compact` | `boolean` | `false` |  |
 | `pins` | `Pins \| undefined` |  |  |
+| `share-targets` | `readonly ViewShareTarget[] \| undefined` |  |  |
 
 Slots: `order`
 
@@ -4085,7 +4669,7 @@ Slots: `slotName`, ``view-${view}``, `cell`, `actions`, `expand`, `card`, `map`,
 
 ### UiSavedViewsMenu
 
-The saved views of a list in one disclosure: apply one, save the current search, sort and filters under a name ("Save current view") or only the search and filters as a saved filter ("Save current filters"; applying it keeps the sort and layout), remove one after a confirmation. A saved filter shows a filter icon in its own tone (`--ui-list-saved-filter-tone`) and is named "Saved filter: <name>". Arrow keys move between the entries, Enter applies, Delete asks to remove. With `pins` (from `usePins`), each view gets a pin button and the form a "Save view and pin" button: the pin is `view:<list id>/<name>`, so it keeps the view's name, never its filters. `UiListToolbar` includes it; it also stands alone for a custom toolbar.
+The saved views of a list in one disclosure: apply one, save the current search, sort and filters under a name ("Save current view") or only the search and filters as a saved filter ("Save current filters"; applying it keeps the sort and layout), remove one after a confirmation. A saved filter shows a filter icon in its own tone (`--ui-list-saved-filter-tone`) and is named "Saved filter: <name>". Arrow keys move between the entries, Enter applies, Delete asks to remove. With `pins` (from `usePins`), each view gets a pin button and the form a "Save view and pin" button: the pin is `view:<list id>/<name>`, so it keeps the view's name, never its filters. "Manage views" opens `UiManageViewsDialog` (rename, reorder, duplicate, share with `shareTargets`, remove with Undo). Another user's view (`SavedView.owner`) says who shared it and cannot be removed or saved over. `UiListToolbar` includes it; it also stands alone for a custom toolbar.
 
 Usage: `<UiSavedViewsMenu>` (demo page: [UiListToolbar, UiListView](examples.md#uilisttoolbar-uilistview)).
 
@@ -4102,6 +4686,7 @@ Requirements (each proved by a test):
 - R2: Arrow keys move between the entries and Enter applies; removing, by button or Delete, asks first. (`tests/savedViewsMenu.test.ts`)
 - R3: A saved filter stores only the search and filters, and applying it keeps the sort and the layout. (`tests/savedFilters.test.ts`)
 - R4: With pins, a view is pinned and unpinned by its name, never by its filters. (`tests/viewPins.test.ts`)
+- R5: Opens Manage views; another user's shared view names its owner and cannot be removed or saved over. (`tests/manageViewsDialog.test.ts`)
 
 Accessibility: Native details disclosure with a list of buttons and an inline remove confirmation; keyboard: Arrow keys between entries, Enter applies, Delete asks to remove.
 
@@ -4109,11 +4694,52 @@ Accessibility: Native details disclosure with a list of buttons and an inline re
 | --- | --- | --- | --- |
 | `list` | `List<R>` |  | yes |
 | `pins` | `Pins \| undefined` |  |  |
+| `share-targets` | `readonly ViewShareTarget[] \| undefined` |  |  |
+
+### UiManageViewsDialog
+
+"Manage views": the list's saved views and filters in their order, each with move up/down, rename in place, duplicate, set default, remove with Undo and, when the app passes `shareTargets`, who can see it (only you, or one target, which sees it read-only). Another user's view (`SavedView.owner`) can only be moved, copied or made the default. Every change is saved at once, so the dialog has no Save button; a removal not undone here is offered again as a toast when the dialog closes. With `pins`, a renamed view keeps its pin. `UiSavedViewsMenu` opens it; `v-model` is open.
+
+Usage: `<UiManageViewsDialog>` (demo page: [UiListToolbar, UiListView](examples.md#uilisttoolbar-uilistview)).
+
+**Why**
+
+The saved views menu applies and saves; tidying them up (a better name, another order, a copy to try a change on, who else sees it) needs room that a disclosure does not have.
+
+UiSavedViewsMenu opens it from "Manage views"; an app that builds its own toolbar can mount it with `v-model`.
+Sharing is the app's job beyond the choice: the server store returns other users' views with `owner` set and enforces
+who may see and change what.
+
+Requirements (each proved by a test):
+
+- R1: Reorders with move up and move down buttons; focus stays on the view and the new place is announced. (`tests/manageViewsDialog.test.ts`)
+- R2: Renames in place; a taken name is refused with a reason, Escape leaves the field and not the dialog, a pin follows. (`tests/manageViewsDialog.test.ts`)
+- R3: Removes at once, with Undo in the dialog and, once it is closed, as a toast. (`tests/manageViewsDialog.test.ts`)
+- R4: Shares a view with one of the app's targets or keeps it private; another user's view cannot be renamed, removed or re-shared. (`tests/manageViewsDialog.test.ts`)
+- R5: Another user's view is never overwritten and never becomes the default by itself; order and copies are the user's. (`tests/manageViews.test.ts`)
+
+Accessibility: Modal dialog with a list; every reorder is a button, so nothing needs dragging; keyboard: Tab between the actions, Enter or Space presses them, Enter saves a new name, Escape cancels it or closes the dialog.
+
+Rejected alternatives:
+
+- Drag to reorder alone: It needs a pointer and precision.
+- A confirmation before removing: Undo costs less and loses nothing.
+- A Save button for the whole dialog: Each change is small and saved at once, so there is nothing to discard.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `list` | `List<R>` |  | yes |
+| `pins` | `Pins \| undefined` |  |  |
+| `share-targets` | `readonly ViewShareTarget[] \| undefined` |  |  |
+| `model-value` | `boolean` | `false` | yes |
+
+Events: `update:modelValue`
 
 Keyboard:
 
 - Saved views: ArrowDown/ArrowUp move between the views and saved filters, Enter applies one, Delete asks to remove it (Remove or Cancel).
 - Saved views: Enter in the name field saves the current view; the Save current filters button saves only the search and filters (applying one keeps the sort and layout).
+- Manage views (a button under Saved views): every action is a button, reordering included (Move up, Move down); Enter saves a new name, Escape cancels it and a second Escape closes the dialog; Remove acts at once and focuses Undo.
 - A date-range filter is a select of relative ranges plus a custom From/To pair of date inputs.
 - Tab to the list, then j/k move the focus from row to row, x selects, Enter opens, Shift+click on a checkbox selects a range, Ctrl/Cmd+A selects the page (not while typing in a field; off with `shortcuts: false`).
 - / focuses the search box; Escape closes an open menu first, then clears the selection; ? shows the shortcut list (Escape or Close returns focus).
@@ -4126,6 +4752,7 @@ Accessibility:
 - A real table with a caption, scope=col headers and aria-sort; row checkboxes are labelled with the row name.
 - The page checkbox is indeterminate for a partial selection; the selection count is a polite live region.
 - Icon-only controls (remove filter chip, remove view) carry an aria-label and title naming the target.
+- Manage views announces moves, renames, copies and removals politely; another user's shared view says who shared it and offers no rename, remove or sharing.
 - A saved filter shows a filter icon (aria-hidden) in its own tone (--ui-list-saved-filter-tone) and a dashed border, and is named "Saved filter: <name>" (list text savedFilter), so it never reads as a filter button.
 - Rows are out of the Tab order (tabindex -1) and take the real focus on j/k, with the shared focus ring; no grid role, the cells hold plain controls.
 - The shortcut list is a dialog labelled by its title; More carries aria-expanded. On a phone a table list shows as cards unless `phoneCards: false`.
@@ -4409,7 +5036,7 @@ Accessibility:
 
 ## UiLoadSection, UiListPager
 
-A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select under a list.
+A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.
 
 ### UiLoadSection
 
@@ -4446,16 +5073,19 @@ Slots: `skeleton`, `icon`, `error`, `hint`, `default`
 
 ### UiListPager
 
-The row count and the pages under a list: previous / next buttons around numbered pages (the first, the last and a window around the current one; 3 numbers on a phone, `visible` otherwise) and a rows-per-page select when `total` exceeds the smallest size. `v-model:page` counts from 1; `v-model:size` is one of `sizes`. The `size` slot (scope `{ size, sizes, disabled, update }`) replaces the select, for an app's own control. Changing the size is the page's cue to go back to page 1 (it watches `size`). Targets are at least 44 px.
+The row count and the pages under a list: previous / next buttons around numbered pages (the first, the last and a window around the current one; 3 numbers on a phone, `visible` otherwise) and a rows-per-page select when `total` exceeds the smallest size. `v-model:page` counts from 1; `v-model:size` is one of `sizes`. The `size` slot (scope `{ size, sizes, disabled, update }`) replaces the select, for an app's own control. Changing the size is the page's cue to go back to page 1 (it watches `size`). Targets are at least 44 px. Numbered pages need `total`, `sizes`, `v-model:page` and `v-model:size`. `mode="more"` is for an API that pages by cursor and has no page numbers or total: the count of rows on screen (`shown`, a polite live region) and, while `hasMore`, a "Load more" button that emits `loadMore`. Set `loading` while the next rows are on the way: the button keeps focus, says it is loading and ignores presses. When the last rows arrive and the focused button goes away, focus moves to the count. The page keeps the cursor and the rows.
 
 Usage: `<UiListPager>` (demo page: [UiLoadSection, UiListPager](examples.md#uiloadsection-uilistpager)).
 
 **Why**
 
-A paged list needs the row count, numbered pages and a rows-per-page choice in one control that does not depend on the list engine.
+A paged list needs the row count, numbered pages and a rows-per-page choice in one control that does not depend on the list engine, and a list over a cursor API needs a Load more button in the same control.
 
 Use it under rows the page pages itself. Do not use it under a `useList` list, where UiListPaging binds it to the query
 and the remembered size.
+
+Use mode "more" when the API pages by cursor, so there are no page numbers and no total. Do not use it when the total is
+known and people jump between pages.
 
 Requirements (each proved by a test):
 
@@ -4464,30 +5094,37 @@ Requirements (each proved by a test):
 - R3: The size select changes v-model:size, can be replaced by the size slot, and is hidden when one page is enough (`tests/loadPager.test.ts`)
 - R4: Disabled turns every button off (`tests/loadPager.test.ts`)
 - R5: The count, the page buttons and the size select keep a clear gap from each other (`e2e/pager-gap.spec.ts`)
+- R6: In load more mode a cursor list grows with the button until hasMore is false, with a polite count of rows shown (`tests/loadPager.test.ts`)
+- R7: While loading the button keeps focus and ignores presses; when the focused button goes, focus moves to the count (`tests/loadPager.test.ts`)
 
-Accessibility: A named nav of buttons with aria-current on the current page and a polite page announcement; keyboard: Tab moves between the buttons and the size select; Enter or Space presses a button.
+Accessibility: A named nav of buttons with aria-current on the current page and a polite page announcement; in load more mode a polite count and a button that is aria-disabled while loading; keyboard: Tab moves between the buttons and the size select; Enter or Space presses a button.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
-| `total` | `number` |  | yes |
-| `sizes` | `readonly number[]` |  | yes |
 | `disabled` | `boolean` | `false` |  |
 | `visible` | `number` | `7` |  |
-| `page` | `number` |  | yes |
-| `size` | `number` |  | yes |
+| `shown` | `number` | `0` |  |
+| `has-more` | `boolean` | `false` |  |
+| `loading` | `boolean` | `false` |  |
+| `mode` | `"pages" \| "more"` | `"pages"` |  |
+| `total` | `number` | `0` |  |
+| `sizes` | `readonly number[]` | (computed) |  |
+| `page` | `number` | `1` |  |
+| `size` | `number` | `10` |  |
 
-Events: `update:page`, `update:size`
+Events: `loadMore`, `update:page`, `update:size`
 
 Slots: `size`
 
 Keyboard:
 
-- Tab: Retry, then the previous / next buttons and the rows-per-page select.
+- Tab: Retry, then the previous / next buttons and the rows-per-page select, then Load more.
 
 Accessibility:
 
 - A pending section is aria-busy and announces its label as a status; the spinner appears after 200 ms and stops with reduced motion.
 - An error is a role=alert with a 44 px Retry button. The pager is a labelled nav; the page number is a polite live region.
+- In load more mode the count of rows shown is a polite live region. The button stays focusable while loading (aria-disabled); when it goes away with the last rows, focus moves to the count.
 
 ## UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection
 
@@ -4697,7 +5334,7 @@ The activity log every app shares, fed by a small cursor-based adapter: time in 
 
 ### UiAuditLog
 
-The activity log every app shares: who did what to which item, and when, newest first. Built on the list parts: `UiListToolbar` (search and the filters panel), `UiListView` (the table, the loading, empty and error states, and a details disclosure per row) and a "Load older entries" button for the cursor pages. Feed it with `useAuditLog(adapter, { timeZone, locale, pageSize })`. The adapter is small, plain and cursor based: - `fetch({ q, filters, exclude, from?, to?, cursor, limit })` returns `{ rows, facets?, next }`. `filters` and `exclude` hold actor ids, action keys and entity types; `from`/`to` are the chosen time range's first and last day ("YYYY-MM-DD", inclusive, in the log's zone); `cursor` is null for the newest page, else the last `next`. A row is `{ id, at (ISO instant), actor { id, label }, action, entity { type, id, label }, details? }`; `details` is a sentence or field -> value pairs. `facets` per field is `[{ value, label?, count }]`: the filter options with counts within the other filters. - `actionLabel` and `entityTypeLabel`: a function or a map from the app's i18n; an unknown key shows as itself. - `itemHref(entityType, entityId)`: the item's link, or undefined for a plain label (deleted, not viewable). Times show with `Intl.DateTimeFormat` in the given zone inside `<time datetime>`. Filters: actor, action, item type (facets with counts, each click cycles off, is, is not) and the time range (relative presets or From/To). Texts (auditLabel, auditTime, auditActor, auditAction, auditEntity, auditEntityType, auditDetails, auditNoDetails, auditEmpty, auditLoadMore, auditLoadingMore, auditShown, auditEnd) come from `uiShellConfigKey`.
+The activity log every app shares: who did what to which item, and when, newest first. Built on the list parts: `UiListToolbar` (search and the filters panel), `UiListView` (the table, the loading, empty and error states, and a details disclosure per row) and a "Load older entries" button for the cursor pages. Feed it with `useAuditLog(adapter, { timeZone, locale, pageSize })`. The adapter is small, plain and cursor based: - `fetch({ q, filters, exclude, from?, to?, cursor, limit })` returns `{ rows, facets?, next }`. `filters` and `exclude` hold actor ids, action keys and entity types; `from`/`to` are the chosen time range's first and last day ("YYYY-MM-DD", inclusive, in the log's zone); `cursor` is null for the newest page, else the last `next`. A row is `{ id, at (ISO instant), actor { id, label }, action, entity { type, id, label }, details? }`; `details` is a sentence or field -> value pairs. `facets` per field is `[{ value, label?, count }]`: the filter options with counts within the other filters. - `actionLabel` and `entityTypeLabel`: a function or a map from the app's i18n; an unknown key shows as itself. - `itemHref(entityType, entityId)`: the item's link, or undefined for a plain label (deleted, not viewable). Options of `useAuditLog` add the `outcome` and `address` columns (fields of an entry), an Item ID filter, the app's own `extraFilters` and `classifyError`; with the `exportable` prop a button downloads the shown rows as CSV, and with `clickToFilter` a click on the actor or the item filters to it. When the read is refused (`log.blocked`) the `blocked` slot ({ kind: "forbidden" | "step-up", retry }) replaces the table; its default is a short message and "Try again". Times show with `Intl.DateTimeFormat` in the given zone inside `<time datetime>`. Filters: actor, action, item type (facets with counts, each click cycles off, is, is not) and the time range (relative presets or From/To). Texts (auditLabel, auditTime, auditActor, auditAction, auditEntity, auditEntityType, auditDetails, auditNoDetails, auditEmpty, auditLoadMore, auditLoadingMore, auditShown, auditEnd) come from `uiShellConfigKey`.
 
 Usage: `<UiAuditLog>` (demo page: [UiAuditLog, useAuditLog](examples.md#uiauditlog-useauditlog)).
 
@@ -4721,6 +5358,10 @@ Accessibility: Labelled region with a table, disclosure rows and facet toggle bu
 | --- | --- | --- | --- |
 | `log` | `AuditLog` |  | yes |
 | `label` | `string` |  |  |
+| `exportable` | `boolean` | `false` |  |
+| `click-to-filter` | `boolean` | `false` |  |
+
+Slots: `blocked`
 
 Keyboard:
 
@@ -5148,6 +5789,155 @@ Accessibility:
 - Words shown with text are part of the accessible name; show-error also shows the failure text until the next click.
 - The time is a <time datetime> whose accessible name has both forms ("5 minutes ago, 2 Nov 2026, 10:15"); it ages by itself every minute and follows the page language or the locale prop. Not for business dates.
 - absolute-after-days switches to a short date ("12 Oct") past that many days; a day-only value (YYYY-MM-DD) is that day in every time zone; the empty text replaces an empty or invalid value.
+
+## UiHotkeyHelp
+
+A panel that lists the keys of a screen with a close button; Escape and the button close it and focus goes back. UiSlideDeck uses it.
+
+### UiHotkeyHelp
+
+A panel that lists the keys of a screen: a key (or keys) and what it does, with a close button. `v-model:open` shows it; Esc inside it and the close button hide it, and focus moves to the close button on opening and back to where it was on closing. The panel is positioned over its nearest positioned parent (give that parent `position: relative`), so a deck or a page area can host it; it is hidden on paper. The page opens it with its own key (conventionally ?). `UiSlideDeck` uses it for its key help. The texts default to English.
+
+Usage: `<UiHotkeyHelp>` (demo page: [UiHotkeyHelp](examples.md#uihotkeyhelp)).
+
+**Why**
+
+Every screen with keys needs a list of them that opens from the keyboard, names its action and gives focus back; hand-written copies forget the focus move, the Escape key or the print rule, so one panel carries them.
+
+Use it to list the keys of one screen or widget, opened by the page's own key (conventionally ?). Do not use it for
+long documentation; link to a help page instead.
+
+Requirements (each proved by a test):
+
+- R1: The panel is a named group with a heading and a list of keys and actions, and it passes axe (`tests/hotkeyHelp.test.ts`)
+- R2: Focus moves to the Close button on opening and back to where it was on closing (`tests/hotkeyHelp.test.ts`)
+- R3: Escape and the Close button hide it (`tests/hotkeyHelp.test.ts`)
+
+Accessibility: A named group with a heading and a description list; focus moves in and back (a non-modal panel); keyboard: Escape or the Close button closes it.
+
+Rejected alternatives:
+
+- a modal dialog: the keys are help for the screen behind it and the person keeps working there
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `title` | `string` | `"Keyboard shortcuts"` |  |
+| `rows` | `readonly { keys: string; text: string }[]` |  | yes |
+| `close-label` | `string` | `"Close"` |  |
+| `open` | `boolean` | `false` |  |
+
+Events: `update:open`
+
+Keyboard:
+
+- The page opens it with its own key (conventionally ?); focus moves to the Close button.
+- Escape or Enter on Close hides it and focus returns to where it was.
+
+Accessibility:
+
+- A named group (the title) with a heading and a definition list of key and action.
+- The Close button is at least 44 px; the panel is hidden on paper.
+
+## UiLinkChip
+
+A link as a chip: a brand icon (or your own), an optional name and the address as visible text; opens in a new tab like UiExternalLink.
+
+### UiLinkChip
+
+A link drawn as a chip: an icon, an optional name and the address as visible text, so a person (and a printed page) sees where it goes. Like `UiExternalLink` it opens in a new tab with `rel="noopener noreferrer"`, says "(opens in a new tab)" to a screen reader and turns an address with another scheme (`javascript:`) into `#`. The icon is a `brand` from `brandIcons` or the `icon` slot, and is decorative: the name and address carry the meaning. The address shows without its scheme and a trailing slash (`mailto:` and `tel:` links show the bare address) and breaks inside a long word, so a chip never makes a phone-width page scroll sideways. At least 44 px tall.
+
+Usage: `<UiLinkChip>` (demo page: [UiLinkChip](examples.md#uilinkchip)).
+
+**Why**
+
+A contact or profile link reads best as an icon with its address in plain sight, and the address has to stay visible on paper and to a screen reader; a chip built on the external-link rules keeps the new-tab, rel and scheme safety.
+
+Use it for a short row of contact, profile or source links where the address is worth showing. Use `UiExternalLink` for a
+link inside a sentence.
+
+Requirements (each proved by a test):
+
+- R1: The chip opens in a new tab with rel="noopener noreferrer" and turns a javascript address into "#" (`tests/linkChip.test.ts`)
+- R2: The address shows as text without its scheme and the accessible name carries the translated "opens in a new tab" (`tests/linkChip.test.ts`)
+- R3: A brand icon is decorative and every shipped icon names the simple-icons version it was copied from (`tests/linkChip.test.ts`)
+- R4: The chip passes axe and is at least 44 px tall with a long address that breaks inside the word (`tests/linkChip.test.ts`)
+
+Accessibility: A native link whose name is its visible text plus a hidden new-tab notice; the icon is decorative; keyboard: Tab reaches it and Enter follows it.
+
+Rejected alternatives:
+
+- an icon-only link: it hides where the link goes and has no name unless every author adds one
+- a runtime icon package: it adds a dependency for icons that change rarely; icons are copied one by one with their version
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `href` | `string` |  | yes |
+| `label` | `string` |  |  |
+| `brand` | `BrandIconName` |  |  |
+
+Slots: `icon`
+
+Keyboard:
+
+- An ordinary link in the tab order; Enter follows it.
+
+Accessibility:
+
+- The icon is decorative (aria-hidden); the name and the address are real text, so the link's name says where it goes.
+- A visually hidden, translated "(opens in a new tab)" ends the accessible name; a javascript: address becomes #.
+- At least 44 px tall; a long address breaks inside the word, so a phone-width page does not scroll sideways.
+
+## UiChipFilter
+
+Chips filtered by a row of tabs, with a line of detail for the chip that was tapped.
+
+### UiChipFilter
+
+The id of the group (tab) the chip belongs to.
+
+Usage: `<UiChipFilter>` (demo page: [UiChipFilter](examples.md#uichipfilter)).
+
+**Why**
+
+A short set of skills, tags or topics reads best as chips grouped by tabs with a sentence for the one tapped; a hand-made version usually loses the tab keys, the pressed state or the announcement of the detail.
+
+Use it for a short list (a few dozen chips at most) with a sentence of detail per chip. For a long or searchable list use
+a list view with filters.
+
+Requirements (each proved by a test):
+
+- R1: A tab shows only its group's chips, "All" shows every chip, and the tabs move with the arrow, Home and End keys (`tests/chipFilter.test.ts`)
+- R2: A chip is a toggle button; pressing it shows its detail in a polite live line and pressing it again clears it (`tests/chipFilter.test.ts`)
+- R3: Changing the tab drops a selection that is no longer shown (`tests/chipFilter.test.ts`)
+- R4: The filter passes axe and its buttons are at least 44 px (`tests/chipFilter.test.ts`)
+
+Accessibility: WAI-ARIA tabs (automatic activation) over a group of toggle buttons with a polite live detail line; keyboard: Left, Right, Home and End move between tabs; Tab leaves for the chips; Enter or Space toggles a chip.
+
+Rejected alternatives:
+
+- a select that filters: it hides the chips and needs two taps where the tabs need one
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `groups` | `readonly { id: string; label: string }[]` |  | yes |
+| `items` | `readonly ChipFilterItem[]` |  | yes |
+| `all-label` | `string` | `"All"` |  |
+| `tabs-label` | `string` | `"Filter"` |  |
+| `model-value` | `string \| any` | `null` |  |
+
+Events: `update:modelValue`
+
+Keyboard:
+
+- The tabs are one tab stop: Left and Right arrows move and select, Home and End jump to the first and last.
+- Tab leaves the tabs for the chips; Enter or Space on a chip shows its detail, again clears it.
+
+Accessibility:
+
+- Tabs, tab panel and aria-selected as in the WAI-ARIA tabs pattern; the chips are toggle buttons with aria-pressed.
+- The detail line is a polite live region and keeps its height, so nothing below it jumps.
+- Chips and tabs are at least 44 px and wrap; a long label breaks inside the word.
 
 ## UiExternalLink
 

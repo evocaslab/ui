@@ -16,7 +16,7 @@ import { useShellText } from "./shell/shellText";
  * opens. A submit is dropped while `busy` or `valid` is false, and fields with `rules` show their messages first; a submit with errors focuses the first field in error.
  * With a `guard` (`useUnsavedGuard`) Esc, a click outside, the title and Cancel ask before dropping edits and the
  * title shows the "Unsaved changes" badge. `error` is shown in an alert under the fields. `name` keys the remembered
- * full-screen choice, so it is unique per dialog. The action row wraps and stacks under 480 px; the `alt` slot holds
+ * full-screen choice, so it is unique per dialog. The action row wraps; under 480 px it stays one compact row (without the keyboard hint) while the labels fit; the `alt` slot holds
  * extra alternative actions before Cancel (the primary action stays last).
  */
 const props = withDefaults(
@@ -69,7 +69,7 @@ function onKeydown(event: KeyboardEvent): void {
           <slot />
           <v-alert v-if="error" type="error" variant="tonal" density="compact" class="mt-4" role="alert" data-testid="form-error">{{ error }}</v-alert>
         </v-card-text>
-        <v-card-actions class="ui-dialog-actions">
+        <v-card-actions class="ui-dialog-actions ui-dialog-actions--compact">
           <span class="ui-dialog-actions__hint text-medium-emphasis ms-2">{{ fmt(text.submitHint, { n: submitLabel.toLowerCase() }) }}</span>
           <v-spacer />
           <slot name="alt" />

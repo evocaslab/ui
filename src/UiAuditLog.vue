@@ -24,6 +24,10 @@ import UiListView from "./UiListView.vue";
  * - `actionLabel` and `entityTypeLabel`: a function or a map from the app's i18n; an unknown key shows as itself.
  * - `itemHref(entityType, entityId)`: the item's link, or undefined for a plain label (deleted, not viewable).
  *
+ * Options of `useAuditLog` add the `outcome` and `address` columns (fields of an entry), an Item ID filter, the app's own
+ * `extraFilters` and `classifyError`; with the `exportable` prop a button downloads the shown rows as CSV, and with
+ * `clickToFilter` a click on the actor or the item filters to it. When the read is refused (`log.blocked`) the `blocked`
+ * slot ({ kind: "forbidden" | "step-up", retry }) replaces the table; its default is a short message and "Try again".
  * Times show with `Intl.DateTimeFormat` in the given zone inside `<time datetime>`. Filters: actor, action, item type
  * (facets with counts, each click cycles off, is, is not) and the time range (relative presets or From/To).
  * Texts (auditLabel, auditTime, auditActor, auditAction, auditEntity, auditEntityType, auditDetails, auditNoDetails,
@@ -33,6 +37,10 @@ const props = defineProps<{
   log: AuditLog;
   /** The log's name for assistive tech; default the `auditLabel` text. */
   label?: string;
+  /** Show an "Export CSV" button that downloads the shown rows. */
+  exportable?: boolean;
+  /** Make the actor and the item in a row buttons that filter the log to them. */
+  clickToFilter?: boolean;
 }>();
 
 const text = useShellText();
@@ -47,19 +55,42 @@ function detailPairs(entry: AuditEntry): [string, string][] {
   return Object.entries(details).map(([key, value]) => [key, value === null ? "" : String(value)]);
 }
 
+function download(): void {
+  const url = URL.createObjectURL(new Blob([props.log.csv()], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "activity-log.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 const columnKey = (column: ListColumn<AuditEntry>): string => column.key;
 </script>
 
 <template>
   <section class="ui-audit" :aria-label="name">
+    <div v-if="log.blocked.value !== undefined" class="ui-audit__blocked" role="alert">
+      <slot name="blocked" :kind="log.blocked.value" :retry="log.reload">
+        <p>{{ log.blocked.value === "forbidden" ? text.auditForbidden : text.auditStepUp }}</p>
+        <button type="button" class="ui-list__btn" @click="log.reload()">{{ text.auditRetry }}</button>
+      </slot>
+    </div>
+    <template v-else>
     <UiListToolbar :list="list" :share="false" />
+    <button v-if="exportable" type="button" class="ui-list__btn ui-audit__export" @click="download">{{ text.auditExport }}</button>
     <UiListView :list="list" :label="name">
       <template #cell="{ row, column }">
         <time v-if="columnKey(column) === 'at'" :datetime="row.at">{{ log.formatTime(row.at) }}</time>
-        <template v-else-if="columnKey(column) === 'actor'">{{ row.actor.label }}</template>
+        <template v-else-if="columnKey(column) === 'actor'">
+          <button v-if="clickToFilter" type="button" class="ui-audit__filter" @click="log.filterBy('actor', row.actor.id)">{{ row.actor.label }}</button>
+          <template v-else>{{ row.actor.label }}</template>
+        </template>
+        <template v-else-if="columnKey(column) === 'outcome'">{{ row.outcome }}</template>
+        <template v-else-if="columnKey(column) === 'address'">{{ row.address }}</template>
         <template v-else-if="columnKey(column) === 'action'">{{ log.actionLabel(row.action) }}</template>
         <template v-else>
-          <span class="ui-audit__type">{{ log.entityTypeLabel(row.entity.type) }}</span>
+          <button v-if="clickToFilter" type="button" class="ui-audit__filter ui-audit__type" @click="log.filterBy('entityType', row.entity.type)">{{ log.entityTypeLabel(row.entity.type) }}</button>
+          <span v-else class="ui-audit__type">{{ log.entityTypeLabel(row.entity.type) }}</span>
           <a v-if="log.href(row) !== undefined" class="ui-audit__link" :href="log.href(row)">{{ row.entity.label }}</a>
           <span v-else class="ui-audit__plain">{{ row.entity.label }}</span>
         </template>
@@ -93,5 +124,6 @@ const columnKey = (column: ListColumn<AuditEntry>): string => column.key;
         {{ log.loadingMore.value ? text.auditLoadingMore : text.auditLoadMore }}
       </button>
     </div>
+    </template>
   </section>
 </template>
