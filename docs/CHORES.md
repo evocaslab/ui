@@ -9,8 +9,8 @@ due by date).
 | Id | Chore | When | How |
 | --- | --- | --- | --- |
 | `git-cleanup` | Git cleanup | after landing, and monthly | `just git-cleanup --dry-run`, then `just git-cleanup`: deletes agent branches already merged into `origin/main` |
-| `backlog-review` | Backlog review | weekly | `just docs-backlog`: re-check `in-progress` items, move stale ones back to `todo`, delete finished ones |
+| `backlog-review` | Backlog review | weekly | this repo keeps no task files: the maintainers re-check the open items in their task tracker and the open [GitHub issues](https://github.com/evocaslab/ui/issues), and close finished ones |
 | `maintainer-questions` | Maintainer questions | weekly | `just docs-questions --answered`: apply each answer, then `gh issue close <n> --comment "Applied in <commit>."`; mention blocking ones open for more than 3 days |
 | `tools-upgrade` | Tools upgrade | monthly | `just setup-upgrade` (uv, uv tools, hook revisions), then `just q-check`; commit the config change |
-| `deps-upgrade` | Dependency upgrade | monthly | `uv lock --upgrade`, `uv sync --all-packages --all-groups`, `just q-check`; raise the floors in `pyproject.toml` that moved; uv itself via `just setup-uv-bump <version>` |
+| `deps-upgrade` | Dependency upgrade | monthly | `pnpm update` (Dependabot also opens pull requests), `uv lock --upgrade`, `uv sync --all-packages --all-groups`, `just q-check`; raise the floors in `package.json` and `pyproject.toml` that moved; uv itself via `just setup-uv-bump <version>` |
 | `changelog-fold` | Changelog fold | monthly | fold the month's files in `docs/changelog/` into one `YYYY-MM-*.md` archive |
