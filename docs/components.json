@@ -1653,7 +1653,7 @@
     },
     {
       "name": "UiUpdatePrompt",
-      "purpose": "\"A new version is available\" with a Reload button, for `useUpdateCheck`'s `updateAvailable`. The region is always in the page (role=status), so its text is announced when it appears. The library never reloads: the button runs the optional `beforeReload` (await it: flush a draft, save a note), then emits `reload`, and the app calls `location.reload()`. Unsaved form values survive the reload when the form's guard has a `draftKey` (`useUnsavedGuard`/`useFormGuard`).",
+      "purpose": "\"A new version is available\" with a Reload button, for `useUpdateCheck`'s `updateAvailable`. The region is always in the page (role=status), so its text is announced when it appears. The library never reloads: the button runs the optional `beforeReload` (await it: flush a draft, save a note), then emits `reload`, and the app calls `location.reload()`. Unsaved form values survive the reload when the form's guard has a `draftKey` (`useUnsavedGuard`/`useFormGuard`). With vite-plugin-pwa (`registerType: \"prompt\"`): `const { needRefresh, updateServiceWorker } = useRegisterSW();` then `<UiUpdatePrompt :available=\"needRefresh\" dismissible @reload=\"updateServiceWorker(true)\" @dismiss=\"needRefresh = false\" />`",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1674,10 +1674,23 @@
           "type": "(() => void | Promise<void>) | undefined",
           "default": "",
           "required": false
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "later-label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
         }
       ],
       "emits": [
-        "reload"
+        "reload",
+        "dismiss"
       ],
       "slots": []
     },

@@ -1264,7 +1264,7 @@ Rejected alternatives:
 
 ### UiUpdatePrompt
 
-"A new version is available" with a Reload button, for `useUpdateCheck`'s `updateAvailable`. The region is always in the page (role=status), so its text is announced when it appears. The library never reloads: the button runs the optional `beforeReload` (await it: flush a draft, save a note), then emits `reload`, and the app calls `location.reload()`. Unsaved form values survive the reload when the form's guard has a `draftKey` (`useUnsavedGuard`/`useFormGuard`).
+"A new version is available" with a Reload button, for `useUpdateCheck`'s `updateAvailable`. The region is always in the page (role=status), so its text is announced when it appears. The library never reloads: the button runs the optional `beforeReload` (await it: flush a draft, save a note), then emits `reload`, and the app calls `location.reload()`. Unsaved form values survive the reload when the form's guard has a `draftKey` (`useUnsavedGuard`/`useFormGuard`). With vite-plugin-pwa (`registerType: "prompt"`): `const { needRefresh, updateServiceWorker } = useRegisterSW();` then `<UiUpdatePrompt :available="needRefresh" dismissible @reload="updateServiceWorker(true)" @dismiss="needRefresh = false" />`
 
 Usage: `<UiUpdatePrompt>` (demo page: [UiVersionInfo, UiUpdatePrompt, UiWhatsNew, useUpdateCheck](examples.md#uiversioninfo-uiupdateprompt-uiwhatsnew-useupdatecheck)).
 
@@ -1275,11 +1275,16 @@ A page that runs an older version than the server should offer a reload and leav
 Use it with useUpdateCheck, passing its updateAvailable, and reload the page on the reload event. Do not use it for data
 that is out of date while the page's code is current (UiStaleTabNotice) or an older server (UiServerOlderNotice).
 
+With a service worker (vite-plugin-pwa, registerType prompt), pass needRefresh from useRegisterSW as available, call
+updateServiceWorker(true) on the reload event, and set needRefresh to false on dismiss; dismissible adds the Later
+button that emits it.
+
 Requirements (each proved by a test):
 
 - R1: It is a status region that says nothing until an update is available (`tests/shell.test.ts`)
 - R2: When available it shows the message, the version if given and a Reload button (`tests/shell.test.ts`)
 - R3: Reload runs beforeReload and then emits reload; the component never reloads by itself (`tests/shell.test.ts`)
+- R4: With dismissible it also shows a Later button that emits dismiss and nothing else; without it there is no such button (`tests/shell.test.ts`)
 
 Accessibility: A WAI-ARIA status region with a native button; keyboard: Tab reaches Reload, Enter or Space presses it.
 
@@ -1292,8 +1297,10 @@ Rejected alternatives:
 | `available` | `boolean` | `false` | yes |
 | `version` | `string \| undefined` |  |  |
 | `before-reload` | `(() => void \| Promise<void>) \| undefined` |  |  |
+| `dismissible` | `boolean` | `false` |  |
+| `later-label` | `string \| undefined` |  |  |
 
-Events: `reload`
+Events: `reload`, `dismiss`
 
 ### UiWhatsNew
 

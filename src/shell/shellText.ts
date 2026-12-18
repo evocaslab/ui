@@ -13,6 +13,7 @@ export interface ShellText {
   updateAvailable: string;
   updateVersion: string;
   reload: string;
+  updateLater: string;
   whatsNew: string;
   whatsNewVersion: string;
   whatsNewDone: string;
@@ -415,6 +416,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   updateAvailable: "A new version is available.",
   updateVersion: "Version {n}",
   reload: "Reload",
+  updateLater: "Later",
   whatsNew: "What's new",
   whatsNewVersion: "Version {n}",
   whatsNewDone: "Got it",

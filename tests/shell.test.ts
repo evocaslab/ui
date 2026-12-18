@@ -249,6 +249,20 @@ describe("UiUpdatePrompt", () => {
     expect(order).toEqual(["before", "reload"]);
     expect(prompt.emitted("reload")).toHaveLength(1);
   });
+
+  it("shows a Later button only when dismissible, and it emits dismiss without reloading", async () => {
+    const plain = mountAttached(UiUpdatePrompt, { props: { available: true } });
+    expect(plain.findAll("button")).toHaveLength(1);
+    const prompt = mountAttached(UiUpdatePrompt, { props: { available: true, dismissible: true } });
+    const buttons = prompt.findAll("button");
+    expect(buttons).toHaveLength(2);
+    expect(buttons[1]?.text()).toBe("Later");
+    await buttons[1]?.trigger("click");
+    expect(prompt.emitted("dismiss")).toHaveLength(1);
+    expect(prompt.emitted("reload")).toBeUndefined();
+    const custom = mountAttached(UiUpdatePrompt, { props: { available: true, dismissible: true, laterLabel: "Пізніше" } });
+    expect(custom.findAll("button")[1]?.text()).toBe("Пізніше");
+  });
 });
 
 const CHANGELOG = `# Changelog
