@@ -148,10 +148,11 @@ export function parseChangelog(markdown: string): ChangelogVersion[] {
     }
     const current = versions.at(-1);
     if (current === undefined) continue;
-    const title = /^###\s+(.+?)\s*$/.exec(line);
+    // Not `(.+?)\s*$`: ReDoS.
+    const title = /^###\s+(\S.*)$/.exec(line);
     if (title !== null) {
       closeItem();
-      section = { title: title[1] ?? "", items: [] };
+      section = { title: title[1]?.trimEnd() ?? "", items: [] };
       current.sections.push(section);
     } else if (/^\s*[-*]\s+/.test(line)) {
       closeItem();

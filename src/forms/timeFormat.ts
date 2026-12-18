@@ -48,7 +48,8 @@ export function formatDateTime(value: Date | string, settings: TimeSettings = {}
  * `9:30pm` and `12:00 AM` all parse in either cycle (an AM/PM marker always wins).
  */
 export function parseTime(text: string): string | null {
-  const match = /^\s*(\d{1,2})(?:[:.]?(\d{2}))?\s*([ap])?\.?m?\.?\s*$/i.exec(text);
+  // Trimmed first: ReDoS.
+  const match = /^(\d{1,2})(?:[:.]?(\d{2}))?\s*([ap])?\.?m?\.?$/i.exec(text.trim());
   if (match === null) return null;
   let hours = Number(match[1]);
   const minutes = match[2] === undefined ? 0 : Number(match[2]);
