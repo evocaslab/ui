@@ -6,6 +6,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `SignInField.hint`: an app's own sign-in field can say what to type.
+
+### Fixed
+
+- `UiAuthCard` (and so `UiSignInFlow`): the fields and buttons of the card body have 1rem between them; they were flush.
+
 ## [0.72.0] - 2026-12-18
 
 ### Added

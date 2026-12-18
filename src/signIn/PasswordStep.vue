@@ -67,6 +67,7 @@ function passkey(): void {
       :model-value="values[field.name] ?? ''"
       @update:model-value="(value: string) => (values[field.name] = value)"
       :label="field.label"
+      :hint="field.hint"
       :error="missing(field) ? fmt(text.signInNeedField, { n: field.label }) : undefined"
       :name="field.name"
       :autocomplete="field.autocomplete ?? 'on'"

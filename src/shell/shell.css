@@ -302,6 +302,9 @@
 .ui-auth { padding: 1rem; }
 .ui-auth__brand { display: flex; justify-content: center; margin-block-end: 1rem; }
 .ui-auth__title { font-size: 1.25rem; font-weight: 500; line-height: 1.75rem; }
+/* The card's own rhythm: fields were flush against each other. These are block siblings, so this margin collapses with
+   one a child already has (the alert, the passkey button) instead of adding to it. */
+.ui-auth .v-card-text > * + * { margin-block-start: 1rem; }
 .ui-auth__hint { font-size: 0.75rem; line-height: 1.25rem; letter-spacing: 0.0333em; }
 
 .ui-stat__head { display: flex; align-items: center; gap: 0.5rem; }

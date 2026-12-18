@@ -218,6 +218,16 @@ describe("UiSignInFlow field labels", () => {
     expect(first).toContain("Password");
     expect(second).toContain("6-digit code");
   });
+
+  it("reads an app field's hint with the field", () => {
+    const w = mountAttached(UiSignInFlow, {
+      props: { api: api(), errorText, env: ENV, fields: [{ name: "team", label: "Team", hint: "The short name from your invitation" }] },
+      global: global(),
+    }) as VueWrapper;
+    const input = w.get('input[name="team"]');
+    const hint = document.getElementById(input.attributes("aria-describedby") ?? "");
+    expect(hint?.textContent).toBe("The short name from your invitation");
+  });
 });
 
 describe("enrolment pieces on their own", () => {
