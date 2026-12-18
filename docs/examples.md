@@ -15,7 +15,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiNav, UiNavDrawer](#uinav-uinavdrawer) | The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string. | `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId` |
 | [UiAppShell, UiNavFooter](#uiappshell-uinavfooter) | One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens. | `UiAppShell`, `UiNavFooter` |
 | [UiTabBar](#uitabbar) | The bottom tab bar of a phone app: links with the current one marked, an optional raised centre action with its own name, 44 px targets and safe-area padding. UiAppShell shows it in its tabbar slot below its breakpoint. | `UiTabBar` |
-| [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle` |
+| [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle`, `PAGE_TEXT_UK` |
 | [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard` |
 | [UiThemeSwitch, useTheme](#uithemeswitch-usetheme) | Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script. | `UiThemeSwitch`, `useTheme`, `themeInitScript` |
 | [UiThemePanel](#uithemepanel) | The "Theme and colors" panel: light, dark or system; named presets (the mode filters the list); accent swatches with visible names; a custom accent and background that are applied only when they read at WCAG AA, with a warning and the nearest passing colour; a live preview; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage and bound with v-model. | `UiThemePanel` |
@@ -28,7 +28,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [browserStorage, readChoice, writeChoice](#browserstorage-readchoice-writechoice) | A remembered choice (page size, density) that survives private mode: localStorage with an in-memory fallback, a key prefix the app passes in, and a value checked against the allowed list. | `readChoice`, `writeChoice` |
 | [createBackendCall, useFileDrop, usePersistedRef, createTranslator](#createbackendcall-usefiledrop-usepersistedref-createtranslator) | Building blocks for an app that runs both in a desktop shell (Tauri) and in a browser: one typed backend call (shell invoke or HTTP POST, a BackendError with a kind), file drop and pick (browser files or shell paths, checked by the file rules), a remembered ref that drops bad stored values, and texts typed by the default locale with a parity check. | `createBackendCall`, `BackendError`, `useFileDrop`, `usePersistedRef`, `createTranslator` |
 | [UiUserMenu](#uiusermenu) | The account button of the app bar (or the menu foot): avatar or initials, an update dot, and a panel with the account, an access summary, theme, language, Help rows, build versions, the update prompt and Sign out. | `UiUserMenu` |
-| [uiShellConfigKey, useShellText](#uishellconfigkey-useshelltext) | Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults. | `uiShellConfigKey`, `useShellText`, `DEFAULT_SHELL_TEXT` |
+| [uiShellConfigKey, useShellText](#uishellconfigkey-useshelltext) | Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults; a Ukrainian set ships opt-in. | `uiShellConfigKey`, `useShellText`, `DEFAULT_SHELL_TEXT`, `SHELL_TEXT_UK` |
 | [UiTextField, UiPasswordField](#uitextfield-uipasswordfield) | Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button. | `UiTextField`, `UiPasswordField` |
 | [UiQuantityField](#uiquantityfield) | A quantity input: a comma or a dot, empty for "by eye", integer thousandths as the model, and − / + buttons stepped by unit (50 for g and ml, 1 for pieces). | `UiQuantityField` |
 | [UiNumberField](#uinumberfield) | A plain number: whole or decimal, a comma or a dot, min, max and step, − / + buttons; the model is a number or null. | `UiNumberField` |
@@ -550,7 +550,7 @@ const log = ref("Nothing happened.");
 
 The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag.
 
-Exports: `UiPageHeader`, `usePageTitle`, `currentPageTitle`, `formatPageTitle`, `isHelpClosed`, `rememberHelpClosed`, `uiPageConfigKey`, `usePageText`, `DEFAULT_PAGE_TEXT`
+Exports: `UiPageHeader`, `usePageTitle`, `currentPageTitle`, `formatPageTitle`, `isHelpClosed`, `rememberHelpClosed`, `uiPageConfigKey`, `usePageText`, `DEFAULT_PAGE_TEXT`, `PAGE_TEXT_UK`
 
 Keyboard:
 
@@ -570,7 +570,7 @@ Accessibility:
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { UiPageHeader, usePageTitle } from "@evocaslab/ui";
+import { PAGE_TEXT_UK, UiPageHeader, usePageTitle } from "@evocaslab/ui";
 
 const crumbs = [{ label: "Home", to: "/" }, { label: "Reports", to: "/reports" }, { label: "Weekly report" }];
 const help = {
@@ -597,6 +597,8 @@ usePageTitle(title, { suffix: "Demo app" });
     <template #actions><button type="button" @click="title = title + '!'">Rename</button></template>
   </UiPageHeader>
   <p>Navigated to: {{ where }}. The browser tab title is now "{{ title }} – Demo app".</p>
+  <!-- Ukrainian header and save texts: `app.provide(uiPageConfigKey, { text: PAGE_TEXT_UK })`. -->
+  <p lang="uk">{{ PAGE_TEXT_UK.breadcrumbs }} · {{ PAGE_TEXT_UK.saved }}</p>
 </template>
 ```
 
@@ -1386,9 +1388,9 @@ const log = ref("Nothing happened.");
 
 ## uiShellConfigKey, useShellText
 
-Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults.
+Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults; a Ukrainian set ships opt-in.
 
-Exports: `uiShellConfigKey`, `useShellText`, `DEFAULT_SHELL_TEXT`, `missingShellText`
+Exports: `uiShellConfigKey`, `useShellText`, `DEFAULT_SHELL_TEXT`, `SHELL_TEXT_UK`, `missingShellText`
 
 Keyboard:
 
@@ -1404,7 +1406,7 @@ Accessibility:
 <script setup lang="ts">
 import { provide } from "vue";
 
-import { DEFAULT_SHELL_TEXT, UiUpdatePrompt, uiShellConfigKey, useShellText } from "@evocaslab/ui";
+import { DEFAULT_SHELL_TEXT, SHELL_TEXT_UK, UiUpdatePrompt, uiShellConfigKey, useShellText } from "@evocaslab/ui";
 
 // An app provides its translations once, at the root: `app.provide(uiShellConfigKey, ...)`. Here a child scope does it.
 provide(uiShellConfigKey, { text: { updateAvailable: "Доступна нова версія.", reload: "Оновити" } });
@@ -1414,6 +1416,8 @@ const text = useShellText();
 <template>
   <p>Default: {{ DEFAULT_SHELL_TEXT.reload }}; this component, outside the provider's subtree: {{ text.reload }}</p>
   <UiUpdatePrompt available />
+  <!-- The shipped Ukrainian set, whole: `app.provide(uiShellConfigKey, { text: SHELL_TEXT_UK })`. -->
+  <p lang="uk">{{ SHELL_TEXT_UK.changePasswordTitle }} · {{ SHELL_TEXT_UK.showPassword }} · {{ SHELL_TEXT_UK.signOut }}</p>
 </template>
 ```
 

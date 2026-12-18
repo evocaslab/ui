@@ -11,7 +11,7 @@ default_stages: [pre-commit]
 
 repos:
 -   repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.13
+    rev: 0.13.14
     hooks:
     -   id: uv-lock
 
@@ -90,7 +90,7 @@ repos:
 
 -   repo: https://github.com/astral-sh/ruff-pre-commit
     # Ruff version.
-    rev: v0.17.6
+    rev: v0.17.7
     hooks:
     -   id: ruff-check
         # Run the linter.
@@ -180,10 +180,10 @@ repos:
         files: \.(ts|vue)$
         pass_filenames: false
         stages: [pre-push]
-    -   id: bulwark
-        # OPT-IN (manual stage): bulwark static scan, public profile; findings are fixed or recorded in docs/security.md.
-        name: bulwark scan
-        entry: scripts/quality/bulwark.sh
+    -   id: ommascan
+        # OPT-IN (manual stage): ommascan static scan, public profile; findings are fixed or recorded in docs/security.md.
+        name: ommascan scan
+        entry: scripts/quality/ommascan.sh
         language: system
         pass_filenames: false
         always_run: true
@@ -195,7 +195,7 @@ repos:
       name: no backlog item files
       entry: tierline backlog-files
       language: python
-      additional_dependencies: ["evocaslab-tierline==0.3.2"]
+      additional_dependencies: ["evocaslab-tierline==0.3.3"]
       files: ^docs/backlog/B-[^/]*\.md$
 
 -   repo: local
@@ -205,6 +205,6 @@ repos:
         name: dev-flow
         entry: tierline check
         language: python
-        additional_dependencies: ["evocaslab-tierline==0.3.2"]
+        additional_dependencies: ["evocaslab-tierline==0.3.3"]
         pass_filenames: false
         always_run: true

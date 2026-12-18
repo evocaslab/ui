@@ -1,5 +1,6 @@
 // The action row of a full-screen form dialog on a phone: one row when the labels fit, so the fields keep the height.
-// jsdom has no layout or media queries, so the boxes are measured here.
+// jsdom has no layout or media queries, so the boxes are measured here. It has no implicit form submission either, so
+// plain Enter is pressed here too.
 import { resolve } from "node:path";
 
 import { expect, test } from "@playwright/test";
@@ -28,4 +29,14 @@ test("375 px: the form dialog's actions are one compact row", async ({ page }) =
     maxDiffPixelRatio: 0.01,
     stylePath: resolve(process.cwd(), "e2e/visual.css"),
   });
+});
+
+test("plain Enter in a single-line field submits the form dialog", async ({ page }) => {
+  await openStyled(page, "/#/form-dialogs");
+  await page.getByRole("button", { name: "Edit (form dialog)" }).click();
+  const dialog = page.getByTestId("form-dialog");
+  await expect(dialog.getByTestId("form-submit")).toBeVisible();
+  await dialog.getByRole("textbox", { name: "Email" }).press("Enter");
+  // The demo's save closes the dialog; nothing else in this test can.
+  await expect(dialog).toBeHidden();
 });

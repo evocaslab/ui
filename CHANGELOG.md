@@ -12,6 +12,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   the close button, which still work. Swipe on list rows is not added; the row menu already covers touch. Rationale:
   `docs/decisions/0003-touch-gestures.md`.
 
+## [0.70.0] - 2026-12-18
+
+### Added
+
+- `SHELL_TEXT_UK` and `PAGE_TEXT_UK`: opt-in Ukrainian texts for the shell and password components and for the page
+  header and save states. The README now says that the auth card and sign-in flow need Vuetify.
+- Plain Vue apps can import `UiTabs`, `UiAboutPanel`, `UiLoadSection`, `UiErrorSnack` and their prop types
+  from `@evocaslab/ui/activity` without installing Vuetify or vue-router.
+
 ## [0.69.3] - 2026-12-17
 
 ### Fixed
