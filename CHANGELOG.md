@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.71.0] - 2026-12-18
+
 ### Added
 
 - `UiNativeConfirmDialog`: the confirmation on a native `<dialog>`, for an app without Vuetify, with the focus and Esc
