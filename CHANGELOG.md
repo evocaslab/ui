@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.70.0] - 2026-12-18
+
 ### Added
 
 - Plain Vue apps can import `UiTabs`, `UiAboutPanel`, `UiLoadSection`, `UiErrorSnack` and their prop types
