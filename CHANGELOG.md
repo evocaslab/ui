@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.73.0] - 2026-12-18
+
 ### Added
 
 - `SignInField.hint`: an app's own sign-in field can say what to type.
