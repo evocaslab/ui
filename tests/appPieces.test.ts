@@ -42,6 +42,15 @@ describe("createBackendCall", () => {
     expect(init).toMatchObject({ method: "POST", body: '{"id":1}', headers: { "X-Token": "t", "Content-Type": "application/json" } });
   });
 
+  it("drops a long run of trailing slashes from the base URL without stalling", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(async () => Promise.resolve(jsonResponse(200, "1")));
+    await createBackendCall({ fetch, baseUrl: `/api${"/".repeat(100_000)}` })("a");
+    // A run that does not end the string is what made the old pattern quadratic.
+    await createBackendCall({ fetch, baseUrl: `${"/".repeat(100_000)}api` })("b");
+    expect(fetch.mock.calls[0]?.[0]).toBe("/api/a");
+    expect(fetch.mock.calls[1]?.[0]).toBe(`${"/".repeat(100_000)}api/b`);
+  });
+
   it("sends raw bytes as they are on both paths", async () => {
     const bytes = new Uint8Array([1, 2, 3]).buffer;
     const invoke = vi.fn(async () => Promise.resolve(3));

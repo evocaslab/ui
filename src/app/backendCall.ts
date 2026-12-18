@@ -93,12 +93,19 @@ async function readBody(response: Response): Promise<{ text: string; json: unkno
   }
 }
 
+/** Not `/\/+$/`: ReDoS. */
+function withoutTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (url[end - 1] === "/") end -= 1;
+  return url.slice(0, end);
+}
+
 /**
  * Make the app's `call`. With a `Commands` map the command names, args and results are typed:
  * `createBackendCall<{ list_items: { args: { folder: string }; result: Item[] } }>()`.
  */
 export function createBackendCall<Commands extends BackendCommands = BackendCommands>(options: BackendCallOptions = {}) {
-  const base = (options.baseUrl ?? "/api").replace(/\/+$/, "");
+  const base = withoutTrailingSlashes(options.baseUrl ?? "/api");
 
   return async function call<K extends keyof Commands & string>(command: K, args?: Commands[K]["args"]): Promise<Commands[K]["result"]> {
     const invoke = options.invoke === null ? undefined : (options.invoke ?? shellInvoke());
