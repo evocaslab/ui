@@ -15,7 +15,8 @@ to a flow updates its use case here.
 - Failure flows: 3a. a field is in error: focus goes to the first one, nothing is submitted; 3b. the form is busy or
   invalid: the submit is dropped; 4a. the app reports an error: it is shown as an alert in the dialog.
 - Proof: `tests/formDialogs.test.ts::focuses the first field once it has opened` (main),
-  `tests/formDialogs.test.ts::submits with Ctrl+Enter, the button and Enter, but not while busy or invalid` (main, 3b),
+  `tests/formDialogs.test.ts::submits with Ctrl+Enter and the button, but not while busy or invalid` (main, 3b),
+  `e2e/form-dialog-actions.spec.ts::plain Enter in a single-line field submits the form dialog` (main),
   `tests/formDialogs.test.ts::a submit with errors focuses the first field in error and emits no submit` (3a),
   `tests/formDialogs.test.ts::shows title, subtitle and the submit hint, and is axe clean at 375 px` (4a).
 
@@ -134,6 +135,7 @@ to a flow updates its use case here.
   `tests/listEngine.test.ts::cycles a sortable column: ascending, descending, default` (main),
   `tests/listEngine.test.ts::holds the query in the URL and goes back to page 1 when a filter changes` (main),
   `tests/listTable.test.ts::pages mode: the size choice is remembered per list and goes back to page 1` (main),
+  `tests/listTable.test.ts::pages mode: a click on another page number shows that page` (main),
   `tests/listTable.test.ts::load more mode: the button grows the range, the count is announced, the mode is remembered`
   (main), `tests/listShareResetStates.test.ts::names the error's cause and retries through list.refresh` (1a),
   `tests/listShareResetStates.test.ts::offers the page's add action on an empty list and clear filters when filters emptied it`
