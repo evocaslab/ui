@@ -30,6 +30,9 @@ requirements:
   - id: R8
     text: An embedded shell drops the page landmarks so the host page keeps its own
     test: tests/appShell.test.ts
+  - id: R9
+    text: A swipe towards its edge closes the open drawer, as Escape and the close button do; the wide rail ignores it
+    test: tests/appShell.test.ts
 a11y:
   pattern: Page landmarks with two skip links; the phone drawer makes the rest of the page inert
   keyboard: Skip links first; Escape closes the drawer or a revealed menu; the left bracket key switches the last two menu modes

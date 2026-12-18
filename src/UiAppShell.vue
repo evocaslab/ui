@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, useId, watch } from "vue";
 
 import "./nav/nav.css";
+import { useSwipe } from "./gestures/useSwipe";
 import ShellIcon from "./nav/ShellIcon.vue";
 import { normalizeMode, type MenuMode } from "./nav/rail";
 import "./shell/appShell.css";
@@ -31,7 +32,7 @@ import UiTabBar, { type TabBarItem } from "./UiTabBar.vue";
  * around the `nav`, which is the landmark), then `main` (focusable with the skip link or `focusMain`). The drawer: Esc and the
  * scrim close it, focus moves in and returns to the button; it closes when `path` changes. While it is open, the skip
  * link, the bar, `main` and the rest of the page are `inert`, so Tab stays in the drawer (its close button and Esc
- * close it). Why 1024 px and not `UiNavDrawer`'s 768 px: the shell puts a rail and a full top bar (title, actions,
+ * close it). A swipe on the open drawer towards its edge closes it too (the touch twin of the close button). Why 1024 px and not `UiNavDrawer`'s 768 px: the shell puts a rail and a full top bar (title, actions,
  * search, status, account) side by side, which needs more width than a page with a bare drawer; set `breakpoint` for
  * another split. The wide menu has four modes (`menu`: `full`, `compact` the icon rail, `hover`, `hidden`; the v1
  * names `expanded` and `rail` still work as aliases for one more minor version). `hover` keeps the icon rail in the
@@ -154,6 +155,32 @@ watch(mode, (_now, before) => void (previous.value = before));
 /** The menu is an off-canvas drawer: always when narrow, and when wide in `hidden` mode. */
 const hiddenWide = computed(() => mode.value === "hidden" && !narrow.value);
 const drawer = computed(() => narrow.value || hiddenWide.value);
+/**
+ * Swipe the open drawer towards the edge it came from to close it: the touch twin of the close button and Esc. Only the
+ * closing direction counts; the drag follows the finger, a far or fast flick commits. Links and buttons do not block it
+ * (a drag that starts on a link moves the panel and the click that follows is dropped).
+ */
+function slideDirection(): number {
+  const read = panel.value ? Number.parseFloat(getComputedStyle(panel.value).getPropertyValue("--ui-shell-slide")) : Number.NaN;
+  return Number.isNaN(read) ? (props.side === "end" ? 1 : -1) : read;
+}
+const closeSwipe = (): "previous" | "next" => (slideDirection() < 0 ? "next" : "previous");
+const swipe = useSwipe(
+  panel,
+  {
+    canMove: (direction) => open.value && drawer.value && direction === closeSwipe(),
+    onCommit: (direction) => {
+      if (open.value && drawer.value && direction === closeSwipe()) closeDrawer();
+    },
+  },
+  { ignore: "input, select, textarea, [contenteditable='true']" },
+);
+const swipeStyle = computed(() => {
+  if (!swipe.dragging.value || !open.value || !drawer.value) return undefined;
+  const raw = swipe.offset.value;
+  const offset = slideDirection() < 0 ? Math.min(0, raw) : Math.max(0, raw);
+  return { transform: `translateX(${offset}px)`, transition: "none" };
+});
 /** What is drawn: a tablet shows the `hover` icon rail unless the menu is hidden; otherwise the user's mode. */
 const shown = computed(() => (tablet.value && mode.value !== "hidden" ? "hover" : mode.value));
 /** `compact` and `hover` keep the narrow icon column in the page; the drawer is always the full menu. */
@@ -325,6 +352,7 @@ defineExpose({ focusMain, focusMenu, closeDrawer, setMenu });
         role="group"
         :aria-label="menuLabel ?? text.navMenu"
         :inert="drawer && !open ? true : undefined"
+        :style="swipeStyle"
         @pointerenter="reveal.enter($event); peeker.enter($event)"
         @pointerleave="reveal.leave($event); peeker.leave($event)"
         @pointerdown="peeker.press()"
