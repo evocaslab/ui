@@ -3105,9 +3105,9 @@ Accessibility:
 - The help lists key caps as <kbd> in a description list, grouped under headings; texts come from uiShellConfigKey.
 - Keys are written 'mod+k', 'shift+/', '?'; mod is Cmd on macOS and Ctrl elsewhere, and the display follows.
 
-## UiConfirmDialog, UiConfirmHost, useConfirm
+## UiConfirmDialog, UiConfirmHost, useConfirm, UiNativeConfirmDialog
 
-A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target.
+A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. UiNativeConfirmDialog is the same question on a native <dialog>, for an app without Vuetify.
 
 ### UiConfirmDialog
 
@@ -3119,7 +3119,7 @@ Use instead of: `useConfirm()` when the dialog holds fields, shows `busy` work o
 
 Never combine with: `useConfirm()` for the same question (two dialogs would open); `useConfirm()` with `UiConfirmHost` is for a plain yes/no promise.
 
-Usage: `<UiConfirmDialog>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm)).
+Usage: `<UiConfirmDialog>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm, UiNativeConfirmDialog](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm-uinativeconfirmdialog)).
 
 **Why**
 
@@ -3170,7 +3170,7 @@ Mount once near the root of the app (inside `v-app`): it shows the question that
 
 Never combine with: a second `UiConfirmHost` for the same `createConfirm()` instance (the question would show twice).
 
-Usage: `<UiConfirmHost>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm)).
+Usage: `<UiConfirmHost>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm, UiNativeConfirmDialog](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm-uinativeconfirmdialog)).
 
 **Why**
 
@@ -3190,6 +3190,56 @@ Accessibility: WAI-ARIA APG modal dialog (through UiConfirmDialog); keyboard: En
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `confirm` | `Confirm \| undefined` |  |  |
+
+### UiNativeConfirmDialog
+
+A confirmation on a native `<dialog>`, for an app without Vuetify (a browser extension, a desktop shell): a `title`, a `message`, the `target` it acts on (own line, and part of the confirm button's accessible name: "Delete Report 12"), `confirmLabel`/`cancelLabel`. `v-model` is open. The focus and Esc rules are those of `UiConfirmDialog`: Enter in a field and Ctrl/Cmd+Enter confirm, Esc and a click outside cancel; a `destructive` or `warning` question focuses Cancel, otherwise the confirm button is focused. Emits `confirm` or `cancel` and closes through `v-model`. `busy` disables the buttons, marks the confirm button and blocks every way to close; `error` shows a message (role=alert); `closeOnConfirm` false keeps the dialog open after `confirm` so the app closes it. Slots: the default one holds more text or fields, `alt` extra actions before Cancel (give them `type="button"` and the class `ui-btn`), and `icon`, `cancel-icon` and `confirm-icon` an inline SVG for the title and the two buttons. Colours come from `--ui-surface`, `--ui-on-surface`, `--ui-confirm-primary-bg`, `--ui-confirm-primary-fg`, `--ui-danger`, `--ui-control-radius` and `--ui-scrim`.
+
+Use instead of: `UiConfirmDialog` in an app that does not use Vuetify.
+
+Use instead of: `window.confirm` or a hand-built `<dialog>` for a question before an action.
+
+Never combine with: `UiConfirmDialog` for the same question (two dialogs would open).
+
+Usage: `<UiNativeConfirmDialog>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm, UiNativeConfirmDialog](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm-uinativeconfirmdialog)).
+
+**Why**
+
+An app without Vuetify (a browser extension, a desktop shell) needs the same question as UiConfirmDialog, with the same safe focus and Esc rules, and would otherwise build its own dialog.
+
+Use it where Vuetify is not there. An app with Vuetify keeps `UiConfirmDialog`, which also has a typed confirmation
+value and a close guard; this one has neither until an app needs them.
+
+Requirements (each proved by a test):
+
+- R1: The confirm button's accessible name includes the target. (`tests/nativeConfirm.test.ts`)
+- R2: Focuses Cancel for a destructive or warning question and the confirm button otherwise. (`tests/nativeConfirm.test.ts`)
+- R3: While busy the buttons are disabled and neither Escape nor a click outside closes it. (`tests/nativeConfirm.test.ts`)
+- R4: Escape and a click on the backdrop cancel, and focus returns to the opener. (`e2e/native-dialog.spec.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog on a native dialog element, error in an alert region; keyboard: Enter or Ctrl+Enter confirms, Escape cancels.
+
+Rejected alternatives:
+
+- A renderer switch inside UiConfirmDialog: It would keep the Vuetify import in the module graph of an app that has no Vuetify.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `title` | `string \| undefined` |  |  |
+| `message` | `string \| undefined` |  |  |
+| `target` | `string \| undefined` |  |  |
+| `confirm-label` | `string \| undefined` |  |  |
+| `cancel-label` | `string \| undefined` |  |  |
+| `destructive` | `boolean` | `false` |  |
+| `warning` | `boolean` | `false` |  |
+| `busy` | `boolean` | `false` |  |
+| `error` | `string \| undefined` |  |  |
+| `close-on-confirm` | `boolean` | `true` |  |
+| `model-value` | `boolean` | `false` | yes |
+
+Events: `confirm`, `cancel`, `update:modelValue`
+
+Slots: `icon`, `default`, `alt`, `cancel-icon`, `confirm-icon`
 
 Keyboard:
 

@@ -51,7 +51,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [useFormDraft, clearFormDrafts](#useformdraft-clearformdrafts) | Keep a form's draft in sessionStorage so a reload does not lose typed work; read back as untrusted data (bad JSON or shape is ignored), cleared when the form closes and on sign-out. | `useFormDraft` |
 | [useFormGuard, unsavedLeaveKey](#useformguard-unsavedleavekey) | The same guard for a form that is a page: leaving the page or the tab asks first, the typed values are kept as a draft, and any router plugs in. | `useFormGuard`, `unsavedLeaveKey` |
 | [UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts](#uicommandpalette-uishortcutshelp-usecommands-useshortcuts) | One keyboard registry: bind shortcuts with useShortcuts, search them and any other command in the palette (Ctrl/Cmd+K), and list them in the help dialog (?). Nothing to keep in a second list. Pages register commands with useCommands (id, label, group, keywords, keys, when, run) and they leave with the page; the palette searches fuzzily, shows recent commands first under group headings, and builtinCommands adds go-to-page, language, theme, About, user panel and report-a-problem from callbacks. | `UiCommandPalette`, `UiShortcutsHelp`, `useShortcuts`, `useCommands`, `useCommandPaletteKeys`, `builtinCommands` |
-| [UiConfirmDialog, UiConfirmHost, useConfirm](#uiconfirmdialog-uiconfirmhost-useconfirm) | A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. | `UiConfirmDialog`, `UiConfirmHost`, `useConfirm` |
+| [UiConfirmDialog, UiConfirmHost, useConfirm, UiNativeConfirmDialog](#uiconfirmdialog-uiconfirmhost-useconfirm-uinativeconfirmdialog) | A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. UiNativeConfirmDialog is the same question on a native <dialog>, for an app without Vuetify. | `UiConfirmDialog`, `UiConfirmHost`, `useConfirm`, `UiNativeConfirmDialog` |
 | [UiImportDialog](#uiimportdialog) | Import a file in two steps: the picked file is checked without writing, problems are listed by row, and only a clean file can be imported. The app supplies the check and importer callbacks; a help slot carries the format help. | `UiImportDialog` |
 | [UiPageHelp](#uipagehelp) | Per-page help from one definition: a top-bar help button and F1 open a dialog with the current page's title, intro and sections; Esc closes it. A page without a definition shows no button. | `UiPageHelp` |
 | [MovableDialog, DialogTitle](#movabledialog-dialogtitle) | A v-dialog whose title bar drags it and expands it to full screen; texts and icons are configurable. | `MovableDialog`, `DialogTitle`, `uiDialogConfigKey` |
@@ -2821,11 +2821,11 @@ const recents = createRecents({ storageKey: "ui-demo-palette-recents" });
 </template>
 ```
 
-## UiConfirmDialog, UiConfirmHost, useConfirm
+## UiConfirmDialog, UiConfirmHost, useConfirm, UiNativeConfirmDialog
 
-A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target.
+A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. UiNativeConfirmDialog is the same question on a native <dialog>, for an app without Vuetify.
 
-Exports: `UiConfirmDialog`, `UiConfirmHost`, `useConfirm`, `createConfirm`, `sharedConfirm`
+Exports: `UiConfirmDialog`, `UiConfirmHost`, `useConfirm`, `createConfirm`, `sharedConfirm`, `UiNativeConfirmDialog`
 
 Keyboard:
 
@@ -2951,6 +2951,45 @@ async function publish(): Promise<void> {
   >
     <label>Reason <input v-model="reason" /></label>
   </UiConfirmDialog>
+</template>
+```
+
+`demo/examples/NativeConfirmExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiNativeConfirmDialog } from "@evocaslab/ui";
+
+// The confirmation without Vuetify: a native <dialog>. Bind it with v-model; `alt` holds a third answer.
+const remove = ref(false);
+const clash = ref(false);
+const answer = ref("No question asked yet.");
+
+function keepBoth(): void {
+  clash.value = false;
+  answer.value = "Kept both.";
+}
+</script>
+
+<template>
+  <button type="button" @click="remove = true">Native: delete (Cancel is focused)</button>
+  <button type="button" @click="clash = true">Native: a third answer</button>
+  <p aria-live="polite">{{ answer }}</p>
+  <UiNativeConfirmDialog
+    v-model="remove"
+    title="Delete template?"
+    message="The template cannot be restored."
+    target="Weekly report"
+    confirm-label="Delete"
+    destructive
+    @confirm="answer = 'Deleted.'"
+    @cancel="answer = 'Kept.'"
+  />
+  <UiNativeConfirmDialog v-model="clash" title="The file already exists" confirm-label="Replace" warning @confirm="answer = 'Replaced.'" @cancel="answer = 'Nothing written.'">
+    <template #alt><button type="button" class="ui-btn" @click="keepBoth">Keep both</button></template>
+  </UiNativeConfirmDialog>
 </template>
 ```
 

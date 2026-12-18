@@ -21,6 +21,25 @@ test("the native dialog takes focus, closes with Escape and gives focus back to 
   await expect.poll(async () => page.evaluate(() => document.documentElement.style.overflow)).toBe("");
 });
 
+test("UiNativeConfirmDialog focuses Cancel, and Escape or a backdrop click cancels back to the opener", async ({ page }) => {
+  await page.goto("/#/confirm");
+  const opener = page.getByRole("button", { name: "Native: delete (Cancel is focused)" });
+  const dialog = page.getByRole("dialog", { name: "Delete template?" });
+
+  await opener.focus();
+  await opener.press("Enter");
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  await opener.press("Enter");
+  await expect(dialog).toBeVisible();
+  await page.mouse.click(5, 5);
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText("Kept.", { exact: true })).toBeVisible();
+});
+
 test("a button of the dialog's form closes it with its value", async ({ page }) => {
   await page.goto("/#/busy-scroll-dialog");
   const opener = page.getByRole("button", { name: "Open the native dialog" });

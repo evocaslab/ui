@@ -75,7 +75,7 @@ no exclamation marks. Ukrainian and English strings come from the component's te
 ## Components
 
 Use the catalog (`docs/components.md`) before writing markup. Pick by job: `UiAppShell` the signed-in frame,
-`UiListView` with `UiListToolbar` for lists, `UiFormDialog` and `UiConfirmDialog` for dialogs, `UiBanner` for notices,
+`UiListView` with `UiListToolbar` for lists, `UiFormDialog` and `UiConfirmDialog` for dialogs (`UiNativeConfirmDialog` in an app without Vuetify), `UiBanner` for notices,
 `UiCollapsible` for disclosure.
 
 ## Do and don't

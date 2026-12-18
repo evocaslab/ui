@@ -1,0 +1,64 @@
+/* UiNativeConfirmDialog: a native <dialog> without Vuetify. The padding sits on the form, so the dialog element itself
+   is only hit by a click on the backdrop. */
+.ui-nconfirm {
+  box-sizing: border-box;
+  width: min(27.5rem, calc(100vw - 1rem));
+  max-height: calc(100dvh - 1rem);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: var(--ui-card-radius, 0.75rem);
+  background: var(--ui-surface, Canvas);
+  color: var(--ui-on-surface, CanvasText);
+  box-shadow: var(--ui-shadow-overlay, 0 4px 16px rgb(0 0 0 / 30%));
+}
+.ui-nconfirm::backdrop { background: var(--ui-scrim, rgb(0 0 0 / 45%)); }
+.ui-nconfirm__form { display: flex; flex-direction: column; gap: 0.75rem; margin: 0; padding: 1rem; }
+.ui-nconfirm__title { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 1.125rem; line-height: 1.4; overflow-wrap: anywhere; }
+.ui-nconfirm__title > svg { flex: none; width: 1.25rem; height: 1.25rem; }
+.ui-nconfirm__body { overflow-wrap: anywhere; }
+.ui-nconfirm__body > :first-child { margin-block-start: 0; }
+.ui-nconfirm__body > :last-child { margin-block-end: 0; }
+.ui-nconfirm__error { margin: 0; color: var(--ui-danger, light-dark(#a1260d, #ff9b8a)); font-weight: 600; }
+.ui-nconfirm__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin-block-start: 0.25rem; }
+.ui-nconfirm__actions .ui-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; min-width: 44px; max-width: 100%;
+  padding: 0.25rem 1rem; border: 1px solid currentColor; border-radius: var(--ui-control-radius, 0.5rem); background: transparent;
+  color: inherit; font: inherit; overflow-wrap: anywhere; cursor: pointer;
+}
+.ui-nconfirm__actions .ui-btn > svg { flex: none; width: 1.125rem; height: 1.125rem; }
+.ui-nconfirm__actions .ui-btn:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-nconfirm__actions .ui-btn:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-nconfirm__actions .ui-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.ui-nconfirm__actions .ui-nconfirm__confirm[aria-busy] { cursor: progress; }
+.ui-nconfirm__actions .ui-nconfirm__confirm {
+  border-color: var(--ui-confirm-primary-bg, CanvasText);
+  background: var(--ui-confirm-primary-bg, CanvasText);
+  color: var(--ui-confirm-primary-fg, Canvas);
+  font-weight: 600;
+}
+.ui-nconfirm__actions .ui-nconfirm__confirm:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ui-confirm-primary-bg, CanvasText) 85%, Canvas);
+}
+/* A risky answer is an outline in its own colour, so it never looks like the default choice. */
+.ui-nconfirm__actions .ui-nconfirm__confirm--danger,
+.ui-nconfirm__actions .ui-nconfirm__confirm--warning {
+  border-width: 2px;
+  border-color: var(--ui-danger, light-dark(#a1260d, #ff9b8a));
+  background: transparent;
+  color: var(--ui-danger, light-dark(#a1260d, #ff9b8a));
+}
+.ui-nconfirm__actions .ui-nconfirm__confirm--warning {
+  border-color: var(--ui-banner-warning, light-dark(#8a5200, #ffb95c));
+  color: var(--ui-banner-warning, light-dark(#8a5200, #ffb95c));
+}
+.ui-nconfirm__actions .ui-nconfirm__confirm--danger:hover:not(:disabled),
+.ui-nconfirm__actions .ui-nconfirm__confirm--warning:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+@media (max-width: 480px) {
+  .ui-nconfirm__actions { flex-direction: column; align-items: stretch; }
+  .ui-nconfirm__actions--cautious { flex-direction: column-reverse; }
+}
