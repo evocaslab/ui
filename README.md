@@ -186,7 +186,8 @@ const uninstall = installDialogStandIns(); // Escape on the document then fires 
 
 An app with plain Vue 3 (no Vuetify, no vue-router), such as a Tauri desktop app, imports from this entry:
 `UiStatusBar`, `UiActivityLog`, `createActivityLog`, `activityText`, `DEFAULT_ACTIVITY_LABELS`, `UiToastHost`,
-`createToasts`, `useToasts`, `UiCopyButton`, `copyText` and their types. `tests/activityEntry.test.ts` fails when any
+`createToasts`, `useToasts`, `UiCopyButton`, `copyText`, `UiTabs`, `UiAboutPanel`, `UiLoadSection`, `UiErrorSnack`
+and their types. Bind `UiTabs` to a local ref with `v-model`. `tests/activityEntry.test.ts` fails when any
 file it reaches imports `vuetify` or `vue-router`.
 
 ```ts
@@ -197,6 +198,33 @@ log.push({ level: "error", source: "Login", message: "Could not sign in", detail
 ```
 
 The status bar is not pinned by itself: put it in a wrapper with `position: sticky; bottom: 0` where the app wants it.
+
+There is no separate inline error component: `UiLoadSection` is already the inline alert, and what belongs in the
+details differs per app. For an inline error with Retry, put expandable details in the `hint` slot of `UiLoadSection`. The app supplies
+safe diagnostic text because only it knows which fields may contain secrets. For errors without a retry action,
+keep the same disclosure in the app's own inline alert. `UiErrorSnack` floats at the bottom of the screen.
+
+```vue
+<script setup lang="ts">
+import { UiCopyButton, UiLoadSection } from "@evocaslab/ui/activity";
+
+defineProps<{ pending: boolean; message: string; detail: string }>();
+defineEmits<{ retry: [] }>();
+</script>
+
+<template>
+  <UiLoadSection label="Inbox" :pending="pending" :error="message" @retry="$emit('retry')">
+    <template #hint>
+      <details v-if="detail">
+        <summary style="min-height: 44px">Technical details</summary>
+        <pre style="white-space: pre-wrap; overflow-wrap: anywhere">{{ detail }}</pre>
+        <UiCopyButton :value="detail" label="technical details" text="Copy" show-error />
+      </details>
+    </template>
+    <slot />
+  </UiLoadSection>
+</template>
+```
 
 ## Desktop app pieces (Tauri or browser)
 

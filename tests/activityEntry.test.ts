@@ -42,7 +42,10 @@ function walk(entry: string): { files: string[]; offenders: string[] } {
 describe("@evocaslab/ui/activity", () => {
   it("reaches neither vuetify nor vue-router through any import", () => {
     const { files, offenders } = walk(ENTRY);
-    expect(files.map((file) => relative(process.cwd(), file))).toEqual(expect.arrayContaining(["src/UiActivityLog.vue", "src/UiStatusBar.vue", "src/UiToastHost.vue", "src/UiCopyButton.vue"]));
+    expect(files.map((file) => relative(process.cwd(), file))).toEqual(expect.arrayContaining([
+      "src/UiActivityLog.vue", "src/UiStatusBar.vue", "src/UiToastHost.vue", "src/UiCopyButton.vue",
+      "src/UiTabs.vue", "src/UiAboutPanel.vue", "src/UiLoadSection.vue", "src/UiErrorSnack.vue",
+    ]));
     expect(offenders).toEqual([]);
   });
 
@@ -52,6 +55,10 @@ describe("@evocaslab/ui/activity", () => {
   });
 
   it("exports the same values as the main entry", () => {
+    expect(activity.UiTabs).toBe(main.UiTabs);
+    expect(activity.UiAboutPanel).toBe(main.UiAboutPanel);
+    expect(activity.UiLoadSection).toBe(main.UiLoadSection);
+    expect(activity.UiErrorSnack).toBe(main.UiErrorSnack);
     for (const [name, value] of Object.entries(activity)) expect(Reflect.get(main, name), name).toBe(value);
   });
 
