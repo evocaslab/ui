@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.70.0] - 2026-12-18
+
 ### Added
 
 - `SHELL_TEXT_UK` and `PAGE_TEXT_UK`: opt-in Ukrainian texts for the shell and password components and for the page
