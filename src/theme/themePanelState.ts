@@ -21,6 +21,12 @@ export interface ThemePanelDefaults {
   preset: string;
   /** `#RRGGBB` brand accent; empty or missing keeps the preset's own. */
   accent?: string;
+  /**
+   * The app's brand colour, one `#RRGGBB` per mode: it replaces the accent of the presets `light` and `dark` (buttons
+   * and links), the other presets keep their own. It is the preset's own colour, so the person's choice of an accent
+   * still lies over it and Reset returns to it.
+   */
+  brandAccent?: { light: string; dark: string };
   /** Preset ids the app allows; empty or missing allows every preset. */
   allowedPresets?: readonly string[];
   /** Mode of the brand default; missing takes the mode of the default preset. */
@@ -40,10 +46,17 @@ export interface ThemeColors {
 
 export const DEFAULT_THEME_PANEL_KEY = "ui.theme-panel.v1";
 
+/** The `light` or `dark` preset in the app's brand colour; any other preset, or a malformed colour, stays as it is. */
+function branded(preset: ThemePreset, brand: ThemePanelDefaults["brandAccent"]): ThemePreset {
+  if (preset.id !== preset.mode) return preset;
+  const accent = normalizeHex(brand?.[preset.mode] ?? "");
+  return accent === null ? preset : { ...preset, accent, onAccent: readableOn(accent) };
+}
+
 export function allowedPresets(defaults: ThemePanelDefaults): readonly ThemePreset[] {
   const ids = defaults.allowedPresets ?? [];
   const list = THEME_PRESETS.filter((preset) => ids.includes(preset.id));
-  return list.length > 0 ? list : THEME_PRESETS;
+  return (list.length > 0 ? list : THEME_PRESETS).map((preset) => branded(preset, defaults.brandAccent));
 }
 
 /** The preset that opens a mode: the brand default when it fits, else the first allowed one of that mode. */

@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `ThemePanelDefaults.brandAccent` (`{ light, dark }`): an app's brand colour for the buttons and links of the `light`
+  and `dark` presets, in place of the library's own.
+
 ## [0.71.0] - 2026-12-18
 
 ### Added
