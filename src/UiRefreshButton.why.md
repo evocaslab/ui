@@ -25,7 +25,7 @@ consumers: ["a consumer app"]
 static_twin: none
 alternatives_rejected: []
 sources:
-  - docs/changelog/2026-11-02-copy-time-codes-refresh.md
+  - docs/changelog/2026-11-archive.md
 ---
 
 Use it above data that can go stale while the page is open. Do not add it to data that already updates by push.
