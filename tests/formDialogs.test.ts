@@ -76,7 +76,8 @@ describe("UiFormDialog", () => {
     expect(document.activeElement).toBe(q("#f1"));
   });
 
-  it("submits with Ctrl+Enter, the button and Enter, but not while busy or invalid", async () => {
+  // Plain Enter is implicit form submission, which jsdom does not do: e2e/form-dialog-actions.spec.ts presses it.
+  it("submits with Ctrl+Enter and the button, but not while busy or invalid", async () => {
     const ok = formHost();
     await flushPromises();
     q("#f1")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, bubbles: true }));
