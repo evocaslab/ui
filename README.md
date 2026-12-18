@@ -230,6 +230,23 @@ const t = createTranslator({ defaults: en, locales: { uk }, locale }); // locale
 t("filesTaken", { count: 3 }); // "{count} files taken"
 ```
 
+## Ukrainian texts and sign-in without Vuetify
+
+English is the default. Ukrainian sets ship for the shell and password texts, the page header texts and the list texts;
+provide them once at the root and set `<html lang="uk">`, which picks the plural forms:
+
+```ts
+import { LIST_TEXT_UK, PAGE_TEXT_UK, SHELL_TEXT_UK, uiListConfigKey, uiPageConfigKey, uiShellConfigKey } from "@evocaslab/ui";
+
+app.provide(uiShellConfigKey, { text: SHELL_TEXT_UK });
+app.provide(uiPageConfigKey, { text: PAGE_TEXT_UK }); // also the save states of UiChangePasswordForm
+app.provide(uiListConfigKey, { text: LIST_TEXT_UK });
+```
+
+`UiAuthCard`, `UiSignInFlow` and its steps **need Vuetify** and will not work without it. `UiSignInFlow` also expects
+the second step to take a pending token; an API that wants the same login sent again with the code does not fit it.
+Such an app keeps its own sign-in and register forms. `UiChangePasswordForm` works without Vuetify.
+
 ## Look: `--ui-*` variables
 
 No Vuetify dependency; fields, stat cards and load-section errors follow variables: `--ui-field-border`,
