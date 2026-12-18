@@ -199,7 +199,8 @@ log.push({ level: "error", source: "Login", message: "Could not sign in", detail
 
 The status bar is not pinned by itself: put it in a wrapper with `position: sticky; bottom: 0` where the app wants it.
 
-For an inline error with Retry, put expandable details in the `hint` slot of `UiLoadSection`. The app supplies
+There is no separate inline error component: `UiLoadSection` is already the inline alert, and what belongs in the
+details differs per app. For an inline error with Retry, put expandable details in the `hint` slot of `UiLoadSection`. The app supplies
 safe diagnostic text because only it knows which fields may contain secrets. For errors without a retry action,
 keep the same disclosure in the app's own inline alert. `UiErrorSnack` floats at the bottom of the screen.
 
