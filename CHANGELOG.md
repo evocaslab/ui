@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- Plain Vue apps can import `UiTabs`, `UiAboutPanel`, `UiLoadSection`, `UiErrorSnack` and their prop types
+  from `@evocaslab/ui/activity` without installing Vuetify or vue-router.
+
 ## [0.69.3] - 2026-12-17
 
 ### Fixed

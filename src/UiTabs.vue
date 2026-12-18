@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, useId, useTemplateRef } from "vue";
 
-import type { UiTabItem } from "./tabs";
+import type { UiTabItem } from "./tabItem";
 import "./tabs.css";
 
 /**
