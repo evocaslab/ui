@@ -144,7 +144,7 @@
     "TabBarAction": "{ label: string; after?: number; }",
     "TabBarItem": "{ id: string; label: string; to: string; badge?: number | string; badgeLabel?: string; }",
     "TextCellEdit": "{ kind: \"text\"; value?: (row: R) => string; save: (row: R, value: string) => Promise<void>; }",
-    "ThemePanelDefaults": "{ preset: string; accent?: string; allowedPresets?: readonly string[]; mode?: ThemePreference; }",
+    "ThemePanelDefaults": "{ preset: string; accent?: string; brandAccent?: { light: string; dark: string }; allowedPresets?: readonly string[]; mode?: ThemePreference; }",
     "ThemePanelLocale": "\"en\" | \"uk\" | \"ru\"",
     "ThemePanelText": "{ title: string; reset: string; mode: string; light: string; dark: string; system: string; presets: string; accent: string; accentOwn: string; customAccent: string; customBackground: string; hexLabel: string; clear: string; invalidHex: string; againstPage: string; againstText: string; refused: string; nearest: string; noNearest: string; use: string; preview: string; previewSample: string; previewButton: string; presetNames: Record<string, string>; accentNames: Record<string, string>; }",
     "ThemePreference": "\"light\" | \"dark\" | \"system\"",
