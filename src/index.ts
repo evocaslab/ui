@@ -258,7 +258,7 @@ export type { LocaleConfig, LocaleText } from "./locale/localeText";
 export { default as UiLanguageSwitch } from "./UiLanguageSwitch.vue";
 export { default as UiTabs } from "./UiTabs.vue";
 export { useTabQuery } from "./tabs";
-export type { UiTabItem } from "./tabs";
+export type { UiTabItem } from "./tabItem";
 export { default as UiStartPageSetting } from "./UiStartPageSetting.vue";
 export { default as UiSetAsStartPage } from "./UiSetAsStartPage.vue";
 export { decodeStartPage, effectiveStartPage, encodeStartPage, startPageTarget } from "./shell/startPage";

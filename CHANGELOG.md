@@ -10,6 +10,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - `SHELL_TEXT_UK` and `PAGE_TEXT_UK`: opt-in Ukrainian texts for the shell and password components and for the page
   header and save states. The README now says that the auth card and sign-in flow need Vuetify.
+- Plain Vue apps can import `UiTabs`, `UiAboutPanel`, `UiLoadSection`, `UiErrorSnack` and their prop types
+  from `@evocaslab/ui/activity` without installing Vuetify or vue-router.
 
 ## [0.69.3] - 2026-12-17
 
