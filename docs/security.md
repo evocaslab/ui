@@ -1,7 +1,7 @@
 # Security scan record
 
-`just q-bulwark` runs bulwark's static scan with the public profile and prints one line (result JSON in
-`.quality/bulwark.json`, gitignored). A finding is fixed or recorded here one by one. Needs a built `bulwark` binary
+`just q-ommascan` runs ommascan's static scan with the public profile and prints one line (result JSON in
+`.quality/ommascan.json`, gitignored). A finding is fixed or recorded here one by one. Needs a built `ommascan` binary
 (see the script header). Last run: 2026-11-24, 4 findings, all recorded below.
 
 | Finding | Where | Verdict |
