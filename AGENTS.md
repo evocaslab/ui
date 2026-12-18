@@ -123,6 +123,7 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
   ([HQ accessibility](https://github.com/evocaslab/hq/blob/main/practices/accessibility.md)).
 - Conformance: edit-rule-present
 - Conformance: dev-flow
+- Conformance: zones-tiers
 
 ## Slow tests
 
