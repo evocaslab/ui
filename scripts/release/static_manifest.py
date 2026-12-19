@@ -28,6 +28,8 @@ FILES = (
     "parts.js",
     "parts.css",
     "tokens.css",
+    "prefs.js",
+    "prefs.css",
 )
 
 

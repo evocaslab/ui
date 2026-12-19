@@ -35,6 +35,14 @@
     "tokens.css": {
       "sha256": "66169d9d16c65198d3533c0d1de98643fa9a8a990c16b8aeaf58bf192fcdcb08",
       "bytes": 1718
+    },
+    "prefs.js": {
+      "sha256": "d9ad90904b2a8d108adda221826c1e3bcf0e70a9ef6a5f35ff17bb9f26987828",
+      "bytes": 3069
+    },
+    "prefs.css": {
+      "sha256": "59c54700c5bbd3301a171c41bd0db7f229225cb140ce2e917fb9644187ca3b25",
+      "bytes": 2960
     }
   }
 }

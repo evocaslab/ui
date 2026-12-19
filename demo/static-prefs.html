@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Display preferences</title>
+    <link rel="stylesheet" href="../src/static/tokens.css" />
+    <link rel="stylesheet" href="../src/static/ui.css" />
+    <link rel="stylesheet" href="../src/static/prefs.css" />
+    <link rel="stylesheet" href="static-prefs.css" />
+    <script src="../src/static/prefs.js"></script>
+    <script src="../src/static/ui.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>Display preferences</h1>
+      <p>A generated page that works from a file: the reader chooses the clock, the density and the motion; the theme and the language come from the static layer.</p>
+
+      <ui-display>
+        <button type="button" popovertarget="display-panel">Display</button>
+        <div id="display-panel" popover>
+          <fieldset data-pref="hourCycle">
+            <legend>Clock</legend>
+            <label><input type="radio" name="ui-hour-cycle" value="h23" />24-hour</label>
+            <label><input type="radio" name="ui-hour-cycle" value="h12" />12-hour</label>
+          </fieldset>
+          <fieldset data-pref="density">
+            <legend>Density</legend>
+            <label><input type="radio" name="ui-density" value="compact" />Compact</label>
+            <label><input type="radio" name="ui-density" value="normal" />Normal</label>
+            <label><input type="radio" name="ui-density" value="comfortable" />Comfortable</label>
+          </fieldset>
+          <fieldset data-pref="motion">
+            <legend>Motion</legend>
+            <label><input type="radio" name="ui-motion" value="system" />System</label>
+            <label><input type="radio" name="ui-motion" value="reduce" />Reduce</label>
+            <label><input type="radio" name="ui-motion" value="full" />Full</label>
+          </fieldset>
+          <ui-theme-switch>
+            <fieldset>
+              <legend>Theme</legend>
+              <label><input type="radio" name="ui-theme" value="light" />Light</label>
+              <label><input type="radio" name="ui-theme" value="dark" />Dark</label>
+              <label><input type="radio" name="ui-theme" value="system" checked />System</label>
+            </fieldset>
+          </ui-theme-switch>
+          <nav class="ui-lang" data-ui-lang aria-label="Language">
+            <button type="button" lang="en">English</button>
+            <button type="button" lang="uk">Українська</button>
+          </nav>
+        </div>
+      </ui-display>
+
+      <table>
+        <caption>Builds</caption>
+        <thead>
+          <tr><th scope="col">Build</th><th scope="col">When</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Report</td><td><time datetime="2026-12-19T12:05:00Z">2026-12-19 12:05 UTC</time></td></tr>
+          <tr><td>Release day</td><td><time datetime="2026-12-18">2026-12-18</time></td></tr>
+          <tr><td>Daily run</td><td><time datetime="21:30">21:30</time></td></tr>
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>

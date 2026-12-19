@@ -147,10 +147,71 @@ light and dark, from `brand/generated/tokens.css`; a test keeps them equal; dark
   `style-src 'self'`, no inline script or style, no third-party request); `e2e/static-parts.spec.ts` checks it in a
   browser (axe light and dark, 320 px, touch, keyboard, reduced motion, CSP).
 
+## Display preferences: `prefs.js` and `prefs.css`
+
+An opt-in pair for generated pages, also ones opened from `file://`: the reader's clock, density and motion, stored on
+the device.
+
+```html
+<html lang="en" data-time-zone="Europe/Kyiv">
+  <head>
+    <link rel="stylesheet" href="prefs.css" />
+    <script src="prefs.js"></script><!-- in <head>, without defer or async: it acts before the first paint -->
+    <script src="ui.js" defer></script><!-- only for the theme switch and the language picker -->
+  </head>
+```
+
+| Choice | Values (first is the default) | What it does |
+| --- | --- | --- |
+| `hourCycle` | `h23`, `h12` | the clock of every `<time>` |
+| `density` | `normal`, `compact`, `comfortable` | `data-density` on `<html>`; `--ui-density-space`, `-gap`, `-line` |
+| `motion` | `system`, `reduce`, `full` | `data-motion` on `<html>`; see below |
+
+- Storage: one JSON value in `localStorage` under `ui.display.v1`, written at the first choice. Bad JSON, unknown values
+  and blocked storage give the defaults. No Vue component keeps these three yet; one that does uses this key and shape.
+- Density: the variables change, your page's rules spend them (`demo/static-prefs.css`).
+- Motion: `reduce` turns off animations, transitions and smooth scrolling; `system` does so under
+  `prefers-reduced-motion: reduce`, as does a page whose script did not run; `full` lifts only this file's rule.
+- Times: write `<time datetime="...">` with readable text inside. With `Z` or an offset it is an instant, shown in
+  `data-time-zone` of `<html>` (default `Europe/Kyiv`; `auto` is the device zone). A date stays that date, and a time
+  without an offset shows as written. A month, a week, an invalid value or an unknown zone keeps your text. The language
+  is `<html lang>`; every English tag shows as `en-GB` (day-month-year), whatever the browser's language. They are
+  formatted when the document is parsed, after a choice and on the `ui-language` event; script that adds a `<time>`
+  later fires that event.
+- Without script the text you wrote shows and the control is hidden; print leaves the control out.
+
+The control is a native popover (Escape or an outside click closes it, focus returns to the button). Every label is your
+markup, so translate it there; the radio groups are matched by `data-pref`, the `name`s are yours. Put the existing
+`ui-theme-switch` and [language picker](static-language-picker.md) inside to reuse them and their keys (`ui.theme.v1`,
+`ui-lang`); both are optional.
+
+```html
+<ui-display>
+  <button type="button" popovertarget="display-panel">Display</button>
+  <div id="display-panel" popover>
+    <fieldset data-pref="hourCycle">
+      <legend>Clock</legend>
+      <label><input type="radio" name="ui-hour-cycle" value="h23" />24-hour</label>
+      <label><input type="radio" name="ui-hour-cycle" value="h12" />12-hour</label>
+    </fieldset>
+    <fieldset data-pref="density">…compact, normal, comfortable…</fieldset>
+    <fieldset data-pref="motion">…system, reduce, full…</fieldset>
+    <ui-theme-switch>…</ui-theme-switch>
+    <nav class="ui-lang" data-ui-lang aria-label="Language">…</nav>
+  </div>
+</ui-display>
+```
+
+- The theme is applied by `ui.js`, which is deferred: for no flash of the other theme also put `themeInitScript()`'s
+  output in `<head>` (a strict CSP needs its sha256).
+- `demo/static-prefs.html` is a working page under a strict CSP; `e2e/static-prefs.spec.ts` checks it (390 and 360 px,
+  axe light and dark, keyboard, CSP, and `file://` where the browser can read the checkout, so not under
+  `pw-image.sh`). `prefs.js` stays under 3 KB (`tests/staticPrefs.test.ts`).
+
 ## Pin and check a vendored copy
 
 `@evocaslab/ui/static/manifest.json` lists the sha256 and byte size of `ui.js`, `ui.css`, `language-picker.js`,
-`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css` and `tokens.css` at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
+`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css`, `tokens.css`, `prefs.js` and `prefs.css` at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
 `just release-static-manifest` regenerates it (`check` fails when stale); `tests/staticManifest.test.ts` fails in the
 gate when a static file changed without it. Before the element is defined, `ui-copy:not(:defined)` stays hidden (a copy
 button does nothing without script).

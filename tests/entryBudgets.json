@@ -7,6 +7,8 @@
   "static/parts.js": 6100,
   "static/parts.css": 5000,
   "static/tokens.css": 2600,
+  "static/prefs.js": 3072,
+  "static/prefs.css": 3600,
   "chart": 79000,
   "map": 70000,
   "root": 1613000
