@@ -6,6 +6,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `UiThemePanel`: separate Light and Dark theme sections (`ThemePanelValue` `v2`, migrating `ui.theme-panel.v1` without losing choices), custom foreground (`ink`) picker with WCAG AA/AAA guard, `contrast` (`default` | `strong` | `system`) targeting 7:1 text / 4.5:1 UI boundaries and respecting `prefers-contrast: more` and `prefers-reduced-transparency`, optional `preview` slot, packaged CSP-safe `@evocaslab/ui/static/theme-init.js`, and `createThemeSyncStore` for async storage (`chrome.storage.local`) + cross-window sync.
+
 ### Fixed
 
 - `createBackendCall`, `parseTime` and `parseChangelog` no longer slow down on very long runs of slashes or spaces (CodeQL ReDoS alerts).

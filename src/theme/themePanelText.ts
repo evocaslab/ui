@@ -6,17 +6,25 @@ export interface ThemePanelText {
   light: string;
   dark: string;
   system: string;
+  contrast: string;
+  contrastDefault: string;
+  contrastStrong: string;
+  contrastSystem: string;
+  lightTheme: string;
+  darkTheme: string;
   presets: string;
   accent: string;
   accentOwn: string;
   customAccent: string;
   customBackground: string;
+  customForeground: string;
   hexLabel: string;
   clear: string;
   invalidHex: string;
-  /** What a custom accent must read on, and what a custom background must let read (for `refused`). */
+  /** What a custom accent, background or foreground must read with (for `refused`). */
   againstPage: string;
   againstText: string;
+  againstBackground: string;
   /** `{color}`, `{ratio}`, `{min}`, `{against}`. */
   refused: string;
   /** `{color}`. */
@@ -42,16 +50,24 @@ const EN: ThemePanelText = {
   light: "Light",
   dark: "Dark",
   system: "System",
+  contrast: "Contrast",
+  contrastDefault: "Default",
+  contrastStrong: "Strong",
+  contrastSystem: "System",
+  lightTheme: "Light theme",
+  darkTheme: "Dark theme",
   presets: "Theme presets",
   accent: "Accent color",
   accentOwn: "Preset accent",
   customAccent: "Custom accent",
   customBackground: "Custom background",
+  customForeground: "Custom foreground",
   hexLabel: "Hex code",
   clear: "Clear",
   invalidHex: "Enter six hex digits, like #3D5A80.",
   againstPage: "the page background",
   againstText: "the text and accent colors",
+  againstBackground: "the background color",
   refused: "{color} is not used: its contrast with {against} is {ratio}:1 and at least {min}:1 is needed.",
   nearest: "Nearest passing color: {color}.",
   noNearest: "No passing color is near it; pick another.",
@@ -80,16 +96,24 @@ const UK: ThemePanelText = {
   light: "Світла",
   dark: "Темна",
   system: "Як у системі",
+  contrast: "Контраст",
+  contrastDefault: "Звичайний",
+  contrastStrong: "Посилений",
+  contrastSystem: "Як у системі",
+  lightTheme: "Світла тема",
+  darkTheme: "Темна тема",
   presets: "Готові теми",
   accent: "Колір акценту",
   accentOwn: "Акцент теми",
   customAccent: "Свій акцент",
   customBackground: "Власне тло",
+  customForeground: "Власний текст",
   hexLabel: "Код кольору",
   clear: "Очистити",
   invalidHex: "Введіть шість шістнадцяткових цифр, наприклад #3D5A80.",
   againstPage: "тлом сторінки",
   againstText: "кольорами тексту й акценту",
+  againstBackground: "кольором тла",
   refused: "Колір {color} не застосовано: його контраст із {against} становить {ratio}:1, а потрібно щонайменше {min}:1.",
   nearest: "Найближчий придатний колір: {color}.",
   noNearest: "Поруч немає придатного кольору; оберіть інший.",
@@ -118,16 +142,24 @@ const RU: ThemePanelText = {
   light: "Светлая",
   dark: "Тёмная",
   system: "Как в системе",
+  contrast: "Контраст",
+  contrastDefault: "Обычный",
+  contrastStrong: "Усиленный",
+  contrastSystem: "Как в системе",
+  lightTheme: "Светлая тема",
+  darkTheme: "Тёмная тема",
   presets: "Готовые темы",
   accent: "Цвет акцента",
   accentOwn: "Акцент темы",
   customAccent: "Свой акцент",
   customBackground: "Свой фон",
+  customForeground: "Свой текст",
   hexLabel: "Код цвета",
   clear: "Очистить",
   invalidHex: "Введите шесть шестнадцатеричных цифр, например #3D5A80.",
   againstPage: "фоном страницы",
   againstText: "цветами текста и акцента",
+  againstBackground: "цветом фона",
   refused: "Цвет {color} не применён: его контраст с {against} равен {ratio}:1, а нужно не меньше {min}:1.",
   nearest: "Ближайший подходящий цвет: {color}.",
   noNearest: "Рядом нет подходящего цвета; выберите другой.",

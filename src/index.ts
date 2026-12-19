@@ -243,10 +243,22 @@ export { DEFAULT_THEME_TEXT, uiThemeConfigKey, useThemeText } from "./theme/them
 export type { ThemeConfig, ThemeText } from "./theme/themeText";
 export { default as UiThemeSwitch } from "./UiThemeSwitch.vue";
 export { default as UiThemePanel } from "./UiThemePanel.vue";
-export { checkContrast, contrastRatio, nearestPassing } from "./theme/themeColors";
+export { AAA_TEXT, checkContrast, contrastRatio, nearestPassing } from "./theme/themeColors";
 export type { ContrastCheck } from "./theme/themeColors";
-export { applyStoredPanelValue, DEFAULT_THEME_PANEL_KEY, defaultValue as themePanelDefaultValue, themePanelInitScript } from "./theme/themePanelState";
-export type { ThemeColors, ThemePanelDefaults, ThemePanelValue } from "./theme/themePanelState";
+export {
+  applyStoredPanelValue,
+  DEFAULT_THEME_PANEL_KEY,
+  defaultValue as themePanelDefaultValue,
+  isThemeContrast,
+  LEGACY_THEME_PANEL_KEY,
+  resolveContrast,
+  systemPrefersMoreContrast,
+  THEME_CONTRASTS,
+  themePanelInitScript,
+} from "./theme/themePanelState";
+export type { ResolvedContrast, ThemeColors, ThemeContrast, ThemePanelDefaults, ThemePanelValue, ThemeSchemeValue } from "./theme/themePanelState";
+export { createThemeSyncStore } from "./theme/themeStorage";
+export type { AsyncThemeStorage, ThemeSyncStore, ThemeSyncStoreOptions } from "./theme/themeStorage";
 export { THEME_PANEL_TEXT } from "./theme/themePanelText";
 export type { ThemePanelLocale, ThemePanelText } from "./theme/themePanelText";
 export { THEME_ACCENTS, THEME_PANEL_VARS, THEME_PRESETS } from "./theme/themePresets";

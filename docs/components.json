@@ -7,6 +7,7 @@
     "ActivityLevel": "\"info\" | \"success\" | \"warning\" | \"error\"",
     "ActivityLogLabels": "{ region: string; filterLegend: string; filterAll: string; filterErrors: string; filterWarnings: string; filterInfo: string; levelInfo: string; levelSuccess: string; levelWarning: string; levelError: string; details: string; dismiss: string; dismissAll: string; copy: string; copied: string; copyFailed: string; clear: string; empty: string; noMatch: string; }",
     "AddressSearchState": "{ kind: \"idle\" } | { kind: \"loading\" } | { kind: \"done\"; results: readonly R[] } | { kind: \"error\" }",
+    "AsyncThemeStorage": "{ getItem: (key: string) => Promise<string | null>; setItem: (key: string, value: string) => Promise<void>; removeItem?: (key: string) => Promise<void>; subscribe?: (listener: (key: string, newValue: string | null) => void) => () => void; }",
     "AuditBlocked": "\"forbidden\" | \"step-up\"",
     "AuditEntry": "{ id: string; at: string; actor: { id: string; label: string }; action: string; entity: { type: string; id: string; label: string }; outcome?: string; address?: string; details?: string | Readonly<Record<string, string | number | boolean | null>>; }",
     "AuditFacetKey": "\"actor\" | \"action\" | \"entityType\"",
@@ -144,9 +145,10 @@
     "TabBarAction": "{ label: string; after?: number; }",
     "TabBarItem": "{ id: string; label: string; to: string; badge?: number | string; badgeLabel?: string; }",
     "TextCellEdit": "{ kind: \"text\"; value?: (row: R) => string; save: (row: R, value: string) => Promise<void>; }",
-    "ThemePanelDefaults": "{ preset: string; accent?: string; brandAccent?: { light: string; dark: string }; allowedPresets?: readonly string[]; mode?: ThemePreference; }",
+    "ThemeContrast": "\"default\" | \"strong\" | \"system\"",
+    "ThemePanelDefaults": "{ preset: string; accent?: string; brandAccent?: { light: string; dark: string }; allowedPresets?: readonly string[]; mode?: ThemePreference; contrast?: ThemeContrast; }",
     "ThemePanelLocale": "\"en\" | \"uk\" | \"ru\"",
-    "ThemePanelText": "{ title: string; reset: string; mode: string; light: string; dark: string; system: string; presets: string; accent: string; accentOwn: string; customAccent: string; customBackground: string; hexLabel: string; clear: string; invalidHex: string; againstPage: string; againstText: string; refused: string; nearest: string; noNearest: string; use: string; preview: string; previewSample: string; previewButton: string; presetNames: Record<string, string>; accentNames: Record<string, string>; }",
+    "ThemePanelText": "{ title: string; reset: string; mode: string; light: string; dark: string; system: string; contrast: string; contrastDefault: string; contrastStrong: string; contrastSystem: string; lightTheme: string; darkTheme: string; presets: string; accent: string; accentOwn: string; customAccent: string; customBackground: string; customForeground: string; hexLabel: string; clear: string; invalidHex: string; againstPage: string; againstText: string; againstBackground: string; refused: string; nearest: string; noNearest: string; use: string; preview: string; previewSample: string; previewButton: string; presetNames: Record<string, string>; accentNames: Record<string, string>; }",
     "ThemePreference": "\"light\" | \"dark\" | \"system\"",
     "ThemeText": "{ label: string; light: string; dark: string; system: string; }",
     "Toast": "{ id: number; kind: ToastKind; message: string; count: number; actions: readonly ToastAction[]; }",
@@ -1171,7 +1173,7 @@
     },
     {
       "name": "UiThemePanel",
-      "purpose": "The \"Theme and colors\" panel: light, dark or follow the system; a list of named presets (each is light or dark, and the mode filters the list); accent swatches with visible names; a custom accent and a custom background that are applied only when they read at WCAG AA (otherwise a warning and the nearest passing colour); a live preview; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName`, and written to the page (`data-theme`, `color-scheme` and the `--ui-paper`, `--ui-surface`, `--ui-ink`, `--ui-muted`, `--ui-border-strong`, `--ui-primary`, `--ui-primary-text`, `--ui-on-primary` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings.",
+      "purpose": "The \"Theme and colors\" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional `preview` slot; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1184,7 +1186,7 @@
         {
           "name": "storage-name",
           "type": "string",
-          "default": "\"ui.theme-panel.v1\"",
+          "default": "\"ui.theme-panel.v2\"",
           "required": false
         },
         {
@@ -1212,6 +1214,12 @@
           "required": false
         },
         {
+          "name": "async-storage",
+          "type": "AsyncThemeStorage | undefined",
+          "default": "",
+          "required": false
+        },
+        {
           "name": "model-value",
           "type": "any",
           "default": "",
@@ -1222,7 +1230,9 @@
         "reset",
         "update:modelValue"
       ],
-      "slots": []
+      "slots": [
+        "preview"
+      ]
     },
     {
       "name": "UiLanguageSwitch",

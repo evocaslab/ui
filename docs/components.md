@@ -816,61 +816,64 @@ Accessibility:
 
 ## UiThemePanel
 
-The "Theme and colors" panel: light, dark or system; named presets (the mode filters the list); accent swatches with visible names; a custom accent and background that are applied only when they read at WCAG AA, with a warning and the nearest passing colour; a live preview; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage and bound with v-model.
+The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage.
 
 ### UiThemePanel
 
-The "Theme and colors" panel: light, dark or follow the system; a list of named presets (each is light or dark, and the mode filters the list); accent swatches with visible names; a custom accent and a custom background that are applied only when they read at WCAG AA (otherwise a warning and the nearest passing colour); a live preview; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName`, and written to the page (`data-theme`, `color-scheme` and the `--ui-paper`, `--ui-surface`, `--ui-ink`, `--ui-muted`, `--ui-border-strong`, `--ui-primary`, `--ui-primary-text`, `--ui-on-primary` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings.
+The "Theme and colors" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional `preview` slot; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings.
 
 Usage: `<UiThemePanel>` (demo page: [UiThemePanel](examples.md#uithemepanel)).
 
 **Why**
 
-Users want more than light or dark (named presets, an accent, their own colours), and a free colour choice must never leave the page unreadable.
+Users want more than light or dark (per-scheme named presets, an accent, their own background and foreground colours, and strong contrast), and a free colour choice must never leave the page unreadable.
 
-Use it on a settings page when the app lets users personalise colours. If light, dark or system is all that is needed,
+Use it on a settings page when the app lets users personalise colours for Light and Dark schemes and contrast. If light, dark or system is all that is needed,
 use `UiThemeSwitch`.
 
-Add `themePanelInitScript` to the page head to avoid a flash of the default colours.
+Add `themePanelInitScript` or `@evocaslab/ui/static/theme-init.js` to the page head to avoid a flash of the default colours.
 
 Requirements (each proved by a test):
 
-- R1: Starts on the app's brand default, writes the choice to the page and remembers it for the next mount. (`tests/themePanel.test.ts`)
-- R2: Lists only the allowed presets of the current mode, and follows the system live in system mode. (`tests/themePanel.test.ts`)
-- R3: A custom accent or background that fails AA is not applied; the panel says why and can offer a passing colour. (`tests/themePanel.test.ts`)
+- R1: Starts on the app's brand default, writes the choice to the page and remembers it for the next mount, migrating v1 values to v2. (`tests/themePanel.test.ts`)
+- R2: Exposes separate Light and Dark theme sections, follows the system live in system mode, and supports default/strong/system contrast. (`tests/themePanel.test.ts`)
+- R3: A custom accent, background or foreground that fails AA (or AAA 7:1 in strong contrast) is not applied; the panel says why and can offer a passing colour. (`tests/themePanel.test.ts`)
 - R4: Reset returns to the brand default, forgets the stored choice and emits reset. (`tests/themePanel.test.ts`)
-- R5: Every preset and swatch has a visible name and every control stays in the tab order. (`tests/themePanel.test.ts`)
-- R6: A head script can paint the remembered choice before the app starts. (`tests/themePanelInitScript.test.ts`)
+- R5: Every preset and swatch has a visible name, every control stays in the tab order, and an optional preview slot is offered. (`tests/themePanel.test.ts`)
+- R6: Both the inline head script and the CSP-safe packaged theme-init.js paint the remembered choice before the app starts, with async storage sync. (`tests/themePanelInitScript.test.ts`)
 - R7: Speaks English, Ukrainian and Russian and takes single text overrides. (`tests/themePanel.test.ts`)
 
-Accessibility: Named region of native radio groups and colour inputs with a polite warning; keyboard: Tab reaches each radio group once, arrows choose; Tab moves between the other controls.
+Accessibility: Named region of native radio groups, per-scheme sections and colour inputs with a polite warning; keyboard: Tab reaches each radio group once, arrows choose; Tab moves between the other controls.
 
 Rejected alternatives:
 
-- applying any custom colour as typed: text could become unreadable, so it is applied only when it reads at WCAG AA
+- applying any custom colour as typed: text could become unreadable, so it is applied only when it reads at WCAG AA (or AAA in strong contrast)
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `defaults` | `ThemePanelDefaults` |  | yes |
-| `storage-name` | `string` | `"ui.theme-panel.v1"` |  |
+| `storage-name` | `string` | `"ui.theme-panel.v2"` |  |
 | `locale` | `ThemePanelLocale` | `"en"` |  |
 | `text` | `Partial<ThemePanelText>` | (computed) |  |
 | `root` | `HTMLElement \| undefined` |  |  |
 | `apply` | `boolean` | `true` |  |
+| `async-storage` | `AsyncThemeStorage \| undefined` |  |  |
 | `model-value` | `any` |  |  |
 
 Events: `reset`, `update:modelValue`
 
+Slots: `preview`
+
 Keyboard:
 
-- Tab: Reset, the mode group, the presets group, the accent group, then each custom colour (native picker, hex field, Clear). Each group is one tab stop: arrow keys move inside it and select.
+- Tab: Reset, the mode group, the contrast group, then Light theme and Dark theme sections (presets, accent, custom accent, background, foreground). Each group is one tab stop: arrow keys move inside it and select.
 - Hex field: type six hex digits; a colour that reads is applied at once, one that does not is refused with a status message and a button that takes the nearest passing colour (Enter or Space).
 
 Accessibility:
 
-- Mode, presets and accents are native radio groups in fieldsets with legends; every option shows its name as text, and the chosen one has a thicker border, bold text and a check mark, so state is never only a colour.
-- A custom accent must reach 4.5:1 on the page background, a custom background 4.5:1 with the text and the accent; a failing colour is refused, the reason is a polite status, and the field is aria-invalid.
-- Targets are at least 44 px, focus is visible, the chosen option takes the system selection colours in forced-colors mode, motion respects prefers-reduced-motion.
+- Mode, contrast, presets and accents are native radio groups in fieldsets with legends; every option shows its name as text, and the chosen one has a thicker border, bold text and a check mark, so state is never only a colour.
+- A custom accent or foreground must reach 4.5:1 on the page background (7:1 in strong contrast), a custom background 4.5:1 (7:1 in strong) with the text and the accent; a failing colour is refused, the reason is a polite status, and the field is aria-invalid.
+- Targets are at least 44 px, focus is visible, the chosen option takes the system selection colours in forced-colors mode, motion respects prefers-reduced-motion, and prefers-contrast: more / prefers-reduced-transparency are respected.
 - Texts: locale picks the built-in English, Ukrainian or Russian set; text and uiThemeConfigKey.panelText override single strings.
 
 ## UiLanguageSwitch, useLocale

@@ -66,6 +66,7 @@
     "./static/parts.css": "./src/static/parts.css",
     "./static/tokens.css": "./src/static/tokens.css",
     "./static/ui.js": "./src/static/ui.js",
+    "./static/theme-init.js": "./src/static/theme-init.js",
     "./static/ui.css": "./src/static/ui.css",
     "./static/manifest.json": "./src/static/manifest.json",
     "./static/flags": {
