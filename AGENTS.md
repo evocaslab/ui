@@ -317,9 +317,8 @@ Short binding versions of three HQ practices.
 - After a change to `demo/src/DemoPage.vue`, run `pins-phone.spec.ts` and `shell-matrix.spec.ts`: they shoot one element
   of a demo page. An element shot goes through `pinForShot` (`e2e/pin.ts`: pinned font, whole-pixel position), so
   content added above the element does not move its rows.
-- The clip of the "filled variants" shots is measured with Chromium's own `sans-serif`, which must be Liberation Sans
-  (`fonts-liberation`, as on the CI image); `e2e/baseline-font.ts` fails them with that message. Install the package, never regenerate these baselines in another font. `fc-match` does not show what Chromium picks: ask it
-  (`CSS.getPlatformFontsForNode`).
+- Screenshot text is drawn with the font `e2e/visual.css` carries, never one installed on the host; a shot that is
+  measured before it is taken adds that file to the page first.
 - A test that renders a generic component (`UiDataTable`, `generic="T"`) through `h()` gets `T = unknown` and fails
   vue-tsc: write that consumer as a small SFC fixture under `tests/fixtures/` (the template infers `T`), never a cast.
   To fake the clipboard, define only `navigator.clipboard` (`Object.defineProperty`, removed in `afterEach`): a
