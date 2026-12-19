@@ -22,11 +22,10 @@ parts:
 boundaries: # the rules of docs/boundaries.md: src/ imports only its peers, never the demo or tests, never fetches
   cmd: [bash, scripts/boundaries.sh]
 masthead: # the README top block; `dossier masthead --write` regenerates it, CI and the gate fail on drift
-  logo: brand/logo-full-en.svg
-  logo_dark: brand/logo-full-en-dark.svg
-  logo_animated: brand/logo-animated.svg
+  # One absolute PNG: registry pages (npm) resolve no relative SVG and have no dark-mode <picture>.
+  logo: https://raw.githubusercontent.com/evocaslab/ui/main/brand/logo-readme.png
   alt: "ui: shared Vue components"
-  height: 64
+  height: 80
   tagline: Accessible Vue 3 components, one set for every app.
   repo: evocaslab/ui
   badges: [license] # no ci badge: the dossier builds it for ci.yml, this repo's workflow is check.yml
