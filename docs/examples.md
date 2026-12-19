@@ -15,7 +15,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiNav, UiNavDrawer](#uinav-uinavdrawer) | The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string. | `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId` |
 | [UiAppShell, UiNavFooter](#uiappshell-uinavfooter) | One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens. | `UiAppShell`, `UiNavFooter` |
 | [UiTabBar](#uitabbar) | The bottom tab bar of a phone app: links with the current one marked, an optional raised centre action with its own name, 44 px targets and safe-area padding. UiAppShell shows it in its tabbar slot below its breakpoint. | `UiTabBar` |
-| [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle` |
+| [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle`, `PAGE_TEXT_UK` |
 | [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard` |
 | [UiThemeSwitch, useTheme](#uithemeswitch-usetheme) | Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script. | `UiThemeSwitch`, `useTheme`, `themeInitScript` |
 | [UiThemePanel](#uithemepanel) | The "Theme and colors" panel: light, dark or system; named presets (the mode filters the list); accent swatches with visible names; a custom accent and background that are applied only when they read at WCAG AA, with a warning and the nearest passing colour; a live preview; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage and bound with v-model. | `UiThemePanel` |
@@ -28,7 +28,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [browserStorage, readChoice, writeChoice](#browserstorage-readchoice-writechoice) | A remembered choice (page size, density) that survives private mode: localStorage with an in-memory fallback, a key prefix the app passes in, and a value checked against the allowed list. | `readChoice`, `writeChoice` |
 | [createBackendCall, useFileDrop, usePersistedRef, createTranslator](#createbackendcall-usefiledrop-usepersistedref-createtranslator) | Building blocks for an app that runs both in a desktop shell (Tauri) and in a browser: one typed backend call (shell invoke or HTTP POST, a BackendError with a kind), file drop and pick (browser files or shell paths, checked by the file rules), a remembered ref that drops bad stored values, and texts typed by the default locale with a parity check. | `createBackendCall`, `BackendError`, `useFileDrop`, `usePersistedRef`, `createTranslator` |
 | [UiUserMenu](#uiusermenu) | The account button of the app bar (or the menu foot): avatar or initials, an update dot, and a panel with the account, an access summary, theme, language, Help rows, build versions, the update prompt and Sign out. | `UiUserMenu` |
-| [uiShellConfigKey, useShellText](#uishellconfigkey-useshelltext) | Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults. | `uiShellConfigKey`, `useShellText`, `DEFAULT_SHELL_TEXT` |
+| [uiShellConfigKey, useShellText](#uishellconfigkey-useshelltext) | Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults; a Ukrainian set ships opt-in. | `uiShellConfigKey`, `useShellText`, `DEFAULT_SHELL_TEXT`, `SHELL_TEXT_UK` |
 | [UiTextField, UiPasswordField](#uitextfield-uipasswordfield) | Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button. | `UiTextField`, `UiPasswordField` |
 | [UiQuantityField](#uiquantityfield) | A quantity input: a comma or a dot, empty for "by eye", integer thousandths as the model, and − / + buttons stepped by unit (50 for g and ml, 1 for pieces). | `UiQuantityField` |
 | [UiNumberField](#uinumberfield) | A plain number: whole or decimal, a comma or a dot, min, max and step, − / + buttons; the model is a number or null. | `UiNumberField` |
@@ -51,7 +51,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [useFormDraft, clearFormDrafts](#useformdraft-clearformdrafts) | Keep a form's draft in sessionStorage so a reload does not lose typed work; read back as untrusted data (bad JSON or shape is ignored), cleared when the form closes and on sign-out. | `useFormDraft` |
 | [useFormGuard, unsavedLeaveKey](#useformguard-unsavedleavekey) | The same guard for a form that is a page: leaving the page or the tab asks first, the typed values are kept as a draft, and any router plugs in. | `useFormGuard`, `unsavedLeaveKey` |
 | [UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts](#uicommandpalette-uishortcutshelp-usecommands-useshortcuts) | One keyboard registry: bind shortcuts with useShortcuts, search them and any other command in the palette (Ctrl/Cmd+K), and list them in the help dialog (?). Nothing to keep in a second list. Pages register commands with useCommands (id, label, group, keywords, keys, when, run) and they leave with the page; the palette searches fuzzily, shows recent commands first under group headings, and builtinCommands adds go-to-page, language, theme, About, user panel and report-a-problem from callbacks. | `UiCommandPalette`, `UiShortcutsHelp`, `useShortcuts`, `useCommands`, `useCommandPaletteKeys`, `builtinCommands` |
-| [UiConfirmDialog, UiConfirmHost, useConfirm](#uiconfirmdialog-uiconfirmhost-useconfirm) | A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. | `UiConfirmDialog`, `UiConfirmHost`, `useConfirm` |
+| [UiConfirmDialog, UiConfirmHost, useConfirm, UiNativeConfirmDialog](#uiconfirmdialog-uiconfirmhost-useconfirm-uinativeconfirmdialog) | A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. UiNativeConfirmDialog is the same question on a native <dialog>, for an app without Vuetify. | `UiConfirmDialog`, `UiConfirmHost`, `useConfirm`, `UiNativeConfirmDialog` |
 | [UiImportDialog](#uiimportdialog) | Import a file in two steps: the picked file is checked without writing, problems are listed by row, and only a clean file can be imported. The app supplies the check and importer callbacks; a help slot carries the format help. | `UiImportDialog` |
 | [UiPageHelp](#uipagehelp) | Per-page help from one definition: a top-bar help button and F1 open a dialog with the current page's title, intro and sections; Esc closes it. A page without a definition shows no button. | `UiPageHelp` |
 | [MovableDialog, DialogTitle](#movabledialog-dialogtitle) | A v-dialog whose title bar drags it and expands it to full screen; texts and icons are configurable. | `MovableDialog`, `DialogTitle`, `uiDialogConfigKey` |
@@ -550,7 +550,7 @@ const log = ref("Nothing happened.");
 
 The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag.
 
-Exports: `UiPageHeader`, `usePageTitle`, `currentPageTitle`, `formatPageTitle`, `isHelpClosed`, `rememberHelpClosed`, `uiPageConfigKey`, `usePageText`, `DEFAULT_PAGE_TEXT`
+Exports: `UiPageHeader`, `usePageTitle`, `currentPageTitle`, `formatPageTitle`, `isHelpClosed`, `rememberHelpClosed`, `uiPageConfigKey`, `usePageText`, `DEFAULT_PAGE_TEXT`, `PAGE_TEXT_UK`
 
 Keyboard:
 
@@ -570,7 +570,7 @@ Accessibility:
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { UiPageHeader, usePageTitle } from "@evocaslab/ui";
+import { PAGE_TEXT_UK, UiPageHeader, usePageTitle } from "@evocaslab/ui";
 
 const crumbs = [{ label: "Home", to: "/" }, { label: "Reports", to: "/reports" }, { label: "Weekly report" }];
 const help = {
@@ -597,6 +597,8 @@ usePageTitle(title, { suffix: "Demo app" });
     <template #actions><button type="button" @click="title = title + '!'">Rename</button></template>
   </UiPageHeader>
   <p>Navigated to: {{ where }}. The browser tab title is now "{{ title }} – Demo app".</p>
+  <!-- Ukrainian header and save texts: `app.provide(uiPageConfigKey, { text: PAGE_TEXT_UK })`. -->
+  <p lang="uk">{{ PAGE_TEXT_UK.breadcrumbs }} · {{ PAGE_TEXT_UK.saved }}</p>
 </template>
 ```
 
@@ -1386,9 +1388,9 @@ const log = ref("Nothing happened.");
 
 ## uiShellConfigKey, useShellText
 
-Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults.
+Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults; a Ukrainian set ships opt-in.
 
-Exports: `uiShellConfigKey`, `useShellText`, `DEFAULT_SHELL_TEXT`, `missingShellText`
+Exports: `uiShellConfigKey`, `useShellText`, `DEFAULT_SHELL_TEXT`, `SHELL_TEXT_UK`, `missingShellText`
 
 Keyboard:
 
@@ -1404,7 +1406,7 @@ Accessibility:
 <script setup lang="ts">
 import { provide } from "vue";
 
-import { DEFAULT_SHELL_TEXT, UiUpdatePrompt, uiShellConfigKey, useShellText } from "@evocaslab/ui";
+import { DEFAULT_SHELL_TEXT, SHELL_TEXT_UK, UiUpdatePrompt, uiShellConfigKey, useShellText } from "@evocaslab/ui";
 
 // An app provides its translations once, at the root: `app.provide(uiShellConfigKey, ...)`. Here a child scope does it.
 provide(uiShellConfigKey, { text: { updateAvailable: "Доступна нова версія.", reload: "Оновити" } });
@@ -1414,6 +1416,8 @@ const text = useShellText();
 <template>
   <p>Default: {{ DEFAULT_SHELL_TEXT.reload }}; this component, outside the provider's subtree: {{ text.reload }}</p>
   <UiUpdatePrompt available />
+  <!-- The shipped Ukrainian set, whole: `app.provide(uiShellConfigKey, { text: SHELL_TEXT_UK })`. -->
+  <p lang="uk">{{ SHELL_TEXT_UK.changePasswordTitle }} · {{ SHELL_TEXT_UK.showPassword }} · {{ SHELL_TEXT_UK.signOut }}</p>
 </template>
 ```
 
@@ -2817,11 +2821,11 @@ const recents = createRecents({ storageKey: "ui-demo-palette-recents" });
 </template>
 ```
 
-## UiConfirmDialog, UiConfirmHost, useConfirm
+## UiConfirmDialog, UiConfirmHost, useConfirm, UiNativeConfirmDialog
 
-A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target.
+A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. UiNativeConfirmDialog is the same question on a native <dialog>, for an app without Vuetify.
 
-Exports: `UiConfirmDialog`, `UiConfirmHost`, `useConfirm`, `createConfirm`, `sharedConfirm`
+Exports: `UiConfirmDialog`, `UiConfirmHost`, `useConfirm`, `createConfirm`, `sharedConfirm`, `UiNativeConfirmDialog`
 
 Keyboard:
 
@@ -2947,6 +2951,45 @@ async function publish(): Promise<void> {
   >
     <label>Reason <input v-model="reason" /></label>
   </UiConfirmDialog>
+</template>
+```
+
+`demo/examples/NativeConfirmExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiNativeConfirmDialog } from "@evocaslab/ui";
+
+// The confirmation without Vuetify: a native <dialog>. Bind it with v-model; `alt` holds a third answer.
+const remove = ref(false);
+const clash = ref(false);
+const answer = ref("No question asked yet.");
+
+function keepBoth(): void {
+  clash.value = false;
+  answer.value = "Kept both.";
+}
+</script>
+
+<template>
+  <button type="button" @click="remove = true">Native: delete (Cancel is focused)</button>
+  <button type="button" @click="clash = true">Native: a third answer</button>
+  <p aria-live="polite">{{ answer }}</p>
+  <UiNativeConfirmDialog
+    v-model="remove"
+    title="Delete template?"
+    message="The template cannot be restored."
+    target="Weekly report"
+    confirm-label="Delete"
+    destructive
+    @confirm="answer = 'Deleted.'"
+    @cancel="answer = 'Kept.'"
+  />
+  <UiNativeConfirmDialog v-model="clash" title="The file already exists" confirm-label="Replace" warning @confirm="answer = 'Replaced.'" @cancel="answer = 'Nothing written.'">
+    <template #alt><button type="button" class="ui-btn" @click="keepBoth">Keep both</button></template>
+  </UiNativeConfirmDialog>
 </template>
 ```
 

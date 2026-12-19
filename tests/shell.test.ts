@@ -288,6 +288,12 @@ describe("parseChangelog and what's new", () => {
     expect(versions[1]?.sections[0]?.items).toEqual(["App shell, navigation: `UiNav` with a long wrapped line.", "Second."]);
   });
 
+  it("trims a section title and does not stall on a long run of spaces in it", () => {
+    const gap = " ".repeat(100_000);
+    const versions = parseChangelog(`## [1.0.0]\n\n###   Added${gap}\n- One.\n\n### A${gap}B\n- Two.\n`);
+    expect(versions[0]?.sections.map((s) => s.title)).toEqual(["Added", `A${gap}B`]);
+  });
+
   it("lists released versions after the last seen, newest first, never the unreleased block", () => {
     const versions = parseChangelog(CHANGELOG);
     expect(versionsSince(versions, "0.4.0", "0.6.0").map((v) => v.version)).toEqual(["0.6.0", "0.5.0"]);

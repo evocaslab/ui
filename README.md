@@ -31,7 +31,7 @@ evocaslab shared Vue package. One component. Every app. Brand kit (mission, visi
 A git dependency pinned to an exact tag, never a range or a branch (the lockfile diff is the upgrade):
 
 ```bash
-pnpm add github:evocaslab/ui#v0.69.3
+pnpm add github:evocaslab/ui#v0.73.0
 ```
 
 First steps (setup, a first component, upgrading): [getting started](https://docs.evocaslab.com/ui/#/getting-started)
@@ -186,7 +186,8 @@ const uninstall = installDialogStandIns(); // Escape on the document then fires 
 
 An app with plain Vue 3 (no Vuetify, no vue-router), such as a Tauri desktop app, imports from this entry:
 `UiStatusBar`, `UiActivityLog`, `createActivityLog`, `activityText`, `DEFAULT_ACTIVITY_LABELS`, `UiToastHost`,
-`createToasts`, `useToasts`, `UiCopyButton`, `copyText` and their types. `tests/activityEntry.test.ts` fails when any
+`createToasts`, `useToasts`, `UiCopyButton`, `copyText`, `UiTabs`, `UiAboutPanel`, `UiLoadSection`, `UiErrorSnack`
+and their types. Bind `UiTabs` to a local ref with `v-model`. `tests/activityEntry.test.ts` fails when any
 file it reaches imports `vuetify` or `vue-router`.
 
 ```ts
@@ -197,6 +198,33 @@ log.push({ level: "error", source: "Login", message: "Could not sign in", detail
 ```
 
 The status bar is not pinned by itself: put it in a wrapper with `position: sticky; bottom: 0` where the app wants it.
+
+There is no separate inline error component: `UiLoadSection` is already the inline alert, and what belongs in the
+details differs per app. For an inline error with Retry, put expandable details in the `hint` slot of `UiLoadSection`. The app supplies
+safe diagnostic text because only it knows which fields may contain secrets. For errors without a retry action,
+keep the same disclosure in the app's own inline alert. `UiErrorSnack` floats at the bottom of the screen.
+
+```vue
+<script setup lang="ts">
+import { UiCopyButton, UiLoadSection } from "@evocaslab/ui/activity";
+
+defineProps<{ pending: boolean; message: string; detail: string }>();
+defineEmits<{ retry: [] }>();
+</script>
+
+<template>
+  <UiLoadSection label="Inbox" :pending="pending" :error="message" @retry="$emit('retry')">
+    <template #hint>
+      <details v-if="detail">
+        <summary style="min-height: 44px">Technical details</summary>
+        <pre style="white-space: pre-wrap; overflow-wrap: anywhere">{{ detail }}</pre>
+        <UiCopyButton :value="detail" label="technical details" text="Copy" show-error />
+      </details>
+    </template>
+    <slot />
+  </UiLoadSection>
+</template>
+```
 
 ## Desktop app pieces (Tauri or browser)
 
@@ -229,6 +257,23 @@ const density = usePersistedRef<"compact" | "comfortable">("density", "comfortab
 const t = createTranslator({ defaults: en, locales: { uk }, locale }); // locale: a ref, e.g. useLocale().locale
 t("filesTaken", { count: 3 }); // "{count} files taken"
 ```
+
+## Ukrainian texts and sign-in without Vuetify
+
+English is the default. Ukrainian sets ship for the shell and password texts, the page header texts and the list texts;
+provide them once at the root and set `<html lang="uk">`, which picks the plural forms:
+
+```ts
+import { LIST_TEXT_UK, PAGE_TEXT_UK, SHELL_TEXT_UK, uiListConfigKey, uiPageConfigKey, uiShellConfigKey } from "@evocaslab/ui";
+
+app.provide(uiShellConfigKey, { text: SHELL_TEXT_UK });
+app.provide(uiPageConfigKey, { text: PAGE_TEXT_UK }); // also the save states of UiChangePasswordForm
+app.provide(uiListConfigKey, { text: LIST_TEXT_UK });
+```
+
+`UiAuthCard`, `UiSignInFlow` and its steps **need Vuetify** and will not work without it. `UiSignInFlow` also expects
+the second step to take a pending token; an API that wants the same login sent again with the code does not fit it.
+Such an app keeps its own sign-in and register forms. `UiChangePasswordForm` works without Vuetify.
 
 ## Look: `--ui-*` variables
 

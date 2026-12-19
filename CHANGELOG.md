@@ -6,6 +6,46 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- `createBackendCall`, `parseTime` and `parseChangelog` no longer slow down on very long runs of slashes or spaces (CodeQL ReDoS alerts).
+
+## [0.73.0] - 2026-12-18
+
+### Added
+
+- `SignInField.hint`: an app's own sign-in field can say what to type.
+
+### Fixed
+
+- `UiAuthCard` (and so `UiSignInFlow`): the fields and buttons of the card body have 1rem between them; they were flush.
+
+## [0.72.0] - 2026-12-18
+
+### Added
+
+- `ThemePanelDefaults.brandAccent` (`{ light, dark }`): an app's brand colour for the buttons and links of the `light`
+  and `dark` presets, in place of the library's own.
+
+## [0.71.0] - 2026-12-18
+
+### Added
+
+- `UiNativeConfirmDialog`: the confirmation on a native `<dialog>`, for an app without Vuetify, with the focus and Esc
+  rules of `UiConfirmDialog`, `busy`, `error`, an `alt` action slot and icon slots.
+- `UiAppShell`: on a phone (or the hidden menu), a swipe on the open drawer towards its edge closes it, like Esc and
+  the close button, which still work. Swipe on list rows is not added; the row menu already covers touch. Rationale:
+  `docs/decisions/0003-touch-gestures.md`.
+
+## [0.70.0] - 2026-12-18
+
+### Added
+
+- `SHELL_TEXT_UK` and `PAGE_TEXT_UK`: opt-in Ukrainian texts for the shell and password components and for the page
+  header and save states. The README now says that the auth card and sign-in flow need Vuetify.
+- Plain Vue apps can import `UiTabs`, `UiAboutPanel`, `UiLoadSection`, `UiErrorSnack` and their prop types
+  from `@evocaslab/ui/activity` without installing Vuetify or vue-router.
+
 ## [0.69.3] - 2026-12-17
 
 ### Fixed

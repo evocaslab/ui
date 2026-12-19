@@ -23,6 +23,8 @@ export interface SignInField {
   name: string;
   label: string;
   autocomplete?: string | undefined;
+  /** What to type, shown under the field and read with it. */
+  hint?: string | undefined;
   /** The passkey button needs it too: it asks for the field first when it is empty. */
   neededForPasskey?: boolean | undefined;
 }

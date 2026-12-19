@@ -28,6 +28,12 @@ describe("formatTime and parseTime", () => {
     for (const [text, expected] of table) expect(parseTime(text), text).toBe(expected);
   });
 
+  it("ignores surrounding space and does not stall on a long run of it", () => {
+    expect(parseTime("  9:30 pm  ")).toBe("21:30");
+    expect(parseTime(`9${" ".repeat(100_000)}pm`)).toBe("21:00");
+    expect(parseTime(`9${" ".repeat(100_000)}x`)).toBeNull();
+  });
+
   it("round-trips every minute in both cycles", () => {
     for (let minute = 0; minute < 1440; minute += 1) {
       const value = `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;

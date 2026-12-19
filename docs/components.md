@@ -272,7 +272,7 @@ One frame for the menu and the top bar: a left rail with the brand, the entries 
 
 ### UiAppShell
 
-The frame of every signed-in screen: one top bar and one menu that work together. Wide (from `breakpoint`, default 1024 px) the menu is a left rail with its own header (the brand), the entries and the foot (`UiNavFooter`: version and About, the collapse control); the bar has no menu button. Narrow, the rail becomes an off-canvas drawer opened by the menu button at the start of the bar, which shows the brand mark. The rail header and the bar have the same height and border, so the brand and the title sit on one line. Only one control toggles the menu per width: the bar's button when narrow, the rail's collapse control when wide. Bar, left to right: menu button (narrow), brand (narrow or `bare`), the `title` (a page title or breadcrumb; default: `title` as a paragraph, not a heading, the page keeps its own h1), the `actions` slot (page actions), the search button (`search`, emits `search`; open `UiCommandPalette` from it; `searchKeys` shows the shortcut), then `status` (sync, notifications), `tools` (quick language/theme) and `user` (`UiUserMenu`; with `userPlacement="menu"` it sits in the menu foot on desktop instead, and the slot gets `placement` and `collapsed`). Landmarks and focus order: two skip links first ("Skip to content" to `mainId`, "Skip to menu" to the current entry, opening the drawer first when the menu is one), then the bar (banner), the menu (a `group` named by `menuLabel` around the `nav`, which is the landmark), then `main` (focusable with the skip link or `focusMain`). The drawer: Esc and the scrim close it, focus moves in and returns to the button; it closes when `path` changes. While it is open, the skip link, the bar, `main` and the rest of the page are `inert`, so Tab stays in the drawer (its close button and Esc close it). Why 1024 px and not `UiNavDrawer`'s 768 px: the shell puts a rail and a full top bar (title, actions, search, status, account) side by side, which needs more width than a page with a bare drawer; set `breakpoint` for another split. The wide menu has four modes (`menu`: `full`, `compact` the icon rail, `hover`, `hidden`; the v1 names `expanded` and `rail` still work as aliases for one more minor version). `hover` keeps the icon rail in the page and widens it over the page, never pushing the content, when the pointer rests on it (open after 150 ms, close 300 ms after it left) or a keyboard focus enters it; its pin button (top of the widened menu) switches to `full`. `hidden` takes the menu out of the page and puts the menu button in the bar. Wide, that button reveals the full menu as an overlay that does not push or lock the page: hover (open after 150 ms, close 300 ms after the pointer left the button and the panel) or keyboard focus opens it, a click or tap toggles it (no hover on touch), Enter on a revealed panel keeps it open and moves in, Esc and a press outside close it, and no focus is trapped. Narrow it is the modal drawer. The mode is remembered in this browser under `persistKey` (key `ui.shell.<persistKey>.v2`; the v1 key is read once), in the store you pass as `prefs` (`ShellPrefsStore`, for example per user on a server), or controlled with `v-model:menu` (or the older `collapsed`, which knows only compact and full). The foot has the mode chooser (four radio buttons in a disclosure named "Menu: Compact"); the `[` key switches between the last two modes used (wide screens only). `bare` is the signed-out frame: no menu, the bar keeps the brand and the tools, and the title when you give a `title` or the `title` slot (so a narrow page can drop the menu and keep its heading). The page behind the bar is transparent: `--ui-shell-bg` colours the bar only, `--ui-shell-page-bg` the page (default transparent, so a gradient body shows and axe sees the real background). The footer shows the short version; its tooltip holds the full build stamp; `updateAvailable` puts a dot on its About row. A Vuetify app maps `--ui-shell-bg` and `--ui-shell-rail-bg` to its surface (`rgb(var(--v-theme-surface))`). `embedded` is for a framed preview inside another page: the bar, menu and main drop their page landmarks (banner, complementary, main) so the host page keeps its own. Add `RouteAnnouncer` yourself, it needs your route. `contentWidth` limits the page column: `full` (default), `reading` (`--ui-shell-reading-width`, 48rem) or `form` (`--ui-shell-form-width`, 36rem); an app sets it per route. The `notice` slot is in the grid under the bar and is not sticky: a sticky banner in it sticks at `top: 0` and slides under the sticky bar, so give it `top` = the bar height. Bands: `bands` (`{ tablet: 600, desktop: 1024 }`; `breakpoint` is the older name of `bands.desktop`). Under `tablet` it is a phone (the drawer and the tab bar); from `tablet` to under `desktop` a tablet: the menu is the `hover` icon rail whatever the saved mode (a `hidden` menu stays hidden); from `desktop` the wide layout. `side="end"` puts the menu on the end side (mirrored with logical properties, so right-to-left flips it again); the DOM and focus order do not change. `tabs` (from `navTabs(groups)`: the entries with `tabbar: true`) builds the phone tab bar from the same definition as the menu, `tabActive` is the current id, `tab-icon` draws an icon, `navigate` is a click; a `tabbar` slot replaces it. Slots: `brand` (scoped `variant`: `auto`, `mark`, `full`), `title`, `actions`, `status`, `tools`, `user`, `nav` (scoped `collapsed`), `rail` (above the foot, scoped `collapsed`), `notice` (a banner under the bar), default (the page), `footer` (under the page), `tabbar` (a `UiTabBar`, shown fixed to the bottom only below `breakpoint`, never when `bare`; the page gets room under it). Style with `--ui-shell-*` variables (see the catalog).
+The frame of every signed-in screen: one top bar and one menu that work together. Wide (from `breakpoint`, default 1024 px) the menu is a left rail with its own header (the brand), the entries and the foot (`UiNavFooter`: version and About, the collapse control); the bar has no menu button. Narrow, the rail becomes an off-canvas drawer opened by the menu button at the start of the bar, which shows the brand mark. The rail header and the bar have the same height and border, so the brand and the title sit on one line. Only one control toggles the menu per width: the bar's button when narrow, the rail's collapse control when wide. Bar, left to right: menu button (narrow), brand (narrow or `bare`), the `title` (a page title or breadcrumb; default: `title` as a paragraph, not a heading, the page keeps its own h1), the `actions` slot (page actions), the search button (`search`, emits `search`; open `UiCommandPalette` from it; `searchKeys` shows the shortcut), then `status` (sync, notifications), `tools` (quick language/theme) and `user` (`UiUserMenu`; with `userPlacement="menu"` it sits in the menu foot on desktop instead, and the slot gets `placement` and `collapsed`). Landmarks and focus order: two skip links first ("Skip to content" to `mainId`, "Skip to menu" to the current entry, opening the drawer first when the menu is one), then the bar (banner), the menu (a `group` named by `menuLabel` around the `nav`, which is the landmark), then `main` (focusable with the skip link or `focusMain`). The drawer: Esc and the scrim close it, focus moves in and returns to the button; it closes when `path` changes. While it is open, the skip link, the bar, `main` and the rest of the page are `inert`, so Tab stays in the drawer (its close button and Esc close it). A swipe on the open drawer towards its edge closes it too (the touch twin of the close button). Why 1024 px and not `UiNavDrawer`'s 768 px: the shell puts a rail and a full top bar (title, actions, search, status, account) side by side, which needs more width than a page with a bare drawer; set `breakpoint` for another split. The wide menu has four modes (`menu`: `full`, `compact` the icon rail, `hover`, `hidden`; the v1 names `expanded` and `rail` still work as aliases for one more minor version). `hover` keeps the icon rail in the page and widens it over the page, never pushing the content, when the pointer rests on it (open after 150 ms, close 300 ms after it left) or a keyboard focus enters it; its pin button (top of the widened menu) switches to `full`. `hidden` takes the menu out of the page and puts the menu button in the bar. Wide, that button reveals the full menu as an overlay that does not push or lock the page: hover (open after 150 ms, close 300 ms after the pointer left the button and the panel) or keyboard focus opens it, a click or tap toggles it (no hover on touch), Enter on a revealed panel keeps it open and moves in, Esc and a press outside close it, and no focus is trapped. Narrow it is the modal drawer. The mode is remembered in this browser under `persistKey` (key `ui.shell.<persistKey>.v2`; the v1 key is read once), in the store you pass as `prefs` (`ShellPrefsStore`, for example per user on a server), or controlled with `v-model:menu` (or the older `collapsed`, which knows only compact and full). The foot has the mode chooser (four radio buttons in a disclosure named "Menu: Compact"); the `[` key switches between the last two modes used (wide screens only). `bare` is the signed-out frame: no menu, the bar keeps the brand and the tools, and the title when you give a `title` or the `title` slot (so a narrow page can drop the menu and keep its heading). The page behind the bar is transparent: `--ui-shell-bg` colours the bar only, `--ui-shell-page-bg` the page (default transparent, so a gradient body shows and axe sees the real background). The footer shows the short version; its tooltip holds the full build stamp; `updateAvailable` puts a dot on its About row. A Vuetify app maps `--ui-shell-bg` and `--ui-shell-rail-bg` to its surface (`rgb(var(--v-theme-surface))`). `embedded` is for a framed preview inside another page: the bar, menu and main drop their page landmarks (banner, complementary, main) so the host page keeps its own. Add `RouteAnnouncer` yourself, it needs your route. `contentWidth` limits the page column: `full` (default), `reading` (`--ui-shell-reading-width`, 48rem) or `form` (`--ui-shell-form-width`, 36rem); an app sets it per route. The `notice` slot is in the grid under the bar and is not sticky: a sticky banner in it sticks at `top: 0` and slides under the sticky bar, so give it `top` = the bar height. Bands: `bands` (`{ tablet: 600, desktop: 1024 }`; `breakpoint` is the older name of `bands.desktop`). Under `tablet` it is a phone (the drawer and the tab bar); from `tablet` to under `desktop` a tablet: the menu is the `hover` icon rail whatever the saved mode (a `hidden` menu stays hidden); from `desktop` the wide layout. `side="end"` puts the menu on the end side (mirrored with logical properties, so right-to-left flips it again); the DOM and focus order do not change. `tabs` (from `navTabs(groups)`: the entries with `tabbar: true`) builds the phone tab bar from the same definition as the menu, `tabActive` is the current id, `tab-icon` draws an icon, `navigate` is a click; a `tabbar` slot replaces it. Slots: `brand` (scoped `variant`: `auto`, `mark`, `full`), `title`, `actions`, `status`, `tools`, `user`, `nav` (scoped `collapsed`), `rail` (above the foot, scoped `collapsed`), `notice` (a banner under the bar), default (the page), `footer` (under the page), `tabbar` (a `UiTabBar`, shown fixed to the bottom only below `breakpoint`, never when `bare`; the page gets room under it). Style with `--ui-shell-*` variables (see the catalog).
 
 Usage: `<UiAppShell>` (demo page: [UiAppShell, UiNavFooter](examples.md#uiappshell-uinavfooter)).
 
@@ -293,6 +293,7 @@ Requirements (each proved by a test):
 - R6: The hover rail widens after a short delay or at once for keyboard focus, and narrows again (`tests/shellModes.test.ts`)
 - R7: A tab bar slot is shown below the breakpoint only and never on a bare shell (`tests/tabBar.test.ts`)
 - R8: An embedded shell drops the page landmarks so the host page keeps its own (`tests/appShell.test.ts`)
+- R9: A swipe towards its edge closes the open drawer, as Escape and the close button do; the wide rail ignores it (`tests/appShell.test.ts`)
 
 Accessibility: Page landmarks with two skip links; the phone drawer makes the rest of the page inert; keyboard: Skip links first; Escape closes the drawer or a revealed menu; the left bracket key switches the last two menu modes.
 
@@ -3104,9 +3105,9 @@ Accessibility:
 - The help lists key caps as <kbd> in a description list, grouped under headings; texts come from uiShellConfigKey.
 - Keys are written 'mod+k', 'shift+/', '?'; mod is Cmd on macOS and Ctrl elsewhere, and the display follows.
 
-## UiConfirmDialog, UiConfirmHost, useConfirm
+## UiConfirmDialog, UiConfirmHost, useConfirm, UiNativeConfirmDialog
 
-A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target.
+A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. UiNativeConfirmDialog is the same question on a native <dialog>, for an app without Vuetify.
 
 ### UiConfirmDialog
 
@@ -3118,7 +3119,7 @@ Use instead of: `useConfirm()` when the dialog holds fields, shows `busy` work o
 
 Never combine with: `useConfirm()` for the same question (two dialogs would open); `useConfirm()` with `UiConfirmHost` is for a plain yes/no promise.
 
-Usage: `<UiConfirmDialog>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm)).
+Usage: `<UiConfirmDialog>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm, UiNativeConfirmDialog](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm-uinativeconfirmdialog)).
 
 **Why**
 
@@ -3169,7 +3170,7 @@ Mount once near the root of the app (inside `v-app`): it shows the question that
 
 Never combine with: a second `UiConfirmHost` for the same `createConfirm()` instance (the question would show twice).
 
-Usage: `<UiConfirmHost>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm)).
+Usage: `<UiConfirmHost>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm, UiNativeConfirmDialog](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm-uinativeconfirmdialog)).
 
 **Why**
 
@@ -3189,6 +3190,56 @@ Accessibility: WAI-ARIA APG modal dialog (through UiConfirmDialog); keyboard: En
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `confirm` | `Confirm \| undefined` |  |  |
+
+### UiNativeConfirmDialog
+
+A confirmation on a native `<dialog>`, for an app without Vuetify (a browser extension, a desktop shell): a `title`, a `message`, the `target` it acts on (own line, and part of the confirm button's accessible name: "Delete Report 12"), `confirmLabel`/`cancelLabel`. `v-model` is open. The focus and Esc rules are those of `UiConfirmDialog`: Enter in a field and Ctrl/Cmd+Enter confirm, Esc and a click outside cancel; a `destructive` or `warning` question focuses Cancel, otherwise the confirm button is focused. Emits `confirm` or `cancel` and closes through `v-model`. `busy` disables the buttons, marks the confirm button and blocks every way to close; `error` shows a message (role=alert); `closeOnConfirm` false keeps the dialog open after `confirm` so the app closes it. Slots: the default one holds more text or fields, `alt` extra actions before Cancel (give them `type="button"` and the class `ui-btn`), and `icon`, `cancel-icon` and `confirm-icon` an inline SVG for the title and the two buttons. Colours come from `--ui-surface`, `--ui-on-surface`, `--ui-confirm-primary-bg`, `--ui-confirm-primary-fg`, `--ui-danger`, `--ui-control-radius` and `--ui-scrim`.
+
+Use instead of: `UiConfirmDialog` in an app that does not use Vuetify.
+
+Use instead of: `window.confirm` or a hand-built `<dialog>` for a question before an action.
+
+Never combine with: `UiConfirmDialog` for the same question (two dialogs would open).
+
+Usage: `<UiNativeConfirmDialog>` (demo page: [UiConfirmDialog, UiConfirmHost, useConfirm, UiNativeConfirmDialog](examples.md#uiconfirmdialog-uiconfirmhost-useconfirm-uinativeconfirmdialog)).
+
+**Why**
+
+An app without Vuetify (a browser extension, a desktop shell) needs the same question as UiConfirmDialog, with the same safe focus and Esc rules, and would otherwise build its own dialog.
+
+Use it where Vuetify is not there. An app with Vuetify keeps `UiConfirmDialog`, which also has a typed confirmation
+value and a close guard; this one has neither until an app needs them.
+
+Requirements (each proved by a test):
+
+- R1: The confirm button's accessible name includes the target. (`tests/nativeConfirm.test.ts`)
+- R2: Focuses Cancel for a destructive or warning question and the confirm button otherwise. (`tests/nativeConfirm.test.ts`)
+- R3: While busy the buttons are disabled and neither Escape nor a click outside closes it. (`tests/nativeConfirm.test.ts`)
+- R4: Escape and a click on the backdrop cancel, and focus returns to the opener. (`e2e/native-dialog.spec.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog on a native dialog element, error in an alert region; keyboard: Enter or Ctrl+Enter confirms, Escape cancels.
+
+Rejected alternatives:
+
+- A renderer switch inside UiConfirmDialog: It would keep the Vuetify import in the module graph of an app that has no Vuetify.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `title` | `string \| undefined` |  |  |
+| `message` | `string \| undefined` |  |  |
+| `target` | `string \| undefined` |  |  |
+| `confirm-label` | `string \| undefined` |  |  |
+| `cancel-label` | `string \| undefined` |  |  |
+| `destructive` | `boolean` | `false` |  |
+| `warning` | `boolean` | `false` |  |
+| `busy` | `boolean` | `false` |  |
+| `error` | `string \| undefined` |  |  |
+| `close-on-confirm` | `boolean` | `true` |  |
+| `model-value` | `boolean` | `false` | yes |
+
+Events: `confirm`, `cancel`, `update:modelValue`
+
+Slots: `icon`, `default`, `alt`, `cancel-icon`, `confirm-icon`
 
 Keyboard:
 

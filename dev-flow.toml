@@ -1,4 +1,38 @@
 # This repo's development flow (HQ practices/dev-flow.md, "dev-flow.toml"). The tiers are in AGENTS.md.
 
 kind = "library"
-tool = "0.3.2" # the checker (`tierline check`), the same pin as the `dev-flow` hook
+tool = "0.5.0" # the checker (`tierline check`), the same pin as the `dev-flow` hook
+
+# Zones (HQ practices/gate-tiers.md, "Zones and periodic tiers"). Shadow: every hook still runs at landing.
+# `mode = "enforce"` needs a Gate-change commit, the maintainer's yes, and a release that reads the periodic record.
+[select]
+unmapped = "run" # a path in no zone runs every zoned hook
+mode = "shadow"
+
+[select.zones.vitest]
+hooks = ["vitest", "vue-tsc"]
+# `needs` wins over `safe`: the files under docs/, scripts/ and the top-level *.md that tests read are listed here.
+needs = [
+    "^(src|demo|e2e|skills|brand|\\.github)/",
+    "^scripts/release/",
+    "^tests/.*\\.(ts|vue|json|html|svg)$",
+    "^(package\\.json|pnpm-lock\\.yaml|pnpm-workspace\\.yaml|tsconfig\\.json|vitest\\.config\\.ts)$",
+    "^(CHANGELOG|DESIGN|README)\\.md$",
+    "^docs/(components\\.(md|json)|examples\\.md|ux-checklist\\.md|why\\.schema\\.json)$",
+]
+safe = [
+    "^docs/",
+    "^[^/]+\\.md$",
+    "^(scripts|just)/",
+    "^tests/.*\\.py$",
+    "^(justfile|pyproject\\.toml|uv\\.lock|needs\\.yaml|LICENSE|NOTICE)$",
+]
+
+# T4: nightly.yml runs every job of check.yml, so vitest and vue-tsc (`checks`) too. A release is also refused without
+# a full `just q-check` pass of its tree (release.sh, `just q-gate-cached`).
+[periodic.nightly]
+command = "gh workflow run nightly.yml --ref main"
+cadence = "daily"
+max-age = 172800
+blocks = "release"
+covers = ["vitest", "vue-tsc"]

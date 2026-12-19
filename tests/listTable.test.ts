@@ -340,6 +340,16 @@ describe("UiListPaging", () => {
     expect((await axe.run(wrapper.get("[data-testid=list-paging]").element, axeOptions)).violations).toEqual([]);
   });
 
+  it("pages mode: a click on another page number shows that page", async () => {
+    localStorage.clear();
+    const { wrapper, list } = await setup(tableList("test.table.click"), make(10), { total: 30 });
+    await wrapper.get('[data-testid=list-paging] [aria-label="Page 3"]').trigger("click");
+    await flushPromises();
+    expect(list.query.page).toBe(3);
+    expect(list.range.value).toEqual({ offset: 20, limit: 10 });
+    expect(wrapper.get("[data-testid=list-paging] [aria-current=page]").text()).toBe("3");
+  });
+
   it("load more mode: the button grows the range, the count is announced, the mode is remembered", async () => {
     localStorage.clear();
     const { wrapper, list } = await setup(tableList("test.table.more"), make(10), { total: 25 });

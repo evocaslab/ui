@@ -25,7 +25,7 @@ consumers: ["a consumer app"]
 static_twin: none
 alternatives_rejected: []
 sources:
-  - docs/changelog/2026-11-02-selection-avatar.md
+  - docs/changelog/2026-11-archive.md
 ---
 
 Use it above a list whose rows can be selected for a bulk action. Do not use it where there is nothing to do with

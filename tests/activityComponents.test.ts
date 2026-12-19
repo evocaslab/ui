@@ -6,6 +6,7 @@ import { h, nextTick, ref } from "vue";
 
 import { activityText, UiActivityLog, UiStatusBar } from "../src";
 import type { ActivityEntry, StatusBarItem } from "../src";
+import { UiCopyButton, UiLoadSection } from "../src/activity";
 import { axeOptions, cleanup, mountAttached } from "./helpers";
 
 afterEach(() => {
@@ -24,6 +25,32 @@ const ENTRIES: ActivityEntry[] = [
 
 const mountLog = (props: Record<string, unknown> = {}) => mountAttached(UiActivityLog, { props: { entries: ENTRIES, locale: "en-GB", ...props } });
 const messages = (w: ReturnType<typeof mountLog>): string[] => w.findAll(".ui-activity__message").map((m) => m.text());
+
+it("expands and copies inline error details without retrying the load", async () => {
+  const writeText = vi.fn(async () => {});
+  Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+  const detail = "Request 42\nHTTP 503";
+  const w = mountAttached(UiLoadSection, {
+    props: { pending: false, label: "Inbox", error: "Could not load messages" },
+    slots: {
+      hint: () => h("details", [
+        h("summary", "Technical details"),
+        h("pre", detail),
+        h(UiCopyButton, { value: detail, label: "technical details", text: "Copy", showError: true }),
+      ]),
+    },
+  });
+  expect(w.attributes("role")).toBe("alert");
+  expect(w.get("p").text()).toBe("Could not load messages");
+  expect(w.get("details").attributes("open")).toBeUndefined();
+  await w.get("summary").trigger("click");
+  expect(w.get("details").attributes("open")).toBeDefined();
+  expect(w.get("pre").text()).toBe(detail);
+  await w.get("details button").trigger("click");
+  expect(writeText).toHaveBeenCalledWith(detail);
+  expect(w.emitted("retry")).toBeUndefined();
+  expect((await axe.run(w.element as HTMLElement, axeOptions)).violations).toEqual([]);
+});
 
 describe("UiActivityLog", () => {
   it("lists the entries newest first in an ordered list, sorted by time", () => {
