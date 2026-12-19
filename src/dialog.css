@@ -17,6 +17,8 @@
 .ui-dialog .v-card > .v-card-text,
 .ui-dialog .v-card > form > .v-card-text {
   padding-top: 16px;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 .ui-dialog-title--movable {
   cursor: move;

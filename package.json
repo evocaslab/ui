@@ -58,6 +58,7 @@
       "default": "./src/map/index.ts"
     },
     "./focus.css": "./src/focus.css",
+    "./scrollbar.css": "./src/scrollbar.css",
     "./static/language-picker.js": "./src/static/language-picker.js",
     "./static/language-picker.css": "./src/static/language-picker.css",
     "./static/chart.js": "./src/static/chart.js",

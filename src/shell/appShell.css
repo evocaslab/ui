@@ -1,3 +1,5 @@
+@import "../scrollbar.css";
+
 /* UiAppShell. Variables (all optional): --ui-shell-rail-w (14.5rem), --ui-shell-rail-w-collapsed (4.25rem), --ui-shell-bar-h (3.5rem), --ui-shell-h (100vh),
    --ui-shell-gutter, --ui-shell-bg (bar), --ui-shell-page-bg, --ui-shell-rail-bg, --ui-shell-border. */
 .ui-shell {
@@ -57,7 +59,7 @@
   box-sizing: border-box; display: flex; align-items: center; flex: none; min-height: var(--ui-shell-bar-h); padding: 0 0.75rem;
   border-bottom: 1px solid var(--ui-shell-border-color);
 }
-.ui-shell__rail-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0.5rem; }
+.ui-shell__rail-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 0.5rem; }
 .ui-shell__rail-foot { display: flex; flex-direction: column; gap: 0.25rem; flex: none; padding: 0.5rem; border-top: 1px solid var(--ui-shell-border-color); }
 
 /* Narrow, or wide with the menu hidden (`--drawer`): the rail is an off-canvas drawer. */
