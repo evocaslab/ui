@@ -1,5 +1,4 @@
-// The screenshot baselines of pins-phone, shell-matrix and the filled-fields shots are drawn with the page's own
-// `Roboto, sans-serif`. Chromium renders that as Liberation Sans on the CI image (`fonts-liberation`, needs.yaml) and
+// The clip of the filled-fields shots is measured with the page's own `Roboto, sans-serif`, before `visual.css` applies. Chromium renders that as Liberation Sans on the CI image (`fonts-liberation`, needs.yaml) and
 // as another font, for example DejaVu Sans, on a machine without it, which fails them as unreadable pixel diffs.
 // `fc-match sans-serif` does not show the difference, so ask Chromium which font it really uses.
 import { expect, type Page } from "@playwright/test";
