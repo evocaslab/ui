@@ -66,6 +66,7 @@
     "./static/parts.js": "./src/static/parts.js",
     "./static/parts.css": "./src/static/parts.css",
     "./static/tokens.css": "./src/static/tokens.css",
+    "./static/layout.css": "./src/static/layout.css",
     "./static/ui.js": "./src/static/ui.js",
     "./static/ui.css": "./src/static/ui.css",
     "./static/manifest.json": "./src/static/manifest.json",
