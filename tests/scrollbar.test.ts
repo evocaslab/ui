@@ -15,13 +15,24 @@ describe("shared scrollbar styling", () => {
     expect(read("src/shell/appShell.css")).toContain('@import "../scrollbar.css";');
   });
 
-  it("defines scrollbar tokens and syncs color-scheme with data-theme and prefers-color-scheme", () => {
+  it("defines scrollbar tokens and syncs color-scheme with data-theme only", () => {
     expect(scrollbarCss).toContain("--ui-scroll-thumb:");
     expect(scrollbarCss).toContain("--ui-scroll-thumb-hover:");
     expect(scrollbarCss).toContain("--ui-scroll-track:");
-    expect(scrollbarCss).toMatch(/\[data-theme="light"\][\s\S]*?color-scheme:\s*light;/u);
-    expect(scrollbarCss).toMatch(/@media\s*\(prefers-color-scheme:\s*dark\)[\s\S]*?:root:not\(\[data-theme="light"\]\)[\s\S]*?color-scheme:\s*dark;/u);
-    expect(scrollbarCss).toMatch(/\[data-theme="dark"\][\s\S]*?color-scheme:\s*dark;/u);
+    expect(scrollbarCss).toMatch(/:where\(\[data-theme="light"\]\)\s*\{\s*color-scheme:\s*light;/u);
+    expect(scrollbarCss).toMatch(/:where\(\[data-theme="dark"\]\)\s*\{\s*color-scheme:\s*dark;/u);
+    // A page without data-theme keeps the scheme it declares itself.
+    expect(scrollbarCss.match(/color-scheme:/gu)).toHaveLength(2);
+  });
+
+  it("sets the standard properties only where ::-webkit-scrollbar is missing, or Chromium drops the pill", () => {
+    const guarded = /@supports not selector\(::-webkit-scrollbar\)\s*\{\s*\*\s*\{([^}]*)\}/u.exec(scrollbarCss)?.[1] ?? "";
+    expect(guarded).toContain("scrollbar-color:");
+    expect(scrollbarCss.match(/scrollbar-(?:color|width):/gu)).toHaveLength(2);
+  });
+
+  it("keeps the system scrollbar in forced colours", () => {
+    expect(scrollbarCss).toMatch(/@media\s*\(forced-colors:\s*none\)\s*\{[\s\S]*::-webkit-scrollbar-thumb/u);
   });
 
   it("styles standard and webkit scrollbars as a 10px pill without arrow buttons and with hover/active contrast", () => {

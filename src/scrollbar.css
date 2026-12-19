@@ -1,72 +1,64 @@
 /*
  * Shared light/dark scrollbar styling and inner scroll container helpers.
- * Import once per app (`import "@evocaslab/ui/scrollbar.css"`), or via `theme.css` / `appShell.css`.
+ * Comes with `theme.css` and `appShell.css`; alone it is the `./scrollbar.css` entry of the package (once per app).
  * Tokens (all optional):
  *   --ui-scroll-thumb         resting thumb colour (follows --ui-ink / CanvasText)
  *   --ui-scroll-thumb-hover   higher-contrast thumb colour on :hover and :active
  *   --ui-scroll-track         track background (transparent by default)
+ * `color-scheme` follows <html data-theme> (useTheme sets it); a page without the attribute keeps its own scheme.
+ * Every selector has no specificity of its own, so an app's rule wins.
  */
-:root,
-[data-theme="light"] {
+:where([data-theme="light"]) {
   color-scheme: light;
-  --ui-scroll-thumb: color-mix(in srgb, var(--ui-ink, CanvasText) 24%, transparent);
-  --ui-scroll-thumb-hover: color-mix(in srgb, var(--ui-ink, CanvasText) 42%, transparent);
+}
+
+:where([data-theme="dark"]) {
+  color-scheme: dark;
+}
+
+:where(:root, [data-theme]) {
+  --ui-scroll-thumb: color-mix(in srgb, var(--ui-ink, CanvasText) 28%, transparent);
+  --ui-scroll-thumb-hover: color-mix(in srgb, var(--ui-ink, CanvasText) 48%, transparent);
   --ui-scroll-track: transparent;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --ui-scroll-thumb: color-mix(in srgb, var(--ui-ink, CanvasText) 28%, transparent);
-    --ui-scroll-thumb-hover: color-mix(in srgb, var(--ui-ink, CanvasText) 48%, transparent);
+/* Forced colours keep the system scrollbar. */
+@media (forced-colors: none) {
+  /* Firefox. Chromium ignores every ::-webkit-scrollbar rule once these properties are set, so they are only for
+     browsers without the pseudo-elements. */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--ui-scroll-thumb) var(--ui-scroll-track);
+    }
   }
-}
 
-:root[data-theme="dark"],
-[data-theme="dark"] {
-  color-scheme: dark;
-  --ui-scroll-thumb: color-mix(in srgb, var(--ui-ink, CanvasText) 28%, transparent);
-  --ui-scroll-thumb-hover: color-mix(in srgb, var(--ui-ink, CanvasText) 48%, transparent);
-}
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
 
-:root,
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--ui-scroll-thumb) var(--ui-scroll-track);
-}
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: var(--ui-scroll-track);
+  }
 
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
 
-::-webkit-scrollbar-track,
-::-webkit-scrollbar-corner {
-  background: var(--ui-scroll-track);
-}
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--ui-scroll-thumb);
+    background-clip: content-box;
+    border: 2px solid transparent;
+    border-radius: 999px;
+  }
 
-::-webkit-scrollbar-button {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: var(--ui-scroll-thumb);
-  background-clip: content-box;
-  border: 2px solid transparent;
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover,
-::-webkit-scrollbar-thumb:active {
-  background-color: var(--ui-scroll-thumb-hover);
-}
-
-@media (forced-colors: active) {
-  :root,
-  * {
-    scrollbar-color: auto;
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--ui-scroll-thumb-hover);
   }
 }
 

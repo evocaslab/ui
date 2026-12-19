@@ -9,9 +9,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Added
 
 - Shared light/dark scrollbar styling (`@evocaslab/ui/scrollbar.css`, also imported by `theme.css` and `appShell.css`)
-  with `--ui-scroll-thumb`, `--ui-scroll-thumb-hover` and `--ui-scroll-track` tokens, `color-scheme` synced with
-  `data-theme`, `.ui-scroll` / `.ui-scroll--stable` helpers, and `overscroll-behavior: contain` (plus
-  `scrollbar-gutter: stable` where appropriate) on inner scroll containers.
+  with `--ui-scroll-thumb`, `--ui-scroll-thumb-hover` and `--ui-scroll-track` tokens (also in
+  `static/tokens.css`), `color-scheme` synced with `data-theme`, `.ui-scroll` / `.ui-scroll--stable` helpers, and
+  `overscroll-behavior: contain` (plus `scrollbar-gutter: stable` where appropriate) on inner scroll containers. The
+  scrollbar rules are page-wide for an app that imports the theme switch or the app shell.
 
 ### Fixed
 

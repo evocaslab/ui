@@ -20,8 +20,8 @@
   --ui-shadow-raised: 0 2px 8px rgb(0 0 0 / 20%);
   --ui-shadow-overlay: 0 4px 16px rgb(0 0 0 / 25%);
   --ui-scrim: rgb(0 0 0 / 50%);
-  --ui-scroll-thumb: color-mix(in srgb, var(--ui-ink) 24%, transparent);
-  --ui-scroll-thumb-hover: color-mix(in srgb, var(--ui-ink) 42%, transparent);
+  --ui-scroll-thumb: color-mix(in srgb, var(--ui-ink) 28%, transparent);
+  --ui-scroll-thumb-hover: color-mix(in srgb, var(--ui-ink) 48%, transparent);
   --ui-scroll-track: transparent;
   --focus-ring: 2px solid var(--ui-focus);
   --focus-offset: 2px;
@@ -40,8 +40,6 @@
     --ui-on-primary: #2b1a00;
     --ui-primary-text: #ffd28a;
     --ui-focus: #edeff8;
-    --ui-scroll-thumb: color-mix(in srgb, var(--ui-ink) 28%, transparent);
-    --ui-scroll-thumb-hover: color-mix(in srgb, var(--ui-ink) 48%, transparent);
   }
 }
 
@@ -57,8 +55,6 @@
   --ui-on-primary: #2b1a00;
   --ui-primary-text: #ffd28a;
   --ui-focus: #edeff8;
-  --ui-scroll-thumb: color-mix(in srgb, var(--ui-ink) 28%, transparent);
-  --ui-scroll-thumb-hover: color-mix(in srgb, var(--ui-ink) 48%, transparent);
 }
 
 :root[data-theme="light"] {

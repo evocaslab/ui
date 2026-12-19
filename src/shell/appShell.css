@@ -92,6 +92,8 @@
 .ui-shell:not(.ui-shell--drawer) .ui-shell__nav { grid-area: rail; border-inline-end: 1px solid var(--ui-shell-border-color); background: var(--ui-shell-rail-bg, color-mix(in srgb, CanvasText 4%, Canvas)); }
 .ui-shell:not(.ui-shell--drawer) .ui-shell__rail { position: sticky; top: 0; height: var(--ui-shell-h, 100vh); min-height: 0; }
 .ui-shell--collapsed:not(.ui-shell--narrow) .ui-shell__rail-head { justify-content: center; padding-inline: 0; }
+/* The icon rail has no width to spare for a reserved gutter. */
+.ui-shell--collapsed:not(.ui-shell--narrow) .ui-shell__rail-body { scrollbar-gutter: auto; }
 /* Hover mode: the icon rail stays in the page; resting on it or focusing it widens it over the page (no push). */
 .ui-shell--peek:not(.ui-shell--drawer) .ui-shell__rail {
   z-index: 40; width: var(--ui-shell-rail-w, 14.5rem); margin-inline-end: calc(var(--ui-shell-rail-w-collapsed, 4.25rem) - var(--ui-shell-rail-w, 14.5rem));
