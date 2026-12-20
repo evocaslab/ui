@@ -59,10 +59,23 @@ describe("brand logo legibility", () => {
     expect(contrast(darkTile, DARK_PAGE)).toBeGreaterThanOrEqual(3);
   });
 
-  it("the README picks the logo by colour scheme and motion preference", () => {
+  it("the README shows one absolute PNG, which registry pages can display", () => {
     const readme = readFileSync(resolve(process.cwd(), "README.md"), "utf8");
-    expect(readme).toContain('media="(prefers-color-scheme: dark)" srcset="brand/logo-full-en-dark.svg"');
-    expect(readme).toContain('media="(prefers-reduced-motion: no-preference)" srcset="brand/logo-animated.svg"');
-    expect(readme).toContain('<img src="brand/logo-full-en.svg"');
+    const url = "https://raw.githubusercontent.com/evocaslab/ui/main/brand/logo-readme.png";
+    expect(readme).toContain(`<img src="${url}"`);
+    expect(readme).not.toContain("<source");
+    const png = readFileSync(resolve(process.cwd(), "brand", "logo-readme.png"));
+    expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
+  });
+
+  it("the README logo source carries its own white background, so it reads on a dark page too", () => {
+    const svg = read("logo-readme.svg");
+    const [background = "", tile = ""] = fills(svg, "rect");
+    const [bigText = "", tagline = ""] = fills(svg, "text");
+    expect(background).toBe(LIGHT_PAGE);
+    expect(contrast(background, DARK_PAGE)).toBeGreaterThanOrEqual(3);
+    expect(contrast(bigText, background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tagline, background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tile, background)).toBeGreaterThanOrEqual(3);
   });
 });
