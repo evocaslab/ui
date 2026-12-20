@@ -175,10 +175,33 @@ that scroll on their own. The site's stylesheet, linked after it, sets its conta
 A site keeps its own colours and components. It vendors the file with a header naming the source commit and checks
 offline that the copy is unchanged.
 
+## `code.css`
+
+The code blocks of the documentation sites: surface, border, language label and Pygments token colours, light and dark
+(the OS, or `<html data-theme>`). Link it after `ui.css`, and load `ui.js` for the copy button.
+
+```html
+<div class="code">
+  <div class="code-bar">
+    <span>Shell</span>
+    <ui-copy data-target="#code-1">
+      <button type="button" aria-label="Copy the Shell code">
+        <span data-when="idle">Copy</span><span data-when="copied" role="status">Copied</span
+        ><span data-when="failed" role="status">Not copied: select the text</span>
+      </button>
+    </ui-copy>
+  </div>
+  <pre tabindex="0"><code id="code-1">…Pygments HtmlFormatter(nowrap=True) output…</code></pre>
+</div>
+```
+
+The token classes are Pygments' short ones (shell, YAML, TOML, JSON and the common keyword, string, number and comment
+classes). A site with its own palette sets the `--code-*` variables on `.code` (both themes) and checks contrast.
+
 ## Pin and check a vendored copy
 
 `@evocaslab/ui/static/manifest.json` lists the sha256 and byte size of `ui.js`, `ui.css`, `language-picker.js`,
-`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css`, `tokens.css` and `layout.css` at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
+`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css`, `tokens.css`, `layout.css` and `code.css` at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
 `just release-static-manifest` regenerates it (`check` fails when stale); `tests/staticManifest.test.ts` fails in the
 gate when a static file changed without it. Before the element is defined, `ui-copy:not(:defined)` stays hidden (a copy
 button does nothing without script).
