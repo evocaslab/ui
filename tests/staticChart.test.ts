@@ -65,6 +65,10 @@ describe("static chart: build", () => {
     expect(source).not.toMatch(/^\s*(import|export)\b|\?\.|\?\?|\.replaceAll\(|\.at\(|structuredClone/m);
   });
 
+  it("sets no markup with innerHTML (the SVG is parsed with DOMParser)", () => {
+    expect(source).not.toMatch(/\.innerHTML\s*=/);
+  });
+
   it(`stays under ${String(MAX_BYTES)} bytes`, () => {
     expect(Buffer.byteLength(source)).toBeLessThan(MAX_BYTES);
   });
@@ -77,6 +81,15 @@ describe("static chart: element", () => {
     expect(host.querySelectorAll(".ui-chart__btn[aria-pressed]")).toHaveLength(2);
     expect(host.querySelector(".ui-chart-area")?.getAttribute("role")).toBe("application");
     expect(host.querySelector("table")).not.toBeNull();
+  });
+
+  it("redraws the SVG as real SVG nodes and draws the focus ring in the overlay", () => {
+    const host = mount();
+    const svg = host.querySelector("[data-ui-chart-plot] svg");
+    expect(svg?.namespaceURI).toBe("http://www.w3.org/2000/svg");
+    host.querySelector<HTMLElement>(".ui-chart-area")?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
+    const ring = host.querySelector(".ui-chart-area circle[r='9']");
+    expect(ring?.namespaceURI).toBe("http://www.w3.org/2000/svg");
   });
 
   it("moves along a series with the arrow keys and reads the point out", () => {
