@@ -59,6 +59,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   header and save states. The README now says that the auth card and sign-in flow need Vuetify.
 - Plain Vue apps can import `UiTabs`, `UiAboutPanel`, `UiLoadSection`, `UiErrorSnack` and their prop types
   from `@evocaslab/ui/activity` without installing Vuetify or vue-router.
+### Security
+
+- `static/chart.js`: the redrawn chart SVG and the focus overlay are parsed with `DOMParser` and imported as nodes, no
+  longer set with `innerHTML` (CodeQL `js/xss-through-dom`).
 
 ## [0.69.3] - 2026-12-17
 
