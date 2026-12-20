@@ -4,9 +4,7 @@
 
 <p align="center">
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="brand/logo-animated.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="brand/logo-full-en-dark.svg">
-  <img src="brand/logo-full-en.svg" alt="ui: shared Vue components" height="64">
+  <img src="https://raw.githubusercontent.com/evocaslab/ui/main/brand/logo-readme.png" alt="ui: shared Vue components" height="80">
 </picture>
 </p>
 
