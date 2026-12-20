@@ -14,7 +14,7 @@
   --code-comment: #4b5d55;
   margin-block: 1rem;
   border: 1px solid var(--code-line);
-  border-radius: 0.5rem;
+  border-radius: var(--ui-control-radius, 0.5rem);
   overflow: hidden;
   background: var(--code-bg);
   color: var(--code-ink);
