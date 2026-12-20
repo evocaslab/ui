@@ -1,5 +1,7 @@
 // Shell v2 slice 2 (B-261204-shell-menu-modes-and-prefs): the four menu modes, the hover overlay and its pin, the foot's
 // mode chooser, the `[` key, the aliases, and the remembered preferences.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { flushPromises } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -135,32 +137,101 @@ describe("hover mode", () => {
 });
 
 describe("the foot's mode chooser", () => {
-  it("is a disclosure named for the mode, with four radio buttons, and replaces the collapse row", async () => {
+  it("has a direct collapse/expand toggle and a mode picker with icons, descriptions, and active state", async () => {
     const wrapper = mountShell();
     expect(wrapper.find("[data-testid=nav-toggle]").exists()).toBe(false);
+    const toggle = wrapper.get("[data-testid=nav-mode-toggle]");
+    expect(toggle.attributes()).toMatchObject({ "aria-expanded": "true", "aria-label": "Collapse the menu" });
+
     const button = wrapper.get("[data-testid=nav-mode]");
     expect(button.attributes()).toMatchObject({ "aria-expanded": "false", "aria-label": "Menu: Full" });
     await button.trigger("click");
     expect(button.attributes("aria-expanded")).toBe("true");
-    const radios = wrapper.findAll("[data-testid=nav-mode-group] input[type=radio]");
-    expect(radios.map((radio) => (radio.element as HTMLInputElement).value)).toEqual(["full", "compact", "hover", "hidden"]);
-    expect((wrapper.get("[data-testid=nav-mode-full]").element as HTMLInputElement).checked).toBe(true);
+    const radios = wrapper.findAll("[data-testid=nav-mode-group] [role=radio]");
+    expect(radios.map((radio) => radio.attributes("data-testid"))).toEqual([
+      "nav-mode-full",
+      "nav-mode-compact",
+      "nav-mode-hover",
+      "nav-mode-hidden",
+    ]);
+    expect(wrapper.get("[data-testid=nav-mode-full]").attributes("aria-checked")).toBe("true");
+    expect(wrapper.get("[data-testid=nav-mode-full]").classes()).toContain("ui-nav-footer__choice--active");
     expect(wrapper.get("[data-testid=nav-mode-group]").attributes("role")).toBe("radiogroup");
+    expect(wrapper.get("[data-testid=nav-mode-group]").text()).toContain("Expands on hover");
   });
 
-  it("picking a mode applies it, emits update:menu and names the new mode; Esc closes and returns the focus", async () => {
+  it("direct toggle switches between full and compact in one click and persists", async () => {
     const onMenu = vi.fn();
     const wrapper = mountShell({ "onUpdate:menu": onMenu });
+    await wrapper.get("[data-testid=nav-mode-toggle]").trigger("click");
+    expect(onMenu).toHaveBeenLastCalledWith("compact");
+    expect(wrapper.get(".ui-shell").classes()).toContain("ui-shell--collapsed");
+    expect(wrapper.get("[data-testid=nav-mode-toggle]").attributes()).toMatchObject({ "aria-expanded": "false", "aria-label": "Expand the menu" });
+    expect(localStorage.getItem("ui.shell.nav.v2")).toBe('{"mode":"compact","side":"start"}');
+    await wrapper.get("[data-testid=nav-mode-toggle]").trigger("click");
+    expect(onMenu).toHaveBeenLastCalledWith("full");
+    expect(wrapper.get(".ui-shell").classes()).not.toContain("ui-shell--collapsed");
+  });
+
+  it("picking a mode applies it, closes the popover, emits update:menu and names the new mode; Esc closes and returns focus", async () => {
+    const onMenu = vi.fn();
+    const wrapper = mountShell({ "onUpdate:menu": onMenu });
+    const button = wrapper.get("[data-testid=nav-mode]").element as HTMLElement;
     await wrapper.get("[data-testid=nav-mode]").trigger("click");
-    await wrapper.get("[data-testid=nav-mode-hover]").trigger("change");
+    await wrapper.get("[data-testid=nav-mode-hover]").trigger("click");
+    await nextTick();
     expect(onMenu).toHaveBeenCalledWith("hover");
     expect(wrapper.get(".ui-shell").classes()).toContain("ui-shell--hover");
     expect(wrapper.get("[data-testid=nav-mode]").attributes("aria-label")).toBe("Menu: Hover");
-    const button = wrapper.get("[data-testid=nav-mode]").element as HTMLElement;
+    expect(wrapper.get("[data-testid=nav-mode]").attributes("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(button);
+
+    await wrapper.get("[data-testid=nav-mode]").trigger("click");
+    await nextTick();
     (wrapper.get("[data-testid=nav-mode-hover]").element as HTMLElement).focus();
     await wrapper.get("[data-testid=nav-mode-group]").trigger("keydown", { key: "Escape" });
     expect(wrapper.get("[data-testid=nav-mode]").attributes("aria-expanded")).toBe("false");
     expect(document.activeElement).toBe(button);
+  });
+
+  it("supports Arrow, Home, and End keyboard navigation inside the mode picker without closing on arrow movement", async () => {
+    const wrapper = mountShell();
+    await wrapper.get("[data-testid=nav-mode]").trigger("click");
+    await nextTick();
+    const full = wrapper.get("[data-testid=nav-mode-full]").element as HTMLElement;
+    const compact = wrapper.get("[data-testid=nav-mode-compact]").element as HTMLElement;
+    const hidden = wrapper.get("[data-testid=nav-mode-hidden]").element as HTMLElement;
+    expect(document.activeElement).toBe(full);
+    await wrapper.get("[data-testid=nav-mode-group]").trigger("keydown", { key: "ArrowDown" });
+    expect(document.activeElement).toBe(compact);
+    expect(wrapper.get("[data-testid=nav-mode]").attributes("aria-expanded")).toBe("true");
+    await wrapper.get("[data-testid=nav-mode-group]").trigger("keydown", { key: "End" });
+    expect(document.activeElement).toBe(hidden);
+    await wrapper.get("[data-testid=nav-mode-group]").trigger("keydown", { key: "Home" });
+    expect(document.activeElement).toBe(full);
+    await wrapper.get("[data-testid=nav-mode-group]").trigger("keydown", { key: "ArrowUp" });
+    expect(document.activeElement).toBe(hidden);
+  });
+
+  it("closes the popover on an outside pointerdown so it never stays stuck open", async () => {
+    const wrapper = mountShell();
+    await wrapper.get("[data-testid=nav-mode]").trigger("click");
+    expect(wrapper.get("[data-testid=nav-mode]").attributes("aria-expanded")).toBe("true");
+    wrapper.get(".ui-shell__main").element.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    await nextTick();
+    expect(wrapper.get("[data-testid=nav-mode]").attributes("aria-expanded")).toBe("false");
+  });
+
+  it("omits Hover on touch-only devices (hover: none) unless hover is already active", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(hover: none)", addEventListener() {}, removeEventListener() {} }));
+    const wrapper = mountShell();
+    await wrapper.get("[data-testid=nav-mode]").trigger("click");
+    expect(wrapper.find("[data-testid=nav-mode-hover]").exists()).toBe(false);
+    expect(wrapper.findAll("[data-testid=nav-mode-group] [role=radio]")).toHaveLength(3);
+    cleanup();
+    const withHover = mountShell({ menu: "hover" });
+    await withHover.get("[data-testid=nav-mode]").trigger("click");
+    expect(withHover.find("[data-testid=nav-mode-hover]").exists()).toBe(true);
   });
 
   it("hidden mode still has the chooser in its drawer, so the user can come back; narrow has none", async () => {
@@ -170,6 +241,14 @@ describe("the foot's mode chooser", () => {
     cleanup();
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query !== "", addEventListener() {}, removeEventListener() {} }));
     expect(mountShell().find("[data-testid=nav-mode]").exists()).toBe(false);
+  });
+
+  it("respects reduced motion for shell transitions and anchors the end-side chooser to the end edge", () => {
+    const appShellCss = readFileSync(resolve(process.cwd(), "src/shell/appShell.css"), "utf8");
+    const navCss = readFileSync(resolve(process.cwd(), "src/nav/nav.css"), "utf8");
+    expect(appShellCss).toContain("transition: grid-template-columns 0.2s ease");
+    expect(appShellCss).toContain(".ui-shell, .ui-shell__rail { transition: none; }");
+    expect(navCss).toContain(".ui-shell--end .ui-nav-footer__chooser { inset-inline-start: auto; inset-inline-end: 0; }");
   });
 
   it("passes axe, open", async () => {
@@ -190,7 +269,7 @@ describe("the [ key", () => {
     await nextTick();
     expect(wrapper.get("[data-testid=nav-mode]").attributes("aria-label")).toBe("Menu: Full");
     await wrapper.get("[data-testid=nav-mode]").trigger("click");
-    await wrapper.get("[data-testid=nav-mode-hover]").trigger("change");
+    await wrapper.get("[data-testid=nav-mode-hover]").trigger("click");
     key({ key: "[" });
     await nextTick();
     expect(wrapper.get("[data-testid=nav-mode]").attributes("aria-label")).toBe("Menu: Full");
@@ -210,7 +289,7 @@ describe("remembered preferences", () => {
   it("remembers the mode in the browser under ui.shell.<key>.v2 and restores it after a reload", async () => {
     const first = mountShell({ persistKey: "app" });
     await first.get("[data-testid=nav-mode]").trigger("click");
-    await first.get("[data-testid=nav-mode-compact]").trigger("change");
+    await first.get("[data-testid=nav-mode-compact]").trigger("click");
     expect(localStorage.getItem("ui.shell.app.v2")).toBe('{"mode":"compact","side":"start"}');
     cleanup();
     expect(mountShell({ persistKey: "app" }).get(".ui-shell").classes()).toContain("ui-shell--collapsed");
@@ -227,7 +306,7 @@ describe("remembered preferences", () => {
     await flushPromises();
     expect(wrapper.get(".ui-shell").classes()).toContain("ui-shell--hover");
     await wrapper.get("[data-testid=nav-mode]").trigger("click");
-    await wrapper.get("[data-testid=nav-mode-hidden]").trigger("change");
+    await wrapper.get("[data-testid=nav-mode-hidden]").trigger("click");
     await flushPromises();
     expect(writes).toEqual([{ mode: "hidden", side: "start" }]);
   });

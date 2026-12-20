@@ -19,6 +19,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `overscroll-behavior: contain` (plus `scrollbar-gutter: stable` where appropriate) on inner scroll containers. The
   scrollbar rules are page-wide for an app that imports the theme switch or the app shell.
 
+### Changed
+
+- `UiNavFooter` / `UiAppShell`: the sidebar menu mode switcher now pairs a one-click collapse/expand toggle with a mode
+  picker (icons, short descriptions, active highlight, arrow-key navigation, click-outside dismissal, and hiding
+  `Hover` on touch-only `(hover: none)` devices), and `UiAppShell` transitions rail width and peek states smoothly
+  while cancelling stale hover timers on mode changes.
+
 ### Fixed
 
 - The README logo is one PNG with an absolute URL, so package registry pages can show it (no animation or dark variant).
