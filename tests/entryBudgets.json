@@ -8,6 +8,7 @@
   "static/parts.css": 5000,
   "static/tokens.css": 2600,
   "static/layout.css": 3000,
+  "static/code.css": 3500,
   "chart": 79000,
   "map": 70000,
   "root": 1617000
