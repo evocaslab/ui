@@ -24,6 +24,12 @@ evocaslab shared Vue package. One component. Every app. Brand kit (mission, visi
 [brand/BRAND.md](brand/BRAND.md); check it with `brandforge check . --strict`
 ([brandforge](https://github.com/evocaslab/brandforge)).
 
+## In plain words
+
+`@evocaslab/ui` is a shared toolbox of ready-made screen parts for web and desktop apps built with Vue 3 (with or without Vuetify). Instead of every app building its own navigation shell, light/dark theme switch, pop-up dialogs, forms, and data tables from scratch, every app uses the same tested building blocks. Keyboard navigation, screen-reader support, and phone-width layouts are built in and checked on every part, so apps look and behave the same way. It is meant for teams building EvocasLab apps—or any Vue 3 app—who want reliable, accessible interface parts without rebuilding the plumbing.
+
+For example, dropping in `UiThemeSwitch` and `UiDataTable` gives an app a working light/dark mode toggle and a keyboard-friendly table in minutes, matching every other app in the suite.
+
 ## Install
 
 A git dependency pinned to an exact tag, never a range or a branch (the lockfile diff is the upgrade):
