@@ -97,10 +97,10 @@ describe("UiAboutPanel", () => {
       { version: "1.4.0", date: "2026-11-02", items: [{ text: "Faster lists", kind: "added" }, "Smaller bundle"] },
     ];
 
-    it("shows the headline version and the build line", () => {
+    it("shows the headline version and the build line once", () => {
       const wrapper = mountAttached(UiAboutPanel, { props: { brand, page } });
       expect(wrapper.get("[data-testid=about-version]").text()).toContain("1.4.0");
-      expect(wrapper.get("[data-testid=about-version]").text()).toContain("build a1b2c3 · 2026-11-02");
+      expect(wrapper.text().split("build a1b2c3 · 2026-11-02")).toHaveLength(2);
     });
 
     it("hides the section without a changelog and shows an empty state for an empty one", () => {

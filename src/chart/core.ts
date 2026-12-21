@@ -100,6 +100,11 @@ const TICK_GAP = 6;
 const AXIS_TITLE_H = 18;
 const TICK_LABEL_H = 16;
 const LEGEND_ROW_H = 20;
+const PLOT_RIGHT = 16;
+/** Direct labels: gap after the last point, vertical room one label needs, and the most of the width the margin may take. */
+const LABEL_GAP = 6;
+const LABEL_ROW_H = 14;
+const LABEL_MARGIN_SHARE = 0.25;
 const PALETTE = ["#0072b2", "#c44e00", "#00875f", "#b5499c", "#6f55c0", "#8a6d00", "#1b7f9c", "#a33a3a"] as const;
 const DASHES = ["", "6 3", "2 3", "8 3 2 3"] as const;
 const HOUR = 3_600_000;
@@ -330,6 +335,8 @@ interface Layout {
   top: number;
   plotW: number;
   plotH: number;
+  /** Extra right margin that holds the direct labels of the line series, px (0 when none can be written). */
+  labelRoom: number;
   legend: { name: string; x: number; row: number }[];
   px: (v: number) => number;
   py: (v: number) => number;
@@ -352,6 +359,18 @@ function legendLayout(names: readonly string[], width: number): { items: { name:
   return { items, rows: row + 1 };
 }
 
+function labelWidth(name: string): number {
+  return name.length * LABEL_CHAR_PX;
+}
+
+/** The right margin the direct labels need: the widest name that fits the cap; 0 unless several line series exist. */
+function labelRoomOf(m: Model, width: number): number {
+  if (m.spec.kind !== "line" || m.seriesNames.length < 2) return 0;
+  const cap = Math.floor(width * LABEL_MARGIN_SHARE);
+  const fits = m.seriesNames.map(labelWidth).filter((w) => w <= cap);
+  return fits.length === 0 ? 0 : Math.max(...fits) + LABEL_GAP;
+}
+
 function buildLayout(m: Model, options: ChartOptions): Layout {
   const width = options.width ?? m.spec.width ?? DEFAULT_WIDTH;
   const height = options.height ?? m.spec.height ?? DEFAULT_HEIGHT;
@@ -361,7 +380,8 @@ function buildLayout(m: Model, options: ChartOptions): Layout {
   const left = 8 + AXIS_TITLE_H + TICK_GAP + yLabelW + 6;
   const top = 12 + lay.rows * LEGEND_ROW_H;
   const bottom = 8 + AXIS_TITLE_H + TICK_GAP + TICK_LABEL_H + 6;
-  const plotW = Math.max(width - left - 16, 10);
+  const labelRoom = labelRoomOf(m, width);
+  const plotW = Math.max(width - left - PLOT_RIGHT - labelRoom, 10);
   const plotH = Math.max(height - top - bottom, 10);
   const xs = m.xScale ?? { lo: 0, hi: 1, ticks: [] };
   const clock = xs.hi - xs.lo < 3 * DAY;
@@ -373,6 +393,7 @@ function buildLayout(m: Model, options: ChartOptions): Layout {
     top,
     plotW,
     plotH,
+    labelRoom,
     legend: lay.items,
     px: (v) => (m.categorical ? left + ((v + 0.5) / Math.max(m.categories.length, 1)) * plotW : left + ((v - xs.lo) / (xs.hi - xs.lo)) * plotW),
     py: (v) => top + plotH - ((v - m.yScale.lo) / (m.yScale.hi - m.yScale.lo)) * plotH,
@@ -494,6 +515,29 @@ function drawPoints(m: Model, l: Layout): { out: string[]; points: ChartPoint[] 
   return { out, points };
 }
 
+/**
+ * The series name at the last point of each visible line series, right of the point. A name is written only when it
+ * fits inside the chart and does not come within a label row of one already written (earlier series win); otherwise the
+ * legend stays the only place that names it.
+ */
+function drawLabels(m: Model, l: Layout, points: readonly ChartPoint[]): string[] {
+  if (l.labelRoom === 0) return [];
+  const ends = new Map<string, ChartPoint>();
+  for (const p of points) ends.set(p.series, p); // points are sorted by series then x: the last one wins
+  const placed: number[] = [];
+  const texts: string[] = [];
+  m.seriesNames.forEach((name) => {
+    const end = ends.get(name);
+    if (end === undefined || m.hidden.has(name)) return;
+    const x = end.px + LABEL_GAP;
+    const y = end.py + 4;
+    if (x + labelWidth(name) > l.width - 4 || placed.some((p) => Math.abs(p - y) < LABEL_ROW_H)) return;
+    placed.push(y);
+    texts.push(`<text data-series="${esc(name)}" x="${r2(x)}" y="${r2(y)}">${esc(name)}</text>`);
+  });
+  return texts.length === 0 ? [] : [`<g class="ui-chart-labels" fill="currentColor">`, ...texts, "</g>"];
+}
+
 /** Every row, also those of hidden series and outside a zoom, so the text copy is the whole data. */
 function buildTable(spec: ChartSpec, rows: readonly ChartRow[]): string {
   const head = [spec.series === undefined ? "" : `<th scope="col">${esc(spec.series)}</th>`, `<th scope="col">${esc(axisTitle(spec.x))}</th>`, `<th scope="col">${esc(axisTitle(spec.y))}</th>`].join("");
@@ -526,7 +570,9 @@ export function renderChart(spec: ChartSpec, rows: readonly ChartRow[], options:
   if (!m.categorical) out.push(`<clipPath id="${l.prefix}-clip"><rect x="${r2(l.left)}" y="${r2(l.top)}" width="${r2(l.plotW)}" height="${r2(l.plotH)}"/></clipPath>`);
   out.push(...drawLegend(m, l), ...drawAxes(m, l));
   const marks = m.isBar ? drawBars(m, l) : drawPoints(m, l);
-  out.push(`<g class="ui-chart-marks"${m.categorical ? "" : ` clip-path="url(#${l.prefix}-clip)"`}>`, ...marks.out, "</g></svg>");
+  out.push(`<g class="ui-chart-marks"${m.categorical ? "" : ` clip-path="url(#${l.prefix}-clip)"`}>`, ...marks.out);
+  const labels = drawLabels(m, l, marks.points);
+  out.push(...(labels.length === 0 ? ["</g></svg>"] : ["</g>", ...labels, "</svg>"]));
 
   const warnings: string[] = [];
   if (m.data.length > POINT_BUDGET) {
