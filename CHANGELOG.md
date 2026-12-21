@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiUserMenu` `showSignOut` (default `true`; `false` leaves Sign out out, for an app without a session) and `showName`
+  (the name next to the avatar in the bar, cut with an ellipsis). `UiNav` entries take `description`: the link's tooltip
+  (in the icon rail "Label: description") and its accessible description. `UiAppShell` `menuBadge` (a count or `true` for a
+  dot) and `menuBadgeLabel` mark the phone menu button for waiting counts, announced in the button's name.
 - `UiTooltip` `placement="end"`: the bubble sits beside the trigger, so the tooltip of a focused icon button in a stacked list
   no longer covers the next row's button.
 - `static/code.css`: the code blocks of documentation sites (surface, language label, Pygments token colours, light and

@@ -751,7 +751,7 @@ const entries: readonly DemoPage[] = [
       "A disclosure (aria-expanded, aria-controls) over a labelled group, not an ARIA menu: the panel holds the two compact switchers (menu buttons that open in the flow of the panel) and buttons.",
       "The update dot is decorative; the button's name says 'Update available' in words.",
       "The access summary shows group chips and an 'N permissions' button (aria-expanded) that discloses the list; Help rows (shortcuts, about, report) show only when their event has a handler.",
-      "Customize: props (name, email, role, avatarUrl, locales, themeSwitch, page/server/api, signOutLabel, access, placement, compact, shortcutsKeys), events shortcuts, about, report, slots account and footer, CSS variables --ui-usermenu-width, --ui-usermenu-avatar, --ui-usermenu-dot.",
+      "Customize: props (name, email, role, avatarUrl, locales, themeSwitch, page/server/api, signOutLabel, showSignOut, showName, access, placement, compact, shortcutsKeys), events shortcuts, about, report, slots account and footer, CSS variables --ui-usermenu-width, --ui-usermenu-avatar, --ui-usermenu-dot.",
       "placement='menu' (set by UiAppShell userPlacement='menu') shows the name beside the avatar and opens the panel upward.",
       "On a phone the panel spans the width under the bar; on a large screen it is --ui-usermenu-width (22rem).",
     ],

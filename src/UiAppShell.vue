@@ -60,6 +60,9 @@ import UiTabBar, { type TabBarItem } from "./UiTabBar.vue";
  * (mirrored with logical properties, so right-to-left flips it again); the DOM and focus order do not change. `tabs` (from
  * `navTabs(groups)`: the entries with `tabbar: true`) builds the phone tab bar from the same definition as the menu,
  * `tabActive` is the current id, `tab-icon` draws an icon, `navigate` is a click; a `tabbar` slot replaces it.
+ * `menuBadge` marks the menu button in the bar for things waiting inside the menu: a number above 0 is a count (capped `99+`),
+ * `true` a dot, `0`, `false` or nothing no mark; `menuBadgeLabel` ("3 unread") is added to the button's accessible name, the mark itself is
+ * `aria-hidden` (without a label a count is read as the number, a dot is silent).
  * Slots: `brand` (scoped `variant`: `auto`, `mark`, `full`), `title`, `actions`, `status`, `tools`, `user`, `nav`
  * (scoped `collapsed`), `rail` (above the foot, scoped `collapsed`), `notice` (a banner under the bar), default
  * (the page), `footer` (under the page), `tabbar` (a `UiTabBar`, shown fixed to the bottom only below `breakpoint`,
@@ -89,6 +92,8 @@ const props = withDefaults(
     embedded?: boolean;
     contentWidth?: "full" | "reading" | "form";
     userPlacement?: "bar" | "menu";
+    menuBadge?: number | boolean | undefined;
+    menuBadgeLabel?: string | undefined;
   }>(),
   {
     title: undefined,
@@ -113,6 +118,8 @@ const props = withDefaults(
     embedded: false,
     contentWidth: "full",
     userPlacement: "bar",
+    menuBadge: undefined,
+    menuBadgeLabel: undefined,
   },
 );
 const emit = defineEmits<{ "update:collapsed": [value: boolean]; "update:menu": [value: MenuMode]; about: []; search: []; navigate: [item: TabBarItem] }>();
@@ -132,6 +139,18 @@ defineSlots<{
   "tab-icon"?: (props: { item: TabBarItem }) => unknown;
 }>();
 const text = useShellText();
+/** The mark on the menu button: `undefined` none, `""` a dot, else the (capped) count. */
+const menuMark = computed<string | undefined>(() => {
+  const badge = props.menuBadge;
+  if (badge === true) return "";
+  if (typeof badge === "number" && badge > 0) return badge > 99 ? "99+" : String(badge);
+  return undefined;
+});
+const menuButtonName = computed(() => {
+  if (menuMark.value === undefined) return text.navOpen;
+  const label = props.menuBadgeLabel ?? (menuMark.value === "" ? undefined : menuMark.value);
+  return label === undefined ? text.navOpen : `${text.navOpen}, ${label}`;
+});
 const band = useBand(resolveEdges(props.bands, props.breakpoint));
 /** A phone: the menu is a modal drawer. */
 const narrow = computed(() => band.value === "phone");
@@ -317,7 +336,7 @@ defineExpose({ focusMain, focusMenu, closeDrawer, setMenu });
         type="button"
         class="ui-shell__button"
         data-testid="shell-menu-open"
-        :aria-label="text.navOpen"
+        :aria-label="menuButtonName"
         :aria-expanded="open"
         :aria-controls="railId"
         @click="onMenuButton"
@@ -328,6 +347,7 @@ defineExpose({ focusMain, focusMenu, closeDrawer, setMenu });
         @focusout="reveal.focusout"
       >
         <ShellIcon name="menu" />
+        <span v-if="menuMark !== undefined" class="ui-shell__mark" :class="{ 'ui-shell__mark--dot': menuMark === '' }" data-testid="shell-menu-mark" aria-hidden="true">{{ menuMark }}</span>
       </button>
       <div v-if="bare || drawer" class="ui-shell__brand"><slot name="brand" :variant="bare ? 'auto' : 'mark'" /></div>
       <div v-if="!bare || $slots['title'] || title !== undefined" class="ui-shell__heading">
