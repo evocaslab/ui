@@ -10,9 +10,12 @@ import "./tabs.css";
  * `tabindex`. Click selects; the arrow keys (wrapping), Home and End move focus and select at once (automatic
  * activation); Tab leaves the list for the panel. Bind the selected id with `v-model`; `useTabQuery` keeps it in the
  * address (`?tab=`). A tab has an `id`, a `label`, an optional MDI `icon` path and an optional `badge` (a count or
- * "recommended"). Panels: a slot per tab id (`#<id>`), else the scoped `default` slot `{ id }`. Only the selected panel
- * renders content; `keep` renders them all and hides the others, so a form keeps its input across tabs. Under 560 px
- * the tab list stacks vertically (full-width rows), like the client report. `label` names the list for screen readers.
+ * "recommended") with an optional `badgeLabel` for screen readers, and an optional `title` tooltip. Panels: a slot per
+ * tab id (`#<id>`), else the scoped `default` slot `{ id }`. Only the selected panel renders content; `keep` renders
+ * them all and hides the others, so a form keeps its input across tabs. Set `panels` to `false` for a tab-list-only
+ * mode when the panels live in the parent (no tabpanels are rendered and `aria-controls` is omitted). Use the `#end`
+ * slot for trailing controls in the tab row (outside `role="tablist"`). Below 560 px the tab list stays on one
+ * horizontally scrollable row and keeps the selected tab visible. `label` names the list for screen readers.
  */
 const props = defineProps<{
   tabs: readonly UiTabItem[];
@@ -25,6 +28,8 @@ const props = defineProps<{
   busy?: boolean;
   /** Extra class of the tab list (a page can hide it in print). */
   tablistClass?: string;
+  /** Render the tabpanels and wire `aria-controls` (default true). Set false when the panels live outside. */
+  panels?: boolean;
 }>();
 const model = defineModel<string>({ required: true });
 const uid = useId();
@@ -74,39 +79,51 @@ function onKey(e: KeyboardEvent, id: string): void {
 
 <template>
   <div class="ui-tabs">
-    <div ref="list" class="ui-tabs__list" :class="tablistClass" role="tablist" :aria-label="label">
-      <button
+    <div class="ui-tabs__bar">
+      <div ref="list" class="ui-tabs__list" :class="tablistClass" role="tablist" :aria-label="label">
+        <button
+          v-for="tab in tabs"
+          :id="tabId(tab.id)"
+          :key="tab.id"
+          type="button"
+          role="tab"
+          class="ui-tabs__tab"
+          :data-tab-id="tab.id"
+          :title="tab.title"
+          :aria-selected="model === tab.id"
+          :aria-controls="panels !== false ? panelId(tab.id) : undefined"
+          :tabindex="model === tab.id ? 0 : -1"
+          @click="model = tab.id"
+          @keydown="onKey($event, tab.id)"
+        >
+          <svg v-if="tab.icon" class="ui-tabs__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path :d="tab.icon" fill="currentColor" /></svg>
+          <span>{{ tab.label }}</span>
+          <span v-if="tab.badge" class="ui-tabs__badge">
+            <template v-if="tab.badgeLabel">
+              <span aria-hidden="true">{{ tab.badge }}</span>
+              <span class="ui-tabs__sr">{{ tab.badgeLabel }}</span>
+            </template>
+            <template v-else>{{ tab.badge }}</template>
+          </span>
+        </button>
+      </div>
+      <div v-if="$slots.end" class="ui-tabs__end"><slot name="end" /></div>
+    </div>
+    <template v-if="panels !== false">
+      <div
         v-for="tab in tabs"
-        :id="tabId(tab.id)"
+        :id="panelId(tab.id)"
         :key="tab.id"
-        type="button"
-        role="tab"
-        class="ui-tabs__tab"
-        :data-tab-id="tab.id"
-        :aria-selected="model === tab.id"
-        :aria-controls="panelId(tab.id)"
-        :tabindex="model === tab.id ? 0 : -1"
-        @click="model = tab.id"
-        @keydown="onKey($event, tab.id)"
+        role="tabpanel"
+        class="ui-tabs__panel"
+        :aria-labelledby="tabId(tab.id)"
+        :aria-busy="busy && model === tab.id ? true : undefined"
+        :hidden="model !== tab.id"
       >
-        <svg v-if="tab.icon" class="ui-tabs__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path :d="tab.icon" fill="currentColor" /></svg>
-        <span>{{ tab.label }}</span>
-        <span v-if="tab.badge" class="ui-tabs__badge">{{ tab.badge }}</span>
-      </button>
-    </div>
-    <div
-      v-for="tab in tabs"
-      :id="panelId(tab.id)"
-      :key="tab.id"
-      role="tabpanel"
-      class="ui-tabs__panel"
-      :aria-labelledby="tabId(tab.id)"
-      :aria-busy="busy && model === tab.id ? true : undefined"
-      :hidden="model !== tab.id"
-    >
-      <template v-if="keep || model === tab.id">
-        <slot :id="tab.id" :name="tab.id"><slot :id="tab.id" /></slot>
-      </template>
-    </div>
+        <template v-if="keep || model === tab.id">
+          <slot :id="tab.id" :name="tab.id"><slot :id="tab.id" /></slot>
+        </template>
+      </div>
+    </template>
   </div>
 </template>
