@@ -17,7 +17,7 @@
   width: 1.25rem; height: 1.25rem; flex: none; box-sizing: border-box; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%;
   animation: ui-action-spin 0.8s linear infinite;
 }
-.ui-action__key { padding: 0 var(--ui-space-1); border: 1px solid currentColor; border-radius: 4px; font-size: 0.75rem; }
+.ui-action__key { padding: 0 var(--ui-space-1); border: 1px solid currentColor; border-radius: var(--ui-button-radius, 4px); font-size: 0.75rem; }
 .ui-action--handle { cursor: grab; touch-action: none; border-color: transparent; }
 .ui-action--handle:active { cursor: grabbing; }
 .ui-action__hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
