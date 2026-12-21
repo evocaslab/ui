@@ -408,6 +408,14 @@
     return node;
   }
 
+  /** Parse SVG markup (the root carries xmlns) into nodes of this document, without `innerHTML`. */
+  function svgNodes(markup) {
+    var parsed = new w.DOMParser().parseFromString(markup, "image/svg+xml");
+    return Array.prototype.map.call(parsed.documentElement.childNodes, function (n) {
+      return d.importNode(n, true);
+    });
+  }
+
   /** Make one `<ui-chart>` interactive: the server drew the SVG and the table; this redraws the SVG from the JSON. */
   function enhance(host) {
     var data = host.querySelector('script[type="application/json"]');
@@ -525,8 +533,8 @@
       var options = { width: width, height: height, hidden: hidden, legend: "none", idPrefix: id };
       if (xRange) options.xRange = xRange;
       result = renderChart(spec, rows, options);
-      // omma:ignore js-innerhtml the markup comes from renderChart, which escapes every title, label and cell
-      svgHost.innerHTML = result.svg;
+      var drawn = new w.DOMParser().parseFromString(result.svg, "image/svg+xml");
+      svgHost.replaceChildren(d.importNode(drawn.documentElement, true));
       bySeries = new Map();
       result.points.forEach(function (p) {
         if (!bySeries.has(p.series)) bySeries.set(p.series, []);
@@ -616,8 +624,7 @@
           '<rect x="' + x + '" y="' + result.plot.top + '" width="' + Math.abs(drag.to - drag.from) + '" height="' + result.plot.height +
           '" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-dasharray="4 2"/>';
       }
-      // omma:ignore js-innerhtml the parts are built from numbers computed here, never from page text
-      overlay.innerHTML = parts;
+      overlay.replaceChildren.apply(overlay, svgNodes('<svg xmlns="http://www.w3.org/2000/svg">' + parts + "</svg>"));
       tip.hidden = !p;
       readout.textContent = p ? p.label : "";
       if (p) {

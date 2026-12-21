@@ -29,4 +29,18 @@ const theme = useTheme({
   <p>Chosen: {{ theme.preference.value }}; applied: {{ theme.resolved.value }}; {{ saved }}</p>
   <p>Put this in the &lt;head&gt; of index.html so the theme is set before the first paint:</p>
   <pre><code>&lt;script&gt;{{ themeInitScript("demo.theme") }}&lt;/script&gt;</code></pre>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin-top: 1rem">
+    <section
+      v-for="mode in (['light', 'dark'] as const)"
+      :key="mode"
+      :data-theme="mode"
+      :aria-label="`${mode} scrollbar preview`"
+      tabindex="0"
+      class="ui-scroll--stable"
+      style="height: 8rem; overflow-y: auto; padding: 0.75rem; border: 1px solid currentColor; border-radius: 6px; background: Canvas; color: CanvasText"
+    >
+      <p style="margin-top: 0; font-weight: 600">{{ mode }} scrollbar</p>
+      <p v-for="n in 8" :key="n" style="margin: 0.25rem 0">Scrollable item {{ n }} inside {{ mode }} container.</p>
+    </section>
+  </div>
 </template>
