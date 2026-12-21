@@ -1,4 +1,6 @@
 // UiTabs: ARIA wiring, click, keyboard (arrows with wrap, Home, End), panels, badge, axe; useTabQuery address contract.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
@@ -171,5 +173,14 @@ describe("useTabQuery", () => {
     tab.value = "files";
     await nextTick();
     expect(tab.value).toBe("files");
+  });
+});
+
+describe("UiTabs on a phone", () => {
+  it("keeps one scrolling row instead of stacking the tabs", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/tabs.css"), "utf8");
+    const phone = /@media \(max-width: 559\.98px\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+    expect(phone).toMatch(/\.ui-tabs__list \{[^}]*overflow-x: auto/);
+    expect(phone).not.toContain("flex-direction: column");
   });
 });

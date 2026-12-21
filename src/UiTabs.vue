@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, useId, useTemplateRef } from "vue";
+import { nextTick, useId, useTemplateRef, watch } from "vue";
 
 import type { UiTabItem } from "./tabItem";
 import "./tabs.css";
@@ -12,7 +12,7 @@ import "./tabs.css";
  * address (`?tab=`). A tab has an `id`, a `label`, an optional MDI `icon` path and an optional `badge` (a count or
  * "recommended"). Panels: a slot per tab id (`#<id>`), else the scoped `default` slot `{ id }`. Only the selected panel
  * renders content; `keep` renders them all and hides the others, so a form keeps its input across tabs. Under 560 px
- * the tab list stacks vertically (full-width rows), like the client report. `label` names the list for screen readers.
+ * the tab list stays one row that scrolls sideways, and the selected tab is scrolled into view. `label` names the list for screen readers.
  */
 const props = defineProps<{
   tabs: readonly UiTabItem[];
@@ -29,6 +29,17 @@ const props = defineProps<{
 const model = defineModel<string>({ required: true });
 const uid = useId();
 const list = useTemplateRef<HTMLElement>("list");
+
+watch(
+  model,
+  () =>
+    void nextTick(() => {
+      const tab = list.value?.querySelector<HTMLElement>('[aria-selected="true"]');
+      // Not in jsdom; keeps the selected tab visible in a scrolling row.
+      if (typeof tab?.scrollIntoView === "function") tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }),
+  { flush: "post" },
+);
 
 const base = (): string => props.prefix ?? `ui-tabs-${uid}`;
 const tabId = (id: string): string => `${base()}-tab-${id}`;

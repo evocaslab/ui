@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Changed
+
+- `UiTabs` under 560 px keeps the tabs in one row that scrolls sideways (the selected tab is scrolled into view) instead of
+  stacking them in full-width rows.
+
 ### Added
 
 - `UiTooltip` `placement="end"`: the bubble sits beside the trigger, so the tooltip of a focused icon button in a stacked list
