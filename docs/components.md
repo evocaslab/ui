@@ -4123,7 +4123,7 @@ A short description of a control in a small bubble: opens on hover and keyboard 
 
 ### UiTooltip
 
-A short description of the control it wraps, in a small bubble (WCAG 1.4.13: dismissable, hoverable, persistent). It opens on hover and on focus (Tab), stays open while the pointer is on the bubble, and closes on Escape, on blur and when the pointer leaves. Escape is taken only while the bubble is open, so a closed tooltip never steals it from a parent dialog. The bubble is `role="tooltip"` and its id goes into the `aria-describedby` of the trigger: the first focusable element in the default slot (the wrapper itself with `focusable`), so an icon-only button keeps its `aria-label` as the name and the tooltip is its description. The slot also gets `describedby` to bind by hand. Never put information only here: the bubble explains, the control carries the meaning. The text is the `text` prop or the `content` slot; `placement` is `bottom` (default) or `top`. The bubble is positioned over the page, so showing it never moves the layout; the fade is off under `prefers-reduced-motion`.
+A short description of the control it wraps, in a small bubble (WCAG 1.4.13: dismissable, hoverable, persistent). It opens on hover and on focus (Tab), stays open while the pointer is on the bubble, and closes on Escape, on blur and when the pointer leaves. Escape is taken only while the bubble is open, so a closed tooltip never steals it from a parent dialog. The bubble is `role="tooltip"` and its id goes into the `aria-describedby` of the trigger: the first focusable element in the default slot (the wrapper itself with `focusable`), so an icon-only button keeps its `aria-label` as the name and the tooltip is its description. The slot also gets `describedby` to bind by hand. Never put information only here: the bubble explains, the control carries the meaning. The text is the `text` prop or the `content` slot; `placement` is `bottom` (default), `top` or `end` (beside the trigger, so in a stacked list of icon buttons the bubble never covers the row above or below). The bubble is positioned over the page, so showing it never moves the layout; the fade is off under `prefers-reduced-motion`.
 
 Usage: `<UiTooltip>` (demo page: [UiTooltip](examples.md#uitooltip)).
 
@@ -4148,7 +4148,7 @@ Accessibility: Tooltip with aria-describedby on the trigger; keyboard: Focus ope
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `text` | `string` | `""` |  |
-| `placement` | `"bottom" \| "top"` | `"bottom"` |  |
+| `placement` | `"bottom" \| "top" \| "end"` | `"bottom"` |  |
 | `focusable` | `boolean` | `false` |  |
 
 Slots: `default`, `content`
