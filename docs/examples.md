@@ -45,6 +45,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiNewPasswordField](#uinewpasswordfield) | Choose a password: the field, its rules as a text checklist and a repeat field that says when they differ. | `UiNewPasswordField` |
 | [UiChangePasswordForm](#uichangepasswordform) | Change a password: the current one, the new one with its rules and a repeat, and the result of the app's call. | `UiChangePasswordForm` |
 | [UiTotpSetup, UiServerOlderNotice](#uitotpsetup-uiserveroldernotice) | The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page. | `UiTotpSetup`, `UiServerOlderNotice` |
+| [UiTotpReplaceDialog](#uitotpreplacedialog) | Dialog to replace the active authenticator app in one step without removing the old one first; emits submit (6 digits) and cancel (Cancel, Esc or close) so the app drops the parked secret. | `UiTotpReplaceDialog` |
 | [UiSignInFlow, UiStepUpHost](#uisigninflow-uistepuphost) | The whole sign-in on one page (password or passkey, second step or first enrolment of a second factor, recovery codes) and the step-up dialog an app's request layer waits for. The app passes the calls and the error sentences; nothing is fetched here. | `UiSignInFlow`, `UiTotpEnrol`, `UiPasskeyEnrol`, `UiRecoveryCodesStep`, `UiStepUpHost`, `createStepUp` |
 | [UiDateField, UiTimeField, UiDateTimeField, UiColorField](#uidatefield-uitimefield-uidatetimefield-uicolorfield) | A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting. | `UiDateField`, `UiTimeField`, `UiDateTimeField`, `UiColorField`, `formatTime`, `formatDate`, `formatDateTime`, `parseTime` |
 | [DiscardDialog, useUnsavedGuard](#discarddialog-useunsavedguard) | Ask before a dialog form with unsaved edits is closed; also guards tab close and route changes. | `DiscardDialog`, `useUnsavedGuard` |
@@ -2379,6 +2380,55 @@ const done = ref("");
     <UiTotpSetup v-model:code="bareCode" bare :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" />
     <button type="submit" class="ui-btn">Verify and continue</button>
   </form>
+</template>
+```
+
+## UiTotpReplaceDialog
+
+Dialog to replace the active authenticator app in one step without removing the old one first; emits submit (6 digits) and cancel (Cancel, Esc or close) so the app drops the parked secret.
+
+Exports: `UiTotpReplaceDialog`
+
+Keyboard:
+
+- Opening the dialog focuses the 6-digit code field; Tab reaches the copy button, Cancel and Replace.
+- Enter in the code field or Ctrl+Enter anywhere submits when the code is six digits; Esc closes and emits cancel unless busy.
+
+Accessibility:
+
+- WAI-ARIA APG modal dialog (UiFormDialog) wrapping UiTotpSetup in bare mode; the intro states the current authenticator keeps working until confirmed.
+- The QR image has alt text and the secret has a copy button; Replace stays disabled until the code is six digits.
+- Errors show in a role=alert inside the dialog; Cancel, Esc and close each emit cancel once.
+
+`demo/examples/TotpReplaceExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiTotpReplaceDialog } from "@evocaslab/ui";
+
+const qr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><rect x="1" y="1" width="3" height="3"/><rect x="6" y="1" width="3" height="3"/><rect x="1" y="6" width="3" height="3"/></svg>';
+const open = ref(false);
+const code = ref("");
+const status = ref("");
+
+function onSubmit(confirmedCode: string): void {
+  open.value = false;
+  status.value = `Replaced authenticator with code ${confirmedCode}.`;
+}
+
+function onCancel(): void {
+  status.value = "Cancelled; existing authenticator kept.";
+}
+</script>
+
+<template>
+  <div class="d-flex flex-wrap align-center ga-3">
+    <button type="button" class="ui-btn" @click="open = true">Replace authenticator</button>
+    <span role="status">{{ status }}</span>
+  </div>
+  <UiTotpReplaceDialog v-model="open" v-model:code="code" :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" @submit="onSubmit" @cancel="onCancel" />
 </template>
 ```
 

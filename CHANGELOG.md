@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiTotpReplaceDialog`: dialog to replace the active authenticator app in one step without removing the old one first
+  (`UiFormDialog` + `UiTotpSetup` in `bare` mode); emits `submit` (6 digits) and `cancel` once on Cancel, Esc or
+  close, and states that the current authenticator keeps working until confirmed.
+
 - Charts: a line chart with several series writes each series name at its last point, in the right margin, when the name
   fits and does not overlap another label; otherwise the legend stays the only name. `UiChart` and `<ui-chart>` draw the
   same labels (`renderChart`, `ui-chart-labels` group in the SVG).

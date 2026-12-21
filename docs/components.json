@@ -3454,6 +3454,63 @@
       "slots": []
     },
     {
+      "name": "UiTotpReplaceDialog",
+      "purpose": "A dialog to replace the authenticator app in one step without removing the existing one first: it shows the new QR code, the secret to type by hand and the 6-digit code field (`UiTotpSetup` in `bare` mode) inside `UiFormDialog`, and tells the person their current authenticator keeps working until the new code is confirmed. It calls no API: it emits `submit` with the 6-digit code (`v-model:code`), and `cancel` once on Cancel, Esc or close so the app can drop the parked secret. Texts come from `uiShellConfigKey` (`totpReplace*`, `totp*`).",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "qr-svg",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "secret",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": "\"totp-replace\"",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "boolean",
+          "default": "false",
+          "required": true
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        }
+      ],
+      "emits": [
+        "submit",
+        "cancel",
+        "update:modelValue",
+        "update:code"
+      ],
+      "slots": []
+    },
+    {
       "name": "UiSignInFlow",
       "purpose": "The sign-in page as one flow on one route: the password (or a passkey), then the second step or the first enrolment of a second factor, then the recovery codes, then `done` with the app's session. The calls are `api` (see `SignInApi`); `errorText` turns what a call threw into a sentence and `isExpired` says that the unfinished sign-in is gone, which starts over. The pending token stays in memory, never in the address. The page title, the `v-main` around the flow, the redirect after `done` and the translations stay with the app (`uiShellConfigKey`: `signIn*`, `second*`, `enrol*`, `codes*`). Slot `brand`: a logo above every step.",
       "useInsteadOf": [],
