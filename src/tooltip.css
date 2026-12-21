@@ -47,6 +47,19 @@
   inset-block-end: calc(100% + 0.375rem);
 }
 
+.ui-tooltip--end > .ui-tooltip__bubble {
+  inset-inline-start: calc(100% + 0.375rem);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+}
+
+.ui-tooltip--start > .ui-tooltip__bubble {
+  inset-inline-start: auto;
+  inset-inline-end: calc(100% + 0.375rem);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+}
+
 /* An invisible bridge over the gap: the pointer can move from the trigger onto the bubble without closing it. */
 .ui-tooltip__bubble::before {
   position: absolute;
@@ -61,6 +74,22 @@
 
 .ui-tooltip--top > .ui-tooltip__bubble::before {
   inset-block-start: 100%;
+}
+
+.ui-tooltip--end > .ui-tooltip__bubble::before,
+.ui-tooltip--start > .ui-tooltip__bubble::before {
+  inset-inline: auto;
+  inset-block: 0;
+  inline-size: 0.5rem;
+  block-size: auto;
+}
+
+.ui-tooltip--end > .ui-tooltip__bubble::before {
+  inset-inline-end: 100%;
+}
+
+.ui-tooltip--start > .ui-tooltip__bubble::before {
+  inset-inline-start: 100%;
 }
 
 @keyframes ui-tooltip-in {

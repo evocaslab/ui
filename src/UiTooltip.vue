@@ -11,12 +11,13 @@ import "./tooltip.css";
  * focusable element in the default slot (the wrapper itself with `focusable`), so an icon-only button keeps its
  * `aria-label` as the name and the tooltip is its description. The slot also gets `describedby` to bind by hand. Never
  * put information only here: the bubble explains, the control carries the meaning. The text is the `text` prop or the
- * `content` slot; `placement` is `bottom` (default) or `top`. The bubble is positioned over the page, so showing it
- * never moves the layout; the fade is off under `prefers-reduced-motion`.
+ * `content` slot; `placement` is `end` (default, beside the control), `start`, `bottom` or `top`. Defaulting to `end`
+ * keeps a focused button's tooltip off adjacent rows in a stacked list. The bubble is positioned over the page, so
+ * showing it never moves the layout; the fade is off under `prefers-reduced-motion`.
  */
 const props = withDefaults(
-  defineProps<{ text?: string; placement?: "bottom" | "top"; focusable?: boolean }>(),
-  { text: "", placement: "bottom", focusable: false },
+  defineProps<{ text?: string; placement?: "end" | "start" | "bottom" | "top"; focusable?: boolean }>(),
+  { text: "", placement: "end", focusable: false },
 );
 
 const id = useId();

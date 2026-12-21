@@ -132,9 +132,26 @@ describe("UiTooltip", () => {
     expect(wrapper.get("button").attributes("aria-describedby")).toBe(id);
   });
 
-  it("places the bubble above with placement top", () => {
-    const wrapper = iconButton({ placement: "top" });
-    expect(wrapper.classes()).toContain("ui-tooltip--top");
+  it("defaults to placement end (beside the control) so stacked rows stay uncovered", () => {
+    const wrapper = iconButton();
+    expect(wrapper.classes()).toContain("ui-tooltip--end");
+    expect(css).toMatch(/\.ui-tooltip--end > \.ui-tooltip__bubble \{[^}]*inset-inline-start: calc\(100%/);
+    expect(css).toMatch(/\.ui-tooltip--end > \.ui-tooltip__bubble::before \{[^}]*inset-inline-end: 100%/);
+  });
+
+  it("places the bubble at inline-start with placement start", () => {
+    const wrapper = iconButton({ placement: "start" });
+    expect(wrapper.classes()).toContain("ui-tooltip--start");
+    expect(css).toMatch(/\.ui-tooltip--start > \.ui-tooltip__bubble \{[^}]*inset-inline-end: calc\(100%/);
+    expect(css).toMatch(/\.ui-tooltip--start > \.ui-tooltip__bubble::before \{[^}]*inset-inline-start: 100%/);
+  });
+
+  it("places the bubble below with placement bottom and above with placement top", () => {
+    const bottom = iconButton({ placement: "bottom" });
+    expect(bottom.classes()).toContain("ui-tooltip--bottom");
+    expect(css).toMatch(/\.ui-tooltip--bottom > \.ui-tooltip__bubble \{[^}]*inset-block-start/);
+    const top = iconButton({ placement: "top" });
+    expect(top.classes()).toContain("ui-tooltip--top");
     expect(css).toMatch(/\.ui-tooltip--top > \.ui-tooltip__bubble \{[^}]*inset-block-end/);
   });
 

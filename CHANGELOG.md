@@ -26,6 +26,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiTooltip`: default `placement` is now `end` (beside the control) instead of `bottom`, and `start` and `end` are
+  supported, so a focused icon button's tooltip in a stacked list never covers an adjacent row's button.
 - The README logo is one PNG with an absolute URL, so package registry pages can show it (no animation or dark variant).
 - `createBackendCall`, `parseTime` and `parseChangelog` no longer slow down on very long runs of slashes or spaces (CodeQL ReDoS alerts).
 
