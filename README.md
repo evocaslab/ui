@@ -352,11 +352,10 @@ by `just demo-docs`); `tests/demo.test.ts` fails when an export lacks a page or 
 
 ## License
 
-- Code: MIT ([LICENSE](LICENSE)).
-- Docs and prose: CC BY 4.0.
-- The name, logo and brand assets are all rights reserved; the bundled Inter fonts keep their OFL licence.
-
-Details: [NOTICE](NOTICE).
+Code, schemas and examples: licensed under either of the Apache License 2.0 ([LICENSE-APACHE](LICENSE-APACHE)) or the
+MIT license ([LICENSE-MIT](LICENSE-MIT)), at your option. Documentation: CC BY 4.0. The name and logo are not
+licensed; see [TRADEMARKS.md](TRADEMARKS.md); the bundled Inter fonts keep their OFL licence. Third-party notices:
+[NOTICE](NOTICE). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Security
 

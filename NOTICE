@@ -1,9 +1,9 @@
 Licenses at a glance
 
-- Code (src/, demo/, tests/, scripts/): MIT (LICENSE).
+- Code (src/, demo/, tests/, scripts/): MIT OR Apache-2.0 (LICENSE, LICENSE-MIT, LICENSE-APACHE).
 - Documentation and prose (docs/, README.md, CHANGELOG.md): CC BY 4.0.
 
-All rights reserved, not licensed for reuse:
+All rights reserved, not licensed for reuse (see TRADEMARKS.md):
 - the "evocaslab" name and the logo, mark and favicon (brand/, except the fonts below).
 A fork must remove or replace these and must not suggest endorsement by the author.
 
