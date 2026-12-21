@@ -19,7 +19,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Annotated, Final
+from typing import Annotated, Final, cast
 
 import typer
 
@@ -75,12 +75,13 @@ def git_tags() -> list[str]:
 
 
 def main(
-    readme: Annotated[Path, typer.Option(help="The README with the install line.")] = Path("README.md"),
-    package: Annotated[Path, typer.Option(help="The package.json with the version.")] = Path("package.json"),
+    readme: Annotated[str, typer.Option(help="The README with the install line.")] = "README.md",
+    package: Annotated[str, typer.Option(help="The package.json with the version.")] = "package.json",
 ) -> None:
     """Fail when the README install pin, package.json and the newest tag disagree."""
-    version = str(json.loads(package.read_text(encoding="utf-8"))["version"])
-    messages = problems(readme.read_text(encoding="utf-8"), version, git_tags())
+    manifest = cast("dict[str, object]", json.loads(Path(package).read_text(encoding="utf-8")))
+    version = str(manifest["version"])
+    messages = problems(Path(readme).read_text(encoding="utf-8"), version, git_tags())
     for message in messages:
         _ = sys.stderr.write(f"{readme}: {message}\n")
     if messages:
