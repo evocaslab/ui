@@ -9,6 +9,10 @@
 }
 .ui-list__btn { cursor: pointer; }
 .ui-list__btn[aria-pressed="true"] { background: color-mix(in srgb, currentColor 15%, transparent); }
+/* An app's `button:disabled` colour (0,1,1) beat the one-class `color: inherit`: two classes keep the page colour. */
+.ui-list__btn[aria-pressed="true"], .ui-list__btn:disabled:not(.ui-list__btn--danger) { color: inherit; }
+.ui-list__btn:disabled { opacity: var(--ui-list-disabled-opacity, 0.6); }
+.ui-list__btn[aria-pressed="true"]:disabled { opacity: 1; }
 /* Forced colours drop the tint: a pressed button takes the system selection colours. */
 @media (forced-colors: active) {
   .ui-list__btn[aria-pressed="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
@@ -114,7 +118,9 @@
 /* UiListToolbar: five labelled groups, one control height (--ui-list-control-h) and one gap (--ui-list-gap). */
 .ui-toolbar { --ui-list-control-h: 2.5rem; --ui-list-gap: 0.5rem; display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--ui-list-gap); }
 .ui-toolbar__group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-list-gap); padding: 0.25rem var(--ui-list-gap) var(--ui-list-gap);
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; position: relative; }
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; position: relative;
+  /* Stretched to the row's tallest zone, lines stay at the top (stretch spread them: Find's label sat away from its search). */
+  align-content: flex-start; }
 .ui-toolbar__find { flex: 1 1 24rem; }
 .ui-toolbar__views { flex: 0 1 auto; }
 .ui-toolbar__title { flex: 0 0 100%; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.85; }

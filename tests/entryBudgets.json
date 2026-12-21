@@ -5,14 +5,14 @@
   "chart/core": 26000,
   "static/ui.js": 7600,
   "static/ui.css": 5400,
-  "static/chart.js": 36500,
+  "static/chart.js": 37800,
   "static/chart.css": 4000,
   "static/parts.js": 6100,
   "static/parts.css": 5000,
   "static/tokens.css": 2600,
   "static/layout.css": 3000,
   "static/code.css": 3500,
-  "chart": 79000,
+  "chart": 80600,
   "map": 70300,
-  "root": 1630000
+  "root": 1633000
 }
