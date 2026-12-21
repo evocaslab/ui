@@ -27,6 +27,7 @@ tag="v${version}"
 
 cd "$(git rev-parse --show-toplevel)"
 scripts/release/check.sh "${tag}"
+uv run --script scripts/release/check_version_pin.py
 just q-gate-cached
 if ! grep -Eq "^## \[${version//./\\.}\]" CHANGELOG.md; then
     echo "release: CHANGELOG.md has no '## [${version}]' section" >&2

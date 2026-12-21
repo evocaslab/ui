@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `docs/usage.md` (entry points, where it runs, setup, pieces beyond the components, upgrading) ships in the package:
+  the README now holds what, install, one example and links, and this reference moved out of it.
+
 - `@evocaslab/ui/tokens.css`, `@evocaslab/ui/tokens.json` and `@evocaslab/ui/base.css` entry points. The tokens are
   generated from one source (`brand/generated/tokens.json` plus a look table; `just release-tokens`, kept current by a
   test): `--ui-*` colour roles light and dark, font stacks, radii, shadows and focus, as CSS and as W3C DTCG JSON.
