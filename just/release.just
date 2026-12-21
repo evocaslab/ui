@@ -18,6 +18,12 @@ release-static-manifest *args='write':
 release-chart-build *args='write':
     node scripts/release/build_chart_static.mjs "$@"
 
+# Generate src/tokens.css and src/tokens.json from the brand tokens; `check` fails when stale
+[group('release')]
+[positional-arguments]
+release-tokens *args='write':
+    node scripts/release/build_tokens.mjs "$@"
+
 # Inline src/theme/themeCore.js into src/static/ui.js (then run release-static-manifest); `check` fails when stale
 [group('release')]
 [positional-arguments]

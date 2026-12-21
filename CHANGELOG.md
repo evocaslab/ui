@@ -8,6 +8,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `@evocaslab/ui/tokens.css`, `@evocaslab/ui/tokens.json` and `@evocaslab/ui/base.css` entry points. The tokens are
+  generated from one source (`brand/generated/tokens.json` plus a look table; `just release-tokens`, kept current by a
+  test): `--ui-*` colour roles light and dark, font stacks, radii, shadows and focus, as CSS and as W3C DTCG JSON.
+  `base.css` is the reset, typography, focus ring, forced-colours and print rules, reading only those tokens.
+- `UiTooltip` `placement="end"`: the bubble sits beside the trigger, so the tooltip of a focused icon button in a stacked list
+  no longer covers the next row's button.
 - `static/code.css`: the code blocks of documentation sites (surface, language label, Pygments token colours, light and
   dark), used with `ui-copy`; listed in `static/manifest.json` ([docs/static-layer.md](docs/static-layer.md#codecss)).
 - `static/layout.css`: the shared layout of documentation sites (large-screen root size, page width, 70ch prose, the
@@ -26,6 +32,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiAboutPanel` showed the page's build and date twice (under the headline version and in the version rows); it now
+  shows them once, in the rows.
 - The README logo is one PNG with an absolute URL, so package registry pages can show it (no animation or dark variant).
 - `createBackendCall`, `parseTime` and `parseChangelog` no longer slow down on very long runs of slashes or spaces (CodeQL ReDoS alerts).
 - `UiTabs`: below 560 px the tab list stays on one horizontally scrollable row instead of stacking vertically, and
