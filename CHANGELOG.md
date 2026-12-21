@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Nested radii (B-261201-ui-nested-radius-tokens, slice 2): tokens `--ui-inner-radius-min`, `--ui-card-padding` and
+  `--ui-card-border-width`; the `UiCollapsible` card header and the confirm dialog buttons take the concentric radius
+  (the dialog buttons now sit on the 0.25rem floor); `DESIGN.md` names the pattern; the demo shows tight and roomy padding.
 - Charts: a line chart with several series writes each series name at its last point, in the right margin, when the name
   fits and does not overlap another label; otherwise the legend stays the only name. `UiChart` and `<ui-chart>` draw the
   same labels (`renderChart`, `ui-chart-labels` group in the SVG).

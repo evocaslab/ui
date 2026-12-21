@@ -16,6 +16,9 @@
   --ui-card-radius: 8px;
   --ui-chip-radius: 999px;
   --ui-control-radius: 0.5rem;
+  --ui-inner-radius-min: 0.25rem;
+  --ui-card-padding: 0.75rem;
+  --ui-card-border-width: 1px;
   --ui-card-shadow: none;
   --ui-shadow-raised: 0 2px 8px rgb(0 0 0 / 20%);
   --ui-shadow-overlay: 0 4px 16px rgb(0 0 0 / 25%);
