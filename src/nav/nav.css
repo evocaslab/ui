@@ -40,6 +40,24 @@
 .ui-nav__list--children { padding-inline-start: 1.5rem; }
 .ui-nav__group-title { display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 0; }
 .ui-nav__group-mark { display: flex; align-items: center; justify-content: center; gap: 0.25rem; min-height: 44px; }
+/* Section headers (several groups, expanded): a muted, small, letter-spaced label, never a nav item. A divider and spacing
+   separate the sections; the chevron stays muted and takes the full colour on hover and focus. The selectors carry three
+   classes so they beat the collapsible's own trigger rules. */
+.ui-nav__group + .ui-nav__group { margin-block-start: 0.5rem; padding-block-start: 0.5rem; border-block-start: 1px solid var(--ui-nav-divider, color-mix(in srgb, currentColor 14%, transparent)); }
+.ui-nav__group .ui-collapsible .ui-collapsible__trigger {
+  min-height: 36px; color: var(--ui-muted, color-mix(in srgb, currentColor 72%, Canvas));
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.ui-nav__group .ui-collapsible .ui-collapsible__trigger:hover { color: inherit; }
+.ui-nav__group .ui-collapsible .ui-collapsible__chevron { width: 0.5em; height: 0.5em; opacity: 0.8; }
+.ui-nav__group .ui-collapsible .ui-collapsible__trigger:hover .ui-collapsible__chevron { opacity: 1; }
+.ui-nav__group .ui-collapsible .ui-nav__label { overflow: visible; }
+/* Rail: the title is hidden, so a thin low-contrast rule with space around it separates the sections instead. */
+.ui-nav--collapsed .ui-nav__group + .ui-nav__group { margin-block: 0.5rem 0; padding-block-start: 0.5rem; }
+.ui-nav--collapsed .ui-nav__group + .ui-nav__group { border-block-start-color: var(--ui-nav-divider, color-mix(in srgb, currentColor 12%, transparent)); }
+@media (forced-colors: active) {
+  .ui-nav__group + .ui-nav__group { border-block-start-color: GrayText; }
+}
 .ui-nav__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ui-nav--collapsed .ui-nav__label, .ui-nav--collapsed .ui-nav__group-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ui-nav--collapsed .ui-nav__link { justify-content: center; }
