@@ -8,6 +8,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiTooltip` `placement="end"`: the bubble sits beside the trigger, so the tooltip of a focused icon button in a stacked list
+  no longer covers the next row's button.
 - `static/code.css`: the code blocks of documentation sites (surface, language label, Pygments token colours, light and
   dark), used with `ui-copy`; listed in `static/manifest.json` ([docs/static-layer.md](docs/static-layer.md#codecss)).
 - `static/layout.css`: the shared layout of documentation sites (large-screen root size, page width, 70ch prose, the
