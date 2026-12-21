@@ -87,7 +87,8 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
 
 1. Never edit on `main`: work in a branch inside a worktree (below). Read-only questions need no branch.
 2. Read the relevant code and tests before editing.
-3. Make the narrowest change, with tests for changed behavior.
+3. Make the narrowest change, with tests for changed behavior. Test your use of a library, not the library
+   (the HQ testing practice, section of that name).
 4. Track work in files: every request not finished in the same session, and every follow-up you leave for
    later, becomes `docs/backlog/B-YYMMDD-<slug>.md` at once; delete the file in the commit that finishes it
    (no `done` status). `just docs-backlog` before picking work; `just docs-backlog-check` validates.
