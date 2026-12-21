@@ -318,6 +318,10 @@ Short binding versions of three HQ practices.
   Liberation Sans (`fonts-liberation`, as on the CI image); `e2e/baseline-font.ts` fails them with that message. Install
   the package, never regenerate these baselines in another font. `fc-match` does not show what Chromium picks: ask it
   (`CSS.getPlatformFontsForNode`).
+- After a change to `demo/src/DemoPage.vue`, run `e2e/shell-matrix.spec.ts` and `e2e/pins-phone.spec.ts` (through
+  `scripts/quality/pw-image.sh`). Their element shots use `snapToPixel` and `stylePath: fontPin` from `e2e/element-shot.ts`
+  (whole-pixel position, pinned Liberation Sans), so text added above the element must not change them; if one fails,
+  fix the cause, never raise the 1 % threshold (B-261207-element-shots-depend-on-page-and-font).
 - A test that renders a generic component (`UiDataTable`, `generic="T"`) through `h()` gets `T = unknown` and fails
   vue-tsc: write that consumer as a small SFC fixture under `tests/fixtures/` (the template infers `T`), never a cast.
   To fake the clipboard, define only `navigator.clipboard` (`Object.defineProperty`, removed in `afterEach`): a

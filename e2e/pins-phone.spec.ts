@@ -3,6 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { expectBaselineFont } from "./baseline-font";
+import { fontPin, snapToPixel } from "./element-shot";
 import { openStyled } from "./styled";
 
 async function open(page: Page, width: number): Promise<void> {
@@ -28,7 +29,8 @@ for (const scheme of ["light", "dark"] as const) {
       expect((box?.x ?? -1) + (box?.width ?? 0)).toBeLessThanOrEqual(360);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
       await expectBaselineFont(page);
-      await expect(bar).toHaveScreenshot(`pins-phone-${scheme}.png`, { maxDiffPixelRatio: 0.01 });
+      await snapToPixel(bar);
+      await expect(bar).toHaveScreenshot(`pins-phone-${scheme}.png`, { maxDiffPixelRatio: 0.01, stylePath: fontPin });
     });
 
     test("768 px: the chips stay in a row, no sideways scroll", async ({ page }) => {
@@ -36,7 +38,9 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(page.locator(".ui-pins__collapse-btn")).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
       await expectBaselineFont(page);
-      await expect(page.locator(".ui-pins").first()).toHaveScreenshot(`pins-tablet-${scheme}.png`, { maxDiffPixelRatio: 0.01 });
+      const tablet = page.locator(".ui-pins").first();
+      await snapToPixel(tablet);
+      await expect(tablet).toHaveScreenshot(`pins-tablet-${scheme}.png`, { maxDiffPixelRatio: 0.01, stylePath: fontPin });
     });
   });
 }

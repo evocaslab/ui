@@ -4,6 +4,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { expectBaselineFont } from "./baseline-font";
+import { fontPin, snapToPixel } from "./element-shot";
 import { pickDarkTheme } from "./styled";
 
 const NOW = new Date("2026-11-01T10:00:00Z");
@@ -58,11 +59,13 @@ for (const theme of ["light", "dark"] as const) {
           }
         }
         await expectBaselineFont(page);
+        await snapToPixel(frame);
         await expect(frame).toHaveScreenshot(`shell-${name}-${theme}.png`, {
           animations: "disabled",
           caret: "hide",
           maxDiffPixelRatio: 0.01,
           mask: [page.locator(".build-stamp")],
+          stylePath: fontPin,
         });
       });
     }
