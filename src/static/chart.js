@@ -11,6 +11,10 @@
   const AXIS_TITLE_H = 18;
   const TICK_LABEL_H = 16;
   const LEGEND_ROW_H = 20;
+  const PLOT_RIGHT = 16;
+  const LABEL_GAP = 6;
+  const LABEL_ROW_H = 14;
+  const LABEL_MARGIN_SHARE = 0.25;
   const PALETTE = ["#0072b2", "#c44e00", "#00875f", "#b5499c", "#6f55c0", "#8a6d00", "#1b7f9c", "#a33a3a"];
   const DASHES = ["", "6 3", "2 3", "8 3 2 3"];
   const HOUR = 3600000;
@@ -195,6 +199,16 @@
       }
       return { items, rows: row + 1 };
   }
+  function labelWidth(name) {
+      return name.length * LABEL_CHAR_PX;
+  }
+  function labelRoomOf(m, width) {
+      if (m.spec.kind !== "line" || m.seriesNames.length < 2)
+          return 0;
+      const cap = Math.floor(width * LABEL_MARGIN_SHARE);
+      const fits = m.seriesNames.map(labelWidth).filter((w) => w <= cap);
+      return fits.length === 0 ? 0 : Math.max(...fits) + LABEL_GAP;
+  }
   function buildLayout(m, options) {
       var _a, _b, _c, _d, _e, _f, _g;
       const width = (_b = (_a = options.width) !== null && _a !== void 0 ? _a : m.spec.width) !== null && _b !== void 0 ? _b : DEFAULT_WIDTH;
@@ -205,7 +219,8 @@
       const left = 8 + AXIS_TITLE_H + TICK_GAP + yLabelW + 6;
       const top = 12 + lay.rows * LEGEND_ROW_H;
       const bottom = 8 + AXIS_TITLE_H + TICK_GAP + TICK_LABEL_H + 6;
-      const plotW = Math.max(width - left - 16, 10);
+      const labelRoom = labelRoomOf(m, width);
+      const plotW = Math.max(width - left - PLOT_RIGHT - labelRoom, 10);
       const plotH = Math.max(height - top - bottom, 10);
       const xs = (_f = m.xScale) !== null && _f !== void 0 ? _f : { lo: 0, hi: 1, ticks: [] };
       const clock = xs.hi - xs.lo < 3 * DAY;
@@ -217,6 +232,7 @@
           top,
           plotW,
           plotH,
+          labelRoom,
           legend: lay.items,
           px: (v) => (m.categorical ? left + ((v + 0.5) / Math.max(m.categories.length, 1)) * plotW : left + ((v - xs.lo) / (xs.hi - xs.lo)) * plotW),
           py: (v) => top + plotH - ((v - m.yScale.lo) / (m.yScale.hi - m.yScale.lo)) * plotH,
@@ -345,6 +361,27 @@
       }
       return { out, points };
   }
+  function drawLabels(m, l, points) {
+      if (l.labelRoom === 0)
+          return [];
+      const ends = new Map();
+      for (const p of points)
+          ends.set(p.series, p);
+      const placed = [];
+      const texts = [];
+      m.seriesNames.forEach((name) => {
+          const end = ends.get(name);
+          if (end === undefined || m.hidden.has(name))
+              return;
+          const x = end.px + LABEL_GAP;
+          const y = end.py + 4;
+          if (x + labelWidth(name) > l.width - 4 || placed.some((p) => Math.abs(p - y) < LABEL_ROW_H))
+              return;
+          placed.push(y);
+          texts.push(`<text data-series="${esc(name)}" x="${r2(x)}" y="${r2(y)}">${esc(name)}</text>`);
+      });
+      return texts.length === 0 ? [] : [`<g class="ui-chart-labels" fill="currentColor">`, ...texts, "</g>"];
+  }
   function buildTable(spec, rows) {
       const head = [spec.series === undefined ? "" : `<th scope="col">${esc(spec.series)}</th>`, `<th scope="col">${esc(axisTitle(spec.x))}</th>`, `<th scope="col">${esc(axisTitle(spec.y))}</th>`].join("");
       const body = rows
@@ -377,7 +414,9 @@
           out.push(`<clipPath id="${l.prefix}-clip"><rect x="${r2(l.left)}" y="${r2(l.top)}" width="${r2(l.plotW)}" height="${r2(l.plotH)}"/></clipPath>`);
       out.push(...drawLegend(m, l), ...drawAxes(m, l));
       const marks = m.isBar ? drawBars(m, l) : drawPoints(m, l);
-      out.push(`<g class="ui-chart-marks"${m.categorical ? "" : ` clip-path="url(#${l.prefix}-clip)"`}>`, ...marks.out, "</g></svg>");
+      out.push(`<g class="ui-chart-marks"${m.categorical ? "" : ` clip-path="url(#${l.prefix}-clip)"`}>`, ...marks.out);
+      const labels = drawLabels(m, l, marks.points);
+      out.push(...(labels.length === 0 ? ["</g></svg>"] : ["</g>", ...labels, "</svg>"]));
       const warnings = [];
       if (m.data.length > POINT_BUDGET) {
           warnings.push(`${String(m.data.length)} marks is over the budget of ${String(POINT_BUDGET)}: aggregate the data, or use a canvas chart library (ECharts, uPlot) for a dense chart.`);
