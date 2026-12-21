@@ -24,7 +24,8 @@ requirements:
 a11y:
   pattern: "password inputs described by a checklist"
   keyboard: "native input keys; the buttons are in the Tab order"
-consumers: ["a consumer app"]
+consumers:
+  - UiChangePasswordForm
 static_twin: none
 alternatives_rejected: []
 sources:

@@ -27,7 +27,8 @@ requirements:
 a11y:
   pattern: WAI-ARIA tabs with automatic activation
   keyboard: Arrow keys, Home and End move and select; Tab leaves the list for the panel
-consumers: []
+consumers:
+  - demo/examples/TabsExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: tabs as navigation between pages, reason: a tab has no path or permission of its own }

@@ -1,7 +1,7 @@
 ---
 component: UiCopyButton
 status: stable
-since: "0.65.0"
+since: "0.62.0"
 why: >-
   Tokens, URLs and ids are copied all the time; a bare icon gives no name and no result, so a screen reader user cannot
   tell what was copied or whether it worked.
@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: Button with a polite live status; at least 44 px
   keyboard: Enter or Space activates
-consumers: []
+consumers:
+  - UiTotpSetup
 static_twin: ui-copy
 alternatives_rejected:
   - { option: an icon with a title only, reason: no result message and a poor name for assistive technology }

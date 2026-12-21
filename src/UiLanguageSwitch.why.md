@@ -15,7 +15,8 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG menu button (menu) or radio group (segmented)
   keyboard: Arrows move, Enter or Space selects, Escape closes the menu
-consumers: []
+consumers:
+  - UiUserMenu
 static_twin: static language picker (src/static/language-picker.js)
 alternatives_rejected:
   - { option: flags as the language, reason: a language is not a country; flags stay an opt-in decoration }

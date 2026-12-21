@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG modal dialog (through UiConfirmDialog)
   keyboard: Enter confirms, Escape cancels
-consumers: []
+consumers:
+  - UiConfirmDialog
 static_twin: none
 alternatives_rejected: []
 sources: []

@@ -36,7 +36,10 @@ requirements:
 a11y:
   pattern: Page landmarks with two skip links; the phone drawer makes the rest of the page inert
   keyboard: Skip links first; Escape closes the drawer or a revealed menu; the left bracket key switches the last two menu modes
-consumers: []
+consumers:
+  - UiTabBar
+  - UiUserMenu
+  - demo/examples/AppShellExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: the 768 px breakpoint of UiNavDrawer, reason: a rail and a full top bar side by side need more width than a page with a bare drawer }

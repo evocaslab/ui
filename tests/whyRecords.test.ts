@@ -30,10 +30,10 @@ describe("component rationale records", () => {
 
   it("has a record that passes the schema and names tests that exist, for every component", () => {
     expect(exported.length).toBeGreaterThanOrEqual(100);
-    for (const name of exported) {
-      const text = readFileSync(whyPath(root, name), "utf8");
-      expect(whyProblems(root, name, text), name).toEqual([]);
-    }
+    const problems = exported.flatMap((name) =>
+      whyProblems(root, name, readFileSync(whyPath(root, name), "utf8")).map((problem) => `${name}: ${problem}`),
+    );
+    expect(problems).toEqual([]);
   });
 
   it("fails a fixture component that has no record", () => {
@@ -50,6 +50,32 @@ describe("component rationale records", () => {
     expect(whyProblems(root, "UiOther", good)).toEqual(["component is UiCopyButton, the file is for UiOther"]);
     expect(whyProblems(root, "UiCopyButton", "no front matter")).toEqual(["no YAML front matter"]);
     expect(whyProblems(root, "UiCopyButton", `${good}\n- a list item\n`)).toEqual(["body: paragraphs only"]);
+  });
+
+  it("fails empty or fake consumers, a since after the first CHANGELOG entry and a test that never names the component", () => {
+    const good = goodRecord("UiCopyButton");
+    const consumers = (value: string): string => good.replace(/consumers:(\n {2}- .*)+/, `consumers:${value}`);
+    expect(whyProblems(root, "UiCopyButton", consumers(" []"))).toEqual([
+      "consumers: empty (name a component or a file that uses it)",
+    ]);
+    expect(whyProblems(root, "UiCopyButton", consumers("\n  - UiNoSuchThing"))).toEqual([
+      "consumer UiNoSuchThing: src/UiNoSuchThing.vue does not exist",
+    ]);
+    expect(whyProblems(root, "UiCopyButton", consumers("\n  - UiTooltip"))).toEqual([
+      "consumer UiTooltip: src/UiTooltip.vue does not use UiCopyButton",
+    ]);
+    expect(whyProblems(root, "UiCopyButton", good.replace(/since: .*/, 'since: "0.70.0"'))).toEqual([
+      "since 0.70.0 is later than UiCopyButton's first CHANGELOG entry (0.62.0)",
+    ]);
+    expect(whyProblems(root, "UiCopyButton", good.replace(/since: .*/, 'since: "9.0.0"'))).toContain(
+      "since 9.0.0 is later than the package version",
+    );
+    expect(
+      whyProblems(root, "UiCopyButton", good.replace("e2e/static-layer.spec.ts", "tests/whyRecords.test.ts")),
+    ).toEqual([]);
+    expect(whyProblems(root, "UiCopyButton", good.replace("e2e/static-layer.spec.ts", "tests/locale.test.ts"))).toEqual([
+      "tests/locale.test.ts never mentions UiCopyButton (or its tag or static twin): it cannot prove the requirement",
+    ]);
   });
 
   it("reads a fixture record from another root", () => {

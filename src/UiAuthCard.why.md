@@ -18,7 +18,9 @@ requirements:
 a11y:
   pattern: Form in a group named by a level 1 heading, with an alert for the error
   keyboard: Enter in a field or Ctrl/Cmd+Enter submits; Tab moves over fields and actions
-consumers: [a consumer app]
+consumers:
+  - UiPasskeyReason
+  - UiTotpSetup
 static_twin: none
 alternatives_rejected: []
 sources: []

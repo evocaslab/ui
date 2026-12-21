@@ -24,7 +24,8 @@ requirements:
 a11y:
   pattern: Named region with a polite status and an alert live region
   keyboard: Nothing to operate; controls in the end slot are reached by Tab
-consumers: []
+consumers:
+  - UiActivityLog
 static_twin: none
 alternatives_rejected: []
 sources: []

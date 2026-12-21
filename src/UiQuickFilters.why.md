@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: Named group of toggle buttons with aria-pressed
   keyboard: Tab to the group; Enter or Space toggles a chip
-consumers: []
+consumers:
+  - UiListToolbar
 static_twin: none
 alternatives_rejected: []
 sources: []

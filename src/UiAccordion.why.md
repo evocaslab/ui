@@ -18,7 +18,9 @@ requirements:
 a11y:
   pattern: A group of WAI-ARIA disclosures where at most one is open
   keyboard: As UiCollapsible; Tab moves between the triggers
-consumers: []
+consumers:
+  - UiCollapsible
+  - demo/examples/AccordionExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: making every group of sections exclusive, reason: "independent sections do not use it" }

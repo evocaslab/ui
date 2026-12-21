@@ -24,7 +24,8 @@ requirements:
 a11y:
   pattern: "labelled text input with aria-invalid, or the native time input"
   keyboard: "type the time and press Enter or leave the field"
-consumers: []
+consumers:
+  - UiDateTimeField
 static_twin: none
 alternatives_rejected:
   - { option: "the native time input as the default", reason: "its hour cycle follows the browser locale and cannot be forced" }

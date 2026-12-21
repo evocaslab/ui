@@ -1,7 +1,7 @@
 ---
 component: UiThemeSwitch
 status: stable
-since: "0.65.0"
+since: "0.64.0"
 why: >-
   Users pick light, dark or system once and expect every app and page to honour it; a single cycling button hides the
   current choice and the system option.
@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG menu button (menu) or radio group (segmented)
   keyboard: Arrows move, Space or Enter selects, Escape closes the menu
-consumers: []
+consumers:
+  - UiUserMenu
 static_twin: ui-theme-switch
 alternatives_rejected:
   - { option: one cycling button, reason: the current state is invisible and the system choice is hidden }

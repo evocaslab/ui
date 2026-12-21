@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: A native button whose name contains the visible number
   keyboard: Tab reaches it, Enter or Space clicks it
-consumers: []
+consumers:
+  - demo/examples/ContextActionsExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: a sentence inside the badge, reason: "it does not fit on a map point" }

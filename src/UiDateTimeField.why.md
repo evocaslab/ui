@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: "two labelled inputs, or one native datetime-local input"
   keyboard: "native keys in the date input; Enter commits the typed time"
-consumers: []
+consumers:
+  - demo/examples/DateColorFieldsExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: "datetime-local as the default", reason: "its hour cycle follows the browser locale and cannot be forced" }

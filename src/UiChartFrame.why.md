@@ -15,7 +15,9 @@ requirements:
 a11y:
   pattern: Labelled region with buttons
   keyboard: "f toggles fit, 0 resets zoom (only while zoomed), while focus is inside the frame"
-consumers: []
+consumers:
+  - UiChart
+  - demo/examples/ChartFrameExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: a wrapper for one chart library, reason: apps use different libraries; the frame only hands out a size }

@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: A WAI-ARIA status region with a native button
   keyboard: Tab reaches Reload, Enter or Space presses it
-consumers: []
+consumers:
+  - UiUserMenu
 static_twin: none
 alternatives_rejected:
   - { option: reloading as soon as a new version is seen, reason: "the user should finish what they are doing first" }

@@ -24,7 +24,9 @@ requirements:
 a11y:
   pattern: "combobox button that opens a dialog of checkboxes"
   keyboard: "Enter, Space, Down or Up opens; Up, Down, Home, End move; Space toggles; Escape or Enter closes"
-consumers: []
+consumers:
+  - UiSelectField
+  - demo/examples/MultiSelectFieldExample.vue
 static_twin: none
 alternatives_rejected:
   - option: "a multiple mode of UiSelectField"

@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: One form or card per step with a page heading, alerts for failures and statuses for notes
   keyboard: The first field or the heading takes focus on each step; Enter or Ctrl+Enter submits
-consumers: [a consumer app]
+consumers:
+  - demo/examples/SignInFlowExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: one component per route, reason: "the pending token would have to travel in the address or a shared store" }

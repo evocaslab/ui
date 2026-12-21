@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: Content of a modal dialog or a page; status message for the copy result
   keyboard: Tab through the buttons, Enter or Space activates
-consumers: []
+consumers:
+  - UiAboutDialog
 static_twin: ui-about
 alternatives_rejected:
   - { option: each app writes its own About page, reason: versions and the problem report drift between apps }

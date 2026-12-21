@@ -18,7 +18,10 @@ requirements:
 a11y:
   pattern: Labelled list of codes, two buttons and a polite status
   keyboard: Tab to a button, Enter or Space activates
-consumers: [a consumer app]
+consumers:
+  - UiRecoveryCodesStep
+  - UiSecurityPanel
+  - demo/examples/RecoveryCodesExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []

@@ -24,7 +24,10 @@ requirements:
 a11y:
   pattern: WAI-ARIA disclosure, with the button inside the heading when there is one
   keyboard: Tab reaches the trigger, Enter or Space opens or closes, focus stays on the button
-consumers: []
+consumers:
+  - UiAccordion
+  - UiNav
+  - demo/examples/CollapsibleExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: removing the body when closed by default, reason: "typed values would be lost; lazy is there for content that is costly to mount" }
