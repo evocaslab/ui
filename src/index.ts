@@ -245,8 +245,23 @@ export { default as UiThemeSwitch } from "./UiThemeSwitch.vue";
 export { default as UiThemePanel } from "./UiThemePanel.vue";
 export { checkContrast, contrastRatio, nearestPassing } from "./theme/themeColors";
 export type { ContrastCheck } from "./theme/themeColors";
-export { applyStoredPanelValue, DEFAULT_THEME_PANEL_KEY, defaultValue as themePanelDefaultValue, themePanelInitScript } from "./theme/themePanelState";
-export type { ThemeColors, ThemePanelDefaults, ThemePanelValue } from "./theme/themePanelState";
+export {
+  applyStoredPanelValue,
+  DEFAULT_THEME_PANEL_KEY,
+  defaultValue as themePanelDefaultValue,
+  exportPanelValue,
+  importPanelValue,
+  readExtensionPanelValue,
+  themePanelInitScript,
+  watchStoredPanelValue,
+  writeExtensionPanelValue,
+} from "./theme/themePanelState";
+export type { ExportedTheme, ExtensionStorageArea, ThemeColors, ThemePanelDefaults, ThemePanelValue, WatchPanelOptions } from "./theme/themePanelState";
+export { default as UiActionButton } from "./UiActionButton.vue";
+export { default as UiIconButton } from "./UiIconButton.vue";
+export { default as UiDragHandle } from "./UiDragHandle.vue";
+export { moveItem, moveTarget, useReorder } from "./reorder";
+export type { DragMove } from "./reorder";
 export { THEME_PANEL_TEXT } from "./theme/themePanelText";
 export type { ThemePanelLocale, ThemePanelText } from "./theme/themePanelText";
 export { THEME_ACCENTS, THEME_PANEL_VARS, THEME_PRESETS } from "./theme/themePresets";

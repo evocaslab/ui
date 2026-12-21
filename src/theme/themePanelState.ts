@@ -252,6 +252,120 @@ export function clearPanelVars(root: HTMLElement): void {
   for (const name of Object.values(THEME_PANEL_VARS)) root.style.removeProperty(name);
 }
 
+/** The part of an extension's storage area (`chrome.storage.local`, `browser.storage.sync`) the panel uses. */
+export interface ExtensionStorageArea {
+  get(key: string): Promise<Record<string, unknown>>;
+  set(items: Record<string, unknown>): Promise<void>;
+  remove(key: string): Promise<void>;
+  /** When present, a change made by another window of the extension is followed. */
+  onChanged?: {
+    addListener(listener: (changes: Record<string, { newValue?: unknown }>) => void): void;
+    removeListener(listener: (changes: Record<string, { newValue?: unknown }>) => void): void;
+  };
+}
+
+/** The choice remembered in an extension's storage, or `undefined` when nothing is stored or the read fails. */
+export async function readExtensionPanelValue(area: ExtensionStorageArea, key: string, defaults: ThemePanelDefaults): Promise<ThemePanelValue | undefined> {
+  try {
+    const raw = (await area.get(key))[key];
+    return raw === undefined || raw === null ? undefined : normalizeValue(raw, defaults);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Remembers the choice in an extension's storage; `undefined` forgets it (Reset). A failed write is not an error. */
+export async function writeExtensionPanelValue(area: ExtensionStorageArea, key: string, value: ThemePanelValue | undefined): Promise<void> {
+  try {
+    if (value === undefined) await area.remove(key);
+    else await area.set({ [key]: value });
+  } catch {
+    // Not remembered in the extension; the page's own storage still holds it.
+  }
+}
+
+/**
+ * Copies a choice read from extension storage into the page's own storage (value and first-paint cache), so the head
+ * script and a window opened later start on it. `undefined` forgets it, like Reset.
+ */
+export function adoptPanelValue(key: string, value: ThemePanelValue | undefined, defaults: ThemePanelDefaults): void {
+  writePanelValue(key, value);
+  if (value !== undefined) writePanelPaint(key, value, defaults);
+}
+
+/** What `exportPanelValue` writes: the choice, and the colour variables it paints in each mode. */
+export interface ExportedTheme {
+  format: "evocaslab-theme";
+  version: 1;
+  value: ThemePanelValue;
+  variables: { light: Record<string, string>; dark: Record<string, string> };
+}
+
+/** The choice as JSON text to save or share: it holds the value (to import it again) and the painted variables. */
+export function exportPanelValue(value: ThemePanelValue, defaults: ThemePanelDefaults): string {
+  const light = panelPaint(value, defaults, false);
+  const dark = panelPaint(value, defaults, true);
+  const out: ExportedTheme = { format: "evocaslab-theme", version: 1, value, variables: { light: light.v, dark: dark.v } };
+  return `${JSON.stringify(out, null, 2)}\n`;
+}
+
+/** A choice read back from `exportPanelValue` text; `undefined` when the text is not such an export. */
+export function importPanelValue(text: string, defaults: ThemePanelDefaults): ThemePanelValue | undefined {
+  try {
+    const raw: unknown = JSON.parse(text);
+    if (typeof raw !== "object" || raw === null || Reflect.get(raw, "format") !== "evocaslab-theme") return undefined;
+    return sanitizeValue(normalizeValue(Reflect.get(raw, "value"), defaults), defaults, systemPrefersDark());
+  } catch {
+    return undefined;
+  }
+}
+
+/** Options of `watchStoredPanelValue`. */
+export interface WatchPanelOptions extends Partial<PanelTarget> {
+  /** The extension's storage area that holds the choice; its value wins over the page's own storage at start. */
+  extensionStorage?: ExtensionStorageArea;
+}
+
+/**
+ * Keeps the page on the remembered choice for as long as it lives, with no panel mounted: it applies it now, follows
+ * the system scheme in `system` mode, another window's change (the `storage` event, and `onChanged` of an extension
+ * area) and returns a function that stops it. Call it once at app start.
+ */
+export function watchStoredPanelValue(key: string, defaults: ThemePanelDefaults, options: WatchPanelOptions = {}): () => void {
+  const { extensionStorage: area, ...target } = options;
+  const paint = (): void => void applyStoredPanelValue(key, defaults, target);
+  // At start an empty area keeps the page's own value; after a change in another window, empty means Reset.
+  const pull = (forget: boolean): void => {
+    if (area === undefined) return;
+    void readExtensionPanelValue(area, key, defaults).then((value) => {
+      if (value !== undefined || forget) adoptPanelValue(key, value, defaults);
+      paint();
+    });
+  };
+  paint();
+  pull(false);
+  let query: MediaQueryList | undefined;
+  try {
+    query = globalThis.matchMedia("(prefers-color-scheme: dark)");
+    query.addEventListener("change", paint);
+  } catch {
+    // No matchMedia: `system` stays light.
+  }
+  const onStorage = (event: StorageEvent): void => {
+    if (event.key === null || event.key === key) paint();
+  };
+  const onChanged = (changes: Record<string, { newValue?: unknown }>): void => {
+    if (key in changes) pull(true);
+  };
+  globalThis.addEventListener("storage", onStorage);
+  area?.onChanged?.addListener(onChanged);
+  return () => {
+    query?.removeEventListener("change", paint);
+    globalThis.removeEventListener("storage", onStorage);
+    area?.onChanged?.removeListener(onChanged);
+  };
+}
+
 /**
  * Applies the remembered choice (or the brand default) to the page without the panel: call it once at app start so a
  * chosen theme holds on every page, not only while the panel is open. Returns the value applied.

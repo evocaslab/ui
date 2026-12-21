@@ -24,6 +24,9 @@ requirements:
   - id: R6
     text: Other keys and arrows with a modifier are left alone
     test: tests/tabs.test.ts
+  - id: R7
+    text: The selected tab's underline and icon follow the theme accent (--ui-primary), else Vuetify's primary
+    test: tests/themePanelExtension.test.ts
 a11y:
   pattern: WAI-ARIA tabs with automatic activation
   keyboard: Arrow keys, Home and End move and select; Tab leaves the list for the panel
