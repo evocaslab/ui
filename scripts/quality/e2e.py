@@ -99,6 +99,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/(UiContext|contextActions)", ("context-actions",)),
     (r"^src/(UiAppearance|UiThemePanel|UiContext|contextActions|theme/appearance)", ("appearance",)),
     (r"^src/(UiCollapsible|collapsible)", ("collapsible-align",)),
+    (r"^src/(UiTooltip|tooltip)|^demo/examples/TooltipExample", ("tooltip-placement",)),
     (r"^demo/(highlight|src/CodeBlock)", ("code-highlight",)),
     (r"^demo/(src/|registry|search|catalog)", ("docs-nav", "site-header", "example-popups")),
     (r"^demo/(src/App\.vue|examples/(FieldRules|ListEngine|Theme|UrlState)Example)", ("demo-plain-inputs",)),
