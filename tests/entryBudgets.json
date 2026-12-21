@@ -3,13 +3,13 @@
   "static/ui.js": 7600,
   "static/ui.css": 5400,
   "static/chart.js": 36500,
-  "static/chart.css": 4000,
+  "static/chart.css": 4800,
   "static/parts.js": 6100,
   "static/parts.css": 5000,
   "static/tokens.css": 2600,
   "static/layout.css": 3000,
   "static/code.css": 3500,
-  "chart": 79000,
+  "chart": 80500,
   "map": 70000,
-  "root": 1617000
+  "root": 1618700
 }

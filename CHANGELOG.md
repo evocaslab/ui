@@ -10,6 +10,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - `UiTooltip` `placement="end"`: the bubble sits beside the trigger, so the tooltip of a focused icon button in a stacked list
   no longer covers the next row's button.
+- Chart core `colours: "class"` option (`renderChart(spec, rows, { colours: "class" })`): series colours as
+  `ui-chart-fill-N` / `ui-chart-stroke-N` classes (defined in `static/chart.css` and the `UiChart` stylesheet) instead of
+  inline `style` attributes, so a page with a chart passes a strict CSP with no `style-src-attr 'unsafe-inline'`.
+  `<ui-chart>` redraws in class mode ([docs/static-layer.md](docs/static-layer.md#ui-chart)). The default is unchanged.
 - `static/code.css`: the code blocks of documentation sites (surface, language label, Pygments token colours, light and
   dark), used with `ui-copy`; listed in `static/manifest.json` ([docs/static-layer.md](docs/static-layer.md#codecss)).
 - `static/layout.css`: the shared layout of documentation sites (large-screen root size, page width, 70ch prose, the
