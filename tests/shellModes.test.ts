@@ -28,6 +28,104 @@ function mountShell(props: Record<string, unknown> = {}) {
 const pointer = (type: string, pointerType = "mouse"): Event => Object.assign(new Event(type, { bubbles: false }), { pointerType });
 const key = (init: KeyboardEventInit, target: EventTarget = document.body): void => void target.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, cancelable: true, ...init }));
 
+function splitTopLevelCommas(selectorList: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = "";
+  for (const ch of selectorList) {
+    if (ch === "(") depth += 1;
+    else if (ch === ")") depth -= 1;
+    if (ch === "," && depth === 0) {
+      parts.push(current.trim());
+      current = "";
+    } else {
+      current += ch;
+    }
+  }
+  if (current.trim()) parts.push(current.trim());
+  return parts;
+}
+
+function compareSpecificity(a: [number, number, number], b: [number, number, number]): number {
+  return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+}
+
+function selectorSpecificity(selector: string): [number, number, number] {
+  let ids = 0;
+  let classes = 0;
+  let types = 0;
+  let rest = selector.replace(/::[a-z-]+/gi, () => {
+    types += 1;
+    return "";
+  });
+  rest = rest.replace(/:(?:not|is|has)\(([^)]*)\)/gi, (_match, inner: string) => {
+    let best: [number, number, number] = [0, 0, 0];
+    for (const arg of splitTopLevelCommas(inner)) {
+      const spec = selectorSpecificity(arg);
+      if (compareSpecificity(spec, best) > 0) best = spec;
+    }
+    ids += best[0];
+    classes += best[1];
+    types += best[2];
+    return "";
+  });
+  rest = rest.replace(/\[[^\]]*\]/g, () => {
+    classes += 1;
+    return "";
+  });
+  rest = rest.replace(/#[a-z0-9_-]+/gi, () => {
+    ids += 1;
+    return "";
+  });
+  rest = rest.replace(/\.[a-z0-9_-]+/gi, () => {
+    classes += 1;
+    return "";
+  });
+  rest = rest.replace(/:[a-z-]+(\([^)]*\))?/gi, () => {
+    classes += 1;
+    return "";
+  });
+  for (const token of rest.split(/[\s>+~]+/)) {
+    if (/^[a-z][a-z0-9-]*$/i.test(token)) types += 1;
+  }
+  return [ids, classes, types];
+}
+
+function parseCssRules(css: string): Array<{ selector: string; body: string; media: string | null; order: number }> {
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules: Array<{ selector: string; body: string; media: string | null; order: number }> = [];
+  let order = 0;
+
+  const visit = (text: string, media: string | null): void => {
+    let i = 0;
+    while (i < text.length) {
+      const open = text.indexOf("{", i);
+      if (open === -1) break;
+      const prelude = text.slice(i, open).trim();
+      let depth = 1;
+      let j = open + 1;
+      while (j < text.length && depth > 0) {
+        if (text[j] === "{") depth += 1;
+        else if (text[j] === "}") depth -= 1;
+        j += 1;
+      }
+      const body = text.slice(open + 1, j - 1);
+      if (prelude.startsWith("@media")) {
+        visit(body, prelude.replace(/\s+/g, " "));
+      } else if (!prelude.startsWith("@")) {
+        for (const sel of splitTopLevelCommas(prelude)) {
+          rules.push({ selector: sel.replace(/\s+/g, " "), body, media, order });
+          order += 1;
+        }
+      }
+      i = j;
+    }
+  };
+
+  visit(clean, null);
+  return rules;
+}
+
 beforeEach(() => {
   localStorage.clear();
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -246,8 +344,17 @@ describe("the foot's mode chooser", () => {
   it("respects reduced motion for shell transitions and anchors the end-side chooser to the end edge", () => {
     const appShellCss = readFileSync(resolve(process.cwd(), "src/shell/appShell.css"), "utf8");
     const navCss = readFileSync(resolve(process.cwd(), "src/nav/nav.css"), "utf8");
-    expect(appShellCss).toContain("transition: grid-template-columns 0.2s ease");
-    expect(appShellCss).toContain(".ui-shell, .ui-shell__rail { transition: none; }");
+    const rules = parseCssRules(appShellCss);
+    const transitions = rules.filter((r) => r.media === null && /transition\s*:\s*(?!none\b)[^;]+/i.test(r.body));
+    const reduced = rules.filter((r) => r.media === "@media (prefers-reduced-motion: reduce)" && /transition\s*:\s*none\b/i.test(r.body));
+    expect(transitions.length).toBeGreaterThanOrEqual(3);
+    for (const rule of transitions) {
+      const spec = selectorSpecificity(rule.selector);
+      const overridden = reduced.some(
+        (rm) => rm.selector === rule.selector && rm.order > rule.order && compareSpecificity(selectorSpecificity(rm.selector), spec) >= 0,
+      );
+      expect(overridden, `${rule.selector} (specificity ${spec.join(",")}) is not cancelled in @media (prefers-reduced-motion: reduce)`).toBe(true);
+    }
     expect(navCss).toContain(".ui-shell--end .ui-nav-footer__chooser { inset-inline-start: auto; inset-inline-end: 0; }");
   });
 
