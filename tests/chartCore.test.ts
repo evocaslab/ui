@@ -24,7 +24,7 @@ function load(name: string): Fixture {
 
 describe("fixtures", () => {
   it("cover bar, grouped bar, line, scatter and time series", () => {
-    expect(names).toEqual(["bar", "grouped-bar", "line", "scatter", "time-series"]);
+    expect(names).toEqual(["bar", "grouped-bar", "labels-fit", "labels-skip", "line", "scatter", "time-series"]);
   });
 
   for (const name of names) {
@@ -66,6 +66,40 @@ describe("fixtures", () => {
     expect(svg).toContain("<desc");
     expect(svg).toContain("Recall (%)");
     expect(svg).toContain("var(--ui-chart-1, #0072b2)");
+  });
+});
+
+describe("direct labels", () => {
+  function labels(svg: string): string[] {
+    const group = /<g class="ui-chart-labels"[^>]*>(.*?)<\/g>/s.exec(svg)?.[1] ?? "";
+    return [...group.matchAll(/<text [^>]*>([^<]*)<\/text>/g)].map((m) => m[1] ?? "");
+  }
+
+  it("writes each series name at its last point when it fits in the right margin", () => {
+    const fx = load("labels-fit");
+    const { svg } = renderChart(fx.spec, fx.rows);
+    expect(labels(svg)).toEqual(["Alpha", "Beta"]);
+  });
+
+  it("is the same with the legend left to the caller", () => {
+    const fx = load("labels-fit");
+    expect(labels(renderChart(fx.spec, fx.rows, { legend: "none" }).svg)).toEqual(["Alpha", "Beta"]);
+  });
+
+  it("leaves out a name that is too long or would overlap another label; the legend keeps all names", () => {
+    const fx = load("labels-skip");
+    const { svg, legend } = renderChart(fx.spec, fx.rows);
+    expect(labels(svg)).toEqual(["Alpha"]);
+    expect(legend).toHaveLength(3);
+  });
+
+  it("draws no labels for a hidden series, a single series or a non-line chart", () => {
+    const fit = load("labels-fit");
+    expect(labels(renderChart(fit.spec, fit.rows, { hidden: ["Beta"] }).svg)).toEqual(["Alpha"]);
+    const one = load("line");
+    expect(renderChart(one.spec, one.rows).svg).not.toContain("ui-chart-labels");
+    const bar = load("grouped-bar");
+    expect(renderChart(bar.spec, bar.rows).svg).not.toContain("ui-chart-labels");
   });
 });
 

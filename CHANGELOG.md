@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Charts: a line chart with several series writes each series name at its last point, in the right margin, when the name
+  fits and does not overlap another label; otherwise the legend stays the only name. `UiChart` and `<ui-chart>` draw the
+  same labels (`renderChart`, `ui-chart-labels` group in the SVG).
+
 - `@evocaslab/ui/tokens.css`, `@evocaslab/ui/tokens.json` and `@evocaslab/ui/base.css` entry points. The tokens are
   generated from one source (`brand/generated/tokens.json` plus a look table; `just release-tokens`, kept current by a
   test): `--ui-*` colour roles light and dark, font stacks, radii, shadows and focus, as CSS and as W3C DTCG JSON.
