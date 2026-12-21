@@ -56,6 +56,8 @@
   color: rgb(var(--v-theme-primary, 25 118 210));
 }
 .ui-tabs__badge {
+  /* Holds the visually hidden badge label, so it cannot widen the page from inside the scrolling row. */
+  position: relative;
   font-size: 0.75rem;
   font-weight: 600;
   padding: 0 0.5rem;

@@ -164,7 +164,7 @@
     "UiMethod": "{ id: string; label: string; created?: Date | string | number | true | null; wayIn?: boolean; }",
     "UiSelectOption": "extends string { string | number> { value: T; title: string; disabled?: boolean | undefined; }",
     "UiSession": "{ id: string; label: string; detail?: string | undefined; lastActive?: Date | string | number | null; current?: boolean; }",
-    "UiTabItem": "{ id: string; label: string; icon?: string; badge?: string; }",
+    "UiTabItem": "{ id: string; label: string; icon?: string; badge?: string; badgeLabel?: string; title?: string; }",
     "UnsavedGuard": "{ dirty: ComputedRef<boolean>; confirming: Ref<boolean>; update: (value: boolean) => void; requestClose: () => void; discard: () => void; keepEditing: () => void; rebase: () => void; restoreDraft: <T = unknown>() => T | undefined; clearDraft: () => void; }",
     "UseFieldRulesOptions": "{ id?: string | undefined; external?: (() => readonly string[]) | undefined; reset?: (() => void | Promise<void>) | undefined; validateOn?: MaybeRefOrGetter<string | undefined>; register?: boolean | undefined; }",
     "UserAccess": "{ groups?: readonly string[] | undefined; permissions?: readonly string[] | undefined; }",
@@ -1292,7 +1292,7 @@
     },
     {
       "name": "UiTabs",
-      "purpose": "Tabs that switch a view of one page (never navigation: a tab has no path or permission of its own). The WAI-ARIA tabs pattern: `role=\"tablist\"`, `tab`, `tabpanel`, `aria-selected`, `aria-controls`, `aria-labelledby`, a roving `tabindex`. Click selects; the arrow keys (wrapping), Home and End move focus and select at once (automatic activation); Tab leaves the list for the panel. Bind the selected id with `v-model`; `useTabQuery` keeps it in the address (`?tab=`). A tab has an `id`, a `label`, an optional MDI `icon` path and an optional `badge` (a count or \"recommended\"). Panels: a slot per tab id (`#<id>`), else the scoped `default` slot `{ id }`. Only the selected panel renders content; `keep` renders them all and hides the others, so a form keeps its input across tabs. Under 560 px the tab list stacks vertically (full-width rows), like the client report. `label` names the list for screen readers.",
+      "purpose": "Tabs that switch a view of one page (never navigation: a tab has no path or permission of its own). The WAI-ARIA tabs pattern: `role=\"tablist\"`, `tab`, `tabpanel`, `aria-selected`, `aria-controls`, `aria-labelledby`, a roving `tabindex`. Click selects; the arrow keys (wrapping), Home and End move focus and select at once (automatic activation); Tab leaves the list for the panel. Bind the selected id with `v-model`; `useTabQuery` keeps it in the address (`?tab=`). A tab has an `id`, a `label`, an optional MDI `icon` path and an optional `badge` (a count or \"recommended\") with an optional `badgeLabel` for screen readers, and an optional `title` tooltip. Panels: a slot per tab id (`#<id>`), else the scoped `default` slot `{ id }`. Only the selected panel renders content; `keep` renders them all and hides the others, so a form keeps its input across tabs. Set `panels` to `false` for a tab-list-only mode when the panels live in the parent (no tabpanels are rendered and `aria-controls` is omitted). Use the `#end` slot for trailing controls in the tab row (outside `role=\"tablist\"`). Below 560 px the tab list stays on one horizontally scrollable row and keeps the selected tab visible. `label` names the list for screen readers.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1333,6 +1333,12 @@
           "required": false
         },
         {
+          "name": "panels",
+          "type": "boolean",
+          "default": "true",
+          "required": false
+        },
+        {
           "name": "model-value",
           "type": "string",
           "default": "",
@@ -1343,6 +1349,7 @@
         "update:modelValue"
       ],
       "slots": [
+        "end",
         "tab.id",
         "default"
       ]

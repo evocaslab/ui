@@ -17,20 +17,23 @@ import "./tabs.css";
  * slot for trailing controls in the tab row (outside `role="tablist"`). Below 560 px the tab list stays on one
  * horizontally scrollable row and keeps the selected tab visible. `label` names the list for screen readers.
  */
-const props = defineProps<{
-  tabs: readonly UiTabItem[];
-  label: string;
-  /** Prefix of the ids: tab `${prefix}-tab-${id}`, panel `${prefix}-panel-${id}`. Default: a unique one. */
-  prefix?: string;
-  /** Render every panel and hide the others, instead of only the selected one. */
-  keep?: boolean;
-  /** Mark the selected panel `aria-busy`. */
-  busy?: boolean;
-  /** Extra class of the tab list (a page can hide it in print). */
-  tablistClass?: string;
-  /** Render the tabpanels and wire `aria-controls` (default true). Set false when the panels live outside. */
-  panels?: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    tabs: readonly UiTabItem[];
+    label: string;
+    /** Prefix of the ids: tab `${prefix}-tab-${id}`, panel `${prefix}-panel-${id}`. Default: a unique one. */
+    prefix?: string;
+    /** Render every panel and hide the others, instead of only the selected one. */
+    keep?: boolean;
+    /** Mark the selected panel `aria-busy`. */
+    busy?: boolean;
+    /** Extra class of the tab list (a page can hide it in print). */
+    tablistClass?: string;
+    /** Render the tabpanels and wire `aria-controls` (default true). Set false when the panels live outside. */
+    panels?: boolean;
+  }>(),
+  { panels: true },
+);
 const model = defineModel<string>({ required: true });
 const uid = useId();
 const list = useTemplateRef<HTMLElement>("list");
@@ -91,7 +94,7 @@ function onKey(e: KeyboardEvent, id: string): void {
           :data-tab-id="tab.id"
           :title="tab.title"
           :aria-selected="model === tab.id"
-          :aria-controls="panels !== false ? panelId(tab.id) : undefined"
+          :aria-controls="panels ? panelId(tab.id) : undefined"
           :tabindex="model === tab.id ? 0 : -1"
           @click="model = tab.id"
           @keydown="onKey($event, tab.id)"
@@ -109,7 +112,7 @@ function onKey(e: KeyboardEvent, id: string): void {
       </div>
       <div v-if="$slots.end" class="ui-tabs__end"><slot name="end" /></div>
     </div>
-    <template v-if="panels !== false">
+    <template v-if="panels">
       <div
         v-for="tab in tabs"
         :id="panelId(tab.id)"
