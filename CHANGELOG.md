@@ -28,6 +28,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - The README logo is one PNG with an absolute URL, so package registry pages can show it (no animation or dark variant).
 - `createBackendCall`, `parseTime` and `parseChangelog` no longer slow down on very long runs of slashes or spaces (CodeQL ReDoS alerts).
+- `UiTabs`: below 560 px the tab list stays on one horizontally scrollable row instead of stacking vertically, and
+  scrolls the list horizontally to keep the selected tab visible.
 
 ## [0.73.0] - 2026-12-18
 
