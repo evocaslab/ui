@@ -112,15 +112,17 @@ describe("UiBrand", () => {
 
   it("wraps the logo in the loader while busy", async () => {
     const brand = mountAttached(UiBrand, { props: { name: "Lab App", busy: true }, slots: { logo } });
+    await nextTick();
     expect(brand.find("[role=status]").text()).toContain("Loading");
     await clean();
   });
 
-  it("takes its texts from the shell config", () => {
+  it("takes its texts from the shell config", async () => {
     const brand = mountAttached(UiBrand, {
       props: { name: "X", busy: true },
       global: { provide: { [uiShellConfigKey as symbol]: { text: { busy: "Завантаження" } } } },
     });
+    await nextTick();
     expect(brand.text()).toContain("Завантаження");
   });
 });

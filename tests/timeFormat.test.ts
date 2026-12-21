@@ -2,7 +2,7 @@
 import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { formatDate, formatDateTime, formatTime, parseTime, UiDateTimeField, UiTimeField } from "../src";
+import { formatDate, formatDateTime, formatTime, parseTime, uiShellConfigKey, UiDateTimeField, UiTimeField } from "../src";
 import { axeOptions, cleanup, mountAttached } from "./helpers";
 
 afterEach(cleanup);
@@ -103,6 +103,27 @@ describe("UiDateTimeField hour cycle", () => {
     await time.setValue("9:30 pm");
     await time.trigger("change");
     expect(w.emitted("update:modelValue")?.at(-1)).toEqual(["2026-09-28T21:30"]);
+  });
+
+  it("disables both parts when `disabled` is set, and keeps class on the root", () => {
+    const w = mountAttached(UiDateTimeField, { props: { label: "Starts", modelValue: "", disabled: true, class: "mine" } });
+    expect(w.find<HTMLInputElement>('input[type="date"]').element.disabled).toBe(true);
+    expect(w.find<HTMLInputElement>('input[type="text"]').element.disabled).toBe(true);
+    expect(w.classes()).toContain("mine");
+    expect(w.attributes("disabled")).toBeUndefined();
+  });
+
+  it("takes the time label and the invalid-time text from the shell texts", async () => {
+    const global = {
+      provide: { [uiShellConfigKey as symbol]: { text: { dateTimeTimePart: "{label} — час", timeInvalid: "Не час" } } },
+    };
+    const w = mountAttached(UiDateTimeField, { props: { label: "Старт", modelValue: "" }, global });
+    expect(w.text()).toContain("Старт — час");
+    const time = w.find('input[type="text"]');
+    await time.setValue("nonsense");
+    await time.trigger("change");
+    expect(w.text()).toContain("Не час");
+    expect(w.text()).not.toContain("Enter a time");
   });
 
   it("shows an existing value in the cycle and has no axe violations", async () => {

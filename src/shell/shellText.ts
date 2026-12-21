@@ -42,6 +42,10 @@ export interface ShellText {
   calendarOpen: string;
   calendarPrevMonth: string;
   calendarNextMonth: string;
+  /** `UiDateTimeField` (split mode): the name of its time input, `{label}` is the field label. */
+  dateTimeTimePart: string;
+  /** `UiTimeField`: shown when the typed text is not a time and no `invalidText` is given. */
+  timeInvalid: string;
   confirmTitle: string;
   confirm: string;
   cancel: string;
@@ -440,6 +444,8 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   calendarOpen: "Choose a date",
   calendarPrevMonth: "Previous month",
   calendarNextMonth: "Next month",
+  dateTimeTimePart: "{label} (time)",
+  timeInvalid: "Enter a time such as 21:05",
   confirmTitle: "Are you sure?",
   confirm: "Confirm",
   cancel: "Cancel",

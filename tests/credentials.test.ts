@@ -289,6 +289,16 @@ describe("UiStepUpDialog", () => {
     expect(body().querySelector("[data-testid=step-up-unsupported]")?.textContent).toContain("cannot use passkeys");
   });
 
+  it("does not preselect a passkey that cannot work, and follows a later change of methods", async () => {
+    const w = open({ methods: ["passkey", "password"], env: { ...good, hasJsonHelpers: false } });
+    await nextTick();
+    expect(body().querySelector<HTMLInputElement>("[data-testid=step-up-password]")?.checked).toBe(true);
+    expect(body().querySelector("input[type=password]")).not.toBeNull();
+    await settable(w).setProps({ methods: ["totp"] });
+    await nextTick();
+    expect(body().querySelector("input[name=otp]")).not.toBeNull();
+  });
+
   it("shows an error from the app and offers no choice for one method", async () => {
     open({ methods: ["password"], error: "Wrong password." });
     await nextTick();

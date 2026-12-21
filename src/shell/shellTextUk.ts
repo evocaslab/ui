@@ -44,6 +44,8 @@ export const SHELL_TEXT_UK: ShellText = {
   calendarOpen: "Вибрати дату",
   calendarPrevMonth: "Попередній місяць",
   calendarNextMonth: "Наступний місяць",
+  dateTimeTimePart: "{label} (час)",
+  timeInvalid: "Введіть час, наприклад 21:05",
   confirmTitle: "Ви впевнені?",
   confirm: "Підтвердити",
   cancel: "Скасувати",

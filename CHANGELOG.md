@@ -38,6 +38,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `createBackendCall`, `parseTime` and `parseChangelog` no longer slow down on very long runs of slashes or spaces (CodeQL ReDoS alerts).
 - `UiTabs`: below 560 px the tab list stays on one horizontally scrollable row instead of stacking vertically, and
   scrolls the list horizontally to keep the selected tab visible.
+- `UiBusyOverlay` and `UiLogoLoader` keep their `role="status"` region in the page and fill it afterwards, so a screen
+  reader that skips a region inserted with its text still announces them (the busy cover itself is now `aria-hidden`).
+- `UiUserMenu` no longer sets `aria-haspopup="dialog"` on its button: the panel is a disclosure group, not a dialog.
+- `UiStepUpDialog` preselects the first method that can work (never an unsupported passkey) and moves the choice when
+  `methods` changes.
+- `UiDateTimeField` (split mode, the default) now passes `disabled` and `required` to both inputs; `UiDateTimeField`'s
+  "(time)" label and `UiTimeField`'s default invalid text come from new shell texts `dateTimeTimePart` and `timeInvalid`
+  (English and Ukrainian), so an app that translates the shell texts gets them translated.
 
 ## [0.73.0] - 2026-12-18
 
