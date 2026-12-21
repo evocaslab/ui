@@ -114,6 +114,16 @@ const entries: readonly DemoPage[] = [
     a11y: ["Defaults are left out of the URL, so a link shows only what the user changed."],
   },
   {
+    slug: "list-index",
+    group: "Lists and data",
+    title: "Which list page: by task",
+    summary: "An index of the list pages by what you want to do: show rows, filter and sort, save a view, export, edit in place.",
+    exports: [],
+    examples: ["ListPagesIndexExample.vue"],
+    keyboard: ["Every page is a real link, so it works with the keyboard like any link."],
+    a11y: ["The index is a navigation landmark with a name; each task is a section with its own heading."],
+  },
+  {
     slug: "list-engine",
     group: "Lists and data",
     title: "defineList, useList",

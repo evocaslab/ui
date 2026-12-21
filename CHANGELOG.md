@@ -8,6 +8,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Demo: a "Which list page: by task" index (`list-index`) groups the list pages by what you want to do.
 - Charts: a line chart with several series writes each series name at its last point, in the right margin, when the name
   fits and does not overlap another label; otherwise the legend stays the only name. `UiChart` and `<ui-chart>` draw the
   same labels (`renderChart`, `ui-chart-labels` group in the SVG).
