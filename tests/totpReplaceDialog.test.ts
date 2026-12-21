@@ -52,6 +52,10 @@ describe("UiTotpReplaceDialog", () => {
 
     const submit = q<HTMLButtonElement>("[data-testid=form-submit]")!;
     expect(submit.disabled).toBe(true);
+    // Plain Enter is the browser's implicit submission: the field and the submit button share one form.
+    expect(submit.type).toBe("submit");
+    expect(submit.form).not.toBeNull();
+    expect(input.form).toBe(submit.form);
 
     input.value = "12345";
     input.dispatchEvent(new Event("input"));
