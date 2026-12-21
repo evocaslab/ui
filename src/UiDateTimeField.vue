@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from "vue";
+import { computed, ref, useAttrs, useId, watch } from "vue";
 
 import type { HourCycle } from "./forms/timeFormat";
-import { useFieldRules } from "./forms/useFieldRules";
+import { useFieldRules, useFieldState } from "./forms/useFieldRules";
 import type { UiFieldRule } from "./forms/useFieldRules";
 import UiDateField from "./UiDateField.vue";
 import UiTextField from "./UiTextField.vue";
@@ -44,6 +44,12 @@ watch([day, time], () => {
   model.value = day.value !== "" && time.value !== "" ? `${day.value}T${time.value}` : "";
 });
 const split = computed(() => props.hourCycle !== "native");
+// Split mode: the root is a div, so `disabled` / `readonly` (own or from `<v-form>`) are passed to both parts here.
+const state = useFieldState(useAttrs());
+const flags = computed(() => ({
+  ...(state.disabled.value ? { disabled: true } : {}),
+  ...(state.readonly.value ? { readonly: true } : {}),
+}));
 
 const given = computed(() => (props.errors !== undefined && props.errors.length > 0 ? props.errors : props.error ? [props.error] : []));
 const checked = useFieldRules<string>(model, () => props.rules, {
@@ -72,7 +78,7 @@ defineExpose({ validate: checked.validate, resetValidation: checked.resetValidat
     @focusout="checked.onFocusout"
   />
   <div v-else class="ui-datetime" @focusout="checked.onFocusout">
-    <UiDateField v-model="day" :label="label" :hint="hint" :errors="checked.messages.value" />
-    <UiTimeField v-model="time" :label="`${label} (time)`" :hour-cycle="hourCycle" />
+    <UiDateField v-model="day" v-bind="flags" :label="label" :hint="hint" :errors="checked.messages.value" />
+    <UiTimeField v-model="time" v-bind="flags" :label="`${label} (time)`" :hour-cycle="hourCycle" />
   </div>
 </template>

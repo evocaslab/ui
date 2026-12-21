@@ -36,6 +36,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiUserMenu`: the panel is now `role="dialog"` (it was `group`), matching the button's `aria-haspopup="dialog"`.
+  `UiDateTimeField` in split mode now disables (and sets read-only) both the date and the time input when `disabled`
+  or `readonly` is set. `UiStepUpDialog` preselects the first usable method (not a passkey that cannot work) and
+  follows later changes of `methods`. The `UiStatusBar` and `UiErrorPage` doc comments now match their behaviour.
 - List toolbar: a selected layout button (`Cards`) and the disabled default-view star of Saved views no longer lose their
   text colour to an app's own `button:disabled` / `button[aria-pressed]` rule (near-black on a dark ground, or an invisible
   star); both keep the page's text colour, a disabled `.ui-list__btn` is dimmed by `--ui-list-disabled-opacity` (default

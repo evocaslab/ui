@@ -203,6 +203,15 @@ describe("UiUserMenu", () => {
     expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
   });
 
+  it("names its panel a dialog, matching the button's aria-haspopup", () => {
+    const wrapper = mountAttached(UiUserMenu, { props });
+    const button = wrapper.find("button.ui-usermenu__button");
+    expect(button.attributes("aria-haspopup")).toBe("dialog");
+    expect(panel(wrapper).attributes("role")).toBe("dialog");
+    expect(panel(wrapper).attributes("aria-label")).toBeTruthy();
+    expect(button.attributes("aria-controls")).toBe(panel(wrapper).attributes("id"));
+  });
+
   it("emits sign-out and closes; hides the theme or language when not wanted", async () => {
     const wrapper = mountAttached(UiUserMenu, { props: { name: "Alex", themeSwitch: false } });
     await wrapper.find("button.ui-usermenu__button").trigger("click");

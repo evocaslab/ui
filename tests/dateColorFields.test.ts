@@ -30,6 +30,14 @@ describe("native date and time fields", () => {
     }
   });
 
+  it("disables both inputs of the split date-time field when disabled is set", () => {
+    const w = mountAttached(UiDateTimeField, { props: { label: "When", modelValue: "2026-09-28T09:30" }, attrs: { disabled: true } });
+    const inputs = w.findAll("input");
+    expect(inputs.length).toBeGreaterThanOrEqual(2);
+    for (const input of inputs) expect((input.element as HTMLInputElement).disabled).toBe(true);
+    w.unmount();
+  });
+
   it("describes the errors and passes axe", async () => {
     const w = mountAttached(UiDateField, { props: { label: "Day", hint: "Hint", errors: ["Too early", "Not a workday"], modelValue: "" } });
     const el = w.find("input").element;

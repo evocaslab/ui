@@ -8,8 +8,8 @@ import { useShellText } from "./shell/shellText";
 /**
  * A full-page state for `kind`: "not-found", "offline", "error" or "forbidden", each with a title and a text in plain
  * words (override with `title` and `text`). Actions: `retry` (default for offline and error) and `home` (default for
- * not-found, forbidden and error) emit `retry` / `home`; `actions` picks them, the `actions` slot replaces the buttons
- * (or add to them) and the `illustration` slot holds a decorative picture. `"report"` in `actions` adds a "Report" button
+ * not-found, forbidden and error) emit `retry` / `home`; `actions` picks them, the `actions` slot adds its content
+ * after the buttons (it does not replace them) and the `illustration` slot holds a decorative picture. `"report"` in `actions` adds a "Report" button
  * (emits `report`; the app opens `UiProblemReport` with this error ticked); it is never a default. `headingLevel` sets the title's `h` level (1).
  */
 const props = withDefaults(

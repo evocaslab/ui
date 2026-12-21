@@ -153,7 +153,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointer));
       <span v-if="placement === 'menu' && !compact" class="ui-usermenu__label" aria-hidden="true">{{ name }}</span>
       <span class="ui-sr">{{ name }}<template v-if="updateAvailable">, {{ text.userMenuUpdate }}</template></span>
     </button>
-    <div v-show="open" :id="panelId" class="ui-usermenu__panel" role="group" :aria-label="text.userMenu">
+    <div v-show="open" :id="panelId" class="ui-usermenu__panel" role="dialog" :aria-label="text.userMenu">
       <div class="ui-usermenu__who">
         <strong class="ui-usermenu__name">{{ name }}</strong>
         <span v-if="role !== undefined" class="ui-usermenu__email" data-testid="usermenu-role">{{ role }}</span>

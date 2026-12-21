@@ -34,12 +34,13 @@ const open = defineModel<boolean>({ required: true });
 const emit = defineEmits<{ password: [password: string]; totp: [code: string]; passkey: [] }>();
 const text = useShellText();
 const uid = useId();
-const method = ref<StepUpMethod>(props.methods[0] ?? "password");
 const secret = ref("");
 
 const found = computed(() => (props.problem !== undefined ? props.problem : passkeyProblem(props.rpId, props.env)));
 const passkeyReason = computed(() => (found.value === null ? "" : passkeyProblemText(found.value, text, props.rpId)));
 const usable = (m: StepUpMethod): boolean => m !== "passkey" || found.value === null;
+const firstUsable = (): StepUpMethod => props.methods.find(usable) ?? props.methods[0] ?? "password";
+const method = ref<StepUpMethod>(firstUsable());
 const label = (m: StepUpMethod): string => (m === "password" ? text.credMethodPassword : m === "totp" ? text.credMethodTotp : text.credMethodPasskey);
 const valid = computed(() => {
   if (method.value === "password") return secret.value !== "";
@@ -50,6 +51,13 @@ const valid = computed(() => {
 watch(open, (now) => {
   if (!now) secret.value = "";
 });
+// Keep the choice on a usable method: the first usable one at start, and again when `methods` or the passkey check changes.
+watch(
+  [() => props.methods, found],
+  () => {
+    if (!props.methods.includes(method.value) || !usable(method.value)) method.value = firstUsable();
+  },
+);
 watch(method, () => {
   secret.value = "";
 });
