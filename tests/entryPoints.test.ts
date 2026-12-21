@@ -61,6 +61,10 @@ interface Entry {
 }
 
 const ENTRIES: Entry[] = [
+  { name: "tokens.css", file: "src/tokens.css", packages: [], forbidden: ["src/"] },
+  { name: "tokens.json", file: "src/tokens.json", packages: [], forbidden: ["src/"] },
+  // base.css depends on tokens and on nothing else.
+  { name: "base.css", file: "src/base.css", packages: [], forbidden: ["src/static/", "src/Ui", "src/index.ts", "src/chart/", "src/focus.css"] },
   { name: "chart/core", file: "src/chart/core.ts", packages: [], forbidden: ["src/static/", "src/Ui"] },
   { name: "static/ui.js", file: "src/static/ui.js", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "static/ui.css", file: "src/static/ui.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
@@ -69,6 +73,8 @@ const ENTRIES: Entry[] = [
   { name: "static/parts.js", file: "src/static/parts.js", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "static/parts.css", file: "src/static/parts.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "static/tokens.css", file: "src/static/tokens.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
+  { name: "static/layout.css", file: "src/static/layout.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
+  { name: "static/code.css", file: "src/static/code.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "chart", file: "src/UiChart.vue", packages: ["vue", "vuetify"], forbidden: ["src/static/"] },
   { name: "map", file: "src/map/index.ts", packages: ["vue", "leaflet"], forbidden: ["src/static/", "src/index.ts", "src/chart/"] },
   // Leaflet is an optional peer: the root entry imports neither it nor the map files.
@@ -115,7 +121,7 @@ describe("entry points imported alone", () => {
     expect(manifest.peerDependencies.leaflet).toBeDefined();
     expect(manifest.peerDependenciesMeta.leaflet?.optional).toBe(true);
     expect(manifest.dependencies?.leaflet).toBeUndefined();
-    for (const key of ["./map", "./chart/core", "./chart","./static/ui.js", "./static/ui.css", "./static/chart.js", "./static/chart.css", "./static/parts.js", "./static/parts.css", "./static/tokens.css", "./static/manifest.json"]) {
+    for (const key of ["./tokens.css", "./tokens.json", "./base.css", "./map", "./chart/core", "./chart","./static/ui.js", "./static/ui.css", "./static/chart.js", "./static/chart.css", "./static/parts.js", "./static/parts.css", "./static/tokens.css", "./static/layout.css", "./static/code.css", "./static/manifest.json"]) {
       expect(Object.keys(exported), key).toContain(key);
     }
   });

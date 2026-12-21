@@ -1,3 +1,5 @@
+@import "../scrollbar.css";
+
 /*
  * Theme and language switchers (UiThemeSwitch, UiLanguageSwitch). Colours come from tokens with system-colour fallbacks:
  *   --ui-choice-fg / --ui-choice-bg            text and surface (CanvasText / Canvas follow <html data-theme> through color-scheme)
@@ -35,7 +37,7 @@
   display: flex; flex-direction: column; background: var(--_bg); color: var(--_fg); border: 1px solid var(--_border); border-radius: var(--_radius);
   box-shadow: var(--ui-shadow-overlay, 0 4px 16px rgb(0 0 0 / 25%));
 }
-.ui-choice__list { display: flex; flex-direction: column; max-height: min(20rem, 60vh); overflow-y: auto; }
+.ui-choice__list { display: flex; flex-direction: column; max-height: min(20rem, 60vh); overflow-y: auto; overscroll-behavior: contain; }
 .ui-choice__search {
   box-sizing: border-box; width: 100%; min-height: var(--_target); margin: 0 0 4px; padding: 0 0.625rem; font: inherit; color: inherit;
   background: transparent; border: 1px solid var(--_border); border-radius: calc(var(--_radius) - 3px);

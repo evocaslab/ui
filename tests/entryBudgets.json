@@ -1,4 +1,7 @@
 {
+  "tokens.css": 2300,
+  "tokens.json": 9000,
+  "base.css": 5500,
   "chart/core": 26000,
   "static/ui.js": 7600,
   "static/ui.css": 5400,
@@ -7,7 +10,9 @@
   "static/parts.js": 6100,
   "static/parts.css": 5000,
   "static/tokens.css": 2600,
+  "static/layout.css": 3000,
+  "static/code.css": 3500,
   "chart": 79000,
   "map": 70000,
-  "root": 1613000
+  "root": 1617000
 }
