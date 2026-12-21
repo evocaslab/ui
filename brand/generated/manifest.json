@@ -1,10 +1,36 @@
 {
-  "generator": "brandkit",
+  "generator": "brandforge",
+  "version": "0.2.0",
   "files": [
+    {
+      "path": "generated/banner-dark.svg",
+      "bytes": 12346,
+      "sha256": "e659fd46f3634793bf92d75ce3b3ba3414feb9cd78c3f798c001d1f0d7559a6e"
+    },
+    {
+      "path": "generated/banner.svg",
+      "bytes": 12346,
+      "sha256": "b569b29b04dbbdf6d1e6e2707df2c6a21e75ac07f9925ffc5f93165d184be23d"
+    },
+    {
+      "path": "generated/extension/extension-icons.json",
+      "bytes": 270,
+      "sha256": "88b67becabd32d11aa5a1c71ffb7ccc6004a01589c80bdce9b38bc9023d099eb"
+    },
     {
       "path": "generated/favicon.svg",
       "bytes": 569,
       "sha256": "15e7c725a77bcaaf0631d5fb3c1ec6fe04ae0fdb75412f3bdf20c5fef681ee9c"
+    },
+    {
+      "path": "generated/lockup-en.svg",
+      "bytes": 12058,
+      "sha256": "f47caf26d1bc5a03c9c0899946f7cb51d2df2a3f6f5f791a7ca03938a27b6bd2"
+    },
+    {
+      "path": "generated/lockup.svg",
+      "bytes": 7456,
+      "sha256": "18856ad2bd5ebf0220ed95c99c1ded3289a9e40a277f4177e974603ce0ed4b9a"
     },
     {
       "path": "generated/mark-dark.svg",
@@ -12,19 +38,29 @@
       "sha256": "4c29793ff539ea6e2ac5639807f39d67ddbbd0a6934f17cdcac36aa919ee9148"
     },
     {
+      "path": "generated/readme-header.md",
+      "bytes": 172,
+      "sha256": "8e7be68820117877567092d118e52369191aa198fdfac1fb2c26940017557262"
+    },
+    {
       "path": "generated/small-mark-dark.svg",
       "bytes": 421,
       "sha256": "7c10c2b3df83e325ca96d4dc56c4e0e7ea88b8c9dca4ea78cf662950f1bc39aa"
     },
     {
+      "path": "generated/terminal.json",
+      "bytes": 10913,
+      "sha256": "e9a034b4f2b4a9d360babc11a48308ab631482a225d281319fc5d1b4e31cb6f5"
+    },
+    {
       "path": "generated/tokens.css",
-      "bytes": 2911,
-      "sha256": "a7fb06a1d6ec70d936fa5026cb8384272841815ef64084033259ce0d9ba28446"
+      "bytes": 2915,
+      "sha256": "a80a985cd61bf32cc6b6abffe75d637392c0f25cf6622dfbde1d5751596f26f4"
     },
     {
       "path": "generated/tokens.json",
-      "bytes": 8580,
-      "sha256": "a03936f2e9041f4eb45734de8fadfe3ebfc5352f1adb2f1e7841189b59a64fc9"
+      "bytes": 8588,
+      "sha256": "fccc2b6cdaa57200902fc357deb1984f48fb3777de42de35f7883bbe9a5bfb20"
     }
   ],
   "rasters": [
@@ -67,6 +103,116 @@
       "path": "generated/png/avatar-1024.png",
       "width": 1024,
       "height": 1024
+    },
+    {
+      "path": "generated/extension/icon-16.png",
+      "width": 16,
+      "height": 16
+    },
+    {
+      "path": "generated/extension/icon-32.png",
+      "width": 32,
+      "height": 32
+    },
+    {
+      "path": "generated/extension/icon-48.png",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "path": "generated/extension/icon-128.png",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "path": "generated/extension/action-16.png",
+      "width": 16,
+      "height": 16
+    },
+    {
+      "path": "generated/extension/action-24.png",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "generated/extension/action-32.png",
+      "width": 32,
+      "height": 32
+    },
+    {
+      "path": "generated/extension/action-off-16.png",
+      "width": 16,
+      "height": 16
+    },
+    {
+      "path": "generated/extension/action-off-24.png",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "generated/extension/action-off-32.png",
+      "width": 32,
+      "height": 32
+    },
+    {
+      "path": "generated/extension/wxt/icon/16.png",
+      "width": 16,
+      "height": 16
+    },
+    {
+      "path": "generated/extension/wxt/icon/32.png",
+      "width": 32,
+      "height": 32
+    },
+    {
+      "path": "generated/extension/wxt/icon/48.png",
+      "width": 48,
+      "height": 48
+    },
+    {
+      "path": "generated/extension/wxt/icon/128.png",
+      "width": 128,
+      "height": 128
+    },
+    {
+      "path": "generated/extension/wxt/icon/action-16.png",
+      "width": 16,
+      "height": 16
+    },
+    {
+      "path": "generated/extension/wxt/icon/action-24.png",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "generated/extension/wxt/icon/action-32.png",
+      "width": 32,
+      "height": 32
+    },
+    {
+      "path": "generated/extension/wxt/icon/action-off-16.png",
+      "width": 16,
+      "height": 16
+    },
+    {
+      "path": "generated/extension/wxt/icon/action-off-24.png",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "path": "generated/extension/wxt/icon/action-off-32.png",
+      "width": 32,
+      "height": 32
+    },
+    {
+      "path": "generated/png/social-1200x630.png",
+      "width": 1200,
+      "height": 630
+    },
+    {
+      "path": "generated/png/social-1280x640.png",
+      "width": 1280,
+      "height": 640
     },
     {
       "path": "generated/favicon.ico",
