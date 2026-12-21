@@ -655,7 +655,7 @@ describe("toasts", () => {
     await nextTick();
     const item = host.find("[role=status] li");
     await item.trigger("mouseenter");
-    host.find("[role=status] li button").element.focus();
+    host.get<HTMLButtonElement>("[role=status] li button").element.focus();
     await item.trigger("focusin");
     await item.trigger("mouseleave");
     vi.advanceTimersByTime(5000);

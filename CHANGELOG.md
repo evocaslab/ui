@@ -46,6 +46,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   of dropping it on the page body (new `keepFocusAfterRemoval` helper, internal).
 - `UiReadinessNotice` keeps its `role="status"` region in the page while the list is empty. `UiStaleTabNotice` default
   texts come from the shell texts (new `staleTabMessage`; `refresh` and `bannerDismiss` are reused), props still win.
+- `UiRowActions` shows a destructive link action in the danger colour inline (it did so only for buttons and in the
+  menu); `UiListView` card actions get the same danger style. `UiErrorPage`: the doc comment now says the `actions`
+  slot adds to the buttons (use `actions: []` to replace them).
 - `UiUserMenu` no longer sets `aria-haspopup="dialog"` on its button: the panel is a disclosure group, not a dialog.
 - `UiStepUpDialog` preselects the first method that can work (never an unsupported passkey) and moves the choice when
   `methods` changes.
