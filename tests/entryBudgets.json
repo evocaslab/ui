@@ -1,4 +1,7 @@
 {
+  "tokens.css": 2300,
+  "tokens.json": 9000,
+  "base.css": 5500,
   "chart/core": 26000,
   "static/ui.js": 7600,
   "static/ui.css": 5400,
