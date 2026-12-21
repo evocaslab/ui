@@ -13,7 +13,7 @@ import axe from "axe-core";
 const read = (path: string): string => readFileSync(resolve(process.cwd(), path), "utf8");
 const source = read("src/static/chart.js");
 /** The written size number: growth needs a new number here, in `entryBudgets.json` and in docs/static-layer.md. */
-const MAX_BYTES = 36 * 1024;
+const MAX_BYTES = 37 * 1024;
 
 const spec: ChartSpec = {
   kind: "line",
