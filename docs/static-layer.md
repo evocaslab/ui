@@ -103,7 +103,8 @@ More on `<ui-chart>` (all optional, all by attribute or markup, no script of you
 - The chart core writes `style="fill:…"` and `style="stroke:…"` attributes into the SVG. A strict CSP therefore needs
   `style-src-attr 'unsafe-inline'` for a page with a chart (`style-src 'self'` stays for stylesheets); `demo/static-parts.html`
   sets exactly that.
-- `chart.js` is now about 36 KB raw (37 KB number in `tests/staticChart.test.ts` and `tests/entryBudgets.json`).
+- `chart.js` is now about 36 KB raw (37 KB number in `tests/staticChart.test.ts` and `tests/entryBudgets.json`; the
+  last raise paid for the direct series labels at the end of a line).
 
 ## Tokens, card, badge with tooltip and filter chips
 
