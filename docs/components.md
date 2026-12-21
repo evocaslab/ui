@@ -1999,6 +1999,466 @@ Accessibility:
 - accept, max-size and max-files are a first filter for the user, not security: the server checks the bytes again.
 - With drop-anywhere a file dropped anywhere on the page is added and never replaces the page; the picker button stays the keyboard path, and the dragging event lets an app show its own overlay.
 
+## UiChangePasswordForm
+
+Change a password: the current one, the new one with its rules and a repeat, and the result of the app's call.
+
+### UiChangePasswordForm
+
+A change-password form: the current password, then `UiNewPasswordField` (rules and repeat), in one explicit-save `UiSettingsCard`. `change` is the app's call: resolve and the card says "Saved", the fields are cleared and `changed` is emitted; reject and `errorText(error)` is shown as an alert with the fields kept. With no current password, or a new one that breaks the rules or differs from its repeat, `change` is not called and the form says why. The server stays the judge of both passwords. `username`, `minLength`, `requireDigit`, `generate`, `meter` and `commonPasswords` go to the new password field; `title` replaces the card's title. Texts come from `uiShellConfigKey` and `uiPageConfigKey`.
+
+Usage: `<UiChangePasswordForm>` (demo page: [UiChangePasswordForm](examples.md#uichangepasswordform)).
+
+**Why**
+
+There was a new-password field but no form for the current plus the new password with the result of the call, so each app wrote its own.
+
+Use it on an account or security page where a signed-in person changes their password.
+
+For a reset by e-mail link, where there is no current password, use UiNewPasswordField.
+
+Requirements (each proved by a test):
+
+- R1: One form takes the current password, the new one and its repeat and calls the app's function. (`tests/changePasswordForm.test.ts`)
+- R2: The result is shown: Saved with the fields cleared, or the app's message with the fields kept. (`tests/changePasswordForm.test.ts`)
+- R3: A missing current password or a new one that breaks the rules is named and the app is not called. (`tests/changePasswordForm.test.ts`)
+
+Accessibility: one form with labelled password inputs, a status region and an alert; keyboard: native input keys; Enter submits; the buttons are in the Tab order.
+
+Rejected alternatives:
+
+- emit a save event and let the app pass status and error: every app would repeat the same busy, cleared-fields and message wiring
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `change` | `(values: { current: string; password: string }) => Promise<void>` |  | yes |
+| `error-text` | `(error: unknown) => string` |  | yes |
+| `title` | `string \| undefined` |  |  |
+| `username` | `string \| undefined` |  |  |
+| `min-length` | `number` | `12` |  |
+| `require-digit` | `boolean` | `false` |  |
+| `generate` | `boolean` | `false` |  |
+| `meter` | `boolean` | `false` |  |
+| `common-passwords` | `readonly string[]` | (computed) |  |
+
+Events: `changed`
+
+Keyboard:
+
+- Tab moves current password, its reveal button, new password, its reveal button, repeat, its reveal button, Save; Enter submits.
+
+Accessibility:
+
+- A success is said in a status region; a failure, the app's own sentence or a broken rule, is an alert.
+- A missing current password is an error text on its field (aria-invalid).
+- current-password and new-password autocomplete, and the account name in a hidden field, let password managers update the saved password.
+
+## UiSignInFlow, UiStepUpHost
+
+The whole sign-in on one page (password or passkey, second step or first enrolment of a second factor, recovery codes) and the step-up dialog an app's request layer waits for. The app passes the calls and the error sentences; nothing is fetched here.
+
+### UiSignInFlow
+
+The sign-in page as one flow on one route: the password (or a passkey), then the second step or the first enrolment of a second factor, then the recovery codes, then `done` with the app's session. The calls are `api` (see `SignInApi`); `errorText` turns what a call threw into a sentence and `isExpired` says that the unfinished sign-in is gone, which starts over. The pending token stays in memory, never in the address. The page title, the `v-main` around the flow, the redirect after `done` and the translations stay with the app (`uiShellConfigKey`: `signIn*`, `second*`, `enrol*`, `codes*`). Slot `brand`: a logo above every step.
+
+Usage: `<UiSignInFlow>` (demo page: [UiSignInFlow, UiStepUpHost](examples.md#uisigninflow-uistepuphost)).
+
+**Why**
+
+An app with a second factor needs the same steps in the same order (password, second step or first enrolment, recovery codes); the library had the pieces, and each app wired the order, the focus and the expiry by itself.
+
+Use it as the content of the app's sign-in route. The app implements `SignInApi`, turns errors into sentences and, after
+`done`, goes where the person wanted to go (accepting only its own paths).
+
+Do not use it for sign-up or password reset, which are other flows.
+
+Requirements (each proved by a test):
+
+- R1: Goes from the password to the second step, enrolment or the end as the app's answer says. (`tests/signInFlow.test.ts`)
+- R2: Shows recovery codes before it reports the sign-in as done. (`tests/signInFlow.test.ts`)
+- R3: Starts over with a note when the app says the unfinished sign-in has expired. (`tests/signInFlow.test.ts`)
+- R4: A cancelled passkey prompt is not shown as an error. (`tests/signInFlow.test.ts`)
+
+Accessibility: One form or card per step with a page heading, alerts for failures and statuses for notes; keyboard: The first field or the heading takes focus on each step; Enter or Ctrl+Enter submits.
+
+Rejected alternatives:
+
+- one component per route: the pending token would have to travel in the address or a shared store
+- fetching inside the library: paths, tokens and error codes belong to the app
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `api` | `SignInApi<S>` |  | yes |
+| `error-text` | `(error: unknown) => string` |  | yes |
+| `is-expired` | `((error: unknown) => boolean) \| undefined` |  |  |
+| `fields` | `readonly SignInField[]` | (computed) |  |
+| `identifier-type` | `"email" \| "text"` | `"email"` |  |
+| `notice` | `string \| undefined` |  |  |
+| `enrol-kinds` | `readonly EnrolKind[]` | (computed) |  |
+| `recovery-filename` | `string \| undefined` |  |  |
+| `rp-id` | `string` | `""` |  |
+| `env` | `PasskeyEnvironment \| undefined` |  |  |
+
+Events: `done`
+
+Slots: `brand`
+
+### UiTotpEnrol
+
+The whole authenticator enrolment around `UiTotpSetup`: it calls `start` when it appears (with "Try again" when that fails), then `confirm` with the typed code. `errorText` turns what a call threw into the sentence to show; `failed` hands the app the same error (to leave the step when its token has expired); `enrolled` follows a confirmed code.
+
+Usage: `<UiTotpEnrol>` (demo page: [UiSignInFlow, UiStepUpHost](examples.md#uisigninflow-uistepuphost)).
+
+**Why**
+
+The setup card shows a secret it is given; fetching it, retrying and confirming the code were written again by every page that enrols an authenticator app.
+
+Use it in a security settings page or inside the sign-in flow.
+
+Requirements (each proved by a test):
+
+- R1: Fetches the secret when it appears and offers Try again when that fails. (`tests/signInFlow.test.ts`)
+- R2: Confirms the typed code and reports enrolled. (`tests/signInFlow.test.ts`)
+
+Accessibility: Form with a described image and a labelled code field; status while loading, alert on failure; keyboard: Enter in the code field confirms; Tab reaches Try again.
+
+Rejected alternatives:
+
+- drawing the QR code in the library: it would add a dependency; the app passes the SVG
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `start` | `() => Promise<TotpStart>` |  | yes |
+| `confirm` | `(code: string) => Promise<void>` |  | yes |
+| `error-text` | `(error: unknown) => string` |  | yes |
+
+Events: `enrolled`, `failed`
+
+### UiPasskeyEnrol
+
+The whole passkey (or security key) enrolment around `UiPasskeyEnrolButton`: it asks `options` for the server's creation options, runs the browser ceremony and hands the credential with its name to `register`. A closed prompt reads "cancelled"; any other failure shows `errorText(error)` and is handed to `failed`. `enrolled` follows a registered credential. `label`, `with-name`, `rp-id` and `env` go to the button.
+
+Usage: `<UiPasskeyEnrol>` (demo page: [UiSignInFlow, UiStepUpHost](examples.md#uisigninflow-uistepuphost)).
+
+**Why**
+
+The enrol button only asks for a name; the options call, the browser ceremony, the register call and the cancelled state were the same code in every page that adds a passkey.
+
+Use it where a person adds a passkey or a security key.
+
+Requirements (each proved by a test):
+
+- R1: Runs the ceremony with the app's options and registers the credential with its name. (`tests/signInFlow.test.ts`)
+- R2: Shows a failure as an alert and allows another try. (`tests/signInFlow.test.ts`)
+
+Accessibility: Form with a labelled name field, an alert for failures and a status while waiting; keyboard: Enter in the name field starts the ceremony.
+
+Rejected alternatives:
+
+- calls inside UiPasskeyEnrolButton: the button stays presentational
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `options` | `() => Promise<PublicKeyCredentialCreationOptionsJSON>` |  | yes |
+| `register` | `(name: string, credential: PasskeyCredentialJSON) => Promise<void>` |  | yes |
+| `error-text` | `(error: unknown) => string` |  | yes |
+| `label` | `string \| undefined` |  |  |
+| `with-name` | `boolean` | `true` |  |
+| `rp-id` | `string` | `""` |  |
+| `env` | `PasskeyEnvironment \| undefined` |  |  |
+
+Events: `enrolled`, `failed`
+
+### UiRecoveryCodesStep
+
+The step that shows recovery codes once: a card with a heading (focused when it appears), the sentence that says why, `UiRecoveryCodes` and the button that says they are kept (`done`). `level` is the heading's level: `h1` on a page of its own, `h2` inside a page that has one. `filename` names the downloaded file.
+
+Usage: `<UiRecoveryCodesStep>` (demo page: [UiSignInFlow, UiStepUpHost](examples.md#uisigninflow-uistepuphost)).
+
+**Why**
+
+Recovery codes are shown once, so the step needs a heading that takes focus, the reason and an explicit confirmation before the page moves on.
+
+Use it right after the first second factor is added or the codes are renewed.
+
+Requirements (each proved by a test):
+
+- R1: Focuses its heading at the level the page asks for. (`tests/signInFlow.test.ts`)
+- R2: Reports done only from its button. (`tests/signInFlow.test.ts`)
+
+Accessibility: Card with a focused heading, the code list and one confirming button; keyboard: Focus starts on the heading; Tab reaches copy, download and the button.
+
+Rejected alternatives:
+
+- a dialog: a stray Esc would lose codes that cannot be shown again
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `codes` | `readonly string[]` |  | yes |
+| `level` | `"h1" \| "h2"` | `"h1"` |  |
+| `filename` | `string \| undefined` |  |  |
+
+Events: `done`
+
+### UiStepUpHost
+
+Mounted once by the app: shows `UiStepUpDialog` whenever `stepUp.request()` (see `createStepUp`) is waiting, proves the chosen method with the app's calls and answers the request. A call that throws keeps the dialog open with `errorText(error)`; closing it, or unmounting the host, answers `false`.
+
+Usage: `<UiStepUpHost>` (demo page: [UiSignInFlow, UiStepUpHost](examples.md#uisigninflow-uistepuphost)).
+
+**Why**
+
+The step-up dialog is presentational; an app also needs one shared pending request, the proof calls and an answer for every request that waits.
+
+Mount it once, near the root, with the object from `createStepUp`.
+
+Requirements (each proved by a test):
+
+- R1: One dialog answers every waiting request, and stays open on a refused proof. (`tests/signInFlow.test.ts`)
+- R2: Closing, unmounting or having no method answers false. (`tests/signInFlow.test.ts`)
+
+Accessibility: Modal dialog of UiStepUpDialog; keyboard: Enter submits, Esc closes and focus returns to the opener.
+
+Rejected alternatives:
+
+- a shared module-level state: tests and several app instances would share one dialog
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `step-up` | `StepUp` |  | yes |
+| `prove` | `{ password?: ((password: string) => Promise<unknown>) \| undefined; totp?: ((code: string) => Promise<unknown>) \| undefined; passkey?: \| { options: () => Promise<PublicKeyCredentialRequestOptionsJSON>; verify: (credential: PasskeyCredentialJSON) => Promise<unknown>; } \| undefined; }` |  | yes |
+| `error-text` | `(error: unknown) => string` |  | yes |
+| `rp-id` | `string` | `""` |  |
+| `env` | `PasskeyEnvironment \| undefined` |  |  |
+
+Keyboard:
+
+- Each step focuses its first field, or its heading when it has none; Enter or Ctrl+Enter submits.
+- Second step: Tab to the radio group of methods, the arrow keys pick one, the card's submit proves it; Start again returns to the password.
+- Step-up dialog: Esc closes it and the waiting request answers false.
+
+Accessibility:
+
+- A failed call is a role=alert with the app's sentence; a cancelled passkey prompt is a role=status, not an error; the expired sign-in note is a status too.
+- The enrolment and recovery-code steps move focus to their heading, so a screen reader hears that the page changed.
+- Pending sign-in tokens stay in memory, never in the address.
+
+## UiDateField, UiTimeField, UiDateTimeField, UiColorField
+
+A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting.
+
+### UiDateField
+
+A calendar day. A native `<input type="date">`, so the browser's own picker, keyboard entry and locale format apply; the label, hint, `error`/`errors` and theme variables are those of `UiTextField`. The model is the ISO day `2026-09-28`, `""` when empty. `min`, `max`, `step`, `name`, `required` and `disabled` go to the input. `calendar` adds a button at the end of the box that opens a month grid in a dialog (the APG date picker dialog): arrows move by day, PageUp/PageDown by month (with Shift by year), Home/End to the week's start and end, Enter or Space picks the day, Escape closes and returns focus to the button. Today and the chosen day are marked, days outside `min`/`max` cannot be picked, and the week start and the month and day names come from `Intl` for `locale` (default: `<html lang>`). The days of the months before and after fill the grid's edges, muted; a click on one shows its month. Typing into the input keeps working. Texts: shell texts `calendarOpen`, `calendarPrevMonth`, `calendarNextMonth`, `close` (Ukrainian: "Вибрати дату", "Попередній місяць", "Наступний місяць", "Закрити"). `rules`, `validateOn`, `density` and `hideLabel` work as on `UiTextField`; the exposed `validate()` and `resetValidation()` do too.
+
+Usage: `<UiDateField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
+
+**Why**
+
+A date entry that keeps the browser's own picker, keyboard and locale format by using the native date input, while the value stays an ISO day and the label, hint and errors look and read like the other fields.
+
+Use it for a calendar day with no time of day. Turn on `calendar` when people need to see weekdays or neighbouring
+dates while choosing, or when the browser's picker is not enough.
+
+For a moment in time use UiDateTimeField, and for a time alone use UiTimeField. It does not pick ranges.
+
+Requirements (each proved by a test):
+
+- R1: By default it is the native date input with its label, min, max and an ISO day as the model. (`tests/dateColorFields.test.ts`)
+- R2: Errors are described on the input and the field passes axe. (`tests/dateColorFields.test.ts`)
+- R3: With `calendar`, a button opens a modal date dialog that moves by day, week, month and year from the keyboard. (`tests/calendar.test.ts`)
+- R4: Picking a day or pressing Escape closes the dialog and returns focus to its button; Tab stays inside it. (`tests/calendar.test.ts`)
+- R5: min and max limit both the focus and the buttons of the dialog. (`tests/calendar.test.ts`)
+
+Accessibility: native date input; the optional calendar follows the APG date picker dialog; keyboard: native segments in the input; in the dialog arrows, PageUp and PageDown (with Shift for a year), Home, End, Enter, Space and Escape.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `hint` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `density` | `"default" \| "compact"` | `"default"` |  |
+| `hide-label` | `boolean` | `false` |  |
+| `calendar` | `boolean` | `false` |  |
+| `locale` | `string \| undefined` |  |  |
+| `model-value` | `string` | `""` |  |
+
+Events: `update:modelValue`
+
+### UiTimeField
+
+A time of day. The model is the canonical `HH:mm` (24h), `""` when empty, whatever the field shows. `hourCycle` (default `h23`) is the user's setting: `h23` shows 21:05, `h12` shows 9:05 PM. The field is a text input that parses what the user types (`930`, `9:30 pm`, `21`) on change and shows it back in the chosen cycle; text that is not a time marks the field invalid (`invalidText`) and leaves the model unchanged. `hourCycle="native"` keeps the browser's `<input type="time">`, whose 24h/AM-PM choice follows the browser locale and cannot be forced. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `name`, `required` and `disabled` go to the input. `rules` (they get the canonical `HH:mm`) and `validateOn` work as on `UiTextField`. The field always joins a surrounding `<v-form>`, because typed text that is not a time must fail it; `validate()` and `resetValidation()` are exposed. `<v-form disabled>` and `readonly` apply to the input.
+
+Usage: `<UiTimeField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
+
+**Why**
+
+The native time input takes its 24-hour or AM/PM form from the browser locale and cannot be forced, so an app with a user setting for the hour cycle needs a field that shows and parses the time the way the user chose.
+
+Use it for a time of day when the app lets people choose 24-hour or 12-hour display. If the browser locale is good
+enough, set the native cycle and get the platform's picker.
+
+It holds no date or time zone and picks no durations.
+
+Requirements (each proved by a test):
+
+- R1: The default is 24-hour text; typed forms are parsed on change and emitted as HH:mm. (`tests/timeFormat.test.ts`)
+- R2: The 12-hour cycle shows AM or PM and accepts a pm entry. (`tests/timeFormat.test.ts`)
+- R3: Enter commits; invalid text is marked and leaves the model alone; empty text clears it. (`tests/timeFormat.test.ts`)
+- R4: The native cycle keeps the browser's time input. (`tests/timeFormat.test.ts`)
+- R5: Neither cycle has axe violations. (`tests/timeFormat.test.ts`)
+
+Accessibility: labelled text input with aria-invalid, or the native time input; keyboard: type the time and press Enter or leave the field.
+
+Rejected alternatives:
+
+- the native time input as the default: its hour cycle follows the browser locale and cannot be forced
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `hint` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `hour-cycle` | `HourCycle \| "native"` | `"h23"` |  |
+| `invalid-text` | `string` | `"Enter a time such as 21:05"` |  |
+| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `model-value` | `string` | `""` |  |
+
+Events: `update:modelValue`
+
+### UiDateTimeField
+
+A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `""` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle="native"` keeps one browser `<input type="datetime-local">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step`, `name`, `required` and `disabled` go to the native input only. `rules` (they get the combined value, `""` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.
+
+Usage: `<UiDateTimeField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
+
+**Why**
+
+The native datetime-local input takes its 24-hour or AM/PM form from the browser locale and cannot be told otherwise, so by default this joins a date input and a UiTimeField that follows the user's own hour cycle.
+
+Use it for a local date and time that a person sets. The value carries no time zone, so the caller decides which zone
+it means.
+
+Pass the user's hour cycle setting. In split mode `min`, `max`, `step`, `required` and `disabled` do not reach the two
+inputs, so use the native cycle where those constraints matter.
+
+Requirements (each proved by a test):
+
+- R1: A date and a typed time join into YYYY-MM-DDTHH:MM; the model is empty until both are set. (`tests/timeFormat.test.ts`)
+- R2: An existing value is shown in the chosen hour cycle and the pair has no axe violations. (`tests/timeFormat.test.ts`)
+- R3: With the native hour cycle it is the browser's datetime-local input. (`tests/dateColorFields.test.ts`)
+
+Accessibility: two labelled inputs, or one native datetime-local input; keyboard: native keys in the date input; Enter commits the typed time.
+
+Rejected alternatives:
+
+- datetime-local as the default: its hour cycle follows the browser locale and cannot be forced
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `hint` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `hour-cycle` | `HourCycle \| "native"` | `"h23"` |  |
+| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `model-value` | `string` | `""` |  |
+
+Events: `update:modelValue`
+
+### UiColorField
+
+Pick a colour: palette swatches (real buttons named by `swatch.name`, `aria-pressed` on the chosen one), any colour (a native colour input plus a hex field) or none. The model is `#RRGGBB` uppercase, `""` for none. The chosen swatch carries a check mark and a ring, so the state is never only a colour. Pick swatch colours with 3:1 contrast against the page. Texts come from `uiShellConfigKey`; `label` replaces the legend.
+
+Usage: `<UiColorField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
+
+**Why**
+
+No reason to exist is stated in the repository: the source describes what the field does (palette swatches, the native colour input, a hex field and "No colour") but not which need it answers. Experimental until the maintainer records one.
+
+Use it for a colour that a person picks for a thing such as a label or a category, where a few suggested colours cover
+most choices and an exact one is still possible. The empty string means no colour.
+
+It is not a design tool: there is no alpha channel, no HSL editing and no saved custom swatches.
+
+Requirements (each proved by a test):
+
+- R1: The palette is a group with a legend, each swatch a real button named after its colour; the chosen one is pressed and carries a check mark, so the choice is never shown by colour alone. (`tests/dateColorFields.test.ts`)
+- R2: Any colour can be typed as hex or taken from the native picker; the model is #RRGGBB in upper case, a bad hex shows an error and leaves the model alone, and the none button clears it. (`tests/dateColorFields.test.ts`)
+
+Accessibility: fieldset with legend, toggle buttons with aria-pressed; keyboard: every swatch and the none button are in the Tab order; Enter or Space picks; the picker and hex field are native inputs.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `palette` | `readonly ColorSwatch[]` | (computed) |  |
+| `label` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `disabled` | `boolean \| undefined` |  |  |
+| `readonly` | `boolean \| undefined` |  |  |
+| `model-value` | `string` | `""` |  |
+
+Events: `update:modelValue`
+
+Keyboard:
+
+- Date: Tab between the segments, arrows change them, the browser offers its own picker.
+- Date with calendar: Enter or Space on the calendar button opens the month grid on the chosen day (or today); arrows move by day, PageUp/PageDown by month (Shift: year), Home/End to the week's start and end, Enter or Space picks, Escape closes and returns focus to the button; Tab cycles the previous/next month buttons, the grid and Close.
+- Time: type 930, 9:30 pm or 21 and press Tab or Enter; the field shows it back as 09:30 or 9:30 AM by the hour cycle.
+- Colour: Tab to each swatch (Enter or Space picks), the native picker, the hex field and the No colour button.
+
+Accessibility:
+
+- The browser's own inputs are used, so segments, ranges (min, max) and the picker are announced natively; the label is always visible and errors are text read with the field.
+- The calendar (prop calendar, off by default) is a modal dialog (APG date picker dialog) with a grid of 44 px days: each day is read with its full date, today has aria-current=date, the chosen day aria-selected, days outside min/max aria-disabled; the month title is a polite live region. Week start and names come from Intl for the locale prop or <html lang>; texts are shell texts calendarOpen, calendarPrevMonth, calendarNextMonth and close.
+- Swatches are buttons named by their colour name with aria-pressed, a check mark and a ring on the chosen one; targets are at least 44 px.
+- A malformed hex code is an error text under the field, never only a colour.
+
+## DiscardDialog, useUnsavedGuard
+
+Ask before a dialog form with unsaved edits is closed; also guards tab close and route changes.
+
+### DiscardDialog
+
+The "discard unsaved changes?" question of a dialog form. "Keep editing" is the focused default, Esc and a click outside mean the same. Texts and icons come from `uiDialogConfigKey`.
+
+Usage: `<DiscardDialog>` (demo page: [DiscardDialog, useUnsavedGuard](examples.md#discarddialog-useunsavedguard)).
+
+**Why**
+
+Closing a form with unsaved edits must not lose them by accident, and every form should ask the same question with the same safe default instead of each app writing its own.
+
+Use it together with `useUnsavedGuard` for a hand-made dialog form; `UiFormDialog` already asks this when given a
+guard. Do not use it to confirm an action such as a delete, that is `UiConfirmDialog`.
+
+Requirements (each proved by a test):
+
+- R1: Asks only when the form has changed, and Discard then closes the form. (`tests/dialogs.test.ts`)
+- R2: Puts Keep editing first and focused, so that a reflex Enter keeps the edits, and names the question. (`tests/dialogs.test.ts`)
+- R3: One Esc on a dirty guarded form leaves the question open and a second Esc returns to the form. (`tests/formDialogs.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog; keyboard: Focus starts on Keep editing, Tab moves to Discard, Escape keeps editing.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `guard` | `UnsavedGuard` |  | yes |
+
+Keyboard:
+
+- "Keep editing" is focused by default; Esc and a click outside mean the same.
+- Esc in the guarded dialog asks first; Esc on the question closes only the question.
+- Enter on a button activates it.
+
+Accessibility:
+
+- The question is a labelled dialog; the safe answer comes first and is focused.
+- beforeunload and a route change are blocked only while the form is dirty.
+
 ## UiCredentialList
 
 A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options.
@@ -2487,60 +2947,6 @@ Accessibility:
 - The mismatch is an error text on the repeat field (aria-invalid), shown once it has a value.
 - autocomplete is new-password on both fields so password managers offer to generate one; paste is never blocked.
 
-## UiChangePasswordForm
-
-Change a password: the current one, the new one with its rules and a repeat, and the result of the app's call.
-
-### UiChangePasswordForm
-
-A change-password form: the current password, then `UiNewPasswordField` (rules and repeat), in one explicit-save `UiSettingsCard`. `change` is the app's call: resolve and the card says "Saved", the fields are cleared and `changed` is emitted; reject and `errorText(error)` is shown as an alert with the fields kept. With no current password, or a new one that breaks the rules or differs from its repeat, `change` is not called and the form says why. The server stays the judge of both passwords. `username`, `minLength`, `requireDigit`, `generate`, `meter` and `commonPasswords` go to the new password field; `title` replaces the card's title. Texts come from `uiShellConfigKey` and `uiPageConfigKey`.
-
-Usage: `<UiChangePasswordForm>` (demo page: [UiChangePasswordForm](examples.md#uichangepasswordform)).
-
-**Why**
-
-There was a new-password field but no form for the current plus the new password with the result of the call, so each app wrote its own.
-
-Use it on an account or security page where a signed-in person changes their password.
-
-For a reset by e-mail link, where there is no current password, use UiNewPasswordField.
-
-Requirements (each proved by a test):
-
-- R1: One form takes the current password, the new one and its repeat and calls the app's function. (`tests/changePasswordForm.test.ts`)
-- R2: The result is shown: Saved with the fields cleared, or the app's message with the fields kept. (`tests/changePasswordForm.test.ts`)
-- R3: A missing current password or a new one that breaks the rules is named and the app is not called. (`tests/changePasswordForm.test.ts`)
-
-Accessibility: one form with labelled password inputs, a status region and an alert; keyboard: native input keys; Enter submits; the buttons are in the Tab order.
-
-Rejected alternatives:
-
-- emit a save event and let the app pass status and error: every app would repeat the same busy, cleared-fields and message wiring
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `change` | `(values: { current: string; password: string }) => Promise<void>` |  | yes |
-| `error-text` | `(error: unknown) => string` |  | yes |
-| `title` | `string \| undefined` |  |  |
-| `username` | `string \| undefined` |  |  |
-| `min-length` | `number` | `12` |  |
-| `require-digit` | `boolean` | `false` |  |
-| `generate` | `boolean` | `false` |  |
-| `meter` | `boolean` | `false` |  |
-| `common-passwords` | `readonly string[]` | (computed) |  |
-
-Events: `changed`
-
-Keyboard:
-
-- Tab moves current password, its reveal button, new password, its reveal button, repeat, its reveal button, Save; Enter submits.
-
-Accessibility:
-
-- A success is said in a status region; a failure, the app's own sentence or a broken rule, is an alert.
-- A missing current password is an error text on its field (aria-invalid).
-- current-password and new-password autocomplete, and the account name in a hidden field, let password managers update the saved password.
-
 ## UiTotpSetup, UiServerOlderNotice
 
 The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page.
@@ -2618,412 +3024,6 @@ Accessibility:
 - The QR image has alt text and the same secret is text with a copy button, so the step works without a camera.
 - Confirm stays disabled until the code is six digits, and while busy; the form is aria-busy. The error is text under the field.
 - The older-server notice is a status region that is always in the page, so its text is announced when it appears.
-
-## UiSignInFlow, UiStepUpHost
-
-The whole sign-in on one page (password or passkey, second step or first enrolment of a second factor, recovery codes) and the step-up dialog an app's request layer waits for. The app passes the calls and the error sentences; nothing is fetched here.
-
-### UiSignInFlow
-
-The sign-in page as one flow on one route: the password (or a passkey), then the second step or the first enrolment of a second factor, then the recovery codes, then `done` with the app's session. The calls are `api` (see `SignInApi`); `errorText` turns what a call threw into a sentence and `isExpired` says that the unfinished sign-in is gone, which starts over. The pending token stays in memory, never in the address. The page title, the `v-main` around the flow, the redirect after `done` and the translations stay with the app (`uiShellConfigKey`: `signIn*`, `second*`, `enrol*`, `codes*`). Slot `brand`: a logo above every step.
-
-Usage: `<UiSignInFlow>` (demo page: [UiSignInFlow, UiStepUpHost](examples.md#uisigninflow-uistepuphost)).
-
-**Why**
-
-An app with a second factor needs the same steps in the same order (password, second step or first enrolment, recovery codes); the library had the pieces, and each app wired the order, the focus and the expiry by itself.
-
-Use it as the content of the app's sign-in route. The app implements `SignInApi`, turns errors into sentences and, after
-`done`, goes where the person wanted to go (accepting only its own paths).
-
-Do not use it for sign-up or password reset, which are other flows.
-
-Requirements (each proved by a test):
-
-- R1: Goes from the password to the second step, enrolment or the end as the app's answer says. (`tests/signInFlow.test.ts`)
-- R2: Shows recovery codes before it reports the sign-in as done. (`tests/signInFlow.test.ts`)
-- R3: Starts over with a note when the app says the unfinished sign-in has expired. (`tests/signInFlow.test.ts`)
-- R4: A cancelled passkey prompt is not shown as an error. (`tests/signInFlow.test.ts`)
-
-Accessibility: One form or card per step with a page heading, alerts for failures and statuses for notes; keyboard: The first field or the heading takes focus on each step; Enter or Ctrl+Enter submits.
-
-Rejected alternatives:
-
-- one component per route: the pending token would have to travel in the address or a shared store
-- fetching inside the library: paths, tokens and error codes belong to the app
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `api` | `SignInApi<S>` |  | yes |
-| `error-text` | `(error: unknown) => string` |  | yes |
-| `is-expired` | `((error: unknown) => boolean) \| undefined` |  |  |
-| `fields` | `readonly SignInField[]` | (computed) |  |
-| `identifier-type` | `"email" \| "text"` | `"email"` |  |
-| `notice` | `string \| undefined` |  |  |
-| `enrol-kinds` | `readonly EnrolKind[]` | (computed) |  |
-| `recovery-filename` | `string \| undefined` |  |  |
-| `rp-id` | `string` | `""` |  |
-| `env` | `PasskeyEnvironment \| undefined` |  |  |
-
-Events: `done`
-
-Slots: `brand`
-
-### UiTotpEnrol
-
-The whole authenticator enrolment around `UiTotpSetup`: it calls `start` when it appears (with "Try again" when that fails), then `confirm` with the typed code. `errorText` turns what a call threw into the sentence to show; `failed` hands the app the same error (to leave the step when its token has expired); `enrolled` follows a confirmed code.
-
-Usage: `<UiTotpEnrol>` (demo page: [UiSignInFlow, UiStepUpHost](examples.md#uisigninflow-uistepuphost)).
-
-**Why**
-
-The setup card shows a secret it is given; fetching it, retrying and confirming the code were written again by every page that enrols an authenticator app.
-
-Use it in a security settings page or inside the sign-in flow.
-
-Requirements (each proved by a test):
-
-- R1: Fetches the secret when it appears and offers Try again when that fails. (`tests/signInFlow.test.ts`)
-- R2: Confirms the typed code and reports enrolled. (`tests/signInFlow.test.ts`)
-
-Accessibility: Form with a described image and a labelled code field; status while loading, alert on failure; keyboard: Enter in the code field confirms; Tab reaches Try again.
-
-Rejected alternatives:
-
-- drawing the QR code in the library: it would add a dependency; the app passes the SVG
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `start` | `() => Promise<TotpStart>` |  | yes |
-| `confirm` | `(code: string) => Promise<void>` |  | yes |
-| `error-text` | `(error: unknown) => string` |  | yes |
-
-Events: `enrolled`, `failed`
-
-### UiPasskeyEnrol
-
-The whole passkey (or security key) enrolment around `UiPasskeyEnrolButton`: it asks `options` for the server's creation options, runs the browser ceremony and hands the credential with its name to `register`. A closed prompt reads "cancelled"; any other failure shows `errorText(error)` and is handed to `failed`. `enrolled` follows a registered credential. `label`, `with-name`, `rp-id` and `env` go to the button.
-
-Usage: `<UiPasskeyEnrol>` (demo page: [UiSignInFlow, UiStepUpHost](examples.md#uisigninflow-uistepuphost)).
-
-**Why**
-
-The enrol button only asks for a name; the options call, the browser ceremony, the register call and the cancelled state were the same code in every page that adds a passkey.
-
-Use it where a person adds a passkey or a security key.
-
-Requirements (each proved by a test):
-
-- R1: Runs the ceremony with the app's options and registers the credential with its name. (`tests/signInFlow.test.ts`)
-- R2: Shows a failure as an alert and allows another try. (`tests/signInFlow.test.ts`)
-
-Accessibility: Form with a labelled name field, an alert for failures and a status while waiting; keyboard: Enter in the name field starts the ceremony.
-
-Rejected alternatives:
-
-- calls inside UiPasskeyEnrolButton: the button stays presentational
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `options` | `() => Promise<PublicKeyCredentialCreationOptionsJSON>` |  | yes |
-| `register` | `(name: string, credential: PasskeyCredentialJSON) => Promise<void>` |  | yes |
-| `error-text` | `(error: unknown) => string` |  | yes |
-| `label` | `string \| undefined` |  |  |
-| `with-name` | `boolean` | `true` |  |
-| `rp-id` | `string` | `""` |  |
-| `env` | `PasskeyEnvironment \| undefined` |  |  |
-
-Events: `enrolled`, `failed`
-
-### UiRecoveryCodesStep
-
-The step that shows recovery codes once: a card with a heading (focused when it appears), the sentence that says why, `UiRecoveryCodes` and the button that says they are kept (`done`). `level` is the heading's level: `h1` on a page of its own, `h2` inside a page that has one. `filename` names the downloaded file.
-
-Usage: `<UiRecoveryCodesStep>` (demo page: [UiSignInFlow, UiStepUpHost](examples.md#uisigninflow-uistepuphost)).
-
-**Why**
-
-Recovery codes are shown once, so the step needs a heading that takes focus, the reason and an explicit confirmation before the page moves on.
-
-Use it right after the first second factor is added or the codes are renewed.
-
-Requirements (each proved by a test):
-
-- R1: Focuses its heading at the level the page asks for. (`tests/signInFlow.test.ts`)
-- R2: Reports done only from its button. (`tests/signInFlow.test.ts`)
-
-Accessibility: Card with a focused heading, the code list and one confirming button; keyboard: Focus starts on the heading; Tab reaches copy, download and the button.
-
-Rejected alternatives:
-
-- a dialog: a stray Esc would lose codes that cannot be shown again
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `codes` | `readonly string[]` |  | yes |
-| `level` | `"h1" \| "h2"` | `"h1"` |  |
-| `filename` | `string \| undefined` |  |  |
-
-Events: `done`
-
-### UiStepUpHost
-
-Mounted once by the app: shows `UiStepUpDialog` whenever `stepUp.request()` (see `createStepUp`) is waiting, proves the chosen method with the app's calls and answers the request. A call that throws keeps the dialog open with `errorText(error)`; closing it, or unmounting the host, answers `false`.
-
-Usage: `<UiStepUpHost>` (demo page: [UiSignInFlow, UiStepUpHost](examples.md#uisigninflow-uistepuphost)).
-
-**Why**
-
-The step-up dialog is presentational; an app also needs one shared pending request, the proof calls and an answer for every request that waits.
-
-Mount it once, near the root, with the object from `createStepUp`.
-
-Requirements (each proved by a test):
-
-- R1: One dialog answers every waiting request, and stays open on a refused proof. (`tests/signInFlow.test.ts`)
-- R2: Closing, unmounting or having no method answers false. (`tests/signInFlow.test.ts`)
-
-Accessibility: Modal dialog of UiStepUpDialog; keyboard: Enter submits, Esc closes and focus returns to the opener.
-
-Rejected alternatives:
-
-- a shared module-level state: tests and several app instances would share one dialog
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `step-up` | `StepUp` |  | yes |
-| `prove` | `{ password?: ((password: string) => Promise<unknown>) \| undefined; totp?: ((code: string) => Promise<unknown>) \| undefined; passkey?: \| { options: () => Promise<PublicKeyCredentialRequestOptionsJSON>; verify: (credential: PasskeyCredentialJSON) => Promise<unknown>; } \| undefined; }` |  | yes |
-| `error-text` | `(error: unknown) => string` |  | yes |
-| `rp-id` | `string` | `""` |  |
-| `env` | `PasskeyEnvironment \| undefined` |  |  |
-
-Keyboard:
-
-- Each step focuses its first field, or its heading when it has none; Enter or Ctrl+Enter submits.
-- Second step: Tab to the radio group of methods, the arrow keys pick one, the card's submit proves it; Start again returns to the password.
-- Step-up dialog: Esc closes it and the waiting request answers false.
-
-Accessibility:
-
-- A failed call is a role=alert with the app's sentence; a cancelled passkey prompt is a role=status, not an error; the expired sign-in note is a status too.
-- The enrolment and recovery-code steps move focus to their heading, so a screen reader hears that the page changed.
-- Pending sign-in tokens stay in memory, never in the address.
-
-## UiDateField, UiTimeField, UiDateTimeField, UiColorField
-
-A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting.
-
-### UiDateField
-
-A calendar day. A native `<input type="date">`, so the browser's own picker, keyboard entry and locale format apply; the label, hint, `error`/`errors` and theme variables are those of `UiTextField`. The model is the ISO day `2026-09-28`, `""` when empty. `min`, `max`, `step`, `name`, `required` and `disabled` go to the input. `calendar` adds a button at the end of the box that opens a month grid in a dialog (the APG date picker dialog): arrows move by day, PageUp/PageDown by month (with Shift by year), Home/End to the week's start and end, Enter or Space picks the day, Escape closes and returns focus to the button. Today and the chosen day are marked, days outside `min`/`max` cannot be picked, and the week start and the month and day names come from `Intl` for `locale` (default: `<html lang>`). The days of the months before and after fill the grid's edges, muted; a click on one shows its month. Typing into the input keeps working. Texts: shell texts `calendarOpen`, `calendarPrevMonth`, `calendarNextMonth`, `close` (Ukrainian: "Вибрати дату", "Попередній місяць", "Наступний місяць", "Закрити"). `rules`, `validateOn`, `density` and `hideLabel` work as on `UiTextField`; the exposed `validate()` and `resetValidation()` do too.
-
-Usage: `<UiDateField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
-
-**Why**
-
-A date entry that keeps the browser's own picker, keyboard and locale format by using the native date input, while the value stays an ISO day and the label, hint and errors look and read like the other fields.
-
-Use it for a calendar day with no time of day. Turn on `calendar` when people need to see weekdays or neighbouring
-dates while choosing, or when the browser's picker is not enough.
-
-For a moment in time use UiDateTimeField, and for a time alone use UiTimeField. It does not pick ranges.
-
-Requirements (each proved by a test):
-
-- R1: By default it is the native date input with its label, min, max and an ISO day as the model. (`tests/dateColorFields.test.ts`)
-- R2: Errors are described on the input and the field passes axe. (`tests/dateColorFields.test.ts`)
-- R3: With `calendar`, a button opens a modal date dialog that moves by day, week, month and year from the keyboard. (`tests/calendar.test.ts`)
-- R4: Picking a day or pressing Escape closes the dialog and returns focus to its button; Tab stays inside it. (`tests/calendar.test.ts`)
-- R5: min and max limit both the focus and the buttons of the dialog. (`tests/calendar.test.ts`)
-
-Accessibility: native date input; the optional calendar follows the APG date picker dialog; keyboard: native segments in the input; in the dialog arrows, PageUp and PageDown (with Shift for a year), Home, End, Enter, Space and Escape.
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `label` | `string` |  | yes |
-| `hint` | `string \| undefined` |  |  |
-| `error` | `string \| undefined` |  |  |
-| `errors` | `string[] \| undefined` |  |  |
-| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
-| `validate-on` | `string \| undefined` |  |  |
-| `density` | `"default" \| "compact"` | `"default"` |  |
-| `hide-label` | `boolean` | `false` |  |
-| `calendar` | `boolean` | `false` |  |
-| `locale` | `string \| undefined` |  |  |
-| `model-value` | `string` | `""` |  |
-
-Events: `update:modelValue`
-
-### UiTimeField
-
-A time of day. The model is the canonical `HH:mm` (24h), `""` when empty, whatever the field shows. `hourCycle` (default `h23`) is the user's setting: `h23` shows 21:05, `h12` shows 9:05 PM. The field is a text input that parses what the user types (`930`, `9:30 pm`, `21`) on change and shows it back in the chosen cycle; text that is not a time marks the field invalid (`invalidText`) and leaves the model unchanged. `hourCycle="native"` keeps the browser's `<input type="time">`, whose 24h/AM-PM choice follows the browser locale and cannot be forced. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `name`, `required` and `disabled` go to the input. `rules` (they get the canonical `HH:mm`) and `validateOn` work as on `UiTextField`. The field always joins a surrounding `<v-form>`, because typed text that is not a time must fail it; `validate()` and `resetValidation()` are exposed. `<v-form disabled>` and `readonly` apply to the input.
-
-Usage: `<UiTimeField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
-
-**Why**
-
-The native time input takes its 24-hour or AM/PM form from the browser locale and cannot be forced, so an app with a user setting for the hour cycle needs a field that shows and parses the time the way the user chose.
-
-Use it for a time of day when the app lets people choose 24-hour or 12-hour display. If the browser locale is good
-enough, set the native cycle and get the platform's picker.
-
-It holds no date or time zone and picks no durations.
-
-Requirements (each proved by a test):
-
-- R1: The default is 24-hour text; typed forms are parsed on change and emitted as HH:mm. (`tests/timeFormat.test.ts`)
-- R2: The 12-hour cycle shows AM or PM and accepts a pm entry. (`tests/timeFormat.test.ts`)
-- R3: Enter commits; invalid text is marked and leaves the model alone; empty text clears it. (`tests/timeFormat.test.ts`)
-- R4: The native cycle keeps the browser's time input. (`tests/timeFormat.test.ts`)
-- R5: Neither cycle has axe violations. (`tests/timeFormat.test.ts`)
-
-Accessibility: labelled text input with aria-invalid, or the native time input; keyboard: type the time and press Enter or leave the field.
-
-Rejected alternatives:
-
-- the native time input as the default: its hour cycle follows the browser locale and cannot be forced
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `label` | `string` |  | yes |
-| `hint` | `string \| undefined` |  |  |
-| `error` | `string \| undefined` |  |  |
-| `errors` | `string[] \| undefined` |  |  |
-| `hour-cycle` | `HourCycle \| "native"` | `"h23"` |  |
-| `invalid-text` | `string` | `"Enter a time such as 21:05"` |  |
-| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
-| `validate-on` | `string \| undefined` |  |  |
-| `model-value` | `string` | `""` |  |
-
-Events: `update:modelValue`
-
-### UiDateTimeField
-
-A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `""` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle="native"` keeps one browser `<input type="datetime-local">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step`, `name`, `required` and `disabled` go to the native input only. `rules` (they get the combined value, `""` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.
-
-Usage: `<UiDateTimeField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
-
-**Why**
-
-The native datetime-local input takes its 24-hour or AM/PM form from the browser locale and cannot be told otherwise, so by default this joins a date input and a UiTimeField that follows the user's own hour cycle.
-
-Use it for a local date and time that a person sets. The value carries no time zone, so the caller decides which zone
-it means.
-
-Pass the user's hour cycle setting. In split mode `min`, `max`, `step`, `required` and `disabled` do not reach the two
-inputs, so use the native cycle where those constraints matter.
-
-Requirements (each proved by a test):
-
-- R1: A date and a typed time join into YYYY-MM-DDTHH:MM; the model is empty until both are set. (`tests/timeFormat.test.ts`)
-- R2: An existing value is shown in the chosen hour cycle and the pair has no axe violations. (`tests/timeFormat.test.ts`)
-- R3: With the native hour cycle it is the browser's datetime-local input. (`tests/dateColorFields.test.ts`)
-
-Accessibility: two labelled inputs, or one native datetime-local input; keyboard: native keys in the date input; Enter commits the typed time.
-
-Rejected alternatives:
-
-- datetime-local as the default: its hour cycle follows the browser locale and cannot be forced
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `label` | `string` |  | yes |
-| `hint` | `string \| undefined` |  |  |
-| `error` | `string \| undefined` |  |  |
-| `errors` | `string[] \| undefined` |  |  |
-| `hour-cycle` | `HourCycle \| "native"` | `"h23"` |  |
-| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
-| `validate-on` | `string \| undefined` |  |  |
-| `model-value` | `string` | `""` |  |
-
-Events: `update:modelValue`
-
-### UiColorField
-
-Pick a colour: palette swatches (real buttons named by `swatch.name`, `aria-pressed` on the chosen one), any colour (a native colour input plus a hex field) or none. The model is `#RRGGBB` uppercase, `""` for none. The chosen swatch carries a check mark and a ring, so the state is never only a colour. Pick swatch colours with 3:1 contrast against the page. Texts come from `uiShellConfigKey`; `label` replaces the legend.
-
-Usage: `<UiColorField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
-
-**Why**
-
-No reason to exist is stated in the repository: the source describes what the field does (palette swatches, the native colour input, a hex field and "No colour") but not which need it answers. Experimental until the maintainer records one.
-
-Use it for a colour that a person picks for a thing such as a label or a category, where a few suggested colours cover
-most choices and an exact one is still possible. The empty string means no colour.
-
-It is not a design tool: there is no alpha channel, no HSL editing and no saved custom swatches.
-
-Requirements (each proved by a test):
-
-- R1: The palette is a group with a legend, each swatch a real button named after its colour; the chosen one is pressed and carries a check mark, so the choice is never shown by colour alone. (`tests/dateColorFields.test.ts`)
-- R2: Any colour can be typed as hex or taken from the native picker; the model is #RRGGBB in upper case, a bad hex shows an error and leaves the model alone, and the none button clears it. (`tests/dateColorFields.test.ts`)
-
-Accessibility: fieldset with legend, toggle buttons with aria-pressed; keyboard: every swatch and the none button are in the Tab order; Enter or Space picks; the picker and hex field are native inputs.
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `palette` | `readonly ColorSwatch[]` | (computed) |  |
-| `label` | `string \| undefined` |  |  |
-| `error` | `string \| undefined` |  |  |
-| `disabled` | `boolean \| undefined` |  |  |
-| `readonly` | `boolean \| undefined` |  |  |
-| `model-value` | `string` | `""` |  |
-
-Events: `update:modelValue`
-
-Keyboard:
-
-- Date: Tab between the segments, arrows change them, the browser offers its own picker.
-- Date with calendar: Enter or Space on the calendar button opens the month grid on the chosen day (or today); arrows move by day, PageUp/PageDown by month (Shift: year), Home/End to the week's start and end, Enter or Space picks, Escape closes and returns focus to the button; Tab cycles the previous/next month buttons, the grid and Close.
-- Time: type 930, 9:30 pm or 21 and press Tab or Enter; the field shows it back as 09:30 or 9:30 AM by the hour cycle.
-- Colour: Tab to each swatch (Enter or Space picks), the native picker, the hex field and the No colour button.
-
-Accessibility:
-
-- The browser's own inputs are used, so segments, ranges (min, max) and the picker are announced natively; the label is always visible and errors are text read with the field.
-- The calendar (prop calendar, off by default) is a modal dialog (APG date picker dialog) with a grid of 44 px days: each day is read with its full date, today has aria-current=date, the chosen day aria-selected, days outside min/max aria-disabled; the month title is a polite live region. Week start and names come from Intl for the locale prop or <html lang>; texts are shell texts calendarOpen, calendarPrevMonth, calendarNextMonth and close.
-- Swatches are buttons named by their colour name with aria-pressed, a check mark and a ring on the chosen one; targets are at least 44 px.
-- A malformed hex code is an error text under the field, never only a colour.
-
-## DiscardDialog, useUnsavedGuard
-
-Ask before a dialog form with unsaved edits is closed; also guards tab close and route changes.
-
-### DiscardDialog
-
-The "discard unsaved changes?" question of a dialog form. "Keep editing" is the focused default, Esc and a click outside mean the same. Texts and icons come from `uiDialogConfigKey`.
-
-Usage: `<DiscardDialog>` (demo page: [DiscardDialog, useUnsavedGuard](examples.md#discarddialog-useunsavedguard)).
-
-**Why**
-
-Closing a form with unsaved edits must not lose them by accident, and every form should ask the same question with the same safe default instead of each app writing its own.
-
-Use it together with `useUnsavedGuard` for a hand-made dialog form; `UiFormDialog` already asks this when given a
-guard. Do not use it to confirm an action such as a delete, that is `UiConfirmDialog`.
-
-Requirements (each proved by a test):
-
-- R1: Asks only when the form has changed, and Discard then closes the form. (`tests/dialogs.test.ts`)
-- R2: Puts Keep editing first and focused, so that a reflex Enter keeps the edits, and names the question. (`tests/dialogs.test.ts`)
-- R3: One Esc on a dirty guarded form leaves the question open and a second Esc returns to the form. (`tests/formDialogs.test.ts`)
-
-Accessibility: WAI-ARIA APG modal dialog; keyboard: Focus starts on Keep editing, Tab moves to Discard, Escape keeps editing.
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `guard` | `UnsavedGuard` |  | yes |
-
-Keyboard:
-
-- "Keep editing" is focused by default; Esc and a click outside mean the same.
-- Esc in the guarded dialog asks first; Esc on the question closes only the question.
-- Enter on a button activates it.
-
-Accessibility:
-
-- The question is a labelled dialog; the safe answer comes first and is focused.
-- beforeunload and a route change are blocked only while the form is dirty.
 
 ## UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts
 
@@ -4117,165 +4117,6 @@ Accessibility:
 - The title is a heading (level 1 by default, headingLevel changes it); the illustration slot is decorative.
 - The offline banner is a role=status region that is always present and fills when the connection drops.
 
-## UiTooltip
-
-A short description of a control in a small bubble: opens on hover and keyboard focus, closes on Escape, tied to the control by aria-describedby.
-
-### UiTooltip
-
-A short description of the control it wraps, in a small bubble (WCAG 1.4.13: dismissable, hoverable, persistent). It opens on hover and on focus (Tab), stays open while the pointer is on the bubble, and closes on Escape, on blur and when the pointer leaves. Escape is taken only while the bubble is open, so a closed tooltip never steals it from a parent dialog. The bubble is `role="tooltip"` and its id goes into the `aria-describedby` of the trigger: the first focusable element in the default slot (the wrapper itself with `focusable`), so an icon-only button keeps its `aria-label` as the name and the tooltip is its description. The slot also gets `describedby` to bind by hand. Never put information only here: the bubble explains, the control carries the meaning. The text is the `text` prop or the `content` slot; `placement` is `bottom` (default), `top` or `end` (beside the trigger, so in a stacked list of icon buttons the bubble never covers the row above or below). The bubble is positioned over the page, so showing it never moves the layout; the fade is off under `prefers-reduced-motion`.
-
-Usage: `<UiTooltip>` (demo page: [UiTooltip](examples.md#uitooltip)).
-
-**Why**
-
-A short description of a control, such as an icon button, that appears on hover and on keyboard focus and can be dismissed, as WCAG 1.4.13 asks of content that shows on hover or focus.
-
-Use it to add a short hint to a control that already has a name. Never put information only here: it is not on screen
-until someone hovers or focuses the control. Do not use it for content a person has to interact with.
-
-Requirements (each proved by a test):
-
-- R1: The bubble describes the control through aria-describedby and the control keeps its own name (`tests/tooltip.test.ts`)
-- R2: Ids already in aria-describedby stay, and unmounting removes only its own (`tests/tooltip.test.ts`)
-- R3: It opens on hover and on keyboard focus and closes when the pointer or the focus leaves (`tests/tooltip.test.ts`)
-- R4: Escape closes an open bubble and goes no further, and is left alone while the bubble is closed (`tests/tooltip.test.ts`)
-- R5: With focusable the wrapper of plain content becomes a described tab stop (`tests/tooltip.test.ts`)
-- R6: The bubble floats without shifting the layout and its fade is off under reduced motion (`tests/tooltip.test.ts`)
-
-Accessibility: Tooltip with aria-describedby on the trigger; keyboard: Focus opens, Escape dismisses, moving focus away closes.
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `text` | `string` | `""` |  |
-| `placement` | `"bottom" \| "top" \| "end"` | `"bottom"` |  |
-| `focusable` | `boolean` | `false` |  |
-
-Slots: `default`, `content`
-
-Keyboard:
-
-- Tab to the control opens the bubble; Tab away closes it.
-- Escape closes an open bubble and is stopped there; with the bubble closed, Escape reaches a parent dialog as usual.
-
-Accessibility:
-
-- The bubble is role="tooltip"; its id is added to the aria-describedby of the first focusable element in the slot (the wrapper with focusable), keeping any ids already there.
-- An icon-only button keeps its aria-label as its name; the tooltip is the description, never the only place for the information.
-- The pointer can move onto the bubble without closing it (WCAG 1.4.13); the bubble floats, so the layout never shifts, and its fade is off under prefers-reduced-motion.
-
-## UiHelpHint
-
-A small info button next to a filter, sort or field label that shows a short description: hover, focus or tap; `help` on list filters, quick filters, columns, named sorts, UiSortChips and UiTextField renders it. `media` adds a short muted clip or a still.
-
-### UiHelpHint
-
-A small info button next to a filter, sort or field label that shows a short description of it (a "toggletip"). The description opens on hover and on keyboard focus (desktop) and on a tap or click (phone, and pinned on desktop); a second tap, Escape, or a tap elsewhere closes it. The button is named "About <about>" (shell text `helpAbout`; `label` overrides the whole name, `help` is the name without `about`) and the description is its `aria-describedby`, so a screen reader reads it with the button even while the bubble is closed. Escape is taken only while the bubble is open, so a closed hint never steals it from a parent dialog. The bubble sits in the top layer (`popover="manual"` where the browser has it) at the button's coordinates, so a scrolling panel or table never clips it and opening it never moves the layout; it flips to the other side when it would leave the window. The button is 24 px (44 px hit area on a touch screen) and one tab stop. The text is the `text` prop or the `content` slot; the `icon` slot swaps the "i" icon. List definitions take a `help` string on filters, quick filters, columns and named sorts and render this hint. `media` (optional) adds a picture above the text: a short muted clip (`src`) or a still (`poster` alone), with a required `description` shown as text, so the picture is never the only explanation (without a description no media is shown). Nothing is loaded before the first open. The clip never has sound; under `prefers-reduced-motion`, or when it fails to load, the still poster shows instead. A clip over 5 s (or of unknown length) loops and has a pause button (shell texts `helpPause`, `helpPlay`), the next Tab stop after the info button; a shorter one plays once. With media the bubble is a `group`, not a tooltip, and the button has `aria-expanded`; Escape returns focus to the button.
-
-Usage: `<UiHelpHint>` (demo page: [UiHelpHint](examples.md#uihelphint)).
-
-**Why**
-
-Filters, sorts and field labels need a short explanation that does not take room on the page and that works for hover, keyboard and touch alike; a `title` attribute reaches only a mouse user.
-
-Use it for one or two sentences about a control. The media only supports the text: whatever the clip shows must also be
-said in `description`.
-
-Requirements (each proved by a test):
-
-- R1: Opens on hover, focus and tap or click; stays while the pointer is on it; Escape or a tap outside closes it. (`tests/helpHint.test.ts`)
-- R2: Optional media is always muted, loads on the first open only and never shows without a text description. (`tests/helpHintMedia.test.ts`)
-- R3: Under reduced motion the still poster shows and the clip is not requested. (`e2e/help-hint-media.spec.ts`)
-- R4: A clip longer than 5 s, or of unknown length, has a pause button reachable by keyboard and touch. (`tests/helpHintMedia.test.ts`)
-
-Accessibility: Toggletip; a tooltip when text only, a named group with aria-expanded on the button when it has media; keyboard: Focus opens it, Tab reaches the pause button of a long clip, Escape closes it and returns focus.
-
-Rejected alternatives:
-
-- a second rich tooltip component: it would repeat the same open, close and placement rules
-- the native video controls: they offer sound and fill a bubble of this size
-- an animated GIF: it cannot be paused and ignores reduced motion
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `text` | `string` | `""` |  |
-| `about` | `string` | `""` |  |
-| `label` | `string` | `""` |  |
-| `placement` | `"bottom" \| "top"` | `"bottom"` |  |
-| `media` | `HelpMedia \| undefined` |  |  |
-
-Slots: `icon`, `content`
-
-Keyboard:
-
-- Tab reaches the info button (one tab stop) and shows the description; Tab away hides it.
-- Enter or Space pins it open, a second press closes it; Escape closes it and is stopped there, and with it closed Escape reaches a parent dialog or panel.
-- With a clip over 5 s, the next Tab reaches its pause button (Enter or Space pauses and plays); Escape there closes the hint and returns focus to the info button.
-
-Accessibility:
-
-- The button is named "About <label>" (shell text helpAbout) and the description is its aria-describedby, so a screen reader reads it with the button even while closed.
-- Touch: the first tap opens it, the second tap or a tap elsewhere closes it; the button is 24 px with a 44 px hit area on a touch screen.
-- The bubble is in the top layer (popover) at the button's coordinates: no layout jump, never clipped by a scrolling panel or table; the pointer can move onto it (WCAG 1.4.13); no fade under prefers-reduced-motion.
-- A filter's group stays named by its label alone (aria-labelledby), so the button's name never joins it.
-- Media: always muted, loaded on the first open, a required text description, the still poster under prefers-reduced-motion; the bubble is then a named group and the button has aria-expanded.
-
-## UiScreenGuide
-
-The short guide of one screen: a title, a few steps and a link to more help; hide it and a button brings it back, remembered per screen.
-
-### UiScreenGuide
-
-The short guide of one screen: a title, a few numbered steps and an optional link to a longer help page (`href` and `link-text`, or the `link` slot for a router link). It shows until the person hides it; then a "Show the guide" button brings it back. The choice is kept per `screen` in this browser (`ui.guide.v1.<screen>`, with `prefix` in front; a blocked storage keeps it for the visit only, never throws) and read on mount, so server rendering shows the guide and hydrates without a mismatch. Focus follows the change: Hide moves it to the show button, the show button moves it to the guide (a labelled region, `tabindex="-1"`). Emits `hide` and `show`. Texts: `guideShow`, `guideHide`, `guideHideLabel` and `guideMore` from `uiShellConfigKey`; the accent is `--ui-guide-accent` (default the brand `--color-primary`).
-
-Usage: `<UiScreenGuide>` (demo page: [UiScreenGuide](examples.md#uiscreenguide)).
-
-**Why**
-
-A newcomer needs a few steps on the screen itself, and someone who knows them has to be able to put them away and get them back.
-
-Use it for a short how-to of one screen, a few steps at most, with a link to longer help. Do not use it for warnings the
-user must not hide.
-
-Requirements (each proved by a test):
-
-- R1: Shows the title, numbered steps and an optional help link in a region named by the title. (`tests/screenGuide.test.ts`)
-- R2: Hiding is remembered per screen, and a Show the guide button brings it back. (`tests/screenGuide.test.ts`)
-- R3: Focus moves to the show button on hide and to the guide on show. (`tests/screenGuide.test.ts`)
-- R4: Renders on the server without reading storage and hydrates without a mismatch. (`tests/screenGuide.test.ts`)
-- R5: Blocked or unknown storage values leave the guide shown and never throw. (`tests/screenGuide.test.ts`)
-
-Accessibility: Labelled region with a hide button named after the guide; keyboard: Tab to the buttons and link; Enter or Space hides or shows.
-
-Rejected alternatives:
-
-- reading the stored choice during setup: a server-rendered page would then mismatch on hydration
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `screen` | `string` |  | yes |
-| `title` | `string` |  | yes |
-| `steps` | `readonly string[]` | (computed) |  |
-| `href` | `string \| undefined` |  |  |
-| `link-text` | `string \| undefined` |  |  |
-| `prefix` | `string \| undefined` |  |  |
-| `storage` | `Pick<Storage, "getItem" \| "setItem"> \| undefined` |  |  |
-
-Events: `hide`, `show`
-
-Slots: `default`, `link`
-
-Keyboard:
-
-- Tab reaches Hide and the link; Enter or Space on Hide hides the guide and moves focus to the show button.
-- Enter or Space on the show button shows the guide again and moves focus to the guide itself, so a screen reader reads its title next.
-
-Accessibility:
-
-- The guide is a region named by its title; the steps are an ordered list.
-- Hide is named "Hide the guide: <title>" (shell text guideHideLabel), which starts with its visible word; both buttons are 44 px targets.
-- Texts (guideShow, guideHide, guideHideLabel, guideMore) come from uiShellConfigKey; Ukrainian: Показати підказку, Сховати, Сховати підказку: {n}, Повний посібник.
-
 ## UiBanner
 
 A notice with a tone, a title, an action and an optional dismissal that is remembered between visits.
@@ -4524,6 +4365,165 @@ Accessibility:
 - Every prefilled field is a real checkbox in a disclosure (details/summary), so what is sent is readable and optional.
 - A failed send is a role=alert and keeps the text; a sent report and the copy result are announced in a role=status region.
 - The dialog never posts anything itself and adds no email unless the app passes one.
+
+## UiTooltip
+
+A short description of a control in a small bubble: opens on hover and keyboard focus, closes on Escape, tied to the control by aria-describedby.
+
+### UiTooltip
+
+A short description of the control it wraps, in a small bubble (WCAG 1.4.13: dismissable, hoverable, persistent). It opens on hover and on focus (Tab), stays open while the pointer is on the bubble, and closes on Escape, on blur and when the pointer leaves. Escape is taken only while the bubble is open, so a closed tooltip never steals it from a parent dialog. The bubble is `role="tooltip"` and its id goes into the `aria-describedby` of the trigger: the first focusable element in the default slot (the wrapper itself with `focusable`), so an icon-only button keeps its `aria-label` as the name and the tooltip is its description. The slot also gets `describedby` to bind by hand. Never put information only here: the bubble explains, the control carries the meaning. The text is the `text` prop or the `content` slot; `placement` is `bottom` (default), `top` or `end` (beside the trigger, so in a stacked list of icon buttons the bubble never covers the row above or below). The bubble is positioned over the page, so showing it never moves the layout; the fade is off under `prefers-reduced-motion`.
+
+Usage: `<UiTooltip>` (demo page: [UiTooltip](examples.md#uitooltip)).
+
+**Why**
+
+A short description of a control, such as an icon button, that appears on hover and on keyboard focus and can be dismissed, as WCAG 1.4.13 asks of content that shows on hover or focus.
+
+Use it to add a short hint to a control that already has a name. Never put information only here: it is not on screen
+until someone hovers or focuses the control. Do not use it for content a person has to interact with.
+
+Requirements (each proved by a test):
+
+- R1: The bubble describes the control through aria-describedby and the control keeps its own name (`tests/tooltip.test.ts`)
+- R2: Ids already in aria-describedby stay, and unmounting removes only its own (`tests/tooltip.test.ts`)
+- R3: It opens on hover and on keyboard focus and closes when the pointer or the focus leaves (`tests/tooltip.test.ts`)
+- R4: Escape closes an open bubble and goes no further, and is left alone while the bubble is closed (`tests/tooltip.test.ts`)
+- R5: With focusable the wrapper of plain content becomes a described tab stop (`tests/tooltip.test.ts`)
+- R6: The bubble floats without shifting the layout and its fade is off under reduced motion (`tests/tooltip.test.ts`)
+
+Accessibility: Tooltip with aria-describedby on the trigger; keyboard: Focus opens, Escape dismisses, moving focus away closes.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `text` | `string` | `""` |  |
+| `placement` | `"bottom" \| "top" \| "end"` | `"bottom"` |  |
+| `focusable` | `boolean` | `false` |  |
+
+Slots: `default`, `content`
+
+Keyboard:
+
+- Tab to the control opens the bubble; Tab away closes it.
+- Escape closes an open bubble and is stopped there; with the bubble closed, Escape reaches a parent dialog as usual.
+
+Accessibility:
+
+- The bubble is role="tooltip"; its id is added to the aria-describedby of the first focusable element in the slot (the wrapper with focusable), keeping any ids already there.
+- An icon-only button keeps its aria-label as its name; the tooltip is the description, never the only place for the information.
+- The pointer can move onto the bubble without closing it (WCAG 1.4.13); the bubble floats, so the layout never shifts, and its fade is off under prefers-reduced-motion.
+
+## UiHelpHint
+
+A small info button next to a filter, sort or field label that shows a short description: hover, focus or tap; `help` on list filters, quick filters, columns, named sorts, UiSortChips and UiTextField renders it. `media` adds a short muted clip or a still.
+
+### UiHelpHint
+
+A small info button next to a filter, sort or field label that shows a short description of it (a "toggletip"). The description opens on hover and on keyboard focus (desktop) and on a tap or click (phone, and pinned on desktop); a second tap, Escape, or a tap elsewhere closes it. The button is named "About <about>" (shell text `helpAbout`; `label` overrides the whole name, `help` is the name without `about`) and the description is its `aria-describedby`, so a screen reader reads it with the button even while the bubble is closed. Escape is taken only while the bubble is open, so a closed hint never steals it from a parent dialog. The bubble sits in the top layer (`popover="manual"` where the browser has it) at the button's coordinates, so a scrolling panel or table never clips it and opening it never moves the layout; it flips to the other side when it would leave the window. The button is 24 px (44 px hit area on a touch screen) and one tab stop. The text is the `text` prop or the `content` slot; the `icon` slot swaps the "i" icon. List definitions take a `help` string on filters, quick filters, columns and named sorts and render this hint. `media` (optional) adds a picture above the text: a short muted clip (`src`) or a still (`poster` alone), with a required `description` shown as text, so the picture is never the only explanation (without a description no media is shown). Nothing is loaded before the first open. The clip never has sound; under `prefers-reduced-motion`, or when it fails to load, the still poster shows instead. A clip over 5 s (or of unknown length) loops and has a pause button (shell texts `helpPause`, `helpPlay`), the next Tab stop after the info button; a shorter one plays once. With media the bubble is a `group`, not a tooltip, and the button has `aria-expanded`; Escape returns focus to the button.
+
+Usage: `<UiHelpHint>` (demo page: [UiHelpHint](examples.md#uihelphint)).
+
+**Why**
+
+Filters, sorts and field labels need a short explanation that does not take room on the page and that works for hover, keyboard and touch alike; a `title` attribute reaches only a mouse user.
+
+Use it for one or two sentences about a control. The media only supports the text: whatever the clip shows must also be
+said in `description`.
+
+Requirements (each proved by a test):
+
+- R1: Opens on hover, focus and tap or click; stays while the pointer is on it; Escape or a tap outside closes it. (`tests/helpHint.test.ts`)
+- R2: Optional media is always muted, loads on the first open only and never shows without a text description. (`tests/helpHintMedia.test.ts`)
+- R3: Under reduced motion the still poster shows and the clip is not requested. (`e2e/help-hint-media.spec.ts`)
+- R4: A clip longer than 5 s, or of unknown length, has a pause button reachable by keyboard and touch. (`tests/helpHintMedia.test.ts`)
+
+Accessibility: Toggletip; a tooltip when text only, a named group with aria-expanded on the button when it has media; keyboard: Focus opens it, Tab reaches the pause button of a long clip, Escape closes it and returns focus.
+
+Rejected alternatives:
+
+- a second rich tooltip component: it would repeat the same open, close and placement rules
+- the native video controls: they offer sound and fill a bubble of this size
+- an animated GIF: it cannot be paused and ignores reduced motion
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `text` | `string` | `""` |  |
+| `about` | `string` | `""` |  |
+| `label` | `string` | `""` |  |
+| `placement` | `"bottom" \| "top"` | `"bottom"` |  |
+| `media` | `HelpMedia \| undefined` |  |  |
+
+Slots: `icon`, `content`
+
+Keyboard:
+
+- Tab reaches the info button (one tab stop) and shows the description; Tab away hides it.
+- Enter or Space pins it open, a second press closes it; Escape closes it and is stopped there, and with it closed Escape reaches a parent dialog or panel.
+- With a clip over 5 s, the next Tab reaches its pause button (Enter or Space pauses and plays); Escape there closes the hint and returns focus to the info button.
+
+Accessibility:
+
+- The button is named "About <label>" (shell text helpAbout) and the description is its aria-describedby, so a screen reader reads it with the button even while closed.
+- Touch: the first tap opens it, the second tap or a tap elsewhere closes it; the button is 24 px with a 44 px hit area on a touch screen.
+- The bubble is in the top layer (popover) at the button's coordinates: no layout jump, never clipped by a scrolling panel or table; the pointer can move onto it (WCAG 1.4.13); no fade under prefers-reduced-motion.
+- A filter's group stays named by its label alone (aria-labelledby), so the button's name never joins it.
+- Media: always muted, loaded on the first open, a required text description, the still poster under prefers-reduced-motion; the bubble is then a named group and the button has aria-expanded.
+
+## UiScreenGuide
+
+The short guide of one screen: a title, a few steps and a link to more help; hide it and a button brings it back, remembered per screen.
+
+### UiScreenGuide
+
+The short guide of one screen: a title, a few numbered steps and an optional link to a longer help page (`href` and `link-text`, or the `link` slot for a router link). It shows until the person hides it; then a "Show the guide" button brings it back. The choice is kept per `screen` in this browser (`ui.guide.v1.<screen>`, with `prefix` in front; a blocked storage keeps it for the visit only, never throws) and read on mount, so server rendering shows the guide and hydrates without a mismatch. Focus follows the change: Hide moves it to the show button, the show button moves it to the guide (a labelled region, `tabindex="-1"`). Emits `hide` and `show`. Texts: `guideShow`, `guideHide`, `guideHideLabel` and `guideMore` from `uiShellConfigKey`; the accent is `--ui-guide-accent` (default the brand `--color-primary`).
+
+Usage: `<UiScreenGuide>` (demo page: [UiScreenGuide](examples.md#uiscreenguide)).
+
+**Why**
+
+A newcomer needs a few steps on the screen itself, and someone who knows them has to be able to put them away and get them back.
+
+Use it for a short how-to of one screen, a few steps at most, with a link to longer help. Do not use it for warnings the
+user must not hide.
+
+Requirements (each proved by a test):
+
+- R1: Shows the title, numbered steps and an optional help link in a region named by the title. (`tests/screenGuide.test.ts`)
+- R2: Hiding is remembered per screen, and a Show the guide button brings it back. (`tests/screenGuide.test.ts`)
+- R3: Focus moves to the show button on hide and to the guide on show. (`tests/screenGuide.test.ts`)
+- R4: Renders on the server without reading storage and hydrates without a mismatch. (`tests/screenGuide.test.ts`)
+- R5: Blocked or unknown storage values leave the guide shown and never throw. (`tests/screenGuide.test.ts`)
+
+Accessibility: Labelled region with a hide button named after the guide; keyboard: Tab to the buttons and link; Enter or Space hides or shows.
+
+Rejected alternatives:
+
+- reading the stored choice during setup: a server-rendered page would then mismatch on hydration
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `screen` | `string` |  | yes |
+| `title` | `string` |  | yes |
+| `steps` | `readonly string[]` | (computed) |  |
+| `href` | `string \| undefined` |  |  |
+| `link-text` | `string \| undefined` |  |  |
+| `prefix` | `string \| undefined` |  |  |
+| `storage` | `Pick<Storage, "getItem" \| "setItem"> \| undefined` |  |  |
+
+Events: `hide`, `show`
+
+Slots: `default`, `link`
+
+Keyboard:
+
+- Tab reaches Hide and the link; Enter or Space on Hide hides the guide and moves focus to the show button.
+- Enter or Space on the show button shows the guide again and moves focus to the guide itself, so a screen reader reads its title next.
+
+Accessibility:
+
+- The guide is a region named by its title; the steps are an ordered list.
+- Hide is named "Hide the guide: <title>" (shell text guideHideLabel), which starts with its visible word; both buttons are 44 px targets.
+- Texts (guideShow, guideHide, guideHideLabel, guideMore) come from uiShellConfigKey; Ukrainian: Показати підказку, Сховати, Сховати підказку: {n}, Повний посібник.
 
 ## UiFiltersPanel, UiQuickFilters, UiViewMenu
 
