@@ -32,6 +32,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- List toolbar: a selected layout button (`Cards`) and the disabled default-view star of Saved views no longer lose their
+  text colour to an app's own `button:disabled` / `button[aria-pressed]` rule (near-black on a dark ground, or an invisible
+  star); both keep the page's text colour, a disabled `.ui-list__btn` is dimmed by `--ui-list-disabled-opacity` (default
+  0.6) and the current default view's star stays at full strength. A toolbar zone taller than its content (stretched to
+  the tallest zone of its row, like Find beside an open Views zone) keeps its label and controls at the top instead of
+  spreading them over the height.
 - `UiAboutPanel` showed the page's build and date twice (under the headline version and in the version rows); it now
   shows them once, in the rows.
 - The README logo is one PNG with an absolute URL, so package registry pages can show it (no animation or dark variant).
