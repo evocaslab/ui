@@ -131,7 +131,7 @@ Requirements (each proved by a test):
 - R2: Dots, the previous and next buttons and the keys (arrows, Space, Page Up and Down, Home, End, digits) move the deck (`tests/slideDeck.test.ts`)
 - R3: A far or fast drag, a tap in the left or right third and a sideways wheel move it; a long press emits longpress (`tests/slideDeck.test.ts`)
 - R4: Slides out of view are inert and the deck passes axe (`tests/slideDeck.test.ts`)
-- R5: The drag follows the pointer, resists at the ends, and a short slow drag springs back (`tests/swipeTracker.test.ts`)
+- R5: The drag follows the pointer, resists at the ends, and a short slow drag springs back (`tests/slideDeck.test.ts`)
 - R6: L, [ and ] emit language and group, F toggles full screen, ? opens a key help and Escape closes it (`tests/slideDeck.test.ts`)
 
 Accessibility: WAI-ARIA APG carousel (region with aria-roledescription, slide groups, polite live region); keyboard: Tab reaches the deck, arrows, Space, Page Up and Down, Home, End and 1 to 9 move; dots and buttons are real buttons.
@@ -4767,7 +4767,7 @@ Requirements (each proved by a test):
 - R2: Renames in place; a taken name is refused with a reason, Escape leaves the field and not the dialog, a pin follows. (`tests/manageViewsDialog.test.ts`)
 - R3: Removes at once, with Undo in the dialog and, once it is closed, as a toast. (`tests/manageViewsDialog.test.ts`)
 - R4: Shares a view with one of the app's targets or keeps it private; another user's view cannot be renamed, removed or re-shared. (`tests/manageViewsDialog.test.ts`)
-- R5: Another user's view is never overwritten and never becomes the default by itself; order and copies are the user's. (`tests/manageViews.test.ts`)
+- R5: Another user's view is never overwritten and never becomes the default by itself; order and copies are the user's. (`tests/manageViewsDialog.test.ts`)
 
 Accessibility: Modal dialog with a list; every reorder is a button, so nothing needs dragging; keyboard: Tab between the actions, Enter or Space presses them, Enter saves a new name, Escape cancels it or closes the dialog.
 
