@@ -9,13 +9,9 @@
 }
 .ui-list__btn { cursor: pointer; }
 .ui-list__btn[aria-pressed="true"] { background: color-mix(in srgb, currentColor 15%, transparent); }
-/* An app's own `button:disabled` or `button[aria-pressed]` colour (specificity 0,1,1) beats the one-class `color: inherit`
-   above and gave a selected layout button near-black text, and a disabled one no text, on a dark ground. Two classes
-   (0,2,0) keep the text on the page's own colour, so the tint above is always read against it; a disabled button is
-   dimmed by opacity only (`--ui-list-disabled-opacity`), and the current default view's star, disabled only so it
-   cannot be set again, stays at full strength as the selected state. */
+/* An app's `button:disabled` colour (0,1,1) beat the one-class `color: inherit`: two classes keep the page colour. */
 .ui-list__btn[aria-pressed="true"], .ui-list__btn:disabled:not(.ui-list__btn--danger) { color: inherit; }
-.ui-list__btn:disabled { opacity: var(--ui-list-disabled-opacity, 0.6); cursor: default; }
+.ui-list__btn:disabled { opacity: var(--ui-list-disabled-opacity, 0.6); }
 .ui-list__btn[aria-pressed="true"]:disabled { opacity: 1; }
 /* Forced colours drop the tint: a pressed button takes the system selection colours. */
 @media (forced-colors: active) {
@@ -123,9 +119,7 @@
 .ui-toolbar { --ui-list-control-h: 2.5rem; --ui-list-gap: 0.5rem; display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--ui-list-gap); }
 .ui-toolbar__group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-list-gap); padding: 0.25rem var(--ui-list-gap) var(--ui-list-gap);
   border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; position: relative;
-  /* A zone stretches to the tallest one on its row (the toolbar's align-items: stretch keeps the borders level), but its
-     own lines stay at the top: `normal` (stretch) shared the spare height between the title and the controls, so a short
-     Find zone beside an open Views zone showed its label and search at the bottom under empty space. */
+  /* Stretched to the row's tallest zone, lines stay at the top (stretch spread them: Find's label sat away from its search). */
   align-content: flex-start; }
 .ui-toolbar__find { flex: 1 1 24rem; }
 .ui-toolbar__views { flex: 0 1 auto; }
