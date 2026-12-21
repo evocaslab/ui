@@ -19,6 +19,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `overscroll-behavior: contain` (plus `scrollbar-gutter: stable` where appropriate) on inner scroll containers. The
   scrollbar rules are page-wide for an app that imports the theme switch or the app shell.
 
+### Security
+
+- `static/chart.js`: the redrawn chart SVG and the focus overlay are parsed with `DOMParser` and imported as nodes, no
+  longer set with `innerHTML` (CodeQL `js/xss-through-dom`).
+
 ### Fixed
 
 - The README logo is one PNG with an absolute URL, so package registry pages can show it (no animation or dark variant).
