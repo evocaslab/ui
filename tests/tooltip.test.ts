@@ -138,6 +138,14 @@ describe("UiTooltip", () => {
     expect(css).toMatch(/\.ui-tooltip--top > \.ui-tooltip__bubble \{[^}]*inset-block-end/);
   });
 
+  it("places the bubble beside the trigger with placement end, so it covers no adjacent row", () => {
+    const wrapper = iconButton({ placement: "end" });
+    expect(wrapper.classes()).toContain("ui-tooltip--end");
+    const rule = /\.ui-tooltip--end > \.ui-tooltip__bubble \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(rule).toContain("inset-inline-start: calc(100% + ");
+    expect(rule).not.toMatch(/inset-block-(start|end): calc\(100%/);
+  });
+
   it("floats the bubble (no layout shift) and switches its fade off for reduced motion", () => {
     expect(css).toMatch(/\.ui-tooltip__bubble \{[^}]*position: absolute/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.ui-tooltip__bubble \{ animation: none; \}/);

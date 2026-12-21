@@ -47,6 +47,13 @@
   inset-block-end: calc(100% + 0.375rem);
 }
 
+/* Beside the trigger, centred on it: a focused button in a stacked list leaves the rows above and below uncovered. */
+.ui-tooltip--end > .ui-tooltip__bubble {
+  inset-inline-start: calc(100% + 0.375rem);
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+
 /* An invisible bridge over the gap: the pointer can move from the trigger onto the bubble without closing it. */
 .ui-tooltip__bubble::before {
   position: absolute;
@@ -61,6 +68,13 @@
 
 .ui-tooltip--top > .ui-tooltip__bubble::before {
   inset-block-start: 100%;
+}
+
+.ui-tooltip--end > .ui-tooltip__bubble::before {
+  inset-block: 0;
+  inset-inline: auto 100%;
+  inline-size: 0.5rem;
+  block-size: auto;
 }
 
 @keyframes ui-tooltip-in {

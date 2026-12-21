@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, useId, useTemplateRef } from "vue";
+import { nextTick, onMounted, useId, useTemplateRef, watch } from "vue";
 
 import type { UiTabItem } from "./tabItem";
 import "./tabs.css";
@@ -42,6 +42,22 @@ const MOVES: Record<string, (at: number, last: number) => number> = {
   Home: () => 0,
   End: (_at, last) => last,
 };
+
+function keepActiveVisible(): void {
+  const container = list.value;
+  if (container === null || container.scrollWidth <= container.clientWidth) return;
+  const active = container.querySelector<HTMLElement>(`[data-tab-id="${CSS.escape(model.value)}"]`);
+  if (active === null) return;
+  const box = container.getBoundingClientRect();
+  const tab = active.getBoundingClientRect();
+  if (tab.left < box.left) container.scrollLeft -= box.left - tab.left;
+  else if (tab.right > box.right) container.scrollLeft += tab.right - box.right;
+}
+
+onMounted(keepActiveVisible);
+watch(model, () => {
+  void nextTick(keepActiveVisible);
+});
 
 function onKey(e: KeyboardEvent, id: string): void {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
