@@ -14,7 +14,6 @@ Usage: scripts/release/check_release_version.py [--readme README.md] [--package 
 Why: the install line is the pin consumers copy; an old pin after a release sends them to an old version.
 """
 
-import json
 import re
 import subprocess
 import sys
@@ -25,6 +24,8 @@ import typer
 
 _INSTALL: Final[re.Pattern[str]] = re.compile(r"github:evocaslab/ui#v(\d+\.\d+\.\d+)\b")
 _TAG: Final[re.Pattern[str]] = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
+# package.json keeps its own `version` at two spaces of indent (a nested one is deeper).
+_VERSION: Final[re.Pattern[str]] = re.compile(r'^  "version": "(\d+\.\d+\.\d+)"', re.MULTILINE)
 
 Version = tuple[int, int, int]
 
@@ -79,10 +80,11 @@ def main(
     package: Annotated[str, typer.Option(help="The package.json with the version.")] = "package.json",
 ) -> None:
     """Fail when the README install pin, package.json and the newest tag disagree."""
-    manifest: object = json.loads(Path(package).read_text(encoding="utf-8"))
-    if not isinstance(manifest, dict) or not isinstance(version := manifest.get("version"), str):
-        _ = sys.stderr.write(f"{package}: no string `version` field\n")
+    found = _VERSION.search(Path(package).read_text(encoding="utf-8"))
+    if found is None:
+        _ = sys.stderr.write(f"{package}: no top-level `version` of the form X.Y.Z\n")
         raise typer.Exit(1)
+    version = found.group(1)
     messages = problems(Path(readme).read_text(encoding="utf-8"), version, git_tags())
     for message in messages:
         _ = sys.stderr.write(f"{readme}: {message}\n")
