@@ -16,6 +16,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   panel (system scheme, other windows); `@evocaslab/ui/theme-panel-init.js` is the first-paint script as a file, usable
   under a strict content security policy.
 - `UiTabs`: the selected tab's underline and icon follow the theme accent (`--ui-primary`).
+- Charts: a line chart with several series writes each series name at its last point, in the right margin, when the name
+  fits and does not overlap another label; otherwise the legend stays the only name. `UiChart` and `<ui-chart>` draw the
+  same labels (`renderChart`, `ui-chart-labels` group in the SVG).
+
+- `@evocaslab/ui/tokens.css`, `@evocaslab/ui/tokens.json` and `@evocaslab/ui/base.css` entry points. The tokens are
+  generated from one source (`brand/generated/tokens.json` plus a look table; `just release-tokens`, kept current by a
+  test): `--ui-*` colour roles light and dark, font stacks, radii, shadows and focus, as CSS and as W3C DTCG JSON.
+  `base.css` is the reset, typography, focus ring, forced-colours and print rules, reading only those tokens.
 - `UiTooltip` `placement="end"`: the bubble sits beside the trigger, so the tooltip of a focused icon button in a stacked list
   no longer covers the next row's button.
 - `static/code.css`: the code blocks of documentation sites (surface, language label, Pygments token colours, light and
@@ -36,10 +44,18 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- List toolbar: a selected layout button (`Cards`) and the disabled default-view star of Saved views no longer lose their
+  text colour to an app's own `button:disabled` / `button[aria-pressed]` rule (near-black on a dark ground, or an invisible
+  star); both keep the page's text colour, a disabled `.ui-list__btn` is dimmed by `--ui-list-disabled-opacity` (default
+  0.6) and the current default view's star stays at full strength. A toolbar zone taller than its content (stretched to
+  the tallest zone of its row, like Find beside an open Views zone) keeps its label and controls at the top instead of
+  spreading them over the height.
 - `UiAboutPanel` showed the page's build and date twice (under the headline version and in the version rows); it now
   shows them once, in the rows.
 - The README logo is one PNG with an absolute URL, so package registry pages can show it (no animation or dark variant).
 - `createBackendCall`, `parseTime` and `parseChangelog` no longer slow down on very long runs of slashes or spaces (CodeQL ReDoS alerts).
+- `UiTabs`: below 560 px the tab list stays on one horizontally scrollable row instead of stacking vertically, and
+  scrolls the list horizontally to keep the selected tab visible.
 
 ## [0.73.0] - 2026-12-18
 
