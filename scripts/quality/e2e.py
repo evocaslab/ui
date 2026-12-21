@@ -65,6 +65,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
         ("app-shell", "shell-footer-inside", "shell-matrix", "user-panel"),
     ),
     (r"^src/(dialogs/|dialog|\w*Dialog)", ("dialog-action-row", "dialog-fit", "form-dialog-actions", "native-dialog")),
+    (r"^src/(shell/clipboard|UiCopyButton)", ("copy-fallback-modal",)),
     (r"^src/UiDate", ("date-calendar",)),
     (r"^src/(forms/|UiTextField|UiSelectField)", ("field-button-row", "filled-label-contrast", "select-field")),
     (r"^src/(UiMultiSelectField|UiNumberField|forms/(multiSelect|number|useField))", ("form-controls",)),
