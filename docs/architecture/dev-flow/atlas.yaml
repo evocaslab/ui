@@ -1,4 +1,4 @@
-# Checked against the hooks on 2026-12-19 (scan hook renamed to ommascan, hook revisions pinned by SHA; no tier or step changed).
+# Checked against the hooks on 2026-12-21 (a version-pin hook joined the T0 script checks; no tier or step changed).
 format: atlas/0
 workspace: ui-dev-flow
 title: "ui dev flow: commit to release"

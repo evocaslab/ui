@@ -14,7 +14,6 @@ Usage: scripts/release/check_version_pin.py [README] [PACKAGE_JSON]   (`just q-v
 Why: the pin in the README went stale once (0.66.0 in package.json, v0.66.1 tagged); a consumer copies this line.
 """
 
-import json
 import re
 import subprocess
 import sys
@@ -25,6 +24,8 @@ import typer
 
 _PIN: Final[re.Pattern[str]] = re.compile(r"pnpm add github:evocaslab/ui#v(\d+\.\d+\.\d+)\b")
 _TAG: Final[re.Pattern[str]] = re.compile(r"^v(\d+\.\d+\.\d+)$")
+# package.json keeps its own `version` at two spaces of indent (a nested one is deeper).
+_VERSION: Final[re.Pattern[str]] = re.compile(r'^  "version": "(\d+\.\d+\.\d+)"', re.MULTILINE)
 
 Version = tuple[int, int, int]
 
@@ -77,11 +78,11 @@ def main(
     package: Annotated[str, typer.Argument(help="The package.json holding the version.")] = "package.json",
 ) -> None:
     """Fail when the README install line, package.json and the newest tag disagree."""
-    data: object = json.loads(Path(package).read_text(encoding="utf-8"))
-    version = data.get("version") if isinstance(data, dict) else None
-    if not isinstance(version, str):
-        _ = sys.stderr.write(f"{package}: no string `version`\n")
+    found = _VERSION.search(Path(package).read_text(encoding="utf-8"))
+    if found is None:
+        _ = sys.stderr.write(f"{package}: no top-level `version` of the form X.Y.Z\n")
         raise typer.Exit(1)
+    version = found.group(1)
     messages = problems(Path(readme).read_text(encoding="utf-8"), version, git_tags())
     for message in messages:
         _ = sys.stderr.write(f"{readme}: {message}\n")
