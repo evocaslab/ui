@@ -26,6 +26,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiAboutPanel` showed the page's build and date twice (under the headline version and in the version rows); it now
+  shows them once, in the rows.
 - The README logo is one PNG with an absolute URL, so package registry pages can show it (no animation or dark variant).
 - `createBackendCall`, `parseTime` and `parseChangelog` no longer slow down on very long runs of slashes or spaces (CodeQL ReDoS alerts).
 
