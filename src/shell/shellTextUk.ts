@@ -22,6 +22,7 @@ export const SHELL_TEXT_UK: ShellText = {
   whatsNewVersion: "Версія {n}",
   whatsNewDone: "Зрозуміло",
   bannerDismiss: "Закрити",
+  staleTabMessage: "Ця вкладка застаріла. Оновіть її, щоб побачити свіжі дані.",
   quantityIncrease: "Збільшити",
   quantityDecrease: "Зменшити",
   quantityInvalid: "Введіть число, наприклад 1.5",

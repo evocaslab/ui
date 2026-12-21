@@ -17,6 +17,8 @@ export interface ShellText {
   whatsNewVersion: string;
   whatsNewDone: string;
   bannerDismiss: string;
+  /** `UiStaleTabNotice`: the default message. */
+  staleTabMessage: string;
   quantityIncrease: string;
   quantityDecrease: string;
   quantityInvalid: string;
@@ -423,6 +425,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   whatsNewVersion: "Version {n}",
   whatsNewDone: "Got it",
   bannerDismiss: "Dismiss",
+  staleTabMessage: "This tab is out of date. Refresh to see the latest data.",
   quantityIncrease: "Increase",
   quantityDecrease: "Decrease",
   quantityInvalid: "Enter a number, for example 1.5",

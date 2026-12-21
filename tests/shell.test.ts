@@ -633,6 +633,58 @@ describe("toasts", () => {
     expect(toasts.toasts).toEqual([]);
   });
 
+  it("an identical push to a paused toast refills its time but does not start the clock", () => {
+    const toasts = createToasts({ durationMs: 1000 });
+    const id = toasts.push({ message: "Hold" });
+    vi.advanceTimersByTime(500);
+    toasts.pause(id);
+    toasts.push({ message: "Hold" });
+    vi.advanceTimersByTime(5000);
+    expect(toasts.toasts).toHaveLength(1);
+    toasts.resume(id);
+    vi.advanceTimersByTime(999);
+    expect(toasts.toasts).toHaveLength(1);
+    vi.advanceTimersByTime(2);
+    expect(toasts.toasts).toEqual([]);
+  });
+
+  it("UiToastHost: the pointer leaving does not resume the clock while focus is on the toast", async () => {
+    const toasts = createToasts({ durationMs: 1000 });
+    const host = mountAttached(UiToastHost, { props: { toasts } });
+    toasts.push({ message: "Saved", kind: "success" });
+    await nextTick();
+    const item = host.find("[role=status] li");
+    await item.trigger("mouseenter");
+    host.find("[role=status] li button").element.focus();
+    await item.trigger("focusin");
+    await item.trigger("mouseleave");
+    vi.advanceTimersByTime(5000);
+    await nextTick();
+    expect(host.find("[role=status] li").exists()).toBe(true);
+    (host.find("[role=status] li button").element as HTMLButtonElement).blur();
+    await item.trigger("focusout");
+    vi.advanceTimersByTime(1100);
+    await nextTick();
+    expect(host.find("[role=status] li").exists()).toBe(false);
+  });
+
+  it("UiToastHost: closing a focused toast moves focus to the next control, not to the page body", async () => {
+    const toasts = createToasts({ durationMs: 1000 });
+    const host = mountAttached(UiToastHost, { props: { toasts } });
+    const after = document.createElement("button");
+    after.id = "after-toasts";
+    document.body.append(after);
+    toasts.push({ message: "Saved", kind: "success" });
+    await nextTick();
+    const close = host.find("[role=status] li button").element as HTMLButtonElement;
+    close.focus();
+    close.click();
+    await nextTick();
+    expect(toasts.toasts).toEqual([]);
+    expect(document.activeElement?.id).toBe("after-toasts");
+    after.remove();
+  });
+
   it("UiToastHost: errors in the alert region, others in the status region, labelled close buttons, pause on hover", async () => {
     const toasts = createToasts({ durationMs: 1000 });
     const host = mountAttached(UiToastHost, { props: { toasts } });

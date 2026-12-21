@@ -40,6 +40,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   scrolls the list horizontally to keep the selected tab visible.
 - `UiBusyOverlay` and `UiLogoLoader` keep their `role="status"` region in the page and fill it afterwards, so a screen
   reader that skips a region inserted with its text still announces them (the busy cover itself is now `aria-hidden`).
+- `UiToastHost`: the pointer leaving a toast no longer resumes its auto-dismiss clock while keyboard focus is still on
+  it; an identical push to a paused toast refills its time without starting the clock. Closing or acting on a focused
+  toast, `UiBanner` Dismiss, `UiErrorSnack` Close and `UiStaleTabNotice` Dismiss move focus to the next control instead
+  of dropping it on the page body (new `keepFocusAfterRemoval` helper, internal).
+- `UiReadinessNotice` keeps its `role="status"` region in the page while the list is empty. `UiStaleTabNotice` default
+  texts come from the shell texts (new `staleTabMessage`; `refresh` and `bannerDismiss` are reused), props still win.
 - `UiUserMenu` no longer sets `aria-haspopup="dialog"` on its button: the panel is a disclosure group, not a dialog.
 - `UiStepUpDialog` preselects the first method that can work (never an unsupported passkey) and moves the choice when
   `methods` changes.
