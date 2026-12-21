@@ -53,7 +53,8 @@ const examples = computed(() =>
 
 <template>
   <h1 class="text-headline-large mb-2">{{ page.title }}</h1>
-  <p class="mb-2">{{ page.summary }}</p>  <p v-if="page.exports.length > 0" class="mb-4 d-flex flex-wrap ga-2">
+  <p class="mb-2">{{ page.summary }}</p>
+  <p v-if="page.exports.length > 0" class="mb-4 d-flex flex-wrap ga-2">
     Exports: <code v-for="name in page.exports" :key="name">{{ name }}</code>
   </p>
 
