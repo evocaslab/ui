@@ -52,19 +52,15 @@
 }
 @media (max-width: 559.98px) {
   .ui-tabs__list {
-    flex-direction: column;
     flex-wrap: nowrap;
-    box-shadow: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 0.5rem;
   }
   .ui-tabs__tab {
-    width: 100%;
-    border-bottom-width: 1px;
-    border-left: 4px solid transparent;
-    border-radius: 0.5rem;
-  }
-  .ui-tabs__tab[aria-selected="true"] {
-    border-bottom-color: transparent;
-    border-left-color: rgb(var(--v-theme-primary, 25 118 210));
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 0.5rem 0.75rem;
   }
 }
 /* Forced colours paint every tab's border alike and drop the tint: the selected tab takes the system selection
