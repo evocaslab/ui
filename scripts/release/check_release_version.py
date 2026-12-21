@@ -19,7 +19,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Annotated, Final, cast
+from typing import Annotated, Final
 
 import typer
 
@@ -79,8 +79,10 @@ def main(
     package: Annotated[str, typer.Option(help="The package.json with the version.")] = "package.json",
 ) -> None:
     """Fail when the README install pin, package.json and the newest tag disagree."""
-    manifest = cast("dict[str, object]", json.loads(Path(package).read_text(encoding="utf-8")))
-    version = str(manifest["version"])
+    manifest: object = json.loads(Path(package).read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict) or not isinstance(version := manifest.get("version"), str):
+        _ = sys.stderr.write(f"{package}: no string `version` field\n")
+        raise typer.Exit(1)
     messages = problems(Path(readme).read_text(encoding="utf-8"), version, git_tags())
     for message in messages:
         _ = sys.stderr.write(f"{readme}: {message}\n")
