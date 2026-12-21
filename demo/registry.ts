@@ -121,7 +121,7 @@ const entries: readonly DemoPage[] = [
       "Where to read first: the list pages grouped by what you want to do (show rows, filter and sort, save a view, export, edit in place), each with a link.",
     exports: [],
     examples: ["ListPagesIndexExample.vue"],
-    keyboard: ["Tab moves through the links in reading order; Enter opens a page."],
+    keyboard: ["Every link is a real link in the tab order, in reading order."],
     a11y: [
       "Each task is a section named by its heading; the links are real links with their own text.",
     ],

@@ -4331,7 +4331,7 @@ Where to read first: the list pages grouped by what you want to do (show rows, f
 
 Keyboard:
 
-- Tab moves through the links in reading order; Enter opens a page.
+- Every link is a real link in the tab order, in reading order.
 
 Accessibility:
 
