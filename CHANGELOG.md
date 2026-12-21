@@ -8,6 +8,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Demo page "Lists by task" (`list-pages-index`): the list pages grouped by what a reader wants to do (show rows, filter
+  and sort, save a view, export, edit in place), each with a link.
 - `@evocaslab/ui/tokens.css`, `@evocaslab/ui/tokens.json` and `@evocaslab/ui/base.css` entry points. The tokens are
   generated from one source (`brand/generated/tokens.json` plus a look table; `just release-tokens`, kept current by a
   test): `--ui-*` colour roles light and dark, font stacks, radii, shadows and focus, as CSS and as W3C DTCG JSON.

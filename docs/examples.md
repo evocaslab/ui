@@ -74,6 +74,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiProblemReport, buildProblemReport](#uiproblemreport-buildproblemreport) | A "Report a problem" dialog prefilled with version, page, user, browser and recent errors (every field can be unticked, secrets are redacted); the app sends it through its own submit callback, or the user copies it or opens a prefilled issue link. | `UiProblemReport` |
 | [pageCount, pageOffset](#pagecount-pageoffset) | The arithmetic of a paged list; pages count from 1 and an empty list still has page 1. | `pageCount`, `pageOffset` |
 | [useUrlState](#useurlstate) | A list screen's filters and page kept in the URL query: reloads, shared links and Back/Forward work. | `useUrlState` |
+| [Lists by task](#lists-by-task) | Where to read first: the list pages grouped by what you want to do (show rows, filter and sort, save a view, export, edit in place), each with a link. |  |
 | [defineList, useList](#definelist-uselist) | One list definition (columns, filters, sort, actions) and the state of a list page: query in the URL, selection with all matching, saved views, preferences and j/k/x/Enter keys. With selectable the rows get checkboxes without bulk actions, and selectedIds(list) returns the picked ids. | `defineList`, `useList` |
 | [UiFiltersPanel, UiQuickFilters, UiViewMenu](#uifilterspanel-uiquickfilters-uiviewmenu) | The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px. The toolbar can drop the views and layout groups, or fold them into one menu (compact). | `UiFiltersPanel`, `UiQuickFilters`, `UiViewMenu` |
 | [Layout registry](#layout-registry) | Layouts as data (definition.layouts): each declares the settings it supports, so the layout options group shows only those (table: columns and density; cards: card size), and a saved view keeps the layout with its settings. | `defineListLayout`, `tableLayout`, `cardsLayout` |
@@ -4321,6 +4322,95 @@ const state = useUrlState(
   <button type="button" @click="state.page++">Next page (page {{ state.page }})</button>
   <p>Filters reset the page to 1. Query now: <code>{{ JSON.stringify(route.query) }}</code></p>
   <p>Try the browser's Back and Forward buttons, or reload.</p>
+</template>
+```
+
+## Lists by task
+
+Where to read first: the list pages grouped by what you want to do (show rows, filter and sort, save a view, export, edit in place), each with a link.
+
+Keyboard:
+
+- Tab moves through the links in reading order; Enter opens a page.
+
+Accessibility:
+
+- Each task is a section named by its heading; the links are real links with their own text.
+
+`demo/examples/ListPagesIndexExample.vue`
+
+```vue
+<script setup lang="ts">
+// An index of the list pages by what a reader wants to do. Each link is a plain router link to a demo page.
+interface Entry {
+  slug: string;
+  label: string;
+  note: string;
+}
+interface Task {
+  id: string;
+  title: string;
+  entries: readonly Entry[];
+}
+
+const tasks: readonly Task[] = [
+  {
+    id: "show-rows",
+    title: "Show rows",
+    entries: [
+      { slug: "list-engine", label: "defineList, useList", note: "One definition for columns, filters and sort." },
+      { slug: "list-client-rows", label: "useClientList", note: "Rows you already hold in memory." },
+      { slug: "list-views", label: "UiListToolbar, UiListView", note: "The toolbar and the table or cards." },
+      { slug: "list-table", label: "Table features, paging", note: "Sticky header, pinned columns, pages." },
+      { slug: "list-layouts", label: "Layout registry", note: "Table, cards and your own layouts." },
+      { slug: "list-performance", label: "10 000 rows", note: "Virtual rows keep a large list smooth." },
+      { slug: "list-dashboard", label: "UiListDashboard", note: "Widgets over the same filters." },
+      { slug: "list-helpers", label: "Table parts", note: "Parts for a table the page manages itself." },
+    ],
+  },
+  {
+    id: "filter-sort",
+    title: "Filter and sort",
+    entries: [
+      { slug: "list-toolbar-parts", label: "Filters panel, quick filters", note: "Chips with counts and one panel." },
+      { slug: "list-helpers", label: "UiSortChips", note: "Multi-level sort chips." },
+    ],
+  },
+  {
+    id: "save-view",
+    title: "Save a view",
+    entries: [{ slug: "list-views", label: "Saved views", note: "Name a filter, sort and layout and come back to it." }],
+  },
+  {
+    id: "export",
+    title: "Export",
+    entries: [{ slug: "list-export", label: "UiListExport", note: "CSV of the shown rows or all matching." }],
+  },
+  {
+    id: "edit-in-place",
+    title: "Edit in place",
+    entries: [{ slug: "list-group-edit", label: "Groups, inline edit, bulk results", note: "A cell edit button and bulk actions." }],
+  },
+  {
+    id: "text",
+    title: "Change the wording",
+    entries: [{ slug: "list-text", label: "useListText", note: "Texts and language of every list part." }],
+  },
+];
+</script>
+
+<template>
+  <div class="list-pages-index">
+    <section v-for="task in tasks" :key="task.id" :aria-labelledby="`lpi-${task.id}`">
+      <h3 :id="`lpi-${task.id}`">{{ task.title }}</h3>
+      <ul>
+        <li v-for="entry in task.entries" :key="entry.slug">
+          <router-link :to="`/${entry.slug}`">{{ entry.label }}</router-link>
+          <span> — {{ entry.note }}</span>
+        </li>
+      </ul>
+    </section>
+  </div>
 </template>
 ```
 
