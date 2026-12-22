@@ -16,6 +16,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Demo page "Lists by task" (`list-pages-index`): the list pages grouped by what a reader wants to do (show rows, filter
+  and sort, save a view, export, edit in place), each with a link.
 - `UiActionButton` (busy while its promise runs), `UiIconButton` (icon-only row action with a tooltip), `UiDragHandle`
   (a grip that reorders by Up, Down, Home and End) with `useReorder`, `moveItem` and `moveTarget` for pointer drag, and
   the spacing scale `@evocaslab/ui/spacing.css` (`--ui-space-1` to `-8`).
