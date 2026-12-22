@@ -199,6 +199,62 @@ describe("UiTabs", () => {
     await nextTick();
     expect(list.scrollLeft).toBe(210);
   });
+
+  it("renders no panels and omits aria-controls when `panels` is false", async () => {
+    const w = mountAttached(UiTabs, {
+      props: { tabs: TABS, modelValue: "one", label: "Views", prefix: "v", panels: false },
+    });
+    expect(w.findAll('[role="tabpanel"]')).toHaveLength(0);
+    for (const tab of w.findAll('[role="tab"]')) {
+      expect(tab.attributes("aria-controls")).toBeUndefined();
+    }
+    const result = await axe.run(w.element as HTMLElement, axeOptions);
+    expect(result.violations).toEqual([]);
+  });
+
+  it("renders the `#end` slot beside the tablist outside role=tablist", async () => {
+    const w = mountAttached(UiTabs, {
+      props: { tabs: TABS, modelValue: "one", label: "Views", prefix: "v", panels: false },
+      slots: { end: () => h("button", { type: "button", class: "trailing-btn" }, "Cards") },
+    });
+    const list = w.get('[role="tablist"]');
+    expect(list.find(".trailing-btn").exists()).toBe(false);
+    expect(w.get(".ui-tabs__end .trailing-btn").text()).toBe("Cards");
+    const result = await axe.run(w.element as HTMLElement, axeOptions);
+    expect(result.violations).toEqual([]);
+  });
+
+  it("sets a per-tab `title` tooltip when provided", () => {
+    const withTitle: UiTabItem[] = [
+      { id: "list", label: "List" },
+      { id: "split", label: "Split", title: "Show list and detail side by side" },
+    ];
+    const w = mountAttached(UiTabs, {
+      props: { tabs: withTitle, modelValue: "list", label: "Views", prefix: "v" },
+    });
+    expect(w.get('[data-tab-id="list"]').attributes("title")).toBeUndefined();
+    expect(w.get('[data-tab-id="split"]').attributes("title")).toBe("Show list and detail side by side");
+  });
+
+  it("exposes `badgeLabel` to screen readers while hiding the visual badge text", async () => {
+    const withBadgeLabel: UiTabItem[] = [
+      { id: "list", label: "List", badge: "3", badgeLabel: "3 things need a look" },
+      { id: "all", label: "All", badge: "new" },
+    ];
+    const w = mountAttached(UiTabs, {
+      props: { tabs: withBadgeLabel, modelValue: "list", label: "Views", prefix: "v" },
+    });
+    const labeled = w.get('[data-tab-id="list"] .ui-tabs__badge');
+    expect(labeled.get('[aria-hidden="true"]').text()).toBe("3");
+    expect(labeled.get(".ui-tabs__sr").text()).toBe("3 things need a look");
+
+    const plain = w.get('[data-tab-id="all"] .ui-tabs__badge');
+    expect(plain.find(".ui-tabs__sr").exists()).toBe(false);
+    expect(plain.text()).toBe("new");
+
+    const result = await axe.run(w.element as HTMLElement, axeOptions);
+    expect(result.violations).toEqual([]);
+  });
 });
 
 describe("useTabQuery", () => {

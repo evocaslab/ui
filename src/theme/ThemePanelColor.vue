@@ -3,7 +3,7 @@ import { computed, ref, useId, watch } from "vue";
 
 import "./themePanel.css";
 import { normalizeHex } from "../forms/colorField";
-import { checkContrast } from "./themeColors";
+import { AA_TEXT, checkContrast } from "./themeColors";
 import type { ContrastCheck } from "./themeColors";
 import { fillText } from "./themePanelText";
 import type { ThemePanelText } from "./themePanelText";
@@ -13,7 +13,10 @@ import type { ThemePanelText } from "./themePanelText";
  * colour in `against`. A colour that fails is refused: the model keeps its last good value, a polite status says why
  * and offers the nearest passing colour as a button. Used by `UiThemePanel`; not exported.
  */
-const props = defineProps<{ label: string; against: readonly string[]; againstName: string; text: ThemePanelText; fallback: string }>();
+const props = withDefaults(
+  defineProps<{ label: string; against: readonly string[]; againstName: string; text: ThemePanelText; fallback: string; min?: number }>(),
+  { min: AA_TEXT },
+);
 const model = defineModel<string>({ required: true });
 
 const draft = ref(model.value);
@@ -35,7 +38,7 @@ function submit(value: string): void {
   refusal.value = null;
   if (value.trim() === "") model.value = "";
   if (color === null) return;
-  const check = checkContrast(color, props.against);
+  const check = checkContrast(color, props.against, props.min);
   if (check.ok) model.value = color;
   else refusal.value = { color, check };
 }
@@ -50,7 +53,7 @@ const note = computed(() => {
   const current = refusal.value;
   if (current === null) return "";
   const ratio = (Math.floor(current.check.ratio * 100) / 100).toFixed(2);
-  const refused = fillText(props.text.refused, { color: current.color, ratio, min: "4.5", against: props.againstName });
+  const refused = fillText(props.text.refused, { color: current.color, ratio, min: String(props.min), against: props.againstName });
   return `${refused} ${current.check.nearest === null ? props.text.noNearest : fillText(props.text.nearest, { color: current.check.nearest })}`;
 });
 </script>

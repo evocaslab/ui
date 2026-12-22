@@ -272,9 +272,13 @@ export interface ShellText {
   navModeButton: string;
   navModeGroup: string;
   navModeFull: string;
+  navModeFullDesc: string;
   navModeCompact: string;
+  navModeCompactDesc: string;
   navModeHover: string;
+  navModeHoverDesc: string;
   navModeHidden: string;
+  navModeHiddenDesc: string;
   navPin: string;
   /** The label of the `[` shortcut in the shortcuts help. */
   navModeShortcut: string;
@@ -645,9 +649,13 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   navModeButton: "Menu: {n}",
   navModeGroup: "Menu mode",
   navModeFull: "Full",
+  navModeFullDesc: "Always visible",
   navModeCompact: "Compact",
+  navModeCompactDesc: "Icons only",
   navModeHover: "Hover",
+  navModeHoverDesc: "Expands on hover",
   navModeHidden: "Hidden",
+  navModeHiddenDesc: "Opens from menu button",
   navPin: "Pin the menu open",
   navModeShortcut: "Switch between the last two menu modes",
   skipToContent: "Skip to content",
