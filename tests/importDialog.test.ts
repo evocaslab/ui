@@ -103,9 +103,11 @@ describe("UiImportDialog", () => {
     expect(open.value).toBe(false);
     open.value = true;
     await flushPromises();
-    document.querySelector(".v-overlay__content")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
-    await flushPromises();
-    expect(open.value).toBe(false);
+    // Vuetify marks a reopened dialog as the top one a timer tick later and ignores Esc until then, so retry.
+    await vi.waitFor(() => {
+      document.querySelector(".v-overlay--active .v-overlay__content")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      expect(open.value).toBe(false);
+    });
   });
 
   it("shows the format help slot above the field and passes axe", async () => {
