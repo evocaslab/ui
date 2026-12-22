@@ -60,6 +60,8 @@ for (const theme of ["light", "dark"] as const) {
       const rail = await page.locator(".ui-shell__rail").boundingBox();
       expect(rail?.width).toBeLessThan(80);
       await shoot(page, `wide-collapsed-${theme}`);
+      // The picker closes on a choice: open it again.
+      await page.locator(".shell-frame [data-testid=nav-mode]").click();
       await page.locator(".shell-frame [data-testid=nav-mode-full]").check({ force: true });
       await expect(page.locator(".ui-shell")).not.toHaveClass(/ui-shell--collapsed/);
     });
