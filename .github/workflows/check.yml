@@ -16,8 +16,10 @@ on:
   workflow_call: # T4: nightly.yml runs these jobs once a day
   workflow_dispatch:
 
+# A newer push replaces a branch's or pull request's run. On main each commit keeps its own group, so a later push
+# neither cancels nor displaces its full browser run, which `just release` may need.
 concurrency:
-  group: check-${{ github.ref }}
+  group: check-${{ github.ref == 'refs/heads/main' && format('{0}-{1}', github.event_name, github.sha) || github.ref }}
   cancel-in-progress: true
 
 permissions:
