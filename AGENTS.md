@@ -286,6 +286,9 @@ Short binding versions of three HQ practices.
 
 ## Component notes
 
+- After a change to `demo/src/DemoPage.vue`, run `e2e/shell-matrix.spec.ts` and `e2e/pins-phone.spec.ts` (through
+  `scripts/quality/pw-image.sh`): their element shots sit on the demo page. They pin the font (`e2e/visual.css`) and
+  snap the element to a whole pixel (`snapToWholePixel`), so extra content above it should not move them.
 - A test that runs `git` in a temp dir must first drop every `GIT_*` variable from `process.env` (see
   `tests/viteBuildInfo.test.ts`): hooks run vitest with `GIT_DIR` set, and `git init` would then rewrite the real
   repository's config (`core.bare=true` broke every worktree once).
@@ -314,11 +317,9 @@ Short binding versions of three HQ practices.
 - A new field or text on a demo page can drift a second visual test that shows the same page (the form-fields change
   broke the "filled variants" shots, found only by CI): after a demo-page change, run `visual.spec.ts` with the page's
   slug as a plain `--grep` (not only `'<slug> matches'`) and regenerate every shot that fails.
-- After a change to `demo/src/DemoPage.vue`, run `pins-phone.spec.ts` and `shell-matrix.spec.ts`: they shoot one element
-  of a demo page. An element shot goes through `pinForShot` (`e2e/pin.ts`: pinned font, whole-pixel position), so
-  content added above the element does not move its rows.
-- The clip of the "filled variants" shots is measured with Chromium's own `sans-serif`, which must be Liberation Sans
-  (`fonts-liberation`, as on the CI image); `e2e/baseline-font.ts` fails them with that message. Install the package, never regenerate these baselines in another font. `fc-match` does not show what Chromium picks: ask it
+- `pins-phone`, `shell-matrix` and the "filled variants" shots are drawn with Chromium's own `sans-serif`, which must be
+  Liberation Sans (`fonts-liberation`, as on the CI image); `e2e/baseline-font.ts` fails them with that message. Install
+  the package, never regenerate these baselines in another font. `fc-match` does not show what Chromium picks: ask it
   (`CSS.getPlatformFontsForNode`).
 - A test that renders a generic component (`UiDataTable`, `generic="T"`) through `h()` gets `T = unknown` and fails
   vue-tsc: write that consumer as a small SFC fixture under `tests/fixtures/` (the template infers `T`), never a cast.

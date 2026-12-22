@@ -110,6 +110,12 @@ describe("static parts: files", () => {
     expect(withoutJson.replace(/xmlns="[^"]*"/g, "")).not.toMatch(/(?:src|href)="https?:/i);
     expect(page).toContain("script-src 'self'; style-src 'self'");
   });
+
+  it("the demo page, charts included, has no inline style at all and its CSP needs no style-src-attr", () => {
+    expect(page.replace(/<script type="application\/json">[\s\S]*?<\/script>/g, "")).not.toMatch(/\sstyle=/i);
+    expect(page).toContain("<svg");
+    expect(page).not.toContain("style-src-attr");
+  });
 });
 
 describe("ui-badge", () => {

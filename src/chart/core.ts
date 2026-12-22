@@ -46,6 +46,12 @@ export interface ChartOptions {
   legend?: "svg" | "none";
   /** Prefix of the ids inside the SVG: unique per chart on a page. */
   idPrefix?: string;
+  /**
+   * How a mark gets its series colour: `style` (default) writes `style="fill:var(--ui-chart-N, …)"`; `class` writes
+   * `class="ui-chart-fill-N"` / `ui-chart-stroke-N` (N = 1 to 8, cycling) and leaves the colour to chart.css, so a page
+   * with a strict CSP needs no `style-src-attr 'unsafe-inline'`.
+   */
+  colours?: "style" | "class";
 }
 
 /** A mark the keyboard can focus: its pixel position in the SVG and the text a screen reader or tooltip shows. */
@@ -100,6 +106,11 @@ const TICK_GAP = 6;
 const AXIS_TITLE_H = 18;
 const TICK_LABEL_H = 16;
 const LEGEND_ROW_H = 20;
+const PLOT_RIGHT = 16;
+/** Direct labels: gap after the last point, vertical room one label needs, and the most of the width the margin may take. */
+const LABEL_GAP = 6;
+const LABEL_ROW_H = 14;
+const LABEL_MARGIN_SHARE = 0.25;
 const PALETTE = ["#0072b2", "#c44e00", "#00875f", "#b5499c", "#6f55c0", "#8a6d00", "#1b7f9c", "#a33a3a"] as const;
 const DASHES = ["", "6 3", "2 3", "8 3 2 3"] as const;
 const HOUR = 3_600_000;
@@ -224,6 +235,12 @@ export function seriesColour(index: number): string {
   return `var(${tokenOf(index)}, ${PALETTE[index % PALETTE.length] ?? "#0072b2"})`;
 }
 
+/** The attribute that paints a mark in series `index`: an inline style, or a class when `classes` is set. */
+function paint(property: "fill" | "stroke", index: number, classes: boolean): string {
+  if (classes) return ` class="ui-chart-${property}-${String((index % PALETTE.length) + 1)}"`;
+  return ` style="${property}:${seriesColour(index)}"`;
+}
+
 interface MarkerAt {
   shape: number;
   cx: number;
@@ -290,6 +307,8 @@ interface Model extends Collected {
   yScale: NumericScale;
   /** The data of visible series inside the x range. */
   visible: Datum[];
+  /** Colour marks by class (`colours: "class"`) instead of an inline style. */
+  classes: boolean;
 }
 
 function xScaleOf(model: Collected, spec: ChartSpec, options: ChartOptions): { domain?: [number, number]; scale?: NumericScale } {
@@ -319,7 +338,7 @@ function buildModel(spec: ChartSpec, rows: readonly ChartRow[], options: ChartOp
   if (isBar && spec.y.min === undefined) yLo = Math.min(yLo, 0);
   if (isBar && spec.y.max === undefined) yHi = Math.max(yHi, 0);
   const yScale = niceScale(yLo, yHi, { lo: spec.y.min !== undefined, hi: spec.y.max !== undefined });
-  return { ...collected, spec, xType, categorical: xType === "category", isBar, hidden, xDomain: domain, xScale: scale, yScale, visible };
+  return { ...collected, spec, xType, categorical: xType === "category", isBar, hidden, xDomain: domain, xScale: scale, yScale, visible, classes: options.colours === "class" };
 }
 
 interface Layout {
@@ -330,6 +349,8 @@ interface Layout {
   top: number;
   plotW: number;
   plotH: number;
+  /** Extra right margin that holds the direct labels of the line series, px (0 when none can be written). */
+  labelRoom: number;
   legend: { name: string; x: number; row: number }[];
   px: (v: number) => number;
   py: (v: number) => number;
@@ -352,6 +373,18 @@ function legendLayout(names: readonly string[], width: number): { items: { name:
   return { items, rows: row + 1 };
 }
 
+function labelWidth(name: string): number {
+  return name.length * LABEL_CHAR_PX;
+}
+
+/** The right margin the direct labels need: the widest name that fits the cap; 0 unless several line series exist. */
+function labelRoomOf(m: Model, width: number): number {
+  if (m.spec.kind !== "line" || m.seriesNames.length < 2) return 0;
+  const cap = Math.floor(width * LABEL_MARGIN_SHARE);
+  const fits = m.seriesNames.map(labelWidth).filter((w) => w <= cap);
+  return fits.length === 0 ? 0 : Math.max(...fits) + LABEL_GAP;
+}
+
 function buildLayout(m: Model, options: ChartOptions): Layout {
   const width = options.width ?? m.spec.width ?? DEFAULT_WIDTH;
   const height = options.height ?? m.spec.height ?? DEFAULT_HEIGHT;
@@ -361,7 +394,8 @@ function buildLayout(m: Model, options: ChartOptions): Layout {
   const left = 8 + AXIS_TITLE_H + TICK_GAP + yLabelW + 6;
   const top = 12 + lay.rows * LEGEND_ROW_H;
   const bottom = 8 + AXIS_TITLE_H + TICK_GAP + TICK_LABEL_H + 6;
-  const plotW = Math.max(width - left - 16, 10);
+  const labelRoom = labelRoomOf(m, width);
+  const plotW = Math.max(width - left - PLOT_RIGHT - labelRoom, 10);
   const plotH = Math.max(height - top - bottom, 10);
   const xs = m.xScale ?? { lo: 0, hi: 1, ticks: [] };
   const clock = xs.hi - xs.lo < 3 * DAY;
@@ -373,6 +407,7 @@ function buildLayout(m: Model, options: ChartOptions): Layout {
     top,
     plotW,
     plotH,
+    labelRoom,
     legend: lay.items,
     px: (v) => (m.categorical ? left + ((v + 0.5) / Math.max(m.categories.length, 1)) * plotW : left + ((v - xs.lo) / (xs.hi - xs.lo)) * plotW),
     py: (v) => top + plotH - ((v - m.yScale.lo) / (m.yScale.hi - m.yScale.lo)) * plotH,
@@ -389,11 +424,11 @@ function drawLegend(m: Model, l: Layout): string[] {
     const gx = l.left - 8 + item.x;
     const dash = DASHES[i % 4] ?? "";
     let swatch: string;
-    if (m.isBar) swatch = `<rect x="${r2(gx)}" y="${r2(cy - 5)}" width="14" height="10" style="fill:${seriesColour(i)}"/>`;
+    if (m.isBar) swatch = `<rect x="${r2(gx)}" y="${r2(cy - 5)}" width="14" height="10"${paint("fill", i, m.classes)}/>`;
     else if (m.spec.kind === "line") {
       const dashAttr = dash === "" ? "" : ` stroke-dasharray="${dash}"`;
-      swatch = `<line x1="${r2(gx)}" x2="${r2(gx + 16)}" y1="${r2(cy)}" y2="${r2(cy)}" stroke-width="2" style="stroke:${seriesColour(i)}"${dashAttr}/>`;
-    } else swatch = marker({ shape: i, cx: gx + 8, cy, r: 4 }, ` style="fill:${seriesColour(i)}"`);
+      swatch = `<line x1="${r2(gx)}" x2="${r2(gx + 16)}" y1="${r2(cy)}" y2="${r2(cy)}" stroke-width="2"${paint("stroke", i, m.classes)}${dashAttr}/>`;
+    } else swatch = marker({ shape: i, cx: gx + 8, cy, r: 4 }, paint("fill", i, m.classes));
     const off = m.hidden.has(item.name) ? ' opacity="0.4"' : "";
     out.push(`<g data-series="${esc(item.name)}"${off}>${swatch}<text x="${r2(gx + 22)}" y="${r2(cy + 4)}">${esc(item.name)}</text></g>`);
   }
@@ -464,7 +499,7 @@ function drawBars(m: Model, l: Layout): { out: string[]; points: ChartPoint[] } 
     const y1 = l.py(d.y);
     const barY = Math.min(y1, zero);
     out.push(
-      `<rect data-series="${esc(name)}" x="${r2(x0)}" y="${r2(barY)}" width="${r2(Math.max(each - 1, 1))}" height="${r2(Math.abs(zero - y1))}" style="fill:${seriesColour(d.series)}"/>`,
+      `<rect data-series="${esc(name)}" x="${r2(x0)}" y="${r2(barY)}" width="${r2(Math.max(each - 1, 1))}" height="${r2(Math.abs(zero - y1))}"${paint("fill", d.series, m.classes)}/>`,
     );
     points.push({ series: name, row: d.row, px: x0 + each / 2, py: barY, label: readout(m, l, d) });
   }
@@ -482,16 +517,39 @@ function drawPoints(m: Model, l: Layout): { out: string[]; points: ChartPoint[] 
       const path = mine.map((d, k) => `${k === 0 ? "M" : "L"}${r2(l.px(d.x))} ${r2(l.py(d.y))}`).join("");
       const dash = DASHES[i % 4] ?? "";
       const dashAttr = dash === "" ? "" : ` stroke-dasharray="${dash}"`;
-      out.push(`<path data-series="${esc(name)}" d="${path}" fill="none" stroke-width="2" stroke-linejoin="round"${dashAttr} style="stroke:${seriesColour(i)}"/>`);
+      out.push(`<path data-series="${esc(name)}" d="${path}" fill="none" stroke-width="2" stroke-linejoin="round"${dashAttr}${paint("stroke", i, m.classes)}/>`);
     });
   }
   for (const d of sorted) {
     const name = m.seriesNames[d.series] ?? "";
     const at = { shape: d.series, cx: l.px(d.x), cy: l.py(d.y), r: m.spec.kind === "line" ? 3 : 4 };
-    out.push(marker(at, ` data-series="${esc(name)}" style="fill:${seriesColour(d.series)}"`));
+    out.push(marker(at, ` data-series="${esc(name)}"${paint("fill", d.series, m.classes)}`));
     points.push({ series: name, row: d.row, px: at.cx, py: at.cy, label: readout(m, l, d) });
   }
   return { out, points };
+}
+
+/**
+ * The series name at the last point of each visible line series, right of the point. A name is written only when it
+ * fits inside the chart and does not come within a label row of one already written (earlier series win); otherwise the
+ * legend stays the only place that names it.
+ */
+function drawLabels(m: Model, l: Layout, points: readonly ChartPoint[]): string[] {
+  if (l.labelRoom === 0) return [];
+  const ends = new Map<string, ChartPoint>();
+  for (const p of points) ends.set(p.series, p); // points are sorted by series then x: the last one wins
+  const placed: number[] = [];
+  const texts: string[] = [];
+  m.seriesNames.forEach((name) => {
+    const end = ends.get(name);
+    if (end === undefined || m.hidden.has(name)) return;
+    const x = end.px + LABEL_GAP;
+    const y = end.py + 4;
+    if (x + labelWidth(name) > l.width - 4 || placed.some((p) => Math.abs(p - y) < LABEL_ROW_H)) return;
+    placed.push(y);
+    texts.push(`<text data-series="${esc(name)}" x="${r2(x)}" y="${r2(y)}">${esc(name)}</text>`);
+  });
+  return texts.length === 0 ? [] : [`<g class="ui-chart-labels" fill="currentColor">`, ...texts, "</g>"];
 }
 
 /** Every row, also those of hidden series and outside a zoom, so the text copy is the whole data. */
@@ -526,7 +584,9 @@ export function renderChart(spec: ChartSpec, rows: readonly ChartRow[], options:
   if (!m.categorical) out.push(`<clipPath id="${l.prefix}-clip"><rect x="${r2(l.left)}" y="${r2(l.top)}" width="${r2(l.plotW)}" height="${r2(l.plotH)}"/></clipPath>`);
   out.push(...drawLegend(m, l), ...drawAxes(m, l));
   const marks = m.isBar ? drawBars(m, l) : drawPoints(m, l);
-  out.push(`<g class="ui-chart-marks"${m.categorical ? "" : ` clip-path="url(#${l.prefix}-clip)"`}>`, ...marks.out, "</g></svg>");
+  out.push(`<g class="ui-chart-marks"${m.categorical ? "" : ` clip-path="url(#${l.prefix}-clip)"`}>`, ...marks.out);
+  const labels = drawLabels(m, l, marks.points);
+  out.push(...(labels.length === 0 ? ["</g></svg>"] : ["</g>", ...labels, "</svg>"]));
 
   const warnings: string[] = [];
   if (m.data.length > POINT_BUDGET) {

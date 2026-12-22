@@ -64,7 +64,7 @@ are hidden, so the information is still on the page. Give the dialog `aria-label
 ## `ui-chart`
 
 A chart drawn on the server, made interactive. It is a separate opt-in file pair, so a page without charts does not
-pay for it: `chart.js` (about 35 KB raw, under the 36 KB number in `tests/staticChart.test.ts`; most of it is the chart
+pay for it: `chart.js` (about 36 KB raw, under the 37 KB number in `tests/staticChart.test.ts`; most of it is the chart
 core, compiled from `src/chart/core.ts` by `just release-chart-build`) and `chart.css`.
 
 ```html
@@ -100,10 +100,14 @@ More on `<ui-chart>` (all optional, all by attribute or markup, no script of you
 - Tap, click, Enter or Space on a point or bar shows its value and selects it (the same again clears). With
   `data-list="#id"` the items of that list whose `data-period` starts with the selected x value stay and the others get
   `hidden`; a bubbling `ui-chart-select` event carries `{ period, row, shown }`.
-- The chart core writes `style="fill:…"` and `style="stroke:…"` attributes into the SVG. A strict CSP therefore needs
-  `style-src-attr 'unsafe-inline'` for a page with a chart (`style-src 'self'` stays for stylesheets); `demo/static-parts.html`
-  sets exactly that.
-- `chart.js` is now about 35 KB raw (36 KB number in `tests/staticChart.test.ts` and `tests/entryBudgets.json`).
+- Series colours: `renderChart(spec, rows, { colours: "class" })` writes `class="ui-chart-fill-N"` / `ui-chart-stroke-N`
+  (N = 1 to 8, cycling) and no `style` attribute; `static/chart.css` defines those classes from the `--ui-chart-N` tokens
+  with the same fallbacks. A server that draws the SVG for `<ui-chart>` passes `colours: "class"`, and the page then
+  passes a strict CSP (`style-src 'self'`, no `style-src-attr`); `<ui-chart>` itself redraws in class mode, and
+  `demo/static-parts.html` has no inline style at all. The default stays `colours: "style"` (inline
+  `style="fill:var(--ui-chart-N, …)"`), which needs `style-src-attr 'unsafe-inline'`; `UiChart` (Vue) keeps it.
+- `chart.js` is now about 36 KB raw (37 KB number in `tests/staticChart.test.ts` and `tests/entryBudgets.json`; the
+  last raise paid for the direct series labels at the end of a line).
 
 ## Tokens, card, badge with tooltip and filter chips
 
@@ -147,10 +151,61 @@ light and dark, from `brand/generated/tokens.css`; a test keeps them equal; dark
   `style-src 'self'`, no inline script or style, no third-party request); `e2e/static-parts.spec.ts` checks it in a
   browser (axe light and dark, 320 px, touch, keyboard, reduced motion, CSP).
 
+## `layout.css`
+
+The shared layout of the documentation sites: no colours and no script.
+
+```html
+<link rel="stylesheet" href="layout.css" />
+<link rel="stylesheet" href="style.css" />
+```
+
+It gives the root size above 1440 px, `--layout-width` (up to 120rem), the reading measure `--measure` (70ch), the
+`.page` grid with a 14rem `.toc` list from 64rem, `.in-page` hidden once the list shows, and `pre` and `.scroll` boxes
+that scroll on their own. The site's stylesheet, linked after it, sets its container and, when needed, two variables:
+
+```css
+:root {
+  --layout-min: 62rem; /* the narrowest width the page grows from; default 44rem */
+  --toc-offset: 2rem; /* space above the list; default 1.5rem */
+}
+.page {
+  max-width: var(--layout-width);
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+```
+
+A site keeps its own colours and components. It vendors the file with a header naming the source commit and checks
+offline that the copy is unchanged.
+
+## `code.css`
+
+The code blocks of the documentation sites: surface, border, language label and Pygments token colours, light and dark
+(the OS, or `<html data-theme>`). Link it after `ui.css`, and load `ui.js` for the copy button.
+
+```html
+<div class="code">
+  <div class="code-bar">
+    <span>Shell</span>
+    <ui-copy data-target="#code-1">
+      <button type="button" aria-label="Copy the Shell code">
+        <span data-when="idle">Copy</span><span data-when="copied" role="status">Copied</span
+        ><span data-when="failed" role="status">Not copied: select the text</span>
+      </button>
+    </ui-copy>
+  </div>
+  <pre tabindex="0"><code id="code-1">…Pygments HtmlFormatter(nowrap=True) output…</code></pre>
+</div>
+```
+
+The token classes are Pygments' short ones (shell, YAML, TOML, JSON and the common keyword, string, number and comment
+classes). A site with its own palette sets the `--code-*` variables on `.code` (both themes) and checks contrast.
+
 ## Pin and check a vendored copy
 
 `@evocaslab/ui/static/manifest.json` lists the sha256 and byte size of `ui.js`, `ui.css`, `language-picker.js`,
-`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css` and `tokens.css` at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
+`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css`, `tokens.css`, `layout.css` and `code.css` at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
 `just release-static-manifest` regenerates it (`check` fails when stale); `tests/staticManifest.test.ts` fails in the
 gate when a static file changed without it. Before the element is defined, `ui-copy:not(:defined)` stays hidden (a copy
 button does nothing without script).

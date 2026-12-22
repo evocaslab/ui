@@ -4,9 +4,7 @@
 
 <p align="center">
 <picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="brand/logo-animated.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="brand/logo-full-en-dark.svg">
-  <img src="brand/logo-full-en.svg" alt="ui: shared Vue components" height="64">
+  <img src="https://raw.githubusercontent.com/evocaslab/ui/main/brand/logo-readme.png" alt="ui: shared Vue components" height="80">
 </picture>
 </p>
 
@@ -25,6 +23,12 @@ with or without Vuetify (a peer dependency). Docs and a live page per component:
 evocaslab shared Vue package. One component. Every app. Brand kit (mission, vision, voice, mark, colours):
 [brand/BRAND.md](brand/BRAND.md); check it with `brandforge check . --strict`
 ([brandforge](https://github.com/evocaslab/brandforge)).
+
+## In plain words
+
+`@evocaslab/ui` is a shared toolbox of ready-made screen parts for web and desktop apps built with Vue 3 (with or without Vuetify). Instead of every app building its own navigation shell, light/dark theme switch, pop-up dialogs, forms, and data tables from scratch, every app uses the same tested building blocks. Keyboard navigation, screen-reader support, and phone-width layouts are built in and checked on every part, so apps look and behave the same way. It is meant for teams building EvocasLab apps—or any Vue 3 app—who want reliable, accessible interface parts without rebuilding the plumbing.
+
+For example, dropping in `UiThemeSwitch` and `UiDataTable` gives an app a working light/dark mode toggle and a keyboard-friendly table in minutes, matching every other app in the suite.
 
 ## Install
 
@@ -59,8 +63,8 @@ One package, separate `exports` entries; each is imported alone and pulls nothin
 | `@evocaslab/ui/static/chart.js`, `/static/chart.css` | `<ui-chart>`: a server-drawn chart made interactive, no framework; time-range buttons, hidden text table, bar click lists a period | nothing |
 | `@evocaslab/ui/static/tokens.css`, `/static/parts.css`, `/static/parts.js` | framework-free design tokens, `.ui-card`, `<ui-badge>` with tooltip, `<ui-chips>` filter chips | nothing |
 | `@evocaslab/ui/focus.css` | the shared focus ring | nothing |
-
-Not there yet: generated `tokens.css`, `tokens.json` and `base.css`.
+| `@evocaslab/ui/tokens.css`, `/tokens.json` | generated `--ui-*` design tokens (colour roles light and dark, fonts, radii, shadows, focus) and the same as W3C DTCG JSON; one source, `just release-tokens` regenerates both | nothing |
+| `@evocaslab/ui/base.css` | reset, typography, focus ring, forced colours and print rules; imports the tokens itself | tokens |
 
 ## Where it runs
 

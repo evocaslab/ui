@@ -1,0 +1,11 @@
+/* The spacing scale: one step per size, in rem, so gaps and paddings of an app agree. Import it once
+ * (`@evocaslab/ui/spacing.css`); the action buttons and the drag handle use it, an app may override a step. */
+:root {
+  --ui-space-1: 0.25rem;
+  --ui-space-2: 0.5rem;
+  --ui-space-3: 0.75rem;
+  --ui-space-4: 1rem;
+  --ui-space-5: 1.5rem;
+  --ui-space-6: 2rem;
+  --ui-space-8: 3rem;
+}

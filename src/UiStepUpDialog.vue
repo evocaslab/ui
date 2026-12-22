@@ -34,12 +34,18 @@ const open = defineModel<boolean>({ required: true });
 const emit = defineEmits<{ password: [password: string]; totp: [code: string]; passkey: [] }>();
 const text = useShellText();
 const uid = useId();
-const method = ref<StepUpMethod>(props.methods[0] ?? "password");
 const secret = ref("");
 
 const found = computed(() => (props.problem !== undefined ? props.problem : passkeyProblem(props.rpId, props.env)));
 const passkeyReason = computed(() => (found.value === null ? "" : passkeyProblemText(found.value, text, props.rpId)));
 const usable = (m: StepUpMethod): boolean => m !== "passkey" || found.value === null;
+// The first method the person has that can work here: a passkey that cannot work is never the preselected one.
+const firstUsable = (): StepUpMethod => props.methods.find(usable) ?? props.methods[0] ?? "password";
+const method = ref<StepUpMethod>(firstUsable());
+// A later change of `methods` (or of the passkey check) that leaves the chosen method unusable moves the choice.
+watch([() => props.methods, found], () => {
+  if (!props.methods.includes(method.value) || !usable(method.value)) method.value = firstUsable();
+});
 const label = (m: StepUpMethod): string => (m === "password" ? text.credMethodPassword : m === "totp" ? text.credMethodTotp : text.credMethodPasskey);
 const valid = computed(() => {
   if (method.value === "password") return secret.value !== "";
