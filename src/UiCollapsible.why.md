@@ -24,7 +24,10 @@ requirements:
 a11y:
   pattern: WAI-ARIA disclosure, with the button inside the heading when there is one
   keyboard: Tab reaches the trigger, Enter or Space opens or closes, focus stays on the button
-consumers: []
+consumers:
+  - UiAccordion
+  - UiNav
+  - demo/examples/CollapsibleExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: removing the body when closed by default, reason: "typed values would be lost; lazy is there for content that is costly to mount" }
@@ -34,3 +37,9 @@ sources:
 
 Use it for optional or secondary content under a title. Do not use it for switching between views of one page (that is
 UiTabs) or to hide something the person must see to finish the task.
+
+Which one: pick UiCollapsible for a titled section that opens on its own. Pick UiAccordion when opening one section
+must close the others. Pick the `useDisclosure` composable (the "Disclosure" demo page; UiCollapsible is built on it)
+only when the trigger is not a section header, such as a button in a table row that reveals a detail row: it gives the
+state, `aria-expanded` and `aria-controls` without the markup. They stay apart because the component owns the header
+and region markup and the composable owns none, so merging them would force one markup on both.

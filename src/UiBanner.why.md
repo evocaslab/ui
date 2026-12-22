@@ -27,7 +27,9 @@ requirements:
 a11y:
   pattern: A WAI-ARIA status region for info and an alert region for warning and error
   keyboard: Tab reaches the action and the Dismiss button, Enter or Space presses them
-consumers: []
+consumers:
+  - UiSecondFactorBanner
+  - demo/examples/BannerExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: inserting the live region together with the banner, reason: "some screen readers skip a region inserted with its text" }

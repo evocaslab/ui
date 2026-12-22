@@ -1,0 +1,126 @@
+// UiActionButton, UiIconButton, UiDragHandle, useReorder and the spacing scale.
+import { flushPromises } from "@vue/test-utils";
+import axe from "axe-core";
+import { afterEach, describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+
+import { moveItem, moveTarget, UiActionButton, UiDragHandle, UiIconButton, useReorder } from "../src";
+import { axeOptions, cleanup, mountAttached } from "./helpers";
+
+afterEach(cleanup);
+const ICON = "M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12Z";
+
+describe("UiIconButton", () => {
+  it("is named by `name` and described by the tooltip, and passes click through", async () => {
+    let clicks = 0;
+    const wrapper = mountAttached(UiIconButton, { props: { icon: ICON, name: "Delete row 3", tip: "Delete", onClick: () => (clicks += 1) } });
+    const button = wrapper.get("button");
+    expect(button.attributes("aria-label")).toBe("Delete row 3");
+    expect(button.attributes("aria-describedby")).toBeDefined();
+    await button.trigger("click");
+    expect(clicks).toBe(1);
+    expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+  });
+
+  it("marks danger and disabled", () => {
+    const wrapper = mountAttached(UiIconButton, { props: { icon: ICON, name: "Delete", tip: "Delete", variant: "danger", disabled: true } });
+    expect(wrapper.get("button").classes()).toContain("ui-action--danger");
+    expect(wrapper.get("button").attributes("disabled")).toBeDefined();
+  });
+});
+
+describe("UiActionButton", () => {
+  it("is busy and ignores clicks while the promise of onClick is pending", async () => {
+    let release: () => void = () => undefined;
+    let calls = 0;
+    const onClick = (): Promise<void> => {
+      calls += 1;
+      return new Promise((done) => {
+        release = done;
+      });
+    };
+    const wrapper = mountAttached(UiActionButton, { props: { icon: ICON, onClick }, slots: { default: "Save" } });
+    await wrapper.get("button").trigger("click");
+    expect(wrapper.get("button").attributes("aria-busy")).toBe("true");
+    expect(wrapper.get("button").attributes("disabled")).toBeDefined();
+    await wrapper.get("button").trigger("click");
+    expect(calls).toBe(1);
+    release();
+    await flushPromises();
+    expect(wrapper.get("button").attributes("aria-busy")).toBeUndefined();
+  });
+
+  it("follows `busy`, names the key hint and passes axe", async () => {
+    const wrapper = mountAttached(UiActionButton, { props: { busy: true, hint: "Esc" }, slots: { default: "Cancel" } });
+    expect(wrapper.get("button").attributes("aria-busy")).toBe("true");
+    expect(wrapper.get("button").attributes("aria-keyshortcuts")).toBe("Escape");
+    expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+  });
+});
+
+describe("UiDragHandle", () => {
+  it("emits the move of an arrow, Home or End key and leaves other keys and modified keys alone", async () => {
+    const wrapper = mountAttached(UiDragHandle, { props: { label: "Move row 2", hint: "Press Up or Down" } });
+    const button = wrapper.get("button");
+    for (const key of ["ArrowUp", "ArrowDown", "Home", "End", "a"]) await button.trigger("keydown", { key });
+    await button.trigger("keydown", { key: "ArrowUp", ctrlKey: true });
+    expect(wrapper.emitted("move")).toEqual([["up"], ["down"], ["first"], ["last"]]);
+    expect(button.attributes("aria-describedby")).toBeDefined();
+    expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+  });
+
+  it("does nothing when disabled", async () => {
+    const wrapper = mountAttached(UiDragHandle, { props: { label: "Move", disabled: true } });
+    await wrapper.get("button").trigger("keydown", { key: "ArrowUp" });
+    expect(wrapper.emitted("move")).toBeUndefined();
+  });
+
+  it("keeps the focus on the handle after a move", async () => {
+    const wrapper = mountAttached(UiDragHandle, { props: { label: "Move" } });
+    const button = wrapper.get<HTMLButtonElement>("button");
+    button.element.focus();
+    await button.trigger("keydown", { key: "ArrowDown" });
+    expect(document.activeElement).toBe(button.element);
+  });
+});
+
+describe("moveItem, moveTarget and useReorder", () => {
+  it("moves an item and ignores out-of-range indexes", () => {
+    const list = ["a", "b", "c"];
+    moveItem(list, 0, 2);
+    expect(list).toEqual(["b", "c", "a"]);
+    moveItem(list, 5, 0);
+    moveItem(list, 0, -1);
+    expect(list).toEqual(["b", "c", "a"]);
+  });
+
+  it("keeps a key move inside the list", () => {
+    expect(moveTarget(0, "up", 3)).toBe(0);
+    expect(moveTarget(1, "down", 3)).toBe(2);
+    expect(moveTarget(2, "down", 3)).toBe(2);
+    expect(moveTarget(1, "first", 3)).toBe(0);
+    expect(moveTarget(0, "last", 3)).toBe(2);
+    expect(moveTarget(0, "last", 0)).toBe(0);
+  });
+
+  it("calls move on a drop of a dragged row, and ignores a drop with nothing dragged", () => {
+    const moves: [number, number][] = [];
+    const { handle, row, dragged } = useReorder((from, to) => moves.push([from, to]));
+    const event = () => new Event("drop", { cancelable: true });
+    row(1).onDrop(event());
+    expect(moves).toEqual([]);
+    handle(0).onDragstart(Object.assign(new Event("dragstart"), { dataTransfer: null }));
+    expect(dragged.value).toBe(0);
+    row(2).onDrop(event());
+    expect(moves).toEqual([[0, 2]]);
+    expect(dragged.value).toBeUndefined();
+  });
+});
+
+describe("spacing scale", () => {
+  it("defines the steps the buttons use", () => {
+    const css = readFileSync("src/spacing.css", "utf8");
+    for (const step of [1, 2, 3, 4, 5, 6, 8]) expect(css).toContain(`--ui-space-${step}:`);
+    expect(readFileSync("src/actions.css", "utf8")).toContain("var(--ui-space-2)");
+  });
+});

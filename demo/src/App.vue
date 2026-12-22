@@ -137,6 +137,21 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   border: 1px solid currentcolor;
   border-radius: 4px;
 }
+/* The examples' own text inputs, as tall as the plain buttons beside them (24px line + padding + border). A class, not an
+   element selector: many of the library's inputs have no class of their own. */
+.v-main input.demo-input {
+  box-sizing: border-box;
+  height: 38px;
+  margin: 0 8px 8px 0;
+  padding: 6px 12px;
+  border: 1px solid currentcolor;
+  border-radius: 4px;
+}
+/* A long line an example prints (the theme's head script) wraps inside its frame. */
+.example-frame pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 /* Vuetify's default medium emphasis (0.6) puts field labels and hints under 4.5:1; the demo passes axe contrast. */
 :root .v-theme--light,
 :root .v-theme--dark {

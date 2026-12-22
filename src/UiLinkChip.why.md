@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: A native link whose name is its visible text plus a hidden new-tab notice; the icon is decorative
   keyboard: Tab reaches it and Enter follows it
-consumers: []
+consumers:
+  - demo/examples/LinkChipExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: an icon-only link, reason: it hides where the link goes and has no name unless every author adds one }
