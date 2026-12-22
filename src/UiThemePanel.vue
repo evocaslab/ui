@@ -12,16 +12,20 @@ import {
   activePreset,
   applyPanelValue,
   DEFAULT_THEME_PANEL_KEY,
+  adoptPanelValue,
   defaultValue,
+  exportPanelValue,
   presetForMode,
   presetsForMode,
+  readExtensionPanelValue,
   readPanelValue,
   sanitizeValue,
   themeColors,
+  writeExtensionPanelValue,
   writePanelPaint,
   writePanelValue,
 } from "./theme/themePanelState";
-import type { ThemePanelDefaults, ThemePanelValue } from "./theme/themePanelState";
+import type { ExtensionStorageArea, ThemePanelDefaults, ThemePanelValue } from "./theme/themePanelState";
 import { THEME_PANEL_TEXT } from "./theme/themePanelText";
 import type { ThemePanelLocale, ThemePanelText } from "./theme/themePanelText";
 import { THEME_ACCENTS } from "./theme/themePresets";
@@ -36,7 +40,11 @@ import { uiThemeConfigKey } from "./theme/themeText";
  * `storageName`, and written to the page (`data-theme`, `color-scheme` and the `--ui-paper`, `--ui-surface`, `--ui-ink`,
  * `--ui-muted`, `--ui-border-strong`, `--ui-primary`, `--ui-primary-text`, `--ui-on-primary` variables on `<html>`, or on
  * `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in
- * English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings.
+ * English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings. In a browser
+ * extension pass `extensionStorage` (`chrome.storage.local`): the choice is then also kept there, read from it when the
+ * panel opens and followed when another window changes it. `exportable` adds an "Export theme" button that saves the
+ * choice and its colour variables as a JSON file and emits `export` with the text. Without the panel,
+ * `watchStoredPanelValue` keeps a page on the choice, and `theme-panel-init.js` paints it first under a strict CSP.
  */
 const props = withDefaults(
   defineProps<{
@@ -46,11 +54,13 @@ const props = withDefaults(
     text?: Partial<ThemePanelText>;
     root?: HTMLElement | undefined;
     apply?: boolean;
+    extensionStorage?: ExtensionStorageArea | undefined;
+    exportable?: boolean;
   }>(),
-  { storageName: DEFAULT_THEME_PANEL_KEY, locale: "en", text: () => ({}), root: undefined, apply: true },
+  { storageName: DEFAULT_THEME_PANEL_KEY, locale: "en", text: () => ({}), root: undefined, apply: true, extensionStorage: undefined, exportable: false },
 );
 const model = defineModel<ThemePanelValue | undefined>({ default: undefined });
-const emit = defineEmits<{ reset: [] }>();
+const emit = defineEmits<{ reset: []; export: [json: string] }>();
 
 const titleId = useId();
 const prefersDark = ref(systemPrefersDark());
@@ -68,6 +78,17 @@ function change(next: ThemePanelValue): void {
   model.value = clean;
   writePanelValue(props.storageName, clean);
   writePanelPaint(props.storageName, clean, props.defaults);
+  if (props.extensionStorage !== undefined) void writeExtensionPanelValue(props.extensionStorage, props.storageName, clean);
+}
+function exportTheme(): void {
+  const json = exportPanelValue(value.value, props.defaults);
+  emit("export", json);
+  if (typeof URL.createObjectURL !== "function") return;
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+  link.download = "theme.json";
+  link.click();
+  URL.revokeObjectURL(link.href);
 }
 function setMode(mode: string): void {
   const next = THEME_PREFERENCES.find((entry) => entry === mode) ?? "system";
@@ -76,6 +97,7 @@ function setMode(mode: string): void {
 function reset(): void {
   model.value = defaultValue(props.defaults);
   writePanelValue(props.storageName, undefined);
+  if (props.extensionStorage !== undefined) void writeExtensionPanelValue(props.extensionStorage, props.storageName, undefined);
   emit("reset");
 }
 
@@ -112,7 +134,22 @@ function onScheme(event: MediaQueryListEvent): void {
   prefersDark.value = event.matches;
   paint();
 }
+// The extension's storage is the source of truth when given: take its value now and whenever another window changes it.
+function pullExtension(forget: boolean): void {
+  const area = props.extensionStorage;
+  if (area === undefined) return;
+  void readExtensionPanelValue(area, props.storageName, props.defaults).then((next) => {
+    if (next === undefined && !forget) return;
+    adoptPanelValue(props.storageName, next, props.defaults);
+    model.value = next;
+  });
+}
+function onExtensionChanged(changes: Record<string, { newValue?: unknown }>): void {
+  if (props.storageName in changes) pullExtension(true);
+}
 onMounted(() => {
+  pullExtension(false);
+  props.extensionStorage?.onChanged?.addListener(onExtensionChanged);
   paint();
   try {
     query = globalThis.matchMedia("(prefers-color-scheme: dark)");
@@ -121,7 +158,10 @@ onMounted(() => {
     // No matchMedia: `system` stays light.
   }
 });
-onBeforeUnmount(() => query?.removeEventListener("change", onScheme));
+onBeforeUnmount(() => {
+  query?.removeEventListener("change", onScheme);
+  props.extensionStorage?.onChanged?.removeListener(onExtensionChanged);
+});
 
 watch([value, () => props.root], paint);
 const previewStyle = computed(() => ({
@@ -139,7 +179,10 @@ const previewStyle = computed(() => ({
   <section class="ui-theme-panel" :aria-labelledby="titleId">
     <header class="ui-theme-panel__head">
       <h2 :id="titleId" class="ui-theme-panel__title">{{ t.title }}</h2>
-      <button type="button" class="ui-theme-panel__button" @click="reset">{{ t.reset }}</button>
+      <div class="ui-theme-panel__actions">
+        <button v-if="exportable" type="button" class="ui-theme-panel__button" @click="exportTheme">{{ t.exportTheme }}</button>
+        <button type="button" class="ui-theme-panel__button" @click="reset">{{ t.reset }}</button>
+      </div>
     </header>
     <ThemePanelChoice :model-value="value.mode" :legend="t.mode" :options="modeOptions" @update:model-value="setMode" />
     <ThemePanelChoice :model-value="preset.id" :legend="t.presets" :options="presetOptions" @update:model-value="change({ ...value, preset: $event })" />

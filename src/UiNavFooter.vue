@@ -177,6 +177,7 @@ const toggleName = computed(() => (props.collapsed ? text.navExpand : text.navCo
         ref="chooser"
         class="ui-nav-footer__chooser"
         role="radiogroup"
+        tabindex="-1"
         :aria-label="text.navModeGroup"
         data-testid="nav-mode-group"
         @keydown="onChooserKey"

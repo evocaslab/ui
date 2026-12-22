@@ -8,6 +8,18 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiActionButton` (busy while its promise runs), `UiIconButton` (icon-only row action with a tooltip), `UiDragHandle`
+  (a grip that reorders by Up, Down, Home and End) with `useReorder`, `moveItem` and `moveTarget` for pointer drag, and
+  the spacing scale `@evocaslab/ui/spacing.css` (`--ui-space-1` to `-8`).
+- `UiThemePanel`: `extensionStorage` keeps the choice in a browser extension's storage, `exportable` adds an "Export
+  theme" button (`exportPanelValue`, `importPanelValue`); `watchStoredPanelValue` keeps a page on the choice without the
+  panel (system scheme, other windows); `@evocaslab/ui/theme-panel-init.js` is the first-paint script as a file, usable
+  under a strict content security policy.
+- `UiTabs`: the selected tab's underline and icon follow the theme accent (`--ui-primary`).
+- `UiTabs`: optional `panels` prop (default `true`; set `false` for a tab-list-only mode with no tabpanels and no
+  `aria-controls`), a trailing `#end` slot beside the tab list (outside `role="tablist"`), and optional
+  `UiTabItem.title` (tooltip) and `UiTabItem.badgeLabel` (screen-reader text for the badge).
+
 - Charts: a line chart with several series writes each series name at its last point, in the right margin, when the name
   fits and does not overlap another label; otherwise the legend stays the only name. `UiChart` and `<ui-chart>` draw the
   same labels (`renderChart`, `ui-chart-labels` group in the SVG).
@@ -35,6 +47,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   picker (icons, short descriptions, active highlight, arrow-key navigation, click-outside dismissal, and hiding
   `Hover` on touch-only `(hover: none)` devices), and `UiAppShell` transitions rail width and peek states smoothly
   while cancelling stale hover timers on mode changes.
+
 ### Security
 
 - `static/chart.js`: the redrawn chart SVG and the focus overlay are parsed with `DOMParser` and imported as nodes, no

@@ -3,7 +3,7 @@
 // and contrast are measured here. Screenshots go to SHELL_SHOTS when it is set (for a human look), not to the repo.
 import { expect, test, type Page } from "@playwright/test";
 
-import { pickDarkTheme } from "./styled";
+import { pickDarkTheme, shellSettled } from "./styled";
 
 const shots = process.env["SHELL_SHOTS"];
 
@@ -38,7 +38,7 @@ for (const theme of ["light", "dark"] as const) {
       const linkBox = await page.locator(".shell-frame .ui-nav__link").first().boundingBox();
       const link = linkBox === null ? null : { x: linkBox.x + 12 };
       const about = await page.locator(".shell-frame [data-testid=nav-about] .ui-shell-icon").boundingBox();
-      const toggle = await page.locator(".shell-frame [data-testid=nav-mode] .ui-shell-icon").boundingBox();
+      const toggle = await page.locator(".shell-frame [data-testid=nav-mode-toggle] .ui-shell-icon").boundingBox();
       expect(about?.x).toBe(link?.x);
       expect(toggle?.x).toBe(link?.x);
       const row = await page.locator(".shell-frame [data-testid=nav-about]").boundingBox();
@@ -56,6 +56,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.locator(".ui-shell")).toHaveClass(/ui-shell--collapsed/);
       await expect(page.locator(".shell-frame [data-testid=nav-mode]")).toHaveAttribute("aria-label", "Menu: Compact");
       await expect(page.locator(".shell-frame [data-testid=nav-about]")).toHaveAttribute("title", /37fcda006f39/);
+      await shellSettled(page);
       const rail = await page.locator(".ui-shell__rail").boundingBox();
       expect(rail?.width).toBeLessThan(80);
       await shoot(page, `wide-collapsed-${theme}`);
@@ -75,11 +76,13 @@ for (const theme of ["light", "dark"] as const) {
       await open(page, theme);
       await page.locator(".shell-frame [data-testid=nav-mode]").click();
       await page.locator(".shell-frame [data-testid=nav-mode-hover]").check({ force: true });
+      await shellSettled(page);
       const main = await page.locator(".ui-shell__main").boundingBox();
       // The pointer is still over the foot from the choice: leave and come back, like a user would.
       await page.mouse.move(700, 400);
       await page.locator(".ui-shell__rail .ui-nav__link").first().hover();
       await expect(page.locator(".ui-shell")).toHaveClass(/ui-shell--peek/);
+      await shellSettled(page);
       expect((await page.locator(".ui-shell__rail").boundingBox())?.width).toBeGreaterThan(150);
       expect((await page.locator(".ui-shell__main").boundingBox())?.x).toBe(main?.x);
       await page.locator("[data-testid=shell-pin]").click();
