@@ -1,4 +1,6 @@
 // UiTabs: ARIA wiring, click, keyboard (arrows with wrap, Home, End), panels, badge, axe; useTabQuery address contract.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
@@ -130,6 +132,128 @@ describe("UiTabs", () => {
     const w = mountAttached(Two);
     const ids = w.findAll('[role="tab"]').map((t) => t.attributes("id"));
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("keeps the tab list on one scrollable row below 560 px", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/tabs.css"), "utf8");
+    const phone = css.match(/@media\s*\(max-width:\s*559\.98px\)\s*\{([\s\S]*?\n)\}/u)?.[1] ?? "";
+    expect(phone).not.toBe("");
+    expect(phone).not.toContain("flex-direction: column");
+    expect(phone).toContain("flex-wrap: nowrap");
+    expect(phone).toContain("overflow-x: auto");
+    expect(phone).toContain("flex: 0 0 auto");
+    expect(phone).toContain("white-space: nowrap");
+  });
+
+  it("scrolls the tab list horizontally to keep the active tab visible", async () => {
+    const fiveTabs: UiTabItem[] = [
+      { id: "a", label: "General" },
+      { id: "b", label: "Account" },
+      { id: "c", label: "Notifications" },
+      { id: "d", label: "Appearance" },
+      { id: "e", label: "Advanced" },
+    ];
+    const tab = ref("e");
+    const Host = defineComponent({
+      setup: () => () =>
+        h(UiTabs, {
+          tabs: fiveTabs,
+          modelValue: tab.value,
+          label: "Settings",
+          prefix: "s",
+          "onUpdate:modelValue": (v: string) => (tab.value = v),
+        }),
+    });
+    const w = mountAttached(Host);
+    const list = w.get('[role="tablist"]').element as HTMLElement;
+    Object.defineProperty(list, "scrollWidth", { value: 600, configurable: true });
+    Object.defineProperty(list, "clientWidth", { value: 390, configurable: true });
+    list.scrollLeft = 0;
+    const rect = (left: number, width: number): DOMRect => ({
+      x: left,
+      y: 0,
+      left,
+      right: left + width,
+      top: 0,
+      bottom: 44,
+      width,
+      height: 44,
+      toJSON: () => ({}),
+    });
+    list.getBoundingClientRect = () => rect(0, 390);
+    const tabA = w.get('[data-tab-id="a"]').element as HTMLElement;
+    const tabE = w.get('[data-tab-id="e"]').element as HTMLElement;
+    tabA.getBoundingClientRect = () => rect(-120, 100);
+    tabE.getBoundingClientRect = () => rect(480, 120);
+
+    // Selecting tab "a" (clipped on the left) scrolls left by 120 px.
+    tab.value = "a";
+    await nextTick();
+    await nextTick();
+    expect(list.scrollLeft).toBe(-120);
+
+    // Selecting tab "e" (right edge at 600) scrolls right so it fits inside the 390 px container.
+    list.scrollLeft = 0;
+    tab.value = "e";
+    await nextTick();
+    await nextTick();
+    expect(list.scrollLeft).toBe(210);
+  });
+
+  it("renders no panels and omits aria-controls when `panels` is false", async () => {
+    const w = mountAttached(UiTabs, {
+      props: { tabs: TABS, modelValue: "one", label: "Views", prefix: "v", panels: false },
+    });
+    expect(w.findAll('[role="tabpanel"]')).toHaveLength(0);
+    for (const tab of w.findAll('[role="tab"]')) {
+      expect(tab.attributes("aria-controls")).toBeUndefined();
+    }
+    const result = await axe.run(w.element as HTMLElement, axeOptions);
+    expect(result.violations).toEqual([]);
+  });
+
+  it("renders the `#end` slot beside the tablist outside role=tablist", async () => {
+    const w = mountAttached(UiTabs, {
+      props: { tabs: TABS, modelValue: "one", label: "Views", prefix: "v", panels: false },
+      slots: { end: () => h("button", { type: "button", class: "trailing-btn" }, "Cards") },
+    });
+    const list = w.get('[role="tablist"]');
+    expect(list.find(".trailing-btn").exists()).toBe(false);
+    expect(w.get(".ui-tabs__end .trailing-btn").text()).toBe("Cards");
+    const result = await axe.run(w.element as HTMLElement, axeOptions);
+    expect(result.violations).toEqual([]);
+  });
+
+  it("sets a per-tab `title` tooltip when provided", () => {
+    const withTitle: UiTabItem[] = [
+      { id: "list", label: "List" },
+      { id: "split", label: "Split", title: "Show list and detail side by side" },
+    ];
+    const w = mountAttached(UiTabs, {
+      props: { tabs: withTitle, modelValue: "list", label: "Views", prefix: "v" },
+    });
+    expect(w.get('[data-tab-id="list"]').attributes("title")).toBeUndefined();
+    expect(w.get('[data-tab-id="split"]').attributes("title")).toBe("Show list and detail side by side");
+  });
+
+  it("exposes `badgeLabel` to screen readers while hiding the visual badge text", async () => {
+    const withBadgeLabel: UiTabItem[] = [
+      { id: "list", label: "List", badge: "3", badgeLabel: "3 things need a look" },
+      { id: "all", label: "All", badge: "new" },
+    ];
+    const w = mountAttached(UiTabs, {
+      props: { tabs: withBadgeLabel, modelValue: "list", label: "Views", prefix: "v" },
+    });
+    const labeled = w.get('[data-tab-id="list"] .ui-tabs__badge');
+    expect(labeled.get('[aria-hidden="true"]').text()).toBe("3");
+    expect(labeled.get(".ui-tabs__sr").text()).toBe("3 things need a look");
+
+    const plain = w.get('[data-tab-id="all"] .ui-tabs__badge');
+    expect(plain.find(".ui-tabs__sr").exists()).toBe(false);
+    expect(plain.text()).toBe("new");
+
+    const result = await axe.run(w.element as HTMLElement, axeOptions);
+    expect(result.violations).toEqual([]);
   });
 });
 

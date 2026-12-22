@@ -64,7 +64,7 @@ are hidden, so the information is still on the page. Give the dialog `aria-label
 ## `ui-chart`
 
 A chart drawn on the server, made interactive. It is a separate opt-in file pair, so a page without charts does not
-pay for it: `chart.js` (about 35 KB raw, under the 36 KB number in `tests/staticChart.test.ts`; most of it is the chart
+pay for it: `chart.js` (about 36 KB raw, under the 37 KB number in `tests/staticChart.test.ts`; most of it is the chart
 core, compiled from `src/chart/core.ts` by `just release-chart-build`) and `chart.css`.
 
 ```html
@@ -100,10 +100,14 @@ More on `<ui-chart>` (all optional, all by attribute or markup, no script of you
 - Tap, click, Enter or Space on a point or bar shows its value and selects it (the same again clears). With
   `data-list="#id"` the items of that list whose `data-period` starts with the selected x value stay and the others get
   `hidden`; a bubbling `ui-chart-select` event carries `{ period, row, shown }`.
-- The chart core writes `style="fill:…"` and `style="stroke:…"` attributes into the SVG. A strict CSP therefore needs
-  `style-src-attr 'unsafe-inline'` for a page with a chart (`style-src 'self'` stays for stylesheets); `demo/static-parts.html`
-  sets exactly that.
-- `chart.js` is now about 35 KB raw (36 KB number in `tests/staticChart.test.ts` and `tests/entryBudgets.json`).
+- Series colours: `renderChart(spec, rows, { colours: "class" })` writes `class="ui-chart-fill-N"` / `ui-chart-stroke-N`
+  (N = 1 to 8, cycling) and no `style` attribute; `static/chart.css` defines those classes from the `--ui-chart-N` tokens
+  with the same fallbacks. A server that draws the SVG for `<ui-chart>` passes `colours: "class"`, and the page then
+  passes a strict CSP (`style-src 'self'`, no `style-src-attr`); `<ui-chart>` itself redraws in class mode, and
+  `demo/static-parts.html` has no inline style at all. The default stays `colours: "style"` (inline
+  `style="fill:var(--ui-chart-N, …)"`), which needs `style-src-attr 'unsafe-inline'`; `UiChart` (Vue) keeps it.
+- `chart.js` is now about 36 KB raw (37 KB number in `tests/staticChart.test.ts` and `tests/entryBudgets.json`; the
+  last raise paid for the direct series labels at the end of a line).
 
 ## Tokens, card, badge with tooltip and filter chips
 
