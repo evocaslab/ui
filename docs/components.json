@@ -2789,6 +2789,570 @@
       ]
     },
     {
+      "name": "UiChangePasswordForm",
+      "purpose": "A change-password form: the current password, then `UiNewPasswordField` (rules and repeat), in one explicit-save `UiSettingsCard`. `change` is the app's call: resolve and the card says \"Saved\", the fields are cleared and `changed` is emitted; reject and `errorText(error)` is shown as an alert with the fields kept. With no current password, or a new one that breaks the rules or differs from its repeat, `change` is not called and the form says why. The server stays the judge of both passwords. `username`, `minLength`, `requireDigit`, `generate`, `meter` and `commonPasswords` go to the new password field; `title` replaces the card's title. Texts come from `uiShellConfigKey` and `uiPageConfigKey`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "change",
+          "type": "(values: { current: string; password: string }) => Promise<void>",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "error-text",
+          "type": "(error: unknown) => string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "username",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "min-length",
+          "type": "number",
+          "default": "12",
+          "required": false
+        },
+        {
+          "name": "require-digit",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "generate",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "meter",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "common-passwords",
+          "type": "readonly string[]",
+          "default": "(computed)",
+          "required": false
+        }
+      ],
+      "emits": [
+        "changed"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiSignInFlow",
+      "purpose": "The sign-in page as one flow on one route: the password (or a passkey), then the second step or the first enrolment of a second factor, then the recovery codes, then `done` with the app's session. The calls are `api` (see `SignInApi`); `errorText` turns what a call threw into a sentence and `isExpired` says that the unfinished sign-in is gone, which starts over. The pending token stays in memory, never in the address. The page title, the `v-main` around the flow, the redirect after `done` and the translations stay with the app (`uiShellConfigKey`: `signIn*`, `second*`, `enrol*`, `codes*`). Slot `brand`: a logo above every step.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "api",
+          "type": "SignInApi<S>",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "error-text",
+          "type": "(error: unknown) => string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "is-expired",
+          "type": "((error: unknown) => boolean) | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "fields",
+          "type": "readonly SignInField[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "identifier-type",
+          "type": "\"email\" | \"text\"",
+          "default": "\"email\"",
+          "required": false
+        },
+        {
+          "name": "notice",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "enrol-kinds",
+          "type": "readonly EnrolKind[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "recovery-filename",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "rp-id",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "env",
+          "type": "PasskeyEnvironment | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "done"
+      ],
+      "slots": [
+        "brand"
+      ]
+    },
+    {
+      "name": "UiTotpEnrol",
+      "purpose": "The whole authenticator enrolment around `UiTotpSetup`: it calls `start` when it appears (with \"Try again\" when that fails), then `confirm` with the typed code. `errorText` turns what a call threw into the sentence to show; `failed` hands the app the same error (to leave the step when its token has expired); `enrolled` follows a confirmed code.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "start",
+          "type": "() => Promise<TotpStart>",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "confirm",
+          "type": "(code: string) => Promise<void>",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "error-text",
+          "type": "(error: unknown) => string",
+          "default": "",
+          "required": true
+        }
+      ],
+      "emits": [
+        "enrolled",
+        "failed"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiPasskeyEnrol",
+      "purpose": "The whole passkey (or security key) enrolment around `UiPasskeyEnrolButton`: it asks `options` for the server's creation options, runs the browser ceremony and hands the credential with its name to `register`. A closed prompt reads \"cancelled\"; any other failure shows `errorText(error)` and is handed to `failed`. `enrolled` follows a registered credential. `label`, `with-name`, `rp-id` and `env` go to the button.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "options",
+          "type": "() => Promise<PublicKeyCredentialCreationOptionsJSON>",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "register",
+          "type": "(name: string, credential: PasskeyCredentialJSON) => Promise<void>",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "error-text",
+          "type": "(error: unknown) => string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "with-name",
+          "type": "boolean",
+          "default": "true",
+          "required": false
+        },
+        {
+          "name": "rp-id",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "env",
+          "type": "PasskeyEnvironment | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "enrolled",
+        "failed"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiRecoveryCodesStep",
+      "purpose": "The step that shows recovery codes once: a card with a heading (focused when it appears), the sentence that says why, `UiRecoveryCodes` and the button that says they are kept (`done`). `level` is the heading's level: `h1` on a page of its own, `h2` inside a page that has one. `filename` names the downloaded file.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "codes",
+          "type": "readonly string[]",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "level",
+          "type": "\"h1\" | \"h2\"",
+          "default": "\"h1\"",
+          "required": false
+        },
+        {
+          "name": "filename",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "done"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiStepUpHost",
+      "purpose": "Mounted once by the app: shows `UiStepUpDialog` whenever `stepUp.request()` (see `createStepUp`) is waiting, proves the chosen method with the app's calls and answers the request. A call that throws keeps the dialog open with `errorText(error)`; closing it, or unmounting the host, answers `false`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "step-up",
+          "type": "StepUp",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "prove",
+          "type": "{ password?: ((password: string) => Promise<unknown>) | undefined; totp?: ((code: string) => Promise<unknown>) | undefined; passkey?: | { options: () => Promise<PublicKeyCredentialRequestOptionsJSON>; verify: (credential: PasskeyCredentialJSON) => Promise<unknown>; } | undefined; }",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "error-text",
+          "type": "(error: unknown) => string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "rp-id",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "env",
+          "type": "PasskeyEnvironment | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": []
+    },
+    {
+      "name": "UiDateField",
+      "purpose": "A calendar day. A native `<input type=\"date\">`, so the browser's own picker, keyboard entry and locale format apply; the label, hint, `error`/`errors` and theme variables are those of `UiTextField`. The model is the ISO day `2026-09-28`, `\"\"` when empty. `min`, `max`, `step`, `name`, `required` and `disabled` go to the input. `calendar` adds a button at the end of the box that opens a month grid in a dialog (the APG date picker dialog): arrows move by day, PageUp/PageDown by month (with Shift by year), Home/End to the week's start and end, Enter or Space picks the day, Escape closes and returns focus to the button. Today and the chosen day are marked, days outside `min`/`max` cannot be picked, and the week start and the month and day names come from `Intl` for `locale` (default: `<html lang>`). The days of the months before and after fill the grid's edges, muted; a click on one shows its month. Typing into the input keeps working. Texts: shell texts `calendarOpen`, `calendarPrevMonth`, `calendarNextMonth`, `close` (Ukrainian: \"Вибрати дату\", \"Попередній місяць\", \"Наступний місяць\", \"Закрити\"). `rules`, `validateOn`, `density` and `hideLabel` work as on `UiTextField`; the exposed `validate()` and `resetValidation()` do too.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "hint",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "errors",
+          "type": "string[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "rules",
+          "type": "readonly UiFieldRule<string>[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "validate-on",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "density",
+          "type": "\"default\" | \"compact\"",
+          "default": "\"default\"",
+          "required": false
+        },
+        {
+          "name": "hide-label",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "calendar",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        }
+      ],
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiTimeField",
+      "purpose": "A time of day. The model is the canonical `HH:mm` (24h), `\"\"` when empty, whatever the field shows. `hourCycle` (default `h23`) is the user's setting: `h23` shows 21:05, `h12` shows 9:05 PM. The field is a text input that parses what the user types (`930`, `9:30 pm`, `21`) on change and shows it back in the chosen cycle; text that is not a time marks the field invalid (`invalidText`) and leaves the model unchanged. `hourCycle=\"native\"` keeps the browser's `<input type=\"time\">`, whose 24h/AM-PM choice follows the browser locale and cannot be forced. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `name`, `required` and `disabled` go to the input. `rules` (they get the canonical `HH:mm`) and `validateOn` work as on `UiTextField`. The field always joins a surrounding `<v-form>`, because typed text that is not a time must fail it; `validate()` and `resetValidation()` are exposed. `<v-form disabled>` and `readonly` apply to the input.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "hint",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "errors",
+          "type": "string[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "hour-cycle",
+          "type": "HourCycle | \"native\"",
+          "default": "\"h23\"",
+          "required": false
+        },
+        {
+          "name": "invalid-text",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "rules",
+          "type": "readonly UiFieldRule<string>[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "validate-on",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        }
+      ],
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiDateTimeField",
+      "purpose": "A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `\"\"` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle=\"native\"` keeps one browser `<input type=\"datetime-local\">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step` and `name` go to the native input only; `disabled` and `required` also reach both parts of the split field. `rules` (they get the combined value, `\"\"` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "hint",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "errors",
+          "type": "string[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "hour-cycle",
+          "type": "HourCycle | \"native\"",
+          "default": "\"h23\"",
+          "required": false
+        },
+        {
+          "name": "rules",
+          "type": "readonly UiFieldRule<string>[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "validate-on",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        }
+      ],
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiColorField",
+      "purpose": "Pick a colour: palette swatches (real buttons named by `swatch.name`, `aria-pressed` on the chosen one), any colour (a native colour input plus a hex field) or none. The model is `#RRGGBB` uppercase, `\"\"` for none. The chosen swatch carries a check mark and a ring, so the state is never only a colour. Pick swatch colours with 3:1 contrast against the page. Texts come from `uiShellConfigKey`; `label` replaces the legend.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "palette",
+          "type": "readonly ColorSwatch[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "readonly",
+          "type": "boolean | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        }
+      ],
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": []
+    },
+    {
+      "name": "DiscardDialog",
+      "purpose": "The \"discard unsaved changes?\" question of a dialog form. \"Keep editing\" is the focused default, Esc and a click outside mean the same. Texts and icons come from `uiDialogConfigKey`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "guard",
+          "type": "UnsavedGuard",
+          "default": "",
+          "required": true
+        }
+      ],
+      "emits": [],
+      "slots": []
+    },
+    {
       "name": "UiCredentialList",
       "purpose": "The person's passkeys: name, when it was added and last used, Rename (inline, Enter saves, Esc cancels, focus goes back to the Rename button) and Remove. It never calls an API: it emits `rename` (id, new name) and `remove` (id) and the app does the work (ask first with `useConfirm`, and re-check on the server). `other-methods` is how many other ways in the person has (a password, SSO, ...): when the last passkey is the only way in, its Remove button is disabled and the reason is written next to it (not only a greyed button). One passkey with another way in gets a hint to add a second. `methods` adds rows for other sign-in methods (an authenticator app): a set-up one (`created` set; `true` when the date is unknown, then the row says \"Set up\" and no date) offers Remove (`remove-method`), one not set up offers Set up (`setup-method`); a method counts as a way in unless `wayIn` is `false`, and the same last-way-in rule applies to it and to the passkeys. `renamable` (default `true`) set to `false` leaves Rename out for an app that cannot rename; a credential's optional `detail` is shown as a line under its name. `busy` disables the buttons; `error` shows in an alert. Texts come from `uiShellConfigKey` (`cred*`).",
       "useInsteadOf": [],
@@ -3349,72 +3913,6 @@
       "slots": []
     },
     {
-      "name": "UiChangePasswordForm",
-      "purpose": "A change-password form: the current password, then `UiNewPasswordField` (rules and repeat), in one explicit-save `UiSettingsCard`. `change` is the app's call: resolve and the card says \"Saved\", the fields are cleared and `changed` is emitted; reject and `errorText(error)` is shown as an alert with the fields kept. With no current password, or a new one that breaks the rules or differs from its repeat, `change` is not called and the form says why. The server stays the judge of both passwords. `username`, `minLength`, `requireDigit`, `generate`, `meter` and `commonPasswords` go to the new password field; `title` replaces the card's title. Texts come from `uiShellConfigKey` and `uiPageConfigKey`.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "change",
-          "type": "(values: { current: string; password: string }) => Promise<void>",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "error-text",
-          "type": "(error: unknown) => string",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "title",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "username",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "min-length",
-          "type": "number",
-          "default": "12",
-          "required": false
-        },
-        {
-          "name": "require-digit",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "generate",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "meter",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "common-passwords",
-          "type": "readonly string[]",
-          "default": "(computed)",
-          "required": false
-        }
-      ],
-      "emits": [
-        "changed"
-      ],
-      "slots": []
-    },
-    {
       "name": "UiTotpSetup",
       "purpose": "The authenticator step of a sign-up: the QR code, the secret to type by hand and the 6-digit code field. The page owns the call: this form only collects the code (`v-model:code`) and emits `submit` once it is six digits. The QR is the server's SVG text shown as an `<img>` data URI (an image never runs scripts and the text is never put into the page as HTML) on a white quiet zone in every theme. `busy` disables the button and marks the form `aria-busy`; `error` shows under the code. `bare` leaves out the `<form>` and the button (a plain `div` with the QR, the secret and the code field), so it can sit inside a host form such as `UiAuthCard` or `UiFormDialog`: that form's own submit button sends it, and `v-model:code` still holds the code (the field is named `otp`). Texts come from `uiShellConfigKey`.",
       "useInsteadOf": [],
@@ -3478,504 +3976,6 @@
         {
           "name": "page-revision",
           "type": "number",
-          "default": "",
-          "required": true
-        }
-      ],
-      "emits": [],
-      "slots": []
-    },
-    {
-      "name": "UiSignInFlow",
-      "purpose": "The sign-in page as one flow on one route: the password (or a passkey), then the second step or the first enrolment of a second factor, then the recovery codes, then `done` with the app's session. The calls are `api` (see `SignInApi`); `errorText` turns what a call threw into a sentence and `isExpired` says that the unfinished sign-in is gone, which starts over. The pending token stays in memory, never in the address. The page title, the `v-main` around the flow, the redirect after `done` and the translations stay with the app (`uiShellConfigKey`: `signIn*`, `second*`, `enrol*`, `codes*`). Slot `brand`: a logo above every step.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "api",
-          "type": "SignInApi<S>",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "error-text",
-          "type": "(error: unknown) => string",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "is-expired",
-          "type": "((error: unknown) => boolean) | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "fields",
-          "type": "readonly SignInField[]",
-          "default": "(computed)",
-          "required": false
-        },
-        {
-          "name": "identifier-type",
-          "type": "\"email\" | \"text\"",
-          "default": "\"email\"",
-          "required": false
-        },
-        {
-          "name": "notice",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "enrol-kinds",
-          "type": "readonly EnrolKind[]",
-          "default": "(computed)",
-          "required": false
-        },
-        {
-          "name": "recovery-filename",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "rp-id",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        },
-        {
-          "name": "env",
-          "type": "PasskeyEnvironment | undefined",
-          "default": "",
-          "required": false
-        }
-      ],
-      "emits": [
-        "done"
-      ],
-      "slots": [
-        "brand"
-      ]
-    },
-    {
-      "name": "UiTotpEnrol",
-      "purpose": "The whole authenticator enrolment around `UiTotpSetup`: it calls `start` when it appears (with \"Try again\" when that fails), then `confirm` with the typed code. `errorText` turns what a call threw into the sentence to show; `failed` hands the app the same error (to leave the step when its token has expired); `enrolled` follows a confirmed code.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "start",
-          "type": "() => Promise<TotpStart>",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "confirm",
-          "type": "(code: string) => Promise<void>",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "error-text",
-          "type": "(error: unknown) => string",
-          "default": "",
-          "required": true
-        }
-      ],
-      "emits": [
-        "enrolled",
-        "failed"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiPasskeyEnrol",
-      "purpose": "The whole passkey (or security key) enrolment around `UiPasskeyEnrolButton`: it asks `options` for the server's creation options, runs the browser ceremony and hands the credential with its name to `register`. A closed prompt reads \"cancelled\"; any other failure shows `errorText(error)` and is handed to `failed`. `enrolled` follows a registered credential. `label`, `with-name`, `rp-id` and `env` go to the button.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "options",
-          "type": "() => Promise<PublicKeyCredentialCreationOptionsJSON>",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "register",
-          "type": "(name: string, credential: PasskeyCredentialJSON) => Promise<void>",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "error-text",
-          "type": "(error: unknown) => string",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "label",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "with-name",
-          "type": "boolean",
-          "default": "true",
-          "required": false
-        },
-        {
-          "name": "rp-id",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        },
-        {
-          "name": "env",
-          "type": "PasskeyEnvironment | undefined",
-          "default": "",
-          "required": false
-        }
-      ],
-      "emits": [
-        "enrolled",
-        "failed"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiRecoveryCodesStep",
-      "purpose": "The step that shows recovery codes once: a card with a heading (focused when it appears), the sentence that says why, `UiRecoveryCodes` and the button that says they are kept (`done`). `level` is the heading's level: `h1` on a page of its own, `h2` inside a page that has one. `filename` names the downloaded file.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "codes",
-          "type": "readonly string[]",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "level",
-          "type": "\"h1\" | \"h2\"",
-          "default": "\"h1\"",
-          "required": false
-        },
-        {
-          "name": "filename",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        }
-      ],
-      "emits": [
-        "done"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiStepUpHost",
-      "purpose": "Mounted once by the app: shows `UiStepUpDialog` whenever `stepUp.request()` (see `createStepUp`) is waiting, proves the chosen method with the app's calls and answers the request. A call that throws keeps the dialog open with `errorText(error)`; closing it, or unmounting the host, answers `false`.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "step-up",
-          "type": "StepUp",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "prove",
-          "type": "{ password?: ((password: string) => Promise<unknown>) | undefined; totp?: ((code: string) => Promise<unknown>) | undefined; passkey?: | { options: () => Promise<PublicKeyCredentialRequestOptionsJSON>; verify: (credential: PasskeyCredentialJSON) => Promise<unknown>; } | undefined; }",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "error-text",
-          "type": "(error: unknown) => string",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "rp-id",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        },
-        {
-          "name": "env",
-          "type": "PasskeyEnvironment | undefined",
-          "default": "",
-          "required": false
-        }
-      ],
-      "emits": [],
-      "slots": []
-    },
-    {
-      "name": "UiDateField",
-      "purpose": "A calendar day. A native `<input type=\"date\">`, so the browser's own picker, keyboard entry and locale format apply; the label, hint, `error`/`errors` and theme variables are those of `UiTextField`. The model is the ISO day `2026-09-28`, `\"\"` when empty. `min`, `max`, `step`, `name`, `required` and `disabled` go to the input. `calendar` adds a button at the end of the box that opens a month grid in a dialog (the APG date picker dialog): arrows move by day, PageUp/PageDown by month (with Shift by year), Home/End to the week's start and end, Enter or Space picks the day, Escape closes and returns focus to the button. Today and the chosen day are marked, days outside `min`/`max` cannot be picked, and the week start and the month and day names come from `Intl` for `locale` (default: `<html lang>`). The days of the months before and after fill the grid's edges, muted; a click on one shows its month. Typing into the input keeps working. Texts: shell texts `calendarOpen`, `calendarPrevMonth`, `calendarNextMonth`, `close` (Ukrainian: \"Вибрати дату\", \"Попередній місяць\", \"Наступний місяць\", \"Закрити\"). `rules`, `validateOn`, `density` and `hideLabel` work as on `UiTextField`; the exposed `validate()` and `resetValidation()` do too.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "label",
-          "type": "string",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "hint",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "error",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "errors",
-          "type": "string[] | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "rules",
-          "type": "readonly UiFieldRule<string>[] | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "validate-on",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "density",
-          "type": "\"default\" | \"compact\"",
-          "default": "\"default\"",
-          "required": false
-        },
-        {
-          "name": "hide-label",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "calendar",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "locale",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "model-value",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        }
-      ],
-      "emits": [
-        "update:modelValue"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiTimeField",
-      "purpose": "A time of day. The model is the canonical `HH:mm` (24h), `\"\"` when empty, whatever the field shows. `hourCycle` (default `h23`) is the user's setting: `h23` shows 21:05, `h12` shows 9:05 PM. The field is a text input that parses what the user types (`930`, `9:30 pm`, `21`) on change and shows it back in the chosen cycle; text that is not a time marks the field invalid (`invalidText`) and leaves the model unchanged. `hourCycle=\"native\"` keeps the browser's `<input type=\"time\">`, whose 24h/AM-PM choice follows the browser locale and cannot be forced. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `name`, `required` and `disabled` go to the input. `rules` (they get the canonical `HH:mm`) and `validateOn` work as on `UiTextField`. The field always joins a surrounding `<v-form>`, because typed text that is not a time must fail it; `validate()` and `resetValidation()` are exposed. `<v-form disabled>` and `readonly` apply to the input.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "label",
-          "type": "string",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "hint",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "error",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "errors",
-          "type": "string[] | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "hour-cycle",
-          "type": "HourCycle | \"native\"",
-          "default": "\"h23\"",
-          "required": false
-        },
-        {
-          "name": "invalid-text",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "rules",
-          "type": "readonly UiFieldRule<string>[] | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "validate-on",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "model-value",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        }
-      ],
-      "emits": [
-        "update:modelValue"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiDateTimeField",
-      "purpose": "A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `\"\"` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle=\"native\"` keeps one browser `<input type=\"datetime-local\">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step` and `name` go to the native input only; `disabled` and `required` also reach both parts of the split field. `rules` (they get the combined value, `\"\"` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "label",
-          "type": "string",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "hint",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "error",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "errors",
-          "type": "string[] | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "hour-cycle",
-          "type": "HourCycle | \"native\"",
-          "default": "\"h23\"",
-          "required": false
-        },
-        {
-          "name": "rules",
-          "type": "readonly UiFieldRule<string>[] | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "validate-on",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "model-value",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        }
-      ],
-      "emits": [
-        "update:modelValue"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiColorField",
-      "purpose": "Pick a colour: palette swatches (real buttons named by `swatch.name`, `aria-pressed` on the chosen one), any colour (a native colour input plus a hex field) or none. The model is `#RRGGBB` uppercase, `\"\"` for none. The chosen swatch carries a check mark and a ring, so the state is never only a colour. Pick swatch colours with 3:1 contrast against the page. Texts come from `uiShellConfigKey`; `label` replaces the legend.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "palette",
-          "type": "readonly ColorSwatch[]",
-          "default": "(computed)",
-          "required": false
-        },
-        {
-          "name": "label",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "error",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "disabled",
-          "type": "boolean | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "readonly",
-          "type": "boolean | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "model-value",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        }
-      ],
-      "emits": [
-        "update:modelValue"
-      ],
-      "slots": []
-    },
-    {
-      "name": "DiscardDialog",
-      "purpose": "The \"discard unsaved changes?\" question of a dialog form. \"Keep editing\" is the focused default, Esc and a click outside mean the same. Texts and icons come from `uiDialogConfigKey`.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "guard",
-          "type": "UnsavedGuard",
           "default": "",
           "required": true
         }
@@ -5223,138 +5223,6 @@
       ]
     },
     {
-      "name": "UiTooltip",
-      "purpose": "A short description of the control it wraps, in a small bubble (WCAG 1.4.13: dismissable, hoverable, persistent). It opens on hover and on focus (Tab), stays open while the pointer is on the bubble, and closes on Escape, on blur and when the pointer leaves. Escape is taken only while the bubble is open, so a closed tooltip never steals it from a parent dialog. The bubble is `role=\"tooltip\"` and its id goes into the `aria-describedby` of the trigger: the first focusable element in the default slot (the wrapper itself with `focusable`), so an icon-only button keeps its `aria-label` as the name and the tooltip is its description. The slot also gets `describedby` to bind by hand. Never put information only here: the bubble explains, the control carries the meaning. The text is the `text` prop or the `content` slot; `placement` is `bottom` (default), `top` or `end` (beside the trigger, so in a stacked list of icon buttons the bubble never covers the row above or below). The bubble is positioned over the page, so showing it never moves the layout; the fade is off under `prefers-reduced-motion`.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "text",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        },
-        {
-          "name": "placement",
-          "type": "\"bottom\" | \"top\" | \"end\"",
-          "default": "\"bottom\"",
-          "required": false
-        },
-        {
-          "name": "focusable",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        }
-      ],
-      "emits": [],
-      "slots": [
-        "default",
-        "content"
-      ]
-    },
-    {
-      "name": "UiHelpHint",
-      "purpose": "A small info button next to a filter, sort or field label that shows a short description of it (a \"toggletip\"). The description opens on hover and on keyboard focus (desktop) and on a tap or click (phone, and pinned on desktop); a second tap, Escape, or a tap elsewhere closes it. The button is named \"About <about>\" (shell text `helpAbout`; `label` overrides the whole name, `help` is the name without `about`) and the description is its `aria-describedby`, so a screen reader reads it with the button even while the bubble is closed. Escape is taken only while the bubble is open, so a closed hint never steals it from a parent dialog. The bubble sits in the top layer (`popover=\"manual\"` where the browser has it) at the button's coordinates, so a scrolling panel or table never clips it and opening it never moves the layout; it flips to the other side when it would leave the window. The button is 24 px (44 px hit area on a touch screen) and one tab stop. The text is the `text` prop or the `content` slot; the `icon` slot swaps the \"i\" icon. List definitions take a `help` string on filters, quick filters, columns and named sorts and render this hint. `media` (optional) adds a picture above the text: a short muted clip (`src`) or a still (`poster` alone), with a required `description` shown as text, so the picture is never the only explanation (without a description no media is shown). Nothing is loaded before the first open. The clip never has sound; under `prefers-reduced-motion`, or when it fails to load, the still poster shows instead. A clip over 5 s (or of unknown length) loops and has a pause button (shell texts `helpPause`, `helpPlay`), the next Tab stop after the info button; a shorter one plays once. With media the bubble is a `group`, not a tooltip, and the button has `aria-expanded`; Escape returns focus to the button.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "text",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        },
-        {
-          "name": "about",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        },
-        {
-          "name": "label",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        },
-        {
-          "name": "placement",
-          "type": "\"bottom\" | \"top\"",
-          "default": "\"bottom\"",
-          "required": false
-        },
-        {
-          "name": "media",
-          "type": "HelpMedia | undefined",
-          "default": "",
-          "required": false
-        }
-      ],
-      "emits": [],
-      "slots": [
-        "icon",
-        "content"
-      ]
-    },
-    {
-      "name": "UiScreenGuide",
-      "purpose": "The short guide of one screen: a title, a few numbered steps and an optional link to a longer help page (`href` and `link-text`, or the `link` slot for a router link). It shows until the person hides it; then a \"Show the guide\" button brings it back. The choice is kept per `screen` in this browser (`ui.guide.v1.<screen>`, with `prefix` in front; a blocked storage keeps it for the visit only, never throws) and read on mount, so server rendering shows the guide and hydrates without a mismatch. Focus follows the change: Hide moves it to the show button, the show button moves it to the guide (a labelled region, `tabindex=\"-1\"`). Emits `hide` and `show`. Texts: `guideShow`, `guideHide`, `guideHideLabel` and `guideMore` from `uiShellConfigKey`; the accent is `--ui-guide-accent` (default the brand `--color-primary`).",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "screen",
-          "type": "string",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "title",
-          "type": "string",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "steps",
-          "type": "readonly string[]",
-          "default": "(computed)",
-          "required": false
-        },
-        {
-          "name": "href",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "link-text",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "prefix",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "storage",
-          "type": "Pick<Storage, \"getItem\" | \"setItem\"> | undefined",
-          "default": "",
-          "required": false
-        }
-      ],
-      "emits": [
-        "hide",
-        "show"
-      ],
-      "slots": [
-        "default",
-        "link"
-      ]
-    },
-    {
       "name": "UiBanner",
       "purpose": "A notice with a tone (info, warning, error), an optional title, text in the default slot and an action in the `action` slot. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info is `role=\"status\"`, warning and error are `role=\"alert\"`. The Dismiss text comes from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a banner that appears later is announced (some screen readers skip a region inserted with its text).",
       "useInsteadOf": [],
@@ -5578,6 +5446,138 @@
         "update:modelValue"
       ],
       "slots": []
+    },
+    {
+      "name": "UiTooltip",
+      "purpose": "A short description of the control it wraps, in a small bubble (WCAG 1.4.13: dismissable, hoverable, persistent). It opens on hover and on focus (Tab), stays open while the pointer is on the bubble, and closes on Escape, on blur and when the pointer leaves. Escape is taken only while the bubble is open, so a closed tooltip never steals it from a parent dialog. The bubble is `role=\"tooltip\"` and its id goes into the `aria-describedby` of the trigger: the first focusable element in the default slot (the wrapper itself with `focusable`), so an icon-only button keeps its `aria-label` as the name and the tooltip is its description. The slot also gets `describedby` to bind by hand. Never put information only here: the bubble explains, the control carries the meaning. The text is the `text` prop or the `content` slot; `placement` is `bottom` (default), `top` or `end` (beside the trigger, so in a stacked list of icon buttons the bubble never covers the row above or below). The bubble is positioned over the page, so showing it never moves the layout; the fade is off under `prefers-reduced-motion`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "placement",
+          "type": "\"bottom\" | \"top\" | \"end\"",
+          "default": "\"bottom\"",
+          "required": false
+        },
+        {
+          "name": "focusable",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": [
+        "default",
+        "content"
+      ]
+    },
+    {
+      "name": "UiHelpHint",
+      "purpose": "A small info button next to a filter, sort or field label that shows a short description of it (a \"toggletip\"). The description opens on hover and on keyboard focus (desktop) and on a tap or click (phone, and pinned on desktop); a second tap, Escape, or a tap elsewhere closes it. The button is named \"About <about>\" (shell text `helpAbout`; `label` overrides the whole name, `help` is the name without `about`) and the description is its `aria-describedby`, so a screen reader reads it with the button even while the bubble is closed. Escape is taken only while the bubble is open, so a closed hint never steals it from a parent dialog. The bubble sits in the top layer (`popover=\"manual\"` where the browser has it) at the button's coordinates, so a scrolling panel or table never clips it and opening it never moves the layout; it flips to the other side when it would leave the window. The button is 24 px (44 px hit area on a touch screen) and one tab stop. The text is the `text` prop or the `content` slot; the `icon` slot swaps the \"i\" icon. List definitions take a `help` string on filters, quick filters, columns and named sorts and render this hint. `media` (optional) adds a picture above the text: a short muted clip (`src`) or a still (`poster` alone), with a required `description` shown as text, so the picture is never the only explanation (without a description no media is shown). Nothing is loaded before the first open. The clip never has sound; under `prefers-reduced-motion`, or when it fails to load, the still poster shows instead. A clip over 5 s (or of unknown length) loops and has a pause button (shell texts `helpPause`, `helpPlay`), the next Tab stop after the info button; a shorter one plays once. With media the bubble is a `group`, not a tooltip, and the button has `aria-expanded`; Escape returns focus to the button.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "text",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "about",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "placement",
+          "type": "\"bottom\" | \"top\"",
+          "default": "\"bottom\"",
+          "required": false
+        },
+        {
+          "name": "media",
+          "type": "HelpMedia | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": [
+        "icon",
+        "content"
+      ]
+    },
+    {
+      "name": "UiScreenGuide",
+      "purpose": "The short guide of one screen: a title, a few numbered steps and an optional link to a longer help page (`href` and `link-text`, or the `link` slot for a router link). It shows until the person hides it; then a \"Show the guide\" button brings it back. The choice is kept per `screen` in this browser (`ui.guide.v1.<screen>`, with `prefix` in front; a blocked storage keeps it for the visit only, never throws) and read on mount, so server rendering shows the guide and hydrates without a mismatch. Focus follows the change: Hide moves it to the show button, the show button moves it to the guide (a labelled region, `tabindex=\"-1\"`). Emits `hide` and `show`. Texts: `guideShow`, `guideHide`, `guideHideLabel` and `guideMore` from `uiShellConfigKey`; the accent is `--ui-guide-accent` (default the brand `--color-primary`).",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "screen",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "steps",
+          "type": "readonly string[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "href",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "link-text",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "prefix",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "storage",
+          "type": "Pick<Storage, \"getItem\" | \"setItem\"> | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "hide",
+        "show"
+      ],
+      "slots": [
+        "default",
+        "link"
+      ]
     },
     {
       "name": "UiFiltersPanel",

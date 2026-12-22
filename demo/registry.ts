@@ -7,8 +7,10 @@ export const GROUPS = [
   "Layout",
   "App shell",
   "Forms and inputs",
+  "Account and security",
   "Dialogs",
-  "Feedback",
+  "Notices and status",
+  "Help and guidance",
   "Lists and data",
   "Dashboards",
   "Helpers",
@@ -82,7 +84,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "route-announcer",
-    group: "Feedback",
+    group: "Notices and status",
     title: "RouteAnnouncer",
     summary: "A polite live region that says the new page title after a client-side navigation.",
     exports: ["RouteAnnouncer"],
@@ -391,7 +393,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "loading",
-    group: "Feedback",
+    group: "Notices and status",
     title: "UiListSkeleton, UiLogoLoader",
     summary: "Skeletons shaped like the table, cards or board, and an animated loader around the app's own SVG logo.",
     exports: ["UiListSkeleton", "UiLogoLoader"],
@@ -878,7 +880,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "toasts",
-    group: "Feedback",
+    group: "Notices and status",
     title: "UiToastHost, useToasts",
     summary: "A queue of short notices: info, success and warning disappear, errors stay until closed; identical ones are counted, at most five show.",
     exports: ["UiToastHost", "UiToastHistory", "useToasts", "createToasts"],
@@ -898,7 +900,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "activity",
-    group: "Feedback",
+    group: "Notices and status",
     title: "UiStatusBar, UiActivityLog",
     summary: "Tell the user what the app is doing: a status bar of \"label: value\" items with tone icons and two live regions, and a log of what happened with a level filter, details and Copy log. No Vuetify: also at @evocaslab/ui/activity.",
     exports: ["UiStatusBar", "UiActivityLog", "createActivityLog", "activityText", "DEFAULT_ACTIVITY_LABELS"],
@@ -917,7 +919,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "error-pages",
-    group: "Feedback",
+    group: "Notices and status",
     title: "UiErrorPage, UiOfflineBanner, useOnline",
     summary: "Full-page states for not found, offline, error and forbidden with plain words and retry/home actions, a banner while offline, and the online/offline state as a composable.",
     exports: ["UiErrorPage", "UiOfflineBanner", "useOnline"],
@@ -1031,7 +1033,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "tooltip",
-    group: "Feedback",
+    group: "Help and guidance",
     title: "UiTooltip",
     summary: "A short description of a control in a small bubble: opens on hover and keyboard focus, closes on Escape, tied to the control by aria-describedby.",
     exports: ["UiTooltip"],
@@ -1048,7 +1050,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "help-hint",
-    group: "Feedback",
+    group: "Help and guidance",
     title: "UiHelpHint",
     summary: "A small info button next to a filter, sort or field label that shows a short description: hover, focus or tap; `help` on list filters, quick filters, columns, named sorts, UiSortChips and UiTextField renders it. `media` adds a short muted clip or a still.",
     exports: ["UiHelpHint"],
@@ -1100,7 +1102,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "screen-guide",
-    group: "Feedback",
+    group: "Help and guidance",
     title: "UiScreenGuide",
     summary: "The short guide of one screen: a title, a few steps and a link to more help; hide it and a button brings it back, remembered per screen.",
     exports: ["UiScreenGuide"],
@@ -1230,7 +1232,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "banner",
-    group: "Feedback",
+    group: "Notices and status",
     title: "UiBanner",
     summary: "A notice with a tone, a title, an action and an optional dismissal that is remembered between visits.",
     exports: ["UiBanner"],
@@ -1244,7 +1246,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "stale-tab-notice",
-    group: "Feedback",
+    group: "Notices and status",
     title: "UiStaleTabNotice",
     summary: "A polite notice that this tab's data is older than the server's, with Refresh and Dismiss; it never fetches, and a new stale cycle shows it again.",
     exports: ["UiStaleTabNotice"],
@@ -1278,7 +1280,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "credentials",
-    group: "Forms and inputs",
+    group: "Account and security",
     title: "UiCredentialList",
     summary: "A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options.",
     exports: ["UiCredentialList", "UiPasskeyEnrolButton", "UiPasskeySignInButton", "UiPasskeyReason", "UiStepUpDialog", "UiReadinessNotice", "browserPasskeyEnvironment", "canRemoveCredential", "createPasskey", "formatCredentialDate", "getPasskey", "hostFitsRpId", "passkeyProblem", "passkeyProblemText", "passkeyPromptCancelled"],
@@ -1296,7 +1298,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "second-factor",
-    group: "Forms and inputs",
+    group: "Account and security",
     title: "UiSecondFactorBanner, UiSignInMethodSwitch",
     summary: "The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form.",
     exports: ["UiSecondFactorBanner", "UiSignInMethodSwitch"],
@@ -1313,7 +1315,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "recovery-codes",
-    group: "Forms and inputs",
+    group: "Account and security",
     title: "UiRecoveryCodes",
     summary: "One-time recovery codes with Copy and Download, so the user can keep them before leaving the screen.",
     exports: ["UiRecoveryCodes", "recoveryCodesFile"],
@@ -1328,7 +1330,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "security-panel",
-    group: "Forms and inputs",
+    group: "Account and security",
     title: "UiSecurityPanel",
     summary: "The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot.",
     exports: ["UiSecurityPanel"],
@@ -1345,7 +1347,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "refresh",
-    group: "Feedback",
+    group: "Notices and status",
     title: "UiRefreshButton, useAutoRefresh",
     summary: "A Refresh button with an auto-refresh choice (off, minute, 10 minutes, hour) remembered per screen; it never stacks requests.",
     exports: ["UiRefreshButton", "useAutoRefresh", "AUTO_REFRESH_OPTIONS", "isAutoRefreshSeconds"],
@@ -1458,7 +1460,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "new-password",
-    group: "Forms and inputs",
+    group: "Account and security",
     title: "UiNewPasswordField",
     summary: "Choose a password: the field, its rules as a text checklist and a repeat field that says when they differ.",
     exports: ["UiNewPasswordField", "generatePassword", "randomBelow", "generatePassphrase", "randomIndex"],
@@ -1488,7 +1490,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "error-snack",
-    group: "Feedback",
+    group: "Notices and status",
     title: "UiErrorSnack",
     summary: "One error message at the bottom of the screen that stays until the user closes it.",
     exports: ["UiErrorSnack"],
@@ -1502,7 +1504,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "problem-report",
-    group: "Feedback",
+    group: "Notices and status",
     title: "UiProblemReport, buildProblemReport",
     summary: "A \"Report a problem\" dialog prefilled with version, page, user, browser and recent errors (every field can be unticked, secrets are redacted); the app sends it through its own submit callback, or the user copies it or opens a prefilled issue link.",
     exports: ["UiProblemReport", "buildProblemReport", "problemReportFields", "problemReportAvailable", "tickedErrors", "toastErrors", "redactSecrets", "issueLink"],
@@ -1522,7 +1524,7 @@ const entries: readonly DemoPage[] = [
   },
   {
     slug: "totp-setup",
-    group: "Forms and inputs",
+    group: "Account and security",
     title: "UiTotpSetup, UiServerOlderNotice",
     summary: "The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page.",
     exports: ["UiTotpSetup", "UiServerOlderNotice"],
