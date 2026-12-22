@@ -18,7 +18,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle`, `PAGE_TEXT_UK` |
 | [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard` |
 | [UiThemeSwitch, useTheme](#uithemeswitch-usetheme) | Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script. | `UiThemeSwitch`, `useTheme`, `themeInitScript` |
-| [UiThemePanel](#uithemepanel) | The "Theme and colors" panel: light, dark or system; named presets (the mode filters the list); accent swatches with visible names; a custom accent and background that are applied only when they read at WCAG AA, with a warning and the nearest passing colour; a live preview; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage and bound with v-model. | `UiThemePanel` |
+| [UiThemePanel](#uithemepanel) | The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage. | `UiThemePanel` |
 | [UiLanguageSwitch, useLocale](#uilanguageswitch-uselocale) | Pick the language: the stored choice, else the best browser match (uk-UA gives uk), else a fallback; remembered per browser (and per account through save/load) and written to <html lang>. | `UiLanguageSwitch`, `useLocale`, `pickLocale` |
 | [UiTabs, useTabQuery](#uitabs-usetabquery) | Tabs that switch a view of one page (the WAI-ARIA tabs pattern): icon, label and badge per tab, a panel slot per tab, a vertical list under 560 px, and the selected tab kept in the address as ?tab=. | `UiTabs` |
 | [UiStartPageSetting, UiSetAsStartPage, startPageTarget](#uistartpagesetting-uisetasstartpage-startpagetarget) | The personal 'Start page' setting: a card with a radio group of the pages the app opens after login, a 'Make this my start page' button for any page (it can keep allow-listed filters), plus the routing contract that applies the saved value only at the app root. | `UiStartPageSetting`, `UiSetAsStartPage`, `startPageTarget` |
@@ -101,6 +101,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiChipFilter](#uichipfilter) | Chips filtered by a row of tabs, with a line of detail for the chip that was tapped. | `UiChipFilter` |
 | [UiExternalLink](#uiexternallink) | A link to another site that opens in a new tab with noopener noreferrer, shows a ↗ indicator and says "(opens in a new tab)" to a screen reader. | `UiExternalLink` |
 | [uiPlural, pluralFormProblems, parseQuantity](#uiplural-pluralformproblems-parsequantity) | Pure helpers: the word for a count from two or three forms by the locale's rules, a test helper that fails when locales give a count message a different number of forms, and decimals typed with a comma or a dot kept as integer thousandths. | `uiPlural`, `parseQuantity`, `fromMilli`, `quantityStep` |
+| [UiActionButton, UiIconButton, UiDragHandle, useReorder](#uiactionbutton-uiiconbutton-uidraghandle-usereorder) | The buttons of a dense tool page: a labelled action button that is busy while its promise runs, an icon-only button with a tooltip for row actions, and a drag handle that reorders by pointer (useReorder) or by key (Up, Down, Home, End), on a shared spacing scale (spacing.css, --ui-space-1 to 8). | `UiActionButton`, `UiIconButton`, `UiDragHandle` |
 
 ## UiCollapsible
 
@@ -803,20 +804,20 @@ const theme = useTheme({
 
 ## UiThemePanel
 
-The "Theme and colors" panel: light, dark or system; named presets (the mode filters the list); accent swatches with visible names; a custom accent and background that are applied only when they read at WCAG AA, with a warning and the nearest passing colour; a live preview; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage and bound with v-model.
+The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage.
 
-Exports: `UiThemePanel`, `applyStoredPanelValue`, `themePanelDefaultValue`, `themePanelInitScript`, `checkContrast`, `contrastRatio`, `nearestPassing`, `THEME_PRESETS`, `THEME_ACCENTS`, `THEME_PANEL_VARS`, `THEME_PANEL_TEXT`, `DEFAULT_THEME_PANEL_KEY`
+Exports: `UiThemePanel`, `applyStoredPanelValue`, `themePanelDefaultValue`, `themePanelInitScript`, `watchStoredPanelValue`, `exportPanelValue`, `importPanelValue`, `readExtensionPanelValue`, `writeExtensionPanelValue`, `createThemeSyncStore`, `extensionThemeStorage`, `checkContrast`, `contrastRatio`, `nearestPassing`, `AAA_TEXT`, `THEME_PRESETS`, `THEME_ACCENTS`, `THEME_CONTRASTS`, `THEME_PANEL_VARS`, `THEME_PANEL_TEXT`, `DEFAULT_THEME_PANEL_KEY`, `LEGACY_THEME_PANEL_KEY`, `isThemeContrast`, `resolveContrast`, `systemPrefersMoreContrast`
 
 Keyboard:
 
-- Tab: Reset, the mode group, the presets group, the accent group, then each custom colour (native picker, hex field, Clear). Each group is one tab stop: arrow keys move inside it and select.
+- Tab: Reset, the mode group, the contrast group, then Light theme and Dark theme sections (presets, accent, custom accent, background, foreground). Each group is one tab stop: arrow keys move inside it and select.
 - Hex field: type six hex digits; a colour that reads is applied at once, one that does not is refused with a status message and a button that takes the nearest passing colour (Enter or Space).
 
 Accessibility:
 
-- Mode, presets and accents are native radio groups in fieldsets with legends; every option shows its name as text, and the chosen one has a thicker border, bold text and a check mark, so state is never only a colour.
-- A custom accent must reach 4.5:1 on the page background, a custom background 4.5:1 with the text and the accent; a failing colour is refused, the reason is a polite status, and the field is aria-invalid.
-- Targets are at least 44 px, focus is visible, the chosen option takes the system selection colours in forced-colors mode, motion respects prefers-reduced-motion.
+- Mode, contrast, presets and accents are native radio groups in fieldsets with legends; every option shows its name as text, and the chosen one has a thicker border, bold text and a check mark, so state is never only a colour.
+- A custom accent or foreground must reach 4.5:1 on the page background (7:1 in strong contrast), a custom background 4.5:1 (7:1 in strong) with the text and the accent; a failing colour is refused, the reason is a polite status, and the field is aria-invalid.
+- Targets are at least 44 px, focus is visible, the chosen option takes the system selection colours in forced-colors mode, motion respects prefers-reduced-motion, and prefers-contrast: more / prefers-reduced-transparency are respected.
 - Texts: locale picks the built-in English, Ukrainian or Russian set; text and uiThemeConfigKey.panelText override single strings.
 
 `demo/examples/ThemePanelExample.vue`
@@ -6643,5 +6644,59 @@ const parsed = computed(() => parseQuantity(amount.value));
   <p v-if="parsed.kind === 'ok'">{{ parsed.milli }} thousandths, shown as {{ fromMilli(parsed.milli, ",") }}</p>
   <p v-else>{{ parsed.kind === "empty" ? "By eye (empty)" : "Not a quantity" }}</p>
   <p>Step: {{ quantityStep("g") }} for g, {{ quantityStep("pcs") }} for pieces</p>
+</template>
+```
+
+## UiActionButton, UiIconButton, UiDragHandle, useReorder
+
+The buttons of a dense tool page: a labelled action button that is busy while its promise runs, an icon-only button with a tooltip for row actions, and a drag handle that reorders by pointer (useReorder) or by key (Up, Down, Home, End), on a shared spacing scale (spacing.css, --ui-space-1 to 8).
+
+Exports: `UiActionButton`, `UiIconButton`, `UiDragHandle`, `useReorder`, `moveItem`, `moveTarget`
+
+Keyboard:
+
+- All three are native buttons: Tab reaches them, Enter or Space acts. A busy action button is disabled until its promise settles.
+- UiDragHandle: Up and Down move the row one place, Home and End to the first or last; focus stays on the handle after the list is redrawn.
+
+Accessibility:
+
+- UiIconButton has the row-specific name as aria-label and the tooltip as its description; targets are 44 px; danger is marked by the icon and the tip, not colour alone.
+- UiActionButton sets aria-busy and a spinner while working; `hint` sets aria-keyshortcuts. UiDragHandle names the row and reads its key hint; the reorder is always possible without dragging.
+
+`demo/examples/ActionButtonsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { moveItem, moveTarget, UiActionButton, UiDragHandle, UiIconButton, useReorder } from "@evocaslab/ui";
+import type { DragMove } from "@evocaslab/ui";
+
+const TRASH = "M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z";
+const SAVE = "M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4Zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6ZM6 8V5h9v3H6Z";
+
+const items = ref(["Header", "Footer", "Page number", "Watermark"]);
+const move = (from: number, to: number): void => moveItem(items.value, from, to);
+const { handle, row, over } = useReorder(move);
+const onKey = (index: number, to: DragMove): void => move(index, moveTarget(index, to, items.value.length));
+const remove = (index: number): void => void items.value.splice(index, 1);
+const wait = (): Promise<void> => new Promise((done) => setTimeout(done, 1200));
+</script>
+
+<template>
+  <p>
+    <UiActionButton variant="primary" :icon="SAVE" :on-click="wait">Save (takes a moment)</UiActionButton>
+  </p>
+  <ul style="list-style: none; padding: 0; max-width: 28rem">
+    <li
+      v-for="(item, index) in items"
+      :key="item"
+      v-bind="row(index)"
+      :style="{ display: 'flex', alignItems: 'center', gap: 'var(--ui-space-2)', background: over === index ? 'color-mix(in srgb, currentColor 10%, transparent)' : undefined }"
+    >
+      <UiDragHandle v-bind="handle(index)" :label="`Move ${item}`" hint="Drag, or press Up or Down to move" @move="onKey(index, $event)" />
+      <span style="flex: 1">{{ item }}</span>
+      <UiIconButton :icon="TRASH" :name="`Delete ${item}`" tip="Delete" variant="danger" @click="remove(index)" />
+    </li>
+  </ul>
 </template>
 ```
