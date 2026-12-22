@@ -319,6 +319,15 @@ describe("UiRowActions", () => {
     expect(busy.find("button").attributes("disabled")).toBeDefined();
   });
 
+  it("shows a destructive action, a link too, in the danger colour inline", () => {
+    const w = mountAttached(
+      UiRowActions,
+      { props: { actions: [{ key: "del", label: "Delete", run }, { key: "gone", label: "Remove", href: "/remove", destructive: true }] }, global },
+    );
+    expect(w.find("button").classes()).not.toContain("ui-list__btn--danger");
+    expect(w.find("a").classes()).toContain("ui-list__btn--danger");
+  });
+
   it("keeps an in-app link in this tab, without the new-tab text", () => {
     const w = mountAttached(UiRowActions, { props: { actions: [{ key: "own", label: "Own", href: "/profile" }] }, global });
     const link = w.find("a");

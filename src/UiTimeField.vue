@@ -3,6 +3,7 @@ import { computed, ref, useAttrs, useId, watch } from "vue";
 
 import { formatTime, parseTime, type HourCycle } from "./forms/timeFormat";
 import { useFieldRules } from "./forms/useFieldRules";
+import { useShellText } from "./shell/shellText";
 import type { UiFieldRule } from "./forms/useFieldRules";
 import UiTextField from "./UiTextField.vue";
 
@@ -25,15 +26,16 @@ const props = withDefaults(
     error?: string | undefined;
     errors?: string[] | undefined;
     hourCycle?: HourCycle | "native";
-    /** Shown when the typed text is not a time. */
-    invalidText?: string;
+    /** Shown when the typed text is not a time; default: the shell text `timeInvalid`. */
+    invalidText?: string | undefined;
     rules?: readonly UiFieldRule<string>[] | undefined;
     validateOn?: string | undefined;
   }>(),
-  { hourCycle: "h23", invalidText: "Enter a time such as 21:05", rules: undefined, validateOn: undefined },
+  { hourCycle: "h23", invalidText: undefined, rules: undefined, validateOn: undefined },
 );
 defineOptions({ inheritAttrs: false });
 const attrs = useAttrs();
+const shell = useShellText();
 const model = defineModel<string>({ default: "" });
 const ICON = "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16m.5-13H11v6l5.2 3.1.8-1.2-4.5-2.7z";
 
@@ -60,7 +62,7 @@ function commit(): void {
   text.value = formatTime(parsed, { hourCycle: cycle.value });
 }
 const given = computed(() => (props.errors !== undefined && props.errors.length > 0 ? props.errors : props.error ? [props.error] : []));
-const problem = computed(() => (bad.value && given.value.length === 0 ? [props.invalidText] : given.value));
+const problem = computed(() => (bad.value && given.value.length === 0 ? [props.invalidText ?? shell.timeInvalid] : given.value));
 const generated = `ui-time-${useId()}`;
 const id = typeof attrs.id === "string" ? attrs.id : generated;
 // Rules get the canonical value; typed text that is not a time is an outside message, so the form fails on it too.
