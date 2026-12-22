@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Changed
 
+- `UiVersionInfo`, `UiAboutPanel` and `UiAboutDialog`: a `date` that is an ISO date-time now shows as local time
+  with the zone name and its age (the copied diagnostics carry the zone too); new `timeZone` prop. Other text is
+  shown as before.
 - Buttons inside a list card and the settings card save button take the concentric corner radius; the list card takes
   `--ui-card-radius`. __Migration__: the save button no longer reads `--ui-button-radius`.
 - Colour tokens have two layers: 11-step OKLCH scales (`--ui-neutral-*`, `--ui-brand-*`, `--ui-red-*`, 50 to 950) and the
