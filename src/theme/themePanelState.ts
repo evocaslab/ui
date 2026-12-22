@@ -156,11 +156,12 @@ export function checkForeground(color: string, paper: string, min: number = AA_T
 }
 
 /** The contrast check of a custom background: the ink and the accent both read on it. */
-export function checkBackground(color: string, ink: string, accent: string, min: number = AA_TEXT): ContrastCheck {
-  return checkContrast(color, [ink, accent], min);
+export function checkBackground(color: string, text: { ink: string; accent: string }, min: number = AA_TEXT): ContrastCheck {
+  return checkContrast(color, [text.ink, text.accent], min);
 }
 
-function ensureContrast(candidate: string, against: readonly string[], min: number, fallback: string): string {
+function ensureContrast(candidate: string, need: { against: readonly string[]; min: number }, fallback: string): string {
+  const { against, min } = need;
   if (checkContrast(candidate, against, min).ok) return candidate;
   return nearestPassing(candidate, against, min) ?? fallback;
 }
@@ -177,22 +178,22 @@ export function themeColors(value: ThemePanelValue | ThemeSchemeValue, preset: T
   const paper = scheme.background !== "" ? scheme.background : preset.paper;
   const surface = scheme.background !== "" ? scheme.background : preset.surface;
   const rawInk = scheme.foreground !== "" ? scheme.foreground : preset.ink;
-  const ink = ensureContrast(rawInk, [paper, surface], textMin, readableOn(paper));
+  const ink = ensureContrast(rawInk, { against: [paper, surface], min: textMin }, readableOn(paper));
 
   const rawAccent = scheme.accent !== "" ? scheme.accent : preset.accent;
-  const accent = ensureContrast(rawAccent, [paper, surface], textMin, rawAccent);
+  const accent = ensureContrast(rawAccent, { against: [paper, surface], min: textMin }, rawAccent);
   const autoOnAccent = readableOn(accent);
   const onAccent =
     scheme.accent === "" && accent === preset.accent && contrast === "default"
       ? preset.onAccent
-      : ensureContrast(autoOnAccent, [accent], textMin, autoOnAccent);
+      : ensureContrast(autoOnAccent, { against: [accent], min: textMin }, autoOnAccent);
 
   const hasCustomSurface = scheme.background !== "" || scheme.foreground !== "";
   const rawMuted = hasCustomSurface ? mixColors(ink, paper, contrast === "strong" ? 0.16 : 0.28) : preset.muted;
-  const muted = ensureContrast(rawMuted, [paper, surface], textMin, ink);
+  const muted = ensureContrast(rawMuted, { against: [paper, surface], min: textMin }, ink);
 
   const rawBorder = hasCustomSurface ? mixColors(ink, paper, 0.45) : preset.border;
-  const border = ensureContrast(rawBorder, [paper, surface], uiMin, ink);
+  const border = ensureContrast(rawBorder, { against: [paper, surface], min: uiMin }, ink);
 
   return { paper, surface, ink, muted, border, accent, onAccent };
 }
@@ -204,7 +205,7 @@ function sanitizeScheme(scheme: ThemeSchemeValue, preset: ThemePreset): ThemeSch
   if (next.accent !== "" && !checkAccent(next.accent, paper).ok) next = { ...next, accent: "" };
   const activeInk = next.foreground === "" ? preset.ink : next.foreground;
   const activeAccent = next.accent === "" ? preset.accent : next.accent;
-  if (next.background !== "" && !checkBackground(next.background, activeInk, activeAccent).ok) {
+  if (next.background !== "" && !checkBackground(next.background, { ink: activeInk, accent: activeAccent }).ok) {
     next = { ...next, background: "" };
   }
   return next;
@@ -230,7 +231,9 @@ function readString(raw: Record<string, unknown>, key: string): string {
   return typeof found === "string" ? found : "";
 }
 
-function normalizeScheme(raw: unknown, fallback: ThemeSchemeValue, defaults: ThemePanelDefaults, mode: ResolvedTheme): ThemeSchemeValue {
+function normalizeScheme(raw: unknown, base: ThemePanelValue, scheme: { defaults: ThemePanelDefaults; mode: ResolvedTheme }): ThemeSchemeValue {
+  const { defaults, mode } = scheme;
+  const fallback = base[mode];
   if (!isRecord(raw)) return fallback;
   const preset = allowedPresets(defaults).find((entry) => entry.id === readString(raw, "preset") && entry.mode === mode);
   return {
@@ -254,8 +257,8 @@ export function normalizeValue(raw: unknown, defaults: ThemePanelDefaults): Them
     return {
       mode,
       contrast,
-      light: normalizeScheme(raw["light"], base.light, defaults, "light"),
-      dark: normalizeScheme(raw["dark"], base.dark, defaults, "dark"),
+      light: normalizeScheme(raw["light"], base, { defaults, mode: "light" }),
+      dark: normalizeScheme(raw["dark"], base, { defaults, mode: "dark" }),
     };
   }
 
@@ -323,7 +326,7 @@ export interface PanelTarget {
 export function applyPanelValue(value: ThemePanelValue, defaults: ThemePanelDefaults, target: PanelTarget): ThemeColors {
   const { root, prefersDark, prefersMoreContrast = systemPrefersMoreContrast() } = target;
   const contrast = resolveContrast(value.contrast, prefersMoreContrast);
-  const paint = panelPaint(value, defaults, prefersDark, contrast);
+  const paint = panelPaint(value, defaults, { prefersDark, contrast });
   root.setAttribute("data-theme", paint.t);
   root.setAttribute("data-contrast", paint.c);
   root.style.colorScheme = paint.t;
@@ -338,7 +341,8 @@ interface PanelPaint {
   v: Record<string, string>;
 }
 
-function panelPaint(value: ThemePanelValue, defaults: ThemePanelDefaults, prefersDark: boolean, contrast: ResolvedContrast): PanelPaint & { colors: ThemeColors } {
+function panelPaint(value: ThemePanelValue, defaults: ThemePanelDefaults, system: { prefersDark: boolean; contrast: ResolvedContrast }): PanelPaint & { colors: ThemeColors } {
+  const { prefersDark, contrast } = system;
   const preset = activePreset(value, defaults, prefersDark);
   const colors = themeColors(value, preset, contrast);
   const vars = THEME_PANEL_VARS;
@@ -360,28 +364,30 @@ export function panelPaintKey(key: string): string {
   return `${key}.paint`;
 }
 
+/** The painted colours of a value for both OS modes and both contrast modes, as the text of the paint cache. */
+export function panelPaintCache(value: ThemePanelValue, defaults: ThemePanelDefaults): string {
+  const entry = (prefersDark: boolean, contrast: ResolvedContrast): PanelPaint => {
+    const { t, c, v } = panelPaint(value, defaults, { prefersDark, contrast });
+    return { t, c, v };
+  };
+  return JSON.stringify({
+    m: value.mode,
+    c: value.contrast,
+    l: entry(false, "default"),
+    d: entry(true, "default"),
+    ls: entry(false, "strong"),
+    ds: entry(true, "strong"),
+  });
+}
+
 /**
- * Remembers the painted colours of a value for both OS modes and both contrast modes, so `themePanelInitScript` and
- * `theme-init.js` can set them before the first paint without the preset tables. Written with the value;
- * `applyStoredPanelValue` refreshes it at every start.
+ * Remembers `panelPaintCache` in `localStorage`, so `themePanelInitScript` and `theme-init.js` can set the colours
+ * before the first paint without the preset tables. Written with the value; `applyStoredPanelValue` refreshes it at
+ * every start.
  */
-export function writePanelPaint(key: string, value: ThemePanelValue, defaults: ThemePanelDefaults, storage: Pick<Storage, "setItem"> | undefined = safeStorage()): void {
-  const l = panelPaint(value, defaults, false, "default");
-  const d = panelPaint(value, defaults, true, "default");
-  const ls = panelPaint(value, defaults, false, "strong");
-  const ds = panelPaint(value, defaults, true, "strong");
+export function writePanelPaint(key: string, value: ThemePanelValue, defaults: ThemePanelDefaults): void {
   try {
-    storage?.setItem(
-      panelPaintKey(key),
-      JSON.stringify({
-        m: value.mode,
-        c: value.contrast,
-        l: { t: l.t, c: l.c, v: l.v },
-        d: { t: d.t, c: d.c, v: d.v },
-        ls: { t: ls.t, c: ls.c, v: ls.v },
-        ds: { t: ds.t, c: ds.c, v: ds.v },
-      }),
-    );
+    safeStorage()?.setItem(panelPaintKey(key), panelPaintCache(value, defaults));
   } catch {
     // Not remembered; the page paints after start instead.
   }
@@ -467,8 +473,8 @@ export interface ExportedTheme {
 export function exportPanelValue(value: ThemePanelValue, defaults: ThemePanelDefaults): string {
   // The export must not depend on this machine's contrast setting: only an explicit `strong` exports strong colours.
   const contrast = resolveContrast(value.contrast, false);
-  const light = panelPaint(value, defaults, false, contrast);
-  const dark = panelPaint(value, defaults, true, contrast);
+  const light = panelPaint(value, defaults, { prefersDark: false, contrast });
+  const dark = panelPaint(value, defaults, { prefersDark: true, contrast });
   const out: ExportedTheme = { format: "evocaslab-theme", version: 1, value, variables: { light: light.v, dark: dark.v } };
   return `${JSON.stringify(out, null, 2)}\n`;
 }
