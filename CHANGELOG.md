@@ -24,6 +24,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Fixed
 
 - `UiBusyOverlay`: the label has a solid backing, so it stays readable over a line of content on a short region.
+- `UiAuditLog`: a time stays on one line on a phone instead of breaking one word per line.
 
 ### Added
 
