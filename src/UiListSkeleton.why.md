@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: Decorative, aria-hidden; the loading announcement comes from UiListState
   keyboard: None, nothing in it is focusable
-consumers: []
+consumers:
+  - UiListState
 static_twin: none
 alternatives_rejected: []
 sources: []

@@ -24,7 +24,9 @@ requirements:
 a11y:
   pattern: Native details disclosure with a list of buttons and an inline remove confirmation
   keyboard: Arrow keys between entries, Enter applies, Delete asks to remove
-consumers: []
+consumers:
+  - UiListToolbar
+  - UiManageViewsDialog
 static_twin: none
 alternatives_rejected: []
 sources:

@@ -18,7 +18,9 @@ requirements:
 a11y:
   pattern: Form with a labelled name field, a button and a status line
   keyboard: Enter in the name field or Enter/Space on the button submits
-consumers: [a consumer app]
+consumers:
+  - UiPasskeyEnrol
+  - UiPasskeySignInButton
 static_twin: none
 alternatives_rejected:
   - { option: hiding the control when unsupported, reason: "the person is left wondering where the option went" }

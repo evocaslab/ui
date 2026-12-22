@@ -27,7 +27,9 @@ requirements:
 a11y:
   pattern: Tooltip with aria-describedby on the trigger
   keyboard: Focus opens, Escape dismisses, moving focus away closes
-consumers: []
+consumers:
+  - UiPinToggle
+  - demo/examples/TooltipExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

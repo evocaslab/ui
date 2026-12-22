@@ -17,7 +17,7 @@ requirements:
 a11y:
   pattern: A native button named for its row, with a key hint as its description
   keyboard: Up and Down move the row one place, Home and End to the ends
-consumers: []
+consumers: [demo/examples/ActionButtonsExample.vue]
 static_twin: none
 alternatives_rejected:
   - { option: drag and drop only, reason: "it cannot be used without a pointer (WCAG 2.5.7 asks for a single-pointer alternative)" }

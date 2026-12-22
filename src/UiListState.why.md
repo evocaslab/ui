@@ -24,7 +24,10 @@ requirements:
 a11y:
   pattern: A status region, or an alert for the error state
   keyboard: Tab reaches the action button; Enter or Space presses it
-consumers: []
+consumers:
+  - UiListSkeleton
+  - UiListView
+  - UiListWidget
 static_twin: none
 alternatives_rejected:
   - { option: showing the message of any error, reason: "a raw Failed to fetch would reach the screen" }

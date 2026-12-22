@@ -27,7 +27,8 @@ requirements:
 a11y:
   pattern: A time element with a toggletip (role tooltip) for the exact value
   keyboard: Tab reaches it, focus shows the exact time, Enter or Space pins it and Escape closes it
-consumers: []
+consumers:
+  - UiToastHistory
 static_twin: none
 alternatives_rejected:
   - { option: only a native title for the exact time, reason: "it does not show on a tap or on keyboard focus" }

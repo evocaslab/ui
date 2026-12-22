@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: Banner in an alert region with a button for the next step
   keyboard: Tab to the button, Enter or Space activates
-consumers: [a consumer app]
+consumers:
+  - UiSecurityPanel
 static_twin: none
 alternatives_rejected: []
 sources:

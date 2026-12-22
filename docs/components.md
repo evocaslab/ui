@@ -142,7 +142,7 @@ Requirements (each proved by a test):
 - R2: Dots, the previous and next buttons and the keys (arrows, Space, Page Up and Down, Home, End, digits) move the deck (`tests/slideDeck.test.ts`)
 - R3: A far or fast drag, a tap in the left or right third and a sideways wheel move it; a long press emits longpress (`tests/slideDeck.test.ts`)
 - R4: Slides out of view are inert and the deck passes axe (`tests/slideDeck.test.ts`)
-- R5: The drag follows the pointer, resists at the ends, and a short slow drag springs back (`tests/swipeTracker.test.ts`)
+- R5: The drag follows the pointer, resists at the ends, and a short slow drag springs back (`tests/slideDeck.test.ts`)
 - R6: L, [ and ] emit language and group, F toggles full screen, ? opens a key help and Escape closes it (`tests/slideDeck.test.ts`)
 
 Accessibility: WAI-ARIA APG carousel (region with aria-roledescription, slide groups, polite live region); keyboard: Tab reaches the deck, arrows, Space, Page Up and Down, Home, End and 1 to 9 move; dots and buttons are real buttons.
@@ -795,6 +795,8 @@ Requirements (each proved by a test):
 - R1: Shows all three choices and which one is current, as a menu or an inline group. (`tests/switchers.test.ts`)
 - R2: Uses the same theme rules as the static `ui-theme-switch`, so a page and an app agree on the stored choice. (`tests/themeParity.test.ts`)
 - R3: Works on a static page without Vue (the static twin). (`e2e/static-layer.spec.ts`)
+- R4: Persists the choice through `useTheme`. (`tests/switchers.test.ts`)
+- R5: Keeps 40 px targets (44 px on coarse pointers), a visible focus and reduced motion. (`tests/switchers.test.ts`)
 
 Accessibility: WAI-ARIA APG menu button (menu) or radio group (segmented); keyboard: Arrows move, Space or Enter selects, Escape closes the menu.
 
@@ -914,6 +916,9 @@ Requirements (each proved by a test):
 
 - R1: Offers the languages by native name with the current one marked, and hides itself below two languages. (`tests/languagePicker.test.ts`)
 - R2: Has a static twin that behaves the same on pages without Vue. (`tests/staticLanguagePicker.test.ts`)
+- R3: A filter narrows long lists by name, short name and code, ignoring case and accents. (`tests/languagePicker.test.ts`)
+- R4: Flags are off by default; when on they are decorative and the text name stays. (`tests/languagePicker.test.ts`)
+- R5: Every option keeps its own `lang`, and right-to-left ones get `dir`. (`tests/languagePicker.test.ts`)
 
 Accessibility: WAI-ARIA APG menu button (menu) or radio group (segmented); keyboard: Arrows move, Enter or Space selects, Escape closes the menu.
 
@@ -3793,6 +3798,8 @@ Requirements (each proved by a test):
 - R1: Shows the page, server and API versions and copies them as plain diagnostic text. (`tests/aboutPanel.test.ts`)
 - R2: Lists what changed since the version the user last saw. (`tests/aboutPanel.test.ts`)
 - R3: Works on a static page without Vue (the static twin `ui-about`). (`e2e/static-layer.spec.ts`)
+- R4: Copies the problem report with secrets redacted, when the app has a report source. (`tests/aboutPanel.test.ts`)
+- R5: Under reduced motion shows the logo's still frame and no replay button. (`tests/aboutPanel.test.ts`)
 
 Accessibility: Content of a modal dialog or a page; status message for the copy result; keyboard: Tab through the buttons, Enter or Space activates.
 
@@ -4861,7 +4868,7 @@ Requirements (each proved by a test):
 - R2: Renames in place; a taken name is refused with a reason, Escape leaves the field and not the dialog, a pin follows. (`tests/manageViewsDialog.test.ts`)
 - R3: Removes at once, with Undo in the dialog and, once it is closed, as a toast. (`tests/manageViewsDialog.test.ts`)
 - R4: Shares a view with one of the app's targets or keeps it private; another user's view cannot be renamed, removed or re-shared. (`tests/manageViewsDialog.test.ts`)
-- R5: Another user's view is never overwritten and never becomes the default by itself; order and copies are the user's. (`tests/manageViews.test.ts`)
+- R5: Another user's view is never overwritten and never becomes the default by itself; order and copies are the user's. (`tests/manageViewsDialog.test.ts`)
 
 Accessibility: Modal dialog with a list; every reorder is a button, so nothing needs dragging; keyboard: Tab between the actions, Enter or Space presses them, Enter saves a new name, Escape cancels it or closes the dialog.
 
@@ -5709,6 +5716,8 @@ Requirements (each proved by a test):
 
 - R1: Computes the plot height from the window, never under the minimum and never above the aspect cap. (`tests/chartFrame.test.ts`)
 - R2: Has keyboard shortcuts for fit and reset that stay out of text fields. (`tests/chartFrame.test.ts`)
+- R3: Gives the slot the plot width and height, fixed while fit is off and fitted to the window while on. (`tests/chartFrame.test.ts`)
+- R4: Releases the size observer and the window listener on unmount. (`tests/chartFrame.test.ts`)
 
 Accessibility: Labelled region with buttons; keyboard: f toggles fit, 0 resets zoom (only while zoomed), while focus is inside the frame.
 

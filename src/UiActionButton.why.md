@@ -15,7 +15,7 @@ requirements:
 a11y:
   pattern: A native button with aria-busy while working
   keyboard: Tab reaches it, Enter or Space acts
-consumers: []
+consumers: [demo/examples/ActionButtonsExample.vue]
 static_twin: none
 alternatives_rejected:
   - { option: a debounce on the click, reason: "it hides the busy state and still lets a slow action start twice" }
