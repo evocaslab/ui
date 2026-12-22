@@ -8,6 +8,7 @@ just q-fast      # edit loop
 just q-check     # landing gate: vue-tsc, ESLint smell rules, Vitest (with axe a11y checks), browser smoke, script checks
 just q-e2e       # only the browser smoke journeys and the specs mapped to your changed paths (browser in the pinned Docker image)
 just q-e2e-full  # the whole browser suite (about 12 min); also run by CI on main and nightly
+just q-shots     # every screenshot spec in the pinned image; `just q-shots --update-snapshots` rewrites baselines
 just q-changelog-tags     # released CHANGELOG sections equal their tags (new entries go under Unreleased)
 just q-release-version    # README install line, package.json version and the newest tag agree
 just q-perf      # list performance: the 10 000-row demo's scroll fps and filter re-render ms (not in the gate)

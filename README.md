@@ -91,8 +91,7 @@ Generated from `needs.yaml` (`needs render`).
 | `prek` (tool) | develop | required | runs the gate hooks (.pre-commit-config.yaml) |
 | `gh` (tool) | develop, release | required | pull requests, issues and the tag release |
 | `chromium` (data) | develop, test (phone-width) | required | the Playwright checks (q-check smoke, q-e2e-full, e2e/) run the built demo in Chromium |
-| `chromium (ci)` (data) | ci (phone-width) | required | CI runs the Playwright smoke and full suites; the workflow installs Chromium with its libraries |
 | `libnss3,libnspr4,libasound2t64` (package) | develop, test (phone-width) [linux] | required | Chromium's shared libraries (pnpm exec playwright install-deps chromium) |
-| `fonts-liberation` (package) | develop, test, ci (phone-width) [linux] | required | Chromium's sans-serif in the pins, shell and filled-fields screenshots (e2e/baseline-font.ts) |
+| `docker` (tool) | develop, test, ci (phone-width) [linux] | required | the screenshot baselines are made and checked in the pinned Playwright image (scripts/quality/pw-image.sh) |
 | `registry.npmjs.org,pypi.org,github.com,cdn.playwright.dev` (network) | develop, test, release | required | the first install, the hook repos, Chromium and pnpm audit need it; later runs work offline |
 <!-- needs:end -->
