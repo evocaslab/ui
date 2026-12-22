@@ -21,6 +21,12 @@ Sections that open and close need one disclosure that keeps typed values, hides 
 Use it for optional or secondary content under a title. Do not use it for switching between views of one page (that is
 UiTabs) or to hide something the person must see to finish the task.
 
+Which one: pick UiCollapsible for a titled section that opens on its own. Pick UiAccordion when opening one section
+must close the others. Pick the `useDisclosure` composable (the "Disclosure" demo page; UiCollapsible is built on it)
+only when the trigger is not a section header, such as a button in a table row that reveals a detail row: it gives the
+state, `aria-expanded` and `aria-controls` without the markup. They stay apart because the component owns the header
+and region markup and the composable owns none, so merging them would force one markup on both.
+
 Requirements (each proved by a test):
 
 - R1: The trigger is a real button whose aria-expanded flips and whose aria-controls names the region (`tests/collapsible.test.ts`)
@@ -79,6 +85,11 @@ Some groups of sections should show one at a time, and that rule belongs to the 
 
 Use it when opening one section should close the others, with UiCollapsible children that have a name. Do not use it for
 sections a person may want to compare side by side.
+
+Which one: pick UiAccordion when opening one section must close the others. Pick a lone UiCollapsible for sections
+that open independently, and the `useDisclosure` composable for a trigger that is not a section header (a table row's
+detail toggle). It stays a separate component because the exclusive rule belongs to the group; UiCollapsible alone
+keeps no group state.
 
 Requirements (each proved by a test):
 
