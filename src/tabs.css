@@ -1,3 +1,21 @@
+.ui-tabs__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, currentColor 25%, transparent);
+}
+.ui-tabs__bar > .ui-tabs__list {
+  flex: 1 1 auto;
+  min-width: 0;
+  box-shadow: none;
+}
+.ui-tabs__end {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  margin-inline-start: auto;
+}
 .ui-tabs__list {
   display: flex;
   flex-wrap: wrap;
@@ -38,11 +56,20 @@
   color: rgb(var(--v-theme-primary, 25 118 210));
 }
 .ui-tabs__badge {
+  /* Holds the visually hidden badge label, so it cannot widen the page from inside the scrolling row. */
+  position: relative;
   font-size: 0.75rem;
   font-weight: 600;
   padding: 0 0.5rem;
   border: 1px solid currentColor;
   border-radius: 999px;
+}
+.ui-tabs__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .ui-tabs__panel {
   padding-top: 0.75rem;
