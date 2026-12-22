@@ -298,8 +298,9 @@ Short binding versions of three HQ practices.
   with the `.vue` file and need no extra import. The reduced-motion rule and the 44 px trigger are asserted by
   reading that file in `tests/collapsible.test.ts` (Vitest's CSS handling returns empty for `?raw`, and
   `import.meta.url` is not a `file:` URL in tests: use `readFileSync(resolve(process.cwd(), …))`).
-- The demo app (`demo/src/App.vue`) styles the examples' own plain buttons; a library class it should not touch goes in
-  that rule's `:not(:where(…))` list. A layout bug seen only on a demo page may come from there: read the computed
+- The demo app (`demo/src/App.vue`) styles the examples' own plain buttons and skips every button with a `ui-` class; a
+  plain button in a library row goes in that rule's `:not(:where(…))` list. An example spaces its own blocks and
+  `ui-btn` buttons (flex or grid `gap`). A layout bug seen only on a demo page may come from there: read the computed
   styles in Playwright before changing the library CSS (B-261126-list-toolbar-find-align).
 - New CSS can trip a ratchet test elsewhere (`tests/radiusLiterals.test.ts` counts literal `border-radius` lengths; use
   `var(--ui-control-radius, 0.5rem)`): run the full `npx vitest run` once before `repos-ship`, not only the changed

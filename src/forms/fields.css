@@ -59,6 +59,8 @@
 }
 /* A field and a button in one row: the button sits on the box line, has the box's height and keeps a gap. Give the
    field no hint or error inside the row (they sit under the box and would lift the button off its line). */
+/* The split UiDateTimeField: its date and time parts are two whole fields and must not touch. */
+.ui-datetime { display: grid; gap: 0.75rem; }
 .ui-field-row { display: flex; align-items: flex-end; gap: 0.75rem; }
 .ui-field-row > .ui-field { flex: 1 1 auto; }
 .ui-field-row > button, .ui-field-row > .ui-btn { flex: none; box-sizing: border-box; height: var(--ui-field-height, 44px); }

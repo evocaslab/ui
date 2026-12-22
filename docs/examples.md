@@ -597,7 +597,7 @@ usePageTitle(title, { suffix: "Demo app" });
     help-key="demo.report"
     @navigate="(crumb) => (where = crumb.to ?? '')"
   >
-    <template #actions><button type="button" @click="title = title + '!'">Rename</button></template>
+    <template #actions><button type="button" style="margin: 0" @click="title = title + '!'">Rename</button></template>
   </UiPageHeader>
   <p>Navigated to: {{ where }}. The browser tab title is now "{{ title }} – Demo app".</p>
   <!-- Ukrainian header and save texts: `app.provide(uiPageConfigKey, { text: PAGE_TEXT_UK })`. -->
@@ -989,13 +989,15 @@ const deepLink = () => startPageTarget({ path: "/", query: { redirect: "/records
 </script>
 
 <template>
-  <UiStartPageSetting
-    v-model="start"
-    label="Start page"
-    hint="The page that opens after login without a link to a record."
-    :choices="choices"
-    :save="save"
-  />
+  <div style="margin-block-end: 0.75rem">
+    <UiStartPageSetting
+      v-model="start"
+      label="Start page"
+      hint="The page that opens after login without a link to a record."
+      :choices="choices"
+      :save="save"
+    />
+  </div>
   <UiSetAsStartPage
     page="calendar"
     :saved="start"
@@ -1545,12 +1547,12 @@ const locked = ref<number | null>(2_000);
   <UiQuantityField data-demo-state="quantity-by-eye" v-model="eggs" label="Eggs" unit="pcs" separator="," />
   <p>{{ eggs === null ? "By eye" : `${fromMilli(eggs, ",")} pcs` }}</p>
   <!-- Two fields share one row and shrink with it: they stay inside a 360 px phone. -->
-  <div style="display: flex; gap: 0.5rem">
+  <div style="display: flex; gap: 0.5rem; margin-block-end: 0.75rem">
     <UiQuantityField v-model="sugar" label="Sugar" unit="g" style="flex: 1" />
     <UiQuantityField v-model="salt" label="Salt" unit="g" style="flex: 1" />
   </div>
   <!-- A disabled field: the input and both buttons are off. -->
-  <UiQuantityField data-demo-state="quantity-disabled" v-model="locked" label="Packs (locked)" unit="pcs" disabled />
+  <UiQuantityField data-demo-state="quantity-disabled" v-model="locked" label="Packs (locked)" unit="pcs" disabled style="margin-block-end: 0.75rem" />
   <!-- The filled look next to Vuetify fields: a long label is cut before the − and + buttons, never under them. -->
   <UiQuantityField v-model="eggs" label="Keep at least this many in the fridge" unit="pcs" variant="filled" />
 </template>
@@ -2041,7 +2043,7 @@ onBeforeUnmount(() => timers.forEach((timer) => clearInterval(timer)));
   </UiFileInput>
   <!-- drop-anywhere: a file dropped anywhere on the page is added; `dragging` drives an app's own overlay -->
   <p v-if="dragging" role="status">Drop the files anywhere on the page.</p>
-  <div data-demo-state="file-input-disabled">
+  <div data-demo-state="file-input-disabled" style="margin-block: 1rem">
     <UiFileInput label="Attachments (locked)" hint="Disabled: the picker and the zone do nothing." disabled @add="add" />
   </div>
   <div data-demo-state="file-input-busy">
@@ -2138,9 +2140,11 @@ const accept = () => Promise.resolve();
   <p role="status">{{ out }}</p>
 
   <h2>The pieces on their own</h2>
-  <button type="button" class="ui-btn" @click="part = 'totp'">Authenticator</button>
-  <button type="button" class="ui-btn" @click="part = 'passkey'">Passkey</button>
-  <button type="button" class="ui-btn" @click="part = 'codes'">Recovery codes</button>
+  <p style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+    <button type="button" class="ui-btn" @click="part = 'totp'">Authenticator</button>
+    <button type="button" class="ui-btn" @click="part = 'passkey'">Passkey</button>
+    <button type="button" class="ui-btn" @click="part = 'codes'">Recovery codes</button>
+  </p>
   <UiTotpEnrol v-if="part === 'totp'" :start="secret" :confirm="accept" :error-text="errorText" @enrolled="out = 'Enrolled.'" />
   <UiPasskeyEnrol v-else-if="part === 'passkey'" :options="options" :register="accept" :error-text="errorText" />
   <UiRecoveryCodesStep v-else-if="part === 'codes'" :codes="codes" level="h2" @done="part = undefined" />
@@ -2368,12 +2372,12 @@ onBeforeUnmount(() => clearTimeout(timer));
     <p v-if="restored">Your earlier draft was restored. Reload the page: typed text stays until you close the form.</p>
     <v-text-field v-model="form.name" label="Name" @update:model-value="changed" />
     <v-text-field v-model="form.note" label="Note" @update:model-value="changed" />
-    <v-btn type="submit" color="primary" variant="flat">Save and close</v-btn>
+    <v-btn type="submit" color="primary" variant="flat" class="me-2">Save and close</v-btn>
     <v-btn @click="open = false">Cancel</v-btn>
   </form>
   <p v-else>Closed: the draft is gone.</p>
   <!-- On sign-out call clearFormDrafts() so the next person never sees the last one's work. -->
-  <v-btn variant="text" @click="clearFormDrafts()">Simulate sign-out</v-btn>
+  <div class="mt-2"><v-btn variant="text" @click="clearFormDrafts()">Simulate sign-out</v-btn></div>
 </template>
 ```
 
@@ -2423,7 +2427,7 @@ function save(): void {
     <v-text-field v-model="form.name" label="Name" />
     <v-text-field v-model="form.note" label="Note" />
     <p v-if="guard.dirty.value">Unsaved changes: they are kept as a draft, so a reload brings them back.</p>
-    <v-btn type="submit" color="primary" variant="flat">Save</v-btn>
+    <v-btn type="submit" color="primary" variant="flat" class="me-3">Save</v-btn>
     <router-link to="/theme">Leave this page</router-link>
   </form>
   <DiscardDialog :guard="guard" />
@@ -2533,16 +2537,18 @@ function remove(id: string): void {
 
 <template>
   <UiReadinessNotice :reasons="['The public address is not set, so passkeys cannot be bound to it.']" />
-  <label><input v-model="hasPassword" type="checkbox" /> This account also has a password</label>
+  <p><label><input v-model="hasPassword" type="checkbox" /> This account also has a password</label></p>
   <UiCredentialList :credentials="keys" :methods="[totp]" :other-methods="hasPassword ? 1 : 0" @rename="rename" @remove="remove" @setup-method="setupTotp" @remove-method="removeTotp" />
-  <UiPasskeyEnrolButton @enrol="enrol" />
-  <UiPasskeySignInButton />
-  <!-- The app's own submit button in its own form: Enter submits, the reason line says why the key step is off. -->
-  <form @submit.prevent>
-    <UiPasskeyReason v-slot="{ blocked, describedBy }">
-      <button type="submit" class="ui-btn" :disabled="blocked" :aria-describedby="describedBy">Continue with a passkey</button>
-    </UiPasskeyReason>
-  </form>
+  <div style="display: grid; justify-items: start; gap: 0.75rem; margin-block-start: 0.75rem">
+    <UiPasskeyEnrolButton @enrol="enrol" />
+    <UiPasskeySignInButton />
+    <!-- The app's own submit button in its own form: Enter submits, the reason line says why the key step is off. -->
+    <form @submit.prevent>
+      <UiPasskeyReason v-slot="{ blocked, describedBy }">
+        <button type="submit" class="ui-btn" :disabled="blocked" :aria-describedby="describedBy">Continue with a passkey</button>
+      </UiPasskeyReason>
+    </form>
+  </div>
   <UiStepUpDialog v-model="stepUp" :methods="['password', 'totp', 'passkey']" @password="proved" @totp="proved" @passkey="proved" />
 </template>
 ```
@@ -2578,9 +2584,11 @@ const said = ref("");
 </script>
 
 <template>
-  <UiSecondFactorBanner deadline="2026-12-31" @enrol="said = 'Open the account page.'" />
-  <UiSecondFactorBanner must-enrol />
-  <UiSignInMethodSwitch v-model="method" :methods="['passkey', 'totp', 'recovery']" />
+  <div style="display: grid; gap: 0.75rem">
+    <UiSecondFactorBanner deadline="2026-12-31" @enrol="said = 'Open the account page.'" />
+    <UiSecondFactorBanner must-enrol />
+    <UiSignInMethodSwitch v-model="method" :methods="['passkey', 'totp', 'recovery']" />
+  </div>
   <p role="status">Chosen: {{ method }}. {{ said }}</p>
 </template>
 ```
@@ -2759,7 +2767,7 @@ const done = ref("");
   <!-- `bare`: no form and no button, so it sits inside the host's own form and button. -->
   <form class="ui-totp-bare-host" @submit.prevent="done = `Host form sent ${bareCode}.`">
     <UiTotpSetup v-model:code="bareCode" bare :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" />
-    <button type="submit" class="ui-btn">Verify and continue</button>
+    <button type="submit" class="ui-btn" style="margin-block-start: 0.75rem">Verify and continue</button>
   </form>
 </template>
 ```
@@ -3621,8 +3629,10 @@ function wait(ms: number): Promise<void> {
     <p>Fast work (100 ms) never shows the overlay; slow work (1.5 s) shows it after 300 ms and holds it at least 500 ms.</p>
     <UiBusyOverlay :busy="region.busy.value">
       <p>A region that saves.</p>
-      <button type="button" class="ui-btn" @click="region.track(wait(100))">Fast save</button>
-      <button type="button" class="ui-btn" @click="region.track(wait(1500))">Slow save</button>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+        <button type="button" class="ui-btn" @click="region.track(wait(100))">Fast save</button>
+        <button type="button" class="ui-btn" @click="region.track(wait(1500))">Slow save</button>
+      </div>
     </UiBusyOverlay>
     <div data-demo-state="busy-overlay-idle">
       <UiBusyOverlay :busy="false"><p>Idle: the content is live.</p></UiBusyOverlay>
@@ -4143,9 +4153,11 @@ function report(message: string): void {
 </script>
 
 <template>
-  <button v-if="entry" type="button" class="ui-btn" @click="open = true">Report a problem</button>
-  <button type="button" class="ui-btn" @click="snack = 'The order could not be saved.'; toasts.push({ kind: 'error', message: 'The order could not be saved.' })">Cause an error</button>
-  <label><input v-model="failNext" type="checkbox" /> make the next send fail</label>
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem">
+    <button v-if="entry" type="button" class="ui-btn" @click="open = true">Report a problem</button>
+    <button type="button" class="ui-btn" @click="snack = 'The order could not be saved.'; toasts.push({ kind: 'error', message: 'The order could not be saved.' })">Cause an error</button>
+    <label><input v-model="failNext" type="checkbox" /> make the next send fail</label>
+  </div>
   <p>{{ sentText }} Shortcut: Alt+Shift+R.</p>
   <UiProblemReport v-model="open" :source="source" :submit="submit" issue-url="https://github.com/example/orders/issues/new" />
   <UiErrorSnack v-model="snack" reportable @report="report" />
@@ -4714,7 +4726,7 @@ const variant = ref<"full" | "plain" | "compact">("full");
   </UiListToolbar>
 
   <p>The two parts on their own, in a custom toolbar:</p>
-  <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem">
     <UiQuickFilters :list="list" />
     <UiFiltersPanel :list="list" :chips="false" />
     <UiViewMenu :list="list" />
@@ -5829,7 +5841,7 @@ const shown = ref(3);
 </script>
 
 <template>
-  <p>
+  <p style="display: flex; flex-wrap: wrap; gap: 0.5rem">
     <button type="button" class="ui-btn" @click="((pending = true), (error = ''))">Pending</button>
     <button type="button" class="ui-btn" @click="((pending = false), (error = 'The server did not answer.'))">Error</button>
     <button type="button" class="ui-btn" @click="((pending = false), (error = ''))">Loaded</button>
@@ -6736,7 +6748,7 @@ const wait = (): Promise<void> => new Promise((done) => setTimeout(done, 1200));
   <p>
     <UiActionButton variant="primary" :icon="SAVE" :on-click="wait">Save (takes a moment)</UiActionButton>
   </p>
-  <ul style="list-style: none; padding: 0; max-width: 28rem">
+  <ul style="list-style: none; padding: 0; max-width: 28rem; display: grid; gap: 0.5rem">
     <li
       v-for="(item, index) in items"
       :key="item"
