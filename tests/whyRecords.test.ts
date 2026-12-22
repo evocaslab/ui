@@ -70,6 +70,13 @@ describe("component rationale records", () => {
     expect(whyProblems(root, "UiCopyButton", good.replace(/since: .*/, 'since: "9.0.0"'))).toContain(
       "since 9.0.0 is later than the package version",
     );
+    // The next minor is only for a component that [Unreleased] introduces.
+    expect(whyProblems(root, "UiCopyButton", good.replace(/since: .*/, 'since: "99.0.0"'))).toContain(
+      "since 99.0.0 is later than the package version",
+    );
+    expect(
+      whyProblems(root, "UiActionButton", goodRecord("UiActionButton")).filter((problem) => problem.startsWith("since")),
+    ).toEqual([]);
     expect(
       whyProblems(root, "UiCopyButton", good.replace("e2e/static-layer.spec.ts", "tests/whyRecords.test.ts")),
     ).toEqual([]);

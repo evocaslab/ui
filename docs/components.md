@@ -795,6 +795,8 @@ Requirements (each proved by a test):
 - R1: Shows all three choices and which one is current, as a menu or an inline group. (`tests/switchers.test.ts`)
 - R2: Uses the same theme rules as the static `ui-theme-switch`, so a page and an app agree on the stored choice. (`tests/themeParity.test.ts`)
 - R3: Works on a static page without Vue (the static twin). (`e2e/static-layer.spec.ts`)
+- R4: Persists the choice through `useTheme`. (`tests/switchers.test.ts`)
+- R5: Keeps 40 px targets (44 px on coarse pointers), a visible focus and reduced motion. (`tests/switchers.test.ts`)
 
 Accessibility: WAI-ARIA APG menu button (menu) or radio group (segmented); keyboard: Arrows move, Space or Enter selects, Escape closes the menu.
 
@@ -914,6 +916,9 @@ Requirements (each proved by a test):
 
 - R1: Offers the languages by native name with the current one marked, and hides itself below two languages. (`tests/languagePicker.test.ts`)
 - R2: Has a static twin that behaves the same on pages without Vue. (`tests/staticLanguagePicker.test.ts`)
+- R3: A filter narrows long lists by name, short name and code, ignoring case and accents. (`tests/languagePicker.test.ts`)
+- R4: Flags are off by default; when on they are decorative and the text name stays. (`tests/languagePicker.test.ts`)
+- R5: Every option keeps its own `lang`, and right-to-left ones get `dir`. (`tests/languagePicker.test.ts`)
 
 Accessibility: WAI-ARIA APG menu button (menu) or radio group (segmented); keyboard: Arrows move, Enter or Space selects, Escape closes the menu.
 
@@ -3793,6 +3798,8 @@ Requirements (each proved by a test):
 - R1: Shows the page, server and API versions and copies them as plain diagnostic text. (`tests/aboutPanel.test.ts`)
 - R2: Lists what changed since the version the user last saw. (`tests/aboutPanel.test.ts`)
 - R3: Works on a static page without Vue (the static twin `ui-about`). (`e2e/static-layer.spec.ts`)
+- R4: Copies the problem report with secrets redacted, when the app has a report source. (`tests/aboutPanel.test.ts`)
+- R5: Under reduced motion shows the logo's still frame and no replay button. (`tests/aboutPanel.test.ts`)
 
 Accessibility: Content of a modal dialog or a page; status message for the copy result; keyboard: Tab through the buttons, Enter or Space activates.
 
@@ -5709,6 +5716,8 @@ Requirements (each proved by a test):
 
 - R1: Computes the plot height from the window, never under the minimum and never above the aspect cap. (`tests/chartFrame.test.ts`)
 - R2: Has keyboard shortcuts for fit and reset that stay out of text fields. (`tests/chartFrame.test.ts`)
+- R3: Gives the slot the plot width and height, fixed while fit is off and fitted to the window while on. (`tests/chartFrame.test.ts`)
+- R4: Releases the size observer and the window listener on unmount. (`tests/chartFrame.test.ts`)
 
 Accessibility: Labelled region with buttons; keyboard: f toggles fit, 0 resets zoom (only while zoomed), while focus is inside the frame.
 

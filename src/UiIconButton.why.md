@@ -15,7 +15,7 @@ requirements:
 a11y:
   pattern: A native button with aria-label and a tooltip as its description
   keyboard: Tab reaches it, Enter or Space acts, the tooltip opens on focus
-consumers: []
+consumers: [demo/examples/ActionButtonsExample.vue]
 static_twin: none
 alternatives_rejected:
   - { option: the title attribute as the tip, reason: "it shows on hover only, never on keyboard focus" }

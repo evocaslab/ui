@@ -49,6 +49,15 @@ function firstChangelogVersion(root: string, component: string): string | undefi
   return first;
 }
 
+/** Whether `component` is new in this unreleased minor: `since` is the next one and `[Unreleased]` names it. */
+function comesNext(root: string, component: string, since: string): boolean {
+  const [major, minor] = packageVersion(root).split(".").map(Number);
+  const path = resolve(root, "CHANGELOG.md");
+  if (since !== `${major}.${(minor ?? 0) + 1}.0` || !existsSync(path)) return false;
+  const unreleased = /^## \[Unreleased\]$([\s\S]*?)(?=^## |$(?![\s\S]))/m.exec(readFileSync(path, "utf8"))?.[1];
+  return unreleased !== undefined && mentions(unreleased, [component]);
+}
+
 /**
  * Problems of one record's text: schema errors, a name that differs from its file, a test file that does not exist, a
  * body with block Markdown (the docs site shows the body as paragraphs with inline Markdown only).
@@ -95,7 +104,9 @@ export function whyProblems(root: string, component: string, text: string): stri
   if (first !== undefined && compareVersions(record.since, first) > 0) {
     problems.push(`since ${record.since} is later than ${component}'s first CHANGELOG entry (${first})`);
   }
-  if (compareVersions(record.since, packageVersion(root)) > 0) problems.push(`since ${record.since} is later than the package version`);
+  if (compareVersions(record.since, packageVersion(root)) > 0 && !comesNext(root, component, record.since)) {
+    problems.push(`since ${record.since} is later than the package version`);
+  }
   if (/^\s*(?:#{1,6} |[-*+] |\d+\. |> |\||```)/m.test(parsed.body)) problems.push("body: paragraphs only");
   return problems;
 }

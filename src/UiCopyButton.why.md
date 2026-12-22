@@ -27,7 +27,7 @@ static_twin: ui-copy
 alternatives_rejected:
   - { option: an icon with a title only, reason: no result message and a poor name for assistive technology }
   - { option: select the text and ask the user to press Ctrl+C, reason: fails on touch screens and for long tokens }
-sources: []
+sources: ["docs/static-layer.md"]
 ---
 
 Use it next to a value the user must paste elsewhere. Do not use it to copy large blocks: use a labelled "Copy
