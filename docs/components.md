@@ -21,6 +21,12 @@ Sections that open and close need one disclosure that keeps typed values, hides 
 Use it for optional or secondary content under a title. Do not use it for switching between views of one page (that is
 UiTabs) or to hide something the person must see to finish the task.
 
+Which one: pick UiCollapsible for a titled section that opens on its own. Pick UiAccordion when opening one section
+must close the others. Pick the `useDisclosure` composable (the "Disclosure" demo page; UiCollapsible is built on it)
+only when the trigger is not a section header, such as a button in a table row that reveals a detail row: it gives the
+state, `aria-expanded` and `aria-controls` without the markup. They stay apart because the component owns the header
+and region markup and the composable owns none, so merging them would force one markup on both.
+
 Requirements (each proved by a test):
 
 - R1: The trigger is a real button whose aria-expanded flips and whose aria-controls names the region (`tests/collapsible.test.ts`)
@@ -79,6 +85,11 @@ Some groups of sections should show one at a time, and that rule belongs to the 
 
 Use it when opening one section should close the others, with UiCollapsible children that have a name. Do not use it for
 sections a person may want to compare side by side.
+
+Which one: pick UiAccordion when opening one section must close the others. Pick a lone UiCollapsible for sections
+that open independently, and the `useDisclosure` composable for a trigger that is not a section header (a table row's
+detail toggle). It stays a separate component because the exclusive rule belongs to the group; UiCollapsible alone
+keeps no group state.
 
 Requirements (each proved by a test):
 
@@ -820,7 +831,7 @@ The "Theme and colors" panel: light, dark or system; named presets (the mode fil
 
 ### UiThemePanel
 
-The "Theme and colors" panel: light, dark or follow the system; a list of named presets (each is light or dark, and the mode filters the list); accent swatches with visible names; a custom accent and a custom background that are applied only when they read at WCAG AA (otherwise a warning and the nearest passing colour); a live preview; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName`, and written to the page (`data-theme`, `color-scheme` and the `--ui-paper`, `--ui-surface`, `--ui-ink`, `--ui-muted`, `--ui-border-strong`, `--ui-primary`, `--ui-primary-text`, `--ui-on-primary` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings.
+The "Theme and colors" panel: light, dark or follow the system; a list of named presets (each is light or dark, and the mode filters the list); accent swatches with visible names; a custom accent and a custom background that are applied only when they read at WCAG AA (otherwise a warning and the nearest passing colour); a live preview; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName`, and written to the page (`data-theme`, `color-scheme` and the `--ui-paper`, `--ui-surface`, `--ui-ink`, `--ui-muted`, `--ui-border-strong`, `--ui-primary`, `--ui-primary-text`, `--ui-on-primary` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings. In a browser extension pass `extensionStorage` (`chrome.storage.local`): the choice is then also kept there, read from it when the panel opens and followed when another window changes it. `exportable` adds an "Export theme" button that saves the choice and its colour variables as a JSON file and emits `export` with the text. Without the panel, `watchStoredPanelValue` keeps a page on the choice, and `theme-panel-init.js` paints it first under a strict CSP.
 
 Usage: `<UiThemePanel>` (demo page: [UiThemePanel](examples.md#uithemepanel)).
 
@@ -842,6 +853,10 @@ Requirements (each proved by a test):
 - R5: Every preset and swatch has a visible name and every control stays in the tab order. (`tests/themePanel.test.ts`)
 - R6: A head script can paint the remembered choice before the app starts. (`tests/themePanelInitScript.test.ts`)
 - R7: Speaks English, Ukrainian and Russian and takes single text overrides. (`tests/themePanel.test.ts`)
+- R8: A file script (theme-panel-init.js) paints the remembered choice under a strict CSP and keeps following the system and other windows (`tests/themePanelExtension.test.ts`)
+- R9: Without the panel, watchStoredPanelValue keeps the page on the choice, the system scheme and other windows' changes (`tests/themePanelExtension.test.ts`)
+- R10: With extensionStorage the choice is also kept in the extension's storage, read from it and followed; Reset forgets it (`tests/themePanelExtension.test.ts`)
+- R11: With exportable the theme is exported as JSON that imports back (`tests/themePanelExtension.test.ts`)
 
 Accessibility: Named region of native radio groups and colour inputs with a polite warning; keyboard: Tab reaches each radio group once, arrows choose; Tab moves between the other controls.
 
@@ -857,9 +872,11 @@ Rejected alternatives:
 | `text` | `Partial<ThemePanelText>` | (computed) |  |
 | `root` | `HTMLElement \| undefined` |  |  |
 | `apply` | `boolean` | `true` |  |
+| `extension-storage` | `ExtensionStorageArea \| undefined` |  |  |
+| `exportable` | `boolean` | `false` |  |
 | `model-value` | `any` |  |  |
 
-Events: `reset`, `update:modelValue`
+Events: `reset`, `export`, `update:modelValue`
 
 Keyboard:
 
@@ -957,6 +974,7 @@ Requirements (each proved by a test):
 - R5: Two tab lists on one page get distinct ids (`tests/tabs.test.ts`)
 - R6: Other keys and arrows with a modifier are left alone (`tests/tabs.test.ts`)
 - R7: With panels off no tabpanel is rendered and no tab points at one (`tests/tabs.test.ts`)
+- R8: The selected tab's underline and icon follow the theme accent (--ui-primary), else Vuetify's primary (`tests/themePanelExtension.test.ts`)
 
 Accessibility: WAI-ARIA tabs with automatic activation; keyboard: Arrow keys, Home and End move and select; Tab leaves the list for the panel.
 
@@ -6036,3 +6054,117 @@ Accessibility:
 
 - The accessible name is the link text plus a visually hidden, translated "(opens in a new tab)" (shell text opensInNewTab); the ↗ is CSS content with an empty alternative.
 - Name the destination in the link text ("GitHub profile", not "here").
+
+## UiActionButton, UiIconButton, UiDragHandle, useReorder
+
+The buttons of a dense tool page: a labelled action button that is busy while its promise runs, an icon-only button with a tooltip for row actions, and a drag handle that reorders by pointer (useReorder) or by key (Up, Down, Home, End), on a shared spacing scale (spacing.css, --ui-space-1 to 8).
+
+### UiActionButton
+
+A button with an optional icon (an MDI path) and a text label (the default slot). It is busy, shows a spinner and cannot be clicked again while the promise that `onClick` returns is pending, or while `busy` says so (a form's submit button): a double click never starts the work twice. `variant` is `primary` (the theme accent fill) or `danger`. `hint` names the key that does the same (`Esc`) and sets `aria-keyshortcuts`. `focus()` is exposed. Other attributes go to the button.
+
+Usage: `<UiActionButton>` (demo page: [UiActionButton, UiIconButton, UiDragHandle, useReorder](examples.md#uiactionbutton-uiiconbutton-uidraghandle-usereorder)).
+
+**Why**
+
+An action that takes time must not start twice on a double click, and must show that it works; every app was rebuilding that button.
+
+Use it for a labelled action, with an icon when it helps. For a row action with no label use `UiIconButton`.
+
+Requirements (each proved by a test):
+
+- R1: It is busy and ignores clicks while the promise of onClick is pending (`tests/actionButtons.test.ts`)
+- R2: It follows the `busy` prop, names a key hint in aria-keyshortcuts and passes the accessibility check (`tests/actionButtons.test.ts`)
+
+Accessibility: A native button with aria-busy while working; keyboard: Tab reaches it, Enter or Space acts.
+
+Rejected alternatives:
+
+- a debounce on the click: it hides the busy state and still lets a slow action start twice
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `icon` | `string \| undefined` |  |  |
+| `type` | `"button" \| "submit"` | `"button"` |  |
+| `variant` | `"primary" \| "danger" \| undefined` |  |  |
+| `disabled` | `boolean` | `false` |  |
+| `busy` | `boolean` | `false` |  |
+| `hint` | `"Esc" \| undefined` |  |  |
+| `on-click` | `((event: MouseEvent) => unknown) \| undefined` |  |  |
+
+Slots: `default`
+
+### UiIconButton
+
+A button that shows only its icon, for an action repeated on every row of a list. `icon` is an MDI path (24 px viewBox). `name` is the accessible name (say which row: "Delete pattern 3"), `tip` the short words shown on hover and focus in a `UiTooltip` (its description, so the name is not read twice); `placement` is the tooltip's, `end` by default so in a stacked list the bubble never covers the next row's button. `variant="danger"` marks a destructive action. The target is 44 px. Other attributes and listeners (`onClick`, `data-*`) go to the button itself.
+
+Usage: `<UiIconButton>` (demo page: [UiActionButton, UiIconButton, UiDragHandle, useReorder](examples.md#uiactionbutton-uiiconbutton-uidraghandle-usereorder)).
+
+**Why**
+
+An icon-only button repeated on every row of a list needs a row-specific name and a tooltip every time; one part keeps that right in each app.
+
+Use it for the repeated action of a row. For one labelled action use `UiActionButton`.
+
+Requirements (each proved by a test):
+
+- R1: The button is named by `name` and described by its tooltip, and passes clicks through (`tests/actionButtons.test.ts`)
+- R2: A danger or disabled button is marked in its class and attribute (`tests/actionButtons.test.ts`)
+
+Accessibility: A native button with aria-label and a tooltip as its description; keyboard: Tab reaches it, Enter or Space acts, the tooltip opens on focus.
+
+Rejected alternatives:
+
+- the title attribute as the tip: it shows on hover only, never on keyboard focus
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `icon` | `string` |  | yes |
+| `name` | `string` |  | yes |
+| `tip` | `string` |  | yes |
+| `variant` | `"danger" \| undefined` |  |  |
+| `disabled` | `boolean` | `false` |  |
+| `placement` | `"bottom" \| "top" \| "end"` | `"end"` |  |
+| `type` | `"button" \| "submit"` | `"button"` |  |
+
+### UiDragHandle
+
+The grip of a row that can be put in another place. With a pointer it is dragged: bind `useReorder().handle(index)` to it (`v-bind`) and the row with `row(index)`. Without one it is a button: Up and Down move the row one place, Home and End to the ends, and the component emits `move` with `up`, `down`, `first` or `last`; the app changes its list (`moveItem`) and the handle takes focus back when the list has been redrawn. `label` is the accessible name (name the row: "Move pattern 3"); `hint` is read with it ("Press Up or Down to move"). The target is 44 px.
+
+Usage: `<UiDragHandle>` (demo page: [UiActionButton, UiIconButton, UiDragHandle, useReorder](examples.md#uiactionbutton-uiiconbutton-uidraghandle-usereorder)).
+
+**Why**
+
+Dragging a row is not an option for everyone (keyboard, switch, touch); a reorder must also work by key.
+
+Use it in a list of rows the user orders; the app changes its list with `moveItem` and announces the result.
+
+Requirements (each proved by a test):
+
+- R1: Up, Down, Home and End emit move; other keys and modified keys are left alone (`tests/actionButtons.test.ts`)
+- R2: A disabled handle does nothing, and the handle keeps the focus after a move (`tests/actionButtons.test.ts`)
+- R3: useReorder moves a dragged row on drop, and moveItem and moveTarget keep indexes inside the list (`tests/actionButtons.test.ts`)
+
+Accessibility: A native button named for its row, with a key hint as its description; keyboard: Up and Down move the row one place, Home and End to the ends.
+
+Rejected alternatives:
+
+- drag and drop only: it cannot be used without a pointer (WCAG 2.5.7 asks for a single-pointer alternative)
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `hint` | `string \| undefined` |  |  |
+| `disabled` | `boolean` | `false` |  |
+
+Events: `move`
+
+Keyboard:
+
+- All three are native buttons: Tab reaches them, Enter or Space acts. A busy action button is disabled until its promise settles.
+- UiDragHandle: Up and Down move the row one place, Home and End to the first or last; focus stays on the handle after the list is redrawn.
+
+Accessibility:
+
+- UiIconButton has the row-specific name as aria-label and the tooltip as its description; targets are 44 px; danger is marked by the icon and the tip, not colour alone.
+- UiActionButton sets aria-busy and a spinner while working; `hint` sets aria-keyshortcuts. UiDragHandle names the row and reads its key hint; the reorder is always possible without dragging.

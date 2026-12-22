@@ -12,6 +12,7 @@
   display: flex; flex-direction: column; gap: 1rem; box-sizing: border-box; max-width: 100%; min-width: 0; color: var(--_fg); background: var(--_bg); font: inherit;
 }
 .ui-theme-panel__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.ui-theme-panel__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .ui-theme-panel__title { margin: 0; font-size: 1.125rem; }
 .ui-theme-panel__group, .ui-theme-panel__custom { min-width: 0; margin: 0; padding: 0; border: 0; }
 .ui-theme-panel__legend { padding: 0; font-weight: 600; }

@@ -2,6 +2,8 @@
 export interface ThemePanelText {
   title: string;
   reset: string;
+  /** The button of `exportable`: saves the theme as a JSON file. */
+  exportTheme: string;
   mode: string;
   light: string;
   dark: string;
@@ -38,6 +40,7 @@ export type ThemePanelLocale = "en" | "uk" | "ru";
 const EN: ThemePanelText = {
   title: "Theme and colors",
   reset: "Reset to brand default",
+  exportTheme: "Export theme",
   mode: "Mode",
   light: "Light",
   dark: "Dark",
@@ -76,6 +79,7 @@ const EN: ThemePanelText = {
 const UK: ThemePanelText = {
   title: "Тема і кольори",
   reset: "Скинути до типової теми бренду",
+  exportTheme: "Експортувати тему",
   mode: "Режим",
   light: "Світла",
   dark: "Темна",
@@ -114,6 +118,7 @@ const UK: ThemePanelText = {
 const RU: ThemePanelText = {
   title: "Тема и цвета",
   reset: "Сбросить до темы бренда по умолчанию",
+  exportTheme: "Экспортировать тему",
   mode: "Режим",
   light: "Светлая",
   dark: "Тёмная",

@@ -42,6 +42,7 @@
     "Density": "\"comfortable\" | \"compact\"",
     "DetailRow": "{ label: string; value?: string | undefined; chips?: readonly string[] | undefined; href?: string | undefined; }",
     "DetailSection": "{ key: string; title: string; icon?: string | undefined; rows: readonly DetailRow[]; }",
+    "DragMove": "\"up\" | \"down\" | \"first\" | \"last\"",
     "DroppedNotice": "{ view: string; count: number; }",
     "EnrolKind": "\"totp\" | \"passkey\" | \"securityKey\"",
     "EnumCellEdit": "{ kind: \"enum\"; options: readonly FilterOption[]; value?: (row: R) => string; save: (row: R, value: string) => Promise<void>; }",
@@ -50,6 +51,7 @@
     "ExportJobState": "\"queued\" | \"running\" | \"done\" | \"failed\" | \"cancelled\" | \"expired\"",
     "ExportJobStatus": "{ state: ExportJobState; done: number; total: number; error?: string | undefined; url?: string | undefined; expiresAt?: string | undefined; }",
     "ExportRun": "| { kind: \"counting\" } | { kind: \"over-limit\"; count: number; limit: number } | { kind: \"paging\"; done: number; total: number } | { kind: \"downloaded\"; rows: number } | { kind: \"job\"; jobId: string } | { kind: \"cancelled\" } | { kind: \"failed\"; error: string }",
+    "ExtensionStorageArea": "{ get(key: string): Promise<Record<string, unknown>>; set(items: Record<string, unknown>): Promise<void>; remove(key: string): Promise<void>; onChanged?: { addListener(listener: (changes: Record<string, { newValue?: unknown }>) => void): void; removeListener(listener: (changes: Record<string, { newValue?: unknown }>) => void): void; }; }",
     "FacetCounts": "Record<string, Record<string, number>>",
     "FieldKind": "\"text\" | \"username\" | \"email\" | \"newEmail\" | \"password\" | \"code\" | \"search\" | \"tel\" | \"url\"",
     "FileReject": "{ file: File; reason: FileRejectReason; limit?: number; }",
@@ -146,7 +148,7 @@
     "TextCellEdit": "{ kind: \"text\"; value?: (row: R) => string; save: (row: R, value: string) => Promise<void>; }",
     "ThemePanelDefaults": "{ preset: string; accent?: string; brandAccent?: { light: string; dark: string }; allowedPresets?: readonly string[]; mode?: ThemePreference; }",
     "ThemePanelLocale": "\"en\" | \"uk\" | \"ru\"",
-    "ThemePanelText": "{ title: string; reset: string; mode: string; light: string; dark: string; system: string; presets: string; accent: string; accentOwn: string; customAccent: string; customBackground: string; hexLabel: string; clear: string; invalidHex: string; againstPage: string; againstText: string; refused: string; nearest: string; noNearest: string; use: string; preview: string; previewSample: string; previewButton: string; presetNames: Record<string, string>; accentNames: Record<string, string>; }",
+    "ThemePanelText": "{ title: string; reset: string; exportTheme: string; mode: string; light: string; dark: string; system: string; presets: string; accent: string; accentOwn: string; customAccent: string; customBackground: string; hexLabel: string; clear: string; invalidHex: string; againstPage: string; againstText: string; refused: string; nearest: string; noNearest: string; use: string; preview: string; previewSample: string; previewButton: string; presetNames: Record<string, string>; accentNames: Record<string, string>; }",
     "ThemePreference": "\"light\" | \"dark\" | \"system\"",
     "ThemeText": "{ label: string; light: string; dark: string; system: string; }",
     "Toast": "{ id: number; kind: ToastKind; message: string; count: number; actions: readonly ToastAction[]; }",
@@ -1171,7 +1173,7 @@
     },
     {
       "name": "UiThemePanel",
-      "purpose": "The \"Theme and colors\" panel: light, dark or follow the system; a list of named presets (each is light or dark, and the mode filters the list); accent swatches with visible names; a custom accent and a custom background that are applied only when they read at WCAG AA (otherwise a warning and the nearest passing colour); a live preview; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName`, and written to the page (`data-theme`, `color-scheme` and the `--ui-paper`, `--ui-surface`, `--ui-ink`, `--ui-muted`, `--ui-border-strong`, `--ui-primary`, `--ui-primary-text`, `--ui-on-primary` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings.",
+      "purpose": "The \"Theme and colors\" panel: light, dark or follow the system; a list of named presets (each is light or dark, and the mode filters the list); accent swatches with visible names; a custom accent and a custom background that are applied only when they read at WCAG AA (otherwise a warning and the nearest passing colour); a live preview; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName`, and written to the page (`data-theme`, `color-scheme` and the `--ui-paper`, `--ui-surface`, `--ui-ink`, `--ui-muted`, `--ui-border-strong`, `--ui-primary`, `--ui-primary-text`, `--ui-on-primary` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings. In a browser extension pass `extensionStorage` (`chrome.storage.local`): the choice is then also kept there, read from it when the panel opens and followed when another window changes it. `exportable` adds an \"Export theme\" button that saves the choice and its colour variables as a JSON file and emits `export` with the text. Without the panel, `watchStoredPanelValue` keeps a page on the choice, and `theme-panel-init.js` paints it first under a strict CSP.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1212,6 +1214,18 @@
           "required": false
         },
         {
+          "name": "extension-storage",
+          "type": "ExtensionStorageArea | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
           "name": "model-value",
           "type": "any",
           "default": "",
@@ -1220,6 +1234,7 @@
       ],
       "emits": [
         "reset",
+        "export",
         "update:modelValue"
       ],
       "slots": []
@@ -6951,6 +6966,142 @@
       "slots": [
         "default"
       ]
+    },
+    {
+      "name": "UiActionButton",
+      "purpose": "A button with an optional icon (an MDI path) and a text label (the default slot). It is busy, shows a spinner and cannot be clicked again while the promise that `onClick` returns is pending, or while `busy` says so (a form's submit button): a double click never starts the work twice. `variant` is `primary` (the theme accent fill) or `danger`. `hint` names the key that does the same (`Esc`) and sets `aria-keyshortcuts`. `focus()` is exposed. Other attributes go to the button.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "icon",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "type",
+          "type": "\"button\" | \"submit\"",
+          "default": "\"button\"",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "\"primary\" | \"danger\" | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "hint",
+          "type": "\"Esc\" | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "on-click",
+          "type": "((event: MouseEvent) => unknown) | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": [
+        "default"
+      ]
+    },
+    {
+      "name": "UiIconButton",
+      "purpose": "A button that shows only its icon, for an action repeated on every row of a list. `icon` is an MDI path (24 px viewBox). `name` is the accessible name (say which row: \"Delete pattern 3\"), `tip` the short words shown on hover and focus in a `UiTooltip` (its description, so the name is not read twice); `placement` is the tooltip's, `end` by default so in a stacked list the bubble never covers the next row's button. `variant=\"danger\"` marks a destructive action. The target is 44 px. Other attributes and listeners (`onClick`, `data-*`) go to the button itself.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "icon",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "tip",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "variant",
+          "type": "\"danger\" | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "placement",
+          "type": "\"bottom\" | \"top\" | \"end\"",
+          "default": "\"end\"",
+          "required": false
+        },
+        {
+          "name": "type",
+          "type": "\"button\" | \"submit\"",
+          "default": "\"button\"",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": []
+    },
+    {
+      "name": "UiDragHandle",
+      "purpose": "The grip of a row that can be put in another place. With a pointer it is dragged: bind `useReorder().handle(index)` to it (`v-bind`) and the row with `row(index)`. Without one it is a button: Up and Down move the row one place, Home and End to the ends, and the component emits `move` with `up`, `down`, `first` or `last`; the app changes its list (`moveItem`) and the handle takes focus back when the list has been redrawn. `label` is the accessible name (name the row: \"Move pattern 3\"); `hint` is read with it (\"Press Up or Down to move\"). The target is 44 px.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "hint",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        }
+      ],
+      "emits": [
+        "move"
+      ],
+      "slots": []
     }
   ]
 }

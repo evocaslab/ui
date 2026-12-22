@@ -550,6 +550,11 @@ const entries: readonly DemoPage[] = [
       "applyStoredPanelValue",
       "themePanelDefaultValue",
       "themePanelInitScript",
+      "watchStoredPanelValue",
+      "exportPanelValue",
+      "importPanelValue",
+      "readExtensionPanelValue",
+      "writeExtensionPanelValue",
       "checkContrast",
       "contrastRatio",
       "nearestPassing",
@@ -563,6 +568,11 @@ const entries: readonly DemoPage[] = [
       "applyStoredPanelValue",
       "themePanelDefaultValue",
       "themePanelInitScript",
+      "watchStoredPanelValue",
+      "exportPanelValue",
+      "importPanelValue",
+      "readExtensionPanelValue",
+      "writeExtensionPanelValue",
       "checkContrast",
       "contrastRatio",
       "nearestPassing",
@@ -1709,6 +1719,24 @@ const entries: readonly DemoPage[] = [
     a11y: [
       "Plural forms keep a message correct for screen readers too: a wrong form reads as a wrong word. Run pluralFormProblems in the i18n spec so a missing form fails a test.",
       "A quantity input should use inputmode=\"decimal\" and accept a comma and a dot; empty is a valid answer (by eye), shown as such, not as an error.",
+    ],
+  },
+  {
+    slug: "action-buttons",
+    group: "Helpers",
+    title: "UiActionButton, UiIconButton, UiDragHandle, useReorder",
+    summary:
+      "The buttons of a dense tool page: a labelled action button that is busy while its promise runs, an icon-only button with a tooltip for row actions, and a drag handle that reorders by pointer (useReorder) or by key (Up, Down, Home, End), on a shared spacing scale (spacing.css, --ui-space-1 to 8).",
+    exports: ["UiActionButton", "UiIconButton", "UiDragHandle", "useReorder", "moveItem", "moveTarget"],
+    advanced: ["useReorder", "moveItem", "moveTarget"],
+    examples: ["ActionButtonsExample.vue"],
+    keyboard: [
+      "All three are native buttons: Tab reaches them, Enter or Space acts. A busy action button is disabled until its promise settles.",
+      "UiDragHandle: Up and Down move the row one place, Home and End to the first or last; focus stays on the handle after the list is redrawn.",
+    ],
+    a11y: [
+      "UiIconButton has the row-specific name as aria-label and the tooltip as its description; targets are 44 px; danger is marked by the icon and the tip, not colour alone.",
+      "UiActionButton sets aria-busy and a spinner while working; `hint` sets aria-keyshortcuts. UiDragHandle names the row and reads its key hint; the reorder is always possible without dragging.",
     ],
   },
   {

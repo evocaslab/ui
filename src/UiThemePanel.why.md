@@ -27,6 +27,18 @@ requirements:
   - id: R7
     text: Speaks English, Ukrainian and Russian and takes single text overrides.
     test: tests/themePanel.test.ts
+  - id: R8
+    text: A file script (theme-panel-init.js) paints the remembered choice under a strict CSP and keeps following the system and other windows
+    test: tests/themePanelExtension.test.ts
+  - id: R9
+    text: Without the panel, watchStoredPanelValue keeps the page on the choice, the system scheme and other windows' changes
+    test: tests/themePanelExtension.test.ts
+  - id: R10
+    text: With extensionStorage the choice is also kept in the extension's storage, read from it and followed; Reset forgets it
+    test: tests/themePanelExtension.test.ts
+  - id: R11
+    text: With exportable the theme is exported as JSON that imports back
+    test: tests/themePanelExtension.test.ts
 a11y:
   pattern: Named region of native radio groups and colour inputs with a polite warning
   keyboard: Tab reaches each radio group once, arrows choose; Tab moves between the other controls

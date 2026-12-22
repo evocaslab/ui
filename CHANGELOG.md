@@ -8,6 +8,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiActionButton` (busy while its promise runs), `UiIconButton` (icon-only row action with a tooltip), `UiDragHandle`
+  (a grip that reorders by Up, Down, Home and End) with `useReorder`, `moveItem` and `moveTarget` for pointer drag, and
+  the spacing scale `@evocaslab/ui/spacing.css` (`--ui-space-1` to `-8`).
+- `UiThemePanel`: `extensionStorage` keeps the choice in a browser extension's storage, `exportable` adds an "Export
+  theme" button (`exportPanelValue`, `importPanelValue`); `watchStoredPanelValue` keeps a page on the choice without the
+  panel (system scheme, other windows); `@evocaslab/ui/theme-panel-init.js` is the first-paint script as a file, usable
+  under a strict content security policy.
+- `UiTabs`: the selected tab's underline and icon follow the theme accent (`--ui-primary`).
 - `UiTabs`: optional `panels` prop (default `true`; set `false` for a tab-list-only mode with no tabpanels and no
   `aria-controls`), a trailing `#end` slot beside the tab list (outside `role="tablist"`), and optional
   `UiTabItem.title` (tooltip) and `UiTabItem.badgeLabel` (screen-reader text for the badge).
