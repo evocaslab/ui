@@ -24,7 +24,10 @@ requirements:
 a11y:
   pattern: "password input with a labelled reveal button"
   keyboard: "Tab to the reveal button, Enter or Space toggles"
-consumers: ["a consumer app"]
+consumers:
+  - UiChangePasswordForm
+  - UiNewPasswordField
+  - UiStepUpDialog
 static_twin: none
 alternatives_rejected:
   - { option: "blocking paste", reason: "it breaks password managers" }

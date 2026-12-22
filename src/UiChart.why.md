@@ -1,7 +1,7 @@
 ---
 component: UiChart
 status: experimental
-since: "0.66"
+since: "0.66.0"
 why: >-
   Apps need small bar, line, scatter and time-series charts that a keyboard and screen-reader user can read, without
   each of them pulling in a chart library and rebuilding the data table and the zoom controls.
@@ -23,7 +23,8 @@ a11y:
   keyboard: >-
     Left and Right move along a series, Up and Down switch series, Home and End jump to the ends, Escape clears; on a
     time axis + and - zoom and Shift + arrows pan
-consumers: []
+consumers:
+  - demo/examples/ChartExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []

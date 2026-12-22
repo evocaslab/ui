@@ -23,7 +23,8 @@ requirements:
 a11y:
   pattern: WAI-ARIA disclosure that opens a labelled group
   keyboard: Enter or Space on the button opens or closes, Tab reaches Clear, Escape closes and focuses the button
-consumers: []
+consumers:
+  - demo/examples/ToastsExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

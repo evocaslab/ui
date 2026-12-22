@@ -25,7 +25,7 @@ usePageTitle(title, { suffix: "Demo app" });
     help-key="demo.report"
     @navigate="(crumb) => (where = crumb.to ?? '')"
   >
-    <template #actions><button type="button" @click="title = title + '!'">Rename</button></template>
+    <template #actions><button type="button" style="margin: 0" @click="title = title + '!'">Rename</button></template>
   </UiPageHeader>
   <p>Navigated to: {{ where }}. The browser tab title is now "{{ title }} – Demo app".</p>
   <!-- Ukrainian header and save texts: `app.provide(uiPageConfigKey, { text: PAGE_TEXT_UK })`. -->

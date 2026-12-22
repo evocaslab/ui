@@ -223,6 +223,8 @@ watch(hoverWide, (on) => {
 });
 
 function setMenu(next: MenuMode): void {
+  reveal.cancel();
+  peeker.cancel();
   const value = normalizeMode(next);
   prefs.set({ mode: value });
   emit("update:menu", value);
@@ -282,6 +284,8 @@ watch(
 watch(
   () => props.menu,
   (value) => {
+    reveal.cancel();
+    peeker.cancel();
     if (value !== undefined) prefs.set({ mode: normalizeMode(value) });
   },
 );

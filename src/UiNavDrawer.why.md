@@ -24,7 +24,8 @@ requirements:
 a11y:
   pattern: Off-canvas panel that makes the rest of the page inert on a phone
   keyboard: Tab stays in the panel on a phone; Escape closes
-consumers: []
+consumers:
+  - UiAppShell
 static_twin: none
 alternatives_rejected: []
 sources: []

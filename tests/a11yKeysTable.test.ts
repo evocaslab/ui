@@ -9,7 +9,7 @@ import { COVERED, NAMES_A_KEY } from "../e2e/a11yKeys";
 import { pages } from "../demo/registry";
 
 /** Key-naming lines that no Playwright or Vitest assertion covers yet (B-261205-a11y-registry-keys-walk). Lower it, never raise it. */
-const UNCOVERED_LINES = 110;
+const UNCOVERED_LINES = 99;
 
 const lines = pages.flatMap((page) => page.keyboard.map((text, index) => ({ id: `${page.slug}:${String(index)}`, text })));
 const keyLines = lines.filter((line) => NAMES_A_KEY.test(line.text));

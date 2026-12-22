@@ -24,7 +24,9 @@ requirements:
 a11y:
   pattern: Named navigation landmark of links with aria-current
   keyboard: Tab moves through the links and the action; Enter activates
-consumers: []
+consumers:
+  - UiAppShell
+  - demo/examples/TabBarExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []

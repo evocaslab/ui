@@ -18,7 +18,9 @@ requirements:
 a11y:
   pattern: A group of WAI-ARIA disclosures where at most one is open
   keyboard: As UiCollapsible; Tab moves between the triggers
-consumers: []
+consumers:
+  - UiCollapsible
+  - demo/examples/AccordionExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: making every group of sections exclusive, reason: "independent sections do not use it" }
@@ -28,3 +30,8 @@ sources:
 
 Use it when opening one section should close the others, with UiCollapsible children that have a name. Do not use it for
 sections a person may want to compare side by side.
+
+Which one: pick UiAccordion when opening one section must close the others. Pick a lone UiCollapsible for sections
+that open independently, and the `useDisclosure` composable for a trigger that is not a section header (a table row's
+detail toggle). It stays a separate component because the exclusive rule belongs to the group; UiCollapsible alone
+keeps no group state.

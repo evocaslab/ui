@@ -243,10 +243,32 @@ export { DEFAULT_THEME_TEXT, uiThemeConfigKey, useThemeText } from "./theme/them
 export type { ThemeConfig, ThemeText } from "./theme/themeText";
 export { default as UiThemeSwitch } from "./UiThemeSwitch.vue";
 export { default as UiThemePanel } from "./UiThemePanel.vue";
-export { checkContrast, contrastRatio, nearestPassing } from "./theme/themeColors";
+export { AAA_TEXT, checkContrast, contrastRatio, nearestPassing } from "./theme/themeColors";
 export type { ContrastCheck } from "./theme/themeColors";
-export { applyStoredPanelValue, DEFAULT_THEME_PANEL_KEY, defaultValue as themePanelDefaultValue, themePanelInitScript } from "./theme/themePanelState";
-export type { ThemeColors, ThemePanelDefaults, ThemePanelValue } from "./theme/themePanelState";
+export {
+  applyStoredPanelValue,
+  DEFAULT_THEME_PANEL_KEY,
+  defaultValue as themePanelDefaultValue,
+  exportPanelValue,
+  importPanelValue,
+  readExtensionPanelValue,
+  watchStoredPanelValue,
+  writeExtensionPanelValue,
+  isThemeContrast,
+  LEGACY_THEME_PANEL_KEY,
+  resolveContrast,
+  systemPrefersMoreContrast,
+  THEME_CONTRASTS,
+  themePanelInitScript,
+} from "./theme/themePanelState";
+export type { ExportedTheme, ExtensionStorageArea, ResolvedContrast, ThemeColors, ThemeContrast, ThemePanelDefaults, ThemePanelValue, ThemeSchemeValue, WatchPanelOptions } from "./theme/themePanelState";
+export { default as UiActionButton } from "./UiActionButton.vue";
+export { default as UiIconButton } from "./UiIconButton.vue";
+export { default as UiDragHandle } from "./UiDragHandle.vue";
+export { moveItem, moveTarget, useReorder } from "./reorder";
+export type { DragMove } from "./reorder";
+export { createThemeSyncStore, extensionThemeStorage } from "./theme/themeStorage";
+export type { AsyncThemeStorage, ThemeSyncStore, ThemeSyncStoreOptions } from "./theme/themeStorage";
 export { THEME_PANEL_TEXT } from "./theme/themePanelText";
 export type { ThemePanelLocale, ThemePanelText } from "./theme/themePanelText";
 export { THEME_ACCENTS, THEME_PANEL_VARS, THEME_PRESETS } from "./theme/themePresets";
@@ -310,6 +332,7 @@ export { generatePassphrase, randomIndex } from "./credentials/generatePassphras
 export type { PassphraseOptions } from "./credentials/generatePassphrase";
 export { default as UiServerOlderNotice } from "./UiServerOlderNotice.vue";
 export { default as UiTotpSetup } from "./UiTotpSetup.vue";
+export { default as UiTotpReplaceDialog } from "./UiTotpReplaceDialog.vue";
 export { default as UiSelectionBar } from "./UiSelectionBar.vue";
 export { default as UiLoadSection } from "./UiLoadSection.vue";
 export { default as UiListPager } from "./UiListPager.vue";
