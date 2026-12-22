@@ -6,12 +6,37 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Changed
+
+- `ThemePanelValue` is now `v2`: `{ mode, contrast, light, dark }`, where each scheme holds `preset`, `background`,
+  `foreground` and `accent`. The default storage key is `ui.theme-panel.v2`; a stored `v1` choice is read and migrated.
+  __Migration__: code that reads or builds the value uses the scheme blocks (`value.dark.accent`, not `value.accent`);
+  an app that passes its own `storageName` keeps it (old values under it are migrated), and one that hard-codes
+  `ui.theme-panel.v1` drops that argument.
+
 ### Added
 
 - `UiNav` section headers: with several groups the header is a muted, small, uppercase, letter-spaced label with a
   divider and spacing between sections (`--ui-nav-divider` token, `--ui-muted` colour), and a muted chevron that takes
   the full colour on hover. In the rail a thin low-contrast rule separates the sections, and each section keeps its name
   as its `aria-label`.
+- Demo page "Lists by task" (`list-pages-index`): the list pages grouped by what a reader wants to do (show rows, filter
+  and sort, save a view, export, edit in place), each with a link.
+- `UiActionButton` (busy while its promise runs), `UiIconButton` (icon-only row action with a tooltip), `UiDragHandle`
+  (a grip that reorders by Up, Down, Home and End) with `useReorder`, `moveItem` and `moveTarget` for pointer drag, and
+  the spacing scale `@evocaslab/ui/spacing.css` (`--ui-space-1` to `-8`).
+- `UiThemePanel`: `extensionStorage` keeps the choice in a browser extension's storage, `exportable` adds an "Export
+  theme" button (`exportPanelValue`, `importPanelValue`); `watchStoredPanelValue` keeps a page on the choice without the
+  panel (system scheme and contrast, other windows); `@evocaslab/ui/static/theme-init.js` (also exported as
+  `@evocaslab/ui/theme-panel-init.js`) is the first-paint script as a file, usable under a strict content security policy.
+- `UiThemePanel`: separate Light and Dark theme sections, a custom foreground, `contrast` (`default` | `strong` |
+  `system`; `strong` targets 7:1 text and 4.5:1 boundaries and follows `prefers-contrast: more`), a `preview` slot, and
+  `asyncStorage` with `createThemeSyncStore` / `extensionThemeStorage` for a store other than `localStorage`.
+- `UiTabs`: the selected tab's underline and icon follow the theme accent (`--ui-primary`).
+- `UiTabs`: optional `panels` prop (default `true`; set `false` for a tab-list-only mode with no tabpanels and no
+  `aria-controls`), a trailing `#end` slot beside the tab list (outside `role="tablist"`), and optional
+  `UiTabItem.title` (tooltip) and `UiTabItem.badgeLabel` (screen-reader text for the badge).
+
 - Charts: a line chart with several series writes each series name at its last point, in the right margin, when the name
   fits and does not overlap another label; otherwise the legend stays the only name. `UiChart` and `<ui-chart>` draw the
   same labels (`renderChart`, `ui-chart-labels` group in the SVG).
@@ -22,6 +47,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `base.css` is the reset, typography, focus ring, forced-colours and print rules, reading only those tokens.
 - `UiTooltip` `placement="end"`: the bubble sits beside the trigger, so the tooltip of a focused icon button in a stacked list
   no longer covers the next row's button.
+- Chart core `colours: "class"` option (`renderChart(spec, rows, { colours: "class" })`): series colours as
+  `ui-chart-fill-N` / `ui-chart-stroke-N` classes (defined in `static/chart.css` and the `UiChart` stylesheet) instead of
+  inline `style` attributes, so a page with a chart passes a strict CSP with no `style-src-attr 'unsafe-inline'`.
+  `<ui-chart>` redraws in class mode ([docs/static-layer.md](docs/static-layer.md#ui-chart)). The default is unchanged.
 - `static/code.css`: the code blocks of documentation sites (surface, language label, Pygments token colours, light and
   dark), used with `ui-copy`; listed in `static/manifest.json` ([docs/static-layer.md](docs/static-layer.md#codecss)).
 - `static/layout.css`: the shared layout of documentation sites (large-screen root size, page width, 70ch prose, the
@@ -32,6 +61,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `static/tokens.css`), `color-scheme` synced with `data-theme`, `.ui-scroll` / `.ui-scroll--stable` helpers, and
   `overscroll-behavior: contain` (plus `scrollbar-gutter: stable` where appropriate) on inner scroll containers. The
   scrollbar rules are page-wide for an app that imports the theme switch or the app shell.
+
+### Changed
+
+- `UiNavFooter` / `UiAppShell`: the sidebar menu mode switcher now pairs a one-click collapse/expand toggle with a mode
+  picker (icons, short descriptions, active highlight, arrow-key navigation, click-outside dismissal, and hiding
+  `Hover` on touch-only `(hover: none)` devices), and `UiAppShell` transitions rail width and peek states smoothly
+  while cancelling stale hover timers on mode changes.
 
 ### Security
 
@@ -52,6 +88,23 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `createBackendCall`, `parseTime` and `parseChangelog` no longer slow down on very long runs of slashes or spaces (CodeQL ReDoS alerts).
 - `UiTabs`: below 560 px the tab list stays on one horizontally scrollable row instead of stacking vertically, and
   scrolls the list horizontally to keep the selected tab visible.
+- `UiBusyOverlay` and `UiLogoLoader` keep their `role="status"` region in the page and fill it afterwards, so a screen
+  reader that skips a region inserted with its text still announces them (the busy cover itself is now `aria-hidden`).
+- `UiToastHost`: the pointer leaving a toast no longer resumes its auto-dismiss clock while keyboard focus is still on
+  it; an identical push to a paused toast refills its time without starting the clock. Closing or acting on a focused
+  toast, `UiBanner` Dismiss, `UiErrorSnack` Close and `UiStaleTabNotice` Dismiss move focus to the next control instead
+  of dropping it on the page body (new `keepFocusAfterRemoval` helper, internal).
+- `UiReadinessNotice` keeps its `role="status"` region in the page while the list is empty. `UiStaleTabNotice` default
+  texts come from the shell texts (new `staleTabMessage`; `refresh` and `bannerDismiss` are reused), props still win.
+- `UiRowActions` shows a destructive link action in the danger colour inline (it did so only for buttons and in the
+  menu); `UiListView` card actions get the same danger style. `UiErrorPage`: the doc comment now says the `actions`
+  slot adds to the buttons (use `actions: []` to replace them).
+- `UiUserMenu` no longer sets `aria-haspopup="dialog"` on its button: the panel is a disclosure group, not a dialog.
+- `UiStepUpDialog` preselects the first method that can work (never an unsupported passkey) and moves the choice when
+  `methods` changes.
+- `UiDateTimeField` (split mode, the default) now passes `disabled` and `required` to both inputs; `UiDateTimeField`'s
+  "(time)" label and `UiTimeField`'s default invalid text come from new shell texts `dateTimeTimePart` and `timeInvalid`
+  (English and Ukrainian), so an app that translates the shell texts gets them translated.
 
 ## [0.73.0] - 2026-12-18
 

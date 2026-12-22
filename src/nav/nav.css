@@ -89,14 +89,44 @@
 .ui-nav-footer__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The mode chooser opens upward over the page; the foot's own box does not grow. */
 .ui-nav-footer__modes { position: relative; }
-.ui-nav-footer__chooser {
-  position: absolute; inset-block-end: 100%; inset-inline-start: 0; z-index: 5; min-width: 11rem; display: flex; flex-direction: column;
-  padding: 0.25rem; border: 1px solid var(--ui-shell-border-color, color-mix(in srgb, currentColor 22%, transparent)); border-radius: var(--ui-nav-radius, 6px);
-  background: Canvas; color: CanvasText; box-shadow: var(--ui-shadow-overlay, 0 0 24px rgb(0 0 0 / 30%));
+.ui-nav-footer__mode-bar { display: flex; align-items: center; gap: 0.25rem; }
+.ui-nav-footer--collapsed .ui-nav-footer__mode-bar { flex-direction: column; align-items: stretch; }
+.ui-nav-footer__mode-bar .ui-nav-footer__row--grow { flex: 1; min-width: 0; }
+.ui-nav-footer .ui-nav-footer__mode-trigger {
+  flex: none; display: inline-grid; place-items: center; width: 44px; min-height: 44px; padding: 0; border: 0;
+  border-radius: var(--ui-nav-radius, 6px); background: none; color: inherit; cursor: pointer;
 }
-.ui-nav-footer__choice { display: flex; align-items: center; gap: 0.75rem; min-height: 44px; padding: 0 0.75rem; border-radius: var(--ui-nav-radius, 6px); font-size: 0.875rem; cursor: pointer; }
+.ui-nav-footer--collapsed .ui-nav-footer__mode-trigger { width: 100%; }
+.ui-nav-footer__mode-trigger:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.ui-nav-footer__mode-trigger:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); }
+.ui-nav-footer__chevron { transition: transform 0.15s ease; }
+.ui-nav-footer__chevron--open { transform: rotate(180deg); }
+.ui-nav-footer__chooser {
+  position: absolute; inset-block-end: 100%; inset-inline-start: 0; z-index: 50; margin-block-end: 0.25rem;
+  min-width: 14.5rem; max-width: min(17.5rem, calc(100vw - 1.5rem)); display: flex; flex-direction: column; gap: 0.125rem;
+  padding: 0.25rem; border: 1px solid var(--ui-shell-border-color, color-mix(in srgb, currentColor 22%, transparent)); border-radius: var(--ui-card-radius, 8px);
+  background: Canvas; color: CanvasText; box-shadow: var(--ui-shadow-overlay, 0 0 24px rgb(0 0 0 / 30%));
+  animation: ui-nav-chooser-in 0.12s ease-out;
+}
+.ui-shell--end .ui-nav-footer__chooser { inset-inline-start: auto; inset-inline-end: 0; }
+@keyframes ui-nav-chooser-in { from { opacity: 0; transform: translateY(0.25rem); } }
+.ui-nav-footer .ui-nav-footer__choice {
+  display: flex; align-items: center; gap: 0.625rem; width: 100%; min-height: 44px; padding: 0.45rem 0.625rem; border: 0;
+  border-radius: var(--ui-nav-radius, 6px); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
 .ui-nav-footer__choice:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
-.ui-nav-footer__choice:has(:focus-visible) { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); }
-@media (forced-colors: active) { .ui-nav-footer__chooser { border-color: CanvasText; } }
+.ui-nav-footer__choice--active { background: color-mix(in srgb, currentColor 12%, transparent); font-weight: 600; }
+.ui-nav-footer__choice--active:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+.ui-nav-footer__choice:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); }
+.ui-nav-footer__choice-icon { flex: none; opacity: 0.85; }
+.ui-nav-footer__choice-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.ui-nav-footer__choice-label { font-size: 0.875rem; line-height: 1.25; }
+.ui-nav-footer__choice-desc { font-size: 0.75rem; font-weight: 400; opacity: 0.75; line-height: 1.25; }
+.ui-nav-footer__choice-check { flex: none; width: 1.125rem; height: 1.125rem; }
+@media (forced-colors: active) {
+  .ui-nav-footer__chooser { border-color: CanvasText; }
+  .ui-nav-footer__choice[aria-checked="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+}
+@media (prefers-reduced-motion: reduce) { .ui-nav-footer__chevron { transition: none; } .ui-nav-footer__chooser { animation: none; } }
 .ui-nav-footer--collapsed .ui-nav-footer__row { justify-content: center; padding: 0; }
 .ui-nav-footer--collapsed .ui-nav-footer__flip { transform: scaleX(-1); }
