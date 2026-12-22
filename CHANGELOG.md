@@ -16,6 +16,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   panel (system scheme, other windows); `@evocaslab/ui/theme-panel-init.js` is the first-paint script as a file, usable
   under a strict content security policy.
 - `UiTabs`: the selected tab's underline and icon follow the theme accent (`--ui-primary`).
+- `UiTabs`: optional `panels` prop (default `true`; set `false` for a tab-list-only mode with no tabpanels and no
+  `aria-controls`), a trailing `#end` slot beside the tab list (outside `role="tablist"`), and optional
+  `UiTabItem.title` (tooltip) and `UiTabItem.badgeLabel` (screen-reader text for the badge).
+
 - Charts: a line chart with several series writes each series name at its last point, in the right margin, when the name
   fits and does not overlap another label; otherwise the legend stays the only name. `UiChart` and `<ui-chart>` draw the
   same labels (`renderChart`, `ui-chart-labels` group in the SVG).

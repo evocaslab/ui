@@ -943,7 +943,7 @@ Tabs that switch a view of one page (the WAI-ARIA tabs pattern): icon, label and
 
 ### UiTabs
 
-Tabs that switch a view of one page (never navigation: a tab has no path or permission of its own). The WAI-ARIA tabs pattern: `role="tablist"`, `tab`, `tabpanel`, `aria-selected`, `aria-controls`, `aria-labelledby`, a roving `tabindex`. Click selects; the arrow keys (wrapping), Home and End move focus and select at once (automatic activation); Tab leaves the list for the panel. Bind the selected id with `v-model`; `useTabQuery` keeps it in the address (`?tab=`). A tab has an `id`, a `label`, an optional MDI `icon` path and an optional `badge` (a count or "recommended"). Panels: a slot per tab id (`#<id>`), else the scoped `default` slot `{ id }`. Only the selected panel renders content; `keep` renders them all and hides the others, so a form keeps its input across tabs. Under 560 px the tab list stacks vertically (full-width rows), like the client report. `label` names the list for screen readers.
+Tabs that switch a view of one page (never navigation: a tab has no path or permission of its own). The WAI-ARIA tabs pattern: `role="tablist"`, `tab`, `tabpanel`, `aria-selected`, `aria-controls`, `aria-labelledby`, a roving `tabindex`. Click selects; the arrow keys (wrapping), Home and End move focus and select at once (automatic activation); Tab leaves the list for the panel. Bind the selected id with `v-model`; `useTabQuery` keeps it in the address (`?tab=`). A tab has an `id`, a `label`, an optional MDI `icon` path and an optional `badge` (a count or "recommended") with an optional `badgeLabel` for screen readers, and an optional `title` tooltip. Panels: a slot per tab id (`#<id>`), else the scoped `default` slot `{ id }`. Only the selected panel renders content; `keep` renders them all and hides the others, so a form keeps its input across tabs. Set `panels` to `false` for a tab-list-only mode when the panels live in the parent (no tabpanels are rendered and `aria-controls` is omitted). Use the `#end` slot for trailing controls in the tab row (outside `role="tablist"`). Below 560 px the tab list stays on one horizontally scrollable row and keeps the selected tab visible. `label` names the list for screen readers.
 
 Usage: `<UiTabs>` (demo page: [UiTabs, useTabQuery](examples.md#uitabs-usetabquery)).
 
@@ -962,7 +962,8 @@ Requirements (each proved by a test):
 - R4: With keep every panel keeps its content and the others are hidden (`tests/tabs.test.ts`)
 - R5: Two tab lists on one page get distinct ids (`tests/tabs.test.ts`)
 - R6: Other keys and arrows with a modifier are left alone (`tests/tabs.test.ts`)
-- R7: The selected tab's underline and icon follow the theme accent (--ui-primary), else Vuetify's primary (`tests/themePanelExtension.test.ts`)
+- R7: With panels off no tabpanel is rendered and no tab points at one (`tests/tabs.test.ts`)
+- R8: The selected tab's underline and icon follow the theme accent (--ui-primary), else Vuetify's primary (`tests/themePanelExtension.test.ts`)
 
 Accessibility: WAI-ARIA tabs with automatic activation; keyboard: Arrow keys, Home and End move and select; Tab leaves the list for the panel.
 
@@ -978,11 +979,12 @@ Rejected alternatives:
 | `keep` | `boolean` | `false` |  |
 | `busy` | `boolean` | `false` |  |
 | `tablist-class` | `string` |  |  |
+| `panels` | `boolean` | `true` |  |
 | `model-value` | `string` |  | yes |
 
 Events: `update:modelValue`
 
-Slots: `tab.id`, `default`
+Slots: `end`, `tab.id`, `default`
 
 Keyboard:
 
