@@ -211,7 +211,7 @@
 .ui-busy { position: relative; }
 .ui-busy__cover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, Canvas 75%, transparent); color: CanvasText; font-weight: 600; }
 /* A solid backing: on a short region the label sits on the content's own line. */
-.ui-busy__label { padding: 0.125rem 0.75rem; border: 1px solid GrayText; border-radius: 0.375rem; background: Canvas; }
+.ui-busy__label { padding: 0.125rem 0.75rem; border: 1px solid GrayText; border-radius: var(--ui-control-radius, 0.375rem); background: Canvas; }
 
 .ui-newpw { display: grid; gap: 0.75rem; }
 .ui-newpw__rules { font-size: 0.875rem; }

@@ -34,6 +34,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Nested radii (B-261201-ui-nested-radius-tokens, slice 2): tokens `--ui-inner-radius-min`, `--ui-card-padding` and
+  `--ui-card-border-width`; the `UiCollapsible` card header and the confirm dialog buttons take the concentric radius
+  (the dialog buttons now sit on the 0.25rem floor); `DESIGN.md` names the pattern; the demo shows tight and roomy padding.
 - `UiTotpReplaceDialog`: dialog to replace the active authenticator app in one step without removing the old one first
   (`UiFormDialog` + `UiTotpSetup` in `bare` mode); emits `submit` (6 digits) and `cancel` once on Cancel, Esc or
   close, and states that the current authenticator keeps working until confirmed.

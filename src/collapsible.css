@@ -90,14 +90,19 @@
 }
 
 /* Variants; colours follow the text colour, so they work in light and dark. */
-.ui-collapsible--card { border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: var(--ui-card-radius, 8px); overflow: hidden; }
+.ui-collapsible--card { border: var(--ui-card-border-width, 1px) solid color-mix(in srgb, currentColor 30%, transparent); border-radius: var(--ui-card-radius, 8px); overflow: hidden; }
+/* Concentric corners (DESIGN.md "Elevation and shapes"): the header sits flush in the border, so its padding is 0px. */
+.ui-collapsible--card .ui-collapsible__trigger {
+  border-radius: max(var(--ui-inner-radius-min, 0.25rem), calc(var(--ui-card-radius, 8px) - 0px - var(--ui-card-border-width, 1px)));
+}
+.ui-collapsible--card .ui-collapsible__trigger[aria-expanded="true"] { border-end-start-radius: 0; border-end-end-radius: 0; }
 .ui-collapsible--card > .ui-collapsible__head .ui-collapsible__trigger { background: color-mix(in srgb, currentColor 6%, transparent); font-weight: 600; }
 .ui-collapsible--card > .ui-collapsible__head .ui-collapsible__trigger:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 /* Card with actions: the tint moves to the whole bar, so the actions sit on the same header background. */
 .ui-collapsible--card > .ui-collapsible__bar { background: color-mix(in srgb, currentColor 6%, transparent); padding-inline-end: 0.5rem; }
 .ui-collapsible--card > .ui-collapsible__bar > .ui-collapsible__head .ui-collapsible__trigger { background: none; font-weight: 600; }
 .ui-collapsible--card > .ui-collapsible__bar > .ui-collapsible__head .ui-collapsible__trigger:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
-.ui-collapsible--card .ui-collapsible__body { padding: 0.75rem; }
+.ui-collapsible--card .ui-collapsible__body { padding: var(--ui-card-padding, 0.75rem); }
 .ui-collapsible--link > .ui-collapsible__bar > .ui-collapsible__head .ui-collapsible__trigger,
 .ui-collapsible--link > .ui-collapsible__head .ui-collapsible__trigger { width: auto; padding-inline: 0; justify-content: flex-start; text-decoration: underline; text-underline-offset: 0.2em; }
 .ui-collapsible--link .ui-collapsible__body { padding-block: 0.25rem; }
