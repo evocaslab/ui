@@ -55,8 +55,8 @@ radii in one view. A rounded child inside a rounded box takes the concentric rad
 never below a floor: `max(var(--ui-inner-radius-min), calc(var(--ui-card-radius) - var(--ui-card-padding) - var(--ui-card-border-width)))`
 (units on every zero, so write `0px`). Tokens: `--ui-inner-radius-min` (0.25rem), `--ui-card-padding` (0.75rem),
 `--ui-card-border-width` (1px); a component that pads differently sets `--ui-card-padding` on its own box (the
-confirm dialog sets 1rem, which lands on the floor). Used by the `UiCollapsible` card header and the confirm dialog
-buttons; the CollapsibleExample demo shows tight and roomy padding. The CSS keyword for this (csswg-drafts#7707)
+confirm dialog sets 1rem, which lands on the floor). Used by the `UiCollapsible` card header, the confirm dialog
+buttons, the buttons in a list card and the settings card save button (which therefore does not take `--ui-button-radius`); the CollapsibleExample demo shows tight and roomy padding. The CSS keyword for this (csswg-drafts#7707)
 replaces the formula when it ships; a pill (999px) or a circle (50%) is a shape, not a nested corner, and stays as is. The count of
 literal radii in `src/` only goes down (`tests/radiusLiterals.test.ts`). Floating parts take their shadow from a variable too: `--ui-shadow-raised` (tooltips, help hints,
 toasts, the tab bar's action button) and `--ui-shadow-overlay` (menus, sheets, the drawer); `--ui-scrim` dims the page
