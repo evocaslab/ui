@@ -97,6 +97,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `copyText` / `UiCopyButton`: the plain-http textarea fallback now copies from a button inside a modal `<dialog>` (the
+  textarea goes into the dialog, since everything outside a modal is inert).
 - List bulk-action bar (`UiListToolbar`, rows selected): its buttons are 40 px like the toolbar's controls (were 36 px), and
   the bar takes the toolbar groups' 8 px corners and softer border.
 - List toolbar: a selected layout button (`Cards`) and the disabled default-view star of Saved views no longer lose their

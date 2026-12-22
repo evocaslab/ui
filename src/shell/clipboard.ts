@@ -22,7 +22,8 @@ function copyWithTextarea(text: string): boolean {
   area.setAttribute("readonly", "");
   area.setAttribute("aria-hidden", "true");
   area.style.cssText = "position:fixed;top:0;left:0;opacity:0";
-  document.body.append(area);
+  // Inside a modal <dialog> everything outside it is inert, so the textarea goes into the open dialog.
+  (focused?.closest("dialog") ?? document.body).append(area);
   try {
     area.select();
     return typeof document.execCommand === "function" && document.execCommand("copy");
