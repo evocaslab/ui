@@ -1262,7 +1262,7 @@ Page build, server build and API revision kept apart, a poll that notices a new 
 
 ### UiVersionInfo
 
-Which build runs where: the `page` (the code this tab loaded), the `server` and the `api` revision, each its own row with version, build and date. The API is a separate contract and is never compared with the page. When the page and the server differ the row says so in words ("Differs from the server"), not by colour.
+Which build runs where: the `page` (the code this tab loaded), the `server` and the `api` revision, each its own row with version, build and date. The API is a separate contract and is never compared with the page. When the page and the server differ the row says so in words ("Differs from the server"), not by colour. A `date` that is an ISO date-time shows with its zone name and age, in `timeZone` (default: the viewer's) and `locale` (default: the page's).
 
 Usage: `<UiVersionInfo>` (demo page: [UiVersionInfo, UiUpdatePrompt, UiWhatsNew, useUpdateCheck](examples.md#uiversioninfo-uiupdateprompt-uiwhatsnew-useupdatecheck)).
 
@@ -1278,6 +1278,7 @@ Requirements (each proved by a test):
 - R1: Shows page, server and API as separate rows with version and build. (`tests/shell.test.ts`)
 - R2: Says in words whether the page matches the server, also for two builds of one version. (`tests/shell.test.ts`)
 - R3: The API revision is never compared with the page. (`tests/shell.test.ts`)
+- R4: A date-time shows with its zone name and age; a day or other text is shown unchanged. (`tests/versionDate.test.ts`)
 
 Accessibility: Labelled section with a description list; a difference is text, not colour; keyboard: No controls of its own.
 
@@ -1290,6 +1291,8 @@ Rejected alternatives:
 | `page` | `VersionDetail \| undefined` |  |  |
 | `server` | `VersionDetail \| undefined` |  |  |
 | `api` | `VersionDetail \| undefined` |  |  |
+| `locale` | `string \| undefined` |  |  |
+| `time-zone` | `string \| undefined` |  |  |
 
 ### UiUpdatePrompt
 
@@ -3774,6 +3777,7 @@ Rejected alternatives:
 | `source` | `ProblemReportSource \| undefined` |  |  |
 | `changelog` | `readonly ChangelogEntry[] \| undefined` |  |  |
 | `app-id` | `string \| undefined` |  |  |
+| `time-zone` | `string \| undefined` |  |  |
 | `model-value` | `boolean` | `false` | yes |
 
 Events: `report`, `update:modelValue`
@@ -3825,6 +3829,7 @@ Rejected alternatives:
 | `source` | `ProblemReportSource \| undefined` |  |  |
 | `changelog` | `readonly ChangelogEntry[] \| undefined` |  |  |
 | `app-id` | `string \| undefined` |  |  |
+| `time-zone` | `string \| undefined` |  |  |
 
 Events: `report`
 
