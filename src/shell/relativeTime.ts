@@ -1,4 +1,4 @@
-import { getCurrentScope, onScopeDispose, ref, type Ref } from "vue";
+import { getCurrentScope, onScopeDispose, ref, type InjectionKey, type Ref } from "vue";
 
 const STEPS: readonly (readonly [Intl.RelativeTimeFormatUnit, number])[] = [
   ["year", 365 * 86_400],
@@ -46,15 +46,25 @@ export function daysFromToday(value: string, now: number = Date.now()): number {
   return Math.round((dayOnlyDate(value).getTime() - todayUtc) / 86_400_000);
 }
 
-/** "12 Oct" (the year is added when it is not the year of `now`); a day-only value is formatted as its own day in any zone. */
-export function shortDate(value: Date | string | number, locale: string | undefined, now: number = Date.now()): string {
+/** "12 Oct" (the year is added when it is not the year of `now`) in `timeZone` (an IANA name; default the viewer's own); a day-only value is formatted as its own day in any zone. */
+export function shortDate(value: Date | string | number, locale: string | undefined, now: number = Date.now(), timeZone?: string): string {
   const dayOnly = isDayOnly(value);
   const date = dayOnly ? dayOnlyDate(value) : toInstant(value);
-  const timeZone = dayOnly ? "UTC" : undefined;
-  const year = date.toLocaleDateString("en", { year: "numeric", timeZone });
-  const thisYear = new Date(now).toLocaleDateString("en", { year: "numeric" });
-  return date.toLocaleDateString(locale, { day: "numeric", month: "short", ...(year === thisYear ? {} : { year: "numeric" }), timeZone });
+  const zone = dayOnly ? "UTC" : timeZone;
+  const year = date.toLocaleDateString("en", { year: "numeric", timeZone: zone });
+  const thisYear = new Date(now).toLocaleDateString("en", { year: "numeric", timeZone: dayOnly ? undefined : timeZone });
+  return date.toLocaleDateString(locale, { day: "numeric", month: "short", ...(year === thisYear ? {} : { year: "numeric" }), timeZone: zone });
 }
+
+/** App-wide defaults of `UiRelativeTime` (`provide(uiRelativeTimeDefaultsKey, {...})` once); a prop of one component wins. */
+export interface RelativeTimeDefaults {
+  locale?: string | undefined;
+  timeZone?: string | undefined;
+  absoluteAfterDays?: number | undefined;
+  empty?: string | undefined;
+}
+
+export const uiRelativeTimeDefaultsKey: InjectionKey<RelativeTimeDefaults> = Symbol("uiRelativeTimeDefaults");
 
 /** `Date.now()` as a ref that refreshes every `intervalMs` (default a minute), so "5 minutes ago" keeps ageing; the timer goes with the scope. */
 export function useNow(intervalMs = 60_000): Ref<number> {
