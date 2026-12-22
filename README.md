@@ -35,7 +35,7 @@ For example, dropping in `UiThemeSwitch` and `UiDataTable` gives an app a workin
 A git dependency pinned to an exact tag, never a range or a branch (the lockfile diff is the upgrade):
 
 ```bash
-pnpm add github:evocaslab/ui#v0.73.0
+pnpm add github:evocaslab/ui#v0.74.0
 ```
 
 First steps (setup, a first component, upgrading): [getting started](https://docs.evocaslab.com/ui/#/getting-started)

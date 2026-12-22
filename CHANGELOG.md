@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.74.0] - 2026-12-22
+
 ### Changed
 
 - `ThemePanelValue` is now `v2`: `{ mode, contrast, light, dark }`, where each scheme holds `preset`, `background`,

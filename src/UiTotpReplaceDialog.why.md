@@ -1,7 +1,7 @@
 ---
 component: UiTotpReplaceDialog
 status: stable
-since: "0.73.0"
+since: "0.74.0"
 why: >-
   Switching authenticator apps used to require removing the existing one first, which is blocked when it is the only
   second factor and otherwise leaves a gap without 2FA; this dialog collects a code from the new authenticator while
