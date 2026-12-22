@@ -48,6 +48,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (
         r"^src/(lists/|UiList|UiDataTable|UiFiltersPanel|UiSavedViewsMenu|UiManageViewsDialog|UiColumnsMenu|UiViewMenu)",
         (
+            "list-bulk-bar",
             "manage-views",
             "list-phone",
             "list-toolbar",
