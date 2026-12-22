@@ -20,6 +20,11 @@ q-e2e:
 q-e2e-full:
     uv run --script scripts/quality/e2e.py full
 
+# Every screenshot spec in the pinned browser image; `--update-snapshots` there rewrites the baselines
+[group('quality')]
+q-shots *args:
+    scripts/quality/pw-image.sh pnpm exec playwright test $(grep -l toHaveScreenshot e2e/*.spec.ts) {{ args }}
+
 # The quarantined browser specs (flaky ones, left out of the landing set); never fails
 [group('quality')]
 q-e2e-quarantine:

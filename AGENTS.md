@@ -41,8 +41,9 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
   `just q-e2e-full` the whole suite.
 - The browser is the pinned image in `e2e/playwright-image.env` (digest, version = `@playwright/test`), here through
   `scripts/quality/pw-image.sh` (Docker; `UI_E2E_BROWSER=host` skips it) and in CI as the job container. Screenshot
-  baselines are made only there: regenerate with `scripts/quality/pw-image.sh pnpm exec playwright test <specs>
-  --update-snapshots`, never with a host browser. Bump version, digest and `check.yml` together
+  baselines are made only there: `just q-shots` checks every screenshot spec, `just q-shots --update-snapshots`
+  regenerates them (some specs only: `scripts/quality/pw-image.sh pnpm exec playwright test <specs>
+  --update-snapshots`), never with a host browser. Bump version, digest and `check.yml` together
   (`tests/playwrightImage.test.ts` checks them).
 - The full suite does not block a landing; it blocks the release. The release accepts a `just q-e2e-full` record of the
   same tree, or a `check.yml` run of the same commit with every `e2e` leg green. No record is not a pass; for a commit
@@ -319,10 +320,11 @@ Short binding versions of three HQ practices.
 - A new field or text on a demo page can drift a second visual test that shows the same page (the form-fields change
   broke the "filled variants" shots, found only by CI): after a demo-page change, run `visual.spec.ts` with the page's
   slug as a plain `--grep` (not only `'<slug> matches'`) and regenerate every shot that fails.
-- `pins-phone`, `shell-matrix` and the "filled variants" shots are drawn with Chromium's own `sans-serif`, which must be
-  Liberation Sans (`fonts-liberation`, as on the CI image); `e2e/baseline-font.ts` fails them with that message. Install
-  the package, never regenerate these baselines in another font. `fc-match` does not show what Chromium picks: ask it
-  (`CSS.getPlatformFontsForNode`).
+- After a change to `demo/src/DemoPage.vue`, run `pins-phone.spec.ts` and `shell-matrix.spec.ts`: they shoot one element
+  of a demo page. An element shot goes through `snapToWholePixel` (`e2e/pin.ts`: pinned font, whole-pixel position), so
+  content added above the element does not move its rows.
+- Screenshot text is drawn with the font `e2e/visual.css` carries, never one installed on the host; a shot that is
+  measured before it is taken adds that file to the page first.
 - A test that renders a generic component (`UiDataTable`, `generic="T"`) through `h()` gets `T = unknown` and fails
   vue-tsc: write that consumer as a small SFC fixture under `tests/fixtures/` (the template infers `T`), never a cast.
   To fake the clipboard, define only `navigator.clipboard` (`Object.defineProperty`, removed in `afterEach`): a

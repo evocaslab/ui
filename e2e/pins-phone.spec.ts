@@ -2,7 +2,7 @@
 // list; at 1024 px the chips stay. jsdom has no layout or media queries, so the boxes are measured here.
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectBaselineFont, fontPin, snapToWholePixel } from "./baseline-font";
+import { fontPin, snapToWholePixel } from "./pin";
 import { openStyled } from "./styled";
 
 async function open(page: Page, width: number): Promise<void> {
@@ -27,7 +27,6 @@ for (const scheme of ["light", "dark"] as const) {
       const box = await list.boundingBox();
       expect((box?.x ?? -1) + (box?.width ?? 0)).toBeLessThanOrEqual(360);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-      await expectBaselineFont(page);
       await snapToWholePixel(bar);
       await expect(bar).toHaveScreenshot(`pins-phone-${scheme}.png`, { maxDiffPixelRatio: 0.01, stylePath: fontPin });
     });
@@ -36,7 +35,6 @@ for (const scheme of ["light", "dark"] as const) {
       await open(page, 768);
       await expect(page.locator(".ui-pins__collapse-btn")).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
-      await expectBaselineFont(page);
       const bar = page.locator(".ui-pins").first();
       await snapToWholePixel(bar);
       await expect(bar).toHaveScreenshot(`pins-tablet-${scheme}.png`, { maxDiffPixelRatio: 0.01, stylePath: fontPin });
