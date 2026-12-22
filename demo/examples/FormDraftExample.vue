@@ -27,10 +27,10 @@ onBeforeUnmount(() => clearTimeout(timer));
     <p v-if="restored">Your earlier draft was restored. Reload the page: typed text stays until you close the form.</p>
     <v-text-field v-model="form.name" label="Name" @update:model-value="changed" />
     <v-text-field v-model="form.note" label="Note" @update:model-value="changed" />
-    <v-btn type="submit" color="primary" variant="flat">Save and close</v-btn>
+    <v-btn type="submit" color="primary" variant="flat" class="me-2">Save and close</v-btn>
     <v-btn @click="open = false">Cancel</v-btn>
   </form>
   <p v-else>Closed: the draft is gone.</p>
   <!-- On sign-out call clearFormDrafts() so the next person never sees the last one's work. -->
-  <v-btn variant="text" @click="clearFormDrafts()">Simulate sign-out</v-btn>
+  <div class="mt-2"><v-btn variant="text" @click="clearFormDrafts()">Simulate sign-out</v-btn></div>
 </template>

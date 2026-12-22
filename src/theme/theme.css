@@ -77,9 +77,10 @@
   .ui-choice__segment:has(input:checked) { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
 }
 
-/* Narrow screens: icon only; the text stays in the DOM as the accessible name */
+/* Narrow screens: icon only; the text stays in the DOM as the accessible name. A segment without an icon keeps its
+   text, or it would be blank. */
 @media (max-width: 30rem) {
-  .ui-choice:not(.ui-choice--flags) .ui-choice__segtext { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .ui-choice:not(.ui-choice--flags) .ui-choice__icon ~ .ui-choice__segtext { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
   .ui-choice__segment { padding: 0 0.5rem; }
   .ui-choice__segment .ui-choice__check { display: none !important; }
 }

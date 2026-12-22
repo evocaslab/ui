@@ -23,6 +23,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- Spacing and alignment faults found on the demo pages: the date and time parts of `UiDateTimeField` no longer touch;
+  segmented choices without icons (`UiLanguageSwitch`) keep their text on a narrow screen instead of going blank;
+  Layout and Layout options are two toolbar groups with a gap on a wide screen, and `UiViewMenu` used outside a list
+  toolbar keeps its gaps; an extra link on `UiErrorPage` sits on the buttons' centre line; "Got it" in `UiWhatsNew`
+  has space above it; the version flag no longer breaks across two lines. In the demo, the plain-button style no
+  longer reaches any button with a `ui-` class.
 - `UiBusyOverlay`: the label has a solid backing, so it stays readable over a line of content on a short region.
 - `UiAuditLog`: a time stays on one line on a phone instead of breaking one word per line.
 
@@ -91,6 +97,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- List bulk-action bar (`UiListToolbar`, rows selected): its buttons are 40 px like the toolbar's controls (were 36 px), and
+  the bar takes the toolbar groups' 8 px corners and softer border.
 - List toolbar: a selected layout button (`Cards`) and the disabled default-view star of Saved views no longer lose their
   text colour to an app's own `button:disabled` / `button[aria-pressed]` rule (near-black on a dark ground, or an invisible
   star); both keep the page's text colour, a disabled `.ui-list__btn` is dimmed by `--ui-list-disabled-opacity` (default
