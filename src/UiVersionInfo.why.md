@@ -18,7 +18,10 @@ requirements:
 a11y:
   pattern: Labelled section with a description list; a difference is text, not colour
   keyboard: No controls of its own
-consumers: []
+consumers:
+  - UiAboutDialog
+  - UiAboutPanel
+  - UiUserMenu
 static_twin: none
 alternatives_rejected:
   - { option: comparing the API revision with the page, reason: "the API is a separate contract with its own numbering" }

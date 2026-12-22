@@ -109,6 +109,7 @@ function escape(event: KeyboardEvent): void {
       <a
         v-if="action.href !== undefined && !off(action)"
         class="ui-list__btn"
+        :class="{ 'ui-list__btn--danger': action.destructive }"
         :href="action.href"
         :target="newTab(action.href) ? '_blank' : undefined"
         :rel="newTab(action.href) ? 'noopener noreferrer' : undefined"

@@ -20,11 +20,12 @@ requirements:
     test: tests/manageViewsDialog.test.ts
   - id: R5
     text: Another user's view is never overwritten and never becomes the default by itself; order and copies are the user's.
-    test: tests/manageViews.test.ts
+    test: tests/manageViewsDialog.test.ts
 a11y:
   pattern: Modal dialog with a list; every reorder is a button, so nothing needs dragging
   keyboard: Tab between the actions, Enter or Space presses them, Enter saves a new name, Escape cancels it or closes the dialog
-consumers: []
+consumers:
+  - UiSavedViewsMenu
 static_twin: none
 alternatives_rejected:
   - option: Drag to reorder alone

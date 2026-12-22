@@ -73,12 +73,14 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/UiQuantityField", ("quantity-field",)),
     (r"^src/(map/|UiMap|UiPointPicker|UiAddressSearch|forms/addressSearch)|^demo/data/tiles", ("map-picker",)),
     (r"^src/(UiHelpHint|helpHint|helpMedia)", ("help-hint-media",)),
+    (r"^src/(UiAuditLog|auditLog)", ("audit-log-phone",)),
     (r"^src/(UiPin|pin)", ("pins-phone",)),
     (r"^src/UiZoomBox", ("zoom-box",)),
     (r"^src/(UiContext|contextActions)", ("context-actions",)),
     (r"^src/(UiCollapsible|collapsible)", ("collapsible-align",)),
     (r"^demo/(highlight|src/CodeBlock)", ("code-highlight",)),
     (r"^demo/(src/|registry|search|catalog)", ("docs-nav", "site-header", "example-popups")),
+    (r"^demo/(src/App\.vue|examples/(FieldRules|ListEngine|Theme|UrlState)Example)", ("demo-plain-inputs",)),
 )
 
 # Pages of the slow `visual` suite that show a release's own data (CHANGELOG.md, the package version): a changed path

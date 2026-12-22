@@ -21,7 +21,9 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG modal dialog, error in an alert region
   keyboard: Enter or Ctrl+Enter submits, Escape cancels
-consumers: ["a consumer app"]
+consumers:
+  - UiStepUpDialog
+  - UiTotpSetup
 static_twin: none
 alternatives_rejected: []
 sources:

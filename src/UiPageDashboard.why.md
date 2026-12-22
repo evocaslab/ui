@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: Page heading with status and alert regions for the states
   keyboard: Native controls in reading order
-consumers: []
+consumers:
+  - demo/examples/PageTemplatesExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: a widget framework that loads data, reason: "templates are layout and states only; any card fits the grid" }

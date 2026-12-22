@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: Form with a described image, a copy button and a labelled code field
   keyboard: Enter in the code field confirms; Tab reaches the copy button
-consumers: [a consumer app]
+consumers:
+  - UiTotpEnrol
 static_twin: none
 alternatives_rejected:
   - { option: inserting the server SVG as HTML, reason: "an image never runs scripts" }

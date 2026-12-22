@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: The ARIA combobox with a listbox popup, focus kept in the input, and a status line
   keyboard: Up and Down move, Enter takes or retries, Escape closes then clears
-consumers: []
+consumers:
+  - demo/examples/AddressSearchExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: a built-in geocoder, reason: "each service has its own terms, rate limits and key" }

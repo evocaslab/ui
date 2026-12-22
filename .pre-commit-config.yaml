@@ -145,6 +145,13 @@ repos:
         language: system
         files: ^(CHANGELOG\.md|scripts/release/check_changelog_tags\.py)$
         pass_filenames: false
+    -   id: release-version
+        # README install line, package.json version and the newest vX.Y.Z tag agree (a release in preparation passes).
+        name: release version matches README and tags
+        entry: uv run --script scripts/release/check_release_version.py
+        language: system
+        files: ^(README\.md|package\.json|scripts/release/check_release_version\.py)$
+        pass_filenames: false
     -   id: gate-integrity-tests
         # Tests of check_gate_integrity.py (just q-integrity; HQ practices/review-lenses.md, "Gate integrity").
         name: gate integrity tests

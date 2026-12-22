@@ -21,7 +21,9 @@ requirements:
 a11y:
   pattern: "labelled text input with step buttons"
   keyboard: "type the amount; Up and Down step it"
-consumers: []
+consumers:
+  - UiNumberField
+  - demo/examples/QuantityFieldExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []
