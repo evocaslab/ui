@@ -1,5 +1,7 @@
+import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 
+import UiVersionInfo from "../src/UiVersionInfo.vue";
 import { buildAboutDiagnostics } from "../src/shell/aboutDiagnostics";
 import { formatVersionDate } from "../src/shell/versionDate";
 
@@ -22,6 +24,12 @@ describe("formatVersionDate", () => {
 
   it.each(["2026-11-19", "today", "2026-13-45T99:99:00"])("leaves %j as it is", (value) => {
     expect(formatVersionDate(value, { now })).toBe(value);
+  });
+
+  it("is what UiVersionInfo shows for a date", () => {
+    const info = mount(UiVersionInfo, { props: { page: { version: "1.0.0", date: "2026-11-19T03:00:47Z" }, timeZone: "UTC", locale: "en-GB" } });
+    expect(info.find("[data-row=page]").text()).toMatch(/03:00 UTC, /);
+    info.unmount();
   });
 
   it("puts the zone name into the copied diagnostics", () => {
