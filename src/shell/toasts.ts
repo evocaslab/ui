@@ -70,6 +70,8 @@ interface Clock {
   duration: number;
   remaining: number;
   started: number | undefined;
+  /** Held by pointer or focus: a restart then refills the time but does not start the clock. */
+  paused: boolean;
   timer: ReturnType<typeof setTimeout> | undefined;
 }
 
@@ -79,7 +81,7 @@ function createClocks(expire: (id: number) => void) {
 
   function arm(id: number): void {
     const clock = clocks.get(id);
-    if (clock === undefined || clock.duration <= 0) return;
+    if (clock === undefined || clock.duration <= 0 || clock.paused) return;
     if (clock.timer !== undefined) clearTimeout(clock.timer);
     clock.started = Date.now();
     clock.timer = setTimeout(() => expire(id), clock.remaining);
@@ -87,7 +89,7 @@ function createClocks(expire: (id: number) => void) {
 
   return {
     start(id: number, duration: number): void {
-      clocks.set(id, { duration, remaining: duration, started: undefined, timer: undefined });
+      clocks.set(id, { duration, remaining: duration, started: undefined, paused: false, timer: undefined });
       arm(id);
     },
     /** A repeat of a toast on screen: the full time again. */
@@ -104,14 +106,18 @@ function createClocks(expire: (id: number) => void) {
     },
     pause(id: number): void {
       const clock = clocks.get(id);
-      if (clock?.timer === undefined || clock.started === undefined) return;
+      if (clock === undefined) return;
+      clock.paused = true;
+      if (clock.timer === undefined || clock.started === undefined) return;
       clearTimeout(clock.timer);
       clock.timer = undefined;
       clock.remaining = Math.max(0, clock.remaining - (Date.now() - clock.started));
     },
     resume(id: number): void {
       const clock = clocks.get(id);
-      if (clock !== undefined && clock.timer === undefined) arm(id);
+      if (clock === undefined) return;
+      clock.paused = false;
+      if (clock.timer === undefined) arm(id);
     },
   };
 }

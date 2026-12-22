@@ -7,6 +7,7 @@
     "ActivityLevel": "\"info\" | \"success\" | \"warning\" | \"error\"",
     "ActivityLogLabels": "{ region: string; filterLegend: string; filterAll: string; filterErrors: string; filterWarnings: string; filterInfo: string; levelInfo: string; levelSuccess: string; levelWarning: string; levelError: string; details: string; dismiss: string; dismissAll: string; copy: string; copied: string; copyFailed: string; clear: string; empty: string; noMatch: string; }",
     "AddressSearchState": "{ kind: \"idle\" } | { kind: \"loading\" } | { kind: \"done\"; results: readonly R[] } | { kind: \"error\" }",
+    "AsyncThemeStorage": "{ getItem: (key: string) => Promise<string | null>; setItem: (key: string, value: string) => Promise<void>; removeItem?: (key: string) => Promise<void>; subscribe?: (listener: (key: string, newValue: string | null) => void) => () => void; }",
     "AuditBlocked": "\"forbidden\" | \"step-up\"",
     "AuditEntry": "{ id: string; at: string; actor: { id: string; label: string }; action: string; entity: { type: string; id: string; label: string }; outcome?: string; address?: string; details?: string | Readonly<Record<string, string | number | boolean | null>>; }",
     "AuditFacetKey": "\"actor\" | \"action\" | \"entityType\"",
@@ -42,6 +43,7 @@
     "Density": "\"comfortable\" | \"compact\"",
     "DetailRow": "{ label: string; value?: string | undefined; chips?: readonly string[] | undefined; href?: string | undefined; }",
     "DetailSection": "{ key: string; title: string; icon?: string | undefined; rows: readonly DetailRow[]; }",
+    "DragMove": "\"up\" | \"down\" | \"first\" | \"last\"",
     "DroppedNotice": "{ view: string; count: number; }",
     "EnrolKind": "\"totp\" | \"passkey\" | \"securityKey\"",
     "EnumCellEdit": "{ kind: \"enum\"; options: readonly FilterOption[]; value?: (row: R) => string; save: (row: R, value: string) => Promise<void>; }",
@@ -50,6 +52,7 @@
     "ExportJobState": "\"queued\" | \"running\" | \"done\" | \"failed\" | \"cancelled\" | \"expired\"",
     "ExportJobStatus": "{ state: ExportJobState; done: number; total: number; error?: string | undefined; url?: string | undefined; expiresAt?: string | undefined; }",
     "ExportRun": "| { kind: \"counting\" } | { kind: \"over-limit\"; count: number; limit: number } | { kind: \"paging\"; done: number; total: number } | { kind: \"downloaded\"; rows: number } | { kind: \"job\"; jobId: string } | { kind: \"cancelled\" } | { kind: \"failed\"; error: string }",
+    "ExtensionStorageArea": "{ get(key: string): Promise<Record<string, unknown>>; set(items: Record<string, unknown>): Promise<void>; remove(key: string): Promise<void>; onChanged?: { addListener(listener: (changes: Record<string, { newValue?: unknown }>) => void): void; removeListener(listener: (changes: Record<string, { newValue?: unknown }>) => void): void; }; }",
     "FacetCounts": "Record<string, Record<string, number>>",
     "FieldKind": "\"text\" | \"username\" | \"email\" | \"newEmail\" | \"password\" | \"code\" | \"search\" | \"tel\" | \"url\"",
     "FileReject": "{ file: File; reason: FileRejectReason; limit?: number; }",
@@ -144,9 +147,10 @@
     "TabBarAction": "{ label: string; after?: number; }",
     "TabBarItem": "{ id: string; label: string; to: string; badge?: number | string; badgeLabel?: string; }",
     "TextCellEdit": "{ kind: \"text\"; value?: (row: R) => string; save: (row: R, value: string) => Promise<void>; }",
-    "ThemePanelDefaults": "{ preset: string; accent?: string; brandAccent?: { light: string; dark: string }; allowedPresets?: readonly string[]; mode?: ThemePreference; }",
+    "ThemeContrast": "\"default\" | \"strong\" | \"system\"",
+    "ThemePanelDefaults": "{ preset: string; accent?: string; brandAccent?: { light: string; dark: string }; allowedPresets?: readonly string[]; mode?: ThemePreference; contrast?: ThemeContrast; }",
     "ThemePanelLocale": "\"en\" | \"uk\" | \"ru\"",
-    "ThemePanelText": "{ title: string; reset: string; mode: string; light: string; dark: string; system: string; presets: string; accent: string; accentOwn: string; customAccent: string; customBackground: string; hexLabel: string; clear: string; invalidHex: string; againstPage: string; againstText: string; refused: string; nearest: string; noNearest: string; use: string; preview: string; previewSample: string; previewButton: string; presetNames: Record<string, string>; accentNames: Record<string, string>; }",
+    "ThemePanelText": "{ title: string; reset: string; exportTheme: string; mode: string; light: string; dark: string; system: string; contrast: string; contrastDefault: string; contrastStrong: string; contrastSystem: string; lightTheme: string; darkTheme: string; presets: string; accent: string; accentOwn: string; customAccent: string; customBackground: string; customForeground: string; hexLabel: string; clear: string; invalidHex: string; againstPage: string; againstText: string; againstBackground: string; refused: string; nearest: string; noNearest: string; use: string; preview: string; previewSample: string; previewButton: string; presetNames: Record<string, string>; accentNames: Record<string, string>; }",
     "ThemePreference": "\"light\" | \"dark\" | \"system\"",
     "ThemeText": "{ label: string; light: string; dark: string; system: string; }",
     "Toast": "{ id: number; kind: ToastKind; message: string; count: number; actions: readonly ToastAction[]; }",
@@ -164,7 +168,7 @@
     "UiMethod": "{ id: string; label: string; created?: Date | string | number | true | null; wayIn?: boolean; }",
     "UiSelectOption": "extends string { string | number> { value: T; title: string; disabled?: boolean | undefined; }",
     "UiSession": "{ id: string; label: string; detail?: string | undefined; lastActive?: Date | string | number | null; current?: boolean; }",
-    "UiTabItem": "{ id: string; label: string; icon?: string; badge?: string; }",
+    "UiTabItem": "{ id: string; label: string; icon?: string; badge?: string; badgeLabel?: string; title?: string; }",
     "UnsavedGuard": "{ dirty: ComputedRef<boolean>; confirming: Ref<boolean>; update: (value: boolean) => void; requestClose: () => void; discard: () => void; keepEditing: () => void; rebase: () => void; restoreDraft: <T = unknown>() => T | undefined; clearDraft: () => void; }",
     "UseFieldRulesOptions": "{ id?: string | undefined; external?: (() => readonly string[]) | undefined; reset?: (() => void | Promise<void>) | undefined; validateOn?: MaybeRefOrGetter<string | undefined>; register?: boolean | undefined; }",
     "UserAccess": "{ groups?: readonly string[] | undefined; permissions?: readonly string[] | undefined; }",
@@ -1171,7 +1175,7 @@
     },
     {
       "name": "UiThemePanel",
-      "purpose": "The \"Theme and colors\" panel: light, dark or follow the system; a list of named presets (each is light or dark, and the mode filters the list); accent swatches with visible names; a custom accent and a custom background that are applied only when they read at WCAG AA (otherwise a warning and the nearest passing colour); a live preview; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName`, and written to the page (`data-theme`, `color-scheme` and the `--ui-paper`, `--ui-surface`, `--ui-ink`, `--ui-muted`, `--ui-border-strong`, `--ui-primary`, `--ui-primary-text`, `--ui-on-primary` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings.",
+      "purpose": "The \"Theme and colors\" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional `preview` slot; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings. In a browser extension pass `extensionStorage` (`chrome.storage.local`): the choice is then also kept there, read from it when the panel opens and followed when another window changes it. `exportable` adds an \"Export theme\" button that saves the choice and its colour variables as a JSON file and emits `export` with the text. Without the panel, `watchStoredPanelValue` keeps a page on the choice, and `static/theme-init.js` paints it first under a strict CSP.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1184,7 +1188,7 @@
         {
           "name": "storage-name",
           "type": "string",
-          "default": "\"ui.theme-panel.v1\"",
+          "default": "\"ui.theme-panel.v2\"",
           "required": false
         },
         {
@@ -1212,6 +1216,24 @@
           "required": false
         },
         {
+          "name": "async-storage",
+          "type": "AsyncThemeStorage | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "extension-storage",
+          "type": "ExtensionStorageArea | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
           "name": "model-value",
           "type": "any",
           "default": "",
@@ -1220,9 +1242,12 @@
       ],
       "emits": [
         "reset",
+        "export",
         "update:modelValue"
       ],
-      "slots": []
+      "slots": [
+        "preview"
+      ]
     },
     {
       "name": "UiLanguageSwitch",
@@ -1292,7 +1317,7 @@
     },
     {
       "name": "UiTabs",
-      "purpose": "Tabs that switch a view of one page (never navigation: a tab has no path or permission of its own). The WAI-ARIA tabs pattern: `role=\"tablist\"`, `tab`, `tabpanel`, `aria-selected`, `aria-controls`, `aria-labelledby`, a roving `tabindex`. Click selects; the arrow keys (wrapping), Home and End move focus and select at once (automatic activation); Tab leaves the list for the panel. Bind the selected id with `v-model`; `useTabQuery` keeps it in the address (`?tab=`). A tab has an `id`, a `label`, an optional MDI `icon` path and an optional `badge` (a count or \"recommended\"). Panels: a slot per tab id (`#<id>`), else the scoped `default` slot `{ id }`. Only the selected panel renders content; `keep` renders them all and hides the others, so a form keeps its input across tabs. Under 560 px the tab list stacks vertically (full-width rows), like the client report. `label` names the list for screen readers.",
+      "purpose": "Tabs that switch a view of one page (never navigation: a tab has no path or permission of its own). The WAI-ARIA tabs pattern: `role=\"tablist\"`, `tab`, `tabpanel`, `aria-selected`, `aria-controls`, `aria-labelledby`, a roving `tabindex`. Click selects; the arrow keys (wrapping), Home and End move focus and select at once (automatic activation); Tab leaves the list for the panel. Bind the selected id with `v-model`; `useTabQuery` keeps it in the address (`?tab=`). A tab has an `id`, a `label`, an optional MDI `icon` path and an optional `badge` (a count or \"recommended\") with an optional `badgeLabel` for screen readers, and an optional `title` tooltip. Panels: a slot per tab id (`#<id>`), else the scoped `default` slot `{ id }`. Only the selected panel renders content; `keep` renders them all and hides the others, so a form keeps its input across tabs. Set `panels` to `false` for a tab-list-only mode when the panels live in the parent (no tabpanels are rendered and `aria-controls` is omitted). Use the `#end` slot for trailing controls in the tab row (outside `role=\"tablist\"`). Below 560 px the tab list stays on one horizontally scrollable row and keeps the selected tab visible. `label` names the list for screen readers.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1333,6 +1358,12 @@
           "required": false
         },
         {
+          "name": "panels",
+          "type": "boolean",
+          "default": "true",
+          "required": false
+        },
+        {
           "name": "model-value",
           "type": "string",
           "default": "",
@@ -1343,6 +1374,7 @@
         "update:modelValue"
       ],
       "slots": [
+        "end",
         "tab.id",
         "default"
       ]
@@ -3016,7 +3048,7 @@
     },
     {
       "name": "UiReadinessNotice",
-      "purpose": "Says why a sign-in method (passkeys, SSO, e-mail codes) is not ready, in the words of the app: a list of `reasons` such as \"The public address is not set\" or \"The secrets key is missing\". Nothing is rendered for an empty list. It is a polite status with a text title (not colour alone); the app maps its readiness codes to sentences. `title` replaces \"Not ready yet\". Texts come from `uiShellConfigKey` (`credReadinessTitle`).",
+      "purpose": "Says why a sign-in method (passkeys, SSO, e-mail codes) is not ready, in the words of the app: a list of `reasons` such as \"The public address is not set\" or \"The secrets key is missing\". Nothing is shown for an empty list. It is a polite status with a text title (not colour alone); the status region stays in the page while the list is empty, so a list that fills later is announced (some screen readers skip a region inserted with its text); the app maps its readiness codes to sentences. `title` replaces \"Not ready yet\". Texts come from `uiShellConfigKey` (`credReadinessTitle`).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -3799,8 +3831,8 @@
         },
         {
           "name": "invalid-text",
-          "type": "string",
-          "default": "\"Enter a time such as 21:05\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
@@ -3829,7 +3861,7 @@
     },
     {
       "name": "UiDateTimeField",
-      "purpose": "A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `\"\"` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle=\"native\"` keeps one browser `<input type=\"datetime-local\">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step`, `name`, `required` and `disabled` go to the native input only. `rules` (they get the combined value, `\"\"` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.",
+      "purpose": "A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `\"\"` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle=\"native\"` keeps one browser `<input type=\"datetime-local\">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step` and `name` go to the native input only; `disabled` and `required` also reach both parts of the split field. `rules` (they get the combined value, `\"\"` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -4997,7 +5029,7 @@
     },
     {
       "name": "UiLogoLoader",
-      "purpose": "An animated loader around the app's own logo: put the SVG (or any image) in the default slot. It pulses and turns a faint ring; with `prefers-reduced-motion` it stays still and only the label tells. `label` is announced (role=status); `size` is the logo box in CSS length.",
+      "purpose": "An animated loader around the app's own logo: put the SVG (or any image) in the default slot. It pulses and turns a faint ring; with `prefers-reduced-motion` it stays still and only the label tells. `label` is announced (role=status): the region is inserted empty and the label is filled in right after mount, because a screen reader may skip a live region inserted together with its text (a loader is usually mounted by a `v-if`); `size` is the logo box in CSS length.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -5053,7 +5085,7 @@
     },
     {
       "name": "UiStatusBar",
-      "purpose": "A row of \"label: value\" items that says what the app is doing (Connection: online, Sync: retrying in 5 s), each with a tone icon (busy spins unless reduced motion is asked for; ok, warning, error and neutral have different shapes). It wraps on a narrow screen, and a long value is cut with an ellipsis but kept whole in its title and accessible text. Two visually hidden live regions exist from the first render: `role=status` reads `announcement` politely and `role=alert` reads `alert` at once, so change those props to speak. The `end` slot holds actions (an \"Activity (2 errors)\" button that opens `UiActivityLog`). Where it sits is up to the app: for a bar pinned to the bottom put it in a wrapper with `position: sticky; bottom: 0` (or the last row of a grid layout).",
+      "purpose": "A row of \"label: value\" items that says what the app is doing (Connection: online, Sync: retrying in 5 s), each with a tone icon (busy spins unless reduced motion is asked for; ok, warning, error and neutral have different shapes). It wraps on a narrow screen, and a long value wraps too (`overflow-wrap: anywhere`, never cut with an ellipsis) and is also kept whole in its title. Two visually hidden live regions exist from the first render: `role=status` reads `announcement` politely and `role=alert` reads `alert` at once, so change those props to speak. The `end` slot holds actions (an \"Activity (2 errors)\" button that opens `UiActivityLog`). Where it sits is up to the app: for a bar pinned to the bottom put it in a wrapper with `position: sticky; bottom: 0` (or the last row of a grid layout).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -5127,7 +5159,7 @@
     },
     {
       "name": "UiErrorPage",
-      "purpose": "A full-page state for `kind`: \"not-found\", \"offline\", \"error\" or \"forbidden\", each with a title and a text in plain words (override with `title` and `text`). Actions: `retry` (default for offline and error) and `home` (default for not-found, forbidden and error) emit `retry` / `home`; `actions` picks them, the `actions` slot replaces the buttons (or add to them) and the `illustration` slot holds a decorative picture. `\"report\"` in `actions` adds a \"Report\" button (emits `report`; the app opens `UiProblemReport` with this error ticked); it is never a default. `headingLevel` sets the title's `h` level (1).",
+      "purpose": "A full-page state for `kind`: \"not-found\", \"offline\", \"error\" or \"forbidden\", each with a title and a text in plain words (override with `title` and `text`). Actions: `retry` (default for offline and error) and `home` (default for not-found, forbidden and error) emit `retry` / `home`; `actions` picks them (`[]` shows none), the `actions` slot adds its content after the buttons (it does not replace them; pass `actions: []` to replace) and the `illustration` slot holds a decorative picture. `\"report\"` in `actions` adds a \"Report\" button (emits `report`; the app opens `UiProblemReport` with this error ticked); it is never a default. `headingLevel` sets the title's `h` level (1).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -5381,7 +5413,7 @@
     },
     {
       "name": "UiStaleTabNotice",
-      "purpose": "Tells the user that this tab shows data older than the server's, with a Refresh button. It never fetches: the app decides `stale` (a version header, a push message) and reloads on `refresh`. A polite `role=\"status\"` region stays in the page while the notice is hidden, so it is announced when it appears. Dismiss hides it for the current stale cycle; it returns when `stale` goes false and true again. `message`, `refreshLabel` and `dismissLabel` replace the English texts. It animates nothing and paints no tint, so reduced motion and forced colours need no extra rule.",
+      "purpose": "Tells the user that this tab shows data older than the server's, with a Refresh button. It never fetches: the app decides `stale` (a version header, a push message) and reloads on `refresh`. A polite `role=\"status\"` region stays in the page while the notice is hidden, so it is announced when it appears. Dismiss hides it for the current stale cycle; it returns when `stale` goes false and true again. `message`, `refreshLabel` and `dismissLabel` replace the texts, which come from `uiShellConfigKey` (`staleTabMessage`, `refresh`, `bannerDismiss`). It animates nothing and paints no tint, so reduced motion and forced colours need no extra rule.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -5393,20 +5425,20 @@
         },
         {
           "name": "message",
-          "type": "string",
-          "default": "\"This tab is out of date. Refresh to see the latest data.\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "refresh-label",
-          "type": "string",
-          "default": "\"Refresh\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "dismiss-label",
-          "type": "string",
-          "default": "\"Dismiss\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         }
       ],
@@ -6557,7 +6589,7 @@
     },
     {
       "name": "UiBusyOverlay",
-      "purpose": "Covers a region while it works (saving, a long request): the content under it is `inert` (no focus, no clicks) and `aria-busy`, and a visible message with a polite status tells what is going on. Use it for one region, not the whole page; the message defaults to the shell's \"Working…\" text.",
+      "purpose": "Covers a region while it works (saving, a long request): the content under it is `inert` (no focus, no clicks) and `aria-busy`, and a visible message tells what is going on. The polite `role=\"status\"` region stays in the page (empty while idle) and is filled when busy starts, so a screen reader that skips a region inserted together with its text still announces it; the visible cover is `aria-hidden` to avoid a double reading. Use it for one region, not the whole page; the message defaults to the shell's \"Working…\" text.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -6944,6 +6976,142 @@
       "slots": [
         "default"
       ]
+    },
+    {
+      "name": "UiActionButton",
+      "purpose": "A button with an optional icon (an MDI path) and a text label (the default slot). It is busy, shows a spinner and cannot be clicked again while the promise that `onClick` returns is pending, or while `busy` says so (a form's submit button): a double click never starts the work twice. `variant` is `primary` (the theme accent fill) or `danger`. `hint` names the key that does the same (`Esc`) and sets `aria-keyshortcuts`. `focus()` is exposed. Other attributes go to the button.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "icon",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "type",
+          "type": "\"button\" | \"submit\"",
+          "default": "\"button\"",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "\"primary\" | \"danger\" | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "hint",
+          "type": "\"Esc\" | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "on-click",
+          "type": "((event: MouseEvent) => unknown) | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": [
+        "default"
+      ]
+    },
+    {
+      "name": "UiIconButton",
+      "purpose": "A button that shows only its icon, for an action repeated on every row of a list. `icon` is an MDI path (24 px viewBox). `name` is the accessible name (say which row: \"Delete pattern 3\"), `tip` the short words shown on hover and focus in a `UiTooltip` (its description, so the name is not read twice); `placement` is the tooltip's, `end` by default so in a stacked list the bubble never covers the next row's button. `variant=\"danger\"` marks a destructive action. The target is 44 px. Other attributes and listeners (`onClick`, `data-*`) go to the button itself.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "icon",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "tip",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "variant",
+          "type": "\"danger\" | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "placement",
+          "type": "\"bottom\" | \"top\" | \"end\"",
+          "default": "\"end\"",
+          "required": false
+        },
+        {
+          "name": "type",
+          "type": "\"button\" | \"submit\"",
+          "default": "\"button\"",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": []
+    },
+    {
+      "name": "UiDragHandle",
+      "purpose": "The grip of a row that can be put in another place. With a pointer it is dragged: bind `useReorder().handle(index)` to it (`v-bind`) and the row with `row(index)`. Without one it is a button: Up and Down move the row one place, Home and End to the ends, and the component emits `move` with `up`, `down`, `first` or `last`; the app changes its list (`moveItem`) and the handle takes focus back when the list has been redrawn. `label` is the accessible name (name the row: \"Move pattern 3\"); `hint` is read with it (\"Press Up or Down to move\"). The target is 44 px.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "hint",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        }
+      ],
+      "emits": [
+        "move"
+      ],
+      "slots": []
     }
   ]
 }

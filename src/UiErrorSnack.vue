@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import "./shell/shell.css";
 
+import { keepFocusAfterRemoval } from "./shell/focusAfterRemove";
 import { useShellText } from "./shell/shellText";
 
 /**
@@ -17,6 +18,12 @@ const message = defineModel<string>({ default: "" });
 defineProps<{ reportable?: boolean }>();
 const emit = defineEmits<{ report: [message: string] }>();
 const text = useShellText();
+
+function close(event: Event): void {
+  // The focused Close button goes away with the snack: hand the focus to the next control first.
+  keepFocusAfterRemoval(event.currentTarget instanceof Element ? event.currentTarget.closest(".ui-snack") : null);
+  message.value = "";
+}
 </script>
 
 <template>
@@ -24,7 +31,7 @@ const text = useShellText();
     <div v-if="message !== ''" v-bind="$attrs" class="ui-snack">
       <span class="ui-snack__text">{{ message }}</span>
       <button v-if="reportable === true" type="button" class="ui-snack__report" @click="emit('report', message)">{{ text.report }}</button>
-      <button type="button" class="ui-snack__close" @click="message = ''">{{ text.close }}</button>
+      <button type="button" class="ui-snack__close" @click="close">{{ text.close }}</button>
     </div>
   </div>
 </template>

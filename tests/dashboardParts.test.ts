@@ -56,7 +56,12 @@ describe("UiBusyOverlay", () => {
     const w = mount(UiBusyOverlay, { busy: false }, { default: "<button>Save</button>" });
     expect(w.find(".ui-busy__cover").exists()).toBe(false);
     expect(w.find("[inert]").exists()).toBe(false);
+    // The live region is already in the page, empty, before the work starts (it is filled, not inserted with its text).
+    const region = w.find("[role=status]").element;
+    expect(region.textContent).toBe("");
     await (w as unknown as Settable).setProps({ busy: true, label: "Saving" });
+    expect(w.find("[role=status]").element).toBe(region);
+    expect(w.find(".ui-busy__cover").text()).toBe("Saving");
     expect(w.attributes("aria-busy")).toBe("true");
     expect(w.find("[inert]").exists()).toBe(true);
     expect(w.find("[role=status]").text()).toBe("Saving");

@@ -642,7 +642,7 @@ function onSelect(row: R, event: MouseEvent): void {
             <div v-for="column in columns.filter((c) => c.pinned !== true)" :key="column.key">{{ column.label }}: {{ cell(row, column) }}</div>
           </slot>
           <label v-if="bulk"><input type="checkbox" :aria-label="fmt(text.selectRow, { n: name(row) })" :checked="list.selection.isSelected(id(row))" @click="onSelect(row, $event)" /></label>
-          <button v-for="action in list.actionsFor(row)" :key="action.key" type="button" class="ui-list__btn" :aria-label="`${action.label}: ${name(row)}`" @click="runAction(action, row, false)">{{ action.label }}</button>
+          <button v-for="action in list.actionsFor(row)" :key="action.key" type="button" class="ui-list__btn" :class="{ 'ui-list__btn--danger': action.destructive }" :aria-label="`${action.label}: ${name(row)}`" @click="runAction(action, row, false)">{{ action.label }}</button>
         </li>
       </ul>
       </template>
