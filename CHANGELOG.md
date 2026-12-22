@@ -8,6 +8,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Changed
 
+- Colour tokens have two layers: 11-step OKLCH scales (`--ui-neutral-*`, `--ui-brand-*`, `--ui-red-*`, 50 to 950) and the
+  semantic names as aliases of a step. The visible colours of the semantic names are the same (focus and light
+  `on-primary` move by at most one 8-bit unit); `tokens.json` adds a `scale` group.
+  __Migration__: script that reads a colour token with `getComputedStyle` now gets an `oklch()` value, not hex; take the
+  hex from `tokens.json`.
+- New token `--ui-danger`: errors, error borders and error banners read it, so in the dark theme they turn light red
+  (the old `#b3261e` failed WCAG AA there). An app's own `--ui-danger` still wins.
 - `ThemePanelValue` is now `v2`: `{ mode, contrast, light, dark }`, where each scheme holds `preset`, `background`,
   `foreground` and `accent`. The default storage key is `ui.theme-panel.v2`; a stored `v1` choice is read and migrated.
   __Migration__: code that reads or builds the value uses the scheme blocks (`value.dark.accent`, not `value.accent`);
