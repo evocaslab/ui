@@ -1,5 +1,5 @@
 /*
- * Applied while the e2e specs take a screenshot (`stylePath`), or by `pin.ts` before an element shot. The text font is Liberation Sans, the font the
+ * Applied only while the e2e specs take a screenshot (`stylePath`). The text font is Liberation Sans, the font the
  * pinned Playwright image ships (scripts/quality/pw-image.sh), loaded from here as `@font-face` ("UiE2E Sans", regular
  * and bold, the whole fonts as woff2 data URLs), so no machine takes it from the system. Licence:
  * e2e/LiberationSans.LICENSE. Rebuild the data from the image's `/usr/share/fonts/truetype/liberation/`: open each TTF

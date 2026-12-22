@@ -2,27 +2,27 @@
 import "./shell/shell.css";
 import { ref, watch } from "vue";
 
+import { keepFocusAfterRemoval } from "./shell/focusAfterRemove";
+import { useShellText } from "./shell/shellText";
+
 /**
  * Tells the user that this tab shows data older than the server's, with a Refresh button. It never fetches: the app
  * decides `stale` (a version header, a push message) and reloads on `refresh`. A polite `role="status"` region stays in
  * the page while the notice is hidden, so it is announced when it appears. Dismiss hides it for the current stale
  * cycle; it returns when `stale` goes false and true again. `message`, `refreshLabel` and `dismissLabel` replace the
- * English texts. It animates nothing and paints no tint, so reduced motion and forced colours need no extra rule.
+ * texts, which come from `uiShellConfigKey` (`staleTabMessage`, `refresh`, `bannerDismiss`). It animates nothing and paints no tint, so reduced motion and forced colours need no extra rule.
  */
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(
   defineProps<{
     stale: boolean;
-    message?: string;
-    refreshLabel?: string;
-    dismissLabel?: string;
+    message?: string | undefined;
+    refreshLabel?: string | undefined;
+    dismissLabel?: string | undefined;
   }>(),
-  {
-    message: "This tab is out of date. Refresh to see the latest data.",
-    refreshLabel: "Refresh",
-    dismissLabel: "Dismiss",
-  },
+  { message: undefined, refreshLabel: undefined, dismissLabel: undefined },
 );
+const text = useShellText();
 const emit = defineEmits<{ refresh: []; dismiss: [] }>();
 
 const dismissed = ref(false);
@@ -33,7 +33,8 @@ watch(
   },
 );
 
-function dismiss(): void {
+function dismiss(event: Event): void {
+  keepFocusAfterRemoval(event.currentTarget instanceof Element ? event.currentTarget.closest(".ui-stale-tab") : null);
   dismissed.value = true;
   emit("dismiss");
 }
@@ -43,11 +44,11 @@ function dismiss(): void {
   <div class="ui-banner-region" role="status">
     <div v-if="stale && !dismissed" v-bind="$attrs" class="ui-banner ui-banner--warning ui-stale-tab">
       <div class="ui-banner__body">
-        <span class="ui-banner__text">{{ message }}</span>
+        <span class="ui-banner__text">{{ message ?? text.staleTabMessage }}</span>
       </div>
       <div class="ui-banner__actions">
-        <button type="button" class="ui-btn" @click="emit('refresh')">{{ refreshLabel }}</button>
-        <button type="button" class="ui-btn" @click="dismiss">{{ dismissLabel }}</button>
+        <button type="button" class="ui-btn" @click="emit('refresh')">{{ refreshLabel ?? text.refresh }}</button>
+        <button type="button" class="ui-btn" @click="dismiss">{{ dismissLabel ?? text.bannerDismiss }}</button>
       </div>
     </div>
   </div>

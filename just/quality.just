@@ -80,6 +80,11 @@ q-architecture:
 q-changelog-tags:
     uv run --script scripts/release/check_changelog_tags.py
 
+# README install line, package.json version and the newest tag agree (also a prek hook in the gate)
+[group('quality')]
+q-release-version:
+    uv run --script scripts/release/check_release_version.py
+
 # Authoritative type check: vue-tsc for the package, basedpyright for the repo scripts
 [group('quality')]
 q-types:

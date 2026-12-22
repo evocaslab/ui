@@ -87,7 +87,8 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
 
 1. Never edit on `main`: work in a branch inside a worktree (below). Read-only questions need no branch.
 2. Read the relevant code and tests before editing.
-3. Make the narrowest change, with tests for changed behavior.
+3. Make the narrowest change, with tests for changed behavior. Test your use of a library, not the library
+   (the HQ testing practice, section of that name).
 4. Track work in files: every request not finished in the same session, and every follow-up you leave for
    later, becomes `docs/backlog/B-YYMMDD-<slug>.md` at once; delete the file in the commit that finishes it
    (no `done` status). `just docs-backlog` before picking work; `just docs-backlog-check` validates.
@@ -286,6 +287,9 @@ Short binding versions of three HQ practices.
 
 ## Component notes
 
+- After a change to `demo/src/DemoPage.vue`, run `e2e/shell-matrix.spec.ts` and `e2e/pins-phone.spec.ts` (through
+  `scripts/quality/pw-image.sh`): their element shots sit on the demo page. They pin the font (`e2e/visual.css`) and
+  snap the element to a whole pixel (`snapToWholePixel`), so extra content above it should not move them.
 - A test that runs `git` in a temp dir must first drop every `GIT_*` variable from `process.env` (see
   `tests/viteBuildInfo.test.ts`): hooks run vitest with `GIT_DIR` set, and `git init` would then rewrite the real
   repository's config (`core.bare=true` broke every worktree once).
@@ -315,7 +319,7 @@ Short binding versions of three HQ practices.
   broke the "filled variants" shots, found only by CI): after a demo-page change, run `visual.spec.ts` with the page's
   slug as a plain `--grep` (not only `'<slug> matches'`) and regenerate every shot that fails.
 - After a change to `demo/src/DemoPage.vue`, run `pins-phone.spec.ts` and `shell-matrix.spec.ts`: they shoot one element
-  of a demo page. An element shot goes through `pinForShot` (`e2e/pin.ts`: pinned font, whole-pixel position), so
+  of a demo page. An element shot goes through `snapToWholePixel` (`e2e/pin.ts`: pinned font, whole-pixel position), so
   content added above the element does not move its rows.
 - Screenshot text is drawn with the font `e2e/visual.css` carries, never one installed on the host; a shot that is
   measured before it is taken adds that file to the page first.

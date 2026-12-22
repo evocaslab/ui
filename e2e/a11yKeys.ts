@@ -23,6 +23,8 @@ export const COVERED: Readonly<Record<string, Cover>> = {
   "field-rules:0": { e2e: "Enter submits a form with rules and focuses the first wrong field" },
   "banner:0": { e2e: "Enter dismisses" },
   "chart:0": { e2e: "Enter and Space toggle a legend button" },
+  "action-buttons:0": { vitest: "tests/actionButtons.test.ts" },
+  "action-buttons:1": { vitest: "tests/actionButtons.test.ts" },
   "chart:1": { vitest: "tests/uiChart.test.ts" },
   "change-password:0": { vitest: "tests/changePasswordForm.test.ts" },
   "help-hint:2": { vitest: "tests/helpHintMedia.test.ts" },
@@ -44,4 +46,5 @@ export const COVERED: Readonly<Record<string, Cover>> = {
   "address-search:1": { vitest: "tests/addressSearch.test.ts" },
   "map-picker:0": { vitest: "tests/mapPicker.test.ts" },
   "map-picker:1": { vitest: "tests/mapPicker.test.ts" },
+  "totp-replace:1": { vitest: "tests/totpReplaceDialog.test.ts" },
 };

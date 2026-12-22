@@ -35,3 +35,9 @@ Use it where a person sets or changes a password: registration, reset, change. M
 enforces, since the component only reports them.
 
 For entering an existing password use UiPasswordField.
+
+The repeat field is on by default (`confirm` defaults to true). HQ's form-fields practice says no confirm-password
+field where a reveal button exists, and the inner UiPasswordField has one, so the better default is `confirm: false`.
+It is kept for now only because flipping it changes `valid` for every existing consumer that does not pass `confirm`;
+that is a breaking change (a major version in 0.x terms: a minor with a CHANGELOG "Changed" line) the maintainer
+decides. New code should pass `confirm: false`.
