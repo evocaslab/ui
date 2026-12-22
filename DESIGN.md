@@ -28,8 +28,12 @@ Read this before any UI edit in an app that uses `@evocaslab/ui`. Token values a
 
 Use the role names, never a hex value: `paper` (page), `surface` (cards, inputs), `surface-sunken`, `ink` (body),
 `muted` (secondary), `border-strong` (control borders), `primary` (the one accent), `on-primary`, `primary-text`
-(links, accent labels), `focus` (keyboard ring). Both themes are tested pairs; a new pair is added to `brand.yaml`
-first.
+(links, accent labels), `focus` (keyboard ring), `danger` (errors). Both themes are tested pairs; a new pair is added to
+`brand.yaml` first.
+
+Two layers: the role names are aliases of 11-step OKLCH scales (`--ui-neutral-50` to `-950`, `--ui-brand-*`,
+`--ui-red-*`). A component reads only roles, and a theme swaps only roles; `tests/tokenContrast.test.ts` keeps every
+text pair at 4.5:1 and every control part at 3:1.
 
 ## Typography
 

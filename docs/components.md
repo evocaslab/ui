@@ -21,6 +21,12 @@ Sections that open and close need one disclosure that keeps typed values, hides 
 Use it for optional or secondary content under a title. Do not use it for switching between views of one page (that is
 UiTabs) or to hide something the person must see to finish the task.
 
+Which one: pick UiCollapsible for a titled section that opens on its own. Pick UiAccordion when opening one section
+must close the others. Pick the `useDisclosure` composable (the "Disclosure" demo page; UiCollapsible is built on it)
+only when the trigger is not a section header, such as a button in a table row that reveals a detail row: it gives the
+state, `aria-expanded` and `aria-controls` without the markup. They stay apart because the component owns the header
+and region markup and the composable owns none, so merging them would force one markup on both.
+
 Requirements (each proved by a test):
 
 - R1: The trigger is a real button whose aria-expanded flips and whose aria-controls names the region (`tests/collapsible.test.ts`)
@@ -79,6 +85,11 @@ Some groups of sections should show one at a time, and that rule belongs to the 
 
 Use it when opening one section should close the others, with UiCollapsible children that have a name. Do not use it for
 sections a person may want to compare side by side.
+
+Which one: pick UiAccordion when opening one section must close the others. Pick a lone UiCollapsible for sections
+that open independently, and the `useDisclosure` composable for a trigger that is not a section header (a table row's
+detail toggle). It stays a separate component because the exclusive rule belongs to the group; UiCollapsible alone
+keeps no group state.
 
 Requirements (each proved by a test):
 
@@ -816,61 +827,70 @@ Accessibility:
 
 ## UiThemePanel
 
-The "Theme and colors" panel: light, dark or system; named presets (the mode filters the list); accent swatches with visible names; a custom accent and background that are applied only when they read at WCAG AA, with a warning and the nearest passing colour; a live preview; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage and bound with v-model.
+The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage.
 
 ### UiThemePanel
 
-The "Theme and colors" panel: light, dark or follow the system; a list of named presets (each is light or dark, and the mode filters the list); accent swatches with visible names; a custom accent and a custom background that are applied only when they read at WCAG AA (otherwise a warning and the nearest passing colour); a live preview; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName`, and written to the page (`data-theme`, `color-scheme` and the `--ui-paper`, `--ui-surface`, `--ui-ink`, `--ui-muted`, `--ui-border-strong`, `--ui-primary`, `--ui-primary-text`, `--ui-on-primary` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings.
+The "Theme and colors" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional `preview` slot; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings. In a browser extension pass `extensionStorage` (`chrome.storage.local`): the choice is then also kept there, read from it when the panel opens and followed when another window changes it. `exportable` adds an "Export theme" button that saves the choice and its colour variables as a JSON file and emits `export` with the text. Without the panel, `watchStoredPanelValue` keeps a page on the choice, and `static/theme-init.js` paints it first under a strict CSP.
 
 Usage: `<UiThemePanel>` (demo page: [UiThemePanel](examples.md#uithemepanel)).
 
 **Why**
 
-Users want more than light or dark (named presets, an accent, their own colours), and a free colour choice must never leave the page unreadable.
+Users want more than light or dark (per-scheme named presets, an accent, their own background and foreground colours, and strong contrast), and a free colour choice must never leave the page unreadable.
 
-Use it on a settings page when the app lets users personalise colours. If light, dark or system is all that is needed,
+Use it on a settings page when the app lets users personalise colours for Light and Dark schemes and contrast. If light, dark or system is all that is needed,
 use `UiThemeSwitch`.
 
-Add `themePanelInitScript` to the page head to avoid a flash of the default colours.
+Add `themePanelInitScript` or `@evocaslab/ui/static/theme-init.js` to the page head to avoid a flash of the default colours.
 
 Requirements (each proved by a test):
 
-- R1: Starts on the app's brand default, writes the choice to the page and remembers it for the next mount. (`tests/themePanel.test.ts`)
-- R2: Lists only the allowed presets of the current mode, and follows the system live in system mode. (`tests/themePanel.test.ts`)
-- R3: A custom accent or background that fails AA is not applied; the panel says why and can offer a passing colour. (`tests/themePanel.test.ts`)
+- R1: Starts on the app's brand default, writes the choice to the page and remembers it for the next mount, migrating v1 values to v2. (`tests/themePanel.test.ts`)
+- R2: Exposes separate Light and Dark theme sections, follows the system live in system mode, and supports default/strong/system contrast. (`tests/themePanel.test.ts`)
+- R3: A custom accent, background or foreground that fails AA (or AAA 7:1 in strong contrast) is not applied; the panel says why and can offer a passing colour. (`tests/themePanel.test.ts`)
 - R4: Reset returns to the brand default, forgets the stored choice and emits reset. (`tests/themePanel.test.ts`)
-- R5: Every preset and swatch has a visible name and every control stays in the tab order. (`tests/themePanel.test.ts`)
-- R6: A head script can paint the remembered choice before the app starts. (`tests/themePanelInitScript.test.ts`)
+- R5: Every preset and swatch has a visible name, every control stays in the tab order, and an optional preview slot is offered. (`tests/themePanel.test.ts`)
+- R6: Both the inline head script and the CSP-safe packaged static/theme-init.js paint the remembered choice before the app starts, with async storage sync. (`tests/themePanelInitScript.test.ts`)
 - R7: Speaks English, Ukrainian and Russian and takes single text overrides. (`tests/themePanel.test.ts`)
+- R8: That file script (also exported as theme-panel-init.js) paints the remembered choice under a strict CSP and keeps following the system and other windows (`tests/themePanelExtension.test.ts`)
+- R9: Without the panel, watchStoredPanelValue keeps the page on the choice, the system scheme and other windows' changes (`tests/themePanelExtension.test.ts`)
+- R10: With extensionStorage the choice is also kept in the extension's storage, read from it and followed; Reset forgets it (`tests/themePanelExtension.test.ts`)
+- R11: With exportable the theme is exported as JSON that imports back (`tests/themePanelExtension.test.ts`)
 
-Accessibility: Named region of native radio groups and colour inputs with a polite warning; keyboard: Tab reaches each radio group once, arrows choose; Tab moves between the other controls.
+Accessibility: Named region of native radio groups, per-scheme sections and colour inputs with a polite warning; keyboard: Tab reaches each radio group once, arrows choose; Tab moves between the other controls.
 
 Rejected alternatives:
 
-- applying any custom colour as typed: text could become unreadable, so it is applied only when it reads at WCAG AA
+- applying any custom colour as typed: text could become unreadable, so it is applied only when it reads at WCAG AA (or AAA in strong contrast)
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `defaults` | `ThemePanelDefaults` |  | yes |
-| `storage-name` | `string` | `"ui.theme-panel.v1"` |  |
+| `storage-name` | `string` | `"ui.theme-panel.v2"` |  |
 | `locale` | `ThemePanelLocale` | `"en"` |  |
 | `text` | `Partial<ThemePanelText>` | (computed) |  |
 | `root` | `HTMLElement \| undefined` |  |  |
 | `apply` | `boolean` | `true` |  |
+| `async-storage` | `AsyncThemeStorage \| undefined` |  |  |
+| `extension-storage` | `ExtensionStorageArea \| undefined` |  |  |
+| `exportable` | `boolean` | `false` |  |
 | `model-value` | `any` |  |  |
 
-Events: `reset`, `update:modelValue`
+Events: `reset`, `export`, `update:modelValue`
+
+Slots: `preview`
 
 Keyboard:
 
-- Tab: Reset, the mode group, the presets group, the accent group, then each custom colour (native picker, hex field, Clear). Each group is one tab stop: arrow keys move inside it and select.
+- Tab: Reset, the mode group, the contrast group, then Light theme and Dark theme sections (presets, accent, custom accent, background, foreground). Each group is one tab stop: arrow keys move inside it and select.
 - Hex field: type six hex digits; a colour that reads is applied at once, one that does not is refused with a status message and a button that takes the nearest passing colour (Enter or Space).
 
 Accessibility:
 
-- Mode, presets and accents are native radio groups in fieldsets with legends; every option shows its name as text, and the chosen one has a thicker border, bold text and a check mark, so state is never only a colour.
-- A custom accent must reach 4.5:1 on the page background, a custom background 4.5:1 with the text and the accent; a failing colour is refused, the reason is a polite status, and the field is aria-invalid.
-- Targets are at least 44 px, focus is visible, the chosen option takes the system selection colours in forced-colors mode, motion respects prefers-reduced-motion.
+- Mode, contrast, presets and accents are native radio groups in fieldsets with legends; every option shows its name as text, and the chosen one has a thicker border, bold text and a check mark, so state is never only a colour.
+- A custom accent or foreground must reach 4.5:1 on the page background (7:1 in strong contrast), a custom background 4.5:1 (7:1 in strong) with the text and the accent; a failing colour is refused, the reason is a polite status, and the field is aria-invalid.
+- Targets are at least 44 px, focus is visible, the chosen option takes the system selection colours in forced-colors mode, motion respects prefers-reduced-motion, and prefers-contrast: more / prefers-reduced-transparency are respected.
 - Texts: locale picks the built-in English, Ukrainian or Russian set; text and uiThemeConfigKey.panelText override single strings.
 
 ## UiLanguageSwitch, useLocale
@@ -937,7 +957,7 @@ Tabs that switch a view of one page (the WAI-ARIA tabs pattern): icon, label and
 
 ### UiTabs
 
-Tabs that switch a view of one page (never navigation: a tab has no path or permission of its own). The WAI-ARIA tabs pattern: `role="tablist"`, `tab`, `tabpanel`, `aria-selected`, `aria-controls`, `aria-labelledby`, a roving `tabindex`. Click selects; the arrow keys (wrapping), Home and End move focus and select at once (automatic activation); Tab leaves the list for the panel. Bind the selected id with `v-model`; `useTabQuery` keeps it in the address (`?tab=`). A tab has an `id`, a `label`, an optional MDI `icon` path and an optional `badge` (a count or "recommended"). Panels: a slot per tab id (`#<id>`), else the scoped `default` slot `{ id }`. Only the selected panel renders content; `keep` renders them all and hides the others, so a form keeps its input across tabs. Under 560 px the tab list stacks vertically (full-width rows), like the client report. `label` names the list for screen readers.
+Tabs that switch a view of one page (never navigation: a tab has no path or permission of its own). The WAI-ARIA tabs pattern: `role="tablist"`, `tab`, `tabpanel`, `aria-selected`, `aria-controls`, `aria-labelledby`, a roving `tabindex`. Click selects; the arrow keys (wrapping), Home and End move focus and select at once (automatic activation); Tab leaves the list for the panel. Bind the selected id with `v-model`; `useTabQuery` keeps it in the address (`?tab=`). A tab has an `id`, a `label`, an optional MDI `icon` path and an optional `badge` (a count or "recommended") with an optional `badgeLabel` for screen readers, and an optional `title` tooltip. Panels: a slot per tab id (`#<id>`), else the scoped `default` slot `{ id }`. Only the selected panel renders content; `keep` renders them all and hides the others, so a form keeps its input across tabs. Set `panels` to `false` for a tab-list-only mode when the panels live in the parent (no tabpanels are rendered and `aria-controls` is omitted). Use the `#end` slot for trailing controls in the tab row (outside `role="tablist"`). Below 560 px the tab list stays on one horizontally scrollable row and keeps the selected tab visible. `label` names the list for screen readers.
 
 Usage: `<UiTabs>` (demo page: [UiTabs, useTabQuery](examples.md#uitabs-usetabquery)).
 
@@ -956,6 +976,8 @@ Requirements (each proved by a test):
 - R4: With keep every panel keeps its content and the others are hidden (`tests/tabs.test.ts`)
 - R5: Two tab lists on one page get distinct ids (`tests/tabs.test.ts`)
 - R6: Other keys and arrows with a modifier are left alone (`tests/tabs.test.ts`)
+- R7: With panels off no tabpanel is rendered and no tab points at one (`tests/tabs.test.ts`)
+- R8: The selected tab's underline and icon follow the theme accent (--ui-primary), else Vuetify's primary (`tests/themePanelExtension.test.ts`)
 
 Accessibility: WAI-ARIA tabs with automatic activation; keyboard: Arrow keys, Home and End move and select; Tab leaves the list for the panel.
 
@@ -971,11 +993,12 @@ Rejected alternatives:
 | `keep` | `boolean` | `false` |  |
 | `busy` | `boolean` | `false` |  |
 | `tablist-class` | `string` |  |  |
+| `panels` | `boolean` | `true` |  |
 | `model-value` | `string` |  | yes |
 
 Events: `update:modelValue`
 
-Slots: `tab.id`, `default`
+Slots: `end`, `tab.id`, `default`
 
 Keyboard:
 
@@ -1999,494 +2022,6 @@ Accessibility:
 - accept, max-size and max-files are a first filter for the user, not security: the server checks the bytes again.
 - With drop-anywhere a file dropped anywhere on the page is added and never replaces the page; the picker button stays the keyboard path, and the dragging event lets an app show its own overlay.
 
-## UiCredentialList
-
-A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options.
-
-### UiCredentialList
-
-The person's passkeys: name, when it was added and last used, Rename (inline, Enter saves, Esc cancels, focus goes back to the Rename button) and Remove. It never calls an API: it emits `rename` (id, new name) and `remove` (id) and the app does the work (ask first with `useConfirm`, and re-check on the server). `other-methods` is how many other ways in the person has (a password, SSO, ...): when the last passkey is the only way in, its Remove button is disabled and the reason is written next to it (not only a greyed button). One passkey with another way in gets a hint to add a second. `methods` adds rows for other sign-in methods (an authenticator app): a set-up one (`created` set; `true` when the date is unknown, then the row says "Set up" and no date) offers Remove (`remove-method`), one not set up offers Set up (`setup-method`); a method counts as a way in unless `wayIn` is `false`, and the same last-way-in rule applies to it and to the passkeys. `renamable` (default `true`) set to `false` leaves Rename out for an app that cannot rename; a credential's optional `detail` is shown as a line under its name. `busy` disables the buttons; `error` shows in an alert. Texts come from `uiShellConfigKey` (`cred*`).
-
-Usage: `<UiCredentialList>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
-
-**Why**
-
-People must see, rename and remove their passkeys and other sign-in methods without locking themselves out; the list was taken from an app's own account page so that every app gets the same last-way-in rule.
-
-Use it on an account page for the person's own sign-in methods. It only emits events, so ask first (with `useConfirm`)
-before a removal and check the rule again on the server.
-
-Pass `other-methods` honestly (a password, single sign-on), because it decides whether the last passkey may go. For the
-whole security section of a settings page use `UiSecurityPanel`, which contains this list.
-
-Requirements (each proved by a test):
-
-- R1: Lists each passkey with its name, when it was added and last used (or never), and emits `remove` with its id. (`tests/credentials.test.ts`)
-- R2: Renames inline, emits the trimmed name and returns focus to Rename after saving; Esc cancels, and an empty name is not saved. (`tests/credentials.test.ts`)
-- R3: Disables removing the last way in and links the button to a written reason; one passkey with another way in gets a hint to add a second. (`tests/credentials.test.ts`)
-- R4: Shows other methods with Set up or Remove under the same last-way-in rule, which `wayIn false` leaves out. (`tests/credentials.test.ts`)
-- R5: Shows an empty sentence and an error alert, and disables the buttons while busy. (`tests/credentials.test.ts`)
-
-Accessibility: Labelled section with lists of rows; each button names its row; the blocking reason is linked with aria-describedby; keyboard: Tab moves over the buttons; Enter saves a rename, Esc cancels it.
-
-Rejected alternatives:
-
-- only greying out the last Remove button: the person cannot tell why, so the reason is written next to it
-- the component calling the API: the app does the work and must re-check on the server
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `credentials` | `readonly UiCredential[]` |  | yes |
-| `methods` | `readonly UiMethod[]` | (computed) |  |
-| `other-methods` | `number` | `0` |  |
-| `renamable` | `boolean` | `true` |  |
-| `busy` | `boolean` | `false` |  |
-| `error` | `string \| undefined` |  |  |
-| `locale` | `string \| undefined` |  |  |
-
-Events: `rename`, `remove`, `removeMethod`, `setupMethod`
-
-### UiPasskeyEnrolButton
-
-"Add a passkey": an optional name field (so the list can tell devices apart) and a button. It emits `enrol` with the trimmed name and never runs the browser ceremony itself. It feature-detects `PublicKeyCredential` and its JSON helpers (and a secure address and, with `rp-id`, the relying-party id): when passkeys cannot work the button is disabled and the reason is written under it instead of hiding the control. `problem` overrides the detection; `env` replaces the browser lookup (tests, SSR). `status` ("waiting" while the browser prompt is open, "cancelled" after a cancel or timeout; the app sets it from the ceremony) writes that state under the button. Texts come from `uiShellConfigKey` (`cred*`).
-
-Usage: `<UiPasskeyEnrolButton>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
-
-**Why**
-
-Adding a passkey fails on an insecure address, an old browser or the wrong host, and a button that silently vanishes or fails leaves the person stuck; the name field lets the list tell devices apart.
-
-Use it where a signed-in person adds a passkey. Listen for `enrol`, run the ceremony (`createPasskey` is exported for
-the browser side) and set `status` while the browser prompt is open or after it was cancelled.
-
-If your own form control must start the ceremony, use `UiPasskeyReason` instead, which adds no button.
-
-Requirements (each proved by a test):
-
-- R1: With the name field it needs a name, emits `enrol` with it trimmed and clears the field; without the field it emits an empty name. (`tests/credentials.test.ts`)
-- R2: When passkeys cannot work the button is disabled and the reason is written under it. (`tests/credentials.test.ts`)
-- R3: Writes waiting or cancelled as a status line, and a detected problem wins over it. (`tests/credentials.test.ts`)
-
-Accessibility: Form with a labelled name field, a button and a status line; keyboard: Enter in the name field or Enter/Space on the button submits.
-
-Rejected alternatives:
-
-- hiding the control when unsupported: the person is left wondering where the option went
-- running the browser ceremony inside the component: the app owns the server challenge and verification
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `rp-id` | `string` | `""` |  |
-| `with-name` | `boolean` | `true` |  |
-| `busy` | `boolean` | `false` |  |
-| `label` | `string \| undefined` |  |  |
-| `problem` | `PasskeyProblem \| null \| undefined` |  |  |
-| `env` | `PasskeyEnvironment \| undefined` |  |  |
-| `status` | `PasskeyStatus \| null \| undefined` | `null` |  |
-
-Events: `enrol`
-
-### UiPasskeySignInButton
-
-"Sign in with a passkey": one button that emits `sign-in`; the app runs the ceremony. Same feature detection as `UiPasskeyEnrolButton`: when passkeys cannot work the button is disabled and the reason is written under it, so the person is never left wondering where the option went. `status` ("waiting" while the browser prompt is open, "cancelled" after a cancel or timeout; the app sets it from the ceremony) writes that state under the button. Texts come from `uiShellConfigKey` (`credSignIn`, ...).
-
-Usage: `<UiPasskeySignInButton>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
-
-**Why**
-
-A passkey sign-in cannot work everywhere (insecure address, old browser, wrong host), and the person should see why instead of losing the option; the button does the detection once for every app.
-
-Use it on a sign-in page next to the other ways in. Run the ceremony on `sign-in` (`getPasskey` is exported) and set
-`status` from its outcome.
-
-It is a `type="button"`, so it does not submit a surrounding form; for that case use `UiPasskeyReason`.
-
-Requirements (each proved by a test):
-
-- R1: Emits `sign-in` on a click when passkeys work. (`tests/credentials.test.ts`)
-- R2: When they cannot work the button is disabled, emits nothing and is described by the written reason, which names the right address on a host mismatch. (`tests/credentials.test.ts`)
-- R3: Writes waiting or cancelled as a status line, and a detected problem wins over it. (`tests/credentials.test.ts`)
-
-Accessibility: Button described by a status line when blocked; keyboard: Enter or Space activates.
-
-Rejected alternatives:
-
-- hiding the control when unsupported: the person is left wondering where the option went
-- running the browser ceremony inside the component: the app owns the server challenge and verification
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `rp-id` | `string` | `""` |  |
-| `busy` | `boolean` | `false` |  |
-| `label` | `string \| undefined` |  |  |
-| `problem` | `PasskeyProblem \| null \| undefined` |  |  |
-| `env` | `PasskeyEnvironment \| undefined` |  |  |
-| `status` | `PasskeyStatus \| null \| undefined` | `null` |  |
-
-Events: `sign-in`
-
-### UiPasskeyReason
-
-The passkey reason line alone, for an app that keeps its own control (a submit button in a `UiAuthCard` form, a Vuetify button): the default slot gets `{ blocked, describedBy }`, so the app disables its control and points `aria-describedby` at the line that says why passkeys cannot work (same detection and texts as `UiPasskeySignInButton`). `status` writes "waiting" or "cancelled" in the same place. The component adds no button and no handler, so Enter in the parent form still submits it.
-
-Usage: `<UiPasskeyReason>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
-
-**Why**
-
-The passkey buttons have their own handler and are not submit buttons, so an app whose key step is a form submit could not use them and hid the option; this gives it only the reason and status line.
-
-Use it when the app keeps its own control, such as the submit button of a `UiAuthCard` form or a Vuetify button.
-Disable that control with `blocked` and point `aria-describedby` at `describedBy`.
-
-For a plain button use `UiPasskeySignInButton` or `UiPasskeyEnrolButton`, which already include this line.
-
-Requirements (each proved by a test):
-
-- R1: When passkeys cannot work it writes why as a status line and hands the slot `blocked` and the id that describes the app's control. (`tests/passkeyReason.test.ts`)
-- R2: When they work there is no reason line or description, and `status` still shows. (`tests/passkeyReason.test.ts`)
-- R3: Adds no button or handler, so the parent form's submit runs the ceremony. (`tests/passkeyReason.test.ts`)
-
-Accessibility: Status line linked to the app's control with aria-describedby; keyboard: None of its own; the app's control and form keep theirs.
-
-Rejected alternatives:
-
-- use the passkey buttons as they are: they are type=button with their own handler, so Enter in the parent form could not run the ceremony
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `rp-id` | `string` | `""` |  |
-| `problem` | `PasskeyProblem \| null \| undefined` |  |  |
-| `env` | `PasskeyEnvironment \| undefined` |  |  |
-| `status` | `PasskeyStatus \| null \| undefined` | `null` |  |
-
-Slots: `default`
-
-### UiStepUpDialog
-
-A fresh proof before a sensitive change: choose password, authenticator code or passkey (only the `methods` the person has) and confirm. It calls no API: it emits `password` (the text), `totp` (6 digits) or `passkey`, and the app proves it, then closes the dialog (`v-model`) or sets `error`. Built on `UiFormDialog`: Enter or Ctrl+Enter submits, Esc and Cancel close (not while `busy`), the focus starts in the field. The secret is cleared on close and after each submit. The passkey method is feature-detected like `UiPasskeySignInButton`; when it cannot work it stays listed, disabled, with the reason. Texts come from `uiShellConfigKey` (`credStep*`, `credMethod*`).
-
-Usage: `<UiStepUpDialog>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
-
-**Why**
-
-A sensitive change needs a fresh proof of who is at the keyboard (password, authenticator code or passkey), and the dialog for that was taken from an app's local auth screens so apps do not each build it.
-
-Use it before a change that a stolen session should not be able to make, such as removing a factor or changing the
-email. Pass only the methods the person has, and verify the proof on the server.
-
-Do not use it as a sign-in screen; use `UiAuthCard` there.
-
-Requirements (each proved by a test):
-
-- R1: Emits the password, or a six-digit code, or `passkey` for the chosen method; the code must be six digits to submit. (`tests/credentials.test.ts`)
-- R2: Forgets the typed secret after a submit and when closed. (`tests/credentials.test.ts`)
-- R3: When passkeys cannot work the method stays listed, disabled, with the reason. (`tests/credentials.test.ts`)
-- R4: Shows the app's error and offers no method choice when there is only one method. (`tests/credentials.test.ts`)
-
-Accessibility: WAI-ARIA APG modal dialog with a native radio group for the method; keyboard: Enter or Ctrl+Enter submits, Esc closes unless busy.
-
-Rejected alternatives:
-
-- hiding the passkey method when it cannot work: the person should see the method and why it is unavailable
-- the dialog verifying the proof itself: only the app and its server can; it closes the dialog or sets an error
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `methods` | `readonly StepUpMethod[]` | (computed) |  |
-| `rp-id` | `string` | `""` |  |
-| `busy` | `boolean` | `false` |  |
-| `error` | `string \| undefined` |  |  |
-| `problem` | `PasskeyProblem \| null \| undefined` |  |  |
-| `env` | `PasskeyEnvironment \| undefined` |  |  |
-| `name` | `string` | `"step-up"` |  |
-| `model-value` | `boolean` | `false` | yes |
-
-Events: `password`, `totp`, `passkey`, `update:modelValue`
-
-### UiReadinessNotice
-
-Says why a sign-in method (passkeys, SSO, e-mail codes) is not ready, in the words of the app: a list of `reasons` such as "The public address is not set" or "The secrets key is missing". Nothing is rendered for an empty list. It is a polite status with a text title (not colour alone); the app maps its readiness codes to sentences. `title` replaces "Not ready yet". Texts come from `uiShellConfigKey` (`credReadinessTitle`).
-
-Usage: `<UiReadinessNotice>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
-
-**Why**
-
-A sign-in method that is not set up should say why, in the app's own sentences, and not just be missing or fail.
-
-Use it where passkeys, single sign-on or e-mail codes would be set up or used and are not ready, passing the readiness
-codes already turned into sentences. Do not use it for errors of an attempt to sign in.
-
-Requirements (each proved by a test):
-
-- R1: It renders nothing for an empty list of reasons (`tests/credentials.test.ts`)
-- R2: Otherwise it is a status with a text title and one list item per reason (`tests/credentials.test.ts`)
-
-Accessibility: A WAI-ARIA status with a title and a list; keyboard: Nothing to focus; it has no controls.
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `reasons` | `readonly string[]` |  | yes |
-| `title` | `string \| undefined` |  |  |
-
-Keyboard:
-
-- Tab reaches Rename and Remove of each passkey; in the rename field Enter saves and Esc cancels, and the focus returns to Rename.
-- In the step-up dialog Enter or Ctrl+Enter confirms, Esc closes, the arrow keys switch between the methods; the focus starts in the field.
-
-Accessibility:
-
-- Rename and Remove are named with the passkey ("Remove Work laptop"); a disabled Remove points to the sentence that explains it with aria-describedby.
-- When passkeys cannot work (insecure address, old browser, wrong site address) the buttons stay, disabled, with the reason in a polite status instead of vanishing.
-- The readiness notice is a polite status with a text title, never colour alone; errors are role=alert. All words come from the shell config (cred*).
-
-## UiSecondFactorBanner, UiSignInMethodSwitch
-
-The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form.
-
-### UiSecondFactorBanner
-
-The notice of a required second factor. With `deadline` (the day the grace period ends) it is a warning that names the day and has a button that emits `enrol` (the app opens its account page). With `mustEnrol` (the grace period is over and the session is limited) it is an error saying only the account page opens until a second factor is added; it wins over a deadline. Nothing when neither applies. Texts come from `uiShellConfigKey` (`factor*`).
-
-Usage: `<UiSecondFactorBanner>` (demo page: [UiSecondFactorBanner, UiSignInMethodSwitch](examples.md#uisecondfactorbanner-uisigninmethodswitch)).
-
-**Why**
-
-When a second factor is required, people must be told the last day of the grace period, and afterwards why their session is limited; an app kept its own banner for this.
-
-Use it at the top of signed-in pages while a required second factor is missing. It only informs: the server must
-enforce the deadline and the limited session.
-
-Do not use it to suggest an optional factor; it is worded as a requirement. `UiSecurityPanel` already shows it when
-given `deadline` or `must-enrol`.
-
-Requirements (each proved by a test):
-
-- R1: Renders nothing without a deadline or `must-enrol`. (`tests/secondFactorBanner.test.ts`)
-- R2: With a deadline it is an alert-region warning that names the day and has a button emitting `enrol`. (`tests/secondFactorBanner.test.ts`)
-- R3: With `must-enrol` it is an error without a button, and wins over a deadline. (`tests/secondFactorBanner.test.ts`)
-- R4: Takes its texts from the shell config. (`tests/secondFactorBanner.test.ts`)
-
-Accessibility: Banner in an alert region with a button for the next step; keyboard: Tab to the button, Enter or Space activates.
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `deadline` | `Date \| string \| null \| undefined` | `null` |  |
-| `must-enrol` | `boolean` | `false` |  |
-| `locale` | `string \| undefined` |  |  |
-
-Events: `enrol`
-
-### UiSignInMethodSwitch
-
-Picks which second factor to use at sign-in: a radio group (a `<fieldset>` with a legend, native radios, so the arrow keys move between them) of `methods` in their order, bound with `v-model`. With one method or none it renders nothing: the app shows that method's form. The app renders the chosen method's form itself. Texts come from `uiShellConfigKey` (`factorMethod`, `factorPasskey`, `factorTotp`, `factorRecovery`); `legend` overrides the legend.
-
-Usage: `<UiSignInMethodSwitch>` (demo page: [UiSecondFactorBanner, UiSignInMethodSwitch](examples.md#uisecondfactorbanner-uisigninmethodswitch)).
-
-**Why**
-
-A person with more than one second factor has to pick which to use at sign-in, and an app kept its own local control for that choice.
-
-Use it on a sign-in step where the account has several second factors. The app renders the chosen method's form itself.
-
-It is not for the proof before a sensitive change inside the app: `UiStepUpDialog` has its own method choice, which
-includes the password.
-
-Requirements (each proved by a test):
-
-- R1: Offers one native radio per method in the given order, in a fieldset with a legend, as one group, bound with `v-model`. (`tests/signInMethodSwitch.test.ts`)
-- R2: Renders nothing with one method or none. (`tests/signInMethodSwitch.test.ts`)
-- R3: Disables every radio when `disabled`. (`tests/signInMethodSwitch.test.ts`)
-
-Accessibility: WAI-ARIA APG radio group, built from native radios in a fieldset; keyboard: Tab enters the group, arrow keys move the choice.
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `methods` | `readonly SignInFactor[]` |  | yes |
-| `legend` | `string \| undefined` |  |  |
-| `disabled` | `boolean` | `false` |  |
-| `model-value` | `any` |  |  |
-
-Events: `update:modelValue`
-
-Keyboard:
-
-- Tab reaches the banner's Add button; Enter or Space emits enrol.
-- Tab enters the method switch on the chosen method; the arrow keys move between the methods and choose them (native radios).
-
-Accessibility:
-
-- The grace-period banner is a warning and the limited-session banner an error, both role=alert with a text title, never colour alone.
-- The switch is a <fieldset> with a legend and native radios in labels of at least 44 px; with one method it renders nothing.
-- All words come from the shell config (factor*).
-
-## UiRecoveryCodes
-
-One-time recovery codes with Copy and Download, so the user can keep them before leaving the screen.
-
-### UiRecoveryCodes
-
-One-time recovery codes: the list, "Copy the codes" and "Download the codes" (a text file). They are shown once, so both ways out are real buttons (at least 44 px) with a polite status, and the codes are selectable by hand as the last resort. `title` heads the downloaded file; `filename` defaults to `recovery-codes.txt`.
-
-Usage: `<UiRecoveryCodes>` (demo page: [UiRecoveryCodes](examples.md#uirecoverycodes)).
-
-**Why**
-
-Recovery codes are shown once, and a person who does not save them can be locked out, so copying and downloading them must both be obvious and work.
-
-Use it right after the codes were generated, while they are still on screen. The codes stay selectable by hand if the
-clipboard and the download both fail.
-
-Do not use it to show codes again later: store only their hashes and offer to generate new ones. `UiSecurityPanel`
-places it in the recovery section of a settings page.
-
-Requirements (each proved by a test):
-
-- R1: Lists the codes, copies them one per line and says "Copied" in a status. (`tests/utilities.test.ts`)
-- R2: Downloads them as a file and emits `downloaded`. (`tests/utilities.test.ts`)
-- R3: The downloaded text is the title, a blank line and one code per line. (`tests/utilities.test.ts`)
-
-Accessibility: Labelled list of codes, two buttons and a polite status; keyboard: Tab to a button, Enter or Space activates.
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `codes` | `readonly string[]` |  | yes |
-| `title` | `string \| undefined` |  |  |
-| `filename` | `string` | `"recovery-codes.txt"` |  |
-
-Events: `copied`, `downloaded`
-
-Keyboard:
-
-- Tab reaches Copy the codes and Download the codes; Enter or Space activates them.
-
-Accessibility:
-
-- The codes are a labelled list of <code>; they are selectable by hand as the last resort.
-- A polite status confirms the copy; both buttons are at least 44 px and the grid wraps at 375 px.
-- Texts (copyCodes, downloadCodes, recoveryCodesList) come from uiShellConfigKey; the file is plain text, one code per line.
-
-## UiSecurityPanel
-
-The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot.
-
-### UiSecurityPanel
-
-The account-security section of a settings page, laid out as three `UiSettingsCard`s in this order: sign-in factors (`UiCredentialList`), signed-in devices (a sessions list) and recovery codes (`UiRecoveryCodes`); the second-factor banner shows above them when `deadline` or `must-enrol` is set. It takes data as props and never fetches: `credentials`, `methods` and `other-methods` go to the factor list (same rules as `UiCredentialList`), `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen). A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`, `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol` (the banner's button). `renamable` (default `true`) goes to the factor list and hides Rename when `false`; `recovery-codes-left` (a number) shows "Unused recovery codes: N" in the recovery card without the codes themselves (leave it out to show nothing); `revoke-others` is emitted by a "Sign out all other devices" button under the sessions list, which appears when at least one session is not the current one. `show-sessions` (default `true`) set to `false` leaves the devices card out for an app without a sessions API. Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its title stay). `busy` disables the buttons; `error` shows in an alert under the banner. Texts come from `uiShellConfigKey` (`sec*`).
-
-Usage: `<UiSecurityPanel>` (demo page: [UiSecurityPanel](examples.md#uisecuritypanel)).
-
-**Why**
-
-Two apps built the same account-security section (factors, devices, recovery codes) from parts the library already had, so the layout, empty states and event wiring live here once.
-
-Use it as the security section of a settings page. Leave `recovery-codes` empty unless new codes are on screen, since
-they are shown once.
-
-If a page needs only one of the three parts, use `UiCredentialList` or `UiRecoveryCodes` directly. Replace a section
-through its slot when the app has its own list there.
-
-Requirements (each proved by a test):
-
-- R1: Shows sign-in factors, signed-in devices and recovery codes as three cards in that order. (`tests/securityPanel.test.ts`)
-- R2: The `factors`, `sessions` and `recovery` slots each replace their section's content. (`tests/securityPanel.test.ts`)
-- R3: A section without data shows a sentence, not a blank card. (`tests/securityPanel.test.ts`)
-- R4: Shows the second-factor banner above the cards only when required, and keeps the buttons in visual order. (`tests/securityPanel.test.ts`)
-- R5: Passes on the events of its parts, and the current device has no Sign out button while others name their device. (`tests/securityPanel.test.ts`)
-- R6: Shows how many recovery codes are unused without holding them, and offers Sign out all other devices when another device is listed. (`tests/securityPanel.test.ts`)
-
-Accessibility: Labelled section of titled cards; row buttons name their device or credential; keyboard: Tab order follows the visual order.
-
-Rejected alternatives:
-
-- the panel fetching its own data: the API calls and checks belong to the app, so it takes props and emits events
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `credentials` | `readonly UiCredential[]` | (computed) |  |
-| `methods` | `readonly UiMethod[]` | (computed) |  |
-| `other-methods` | `number` | `0` |  |
-| `renamable` | `boolean` | `true` |  |
-| `show-sessions` | `boolean` | `true` |  |
-| `sessions` | `readonly UiSession[]` | (computed) |  |
-| `recovery-codes` | `readonly string[]` | (computed) |  |
-| `recovery-codes-left` | `number \| undefined` |  |  |
-| `deadline` | `Date \| string \| null \| undefined` | `null` |  |
-| `must-enrol` | `boolean` | `false` |  |
-| `busy` | `boolean` | `false` |  |
-| `error` | `string \| undefined` |  |  |
-| `locale` | `string \| undefined` |  |  |
-
-Events: `rename`, `remove`, `removeMethod`, `setupMethod`, `revokeSession`, `revokeOthers`, `generateCodes`, `copied`, `downloaded`, `enrol`
-
-Slots: `factors`, `sessions`, `recovery`
-
-Keyboard:
-
-- Tab follows the visual order: the banner's Add button, the passkeys (Rename, Remove), the devices (Sign out), then Copy, Download and Generate new codes.
-- Everything else is the parts' own keys: Enter saves and Esc cancels a rename.
-
-Accessibility:
-
-- A labelled section holding three labelled groups (the cards); the devices are a labelled list and Sign out is named with the device ("Sign out Phone").
-- The current device says "This device" in text and has no Sign out button; an empty section is a sentence, never a blank card.
-- Errors are role=alert; all words come from the shell config (sec*).
-
-## UiNewPasswordField
-
-Choose a password: the field, its rules as a text checklist and a repeat field that says when they differ.
-
-### UiNewPasswordField
-
-A "choose a password" pair: the new password, its rules as a checklist and a repeat field. Every rule says `met` or `not met` in text (never only a tick or a colour) and the checklist is linked to the field with `aria-describedby`. The mismatch message appears once the repeat field has a value. `valid` is emitted whenever the pair becomes valid or invalid; the server stays the judge of the password. `minLength` defaults to 12; `requireDigit` adds a digit rule; `confirm=false` drops the repeat field. `hint`, `name` and other attributes go to the first field. `username` (the account's name or e-mail) adds a visually hidden, read-only `autocomplete="username"` input before the password, so a password manager saves the new password for that account. `meter` adds a strength hint (a `progress` plus its level in text, never colour alone); it is a rough guide, not a rule. `generate` (opt in) adds a "Generate a password" button: it fills both fields with a random password (`generatePassword`: CSPRNG, at least `minLength`, never containing `username`), shows it in a labelled box with a "Copy" button until the user edits the field, and announces the result in a polite live region (the password itself is never announced). The rules, meter and `valid` event stay honest because the fields hold the value. `generateKind="passphrase"` makes the button fill a passphrase of EFF words instead (`generatePassword` kind `passphrase`, with a digit when `requireDigit` is set); the default `random` keeps the random characters. Both fields use `autocomplete="new-password"`. Texts come from `uiShellConfigKey`.
-
-Usage: `<UiNewPasswordField>` (demo page: [UiNewPasswordField](examples.md#uinewpasswordfield)).
-
-**Why**
-
-Consumer apps had copies of the same new-password form, so the rules checklist, the repeat field and the validity signal were moved into one component.
-
-Use it where a person sets or changes a password: registration, reset, change. Match the rules to what the server
-enforces, since the component only reports them.
-
-For entering an existing password use UiPasswordField.
-
-Requirements (each proved by a test):
-
-- R1: Rules are listed as met or not met in text and linked to the input, and `valid` is emitted each time validity changes. (`tests/newPassword.test.ts`)
-- R2: The repeat field can be turned off, leaving one input. (`tests/newPassword.test.ts`)
-- R3: A strength meter with its level in text appears only when asked for. (`tests/newPassword.test.ts`)
-- R4: A generated password fills the fields, is announced without the password being read out and can be copied. (`tests/generatePassword.test.ts`)
-- R5: A given username is put in a hidden input for password managers. (`tests/newPassword.test.ts`)
-
-Accessibility: password inputs described by a checklist; keyboard: native input keys; the buttons are in the Tab order.
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `label` | `string` |  | yes |
-| `min-length` | `number` | `12` |  |
-| `require-digit` | `boolean` | `false` |  |
-| `confirm` | `boolean` | `true` |  |
-| `username` | `string \| undefined` |  |  |
-| `meter` | `boolean` | `false` |  |
-| `generate` | `boolean` | `false` |  |
-| `generate-kind` | `"random" \| "passphrase"` | `"random"` |  |
-| `common-passwords` | `readonly string[]` | (computed) |  |
-| `model-value` | `string` | `""` |  |
-| `repeat` | `string` | `""` |  |
-
-Events: `valid`, `update:modelValue`, `update:repeat`
-
-Keyboard:
-
-- Tab moves new password, its reveal button, the optional Generate and Copy buttons, repeat, its reveal button; Enter hides a shown value.
-
-Accessibility:
-
-- `generate` adds a Generate button (a real button); the result is announced in a polite live region without the password, and shown in a labelled box with a Copy button until the field is edited.
-- Each rule says met or not met in text; the checklist is the field's aria-describedby.
-- The mismatch is an error text on the repeat field (aria-invalid), shown once it has a value.
-- autocomplete is new-password on both fields so password managers offer to generate one; paste is never blocked.
-
 ## UiChangePasswordForm
 
 Change a password: the current one, the new one with its rules and a repeat, and the result of the app's call.
@@ -2540,84 +2075,6 @@ Accessibility:
 - A success is said in a status region; a failure, the app's own sentence or a broken rule, is an alert.
 - A missing current password is an error text on its field (aria-invalid).
 - current-password and new-password autocomplete, and the account name in a hidden field, let password managers update the saved password.
-
-## UiTotpSetup, UiServerOlderNotice
-
-The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page.
-
-### UiTotpSetup
-
-The authenticator step of a sign-up: the QR code, the secret to type by hand and the 6-digit code field. The page owns the call: this form only collects the code (`v-model:code`) and emits `submit` once it is six digits. The QR is the server's SVG text shown as an `<img>` data URI (an image never runs scripts and the text is never put into the page as HTML) on a white quiet zone in every theme. `busy` disables the button and marks the form `aria-busy`; `error` shows under the code. `bare` leaves out the `<form>` and the button (a plain `div` with the QR, the secret and the code field), so it can sit inside a host form such as `UiAuthCard` or `UiFormDialog`: that form's own submit button sends it, and `v-model:code` still holds the code (the field is named `otp`). Texts come from `uiShellConfigKey`.
-
-Usage: `<UiTotpSetup>` (demo page: [UiTotpSetup, UiServerOlderNotice](examples.md#uitotpsetup-uiserveroldernotice)).
-
-**Why**
-
-Setting up an authenticator app needs a QR code, the secret for typing by hand and a code check; an app had its own card for it, and server SVG must be shown without putting it into the page as HTML.
-
-Use it for the enrolment step of an authenticator app, inside the app's own card or page. The page makes the call on
-`submit` and sets `busy` and `error`.
-
-Do not use it to ask for a code at sign-in or before a sensitive change, where no QR or secret may be shown.
-
-Requirements (each proved by a test):
-
-- R1: Shows the QR as an image with alt text and the secret as text. (`tests/totp.test.ts`)
-- R2: Submits only a six-digit code and passes it through `v-model:code`. (`tests/totp.test.ts`)
-- R3: While busy the form is marked busy and cannot be submitted, and an error is shown as text. (`tests/totp.test.ts`)
-- R4: With `bare` it is a plain `div` with no form and no button, so a host form can submit it, and the code still reaches `v-model:code`. (`tests/totp.test.ts`)
-
-Accessibility: Form with a described image, a copy button and a labelled code field; keyboard: Enter in the code field confirms; Tab reaches the copy button.
-
-Rejected alternatives:
-
-- inserting the server SVG as HTML: an image never runs scripts
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `qr-svg` | `string` |  | yes |
-| `secret` | `string` |  | yes |
-| `busy` | `boolean` | `false` |  |
-| `error` | `string \| undefined` |  |  |
-| `bare` | `boolean` | `false` |  |
-| `code` | `string` | `""` |  |
-
-Events: `submit`, `update:code`
-
-### UiServerOlderNotice
-
-Tells the user that the server speaks an older API than this page was written for, so a missing feature is not a bug of the page: ask for a server update. A newer server is fine and shows nothing. Pass the server's `apiRevision` (`undefined` while unknown shows nothing) and the page's own. The region is always in the page (role=status), so the text is announced when it appears; it has no timeout and no button. Texts come from `uiShellConfigKey`.
-
-Usage: `<UiServerOlderNotice>` (demo page: [UiTotpSetup, UiServerOlderNotice](examples.md#uitotpsetup-uiserveroldernotice)).
-
-**Why**
-
-When the server speaks an older API than the page was written for, a missing feature looks like a bug of the page; the notice says that the server needs an update.
-
-Use it when the server reports an API revision and can be deployed separately from the page. Do not use it when the page
-is the older side (UiUpdatePrompt) or when only the data is out of date (UiStaleTabNotice).
-
-Requirements (each proved by a test):
-
-- R1: It shows both revisions only when the server's is older; the same, newer or unknown shows nothing (`tests/totp.test.ts`)
-- R2: It is a status region even while empty (`tests/totp.test.ts`)
-
-Accessibility: A WAI-ARIA status region; keyboard: Nothing to focus; it has no controls.
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `server-revision` | `number \| undefined` |  | yes |
-| `page-revision` | `number` |  | yes |
-
-Keyboard:
-
-- Tab: the copy button, the code field, Confirm. Enter in the code field submits when it is six digits.
-
-Accessibility:
-
-- The QR image has alt text and the same secret is text with a copy button, so the step works without a camera.
-- Confirm stays disabled until the code is six digits, and while busy; the form is aria-busy. The error is text under the field.
-- The older-server notice is a status region that is always in the page, so its text is announced when it appears.
 
 ## UiSignInFlow, UiStepUpHost
 
@@ -2890,7 +2347,7 @@ Rejected alternatives:
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
 | `hour-cycle` | `HourCycle \| "native"` | `"h23"` |  |
-| `invalid-text` | `string` | `"Enter a time such as 21:05"` |  |
+| `invalid-text` | `string \| undefined` |  |  |
 | `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
 | `validate-on` | `string \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
@@ -2899,7 +2356,7 @@ Events: `update:modelValue`
 
 ### UiDateTimeField
 
-A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `""` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle="native"` keeps one browser `<input type="datetime-local">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step`, `name`, `required` and `disabled` go to the native input only. `rules` (they get the combined value, `""` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.
+A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `""` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle="native"` keeps one browser `<input type="datetime-local">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step` and `name` go to the native input only; `disabled` and `required` also reach both parts of the split field. `rules` (they get the combined value, `""` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.
 
 Usage: `<UiDateTimeField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
 
@@ -2910,8 +2367,10 @@ The native datetime-local input takes its 24-hour or AM/PM form from the browser
 Use it for a local date and time that a person sets. The value carries no time zone, so the caller decides which zone
 it means.
 
-Pass the user's hour cycle setting. In split mode `min`, `max`, `step`, `required` and `disabled` do not reach the two
-inputs, so use the native cycle where those constraints matter.
+Pass the user's hour cycle setting. In split mode `disabled` and `required` reach both inputs, but `min`, `max`, `step`
+and `name` do not (a `min` with a time cannot be split cleanly between the two parts), so use the native cycle where
+those constraints matter. The time input's name and the invalid-time text come from the shell texts
+(`dateTimeTimePart`, `timeInvalid`).
 
 Requirements (each proved by a test):
 
@@ -2950,6 +2409,11 @@ No reason to exist is stated in the repository: the source describes what the fi
 
 Use it for a colour that a person picks for a thing such as a label or a category, where a few suggested colours cover
 most choices and an exact one is still possible. The empty string means no colour.
+
+Reason it exists (recorded from the code and its consumer, not a stated maintainer decision): a consumer app lets a
+person colour-code items, and a native colour input alone gives no suggested palette, no "none" state and no
+non-colour cue for the chosen swatch; the field adds those (R1, R2). It stays `experimental` until the maintainer
+confirms the need; if no second consumer appears, the proposal is to remove it and let that app keep its own copy.
 
 It is not a design tool: there is no alpha channel, no HSL editing and no saved custom swatches.
 
@@ -3024,6 +2488,636 @@ Accessibility:
 
 - The question is a labelled dialog; the safe answer comes first and is focused.
 - beforeunload and a route change are blocked only while the form is dirty.
+
+## UiCredentialList
+
+A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options.
+
+### UiCredentialList
+
+The person's passkeys: name, when it was added and last used, Rename (inline, Enter saves, Esc cancels, focus goes back to the Rename button) and Remove. It never calls an API: it emits `rename` (id, new name) and `remove` (id) and the app does the work (ask first with `useConfirm`, and re-check on the server). `other-methods` is how many other ways in the person has (a password, SSO, ...): when the last passkey is the only way in, its Remove button is disabled and the reason is written next to it (not only a greyed button). One passkey with another way in gets a hint to add a second. `methods` adds rows for other sign-in methods (an authenticator app): a set-up one (`created` set; `true` when the date is unknown, then the row says "Set up" and no date) offers Remove (`remove-method`), one not set up offers Set up (`setup-method`); a method counts as a way in unless `wayIn` is `false`, and the same last-way-in rule applies to it and to the passkeys. `renamable` (default `true`) set to `false` leaves Rename out for an app that cannot rename; a credential's optional `detail` is shown as a line under its name. `busy` disables the buttons; `error` shows in an alert. Texts come from `uiShellConfigKey` (`cred*`).
+
+Usage: `<UiCredentialList>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
+
+**Why**
+
+People must see, rename and remove their passkeys and other sign-in methods without locking themselves out; the list was taken from an app's own account page so that every app gets the same last-way-in rule.
+
+Use it on an account page for the person's own sign-in methods. It only emits events, so ask first (with `useConfirm`)
+before a removal and check the rule again on the server.
+
+Pass `other-methods` honestly (a password, single sign-on), because it decides whether the last passkey may go. For the
+whole security section of a settings page use `UiSecurityPanel`, which contains this list.
+
+Requirements (each proved by a test):
+
+- R1: Lists each passkey with its name, when it was added and last used (or never), and emits `remove` with its id. (`tests/credentials.test.ts`)
+- R2: Renames inline, emits the trimmed name and returns focus to Rename after saving; Esc cancels, and an empty name is not saved. (`tests/credentials.test.ts`)
+- R3: Disables removing the last way in and links the button to a written reason; one passkey with another way in gets a hint to add a second. (`tests/credentials.test.ts`)
+- R4: Shows other methods with Set up or Remove under the same last-way-in rule, which `wayIn false` leaves out. (`tests/credentials.test.ts`)
+- R5: Shows an empty sentence and an error alert, and disables the buttons while busy. (`tests/credentials.test.ts`)
+
+Accessibility: Labelled section with lists of rows; each button names its row; the blocking reason is linked with aria-describedby; keyboard: Tab moves over the buttons; Enter saves a rename, Esc cancels it.
+
+Rejected alternatives:
+
+- only greying out the last Remove button: the person cannot tell why, so the reason is written next to it
+- the component calling the API: the app does the work and must re-check on the server
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `credentials` | `readonly UiCredential[]` |  | yes |
+| `methods` | `readonly UiMethod[]` | (computed) |  |
+| `other-methods` | `number` | `0` |  |
+| `renamable` | `boolean` | `true` |  |
+| `busy` | `boolean` | `false` |  |
+| `error` | `string \| undefined` |  |  |
+| `locale` | `string \| undefined` |  |  |
+
+Events: `rename`, `remove`, `removeMethod`, `setupMethod`
+
+### UiPasskeyEnrolButton
+
+"Add a passkey": an optional name field (so the list can tell devices apart) and a button. It emits `enrol` with the trimmed name and never runs the browser ceremony itself. It feature-detects `PublicKeyCredential` and its JSON helpers (and a secure address and, with `rp-id`, the relying-party id): when passkeys cannot work the button is disabled and the reason is written under it instead of hiding the control. `problem` overrides the detection; `env` replaces the browser lookup (tests, SSR). `status` ("waiting" while the browser prompt is open, "cancelled" after a cancel or timeout; the app sets it from the ceremony) writes that state under the button. Texts come from `uiShellConfigKey` (`cred*`).
+
+Usage: `<UiPasskeyEnrolButton>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
+
+**Why**
+
+Adding a passkey fails on an insecure address, an old browser or the wrong host, and a button that silently vanishes or fails leaves the person stuck; the name field lets the list tell devices apart.
+
+Use it where a signed-in person adds a passkey. Listen for `enrol`, run the ceremony (`createPasskey` is exported for
+the browser side) and set `status` while the browser prompt is open or after it was cancelled.
+
+If your own form control must start the ceremony, use `UiPasskeyReason` instead, which adds no button.
+
+Requirements (each proved by a test):
+
+- R1: With the name field it needs a name, emits `enrol` with it trimmed and clears the field; without the field it emits an empty name. (`tests/credentials.test.ts`)
+- R2: When passkeys cannot work the button is disabled and the reason is written under it. (`tests/credentials.test.ts`)
+- R3: Writes waiting or cancelled as a status line, and a detected problem wins over it. (`tests/credentials.test.ts`)
+
+Accessibility: Form with a labelled name field, a button and a status line; keyboard: Enter in the name field or Enter/Space on the button submits.
+
+Rejected alternatives:
+
+- hiding the control when unsupported: the person is left wondering where the option went
+- running the browser ceremony inside the component: the app owns the server challenge and verification
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `rp-id` | `string` | `""` |  |
+| `with-name` | `boolean` | `true` |  |
+| `busy` | `boolean` | `false` |  |
+| `label` | `string \| undefined` |  |  |
+| `problem` | `PasskeyProblem \| null \| undefined` |  |  |
+| `env` | `PasskeyEnvironment \| undefined` |  |  |
+| `status` | `PasskeyStatus \| null \| undefined` | `null` |  |
+
+Events: `enrol`
+
+### UiPasskeySignInButton
+
+"Sign in with a passkey": one button that emits `sign-in`; the app runs the ceremony. Same feature detection as `UiPasskeyEnrolButton`: when passkeys cannot work the button is disabled and the reason is written under it, so the person is never left wondering where the option went. `status` ("waiting" while the browser prompt is open, "cancelled" after a cancel or timeout; the app sets it from the ceremony) writes that state under the button. Texts come from `uiShellConfigKey` (`credSignIn`, ...).
+
+Usage: `<UiPasskeySignInButton>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
+
+**Why**
+
+A passkey sign-in cannot work everywhere (insecure address, old browser, wrong host), and the person should see why instead of losing the option; the button does the detection once for every app.
+
+Use it on a sign-in page next to the other ways in. Run the ceremony on `sign-in` (`getPasskey` is exported) and set
+`status` from its outcome.
+
+It is a `type="button"`, so it does not submit a surrounding form; for that case use `UiPasskeyReason`.
+
+Requirements (each proved by a test):
+
+- R1: Emits `sign-in` on a click when passkeys work. (`tests/credentials.test.ts`)
+- R2: When they cannot work the button is disabled, emits nothing and is described by the written reason, which names the right address on a host mismatch. (`tests/credentials.test.ts`)
+- R3: Writes waiting or cancelled as a status line, and a detected problem wins over it. (`tests/credentials.test.ts`)
+
+Accessibility: Button described by a status line when blocked; keyboard: Enter or Space activates.
+
+Rejected alternatives:
+
+- hiding the control when unsupported: the person is left wondering where the option went
+- running the browser ceremony inside the component: the app owns the server challenge and verification
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `rp-id` | `string` | `""` |  |
+| `busy` | `boolean` | `false` |  |
+| `label` | `string \| undefined` |  |  |
+| `problem` | `PasskeyProblem \| null \| undefined` |  |  |
+| `env` | `PasskeyEnvironment \| undefined` |  |  |
+| `status` | `PasskeyStatus \| null \| undefined` | `null` |  |
+
+Events: `sign-in`
+
+### UiPasskeyReason
+
+The passkey reason line alone, for an app that keeps its own control (a submit button in a `UiAuthCard` form, a Vuetify button): the default slot gets `{ blocked, describedBy }`, so the app disables its control and points `aria-describedby` at the line that says why passkeys cannot work (same detection and texts as `UiPasskeySignInButton`). `status` writes "waiting" or "cancelled" in the same place. The component adds no button and no handler, so Enter in the parent form still submits it.
+
+Usage: `<UiPasskeyReason>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
+
+**Why**
+
+The passkey buttons have their own handler and are not submit buttons, so an app whose key step is a form submit could not use them and hid the option; this gives it only the reason and status line.
+
+Use it when the app keeps its own control, such as the submit button of a `UiAuthCard` form or a Vuetify button.
+Disable that control with `blocked` and point `aria-describedby` at `describedBy`.
+
+For a plain button use `UiPasskeySignInButton` or `UiPasskeyEnrolButton`, which already include this line.
+
+Requirements (each proved by a test):
+
+- R1: When passkeys cannot work it writes why as a status line and hands the slot `blocked` and the id that describes the app's control. (`tests/passkeyReason.test.ts`)
+- R2: When they work there is no reason line or description, and `status` still shows. (`tests/passkeyReason.test.ts`)
+- R3: Adds no button or handler, so the parent form's submit runs the ceremony. (`tests/passkeyReason.test.ts`)
+
+Accessibility: Status line linked to the app's control with aria-describedby; keyboard: None of its own; the app's control and form keep theirs.
+
+Rejected alternatives:
+
+- use the passkey buttons as they are: they are type=button with their own handler, so Enter in the parent form could not run the ceremony
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `rp-id` | `string` | `""` |  |
+| `problem` | `PasskeyProblem \| null \| undefined` |  |  |
+| `env` | `PasskeyEnvironment \| undefined` |  |  |
+| `status` | `PasskeyStatus \| null \| undefined` | `null` |  |
+
+Slots: `default`
+
+### UiStepUpDialog
+
+A fresh proof before a sensitive change: choose password, authenticator code or passkey (only the `methods` the person has) and confirm. It calls no API: it emits `password` (the text), `totp` (6 digits) or `passkey`, and the app proves it, then closes the dialog (`v-model`) or sets `error`. Built on `UiFormDialog`: Enter or Ctrl+Enter submits, Esc and Cancel close (not while `busy`), the focus starts in the field. The secret is cleared on close and after each submit. The passkey method is feature-detected like `UiPasskeySignInButton`; when it cannot work it stays listed, disabled, with the reason. Texts come from `uiShellConfigKey` (`credStep*`, `credMethod*`).
+
+Usage: `<UiStepUpDialog>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
+
+**Why**
+
+A sensitive change needs a fresh proof of who is at the keyboard (password, authenticator code or passkey), and the dialog for that was taken from an app's local auth screens so apps do not each build it.
+
+Use it before a change that a stolen session should not be able to make, such as removing a factor or changing the
+email. Pass only the methods the person has, and verify the proof on the server.
+
+Do not use it as a sign-in screen; use `UiAuthCard` there.
+
+Requirements (each proved by a test):
+
+- R1: Emits the password, or a six-digit code, or `passkey` for the chosen method; the code must be six digits to submit. (`tests/credentials.test.ts`)
+- R2: Forgets the typed secret after a submit and when closed. (`tests/credentials.test.ts`)
+- R3: When passkeys cannot work the method stays listed, disabled, with the reason. (`tests/credentials.test.ts`)
+- R4: Shows the app's error and offers no method choice when there is only one method. (`tests/credentials.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog with a native radio group for the method; keyboard: Enter or Ctrl+Enter submits, Esc closes unless busy.
+
+Rejected alternatives:
+
+- hiding the passkey method when it cannot work: the person should see the method and why it is unavailable
+- the dialog verifying the proof itself: only the app and its server can; it closes the dialog or sets an error
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `methods` | `readonly StepUpMethod[]` | (computed) |  |
+| `rp-id` | `string` | `""` |  |
+| `busy` | `boolean` | `false` |  |
+| `error` | `string \| undefined` |  |  |
+| `problem` | `PasskeyProblem \| null \| undefined` |  |  |
+| `env` | `PasskeyEnvironment \| undefined` |  |  |
+| `name` | `string` | `"step-up"` |  |
+| `model-value` | `boolean` | `false` | yes |
+
+Events: `password`, `totp`, `passkey`, `update:modelValue`
+
+### UiReadinessNotice
+
+Says why a sign-in method (passkeys, SSO, e-mail codes) is not ready, in the words of the app: a list of `reasons` such as "The public address is not set" or "The secrets key is missing". Nothing is shown for an empty list. It is a polite status with a text title (not colour alone); the status region stays in the page while the list is empty, so a list that fills later is announced (some screen readers skip a region inserted with its text); the app maps its readiness codes to sentences. `title` replaces "Not ready yet". Texts come from `uiShellConfigKey` (`credReadinessTitle`).
+
+Usage: `<UiReadinessNotice>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
+
+**Why**
+
+A sign-in method that is not set up should say why, in the app's own sentences, and not just be missing or fail.
+
+Use it where passkeys, single sign-on or e-mail codes would be set up or used and are not ready, passing the readiness
+codes already turned into sentences. Do not use it for errors of an attempt to sign in.
+
+Requirements (each proved by a test):
+
+- R1: It renders nothing for an empty list of reasons (`tests/credentials.test.ts`)
+- R2: Otherwise it is a status with a text title and one list item per reason (`tests/credentials.test.ts`)
+
+Accessibility: A WAI-ARIA status with a title and a list; keyboard: Nothing to focus; it has no controls.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `reasons` | `readonly string[]` |  | yes |
+| `title` | `string \| undefined` |  |  |
+
+Keyboard:
+
+- Tab reaches Rename and Remove of each passkey; in the rename field Enter saves and Esc cancels, and the focus returns to Rename.
+- In the step-up dialog Enter or Ctrl+Enter confirms, Esc closes, the arrow keys switch between the methods; the focus starts in the field.
+
+Accessibility:
+
+- Rename and Remove are named with the passkey ("Remove Work laptop"); a disabled Remove points to the sentence that explains it with aria-describedby.
+- When passkeys cannot work (insecure address, old browser, wrong site address) the buttons stay, disabled, with the reason in a polite status instead of vanishing.
+- The readiness notice is a polite status with a text title, never colour alone; errors are role=alert. All words come from the shell config (cred*).
+
+## UiSecondFactorBanner, UiSignInMethodSwitch
+
+The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form.
+
+### UiSecondFactorBanner
+
+The notice of a required second factor. With `deadline` (the day the grace period ends) it is a warning that names the day and has a button that emits `enrol` (the app opens its account page). With `mustEnrol` (the grace period is over and the session is limited) it is an error saying only the account page opens until a second factor is added; it wins over a deadline. Nothing when neither applies. Texts come from `uiShellConfigKey` (`factor*`).
+
+Usage: `<UiSecondFactorBanner>` (demo page: [UiSecondFactorBanner, UiSignInMethodSwitch](examples.md#uisecondfactorbanner-uisigninmethodswitch)).
+
+**Why**
+
+When a second factor is required, people must be told the last day of the grace period, and afterwards why their session is limited; an app kept its own banner for this.
+
+Use it at the top of signed-in pages while a required second factor is missing. It only informs: the server must
+enforce the deadline and the limited session.
+
+Do not use it to suggest an optional factor; it is worded as a requirement. `UiSecurityPanel` already shows it when
+given `deadline` or `must-enrol`.
+
+Requirements (each proved by a test):
+
+- R1: Renders nothing without a deadline or `must-enrol`. (`tests/secondFactorBanner.test.ts`)
+- R2: With a deadline it is an alert-region warning that names the day and has a button emitting `enrol`. (`tests/secondFactorBanner.test.ts`)
+- R3: With `must-enrol` it is an error without a button, and wins over a deadline. (`tests/secondFactorBanner.test.ts`)
+- R4: Takes its texts from the shell config. (`tests/secondFactorBanner.test.ts`)
+
+Accessibility: Banner in an alert region with a button for the next step; keyboard: Tab to the button, Enter or Space activates.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `deadline` | `Date \| string \| null \| undefined` | `null` |  |
+| `must-enrol` | `boolean` | `false` |  |
+| `locale` | `string \| undefined` |  |  |
+
+Events: `enrol`
+
+### UiSignInMethodSwitch
+
+Picks which second factor to use at sign-in: a radio group (a `<fieldset>` with a legend, native radios, so the arrow keys move between them) of `methods` in their order, bound with `v-model`. With one method or none it renders nothing: the app shows that method's form. The app renders the chosen method's form itself. Texts come from `uiShellConfigKey` (`factorMethod`, `factorPasskey`, `factorTotp`, `factorRecovery`); `legend` overrides the legend.
+
+Usage: `<UiSignInMethodSwitch>` (demo page: [UiSecondFactorBanner, UiSignInMethodSwitch](examples.md#uisecondfactorbanner-uisigninmethodswitch)).
+
+**Why**
+
+A person with more than one second factor has to pick which to use at sign-in, and an app kept its own local control for that choice.
+
+Use it on a sign-in step where the account has several second factors. The app renders the chosen method's form itself.
+
+It is not for the proof before a sensitive change inside the app: `UiStepUpDialog` has its own method choice, which
+includes the password.
+
+Requirements (each proved by a test):
+
+- R1: Offers one native radio per method in the given order, in a fieldset with a legend, as one group, bound with `v-model`. (`tests/signInMethodSwitch.test.ts`)
+- R2: Renders nothing with one method or none. (`tests/signInMethodSwitch.test.ts`)
+- R3: Disables every radio when `disabled`. (`tests/signInMethodSwitch.test.ts`)
+
+Accessibility: WAI-ARIA APG radio group, built from native radios in a fieldset; keyboard: Tab enters the group, arrow keys move the choice.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `methods` | `readonly SignInFactor[]` |  | yes |
+| `legend` | `string \| undefined` |  |  |
+| `disabled` | `boolean` | `false` |  |
+| `model-value` | `any` |  |  |
+
+Events: `update:modelValue`
+
+Keyboard:
+
+- Tab reaches the banner's Add button; Enter or Space emits enrol.
+- Tab enters the method switch on the chosen method; the arrow keys move between the methods and choose them (native radios).
+
+Accessibility:
+
+- The grace-period banner is a warning and the limited-session banner an error, both role=alert with a text title, never colour alone.
+- The switch is a <fieldset> with a legend and native radios in labels of at least 44 px; with one method it renders nothing.
+- All words come from the shell config (factor*).
+
+## UiRecoveryCodes
+
+One-time recovery codes with Copy and Download, so the user can keep them before leaving the screen.
+
+### UiRecoveryCodes
+
+One-time recovery codes: the list, "Copy the codes" and "Download the codes" (a text file). They are shown once, so both ways out are real buttons (at least 44 px) with a polite status, and the codes are selectable by hand as the last resort. `title` heads the downloaded file; `filename` defaults to `recovery-codes.txt`.
+
+Usage: `<UiRecoveryCodes>` (demo page: [UiRecoveryCodes](examples.md#uirecoverycodes)).
+
+**Why**
+
+Recovery codes are shown once, and a person who does not save them can be locked out, so copying and downloading them must both be obvious and work.
+
+Use it right after the codes were generated, while they are still on screen. The codes stay selectable by hand if the
+clipboard and the download both fail.
+
+Do not use it to show codes again later: store only their hashes and offer to generate new ones. `UiSecurityPanel`
+places it in the recovery section of a settings page.
+
+Requirements (each proved by a test):
+
+- R1: Lists the codes, copies them one per line and says "Copied" in a status. (`tests/utilities.test.ts`)
+- R2: Downloads them as a file and emits `downloaded`. (`tests/utilities.test.ts`)
+- R3: The downloaded text is the title, a blank line and one code per line. (`tests/utilities.test.ts`)
+
+Accessibility: Labelled list of codes, two buttons and a polite status; keyboard: Tab to a button, Enter or Space activates.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `codes` | `readonly string[]` |  | yes |
+| `title` | `string \| undefined` |  |  |
+| `filename` | `string` | `"recovery-codes.txt"` |  |
+
+Events: `copied`, `downloaded`
+
+Keyboard:
+
+- Tab reaches Copy the codes and Download the codes; Enter or Space activates them.
+
+Accessibility:
+
+- The codes are a labelled list of <code>; they are selectable by hand as the last resort.
+- A polite status confirms the copy; both buttons are at least 44 px and the grid wraps at 375 px.
+- Texts (copyCodes, downloadCodes, recoveryCodesList) come from uiShellConfigKey; the file is plain text, one code per line.
+
+## UiSecurityPanel
+
+The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot.
+
+### UiSecurityPanel
+
+The account-security section of a settings page, laid out as three `UiSettingsCard`s in this order: sign-in factors (`UiCredentialList`), signed-in devices (a sessions list) and recovery codes (`UiRecoveryCodes`); the second-factor banner shows above them when `deadline` or `must-enrol` is set. It takes data as props and never fetches: `credentials`, `methods` and `other-methods` go to the factor list (same rules as `UiCredentialList`), `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen). A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`, `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol` (the banner's button). `renamable` (default `true`) goes to the factor list and hides Rename when `false`; `recovery-codes-left` (a number) shows "Unused recovery codes: N" in the recovery card without the codes themselves (leave it out to show nothing); `revoke-others` is emitted by a "Sign out all other devices" button under the sessions list, which appears when at least one session is not the current one. `show-sessions` (default `true`) set to `false` leaves the devices card out for an app without a sessions API. Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its title stay). `busy` disables the buttons; `error` shows in an alert under the banner. Texts come from `uiShellConfigKey` (`sec*`).
+
+Usage: `<UiSecurityPanel>` (demo page: [UiSecurityPanel](examples.md#uisecuritypanel)).
+
+**Why**
+
+Two apps built the same account-security section (factors, devices, recovery codes) from parts the library already had, so the layout, empty states and event wiring live here once.
+
+Use it as the security section of a settings page. Leave `recovery-codes` empty unless new codes are on screen, since
+they are shown once.
+
+If a page needs only one of the three parts, use `UiCredentialList` or `UiRecoveryCodes` directly. Replace a section
+through its slot when the app has its own list there.
+
+Requirements (each proved by a test):
+
+- R1: Shows sign-in factors, signed-in devices and recovery codes as three cards in that order. (`tests/securityPanel.test.ts`)
+- R2: The `factors`, `sessions` and `recovery` slots each replace their section's content. (`tests/securityPanel.test.ts`)
+- R3: A section without data shows a sentence, not a blank card. (`tests/securityPanel.test.ts`)
+- R4: Shows the second-factor banner above the cards only when required, and keeps the buttons in visual order. (`tests/securityPanel.test.ts`)
+- R5: Passes on the events of its parts, and the current device has no Sign out button while others name their device. (`tests/securityPanel.test.ts`)
+- R6: Shows how many recovery codes are unused without holding them, and offers Sign out all other devices when another device is listed. (`tests/securityPanel.test.ts`)
+
+Accessibility: Labelled section of titled cards; row buttons name their device or credential; keyboard: Tab order follows the visual order.
+
+Rejected alternatives:
+
+- the panel fetching its own data: the API calls and checks belong to the app, so it takes props and emits events
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `credentials` | `readonly UiCredential[]` | (computed) |  |
+| `methods` | `readonly UiMethod[]` | (computed) |  |
+| `other-methods` | `number` | `0` |  |
+| `renamable` | `boolean` | `true` |  |
+| `show-sessions` | `boolean` | `true` |  |
+| `sessions` | `readonly UiSession[]` | (computed) |  |
+| `recovery-codes` | `readonly string[]` | (computed) |  |
+| `recovery-codes-left` | `number \| undefined` |  |  |
+| `deadline` | `Date \| string \| null \| undefined` | `null` |  |
+| `must-enrol` | `boolean` | `false` |  |
+| `busy` | `boolean` | `false` |  |
+| `error` | `string \| undefined` |  |  |
+| `locale` | `string \| undefined` |  |  |
+
+Events: `rename`, `remove`, `removeMethod`, `setupMethod`, `revokeSession`, `revokeOthers`, `generateCodes`, `copied`, `downloaded`, `enrol`
+
+Slots: `factors`, `sessions`, `recovery`
+
+Keyboard:
+
+- Tab follows the visual order: the banner's Add button, the passkeys (Rename, Remove), the devices (Sign out), then Copy, Download and Generate new codes.
+- Everything else is the parts' own keys: Enter saves and Esc cancels a rename.
+
+Accessibility:
+
+- A labelled section holding three labelled groups (the cards); the devices are a labelled list and Sign out is named with the device ("Sign out Phone").
+- The current device says "This device" in text and has no Sign out button; an empty section is a sentence, never a blank card.
+- Errors are role=alert; all words come from the shell config (sec*).
+
+## UiNewPasswordField
+
+Choose a password: the field, its rules as a text checklist and a repeat field that says when they differ.
+
+### UiNewPasswordField
+
+A "choose a password" pair: the new password, its rules as a checklist and a repeat field. Every rule says `met` or `not met` in text (never only a tick or a colour) and the checklist is linked to the field with `aria-describedby`. The mismatch message appears once the repeat field has a value. `valid` is emitted whenever the pair becomes valid or invalid; the server stays the judge of the password. `minLength` defaults to 12; `requireDigit` adds a digit rule; `confirm=false` drops the repeat field. `hint`, `name` and other attributes go to the first field. `username` (the account's name or e-mail) adds a visually hidden, read-only `autocomplete="username"` input before the password, so a password manager saves the new password for that account. `meter` adds a strength hint (a `progress` plus its level in text, never colour alone); it is a rough guide, not a rule. `generate` (opt in) adds a "Generate a password" button: it fills both fields with a random password (`generatePassword`: CSPRNG, at least `minLength`, never containing `username`), shows it in a labelled box with a "Copy" button until the user edits the field, and announces the result in a polite live region (the password itself is never announced). The rules, meter and `valid` event stay honest because the fields hold the value. `generateKind="passphrase"` makes the button fill a passphrase of EFF words instead (`generatePassword` kind `passphrase`, with a digit when `requireDigit` is set); the default `random` keeps the random characters. Both fields use `autocomplete="new-password"`. Texts come from `uiShellConfigKey`.
+
+Usage: `<UiNewPasswordField>` (demo page: [UiNewPasswordField](examples.md#uinewpasswordfield)).
+
+**Why**
+
+Consumer apps had copies of the same new-password form, so the rules checklist, the repeat field and the validity signal were moved into one component.
+
+Use it where a person sets or changes a password: registration, reset, change. Match the rules to what the server
+enforces, since the component only reports them.
+
+For entering an existing password use UiPasswordField.
+
+The repeat field is on by default (`confirm` defaults to true). HQ's form-fields practice says no confirm-password
+field where a reveal button exists, and the inner UiPasswordField has one, so the better default is `confirm: false`.
+It is kept for now only because flipping it changes `valid` for every existing consumer that does not pass `confirm`;
+that is a breaking change (a major version in 0.x terms: a minor with a CHANGELOG "Changed" line) the maintainer
+decides. New code should pass `confirm: false`.
+
+Requirements (each proved by a test):
+
+- R1: Rules are listed as met or not met in text and linked to the input, and `valid` is emitted each time validity changes. (`tests/newPassword.test.ts`)
+- R2: The repeat field can be turned off, leaving one input. (`tests/newPassword.test.ts`)
+- R3: A strength meter with its level in text appears only when asked for. (`tests/newPassword.test.ts`)
+- R4: A generated password fills the fields, is announced without the password being read out and can be copied. (`tests/generatePassword.test.ts`)
+- R5: A given username is put in a hidden input for password managers. (`tests/newPassword.test.ts`)
+
+Accessibility: password inputs described by a checklist; keyboard: native input keys; the buttons are in the Tab order.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `min-length` | `number` | `12` |  |
+| `require-digit` | `boolean` | `false` |  |
+| `confirm` | `boolean` | `true` |  |
+| `username` | `string \| undefined` |  |  |
+| `meter` | `boolean` | `false` |  |
+| `generate` | `boolean` | `false` |  |
+| `generate-kind` | `"random" \| "passphrase"` | `"random"` |  |
+| `common-passwords` | `readonly string[]` | (computed) |  |
+| `model-value` | `string` | `""` |  |
+| `repeat` | `string` | `""` |  |
+
+Events: `valid`, `update:modelValue`, `update:repeat`
+
+Keyboard:
+
+- Tab moves new password, its reveal button, the optional Generate and Copy buttons, repeat, its reveal button; Enter hides a shown value.
+
+Accessibility:
+
+- `generate` adds a Generate button (a real button); the result is announced in a polite live region without the password, and shown in a labelled box with a Copy button until the field is edited.
+- Each rule says met or not met in text; the checklist is the field's aria-describedby.
+- The mismatch is an error text on the repeat field (aria-invalid), shown once it has a value.
+- autocomplete is new-password on both fields so password managers offer to generate one; paste is never blocked.
+
+## UiTotpSetup, UiServerOlderNotice
+
+The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page.
+
+### UiTotpSetup
+
+The authenticator step of a sign-up: the QR code, the secret to type by hand and the 6-digit code field. The page owns the call: this form only collects the code (`v-model:code`) and emits `submit` once it is six digits. The QR is the server's SVG text shown as an `<img>` data URI (an image never runs scripts and the text is never put into the page as HTML) on a white quiet zone in every theme. `busy` disables the button and marks the form `aria-busy`; `error` shows under the code. `bare` leaves out the `<form>` and the button (a plain `div` with the QR, the secret and the code field), so it can sit inside a host form such as `UiAuthCard` or `UiFormDialog`: that form's own submit button sends it, and `v-model:code` still holds the code (the field is named `otp`). Texts come from `uiShellConfigKey`.
+
+Usage: `<UiTotpSetup>` (demo page: [UiTotpSetup, UiServerOlderNotice](examples.md#uitotpsetup-uiserveroldernotice)).
+
+**Why**
+
+Setting up an authenticator app needs a QR code, the secret for typing by hand and a code check; an app had its own card for it, and server SVG must be shown without putting it into the page as HTML.
+
+Use it for the enrolment step of an authenticator app, inside the app's own card or page. The page makes the call on
+`submit` and sets `busy` and `error`.
+
+Do not use it to ask for a code at sign-in or before a sensitive change, where no QR or secret may be shown.
+
+Requirements (each proved by a test):
+
+- R1: Shows the QR as an image with alt text and the secret as text. (`tests/totp.test.ts`)
+- R2: Submits only a six-digit code and passes it through `v-model:code`. (`tests/totp.test.ts`)
+- R3: While busy the form is marked busy and cannot be submitted, and an error is shown as text. (`tests/totp.test.ts`)
+- R4: With `bare` it is a plain `div` with no form and no button, so a host form can submit it, and the code still reaches `v-model:code`. (`tests/totp.test.ts`)
+
+Accessibility: Form with a described image, a copy button and a labelled code field; keyboard: Enter in the code field confirms; Tab reaches the copy button.
+
+Rejected alternatives:
+
+- inserting the server SVG as HTML: an image never runs scripts
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `qr-svg` | `string` |  | yes |
+| `secret` | `string` |  | yes |
+| `busy` | `boolean` | `false` |  |
+| `error` | `string \| undefined` |  |  |
+| `bare` | `boolean` | `false` |  |
+| `code` | `string` | `""` |  |
+
+Events: `submit`, `update:code`
+
+### UiServerOlderNotice
+
+Tells the user that the server speaks an older API than this page was written for, so a missing feature is not a bug of the page: ask for a server update. A newer server is fine and shows nothing. Pass the server's `apiRevision` (`undefined` while unknown shows nothing) and the page's own. The region is always in the page (role=status), so the text is announced when it appears; it has no timeout and no button. Texts come from `uiShellConfigKey`.
+
+Usage: `<UiServerOlderNotice>` (demo page: [UiTotpSetup, UiServerOlderNotice](examples.md#uitotpsetup-uiserveroldernotice)).
+
+**Why**
+
+When the server speaks an older API than the page was written for, a missing feature looks like a bug of the page; the notice says that the server needs an update.
+
+Use it when the server reports an API revision and can be deployed separately from the page. Do not use it when the page
+is the older side (UiUpdatePrompt) or when only the data is out of date (UiStaleTabNotice).
+
+Requirements (each proved by a test):
+
+- R1: It shows both revisions only when the server's is older; the same, newer or unknown shows nothing (`tests/totp.test.ts`)
+- R2: It is a status region even while empty (`tests/totp.test.ts`)
+
+Accessibility: A WAI-ARIA status region; keyboard: Nothing to focus; it has no controls.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `server-revision` | `number \| undefined` |  | yes |
+| `page-revision` | `number` |  | yes |
+
+Keyboard:
+
+- Tab: the copy button, the code field, Confirm. Enter in the code field submits when it is six digits.
+
+Accessibility:
+
+- The QR image has alt text and the same secret is text with a copy button, so the step works without a camera.
+- Confirm stays disabled until the code is six digits, and while busy; the form is aria-busy. The error is text under the field.
+- The older-server notice is a status region that is always in the page, so its text is announced when it appears.
+
+## UiTotpReplaceDialog
+
+Dialog to replace the active authenticator app in one step without removing the old one first; emits submit (6 digits) and cancel (Cancel, Esc or close) so the app drops the parked secret.
+
+### UiTotpReplaceDialog
+
+A dialog to replace the authenticator app in one step without removing the existing one first: it shows the new QR code, the secret to type by hand and the 6-digit code field (`UiTotpSetup` in `bare` mode) inside `UiFormDialog`, and tells the person their current authenticator keeps working until the new code is confirmed. It calls no API: it emits `submit` with the 6-digit code (`v-model:code`), and `cancel` once on Cancel, Esc or close so the app can drop the parked secret. Texts come from `uiShellConfigKey` (`totpReplace*`, `totp*`).
+
+Usage: `<UiTotpReplaceDialog>` (demo page: [UiTotpReplaceDialog](examples.md#uitotpreplacedialog)).
+
+**Why**
+
+Switching authenticator apps used to require removing the existing one first, which is blocked when it is the only second factor and otherwise leaves a gap without 2FA; this dialog collects a code from the new authenticator while making clear the old one stays active until confirmed.
+
+Use it when a signed-in user already has an authenticator app and wants to switch to a new one in one atomic step.
+The app starts the replacement on the server to obtain `qrSvg` and `secret`, opens the dialog, confirms on `submit`,
+and drops the parked secret on `cancel`.
+
+Do not use it for first-time authenticator enrolment (`UiTotpSetup` or `UiTotpEnrol`) or for step-up verification
+(`UiStepUpDialog`).
+
+Requirements (each proved by a test):
+
+- R1: Shows the new QR image with alt text, the secret with a copy button, and tells the person their current authenticator keeps working until confirmed. (`tests/totpReplaceDialog.test.ts`)
+- R2: Emits `submit` only with a six-digit code (`v-model:code`), and blocks submission while `busy` or invalid. (`tests/totpReplaceDialog.test.ts`)
+- R3: Cancel, Esc and close each emit `cancel` once so the app can drop the parked secret, and clear `code` on close. (`tests/totpReplaceDialog.test.ts`)
+- R4: Shows `error` in the dialog alert and supports shell text translation. (`tests/totpReplaceDialog.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog wrapping `UiTotpSetup` in `bare` mode; keyboard: Enter or Ctrl+Enter submits a six-digit code, Esc closes and emits `cancel` unless `busy`.
+
+Rejected alternatives:
+
+- calling the replace API inside the dialog: only the app owns its API routes, step-up tokens and error messages
+- reusing UiTotpSetup directly without a wrapper dialog: replacing an active authenticator needs the reassuring intro and Cancel/Esc/close `cancel` event to drop the parked secret
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `qr-svg` | `string` |  | yes |
+| `secret` | `string` |  | yes |
+| `busy` | `boolean` | `false` |  |
+| `error` | `string \| undefined` |  |  |
+| `name` | `string` | `"totp-replace"` |  |
+| `model-value` | `boolean` | `false` | yes |
+| `code` | `string` | `""` |  |
+
+Events: `submit`, `cancel`, `update:modelValue`, `update:code`
+
+Keyboard:
+
+- Opening the dialog focuses the 6-digit code field; Tab reaches the copy button, Cancel and Replace.
+- Enter in the code field or Ctrl+Enter anywhere submits when the code is six digits; Esc closes and emits cancel unless busy.
+
+Accessibility:
+
+- WAI-ARIA APG modal dialog (UiFormDialog) wrapping UiTotpSetup in bare mode; the intro states the current authenticator keeps working until confirmed.
+- The QR image has alt text and the secret has a copy button; Replace stays disabled until the code is six digits.
+- Errors show in a role=alert inside the dialog; Cancel, Esc and close each emit cancel once.
 
 ## UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts
 
@@ -3852,7 +3946,7 @@ Accessibility: Decorative, aria-hidden; the loading announcement comes from UiLi
 
 ### UiLogoLoader
 
-An animated loader around the app's own logo: put the SVG (or any image) in the default slot. It pulses and turns a faint ring; with `prefers-reduced-motion` it stays still and only the label tells. `label` is announced (role=status); `size` is the logo box in CSS length.
+An animated loader around the app's own logo: put the SVG (or any image) in the default slot. It pulses and turns a faint ring; with `prefers-reduced-motion` it stays still and only the label tells. `label` is announced (role=status): the region is inserted empty and the label is filled in right after mount, because a screen reader may skip a live region inserted together with its text (a loader is usually mounted by a `v-if`); `size` is the logo box in CSS length.
 
 Usage: `<UiLogoLoader>` (demo page: [UiListSkeleton, UiLogoLoader](examples.md#uilistskeleton-uilogoloader)).
 
@@ -3970,7 +4064,7 @@ Tell the user what the app is doing: a status bar of "label: value" items with t
 
 ### UiStatusBar
 
-A row of "label: value" items that says what the app is doing (Connection: online, Sync: retrying in 5 s), each with a tone icon (busy spins unless reduced motion is asked for; ok, warning, error and neutral have different shapes). It wraps on a narrow screen, and a long value is cut with an ellipsis but kept whole in its title and accessible text. Two visually hidden live regions exist from the first render: `role=status` reads `announcement` politely and `role=alert` reads `alert` at once, so change those props to speak. The `end` slot holds actions (an "Activity (2 errors)" button that opens `UiActivityLog`). Where it sits is up to the app: for a bar pinned to the bottom put it in a wrapper with `position: sticky; bottom: 0` (or the last row of a grid layout).
+A row of "label: value" items that says what the app is doing (Connection: online, Sync: retrying in 5 s), each with a tone icon (busy spins unless reduced motion is asked for; ok, warning, error and neutral have different shapes). It wraps on a narrow screen, and a long value wraps too (`overflow-wrap: anywhere`, never cut with an ellipsis) and is also kept whole in its title. Two visually hidden live regions exist from the first render: `role=status` reads `announcement` politely and `role=alert` reads `alert` at once, so change those props to speak. The `end` slot holds actions (an "Activity (2 errors)" button that opens `UiActivityLog`). Where it sits is up to the app: for a bar pinned to the bottom put it in a wrapper with `position: sticky; bottom: 0` (or the last row of a grid layout).
 
 Usage: `<UiStatusBar>` (demo page: [UiStatusBar, UiActivityLog](examples.md#uistatusbar-uiactivitylog)).
 
@@ -4049,7 +4143,7 @@ Full-page states for not found, offline, error and forbidden with plain words an
 
 ### UiErrorPage
 
-A full-page state for `kind`: "not-found", "offline", "error" or "forbidden", each with a title and a text in plain words (override with `title` and `text`). Actions: `retry` (default for offline and error) and `home` (default for not-found, forbidden and error) emit `retry` / `home`; `actions` picks them, the `actions` slot replaces the buttons (or add to them) and the `illustration` slot holds a decorative picture. `"report"` in `actions` adds a "Report" button (emits `report`; the app opens `UiProblemReport` with this error ticked); it is never a default. `headingLevel` sets the title's `h` level (1).
+A full-page state for `kind`: "not-found", "offline", "error" or "forbidden", each with a title and a text in plain words (override with `title` and `text`). Actions: `retry` (default for offline and error) and `home` (default for not-found, forbidden and error) emit `retry` / `home`; `actions` picks them (`[]` shows none), the `actions` slot adds its content after the buttons (it does not replace them; pass `actions: []` to replace) and the `illustration` slot holds a decorative picture. `"report"` in `actions` adds a "Report" button (emits `report`; the app opens `UiProblemReport` with this error ticked); it is never a default. `headingLevel` sets the title's `h` level (1).
 
 Usage: `<UiErrorPage>` (demo page: [UiErrorPage, UiOfflineBanner, useOnline](examples.md#uierrorpage-uiofflinebanner-useonline)).
 
@@ -4117,165 +4211,6 @@ Accessibility:
 - The title is a heading (level 1 by default, headingLevel changes it); the illustration slot is decorative.
 - The offline banner is a role=status region that is always present and fills when the connection drops.
 
-## UiTooltip
-
-A short description of a control in a small bubble: opens on hover and keyboard focus, closes on Escape, tied to the control by aria-describedby.
-
-### UiTooltip
-
-A short description of the control it wraps, in a small bubble (WCAG 1.4.13: dismissable, hoverable, persistent). It opens on hover and on focus (Tab), stays open while the pointer is on the bubble, and closes on Escape, on blur and when the pointer leaves. Escape is taken only while the bubble is open, so a closed tooltip never steals it from a parent dialog. The bubble is `role="tooltip"` and its id goes into the `aria-describedby` of the trigger: the first focusable element in the default slot (the wrapper itself with `focusable`), so an icon-only button keeps its `aria-label` as the name and the tooltip is its description. The slot also gets `describedby` to bind by hand. Never put information only here: the bubble explains, the control carries the meaning. The text is the `text` prop or the `content` slot; `placement` is `bottom` (default), `top` or `end` (beside the trigger, so in a stacked list of icon buttons the bubble never covers the row above or below). The bubble is positioned over the page, so showing it never moves the layout; the fade is off under `prefers-reduced-motion`.
-
-Usage: `<UiTooltip>` (demo page: [UiTooltip](examples.md#uitooltip)).
-
-**Why**
-
-A short description of a control, such as an icon button, that appears on hover and on keyboard focus and can be dismissed, as WCAG 1.4.13 asks of content that shows on hover or focus.
-
-Use it to add a short hint to a control that already has a name. Never put information only here: it is not on screen
-until someone hovers or focuses the control. Do not use it for content a person has to interact with.
-
-Requirements (each proved by a test):
-
-- R1: The bubble describes the control through aria-describedby and the control keeps its own name (`tests/tooltip.test.ts`)
-- R2: Ids already in aria-describedby stay, and unmounting removes only its own (`tests/tooltip.test.ts`)
-- R3: It opens on hover and on keyboard focus and closes when the pointer or the focus leaves (`tests/tooltip.test.ts`)
-- R4: Escape closes an open bubble and goes no further, and is left alone while the bubble is closed (`tests/tooltip.test.ts`)
-- R5: With focusable the wrapper of plain content becomes a described tab stop (`tests/tooltip.test.ts`)
-- R6: The bubble floats without shifting the layout and its fade is off under reduced motion (`tests/tooltip.test.ts`)
-
-Accessibility: Tooltip with aria-describedby on the trigger; keyboard: Focus opens, Escape dismisses, moving focus away closes.
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `text` | `string` | `""` |  |
-| `placement` | `"bottom" \| "top" \| "end"` | `"bottom"` |  |
-| `focusable` | `boolean` | `false` |  |
-
-Slots: `default`, `content`
-
-Keyboard:
-
-- Tab to the control opens the bubble; Tab away closes it.
-- Escape closes an open bubble and is stopped there; with the bubble closed, Escape reaches a parent dialog as usual.
-
-Accessibility:
-
-- The bubble is role="tooltip"; its id is added to the aria-describedby of the first focusable element in the slot (the wrapper with focusable), keeping any ids already there.
-- An icon-only button keeps its aria-label as its name; the tooltip is the description, never the only place for the information.
-- The pointer can move onto the bubble without closing it (WCAG 1.4.13); the bubble floats, so the layout never shifts, and its fade is off under prefers-reduced-motion.
-
-## UiHelpHint
-
-A small info button next to a filter, sort or field label that shows a short description: hover, focus or tap; `help` on list filters, quick filters, columns, named sorts, UiSortChips and UiTextField renders it. `media` adds a short muted clip or a still.
-
-### UiHelpHint
-
-A small info button next to a filter, sort or field label that shows a short description of it (a "toggletip"). The description opens on hover and on keyboard focus (desktop) and on a tap or click (phone, and pinned on desktop); a second tap, Escape, or a tap elsewhere closes it. The button is named "About <about>" (shell text `helpAbout`; `label` overrides the whole name, `help` is the name without `about`) and the description is its `aria-describedby`, so a screen reader reads it with the button even while the bubble is closed. Escape is taken only while the bubble is open, so a closed hint never steals it from a parent dialog. The bubble sits in the top layer (`popover="manual"` where the browser has it) at the button's coordinates, so a scrolling panel or table never clips it and opening it never moves the layout; it flips to the other side when it would leave the window. The button is 24 px (44 px hit area on a touch screen) and one tab stop. The text is the `text` prop or the `content` slot; the `icon` slot swaps the "i" icon. List definitions take a `help` string on filters, quick filters, columns and named sorts and render this hint. `media` (optional) adds a picture above the text: a short muted clip (`src`) or a still (`poster` alone), with a required `description` shown as text, so the picture is never the only explanation (without a description no media is shown). Nothing is loaded before the first open. The clip never has sound; under `prefers-reduced-motion`, or when it fails to load, the still poster shows instead. A clip over 5 s (or of unknown length) loops and has a pause button (shell texts `helpPause`, `helpPlay`), the next Tab stop after the info button; a shorter one plays once. With media the bubble is a `group`, not a tooltip, and the button has `aria-expanded`; Escape returns focus to the button.
-
-Usage: `<UiHelpHint>` (demo page: [UiHelpHint](examples.md#uihelphint)).
-
-**Why**
-
-Filters, sorts and field labels need a short explanation that does not take room on the page and that works for hover, keyboard and touch alike; a `title` attribute reaches only a mouse user.
-
-Use it for one or two sentences about a control. The media only supports the text: whatever the clip shows must also be
-said in `description`.
-
-Requirements (each proved by a test):
-
-- R1: Opens on hover, focus and tap or click; stays while the pointer is on it; Escape or a tap outside closes it. (`tests/helpHint.test.ts`)
-- R2: Optional media is always muted, loads on the first open only and never shows without a text description. (`tests/helpHintMedia.test.ts`)
-- R3: Under reduced motion the still poster shows and the clip is not requested. (`e2e/help-hint-media.spec.ts`)
-- R4: A clip longer than 5 s, or of unknown length, has a pause button reachable by keyboard and touch. (`tests/helpHintMedia.test.ts`)
-
-Accessibility: Toggletip; a tooltip when text only, a named group with aria-expanded on the button when it has media; keyboard: Focus opens it, Tab reaches the pause button of a long clip, Escape closes it and returns focus.
-
-Rejected alternatives:
-
-- a second rich tooltip component: it would repeat the same open, close and placement rules
-- the native video controls: they offer sound and fill a bubble of this size
-- an animated GIF: it cannot be paused and ignores reduced motion
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `text` | `string` | `""` |  |
-| `about` | `string` | `""` |  |
-| `label` | `string` | `""` |  |
-| `placement` | `"bottom" \| "top"` | `"bottom"` |  |
-| `media` | `HelpMedia \| undefined` |  |  |
-
-Slots: `icon`, `content`
-
-Keyboard:
-
-- Tab reaches the info button (one tab stop) and shows the description; Tab away hides it.
-- Enter or Space pins it open, a second press closes it; Escape closes it and is stopped there, and with it closed Escape reaches a parent dialog or panel.
-- With a clip over 5 s, the next Tab reaches its pause button (Enter or Space pauses and plays); Escape there closes the hint and returns focus to the info button.
-
-Accessibility:
-
-- The button is named "About <label>" (shell text helpAbout) and the description is its aria-describedby, so a screen reader reads it with the button even while closed.
-- Touch: the first tap opens it, the second tap or a tap elsewhere closes it; the button is 24 px with a 44 px hit area on a touch screen.
-- The bubble is in the top layer (popover) at the button's coordinates: no layout jump, never clipped by a scrolling panel or table; the pointer can move onto it (WCAG 1.4.13); no fade under prefers-reduced-motion.
-- A filter's group stays named by its label alone (aria-labelledby), so the button's name never joins it.
-- Media: always muted, loaded on the first open, a required text description, the still poster under prefers-reduced-motion; the bubble is then a named group and the button has aria-expanded.
-
-## UiScreenGuide
-
-The short guide of one screen: a title, a few steps and a link to more help; hide it and a button brings it back, remembered per screen.
-
-### UiScreenGuide
-
-The short guide of one screen: a title, a few numbered steps and an optional link to a longer help page (`href` and `link-text`, or the `link` slot for a router link). It shows until the person hides it; then a "Show the guide" button brings it back. The choice is kept per `screen` in this browser (`ui.guide.v1.<screen>`, with `prefix` in front; a blocked storage keeps it for the visit only, never throws) and read on mount, so server rendering shows the guide and hydrates without a mismatch. Focus follows the change: Hide moves it to the show button, the show button moves it to the guide (a labelled region, `tabindex="-1"`). Emits `hide` and `show`. Texts: `guideShow`, `guideHide`, `guideHideLabel` and `guideMore` from `uiShellConfigKey`; the accent is `--ui-guide-accent` (default the brand `--color-primary`).
-
-Usage: `<UiScreenGuide>` (demo page: [UiScreenGuide](examples.md#uiscreenguide)).
-
-**Why**
-
-A newcomer needs a few steps on the screen itself, and someone who knows them has to be able to put them away and get them back.
-
-Use it for a short how-to of one screen, a few steps at most, with a link to longer help. Do not use it for warnings the
-user must not hide.
-
-Requirements (each proved by a test):
-
-- R1: Shows the title, numbered steps and an optional help link in a region named by the title. (`tests/screenGuide.test.ts`)
-- R2: Hiding is remembered per screen, and a Show the guide button brings it back. (`tests/screenGuide.test.ts`)
-- R3: Focus moves to the show button on hide and to the guide on show. (`tests/screenGuide.test.ts`)
-- R4: Renders on the server without reading storage and hydrates without a mismatch. (`tests/screenGuide.test.ts`)
-- R5: Blocked or unknown storage values leave the guide shown and never throw. (`tests/screenGuide.test.ts`)
-
-Accessibility: Labelled region with a hide button named after the guide; keyboard: Tab to the buttons and link; Enter or Space hides or shows.
-
-Rejected alternatives:
-
-- reading the stored choice during setup: a server-rendered page would then mismatch on hydration
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `screen` | `string` |  | yes |
-| `title` | `string` |  | yes |
-| `steps` | `readonly string[]` | (computed) |  |
-| `href` | `string \| undefined` |  |  |
-| `link-text` | `string \| undefined` |  |  |
-| `prefix` | `string \| undefined` |  |  |
-| `storage` | `Pick<Storage, "getItem" \| "setItem"> \| undefined` |  |  |
-
-Events: `hide`, `show`
-
-Slots: `default`, `link`
-
-Keyboard:
-
-- Tab reaches Hide and the link; Enter or Space on Hide hides the guide and moves focus to the show button.
-- Enter or Space on the show button shows the guide again and moves focus to the guide itself, so a screen reader reads its title next.
-
-Accessibility:
-
-- The guide is a region named by its title; the steps are an ordered list.
-- Hide is named "Hide the guide: <title>" (shell text guideHideLabel), which starts with its visible word; both buttons are 44 px targets.
-- Texts (guideShow, guideHide, guideHideLabel, guideMore) come from uiShellConfigKey; Ukrainian: Показати підказку, Сховати, Сховати підказку: {n}, Повний посібник.
-
 ## UiBanner
 
 A notice with a tone, a title, an action and an optional dismissal that is remembered between visits.
@@ -4337,7 +4272,7 @@ A polite notice that this tab's data is older than the server's, with Refresh an
 
 ### UiStaleTabNotice
 
-Tells the user that this tab shows data older than the server's, with a Refresh button. It never fetches: the app decides `stale` (a version header, a push message) and reloads on `refresh`. A polite `role="status"` region stays in the page while the notice is hidden, so it is announced when it appears. Dismiss hides it for the current stale cycle; it returns when `stale` goes false and true again. `message`, `refreshLabel` and `dismissLabel` replace the English texts. It animates nothing and paints no tint, so reduced motion and forced colours need no extra rule.
+Tells the user that this tab shows data older than the server's, with a Refresh button. It never fetches: the app decides `stale` (a version header, a push message) and reloads on `refresh`. A polite `role="status"` region stays in the page while the notice is hidden, so it is announced when it appears. Dismiss hides it for the current stale cycle; it returns when `stale` goes false and true again. `message`, `refreshLabel` and `dismissLabel` replace the texts, which come from `uiShellConfigKey` (`staleTabMessage`, `refresh`, `bannerDismiss`). It animates nothing and paints no tint, so reduced motion and forced colours need no extra rule.
 
 Usage: `<UiStaleTabNotice>` (demo page: [UiStaleTabNotice](examples.md#uistaletabnotice)).
 
@@ -4360,9 +4295,9 @@ Accessibility: A WAI-ARIA status region with two native buttons; keyboard: Tab r
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `stale` | `boolean` | `false` | yes |
-| `message` | `string` | `"This tab is out of date. Refresh to see the latest data."` |  |
-| `refresh-label` | `string` | `"Refresh"` |  |
-| `dismiss-label` | `string` | `"Dismiss"` |  |
+| `message` | `string \| undefined` |  |  |
+| `refresh-label` | `string \| undefined` |  |  |
+| `dismiss-label` | `string \| undefined` |  |  |
 
 Events: `refresh`, `dismiss`
 
@@ -4524,6 +4459,165 @@ Accessibility:
 - Every prefilled field is a real checkbox in a disclosure (details/summary), so what is sent is readable and optional.
 - A failed send is a role=alert and keeps the text; a sent report and the copy result are announced in a role=status region.
 - The dialog never posts anything itself and adds no email unless the app passes one.
+
+## UiTooltip
+
+A short description of a control in a small bubble: opens on hover and keyboard focus, closes on Escape, tied to the control by aria-describedby.
+
+### UiTooltip
+
+A short description of the control it wraps, in a small bubble (WCAG 1.4.13: dismissable, hoverable, persistent). It opens on hover and on focus (Tab), stays open while the pointer is on the bubble, and closes on Escape, on blur and when the pointer leaves. Escape is taken only while the bubble is open, so a closed tooltip never steals it from a parent dialog. The bubble is `role="tooltip"` and its id goes into the `aria-describedby` of the trigger: the first focusable element in the default slot (the wrapper itself with `focusable`), so an icon-only button keeps its `aria-label` as the name and the tooltip is its description. The slot also gets `describedby` to bind by hand. Never put information only here: the bubble explains, the control carries the meaning. The text is the `text` prop or the `content` slot; `placement` is `bottom` (default), `top` or `end` (beside the trigger, so in a stacked list of icon buttons the bubble never covers the row above or below). The bubble is positioned over the page, so showing it never moves the layout; the fade is off under `prefers-reduced-motion`.
+
+Usage: `<UiTooltip>` (demo page: [UiTooltip](examples.md#uitooltip)).
+
+**Why**
+
+A short description of a control, such as an icon button, that appears on hover and on keyboard focus and can be dismissed, as WCAG 1.4.13 asks of content that shows on hover or focus.
+
+Use it to add a short hint to a control that already has a name. Never put information only here: it is not on screen
+until someone hovers or focuses the control. Do not use it for content a person has to interact with.
+
+Requirements (each proved by a test):
+
+- R1: The bubble describes the control through aria-describedby and the control keeps its own name (`tests/tooltip.test.ts`)
+- R2: Ids already in aria-describedby stay, and unmounting removes only its own (`tests/tooltip.test.ts`)
+- R3: It opens on hover and on keyboard focus and closes when the pointer or the focus leaves (`tests/tooltip.test.ts`)
+- R4: Escape closes an open bubble and goes no further, and is left alone while the bubble is closed (`tests/tooltip.test.ts`)
+- R5: With focusable the wrapper of plain content becomes a described tab stop (`tests/tooltip.test.ts`)
+- R6: The bubble floats without shifting the layout and its fade is off under reduced motion (`tests/tooltip.test.ts`)
+
+Accessibility: Tooltip with aria-describedby on the trigger; keyboard: Focus opens, Escape dismisses, moving focus away closes.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `text` | `string` | `""` |  |
+| `placement` | `"bottom" \| "top" \| "end"` | `"bottom"` |  |
+| `focusable` | `boolean` | `false` |  |
+
+Slots: `default`, `content`
+
+Keyboard:
+
+- Tab to the control opens the bubble; Tab away closes it.
+- Escape closes an open bubble and is stopped there; with the bubble closed, Escape reaches a parent dialog as usual.
+
+Accessibility:
+
+- The bubble is role="tooltip"; its id is added to the aria-describedby of the first focusable element in the slot (the wrapper with focusable), keeping any ids already there.
+- An icon-only button keeps its aria-label as its name; the tooltip is the description, never the only place for the information.
+- The pointer can move onto the bubble without closing it (WCAG 1.4.13); the bubble floats, so the layout never shifts, and its fade is off under prefers-reduced-motion.
+
+## UiHelpHint
+
+A small info button next to a filter, sort or field label that shows a short description: hover, focus or tap; `help` on list filters, quick filters, columns, named sorts, UiSortChips and UiTextField renders it. `media` adds a short muted clip or a still.
+
+### UiHelpHint
+
+A small info button next to a filter, sort or field label that shows a short description of it (a "toggletip"). The description opens on hover and on keyboard focus (desktop) and on a tap or click (phone, and pinned on desktop); a second tap, Escape, or a tap elsewhere closes it. The button is named "About <about>" (shell text `helpAbout`; `label` overrides the whole name, `help` is the name without `about`) and the description is its `aria-describedby`, so a screen reader reads it with the button even while the bubble is closed. Escape is taken only while the bubble is open, so a closed hint never steals it from a parent dialog. The bubble sits in the top layer (`popover="manual"` where the browser has it) at the button's coordinates, so a scrolling panel or table never clips it and opening it never moves the layout; it flips to the other side when it would leave the window. The button is 24 px (44 px hit area on a touch screen) and one tab stop. The text is the `text` prop or the `content` slot; the `icon` slot swaps the "i" icon. List definitions take a `help` string on filters, quick filters, columns and named sorts and render this hint. `media` (optional) adds a picture above the text: a short muted clip (`src`) or a still (`poster` alone), with a required `description` shown as text, so the picture is never the only explanation (without a description no media is shown). Nothing is loaded before the first open. The clip never has sound; under `prefers-reduced-motion`, or when it fails to load, the still poster shows instead. A clip over 5 s (or of unknown length) loops and has a pause button (shell texts `helpPause`, `helpPlay`), the next Tab stop after the info button; a shorter one plays once. With media the bubble is a `group`, not a tooltip, and the button has `aria-expanded`; Escape returns focus to the button.
+
+Usage: `<UiHelpHint>` (demo page: [UiHelpHint](examples.md#uihelphint)).
+
+**Why**
+
+Filters, sorts and field labels need a short explanation that does not take room on the page and that works for hover, keyboard and touch alike; a `title` attribute reaches only a mouse user.
+
+Use it for one or two sentences about a control. The media only supports the text: whatever the clip shows must also be
+said in `description`.
+
+Requirements (each proved by a test):
+
+- R1: Opens on hover, focus and tap or click; stays while the pointer is on it; Escape or a tap outside closes it. (`tests/helpHint.test.ts`)
+- R2: Optional media is always muted, loads on the first open only and never shows without a text description. (`tests/helpHintMedia.test.ts`)
+- R3: Under reduced motion the still poster shows and the clip is not requested. (`e2e/help-hint-media.spec.ts`)
+- R4: A clip longer than 5 s, or of unknown length, has a pause button reachable by keyboard and touch. (`tests/helpHintMedia.test.ts`)
+
+Accessibility: Toggletip; a tooltip when text only, a named group with aria-expanded on the button when it has media; keyboard: Focus opens it, Tab reaches the pause button of a long clip, Escape closes it and returns focus.
+
+Rejected alternatives:
+
+- a second rich tooltip component: it would repeat the same open, close and placement rules
+- the native video controls: they offer sound and fill a bubble of this size
+- an animated GIF: it cannot be paused and ignores reduced motion
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `text` | `string` | `""` |  |
+| `about` | `string` | `""` |  |
+| `label` | `string` | `""` |  |
+| `placement` | `"bottom" \| "top"` | `"bottom"` |  |
+| `media` | `HelpMedia \| undefined` |  |  |
+
+Slots: `icon`, `content`
+
+Keyboard:
+
+- Tab reaches the info button (one tab stop) and shows the description; Tab away hides it.
+- Enter or Space pins it open, a second press closes it; Escape closes it and is stopped there, and with it closed Escape reaches a parent dialog or panel.
+- With a clip over 5 s, the next Tab reaches its pause button (Enter or Space pauses and plays); Escape there closes the hint and returns focus to the info button.
+
+Accessibility:
+
+- The button is named "About <label>" (shell text helpAbout) and the description is its aria-describedby, so a screen reader reads it with the button even while closed.
+- Touch: the first tap opens it, the second tap or a tap elsewhere closes it; the button is 24 px with a 44 px hit area on a touch screen.
+- The bubble is in the top layer (popover) at the button's coordinates: no layout jump, never clipped by a scrolling panel or table; the pointer can move onto it (WCAG 1.4.13); no fade under prefers-reduced-motion.
+- A filter's group stays named by its label alone (aria-labelledby), so the button's name never joins it.
+- Media: always muted, loaded on the first open, a required text description, the still poster under prefers-reduced-motion; the bubble is then a named group and the button has aria-expanded.
+
+## UiScreenGuide
+
+The short guide of one screen: a title, a few steps and a link to more help; hide it and a button brings it back, remembered per screen.
+
+### UiScreenGuide
+
+The short guide of one screen: a title, a few numbered steps and an optional link to a longer help page (`href` and `link-text`, or the `link` slot for a router link). It shows until the person hides it; then a "Show the guide" button brings it back. The choice is kept per `screen` in this browser (`ui.guide.v1.<screen>`, with `prefix` in front; a blocked storage keeps it for the visit only, never throws) and read on mount, so server rendering shows the guide and hydrates without a mismatch. Focus follows the change: Hide moves it to the show button, the show button moves it to the guide (a labelled region, `tabindex="-1"`). Emits `hide` and `show`. Texts: `guideShow`, `guideHide`, `guideHideLabel` and `guideMore` from `uiShellConfigKey`; the accent is `--ui-guide-accent` (default the brand `--color-primary`).
+
+Usage: `<UiScreenGuide>` (demo page: [UiScreenGuide](examples.md#uiscreenguide)).
+
+**Why**
+
+A newcomer needs a few steps on the screen itself, and someone who knows them has to be able to put them away and get them back.
+
+Use it for a short how-to of one screen, a few steps at most, with a link to longer help. Do not use it for warnings the
+user must not hide.
+
+Requirements (each proved by a test):
+
+- R1: Shows the title, numbered steps and an optional help link in a region named by the title. (`tests/screenGuide.test.ts`)
+- R2: Hiding is remembered per screen, and a Show the guide button brings it back. (`tests/screenGuide.test.ts`)
+- R3: Focus moves to the show button on hide and to the guide on show. (`tests/screenGuide.test.ts`)
+- R4: Renders on the server without reading storage and hydrates without a mismatch. (`tests/screenGuide.test.ts`)
+- R5: Blocked or unknown storage values leave the guide shown and never throw. (`tests/screenGuide.test.ts`)
+
+Accessibility: Labelled region with a hide button named after the guide; keyboard: Tab to the buttons and link; Enter or Space hides or shows.
+
+Rejected alternatives:
+
+- reading the stored choice during setup: a server-rendered page would then mismatch on hydration
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `screen` | `string` |  | yes |
+| `title` | `string` |  | yes |
+| `steps` | `readonly string[]` | (computed) |  |
+| `href` | `string \| undefined` |  |  |
+| `link-text` | `string \| undefined` |  |  |
+| `prefix` | `string \| undefined` |  |  |
+| `storage` | `Pick<Storage, "getItem" \| "setItem"> \| undefined` |  |  |
+
+Events: `hide`, `show`
+
+Slots: `default`, `link`
+
+Keyboard:
+
+- Tab reaches Hide and the link; Enter or Space on Hide hides the guide and moves focus to the show button.
+- Enter or Space on the show button shows the guide again and moves focus to the guide itself, so a screen reader reads its title next.
+
+Accessibility:
+
+- The guide is a region named by its title; the steps are an ordered list.
+- Hide is named "Hide the guide: <title>" (shell text guideHideLabel), which starts with its visible word; both buttons are 44 px targets.
+- Texts (guideShow, guideHide, guideHideLabel, guideMore) come from uiShellConfigKey; Ukrainian: Показати підказку, Сховати, Сховати підказку: {n}, Повний посібник.
 
 ## UiFiltersPanel, UiQuickFilters, UiViewMenu
 
@@ -5508,7 +5602,7 @@ Events: `update:modelValue`
 
 ### UiBusyOverlay
 
-Covers a region while it works (saving, a long request): the content under it is `inert` (no focus, no clicks) and `aria-busy`, and a visible message with a polite status tells what is going on. Use it for one region, not the whole page; the message defaults to the shell's "Working…" text.
+Covers a region while it works (saving, a long request): the content under it is `inert` (no focus, no clicks) and `aria-busy`, and a visible message tells what is going on. The polite `role="status"` region stays in the page (empty while idle) and is filled when busy starts, so a screen reader that skips a region inserted together with its text still announces it; the visible cover is `aria-hidden` to avoid a double reading. Use it for one region, not the whole page; the message defaults to the shell's "Working…" text.
 
 Usage: `<UiBusyOverlay>` (demo page: [UiStatCard, UiSummaryChips, UiBusyOverlay](examples.md#uistatcard-uisummarychips-uibusyoverlay)).
 
@@ -6034,3 +6128,117 @@ Accessibility:
 
 - The accessible name is the link text plus a visually hidden, translated "(opens in a new tab)" (shell text opensInNewTab); the ↗ is CSS content with an empty alternative.
 - Name the destination in the link text ("GitHub profile", not "here").
+
+## UiActionButton, UiIconButton, UiDragHandle, useReorder
+
+The buttons of a dense tool page: a labelled action button that is busy while its promise runs, an icon-only button with a tooltip for row actions, and a drag handle that reorders by pointer (useReorder) or by key (Up, Down, Home, End), on a shared spacing scale (spacing.css, --ui-space-1 to 8).
+
+### UiActionButton
+
+A button with an optional icon (an MDI path) and a text label (the default slot). It is busy, shows a spinner and cannot be clicked again while the promise that `onClick` returns is pending, or while `busy` says so (a form's submit button): a double click never starts the work twice. `variant` is `primary` (the theme accent fill) or `danger`. `hint` names the key that does the same (`Esc`) and sets `aria-keyshortcuts`. `focus()` is exposed. Other attributes go to the button.
+
+Usage: `<UiActionButton>` (demo page: [UiActionButton, UiIconButton, UiDragHandle, useReorder](examples.md#uiactionbutton-uiiconbutton-uidraghandle-usereorder)).
+
+**Why**
+
+An action that takes time must not start twice on a double click, and must show that it works; every app was rebuilding that button.
+
+Use it for a labelled action, with an icon when it helps. For a row action with no label use `UiIconButton`.
+
+Requirements (each proved by a test):
+
+- R1: It is busy and ignores clicks while the promise of onClick is pending (`tests/actionButtons.test.ts`)
+- R2: It follows the `busy` prop, names a key hint in aria-keyshortcuts and passes the accessibility check (`tests/actionButtons.test.ts`)
+
+Accessibility: A native button with aria-busy while working; keyboard: Tab reaches it, Enter or Space acts.
+
+Rejected alternatives:
+
+- a debounce on the click: it hides the busy state and still lets a slow action start twice
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `icon` | `string \| undefined` |  |  |
+| `type` | `"button" \| "submit"` | `"button"` |  |
+| `variant` | `"primary" \| "danger" \| undefined` |  |  |
+| `disabled` | `boolean` | `false` |  |
+| `busy` | `boolean` | `false` |  |
+| `hint` | `"Esc" \| undefined` |  |  |
+| `on-click` | `((event: MouseEvent) => unknown) \| undefined` |  |  |
+
+Slots: `default`
+
+### UiIconButton
+
+A button that shows only its icon, for an action repeated on every row of a list. `icon` is an MDI path (24 px viewBox). `name` is the accessible name (say which row: "Delete pattern 3"), `tip` the short words shown on hover and focus in a `UiTooltip` (its description, so the name is not read twice); `placement` is the tooltip's, `end` by default so in a stacked list the bubble never covers the next row's button. `variant="danger"` marks a destructive action. The target is 44 px. Other attributes and listeners (`onClick`, `data-*`) go to the button itself.
+
+Usage: `<UiIconButton>` (demo page: [UiActionButton, UiIconButton, UiDragHandle, useReorder](examples.md#uiactionbutton-uiiconbutton-uidraghandle-usereorder)).
+
+**Why**
+
+An icon-only button repeated on every row of a list needs a row-specific name and a tooltip every time; one part keeps that right in each app.
+
+Use it for the repeated action of a row. For one labelled action use `UiActionButton`.
+
+Requirements (each proved by a test):
+
+- R1: The button is named by `name` and described by its tooltip, and passes clicks through (`tests/actionButtons.test.ts`)
+- R2: A danger or disabled button is marked in its class and attribute (`tests/actionButtons.test.ts`)
+
+Accessibility: A native button with aria-label and a tooltip as its description; keyboard: Tab reaches it, Enter or Space acts, the tooltip opens on focus.
+
+Rejected alternatives:
+
+- the title attribute as the tip: it shows on hover only, never on keyboard focus
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `icon` | `string` |  | yes |
+| `name` | `string` |  | yes |
+| `tip` | `string` |  | yes |
+| `variant` | `"danger" \| undefined` |  |  |
+| `disabled` | `boolean` | `false` |  |
+| `placement` | `"bottom" \| "top" \| "end"` | `"end"` |  |
+| `type` | `"button" \| "submit"` | `"button"` |  |
+
+### UiDragHandle
+
+The grip of a row that can be put in another place. With a pointer it is dragged: bind `useReorder().handle(index)` to it (`v-bind`) and the row with `row(index)`. Without one it is a button: Up and Down move the row one place, Home and End to the ends, and the component emits `move` with `up`, `down`, `first` or `last`; the app changes its list (`moveItem`) and the handle takes focus back when the list has been redrawn. `label` is the accessible name (name the row: "Move pattern 3"); `hint` is read with it ("Press Up or Down to move"). The target is 44 px.
+
+Usage: `<UiDragHandle>` (demo page: [UiActionButton, UiIconButton, UiDragHandle, useReorder](examples.md#uiactionbutton-uiiconbutton-uidraghandle-usereorder)).
+
+**Why**
+
+Dragging a row is not an option for everyone (keyboard, switch, touch); a reorder must also work by key.
+
+Use it in a list of rows the user orders; the app changes its list with `moveItem` and announces the result.
+
+Requirements (each proved by a test):
+
+- R1: Up, Down, Home and End emit move; other keys and modified keys are left alone (`tests/actionButtons.test.ts`)
+- R2: A disabled handle does nothing, and the handle keeps the focus after a move (`tests/actionButtons.test.ts`)
+- R3: useReorder moves a dragged row on drop, and moveItem and moveTarget keep indexes inside the list (`tests/actionButtons.test.ts`)
+
+Accessibility: A native button named for its row, with a key hint as its description; keyboard: Up and Down move the row one place, Home and End to the ends.
+
+Rejected alternatives:
+
+- drag and drop only: it cannot be used without a pointer (WCAG 2.5.7 asks for a single-pointer alternative)
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `hint` | `string \| undefined` |  |  |
+| `disabled` | `boolean` | `false` |  |
+
+Events: `move`
+
+Keyboard:
+
+- All three are native buttons: Tab reaches them, Enter or Space acts. A busy action button is disabled until its promise settles.
+- UiDragHandle: Up and Down move the row one place, Home and End to the first or last; focus stays on the handle after the list is redrawn.
+
+Accessibility:
+
+- UiIconButton has the row-specific name as aria-label and the tooltip as its description; targets are 44 px; danger is marked by the icon and the tip, not colour alone.
+- UiActionButton sets aria-busy and a spinner while working; `hint` sets aria-keyshortcuts. UiDragHandle names the row and reads its key hint; the reorder is always possible without dragging.

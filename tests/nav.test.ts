@@ -182,6 +182,44 @@ describe("UiNavDrawer", () => {
   });
 });
 
+describe("section headers and rail dividers", () => {
+  const props = { groups, url: "/lists/42/edit?tab=a", label: "Main", can: () => true };
+  const css = () => readFileSync(resolve(process.cwd(), "src/nav/nav.css"), "utf8");
+
+  it("expanded: each section has a heading button, not a link, with no label on the section", () => {
+    const nav = mountAttached(UiNav, { props });
+    const sections = nav.findAll("section.ui-nav__group");
+    expect(sections).toHaveLength(2);
+    expect(sections[0]?.attributes("aria-label")).toBeUndefined();
+    const heads = nav.findAll("h2 button.ui-collapsible__trigger");
+    expect(heads.map((head) => head.text())).toEqual(["Work", "Admin"]);
+  });
+
+  it("styles headers muted, small and uppercase with a divider between sections, from tokens", () => {
+    const text = css();
+    const trigger = /\.ui-nav__group \.ui-collapsible \.ui-collapsible__trigger \{([^}]*)\}/.exec(text)?.[1] ?? "";
+    expect(trigger).toContain("text-transform: uppercase");
+    expect(trigger).toContain("letter-spacing");
+    expect(trigger).toMatch(/font-size: 0\.75rem/);
+    expect(trigger).toContain("var(--ui-muted");
+    expect(text).toMatch(/\.ui-nav__group \+ \.ui-nav__group \{[^}]*border-block-start: 1px solid var\(--ui-nav-divider/);
+    expect(text).toContain(".ui-collapsible__trigger:hover { color: inherit; }");
+  });
+
+  it("rail: a divider between sections and the section name kept as its label", async () => {
+    const nav = mountAttached(UiNav, { props: { ...props, collapsed: true } });
+    const sections = nav.findAll("section.ui-nav__group");
+    expect(sections.map((section) => section.attributes("aria-label"))).toEqual(["Work, 3 new inside", "Admin"]);
+    expect(css()).toMatch(/\.ui-nav--collapsed \.ui-nav__group \+ \.ui-nav__group \{[^}]*padding-block-start/);
+    expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
+  });
+
+  it("uses no raw colour in the new rules", () => {
+    const block = css().split("/* Section headers")[1]?.split(".ui-nav__sr")[0] ?? "";
+    expect(block).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
+  });
+});
+
 describe("UiNavDrawer stacking", () => {
   it("opens above a Vuetify app bar (z-index 1004) and its scrim", () => {
     const css = readFileSync(resolve(process.cwd(), "src/nav/nav.css"), "utf8");

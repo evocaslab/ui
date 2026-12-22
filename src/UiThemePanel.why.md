@@ -3,43 +3,55 @@ component: UiThemePanel
 status: stable
 since: "0.66.0"
 why: >-
-  Users want more than light or dark (named presets, an accent, their own colours), and a free colour choice must never
-  leave the page unreadable.
+  Users want more than light or dark (per-scheme named presets, an accent, their own background and foreground colours,
+  and strong contrast), and a free colour choice must never leave the page unreadable.
 requirements:
   - id: R1
-    text: Starts on the app's brand default, writes the choice to the page and remembers it for the next mount.
+    text: Starts on the app's brand default, writes the choice to the page and remembers it for the next mount, migrating v1 values to v2.
     test: tests/themePanel.test.ts
   - id: R2
-    text: Lists only the allowed presets of the current mode, and follows the system live in system mode.
+    text: Exposes separate Light and Dark theme sections, follows the system live in system mode, and supports default/strong/system contrast.
     test: tests/themePanel.test.ts
   - id: R3
-    text: A custom accent or background that fails AA is not applied; the panel says why and can offer a passing colour.
+    text: A custom accent, background or foreground that fails AA (or AAA 7:1 in strong contrast) is not applied; the panel says why and can offer a passing colour.
     test: tests/themePanel.test.ts
   - id: R4
     text: Reset returns to the brand default, forgets the stored choice and emits reset.
     test: tests/themePanel.test.ts
   - id: R5
-    text: Every preset and swatch has a visible name and every control stays in the tab order.
+    text: Every preset and swatch has a visible name, every control stays in the tab order, and an optional preview slot is offered.
     test: tests/themePanel.test.ts
   - id: R6
-    text: A head script can paint the remembered choice before the app starts.
+    text: Both the inline head script and the CSP-safe packaged static/theme-init.js paint the remembered choice before the app starts, with async storage sync.
     test: tests/themePanelInitScript.test.ts
   - id: R7
     text: Speaks English, Ukrainian and Russian and takes single text overrides.
     test: tests/themePanel.test.ts
+  - id: R8
+    text: That file script (also exported as theme-panel-init.js) paints the remembered choice under a strict CSP and keeps following the system and other windows
+    test: tests/themePanelExtension.test.ts
+  - id: R9
+    text: Without the panel, watchStoredPanelValue keeps the page on the choice, the system scheme and other windows' changes
+    test: tests/themePanelExtension.test.ts
+  - id: R10
+    text: With extensionStorage the choice is also kept in the extension's storage, read from it and followed; Reset forgets it
+    test: tests/themePanelExtension.test.ts
+  - id: R11
+    text: With exportable the theme is exported as JSON that imports back
+    test: tests/themePanelExtension.test.ts
 a11y:
-  pattern: Named region of native radio groups and colour inputs with a polite warning
+  pattern: Named region of native radio groups, per-scheme sections and colour inputs with a polite warning
   keyboard: Tab reaches each radio group once, arrows choose; Tab moves between the other controls
 consumers:
   - demo/examples/ThemePanelExample.vue
 static_twin: none
 alternatives_rejected:
-  - { option: applying any custom colour as typed, reason: "text could become unreadable, so it is applied only when it reads at WCAG AA" }
+  - { option: applying any custom colour as typed, reason: "text could become unreadable, so it is applied only when it reads at WCAG AA (or AAA in strong contrast)" }
 sources:
   - https://www.w3.org/WAI/ARIA/apg/patterns/radio/
 ---
 
-Use it on a settings page when the app lets users personalise colours. If light, dark or system is all that is needed,
+Use it on a settings page when the app lets users personalise colours for Light and Dark schemes and contrast. If light, dark or system is all that is needed,
 use `UiThemeSwitch`.
 
-Add `themePanelInitScript` to the page head to avoid a flash of the default colours.
+Add `themePanelInitScript` or `@evocaslab/ui/static/theme-init.js` to the page head to avoid a flash of the default colours.
