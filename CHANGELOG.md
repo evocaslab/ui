@@ -6,6 +6,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Changed
+
+- `ThemePanelValue` is now `v2`: `{ mode, contrast, light, dark }`, where each scheme holds `preset`, `background`,
+  `foreground` and `accent`. The default storage key is `ui.theme-panel.v2`; a stored `v1` choice is read and migrated.
+  __Migration__: code that reads or builds the value uses the scheme blocks (`value.dark.accent`, not `value.accent`);
+  an app that passes its own `storageName` keeps it (old values under it are migrated), and one that hard-codes
+  `ui.theme-panel.v1` drops that argument.
+
 ### Added
 
 - `UiActionButton` (busy while its promise runs), `UiIconButton` (icon-only row action with a tooltip), `UiDragHandle`
@@ -13,8 +21,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   the spacing scale `@evocaslab/ui/spacing.css` (`--ui-space-1` to `-8`).
 - `UiThemePanel`: `extensionStorage` keeps the choice in a browser extension's storage, `exportable` adds an "Export
   theme" button (`exportPanelValue`, `importPanelValue`); `watchStoredPanelValue` keeps a page on the choice without the
-  panel (system scheme, other windows); `@evocaslab/ui/theme-panel-init.js` is the first-paint script as a file, usable
-  under a strict content security policy.
+  panel (system scheme and contrast, other windows); `@evocaslab/ui/static/theme-init.js` (also exported as
+  `@evocaslab/ui/theme-panel-init.js`) is the first-paint script as a file, usable under a strict content security policy.
+- `UiThemePanel`: separate Light and Dark theme sections, a custom foreground, `contrast` (`default` | `strong` |
+  `system`; `strong` targets 7:1 text and 4.5:1 boundaries and follows `prefers-contrast: more`), a `preview` slot, and
+  `asyncStorage` with `createThemeSyncStore` / `extensionThemeStorage` for a store other than `localStorage`.
 - `UiTabs`: the selected tab's underline and icon follow the theme accent (`--ui-primary`).
 - `UiTabs`: optional `panels` prop (default `true`; set `false` for a tab-list-only mode with no tabpanels and no
   `aria-controls`), a trailing `#end` slot beside the tab list (outside `role="tablist"`), and optional

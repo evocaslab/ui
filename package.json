@@ -64,7 +64,7 @@
     "./scrollbar.css": "./src/scrollbar.css",
     "./spacing.css": "./src/spacing.css",
     "./actions.css": "./src/actions.css",
-    "./theme-panel-init.js": "./src/theme/themePanelInit.js",
+    "./theme-panel-init.js": "./src/static/theme-init.js",
     "./static/language-picker.js": "./src/static/language-picker.js",
     "./static/language-picker.css": "./src/static/language-picker.css",
     "./static/chart.js": "./src/static/chart.js",
@@ -75,6 +75,7 @@
     "./static/layout.css": "./src/static/layout.css",
     "./static/code.css": "./src/static/code.css",
     "./static/ui.js": "./src/static/ui.js",
+    "./static/theme-init.js": "./src/static/theme-init.js",
     "./static/ui.css": "./src/static/ui.css",
     "./static/manifest.json": "./src/static/manifest.json",
     "./static/flags": {

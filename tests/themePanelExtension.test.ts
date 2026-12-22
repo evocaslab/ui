@@ -67,14 +67,14 @@ function memoryArea(initial: Record<string, unknown> = {}) {
 }
 
 describe("theme-panel-init.js (a classic script file, no inline code)", () => {
-  const source = readFileSync("src/theme/themePanelInit.js", "utf8");
+  const source = readFileSync("src/static/theme-init.js", "utf8");
   const run = (key?: string): void => {
     Object.defineProperty(document, "currentScript", { value: key === undefined ? null : { getAttribute: () => key }, configurable: true });
     new Function(source)();
   };
 
   it("paints the remembered choice like the inline script, with the key from data-key", () => {
-    const value: ThemePanelValue = { ...themePanelDefaultValue(defaults), mode: "dark", preset: "dark", accent: "#FFD28A" };
+    const value: ThemePanelValue = { ...themePanelDefaultValue(defaults), mode: "dark", dark: { ...themePanelDefaultValue(defaults).dark, accent: "#FFD28A" } };
     writePanelPaint(KEY, value, defaults);
     run(KEY);
     const fromFile = [root.getAttribute("data-theme"), root.style.getPropertyValue("--ui-primary")];
@@ -116,7 +116,7 @@ describe("watchStoredPanelValue", () => {
   });
 
   it("takes the extension's value at start and when another window changes it", async () => {
-    const { area, data, changed } = memoryArea({ [KEY]: { ...system(), mode: "dark", preset: "dark" } });
+    const { area, data, changed } = memoryArea({ [KEY]: { ...system(), mode: "dark" } });
     const stop = watchStoredPanelValue(KEY, defaults, { extensionStorage: area });
     await flushPromises();
     expect(root.getAttribute("data-theme")).toBe("dark");
@@ -129,7 +129,7 @@ describe("watchStoredPanelValue", () => {
   });
 
   it("keeps the page's own value when the extension has none yet", async () => {
-    writePanelValue(KEY, { ...system(), mode: "dark", preset: "dark" });
+    writePanelValue(KEY, { ...system(), mode: "dark" });
     const { area } = memoryArea();
     watchStoredPanelValue(KEY, defaults, { extensionStorage: area });
     await flushPromises();
@@ -152,7 +152,7 @@ describe("UiThemePanel with extension storage and export", () => {
   });
 
   it("opens on the extension's value", async () => {
-    const { area } = memoryArea({ [KEY]: { ...system(), mode: "dark", preset: "dark" } });
+    const { area } = memoryArea({ [KEY]: { ...system(), mode: "dark" } });
     const wrapper = mountAttached(UiThemePanel, { props: { defaults, storageName: KEY, extensionStorage: area } });
     await flushPromises();
     expect(wrapper.find<HTMLInputElement>("input[type=radio][value=dark]").element.checked).toBe(true);
