@@ -41,8 +41,9 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
   `just q-e2e-full` the whole suite.
 - The browser is the pinned image in `e2e/playwright-image.env` (digest, version = `@playwright/test`), here through
   `scripts/quality/pw-image.sh` (Docker; `UI_E2E_BROWSER=host` skips it) and in CI as the job container. Screenshot
-  baselines are made only there: regenerate with `scripts/quality/pw-image.sh pnpm exec playwright test <specs>
-  --update-snapshots`, never with a host browser. Bump version, digest and `check.yml` together
+  baselines are made only there: `just q-shots` checks every screenshot spec, `just q-shots --update-snapshots`
+  regenerates them (some specs only: `scripts/quality/pw-image.sh pnpm exec playwright test <specs>
+  --update-snapshots`), never with a host browser. Bump version, digest and `check.yml` together
   (`tests/playwrightImage.test.ts` checks them).
 - The full suite does not block a landing; it blocks the release. The release accepts a `just q-e2e-full` record of the
   same tree, or a `check.yml` run of the same commit with every `e2e` leg green. No record is not a pass; for a commit
