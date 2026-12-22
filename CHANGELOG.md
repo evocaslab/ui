@@ -16,6 +16,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiNav` section headers: with several groups the header is a muted, small, uppercase, letter-spaced label with a
+  divider and spacing between sections (`--ui-nav-divider` token, `--ui-muted` colour), and a muted chevron that takes
+  the full colour on hover. In the rail a thin low-contrast rule separates the sections, and each section keeps its name
+  as its `aria-label`.
 - Demo page "Lists by task" (`list-pages-index`): the list pages grouped by what a reader wants to do (show rows, filter
   and sort, save a view, export, edit in place), each with a link.
 - `UiActionButton` (busy while its promise runs), `UiIconButton` (icon-only row action with a tooltip), `UiDragHandle`
