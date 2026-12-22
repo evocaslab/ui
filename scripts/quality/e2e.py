@@ -72,6 +72,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/UiQuantityField", ("quantity-field",)),
     (r"^src/(map/|UiMap|UiPointPicker|UiAddressSearch|forms/addressSearch)|^demo/data/tiles", ("map-picker",)),
     (r"^src/(UiHelpHint|helpHint|helpMedia)", ("help-hint-media",)),
+    (r"^src/(UiAuditLog|auditLog)", ("audit-log-phone",)),
     (r"^src/(UiPin|pin)", ("pins-phone",)),
     (r"^src/UiZoomBox", ("zoom-box",)),
     (r"^src/(UiContext|contextActions)", ("context-actions",)),
