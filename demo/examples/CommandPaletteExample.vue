@@ -45,7 +45,7 @@ const recents = createRecents({ storageKey: "ui-demo-palette-recents" });
   <button type="button" @click="palette = true">Open palette</button>
   <button type="button" @click="help = true">Shortcuts</button>
   <label><input v-model="hasItems" type="checkbox" /> Items exist (shows "Clear the items")</label>
-  <input aria-label="Try typing a / or ? here" placeholder="Typing here does not trigger / or ?" />
+  <input class="demo-input" aria-label="Try typing a / or ? here" placeholder="Typing here does not trigger / or ?" />
   <p>{{ log }}</p>
   <UiCommandPalette v-model="palette" :commands="commands" :recents="recents" />
   <UiShortcutsHelp v-model="help" />

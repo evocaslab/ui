@@ -79,6 +79,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/(UiCollapsible|collapsible)", ("collapsible-align",)),
     (r"^demo/(highlight|src/CodeBlock)", ("code-highlight",)),
     (r"^demo/(src/|registry|search|catalog)", ("docs-nav", "site-header", "example-popups")),
+    (r"^demo/(src/App\.vue|examples/(FieldRules|ListEngine|Theme|UrlState)Example)", ("demo-plain-inputs",)),
 )
 
 # Pages of the slow `visual` suite that show a release's own data (CHANGELOG.md, the package version): a changed path

@@ -140,7 +140,7 @@ const added = ref(0);
   <UiCollapsible>
     <template #title>Plain section</template>
     The body stays mounted while collapsed, so typed values survive.
-    <label>Name <input name="name" /></label>
+    <label>Name <input class="demo-input" name="name" /></label>
   </UiCollapsible>
 
   <!-- Variants: card (bordered, tinted header) and link (text-style trigger) -->
@@ -656,7 +656,7 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   <label><input v-model="busy" type="checkbox" /> form is busy</label>
 
   <UiPageList v-if="kind === 'list'" title="Reports" :crumbs="crumbs" :status="noGone()" name="reports" error="The server did not answer." @retry="status = 'ready'">
-    <template #toolbar><input aria-label="Search" placeholder="Search" /></template>
+    <template #toolbar><input class="demo-input" aria-label="Search" placeholder="Search" /></template>
     <ul><li>Report 1</li><li>Report 2</li></ul>
     <template #footer>Showing 2 of 2 reports</template>
   </UiPageList>
@@ -669,7 +669,7 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   </UiPageDetail>
 
   <UiPageForm v-else-if="kind === 'form'" title="Edit report" :crumbs="crumbs" :status="status" :busy="busy" @submit="busy = true" @retry="status = 'ready'">
-    <label>Name <input name="name" /></label>
+    <label>Name <input class="demo-input" name="name" /></label>
     <template #actions-bar="{ busy: working }">
       <button type="button" :disabled="working">Cancel</button>
       <button type="submit" :disabled="working">{{ working ? "Saving" : "Save" }}</button>
@@ -681,7 +681,7 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   </UiPageDashboard>
 
   <UiPageSettings v-else title="Settings" :sections="sections" :status="noGone()" @retry="status = 'ready'">
-    <template #section-profile><label>Display name <input name="display" /></label></template>
+    <template #section-profile><label>Display name <input class="demo-input" name="display" /></label></template>
     <template #section-alerts><label><input type="checkbox" /> Email me</label></template>
   </UiPageSettings>
 </template>
@@ -1719,7 +1719,7 @@ const check = useFieldRules(code, [required, (value) => /^\d{4}$/u.test(value) |
   </v-form>
 
   <p>
-    <label>Door code <input v-model="code" inputmode="numeric" :aria-invalid="check.invalid.value" aria-describedby="door-code-error" @focusout="check.onFocusout" /></label>
+    <label>Door code <input class="demo-input" v-model="code" inputmode="numeric" :aria-invalid="check.invalid.value" aria-describedby="door-code-error" @focusout="check.onFocusout" /></label>
     <span id="door-code-error"> {{ check.error.value }}</span>
     <button type="button" @click="check.validate()">Check</button>
   </p>
@@ -2880,7 +2880,7 @@ const recents = createRecents({ storageKey: "ui-demo-palette-recents" });
   <button type="button" @click="palette = true">Open palette</button>
   <button type="button" @click="help = true">Shortcuts</button>
   <label><input v-model="hasItems" type="checkbox" /> Items exist (shows "Clear the items")</label>
-  <input aria-label="Try typing a / or ? here" placeholder="Typing here does not trigger / or ?" />
+  <input class="demo-input" aria-label="Try typing a / or ? here" placeholder="Typing here does not trigger / or ?" />
   <p>{{ log }}</p>
   <UiCommandPalette v-model="palette" :commands="commands" :recents="recents" />
   <UiShortcutsHelp v-model="help" />
@@ -2990,7 +2990,7 @@ async function publish(): Promise<void> {
     <template #alt><v-btn type="button" prepend-icon="mdi-key-variant">Підтвердити ключем доступу</v-btn></template>
   </UiConfirmDialog>
   <UiConfirmDialog v-model="unsaved" title="Edit note" confirm-label="Save" :guard="leaveEditor" @confirm="answer = 'Note saved.'" @cancel="answer = 'Note discarded.'">
-    <label>Note <input v-model="note" /></label>
+    <label>Note <input class="demo-input" v-model="note" /></label>
   </UiConfirmDialog>
   <UiConfirmDialog
     v-model="caution"
@@ -3015,7 +3015,7 @@ async function publish(): Promise<void> {
     :close-on-confirm="false"
     @confirm="reject"
   >
-    <label>Reason <input v-model="reason" /></label>
+    <label>Reason <input class="demo-input" v-model="reason" /></label>
   </UiConfirmDialog>
 </template>
 ```
@@ -4369,7 +4369,7 @@ const state = useUrlState(
 </script>
 
 <template>
-  <label>Search <input v-model="state.q" type="search" /></label>
+  <label>Search <input class="demo-input" v-model="state.q" type="search" /></label>
   <button type="button" @click="state.page++">Next page (page {{ state.page }})</button>
   <p>Filters reset the page to 1. Query now: <code>{{ JSON.stringify(route.query) }}</code></p>
   <p>Try the browser's Back and Forward buttons, or reload.</p>
@@ -4553,7 +4553,7 @@ watchEffect(() => {
 
 <template>
   <div tabindex="0" @keydown="list.onKeydown">
-    <label>Search <input v-model="list.query.q" type="search" /></label>
+    <label>Search <input class="demo-input" v-model="list.query.q" type="search" /></label>
     <button type="button" @click="list.setFilter('status', ['open'])">Only open</button>
     <button type="button" @click="list.clearFilters()">Clear filters</button>
     <button type="button" @click="list.query.sort = { key: 'newest', direction: 'asc' }">Newest first</button>
@@ -6688,9 +6688,9 @@ const parsed = computed(() => parseQuantity(amount.value));
 </script>
 
 <template>
-  <label>Days <input v-model.number="days" type="number" min="0" /></label>
+  <label>Days <input class="demo-input" v-model.number="days" type="number" min="0" /></label>
   <p>ru: {{ days }} {{ uiPlural(days, ["день", "дня", "дней"], "ru") }}; en: {{ days }} {{ uiPlural(days, ["day", "days"]) }}</p>
-  <label>Amount <input v-model="amount" inputmode="decimal" /></label>
+  <label>Amount <input class="demo-input" v-model="amount" inputmode="decimal" /></label>
   <p v-if="parsed.kind === 'ok'">{{ parsed.milli }} thousandths, shown as {{ fromMilli(parsed.milli, ",") }}</p>
   <p v-else>{{ parsed.kind === "empty" ? "By eye (empty)" : "Not a quantity" }}</p>
   <p>Step: {{ quantityStep("g") }} for g, {{ quantityStep("pcs") }} for pieces</p>

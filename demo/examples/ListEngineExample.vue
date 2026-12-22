@@ -67,7 +67,7 @@ watchEffect(() => {
 
 <template>
   <div tabindex="0" @keydown="list.onKeydown">
-    <label>Search <input v-model="list.query.q" type="search" /></label>
+    <label>Search <input class="demo-input" v-model="list.query.q" type="search" /></label>
     <button type="button" @click="list.setFilter('status', ['open'])">Only open</button>
     <button type="button" @click="list.clearFilters()">Clear filters</button>
     <button type="button" @click="list.query.sort = { key: 'newest', direction: 'asc' }">Newest first</button>

@@ -28,7 +28,7 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   <label><input v-model="busy" type="checkbox" /> form is busy</label>
 
   <UiPageList v-if="kind === 'list'" title="Reports" :crumbs="crumbs" :status="noGone()" name="reports" error="The server did not answer." @retry="status = 'ready'">
-    <template #toolbar><input aria-label="Search" placeholder="Search" /></template>
+    <template #toolbar><input class="demo-input" aria-label="Search" placeholder="Search" /></template>
     <ul><li>Report 1</li><li>Report 2</li></ul>
     <template #footer>Showing 2 of 2 reports</template>
   </UiPageList>
@@ -41,7 +41,7 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   </UiPageDetail>
 
   <UiPageForm v-else-if="kind === 'form'" title="Edit report" :crumbs="crumbs" :status="status" :busy="busy" @submit="busy = true" @retry="status = 'ready'">
-    <label>Name <input name="name" /></label>
+    <label>Name <input class="demo-input" name="name" /></label>
     <template #actions-bar="{ busy: working }">
       <button type="button" :disabled="working">Cancel</button>
       <button type="submit" :disabled="working">{{ working ? "Saving" : "Save" }}</button>
@@ -53,7 +53,7 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   </UiPageDashboard>
 
   <UiPageSettings v-else title="Settings" :sections="sections" :status="noGone()" @retry="status = 'ready'">
-    <template #section-profile><label>Display name <input name="display" /></label></template>
+    <template #section-profile><label>Display name <input class="demo-input" name="display" /></label></template>
     <template #section-alerts><label><input type="checkbox" /> Email me</label></template>
   </UiPageSettings>
 </template>
