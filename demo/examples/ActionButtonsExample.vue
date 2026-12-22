@@ -18,7 +18,7 @@ const wait = (): Promise<void> => new Promise((done) => setTimeout(done, 1200));
   <p>
     <UiActionButton variant="primary" :icon="SAVE" :on-click="wait">Save (takes a moment)</UiActionButton>
   </p>
-  <ul style="list-style: none; padding: 0; max-width: 28rem">
+  <ul style="list-style: none; padding: 0; max-width: 28rem; display: grid; gap: 0.5rem">
     <li
       v-for="(item, index) in items"
       :key="item"

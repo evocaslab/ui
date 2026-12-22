@@ -9,8 +9,10 @@ const said = ref("");
 </script>
 
 <template>
-  <UiSecondFactorBanner deadline="2026-12-31" @enrol="said = 'Open the account page.'" />
-  <UiSecondFactorBanner must-enrol />
-  <UiSignInMethodSwitch v-model="method" :methods="['passkey', 'totp', 'recovery']" />
+  <div style="display: grid; gap: 0.75rem">
+    <UiSecondFactorBanner deadline="2026-12-31" @enrol="said = 'Open the account page.'" />
+    <UiSecondFactorBanner must-enrol />
+    <UiSignInMethodSwitch v-model="method" :methods="['passkey', 'totp', 'recovery']" />
+  </div>
   <p role="status">Chosen: {{ method }}. {{ said }}</p>
 </template>
