@@ -146,6 +146,22 @@ describe("UiTooltip", () => {
     expect(rule).not.toMatch(/inset-block-(start|end): calc\(100%/);
   });
 
+  it("stays hoverable (WCAG 1.4.13): the bubble is inside the hover target and an invisible bridge spans the gap", async () => {
+    const wrapper = iconButton();
+    await wrapper.trigger("mouseenter");
+    // The bubble is a descendant of the element that owns mouseenter/mouseleave, so moving onto it keeps it open.
+    expect(wrapper.get(".ui-tooltip__bubble").element.parentElement).toBe(wrapper.element);
+    await wrapper.get(".ui-tooltip__bubble").trigger("mouseover");
+    expect(isOpen(wrapper)).toBe(true);
+    // The bridge is a pseudo-element on every placement and is at least as big as the gap it covers.
+    const gap = Number(/inset-block-start: calc\(100% \+ ([\d.]+)rem\)/.exec(css)?.[1]);
+    const bridge = Number(/\.ui-tooltip__bubble::before \{[^}]*block-size: ([\d.]+)rem/.exec(css)?.[1]);
+    expect(bridge).toBeGreaterThanOrEqual(gap);
+    expect(css).toMatch(/\.ui-tooltip--bottom > \.ui-tooltip__bubble::before \{[^}]*inset-block-end: 100%/);
+    expect(css).toMatch(/\.ui-tooltip--top > \.ui-tooltip__bubble::before \{[^}]*inset-block-start: 100%/);
+    expect(css).toMatch(/\.ui-tooltip--end > \.ui-tooltip__bubble::before \{[^}]*inset-inline: auto 100%/);
+  });
+
   it("floats the bubble (no layout shift) and switches its fade off for reduced motion", () => {
     expect(css).toMatch(/\.ui-tooltip__bubble \{[^}]*position: absolute/);
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.ui-tooltip__bubble \{ animation: none; \}/);

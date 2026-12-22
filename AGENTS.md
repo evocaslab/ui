@@ -286,6 +286,9 @@ Short binding versions of three HQ practices.
 
 ## Component notes
 
+- After a change to `demo/src/DemoPage.vue`, run `e2e/shell-matrix.spec.ts` and `e2e/pins-phone.spec.ts` (through
+  `scripts/quality/pw-image.sh`): their element shots sit on the demo page. They pin the font (`e2e/visual.css`) and
+  snap the element to a whole pixel (`snapToWholePixel`), so extra content above it should not move them.
 - A test that runs `git` in a temp dir must first drop every `GIT_*` variable from `process.env` (see
   `tests/viteBuildInfo.test.ts`): hooks run vitest with `GIT_DIR` set, and `git init` would then rewrite the real
   repository's config (`core.bare=true` broke every worktree once).

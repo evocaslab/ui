@@ -178,7 +178,6 @@ describe("DiscardDialog with useUnsavedGuard", () => {
     await flushPromises();
     document.querySelector(".v-overlay__content")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await flushPromises();
-    guard.keepEditing();
     expect(guard.confirming.value).toBe(false);
     expect(open.value).toBe(true);
   });

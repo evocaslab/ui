@@ -28,5 +28,7 @@ sources: []
 Use it for a local date and time that a person sets. The value carries no time zone, so the caller decides which zone
 it means.
 
-Pass the user's hour cycle setting. In split mode `min`, `max`, `step`, `required` and `disabled` do not reach the two
-inputs, so use the native cycle where those constraints matter.
+Pass the user's hour cycle setting. In split mode `disabled` and `required` reach both inputs, but `min`, `max`, `step`
+and `name` do not (a `min` with a time cannot be split cleanly between the two parts), so use the native cycle where
+those constraints matter. The time input's name and the invalid-time text come from the shell texts
+(`dateTimeTimePart`, `timeInvalid`).
