@@ -80,6 +80,23 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `createBackendCall`, `parseTime` and `parseChangelog` no longer slow down on very long runs of slashes or spaces (CodeQL ReDoS alerts).
 - `UiTabs`: below 560 px the tab list stays on one horizontally scrollable row instead of stacking vertically, and
   scrolls the list horizontally to keep the selected tab visible.
+- `UiBusyOverlay` and `UiLogoLoader` keep their `role="status"` region in the page and fill it afterwards, so a screen
+  reader that skips a region inserted with its text still announces them (the busy cover itself is now `aria-hidden`).
+- `UiToastHost`: the pointer leaving a toast no longer resumes its auto-dismiss clock while keyboard focus is still on
+  it; an identical push to a paused toast refills its time without starting the clock. Closing or acting on a focused
+  toast, `UiBanner` Dismiss, `UiErrorSnack` Close and `UiStaleTabNotice` Dismiss move focus to the next control instead
+  of dropping it on the page body (new `keepFocusAfterRemoval` helper, internal).
+- `UiReadinessNotice` keeps its `role="status"` region in the page while the list is empty. `UiStaleTabNotice` default
+  texts come from the shell texts (new `staleTabMessage`; `refresh` and `bannerDismiss` are reused), props still win.
+- `UiRowActions` shows a destructive link action in the danger colour inline (it did so only for buttons and in the
+  menu); `UiListView` card actions get the same danger style. `UiErrorPage`: the doc comment now says the `actions`
+  slot adds to the buttons (use `actions: []` to replace them).
+- `UiUserMenu` no longer sets `aria-haspopup="dialog"` on its button: the panel is a disclosure group, not a dialog.
+- `UiStepUpDialog` preselects the first method that can work (never an unsupported passkey) and moves the choice when
+  `methods` changes.
+- `UiDateTimeField` (split mode, the default) now passes `disabled` and `required` to both inputs; `UiDateTimeField`'s
+  "(time)" label and `UiTimeField`'s default invalid text come from new shell texts `dateTimeTimePart` and `timeInvalid`
+  (English and Ukrainian), so an app that translates the shell texts gets them translated.
 
 ## [0.73.0] - 2026-12-18
 

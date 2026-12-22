@@ -96,6 +96,20 @@ describe("UiBanner", () => {
     expect(mount({ expires, now: new Date("2026-12-01T00:00:00Z") }).find(".ui-banner").exists()).toBe(false);
   });
 
+  it("moves focus to the next control when the focused Dismiss button removes the banner", async () => {
+    const wrapper = mount({ dismissible: true });
+    const after = document.createElement("button");
+    after.id = "after-banner";
+    document.body.append(after);
+    const button = wrapper.get("button").element as HTMLButtonElement;
+    button.focus();
+    button.click();
+    await nextTick();
+    expect(wrapper.find(".ui-banner").exists()).toBe(false);
+    expect(document.activeElement?.id).toBe("after-banner");
+    after.remove();
+  });
+
   it("has no axe violations and a keyboard-reachable Dismiss button", async () => {
     const wrapper = mount({ tone: "warning", title: "Heads up", dismissible: true });
     const button = wrapper.get("button").element as HTMLButtonElement;

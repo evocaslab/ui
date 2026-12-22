@@ -2228,7 +2228,7 @@ Events: `password`, `totp`, `passkey`, `update:modelValue`
 
 ### UiReadinessNotice
 
-Says why a sign-in method (passkeys, SSO, e-mail codes) is not ready, in the words of the app: a list of `reasons` such as "The public address is not set" or "The secrets key is missing". Nothing is rendered for an empty list. It is a polite status with a text title (not colour alone); the app maps its readiness codes to sentences. `title` replaces "Not ready yet". Texts come from `uiShellConfigKey` (`credReadinessTitle`).
+Says why a sign-in method (passkeys, SSO, e-mail codes) is not ready, in the words of the app: a list of `reasons` such as "The public address is not set" or "The secrets key is missing". Nothing is shown for an empty list. It is a polite status with a text title (not colour alone); the status region stays in the page while the list is empty, so a list that fills later is announced (some screen readers skip a region inserted with its text); the app maps its readiness codes to sentences. `title` replaces "Not ready yet". Texts come from `uiShellConfigKey` (`credReadinessTitle`).
 
 Usage: `<UiReadinessNotice>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
 
@@ -2472,6 +2472,12 @@ Use it where a person sets or changes a password: registration, reset, change. M
 enforces, since the component only reports them.
 
 For entering an existing password use UiPasswordField.
+
+The repeat field is on by default (`confirm` defaults to true). HQ's form-fields practice says no confirm-password
+field where a reveal button exists, and the inner UiPasswordField has one, so the better default is `confirm: false`.
+It is kept for now only because flipping it changes `valid` for every existing consumer that does not pass `confirm`;
+that is a breaking change (a major version in 0.x terms: a minor with a CHANGELOG "Changed" line) the maintainer
+decides. New code should pass `confirm: false`.
 
 Requirements (each proved by a test):
 
@@ -2913,7 +2919,7 @@ Rejected alternatives:
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
 | `hour-cycle` | `HourCycle \| "native"` | `"h23"` |  |
-| `invalid-text` | `string` | `"Enter a time such as 21:05"` |  |
+| `invalid-text` | `string \| undefined` |  |  |
 | `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
 | `validate-on` | `string \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
@@ -2922,7 +2928,7 @@ Events: `update:modelValue`
 
 ### UiDateTimeField
 
-A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `""` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle="native"` keeps one browser `<input type="datetime-local">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step`, `name`, `required` and `disabled` go to the native input only. `rules` (they get the combined value, `""` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.
+A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `""` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle="native"` keeps one browser `<input type="datetime-local">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step` and `name` go to the native input only; `disabled` and `required` also reach both parts of the split field. `rules` (they get the combined value, `""` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.
 
 Usage: `<UiDateTimeField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
 
@@ -2933,8 +2939,10 @@ The native datetime-local input takes its 24-hour or AM/PM form from the browser
 Use it for a local date and time that a person sets. The value carries no time zone, so the caller decides which zone
 it means.
 
-Pass the user's hour cycle setting. In split mode `min`, `max`, `step`, `required` and `disabled` do not reach the two
-inputs, so use the native cycle where those constraints matter.
+Pass the user's hour cycle setting. In split mode `disabled` and `required` reach both inputs, but `min`, `max`, `step`
+and `name` do not (a `min` with a time cannot be split cleanly between the two parts), so use the native cycle where
+those constraints matter. The time input's name and the invalid-time text come from the shell texts
+(`dateTimeTimePart`, `timeInvalid`).
 
 Requirements (each proved by a test):
 
@@ -2973,6 +2981,11 @@ No reason to exist is stated in the repository: the source describes what the fi
 
 Use it for a colour that a person picks for a thing such as a label or a category, where a few suggested colours cover
 most choices and an exact one is still possible. The empty string means no colour.
+
+Reason it exists (recorded from the code and its consumer, not a stated maintainer decision): a consumer app lets a
+person colour-code items, and a native colour input alone gives no suggested palette, no "none" state and no
+non-colour cue for the chosen swatch; the field adds those (R1, R2). It stays `experimental` until the maintainer
+confirms the need; if no second consumer appears, the proposal is to remove it and let that app keep its own copy.
 
 It is not a design tool: there is no alpha channel, no HSL editing and no saved custom swatches.
 
@@ -3875,7 +3888,7 @@ Accessibility: Decorative, aria-hidden; the loading announcement comes from UiLi
 
 ### UiLogoLoader
 
-An animated loader around the app's own logo: put the SVG (or any image) in the default slot. It pulses and turns a faint ring; with `prefers-reduced-motion` it stays still and only the label tells. `label` is announced (role=status); `size` is the logo box in CSS length.
+An animated loader around the app's own logo: put the SVG (or any image) in the default slot. It pulses and turns a faint ring; with `prefers-reduced-motion` it stays still and only the label tells. `label` is announced (role=status): the region is inserted empty and the label is filled in right after mount, because a screen reader may skip a live region inserted together with its text (a loader is usually mounted by a `v-if`); `size` is the logo box in CSS length.
 
 Usage: `<UiLogoLoader>` (demo page: [UiListSkeleton, UiLogoLoader](examples.md#uilistskeleton-uilogoloader)).
 
@@ -3993,7 +4006,7 @@ Tell the user what the app is doing: a status bar of "label: value" items with t
 
 ### UiStatusBar
 
-A row of "label: value" items that says what the app is doing (Connection: online, Sync: retrying in 5 s), each with a tone icon (busy spins unless reduced motion is asked for; ok, warning, error and neutral have different shapes). It wraps on a narrow screen, and a long value is cut with an ellipsis but kept whole in its title and accessible text. Two visually hidden live regions exist from the first render: `role=status` reads `announcement` politely and `role=alert` reads `alert` at once, so change those props to speak. The `end` slot holds actions (an "Activity (2 errors)" button that opens `UiActivityLog`). Where it sits is up to the app: for a bar pinned to the bottom put it in a wrapper with `position: sticky; bottom: 0` (or the last row of a grid layout).
+A row of "label: value" items that says what the app is doing (Connection: online, Sync: retrying in 5 s), each with a tone icon (busy spins unless reduced motion is asked for; ok, warning, error and neutral have different shapes). It wraps on a narrow screen, and a long value wraps too (`overflow-wrap: anywhere`, never cut with an ellipsis) and is also kept whole in its title. Two visually hidden live regions exist from the first render: `role=status` reads `announcement` politely and `role=alert` reads `alert` at once, so change those props to speak. The `end` slot holds actions (an "Activity (2 errors)" button that opens `UiActivityLog`). Where it sits is up to the app: for a bar pinned to the bottom put it in a wrapper with `position: sticky; bottom: 0` (or the last row of a grid layout).
 
 Usage: `<UiStatusBar>` (demo page: [UiStatusBar, UiActivityLog](examples.md#uistatusbar-uiactivitylog)).
 
@@ -4072,7 +4085,7 @@ Full-page states for not found, offline, error and forbidden with plain words an
 
 ### UiErrorPage
 
-A full-page state for `kind`: "not-found", "offline", "error" or "forbidden", each with a title and a text in plain words (override with `title` and `text`). Actions: `retry` (default for offline and error) and `home` (default for not-found, forbidden and error) emit `retry` / `home`; `actions` picks them, the `actions` slot replaces the buttons (or add to them) and the `illustration` slot holds a decorative picture. `"report"` in `actions` adds a "Report" button (emits `report`; the app opens `UiProblemReport` with this error ticked); it is never a default. `headingLevel` sets the title's `h` level (1).
+A full-page state for `kind`: "not-found", "offline", "error" or "forbidden", each with a title and a text in plain words (override with `title` and `text`). Actions: `retry` (default for offline and error) and `home` (default for not-found, forbidden and error) emit `retry` / `home`; `actions` picks them (`[]` shows none), the `actions` slot adds its content after the buttons (it does not replace them; pass `actions: []` to replace) and the `illustration` slot holds a decorative picture. `"report"` in `actions` adds a "Report" button (emits `report`; the app opens `UiProblemReport` with this error ticked); it is never a default. `headingLevel` sets the title's `h` level (1).
 
 Usage: `<UiErrorPage>` (demo page: [UiErrorPage, UiOfflineBanner, useOnline](examples.md#uierrorpage-uiofflinebanner-useonline)).
 
@@ -4360,7 +4373,7 @@ A polite notice that this tab's data is older than the server's, with Refresh an
 
 ### UiStaleTabNotice
 
-Tells the user that this tab shows data older than the server's, with a Refresh button. It never fetches: the app decides `stale` (a version header, a push message) and reloads on `refresh`. A polite `role="status"` region stays in the page while the notice is hidden, so it is announced when it appears. Dismiss hides it for the current stale cycle; it returns when `stale` goes false and true again. `message`, `refreshLabel` and `dismissLabel` replace the English texts. It animates nothing and paints no tint, so reduced motion and forced colours need no extra rule.
+Tells the user that this tab shows data older than the server's, with a Refresh button. It never fetches: the app decides `stale` (a version header, a push message) and reloads on `refresh`. A polite `role="status"` region stays in the page while the notice is hidden, so it is announced when it appears. Dismiss hides it for the current stale cycle; it returns when `stale` goes false and true again. `message`, `refreshLabel` and `dismissLabel` replace the texts, which come from `uiShellConfigKey` (`staleTabMessage`, `refresh`, `bannerDismiss`). It animates nothing and paints no tint, so reduced motion and forced colours need no extra rule.
 
 Usage: `<UiStaleTabNotice>` (demo page: [UiStaleTabNotice](examples.md#uistaletabnotice)).
 
@@ -4383,9 +4396,9 @@ Accessibility: A WAI-ARIA status region with two native buttons; keyboard: Tab r
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `stale` | `boolean` | `false` | yes |
-| `message` | `string` | `"This tab is out of date. Refresh to see the latest data."` |  |
-| `refresh-label` | `string` | `"Refresh"` |  |
-| `dismiss-label` | `string` | `"Dismiss"` |  |
+| `message` | `string \| undefined` |  |  |
+| `refresh-label` | `string \| undefined` |  |  |
+| `dismiss-label` | `string \| undefined` |  |  |
 
 Events: `refresh`, `dismiss`
 
@@ -5531,7 +5544,7 @@ Events: `update:modelValue`
 
 ### UiBusyOverlay
 
-Covers a region while it works (saving, a long request): the content under it is `inert` (no focus, no clicks) and `aria-busy`, and a visible message with a polite status tells what is going on. Use it for one region, not the whole page; the message defaults to the shell's "Working…" text.
+Covers a region while it works (saving, a long request): the content under it is `inert` (no focus, no clicks) and `aria-busy`, and a visible message tells what is going on. The polite `role="status"` region stays in the page (empty while idle) and is filled when busy starts, so a screen reader that skips a region inserted together with its text still announces it; the visible cover is `aria-hidden` to avoid a double reading. Use it for one region, not the whole page; the message defaults to the shell's "Working…" text.
 
 Usage: `<UiBusyOverlay>` (demo page: [UiStatCard, UiSummaryChips, UiBusyOverlay](examples.md#uistatcard-uisummarychips-uibusyoverlay)).
 
