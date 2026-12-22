@@ -46,4 +46,5 @@ export const COVERED: Readonly<Record<string, Cover>> = {
   "address-search:1": { vitest: "tests/addressSearch.test.ts" },
   "map-picker:0": { vitest: "tests/mapPicker.test.ts" },
   "map-picker:1": { vitest: "tests/mapPicker.test.ts" },
+  "totp-replace:1": { vitest: "tests/totpReplaceDialog.test.ts" },
 };

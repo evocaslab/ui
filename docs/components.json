@@ -3984,6 +3984,63 @@
       "slots": []
     },
     {
+      "name": "UiTotpReplaceDialog",
+      "purpose": "A dialog to replace the authenticator app in one step without removing the existing one first: it shows the new QR code, the secret to type by hand and the 6-digit code field (`UiTotpSetup` in `bare` mode) inside `UiFormDialog`, and tells the person their current authenticator keeps working until the new code is confirmed. It calls no API: it emits `submit` with the 6-digit code (`v-model:code`), and `cancel` once on Cancel, Esc or close so the app can drop the parked secret. Texts come from `uiShellConfigKey` (`totpReplace*`, `totp*`).",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "qr-svg",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "secret",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": "\"totp-replace\"",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "boolean",
+          "default": "false",
+          "required": true
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        }
+      ],
+      "emits": [
+        "submit",
+        "cancel",
+        "update:modelValue",
+        "update:code"
+      ],
+      "slots": []
+    },
+    {
       "name": "UiCommandPalette",
       "purpose": "A command palette: a dialog (`v-model` is open) with a search field and the matching `commands` (a combobox over a listbox: type to filter by every word, Arrow Up/Down, Home/End move, Enter runs, Esc closes). The palette closes first, then runs the command, so a command may open another dialog. A match is exact, by label, group and `keywords`, or fuzzy (letters in order); a command whose `when` returns false is hidden. With an empty search the recent commands come first under a heading, then the rest under their `group` headings; a search shows one ranked list. The count of matches is announced. Bind it to Ctrl/Cmd+K with `useShortcuts`; pass the registry's `shortcuts` as `commands` to make every shortcut searchable. Texts come from `uiShellConfigKey`, the title and placeholder from the props.",
       "useInsteadOf": [],

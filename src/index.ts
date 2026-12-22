@@ -332,6 +332,7 @@ export { generatePassphrase, randomIndex } from "./credentials/generatePassphras
 export type { PassphraseOptions } from "./credentials/generatePassphrase";
 export { default as UiServerOlderNotice } from "./UiServerOlderNotice.vue";
 export { default as UiTotpSetup } from "./UiTotpSetup.vue";
+export { default as UiTotpReplaceDialog } from "./UiTotpReplaceDialog.vue";
 export { default as UiSelectionBar } from "./UiSelectionBar.vue";
 export { default as UiLoadSection } from "./UiLoadSection.vue";
 export { default as UiListPager } from "./UiListPager.vue";

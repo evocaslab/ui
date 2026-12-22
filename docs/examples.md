@@ -50,6 +50,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiSecurityPanel](#uisecuritypanel) | The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot. | `UiSecurityPanel` |
 | [UiNewPasswordField](#uinewpasswordfield) | Choose a password: the field, its rules as a text checklist and a repeat field that says when they differ. | `UiNewPasswordField` |
 | [UiTotpSetup, UiServerOlderNotice](#uitotpsetup-uiserveroldernotice) | The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page. | `UiTotpSetup`, `UiServerOlderNotice` |
+| [UiTotpReplaceDialog](#uitotpreplacedialog) | Dialog to replace the active authenticator app in one step without removing the old one first; emits submit (6 digits) and cancel (Cancel, Esc or close) so the app drops the parked secret. | `UiTotpReplaceDialog` |
 | [UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts](#uicommandpalette-uishortcutshelp-usecommands-useshortcuts) | One keyboard registry: bind shortcuts with useShortcuts, search them and any other command in the palette (Ctrl/Cmd+K), and list them in the help dialog (?). Nothing to keep in a second list. Pages register commands with useCommands (id, label, group, keywords, keys, when, run) and they leave with the page; the palette searches fuzzily, shows recent commands first under group headings, and builtinCommands adds go-to-page, language, theme, About, user panel and report-a-problem from callbacks. | `UiCommandPalette`, `UiShortcutsHelp`, `useShortcuts`, `useCommands`, `useCommandPaletteKeys`, `builtinCommands` |
 | [UiConfirmDialog, UiConfirmHost, useConfirm, UiNativeConfirmDialog](#uiconfirmdialog-uiconfirmhost-useconfirm-uinativeconfirmdialog) | A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. UiNativeConfirmDialog is the same question on a native <dialog>, for an app without Vuetify. | `UiConfirmDialog`, `UiConfirmHost`, `useConfirm`, `UiNativeConfirmDialog` |
 | [UiImportDialog](#uiimportdialog) | Import a file in two steps: the picked file is checked without writing, problems are listed by row, and only a clean file can be imported. The app supplies the check and importer callbacks; a help slot carries the format help. | `UiImportDialog` |
@@ -2760,6 +2761,55 @@ const done = ref("");
     <UiTotpSetup v-model:code="bareCode" bare :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" />
     <button type="submit" class="ui-btn">Verify and continue</button>
   </form>
+</template>
+```
+
+## UiTotpReplaceDialog
+
+Dialog to replace the active authenticator app in one step without removing the old one first; emits submit (6 digits) and cancel (Cancel, Esc or close) so the app drops the parked secret.
+
+Exports: `UiTotpReplaceDialog`
+
+Keyboard:
+
+- Opening the dialog focuses the 6-digit code field; Tab reaches the copy button, Cancel and Replace.
+- Enter in the code field or Ctrl+Enter anywhere submits when the code is six digits; Esc closes and emits cancel unless busy.
+
+Accessibility:
+
+- WAI-ARIA APG modal dialog (UiFormDialog) wrapping UiTotpSetup in bare mode; the intro states the current authenticator keeps working until confirmed.
+- The QR image has alt text and the secret has a copy button; Replace stays disabled until the code is six digits.
+- Errors show in a role=alert inside the dialog; Cancel, Esc and close each emit cancel once.
+
+`demo/examples/TotpReplaceExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiTotpReplaceDialog } from "@evocaslab/ui";
+
+const qr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><rect x="1" y="1" width="3" height="3"/><rect x="6" y="1" width="3" height="3"/><rect x="1" y="6" width="3" height="3"/></svg>';
+const open = ref(false);
+const code = ref("");
+const status = ref("");
+
+function onSubmit(confirmedCode: string): void {
+  open.value = false;
+  status.value = `Replaced authenticator with code ${confirmedCode}.`;
+}
+
+function onCancel(): void {
+  status.value = "Cancelled; existing authenticator kept.";
+}
+</script>
+
+<template>
+  <div class="d-flex flex-wrap align-center ga-3">
+    <button type="button" class="ui-btn" @click="open = true">Replace authenticator</button>
+    <span role="status">{{ status }}</span>
+  </div>
+  <UiTotpReplaceDialog v-model="open" v-model:code="code" :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" @submit="onSubmit" @cancel="onCancel" />
 </template>
 ```
 

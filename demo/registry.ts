@@ -1537,6 +1537,23 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "totp-replace",
+    group: "Account and security",
+    title: "UiTotpReplaceDialog",
+    summary: "Dialog to replace the active authenticator app in one step without removing the old one first; emits submit (6 digits) and cancel (Cancel, Esc or close) so the app drops the parked secret.",
+    exports: ["UiTotpReplaceDialog"],
+    examples: ["TotpReplaceExample.vue"],
+    keyboard: [
+      "Opening the dialog focuses the 6-digit code field; Tab reaches the copy button, Cancel and Replace.",
+      "Enter in the code field or Ctrl+Enter anywhere submits when the code is six digits; Esc closes and emits cancel unless busy.",
+    ],
+    a11y: [
+      "WAI-ARIA APG modal dialog (UiFormDialog) wrapping UiTotpSetup in bare mode; the intro states the current authenticator keeps working until confirmed.",
+      "The QR image has alt text and the secret has a copy button; Replace stays disabled until the code is six digits.",
+      "Errors show in a role=alert inside the dialog; Cancel, Esc and close each emit cancel once.",
+    ],
+  },
+  {
     slug: "sign-in-flow",
     group: "Forms and inputs",
     title: "UiSignInFlow, UiStepUpHost",

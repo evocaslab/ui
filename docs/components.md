@@ -3061,6 +3061,64 @@ Accessibility:
 - Confirm stays disabled until the code is six digits, and while busy; the form is aria-busy. The error is text under the field.
 - The older-server notice is a status region that is always in the page, so its text is announced when it appears.
 
+## UiTotpReplaceDialog
+
+Dialog to replace the active authenticator app in one step without removing the old one first; emits submit (6 digits) and cancel (Cancel, Esc or close) so the app drops the parked secret.
+
+### UiTotpReplaceDialog
+
+A dialog to replace the authenticator app in one step without removing the existing one first: it shows the new QR code, the secret to type by hand and the 6-digit code field (`UiTotpSetup` in `bare` mode) inside `UiFormDialog`, and tells the person their current authenticator keeps working until the new code is confirmed. It calls no API: it emits `submit` with the 6-digit code (`v-model:code`), and `cancel` once on Cancel, Esc or close so the app can drop the parked secret. Texts come from `uiShellConfigKey` (`totpReplace*`, `totp*`).
+
+Usage: `<UiTotpReplaceDialog>` (demo page: [UiTotpReplaceDialog](examples.md#uitotpreplacedialog)).
+
+**Why**
+
+Switching authenticator apps used to require removing the existing one first, which is blocked when it is the only second factor and otherwise leaves a gap without 2FA; this dialog collects a code from the new authenticator while making clear the old one stays active until confirmed.
+
+Use it when a signed-in user already has an authenticator app and wants to switch to a new one in one atomic step.
+The app starts the replacement on the server to obtain `qrSvg` and `secret`, opens the dialog, confirms on `submit`,
+and drops the parked secret on `cancel`.
+
+Do not use it for first-time authenticator enrolment (`UiTotpSetup` or `UiTotpEnrol`) or for step-up verification
+(`UiStepUpDialog`).
+
+Requirements (each proved by a test):
+
+- R1: Shows the new QR image with alt text, the secret with a copy button, and tells the person their current authenticator keeps working until confirmed. (`tests/totpReplaceDialog.test.ts`)
+- R2: Emits `submit` only with a six-digit code (`v-model:code`), and blocks submission while `busy` or invalid. (`tests/totpReplaceDialog.test.ts`)
+- R3: Cancel, Esc and close each emit `cancel` once so the app can drop the parked secret, and clear `code` on close. (`tests/totpReplaceDialog.test.ts`)
+- R4: Shows `error` in the dialog alert and supports shell text translation. (`tests/totpReplaceDialog.test.ts`)
+
+Accessibility: WAI-ARIA APG modal dialog wrapping `UiTotpSetup` in `bare` mode; keyboard: Enter or Ctrl+Enter submits a six-digit code, Esc closes and emits `cancel` unless `busy`.
+
+Rejected alternatives:
+
+- calling the replace API inside the dialog: only the app owns its API routes, step-up tokens and error messages
+- reusing UiTotpSetup directly without a wrapper dialog: replacing an active authenticator needs the reassuring intro and Cancel/Esc/close `cancel` event to drop the parked secret
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `qr-svg` | `string` |  | yes |
+| `secret` | `string` |  | yes |
+| `busy` | `boolean` | `false` |  |
+| `error` | `string \| undefined` |  |  |
+| `name` | `string` | `"totp-replace"` |  |
+| `model-value` | `boolean` | `false` | yes |
+| `code` | `string` | `""` |  |
+
+Events: `submit`, `cancel`, `update:modelValue`, `update:code`
+
+Keyboard:
+
+- Opening the dialog focuses the 6-digit code field; Tab reaches the copy button, Cancel and Replace.
+- Enter in the code field or Ctrl+Enter anywhere submits when the code is six digits; Esc closes and emits cancel unless busy.
+
+Accessibility:
+
+- WAI-ARIA APG modal dialog (UiFormDialog) wrapping UiTotpSetup in bare mode; the intro states the current authenticator keeps working until confirmed.
+- The QR image has alt text and the secret has a copy button; Replace stays disabled until the code is six digits.
+- Errors show in a role=alert inside the dialog; Cancel, Esc and close each emit cancel once.
+
 ## UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts
 
 One keyboard registry: bind shortcuts with useShortcuts, search them and any other command in the palette (Ctrl/Cmd+K), and list them in the help dialog (?). Nothing to keep in a second list. Pages register commands with useCommands (id, label, group, keywords, keys, when, run) and they leave with the page; the palette searches fuzzily, shows recent commands first under group headings, and builtinCommands adds go-to-page, language, theme, About, user panel and report-a-problem from callbacks.

@@ -16,6 +16,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiTotpReplaceDialog`: dialog to replace the active authenticator app in one step without removing the old one first
+  (`UiFormDialog` + `UiTotpSetup` in `bare` mode); emits `submit` (6 digits) and `cancel` once on Cancel, Esc or
+  close, and states that the current authenticator keeps working until confirmed.
 - `UiNav` section headers: with several groups the header is a muted, small, uppercase, letter-spaced label with a
   divider and spacing between sections (`--ui-nav-divider` token, `--ui-muted` colour), and a muted chevron that takes
   the full colour on hover. In the rail a thin low-contrast rule separates the sections, and each section keeps its name
