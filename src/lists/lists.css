@@ -118,7 +118,8 @@
 
 /* UiListToolbar: five labelled groups, one control height (--ui-list-control-h) and one gap (--ui-list-gap). */
 .ui-toolbar { --ui-list-control-h: 2.5rem; --ui-list-gap: 0.5rem; display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--ui-list-gap); }
-.ui-toolbar__group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-list-gap); padding: 0.25rem var(--ui-list-gap) var(--ui-list-gap);
+/* The fallbacks are for a part used on its own (UiViewMenu in an app's toolbar): there is no `.ui-toolbar` to set the gap. */
+.ui-toolbar__group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-list-gap, 0.5rem); padding: 0.25rem var(--ui-list-gap, 0.5rem) var(--ui-list-gap, 0.5rem);
   border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; position: relative;
   /* Stretched to the row's tallest zone, lines stay at the top (stretch spread them: Find's label sat away from its search). */
   align-content: flex-start; }
@@ -147,6 +148,9 @@
 .ui-viewmenu__width { width: 5.5rem; min-height: 32px; }
 .ui-viewmenu { display: contents; }
 .ui-viewmenu__body { display: contents; }
+/* Chrome and Firefox wrap a `<details>`' content in a box of its own: Layout and Layout options then stacked inside it
+   with no gap, instead of being two groups of the toolbar. Wide screens only: there the menu is always open. */
+@media (min-width: 820px) { .ui-viewmenu::details-content { display: contents; } }
 /* The folded menu's button shows below 820 px only. `.ui-toolbar summary.ui-list__btn` (0,2,1) sets inline-flex, so the
    hide needs the same weight, or the summary of the `display: contents` menu stays as a stretched toolbar item. */
 .ui-viewmenu > summary,

@@ -16,8 +16,10 @@ function wait(ms: number): Promise<void> {
     <p>Fast work (100 ms) never shows the overlay; slow work (1.5 s) shows it after 300 ms and holds it at least 500 ms.</p>
     <UiBusyOverlay :busy="region.busy.value">
       <p>A region that saves.</p>
-      <button type="button" class="ui-btn" @click="region.track(wait(100))">Fast save</button>
-      <button type="button" class="ui-btn" @click="region.track(wait(1500))">Slow save</button>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+        <button type="button" class="ui-btn" @click="region.track(wait(100))">Fast save</button>
+        <button type="button" class="ui-btn" @click="region.track(wait(1500))">Slow save</button>
+      </div>
     </UiBusyOverlay>
     <div data-demo-state="busy-overlay-idle">
       <UiBusyOverlay :busy="false"><p>Idle: the content is live.</p></UiBusyOverlay>
