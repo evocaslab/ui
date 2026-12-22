@@ -21,6 +21,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   an app that passes its own `storageName` keeps it (old values under it are migrated), and one that hard-codes
   `ui.theme-panel.v1` drops that argument.
 
+### Fixed
+
+- `UiBusyOverlay`: the label has a solid backing, so it stays readable over a line of content on a short region.
+
 ### Added
 
 - `UiTotpReplaceDialog`: dialog to replace the active authenticator app in one step without removing the old one first
