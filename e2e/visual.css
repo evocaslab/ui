@@ -6,7 +6,6 @@
  * with fontTools, set `flavor = "woff2"`, save, base64.
  * The demo asks for Vuetify's `Roboto, sans-serif`; Roboto is not installed anywhere, so without this pin the text font
  * would be whatever Chromium picks for `sans-serif` and every baseline would fail on a machine that picked another one.
- * Specs that shoot without this file depend on Liberation Sans instead: see baseline-font.ts.
  * Icons (`.mdi::before` sets its own font) and code keep their fonts.
  *
  * The changelog's version blocks are masked in the shot, but their height follows the entries' length, so every longer

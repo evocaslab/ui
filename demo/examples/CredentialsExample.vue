@@ -48,15 +48,17 @@ function remove(id: string): void {
 
 <template>
   <UiReadinessNotice :reasons="['The public address is not set, so passkeys cannot be bound to it.']" />
-  <label><input v-model="hasPassword" type="checkbox" /> This account also has a password</label>
+  <p><label><input v-model="hasPassword" type="checkbox" /> This account also has a password</label></p>
   <UiCredentialList :credentials="keys" :methods="[totp]" :other-methods="hasPassword ? 1 : 0" @rename="rename" @remove="remove" @setup-method="setupTotp" @remove-method="removeTotp" />
-  <UiPasskeyEnrolButton @enrol="enrol" />
-  <UiPasskeySignInButton />
-  <!-- The app's own submit button in its own form: Enter submits, the reason line says why the key step is off. -->
-  <form @submit.prevent>
-    <UiPasskeyReason v-slot="{ blocked, describedBy }">
-      <button type="submit" class="ui-btn" :disabled="blocked" :aria-describedby="describedBy">Continue with a passkey</button>
-    </UiPasskeyReason>
-  </form>
+  <div style="display: grid; justify-items: start; gap: 0.75rem; margin-block-start: 0.75rem">
+    <UiPasskeyEnrolButton @enrol="enrol" />
+    <UiPasskeySignInButton />
+    <!-- The app's own submit button in its own form: Enter submits, the reason line says why the key step is off. -->
+    <form @submit.prevent>
+      <UiPasskeyReason v-slot="{ blocked, describedBy }">
+        <button type="submit" class="ui-btn" :disabled="blocked" :aria-describedby="describedBy">Continue with a passkey</button>
+      </UiPasskeyReason>
+    </form>
+  </div>
   <UiStepUpDialog v-model="stepUp" :methods="['password', 'totp', 'passkey']" @password="proved" @totp="proved" @passkey="proved" />
 </template>

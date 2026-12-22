@@ -18,7 +18,9 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG modal dialog
   keyboard: Tab moves through the links and buttons, Escape closes
-consumers: ["a consumer app"]
+consumers:
+  - demo/examples/FormDialogsExample.vue
+  - demo/examples/LongLabelDialogsExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

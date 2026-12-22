@@ -13,7 +13,6 @@ import { expect, test } from "@playwright/test";
 
 import { pages } from "../demo/registry";
 import { guides } from "../demo/site";
-import { expectBaselineFont } from "./baseline-font";
 import { openStyled, switchToDark } from "./styled";
 
 // A failing run keeps its trace next to the diff image: "dark › user-menu" once differed by 5 % under gate load and
@@ -90,9 +89,9 @@ for (const variant of variants) {
       // Not the field in the button row: it has its own box check (field-button-row.spec.ts).
       const filled = page.locator(".ui-field--filled:not(.ui-field-row *)");
       await expect(filled).toHaveCount(3);
+      // The clip is measured in the pinned font: `stylePath` alone applies only during the shot.
+      await page.addStyleTag({ path: fontPin });
       await page.evaluate(() => document.fonts.ready);
-      // The clip is measured in the page's own font (`stylePath` applies only during the shot), so that font matters too.
-      await expectBaselineFont(page);
       const first = await filled.first().boundingBox();
       const last = await filled.last().boundingBox();
       if (first === null || last === null) throw new Error("filled fields not laid out");

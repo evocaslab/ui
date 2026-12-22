@@ -191,6 +191,8 @@ describe("UiUserMenu", () => {
     const button = wrapper.find("button.ui-usermenu__button");
     expect(wrapper.find(".ui-usermenu__initials").text()).toBe("AE");
     expect(button.attributes("aria-expanded")).toBe("false");
+    // A disclosure (panel is a group), so no aria-haspopup promising a dialog or menu.
+    expect(button.attributes("aria-haspopup")).toBeUndefined();
     expect(panel(wrapper).isVisible()).toBe(false);
     await button.trigger("click");
     expect(button.attributes("aria-expanded")).toBe("true");

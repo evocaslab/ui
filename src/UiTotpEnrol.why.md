@@ -15,7 +15,8 @@ requirements:
 a11y:
   pattern: Form with a described image and a labelled code field; status while loading, alert on failure
   keyboard: Enter in the code field confirms; Tab reaches Try again
-consumers: [a consumer app]
+consumers:
+  - demo/examples/SignInFlowExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: drawing the QR code in the library, reason: "it would add a dependency; the app passes the SVG" }

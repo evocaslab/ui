@@ -78,7 +78,7 @@ async function publish(): Promise<void> {
     <template #alt><v-btn type="button" prepend-icon="mdi-key-variant">Підтвердити ключем доступу</v-btn></template>
   </UiConfirmDialog>
   <UiConfirmDialog v-model="unsaved" title="Edit note" confirm-label="Save" :guard="leaveEditor" @confirm="answer = 'Note saved.'" @cancel="answer = 'Note discarded.'">
-    <label>Note <input v-model="note" /></label>
+    <label>Note <input class="demo-input" v-model="note" /></label>
   </UiConfirmDialog>
   <UiConfirmDialog
     v-model="caution"
@@ -103,6 +103,6 @@ async function publish(): Promise<void> {
     :close-on-confirm="false"
     @confirm="reject"
   >
-    <label>Reason <input v-model="reason" /></label>
+    <label>Reason <input class="demo-input" v-model="reason" /></label>
   </UiConfirmDialog>
 </template>

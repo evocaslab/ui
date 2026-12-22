@@ -18,7 +18,9 @@ requirements:
 a11y:
   pattern: Status with a text label; logo and ring are decorative
   keyboard: Not focusable
-consumers: []
+consumers:
+  - UiBrand
+  - demo/examples/LogoLoaderExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []

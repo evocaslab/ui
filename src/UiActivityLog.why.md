@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: Named region with a radio group filter, an ordered list and native details disclosures
   keyboard: Arrow keys move between levels; Enter or Space activates the buttons and opens Details
-consumers: []
+consumers:
+  - UiStatusBar
 static_twin: none
 alternatives_rejected: []
 sources: []

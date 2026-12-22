@@ -27,7 +27,8 @@ requirements:
 a11y:
   pattern: Labelled section of titled cards; row buttons name their device or credential
   keyboard: Tab order follows the visual order
-consumers: [a consumer app]
+consumers:
+  - demo/examples/SecurityPanelExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: the panel fetching its own data, reason: "the API calls and checks belong to the app, so it takes props and emits events" }

@@ -27,7 +27,9 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG modal dialog, error in an alert region
   keyboard: Enter or Ctrl+Enter confirms, Escape cancels
-consumers: ["a consumer app"]
+consumers:
+  - UiConfirmHost
+  - UiNativeConfirmDialog
 static_twin: none
 alternatives_rejected: []
 sources:

@@ -24,7 +24,19 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG modal dialog
   keyboard: Escape closes the top dialog, Tab stays inside it, focus returns to the opener
-consumers: ["a consumer app"]
+consumers:
+  - DialogTitle
+  - DiscardDialog
+  - UiAboutDialog
+  - UiCommandPalette
+  - UiConfirmDialog
+  - UiDetailsDialog
+  - UiFormDialog
+  - UiImportDialog
+  - UiManageViewsDialog
+  - UiPageHelp
+  - UiProblemReport
+  - UiShortcutsHelp
 static_twin: none
 alternatives_rejected: []
 sources:

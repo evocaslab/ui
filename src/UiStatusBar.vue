@@ -6,7 +6,8 @@ import type { StatusBarItem, StatusTone } from "./activity/statusBar";
 /**
  * A row of "label: value" items that says what the app is doing (Connection: online, Sync: retrying in 5 s), each with
  * a tone icon (busy spins unless reduced motion is asked for; ok, warning, error and neutral have different shapes). It
- * wraps on a narrow screen, and a long value is cut with an ellipsis but kept whole in its title and accessible text.
+ * wraps on a narrow screen, and a long value wraps too (`overflow-wrap: anywhere`, never cut with an ellipsis) and is
+ * also kept whole in its title.
  * Two visually hidden live regions exist from the first render: `role=status` reads `announcement` politely and
  * `role=alert` reads `alert` at once, so change those props to speak. The `end` slot holds actions (an "Activity (2
  * errors)" button that opens `UiActivityLog`). Where it sits is up to the app: for a bar pinned to the bottom put it in a

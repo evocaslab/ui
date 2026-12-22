@@ -15,7 +15,8 @@ requirements:
 a11y:
   pattern: No role; the placeholder is hidden from assistive technology
   keyboard: No controls of its own
-consumers: [a consumer app]
+consumers:
+  - demo/examples/ListHelpersExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []

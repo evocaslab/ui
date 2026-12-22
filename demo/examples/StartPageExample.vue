@@ -20,13 +20,15 @@ const deepLink = () => startPageTarget({ path: "/", query: { redirect: "/records
 </script>
 
 <template>
-  <UiStartPageSetting
-    v-model="start"
-    label="Start page"
-    hint="The page that opens after login without a link to a record."
-    :choices="choices"
-    :save="save"
-  />
+  <div style="margin-block-end: 0.75rem">
+    <UiStartPageSetting
+      v-model="start"
+      label="Start page"
+      hint="The page that opens after login without a link to a record."
+      :choices="choices"
+      :save="save"
+    />
+  </div>
   <UiSetAsStartPage
     page="calendar"
     :saved="start"
