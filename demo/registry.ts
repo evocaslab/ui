@@ -1481,6 +1481,25 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "diagram",
+    group: "Dashboards",
+    title: "UiDiagram",
+    summary:
+      "An Atlas drawing made interactive: hover or pin a box to light its path, walk it with the arrow keys, step through the flow, zoom, pan and fit. The framework-free twin is <ui-diagram>.",
+    exports: ["UiDiagram"],
+    examples: ["DiagramExample.vue"],
+    keyboard: [
+      "Tab reaches the buttons (Previous step, Next step, Play steps, Zoom out, Zoom in, Reset zoom, Fit to screen) and then each box; Enter or Space pins a box.",
+      "On a box: Right follows an arrow, Left goes back along one, Up and Down move through the boxes; a pin moves with them.",
+      "Escape clears the pin and the step. f toggles fit to screen, + and - zoom, 0 resets the zoom, Shift + arrows pan while zoomed.",
+    ],
+    a11y: [
+      "The picture is a group of buttons; each box is named by its title and says whether it is pinned (aria-pressed).",
+      "The path, step and hint are read from a polite status line. A box's description shows as a tooltip on hover and focus, linked with aria-describedby; Escape dismisses it.",
+      "Without script, and in print, the whole picture shows unzoomed. Nothing moves by itself; with reduced motion there is no Play button.",
+    ],
+  },
+  {
     slug: "zoom-box",
     group: "Dashboards",
     title: "UiZoomBox, useDiagramZoom",

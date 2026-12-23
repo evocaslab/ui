@@ -7062,6 +7062,32 @@
       ]
     },
     {
+      "name": "UiDiagram",
+      "purpose": "A diagram an Atlas drawing (or any SVG with the same marks) becomes interactive in: hover and pin with the path lit, arrow keys, step-through, zoom, pan and fit (`f`, `0`) and box tooltips. Put the `<svg data-atlas>` in the default slot, with an optional `<script type=\"application/json\">` of box texts (`docs/diagram.md` has the markup contract). `selected` (`v-model:selected`) is the pinned box id. The framework-free twin is `<ui-diagram>` of `static/diagram.js`; both run the same logic. A picture that the app replaces later is taken up again.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "selected",
+          "type": "string | null",
+          "default": "null",
+          "required": false
+        },
+        {
+          "name": "lang",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "update:selected"
+      ],
+      "slots": [
+        "default"
+      ]
+    },
+    {
       "name": "UiZoomBox",
       "purpose": "A scrolling box that zooms and pans the picture in its default slot (an `<svg>` with a `viewBox`; its width is set from the scale, its height follows the aspect ratio). A title row holds Zoom out, the level, Zoom in and Reset zoom. Mouse: Ctrl + wheel zooms about the pointer, drag pans while zoomed, double click zooms in or resets. Touch: two-finger pinch zooms, one finger scrolls. Keys while focus is inside and not in a text field: + and - zoom, 0 resets, arrow keys pan while the box has the focus. The printout shows the whole picture, unzoomed. `min`, `max` and `step` are read once at setup. The default slot gets `{ scale }`. Slots: `title` (replaces `title`), `toolbar` (extra buttons before the zoom buttons). The CSS variable `--ui-zoom-max-height` caps the box (default 80vh). Texts: `zoomLabel`, `zoomIn`, `zoomOut`, `zoomReset`, `zoomLevel` from `uiShellConfigKey` (Ukrainian: \"Схема\", \"Збільшити\", \"Зменшити\", \"Скинути масштаб\", \"{n} %\").",
       "useInsteadOf": [],

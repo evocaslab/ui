@@ -20,6 +20,8 @@ STATIC = Path(__file__).resolve().parents[2] / "src" / "static"
 MANIFEST = STATIC / "manifest.json"
 FILES = (
     "ui.js",
+    "diagram.js",
+    "diagram.css",
     "ui.css",
     "language-picker.js",
     "language-picker.css",
