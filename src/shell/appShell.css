@@ -117,7 +117,7 @@
 .ui-shell:has(.ui-shell__tabbar) { grid-template-rows: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "bar" "notice" "main" "footer" "tabbar"; }
 html { scroll-padding-top: 4.5rem; }
 
-@media (prefers-reduced-motion: reduce) { .ui-shell--narrow .ui-shell__rail { transition: none; } .ui-shell--hidden .ui-shell__rail { transition: none; } .ui-shell--drawer .ui-shell__rail { transition: none; } .ui-shell:not(.ui-shell--drawer, .ui-shell--bare), .ui-shell:not(.ui-shell--drawer) .ui-shell__rail { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ui-shell--narrow .ui-shell__rail { transition: none; } .ui-shell--hidden .ui-shell__rail { transition: none; } .ui-shell--drawer .ui-shell__rail { transition: none; } .ui-shell--open .ui-shell__rail { transition: none; } .ui-shell:not(.ui-shell--drawer, .ui-shell--bare), .ui-shell:not(.ui-shell--drawer) .ui-shell__rail { transition: none; } }
 /* Forced colours drop the shadow that sets the overlay panel apart from the page: draw its edge. */
 @media (forced-colors: active) { .ui-shell--drawer .ui-shell__rail { border-inline-end: 1px solid CanvasText; } }
 /* The label stays in the tree (visually hidden) so the icon-only button keeps its name. */
