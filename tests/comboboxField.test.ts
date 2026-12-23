@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { nextTick } from "vue";
+import { nextTick, reactive } from "vue";
 
 import { UiComboboxField } from "../src";
 import { cleanup, mountAttached, runAxe, settleAxe } from "./helpers";
@@ -109,6 +109,42 @@ describe("UiComboboxField", () => {
     const { w } = field({ name: "country", modelValue: "de" });
     const hidden = w.get("input[type=hidden]").element as HTMLInputElement;
     expect([hidden.name, hidden.value]).toEqual(["country", "de"]);
+  });
+
+  it("blocks form submission while required and empty", async () => {
+    const { w, input, element } = field({ required: true, name: "country" });
+    const root = w.element as HTMLElement;
+    const form = document.createElement("form");
+    root.before(form);
+    form.append(root);
+    expect(form.checkValidity()).toBe(false);
+    await input.trigger("click");
+    await w.findAll("[role=option]")[1]?.trigger("click");
+    expect(element.value).toBe("Germany");
+    expect(form.checkValidity()).toBe(true);
+    form.before(root);
+    form.remove();
+  });
+
+  it("does not post a value that is not in the options", async () => {
+    const list = reactive([...options]);
+    const { w, element } = field({ options: list, required: true, name: "country", modelValue: "de" });
+    const hidden = w.get("input[type=hidden]").element as HTMLInputElement;
+    const removed = list.splice(1, 1);
+    await nextTick();
+    expect([element.value, hidden.value]).toEqual(["", ""]);
+    expect(element.validity.valueMissing).toBe(true);
+    list.push(...removed);
+    await nextTick();
+    expect(hidden.value).toBe("de");
+  });
+
+  it("leaves the Enter that ends an input method composition to the input method", async () => {
+    const { input, picked } = field();
+    await input.trigger("keydown", { key: "ArrowDown" });
+    await input.trigger("keydown", { key: "Enter", isComposing: true });
+    expect(picked()).toBeUndefined();
+    expect(input.attributes("aria-expanded")).toBe("true");
   });
 
   it("describes the hint and error on the input and passes axe, closed and open", async () => {
