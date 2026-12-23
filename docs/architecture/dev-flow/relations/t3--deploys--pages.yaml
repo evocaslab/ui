@@ -1,4 +1,4 @@
 id: t3--deploys--pages
 from: t3
 to: pages
-label: "docs site"
+label: "docs site, after green full e2e"
