@@ -30,6 +30,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - A list whose page is past the last one (rows were removed, or an old link) goes to the last page.
 - The theme's `.js` modules import each other with file extensions, so plain Node can load them (a consumer no longer
   needs `server.deps.inline` for `@evocaslab/ui` because of this).
+- `UiConfirmDialog`: a field with `autofocus` in the body keeps the focus on open (it moved to an answer button), and a
+  new `error` is scrolled into view. New `unsaved` prop: the "Unsaved changes" badge on the title.
+- `UiUpdatePrompt`: the space between the sentence and the version is no longer lost.
+- `UiRelativeTime`: the short date is written in `timeZone`; a tap inside a link no longer follows the link; the bubble
+  sits in the top layer and flips, so it is no longer clipped. New `uiRelativeTimeDefaultsKey` sets the defaults for an
+  app once; `shortDate` takes an optional time zone.
+- `UiColumnsMenu`: the panel floats over the page instead of pushing the content down.
+- `UiListState`: a default slot for the ready content and `reloading`, which covers it while the list is fetched again.
 
 ## [0.74.0] - 2026-12-23
 
@@ -99,14 +107,6 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   has space above it; the version flag no longer breaks across two lines. In the demo, the plain-button style no
   longer reaches any button with a `ui-` class.
 - `UiBusyOverlay`: the label has a solid backing, so it stays readable over a line of content on a short region.
-- `UiConfirmDialog`: a field with `autofocus` in the body keeps the focus on open (it moved to an answer button), and a
-  new `error` is scrolled into view. New `unsaved` prop: the "Unsaved changes" badge on the title.
-- `UiUpdatePrompt`: the space between the sentence and the version is no longer lost.
-- `UiRelativeTime`: the short date is written in `timeZone`; a tap inside a link no longer follows the link; the bubble
-  sits in the top layer and flips, so it is no longer clipped. New `uiRelativeTimeDefaultsKey` sets the defaults for an
-  app once; `shortDate` takes an optional time zone.
-- `UiColumnsMenu`: the panel floats over the page instead of pushing the content down.
-- `UiListState`: a default slot for the ready content and `reloading`, which covers it while the list is fetched again.
 - `UiAuditLog`: a time stays on one line on a phone instead of breaking one word per line.
 
 ### Added
