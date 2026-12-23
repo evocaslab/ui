@@ -24,8 +24,8 @@ current.
 | 2 to 4 | `<div class="ui-lang" data-ui-lang role="group" aria-label="Language">` with `<button type="button" lang="en">English</button>` items, or `<a>` items |
 | 5 or more | `<select class="ui-lang__select" data-ui-lang aria-label="Language">` with `<option value="en" lang="en">English</option>` |
 
-- A `<button>` (or an `<a href="#…">`) switches in the page. An `<a href="/uk/">` with a real address still navigates
-  (the choice is stored first), for multi-page sites.
+- A `<button>` (or an `<a>` whose address starts with `#`) switches in the page. An `<a>` with a real address (such as
+  `/uk/`) still navigates (the choice is stored first), for multi-page sites.
 - The code is read from `data-lang`, else `lang`, else `value`.
 - The choice is kept in `localStorage` (`ui-lang`) and written to `<html lang>` and `<html dir>`; a stored choice that
   is not offered is ignored. Without storage (private mode) the choice lasts for the page.
