@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- `UiListView`: a long list with rows of uneven height no longer freezes the page while scrolling (the row-height
+  estimate could flip between two values without end).
+
 ### Added
 
 - `UiAppearancePanel`: theme, contrast, font and font size, plus collapsed Advanced settings (reduce motion, the app's

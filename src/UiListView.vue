@@ -130,6 +130,12 @@ function cellStyle(key: string, header: boolean): Record<string, string> | undef
 
 const scrollBox = useTemplateRef<HTMLDivElement>("scroll");
 const headRow = useTemplateRef<HTMLTableRowElement>("head");
+/** Row heights measured, by row position; cleared when the rows change. */
+const heights = new Map<string, number>();
+watch(
+  () => props.list.rows.value,
+  () => heights.clear(),
+);
 function measure(): void {
   const head = headRow.value;
   if (head === null) return;
@@ -149,10 +155,12 @@ function measure(): void {
   };
   offsets("start", "s");
   offsets("end", "e");
-  // Rows that wrap differ in height: the window works from the average of the rendered rows.
-  const shown = [...box.querySelectorAll<HTMLElement>("tbody tr.ui-list__row")];
-  const height = shown.reduce((sum, row) => sum + row.offsetHeight, 0);
-  const average = height > 0 ? Math.round(height / shown.length) : rowSize.value;
+  // Rows that wrap differ in height: the window works from the average of every row measured so far. An average of the
+  // rendered rows alone depends on the window it sets, and can flip between two windows forever.
+  for (const [at, row] of [...box.querySelectorAll<HTMLElement>("tbody tr.ui-list__row")].entries()) {
+    if (row.offsetHeight > 0) heights.set(row.getAttribute("aria-rowindex") ?? String(at), row.offsetHeight);
+  }
+  const average = heights.size > 0 ? Math.round([...heights.values()].reduce((sum, height) => sum + height, 0) / heights.size) : rowSize.value;
   // A small change is noise: ignoring it keeps measuring from re-rendering the window over and over.
   if (Math.abs(average - rowSize.value) > 2) rowSize.value = average;
   headSize.value = head.offsetHeight;
