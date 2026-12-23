@@ -5150,7 +5150,7 @@
     },
     {
       "name": "UiToastHistory",
-      "purpose": "A \"Notifications\" button that opens a popover with the last toasts (`history` of `useToasts()`, or a private `createToasts()` passed as `toasts`), newest first, so a user who missed one can read it again. Each line names its kind in words, shows the message, how long ago it was shown and how often it repeated; a Clear button empties the history. Escape closes the popover and returns focus to the button. Place it in a toolbar or the app bar, next to the `UiToastHost` that shows the live toasts.",
+      "purpose": "A \"Notifications\" button that opens a popover with the last toasts (`history` of `useToasts()`, or a private `createToasts()` passed as `toasts`), newest first, so a user who missed one can read it again. Each line names its kind in words, shows the message, how long ago it was shown and how often it repeated; a Clear button empties the history. Escape closes the popover and returns focus to the button. Place it in a toolbar or the app bar, next to the `UiToastHost` that shows the live toasts. With `icon` the button is a bell without text (its name stays for screen readers and as the tooltip), for a narrow app bar. Below 600 px the popover spans the screen.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -5158,6 +5158,12 @@
           "name": "toasts",
           "type": "Toasts | undefined",
           "default": "",
+          "required": false
+        },
+        {
+          "name": "icon",
+          "type": "boolean | undefined",
+          "default": "false",
           "required": false
         }
       ],
