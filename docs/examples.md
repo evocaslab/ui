@@ -36,6 +36,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiMultiSelectField](#uimultiselectfield) | Several choices from a short list as chips in the text field's box; the panel is a list of native checkboxes and the model is an array of values. | `UiMultiSelectField` |
 | [useFieldRules](#usefieldrules) | Vuetify-style rules on the shared fields: they join a v-form, so validate(), v-model validity and reset() work; useFieldRules does the same for any other input. | `useFieldRules` |
 | [UiSelectField](#uiselectfield) | A labelled choice from a short list: a native select in the text field's box, with the same label, hint, help, errors, icon and filled variant; options are { value, title, disabled? } and the model is the chosen value. | `UiSelectField` |
+| [UiComboboxField](#uicomboboxfield) | One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty. | `UiComboboxField` |
 | [UiAddressSearch](#uiaddresssearch) | An address or place search field over the app's async search: a result list with loading, empty and error states and a slot for the geocoder's credit. | `UiAddressSearch` |
 | [Map and point picker](#map-and-point-picker) | From @evocaslab/ui/map (needs the leaflet peer): a themed map base over the app's tiles with its credit, and a picker that sets one point by click or keyboard. | `UiPointPicker`, `UiMap` |
 | [UiFileInput](#uifileinput) | Add files by picker, drag and drop or paste with one set of checks (type, size, count, duplicates), a reason for each refused file, and an optional list with progress, cancel, retry and a preview slot; compact or zone layout, busy and disabled states. | `UiFileInput` |
@@ -1513,13 +1514,15 @@ Keyboard:
 
 - Tab reaches the input, then (for a password) the reveal button; Space or Enter on the button toggles it.
 - Enter in a password field submits the form and masks the value again.
+- With clearable, Tab reaches the Clear button after the input; it empties the field and returns focus to it.
 
 Accessibility:
 
 - The label is always visible; the icon is decorative (aria-hidden) and a placeholder never replaces the label.
 - The hint and the error are linked with aria-describedby; an error sets aria-invalid and is written as text, not only a colour.
 - The reveal button is a <button type="button"> of at least 44 px whose name changes (Show / Hide the password); the value hides again on Enter and on submit; paste is never blocked.
-- Customize: props (label, kind, icon, hint, error), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, and texts through uiShellConfigKey (showPassword, hidePassword).
+- counter is read with the field (aria-describedby), not announced on each key; the class ui-reserve-errors on a form keeps a line free so a message never moves the control below.
+- Customize: props (label, kind, icon, hint, error, counter, clearable, autoGrow, maxRows), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, and texts through uiShellConfigKey (showPassword, hidePassword).
 - kind sets the defaults: username, email, password, code (numeric, one-time-code), search, tel, url, text (no icon); pass autocomplete="new-password" when the user creates a password.
 
 `demo/examples/FormFieldsExample.vue`
@@ -1570,6 +1573,30 @@ const createdErrors = computed(() => [...(created.value.length < 12 ? ["Use at l
     </div>
     <button type="submit" class="ui-btn">Submit</button>
     <p role="status">{{ submitted }}</p>
+  </form>
+</template>
+```
+
+`demo/examples/TextExtrasExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+import { UiTextField } from "@evocaslab/ui";
+
+const title = ref("Weekly report");
+const notes = ref("The second line shows that the field grows with its text.\nSo does a third.");
+const reference = ref("");
+const referenceError = computed(() => (reference.value.length > 0 && reference.value.length < 3 ? "Use at least 3 characters." : undefined));
+</script>
+
+<template>
+  <form class="ui-reserve-errors" style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent>
+    <UiTextField v-model="title" label="Title" maxlength="60" counter clearable />
+    <UiTextField v-model="notes" label="Notes" multiline auto-grow :max-rows="8" :rows="2" icon="none" clearable />
+    <UiTextField v-model="reference" label="Reference" :error="referenceError" />
+    <button type="button" class="ui-btn">A button that must not move when the message appears</button>
   </form>
 </template>
 ```
@@ -1914,6 +1941,59 @@ const tags = [
       </tbody>
     </table>
   </div>
+</template>
+```
+
+## UiComboboxField
+
+One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty.
+
+Exports: `UiComboboxField`
+
+Keyboard:
+
+- Type to filter; Down and Up move through the matches, Alt+Down only opens the list, Enter takes the marked option.
+- Escape closes the list and restores the chosen title; a second Escape clears the choice. Tab leaves the field.
+
+Accessibility:
+
+- The ARIA combobox pattern: role=combobox with aria-expanded, aria-controls and aria-activedescendant over a listbox; focus stays in the input and the number of matches is announced.
+- Text that is not an option is never kept: leaving the field takes a fully typed title, clears on empty text, else restores the choice.
+- Customize: the props and end slot of UiSelectField, CSS variables --ui-combobox-height, --ui-field-* and texts comboboxEmpty, comboboxResults, comboboxResultsOne through uiShellConfigKey.
+
+`demo/examples/ComboboxFieldExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiComboboxField } from "@evocaslab/ui";
+import type { UiSelectOption } from "@evocaslab/ui";
+
+const countries: UiSelectOption[] = [
+  { value: "at", title: "Austria" },
+  { value: "be", title: "Belgium" },
+  { value: "cz", title: "Czechia" },
+  { value: "dk", title: "Denmark" },
+  { value: "ee", title: "Estonia" },
+  { value: "fi", title: "Finland" },
+  { value: "de", title: "Germany" },
+  { value: "is", title: "Iceland (not served)", disabled: true },
+  { value: "lv", title: "Latvia" },
+  { value: "lt", title: "Lithuania" },
+  { value: "pl", title: "Poland" },
+  { value: "ua", title: "Ukraine" },
+];
+const country = ref("");
+const second = ref("ua");
+</script>
+
+<template>
+  <form style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent>
+    <UiComboboxField v-model="country" class="ui-reserve-errors" label="Country" :options="countries" placeholder="Type to search" name="country" hint="Where the order goes." />
+    <UiComboboxField v-model="second" label="Country (filled variant)" variant="filled" :options="countries" />
+    <p role="status">{{ country || "no country" }}, {{ second || "no country" }}</p>
+  </form>
 </template>
 ```
 
@@ -2726,6 +2806,9 @@ function rename(id: string, label: string): void {
   const key = keys.value.find((candidate) => candidate.id === id);
   if (key !== undefined) key.label = label;
 }
+function addPasskey(name: string): void {
+  keys.value.push({ id: name, label: name, created: new Date().toISOString() });
+}
 function generate(): void {
   codes.value = ["4f8k-29xa", "m3p1-77qz", "c9d2-0wte", "h6ny-b41r"];
 }
@@ -2736,6 +2819,7 @@ function generate(): void {
     :credentials="keys"
     :methods="[totp]"
     :sessions="sessions"
+    add-passkey
     :recovery-codes="codes"
     :recovery-codes-left="codes.length === 0 ? 8 : codes.length"
     deadline="2026-12-31T00:00:00Z"
@@ -2746,6 +2830,7 @@ function generate(): void {
     @remove-method="totp = { ...totp, created: null }"
     @revoke-session="(id) => (sessions = sessions.filter((session) => session.id !== id))"
     @generate-codes="generate"
+    @enrol-passkey="addPasskey"
   />
 </template>
 ```

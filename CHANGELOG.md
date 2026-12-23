@@ -6,8 +6,24 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `UiComboboxField`: one choice from a long list, found by typing (the ARIA combobox pattern), with the label, hint,
+  errors and rules of `UiSelectField`.
+- `UiTextField`: `counter` (characters, out of `maxlength`), `clearable` (a Clear button) and `autoGrow` with `maxRows`
+  for `multiline`. The class `ui-reserve-errors` on a form or a field keeps a line free for the error message, so a
+  message that appears on blur does not move the control below.
+- `UiSecurityPanel`: `addPasskey` (the name field and button, event `enrolPasskey`; `rpId`, `passkeyStatus`),
+  `canGenerateCodes` (`false` disables "Generate new codes" and says why) and `sessionsError` (an alert with "Try again",
+  event `retrySessions`).
+- `UiListView` emits `rowClick` for a click on a row outside its controls, and for Enter on the focused row.
+- Texts `credMethodIsSetUp` (the state of a method with no date; an app that set only `credMethodSetUp` keeps its
+  wording), `secRecoveryNeedsFactor`, `fieldClear`, `fieldCount`, `fieldCountOf`, `comboboxEmpty`, `comboboxResults`
+  and `comboboxResultsOne`.
+
 ### Fixed
 
+- A list whose page is past the last one (rows were removed, or an old link) goes to the last page.
 - The theme's `.js` modules import each other with file extensions, so plain Node can load them (a consumer no longer
   needs `server.deps.inline` for `@evocaslab/ui` because of this).
 

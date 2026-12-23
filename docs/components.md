@@ -1513,7 +1513,7 @@ Labelled inputs with a leading icon that names the kind of content (user name, e
 
 ### UiTextField
 
-`kind="newEmail"` is a change-address field (`type="email"`, `autocomplete="off"`) so a password manager never fills it with the login name; `kind="username"` (a name or an email) gives `autocomplete="username"`, `email` gives `email`. A labelled text input with a leading icon that names the kind of content, and the `type`, `inputmode` and `autocomplete` that go with it (practices/form-fields.md): `kind="email"` gives an envelope and `type="email"`. The label is always visible (an icon or a placeholder never replaces it). `hint` and `error` are read with the field (`aria-describedby`, `aria-invalid`); the error is text, never only a colour. Other attributes (`name`, `required`, `disabled`, `placeholder`, `maxlength`, `autocomplete`, `inputmode`, `type`) go to the `<input>`, and win over the kind's defaults. `icon="none"` drops the icon, `icon="<svg path>"` swaps it (24x24 viewBox). The `end` slot adds a control after the input; a decorative icon is hidden from assistive technology. `variant="filled"` is the Material/Vuetify look: a tinted box with a bottom line and the label inside it, small above the value while the field is focused or holds a value (it is still always visible); a long one is cut with an ellipsis before the `end` controls. A host's global `input { … }` or `label { … }` rule restyles the field's own parts: exclude `.ui-field__input` and `.ui-field__label` there, as for Vuetify's `.v-field__input`. `multiline` renders a `<textarea>` (`rows`, default 3) with the same label, hint and errors; the kind's `type` is dropped. `errors` is a list of messages (all shown, all read with the field) and wins over `error`. The hint is always visible. `help` puts a longer description behind an info button (`UiHelpHint`, named "About <label>") at the end of the box. Customize with `--ui-field-height`, `--ui-field-radius`, `--ui-field-error`, `--ui-field-bg` and `--ui-field-fg` (under Vuetify: `--ui-field-bg: rgb(var(--v-theme-surface))`, `--ui-field-fg: rgb(var(--v-theme-on-surface))`, `--ui-field-error: rgb(var(--v-theme-error))`). `rules` is Vuetify's array (`true` passes, a string is the message, `false` fails without one); the first failing rule's message shows after the value changed or the field lost focus (`validateOn`, else the form's `validate-on`). Inside a `<v-form>` the field registers with it, so `validate()`, its `v-model` and `reset()` work; pass `[]` when the rules come later. `error`/`errors` win over a rule's message. `validate()` and `resetValidation()` are exposed. `density="compact"` is the table-cell height (44 px again on a touch screen) and `hideLabel` hides the label from sight only, for a cell whose column header names it. A hint or error takes room only while there is one.
+`kind="newEmail"` is a change-address field (`type="email"`, `autocomplete="off"`) so a password manager never fills it with the login name; `kind="username"` (a name or an email) gives `autocomplete="username"`, `email` gives `email`. A labelled text input with a leading icon that names the kind of content, and the `type`, `inputmode` and `autocomplete` that go with it (practices/form-fields.md): `kind="email"` gives an envelope and `type="email"`. The label is always visible (an icon or a placeholder never replaces it). `hint` and `error` are read with the field (`aria-describedby`, `aria-invalid`); the error is text, never only a colour. Other attributes (`name`, `required`, `disabled`, `placeholder`, `maxlength`, `autocomplete`, `inputmode`, `type`) go to the `<input>`, and win over the kind's defaults. `icon="none"` drops the icon, `icon="<svg path>"` swaps it (24x24 viewBox). The `end` slot adds a control after the input; a decorative icon is hidden from assistive technology. `variant="filled"` is the Material/Vuetify look: a tinted box with a bottom line and the label inside it, small above the value while the field is focused or holds a value (it is still always visible); a long one is cut with an ellipsis before the `end` controls. A host's global `input { … }` or `label { … }` rule restyles the field's own parts: exclude `.ui-field__input` and `.ui-field__label` there, as for Vuetify's `.v-field__input`. `multiline` renders a `<textarea>` (`rows`, default 3) with the same label, hint and errors; the kind's `type` is dropped. `counter` writes the number of characters under the field ("12 / 64" with a `maxlength`), read with the field, not announced on each key. `clearable` adds a "Clear <label>" button while there is text (not when disabled or readonly); it empties the field and keeps the focus there. `auto-grow` makes a `multiline` field as tall as its text (from `rows` up to `max-rows`, then it scrolls). A form that must not move when a message appears gets the class `ui-reserve-errors` (or one field does): each field keeps one line free for its error. `errors` is a list of messages (all shown, all read with the field) and wins over `error`. The hint is always visible. `help` puts a longer description behind an info button (`UiHelpHint`, named "About <label>") at the end of the box. Customize with `--ui-field-height`, `--ui-field-radius`, `--ui-field-error`, `--ui-field-bg` and `--ui-field-fg` (under Vuetify: `--ui-field-bg: rgb(var(--v-theme-surface))`, `--ui-field-fg: rgb(var(--v-theme-on-surface))`, `--ui-field-error: rgb(var(--v-theme-error))`). `rules` is Vuetify's array (`true` passes, a string is the message, `false` fails without one); the first failing rule's message shows after the value changed or the field lost focus (`validateOn`, else the form's `validate-on`). Inside a `<v-form>` the field registers with it, so `validate()`, its `v-model` and `reset()` work; pass `[]` when the rules come later. `error`/`errors` win over a rule's message. `validate()` and `resetValidation()` are exposed. `density="compact"` is the table-cell height (44 px again on a touch screen) and `hideLabel` hides the label from sight only, for a cell whose column header names it. A hint or error takes room only while there is one.
 
 Usage: `<UiTextField>` (demo page: [UiTextField, UiPasswordField](examples.md#uitextfield-uipasswordfield)).
 
@@ -1558,6 +1558,10 @@ Rejected alternatives:
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
 | `multiline` | `boolean` | `false` |  |
 | `rows` | `number` | `3` |  |
+| `counter` | `boolean` | `false` |  |
+| `clearable` | `boolean` | `false` |  |
+| `auto-grow` | `boolean` | `false` |  |
+| `max-rows` | `number \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
 
 Events: `update:modelValue`
@@ -1608,13 +1612,15 @@ Keyboard:
 
 - Tab reaches the input, then (for a password) the reveal button; Space or Enter on the button toggles it.
 - Enter in a password field submits the form and masks the value again.
+- With clearable, Tab reaches the Clear button after the input; it empties the field and returns focus to it.
 
 Accessibility:
 
 - The label is always visible; the icon is decorative (aria-hidden) and a placeholder never replaces the label.
 - The hint and the error are linked with aria-describedby; an error sets aria-invalid and is written as text, not only a colour.
 - The reveal button is a <button type="button"> of at least 44 px whose name changes (Show / Hide the password); the value hides again on Enter and on submit; paste is never blocked.
-- Customize: props (label, kind, icon, hint, error), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, and texts through uiShellConfigKey (showPassword, hidePassword).
+- counter is read with the field (aria-describedby), not announced on each key; the class ui-reserve-errors on a form keeps a line free so a message never moves the control below.
+- Customize: props (label, kind, icon, hint, error, counter, clearable, autoGrow, maxRows), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, and texts through uiShellConfigKey (showPassword, hidePassword).
 - kind sets the defaults: username, email, password, code (numeric, one-time-code), search, tel, url, text (no icon); pass autocomplete="new-password" when the user creates a password.
 
 ## UiQuantityField
@@ -1866,6 +1872,74 @@ Accessibility:
 - A native <select> with a visible <label for>: the platform's own list, keyboard and screen-reader support; the chevron is decorative.
 - The hint and the error are linked with aria-describedby; an error or the invalid prop sets aria-invalid, and an error is text, not only a colour.
 - Customize: props (label, options, placeholder, icon, hint, help, error, errors, invalid, rules, validateOn, density, hideLabel, variant), the end slot, any select attribute (name, required, disabled, autocomplete), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, --ui-field-bg, --ui-field-fg.
+
+## UiComboboxField
+
+One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty.
+
+### UiComboboxField
+
+One choice from a long list, found by typing: a text input with a list of the matching options (the ARIA combobox pattern). The model, `options`, `placeholder`, `hint`, `help`, `error`/`errors`, `invalid`, `rules`, `validateOn`, `density`, `hideLabel`, `icon`, `variant`, the `end` slot and the exposed `validate()` and `resetValidation()` are those of `UiSelectField`. Typing keeps the options whose title contains the text (any case). Up and Down move through them, Enter takes one, Escape closes the list and restores the chosen title, a second Escape clears the choice. Leaving the field takes an option whose title was typed in full, clears the choice when the text is empty, and otherwise puts the chosen title back: the model is always one of the options or `""`. `name` posts the value in a hidden input. Options that come from a server belong in `UiAddressSearch`'s pattern, not here.
+
+Use instead of: `UiSelectField` when the list is too long to scroll (countries, users, products).
+
+Usage: `<UiComboboxField>` (demo page: [UiComboboxField](examples.md#uicomboboxfield)).
+
+**Why**
+
+A consumer app had a long list to pick from: a native select makes it scroll, and the library had no field that finds an option by typing.
+
+Use it when a person picks one value from a list too long to scroll.
+
+A short list is `UiSelectField`, several values are `UiMultiSelectField`, and options fetched from a server while the
+person types are the pattern of `UiAddressSearch`.
+
+Requirements (each proved by a test):
+
+- R1: It is a combobox with a listbox: typing filters the options and the arrows mark one without moving focus. (`tests/comboboxField.test.ts`)
+- R2: The model is always an option's value or empty, never free text. (`tests/comboboxField.test.ts`)
+- R3: Escape closes the list first and only then clears the choice, and a dialog around the field stays open. (`tests/comboboxField.test.ts`)
+- R4: The hint and errors are described on the input, and the number of matches is announced. (`tests/comboboxField.test.ts`)
+
+Accessibility: ARIA 1.2 editable combobox with list autocomplete; keyboard: Down and Up move, Alt+Down opens, Enter takes, Escape closes then clears, Tab leaves.
+
+Rejected alternatives:
+
+- a native input with a datalist: it takes free text, cannot be styled and screen readers support it unevenly
+- a search prop on UiSelectField: a native select cannot hold a text input
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `options` | `readonly UiSelectOption<V>[]` |  | yes |
+| `placeholder` | `string \| undefined` |  |  |
+| `icon` | `string \| undefined` |  |  |
+| `hint` | `string \| undefined` |  |  |
+| `help` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<V \| "">[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `density` | `"default" \| "compact"` | `"default"` |  |
+| `hide-label` | `boolean` | `false` |  |
+| `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
+| `model-value` | `any` | `""` |  |
+
+Events: `update:modelValue`
+
+Slots: `end`
+
+Keyboard:
+
+- Type to filter; Down and Up move through the matches, Alt+Down only opens the list, Enter takes the marked option.
+- Escape closes the list and restores the chosen title; a second Escape clears the choice. Tab leaves the field.
+
+Accessibility:
+
+- The ARIA combobox pattern: role=combobox with aria-expanded, aria-controls and aria-activedescendant over a listbox; focus stays in the input and the number of matches is announced.
+- Text that is not an option is never kept: leaving the field takes a fully typed title, clears on empty text, else restores the choice.
+- Customize: the props and end slot of UiSelectField, CSS variables --ui-combobox-height, --ui-field-* and texts comboboxEmpty, comboboxResults, comboboxResultsOne through uiShellConfigKey.
 
 ## UiAddressSearch
 
@@ -2935,7 +3009,7 @@ The account-security section of a settings page: sign-in factors, signed-in devi
 
 ### UiSecurityPanel
 
-The account-security section of a settings page, laid out as three `UiSettingsCard`s in this order: sign-in factors (`UiCredentialList`), signed-in devices (a sessions list) and recovery codes (`UiRecoveryCodes`); the second-factor banner shows above them when `deadline` or `must-enrol` is set. It takes data as props and never fetches: `credentials`, `methods` and `other-methods` go to the factor list (same rules as `UiCredentialList`), `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen). A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`, `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol` (the banner's button). `renamable` (default `true`) goes to the factor list and hides Rename when `false`; `recovery-codes-left` (a number) shows "Unused recovery codes: N" in the recovery card without the codes themselves (leave it out to show nothing); `revoke-others` is emitted by a "Sign out all other devices" button under the sessions list, which appears when at least one session is not the current one. `show-sessions` (default `true`) set to `false` leaves the devices card out for an app without a sessions API. Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its title stay). `busy` disables the buttons; `error` shows in an alert under the banner. Texts come from `uiShellConfigKey` (`sec*`).
+The account-security section of a settings page, laid out as three `UiSettingsCard`s in this order: sign-in factors (`UiCredentialList`), signed-in devices (a sessions list) and recovery codes (`UiRecoveryCodes`); the second-factor banner shows above them when `deadline` or `must-enrol` is set. It takes data as props and never fetches: `credentials`, `methods` and `other-methods` go to the factor list (same rules as `UiCredentialList`), `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen). A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`, `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol` (the banner's button). `renamable` (default `true`) goes to the factor list and hides Rename when `false`; `recovery-codes-left` (a number) shows "Unused recovery codes: N" in the recovery card without the codes themselves (leave it out to show nothing); `revoke-others` is emitted by a "Sign out all other devices" button under the sessions list, which appears when at least one session is not the current one. `show-sessions` (default `true`) set to `false` leaves the devices card out for an app without a sessions API. Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its title stay). `add-passkey` puts `UiPasskeyEnrolButton` (the name field and "Add a passkey") under the factor list and emits `enrol-passkey` with the name; `rp-id` and `passkey-status` go to it. `can-generate-codes` set to `false` disables "Generate new codes" and says why (an account with no sign-in factor). `sessions-error` (the reason the devices could not be loaded) shows in an alert with a "Try again" button that emits `retry-sessions`. `busy` disables the buttons; `error` shows in an alert under the banner. Texts come from `uiShellConfigKey` (`sec*`).
 
 Usage: `<UiSecurityPanel>` (demo page: [UiSecurityPanel](examples.md#uisecuritypanel)).
 
@@ -2975,12 +3049,17 @@ Rejected alternatives:
 | `recovery-codes` | `readonly string[]` | (computed) |  |
 | `recovery-codes-left` | `number \| undefined` |  |  |
 | `deadline` | `Date \| string \| null \| undefined` | `null` |  |
+| `add-passkey` | `boolean` | `false` |  |
+| `rp-id` | `string` | `""` |  |
+| `passkey-status` | `PasskeyStatus \| null \| undefined` | `null` |  |
+| `can-generate-codes` | `boolean` | `true` |  |
+| `sessions-error` | `string \| undefined` |  |  |
 | `must-enrol` | `boolean` | `false` |  |
 | `busy` | `boolean` | `false` |  |
 | `error` | `string \| undefined` |  |  |
 | `locale` | `string \| undefined` |  |  |
 
-Events: `rename`, `remove`, `removeMethod`, `setupMethod`, `revokeSession`, `revokeOthers`, `generateCodes`, `copied`, `downloaded`, `enrol`
+Events: `rename`, `remove`, `removeMethod`, `setupMethod`, `revokeSession`, `revokeOthers`, `generateCodes`, `enrolPasskey`, `retrySessions`, `copied`, `downloaded`, `enrol`
 
 Slots: `factors`, `sessions`, `recovery`
 
@@ -4856,7 +4935,7 @@ Slots: `order`
 
 ### UiListView
 
-The rows of a list as a table, cards or a board (lanes by `definition.boardBy`), chosen by `list.view`. The views `map` (compact list beside the map) and `table+map` (table beside the map) need `definition.map: true` and the `map` slot: the engine brings no map library; the consumer draws the map and its markers from the slot props `rows`, `activeId`, `hoveredId`, `select(id)` and `hover(id | null)`, and a row click or hover and a marker click or hover highlight each other. Under 820 px the list and the map are two tabs. The views `calendar` (the calendar alone) and `list+calendar` (compact list beside it) need `definition.calendar: true` and fill the `calendar` slot the same way, with the same props: the consumer places the rows on its own calendar. An app view from `definition.views` (id `quadrants`, say) renders through the slot `view-quadrants` with the props `rows` (the visible rows: search, filters, sort and page applied) and `list`; a stored view the definition no longer offers falls back to the table. An app view marked `pane: true` is a side panel (list plus pane): the table renders as usual and the `view-<id>` slot sits beside it with the map pane's props as well (`activeId`, `hoveredId`, `select`, `hover`; a row click sets `activeId`), so the pane can show the clicked row; under 820 px they are two tabs. The layout is `list.view` (the URL's with `definition.urlView`, else `list.prefs.view`). The list's one fixed colour (exclude chips, danger buttons, edit errors) is `--ui-list-danger` (then `--ui-danger`, then #b3261e); a Vuetify app sets `--ui-list-danger: rgb(var(--v-theme-error))` so it follows the dark theme. The table takes three theme hooks, each unset by default (plain look): `--ui-list-font` (the table's `font`), `--ui-list-row-height` (minimum row height) and `--ui-list-row-hover` (hovered row background). Inside a Vuetify app: `--ui-list-font: 400 0.875rem/1.425 Roboto, sans-serif; --ui-list-row-height: 52px; --ui-list-row-hover: rgba(var(--v-theme-on-surface), var(--v-hover-opacity))`. Loading, empty, no-results and error come from `UiListState`. Slots: `map`, `calendar`, `view-<id>` (above), `cell` ({ row, column }), `card` ({ row }), `actions` ({ row }), `expand` ({ row }) and the state slots. In a default table cell the text the search box matched sits in a `<mark>`. The container takes the list shortcuts (focus it with Tab): `/` focuses the toolbar's search, `j`/`k` move the focus from row to row, Enter opens, `x` selects, Ctrl/Cmd+A selects the page (with bulk actions or `selectable`), Escape closes an open menu and then clears the selection, `?` opens the shortcut list (a dialog; Escape or Close returns focus); never while typing in a field, and none with `definition.shortcuts: false`. On a phone (under 600 px) the `table` layout shows as cards unless `definition.phoneCards` is false. The error state names `list.error` and its "Try again" runs `list.refresh` (when `useList` got `refresh`) and emits `retry`; with `addLabel` the empty state offers that button, which emits `add`. Table features from `definition.table` (all opt-in): `sticky` (own scroll box, sticky header and first column, pinned columns), `resize` (a drag handle per header that is also a focusable separator: arrow keys, Home, End, Delete), `rowHeights` (`prefs.rowHeight`), `actionsMenu` (one "⋮" menu per row, destructive actions confirmed through `useConfirm`, or the `confirm` prop's instance) and `virtualAbove` (only the rows in view are rendered). With the `expand` slot each row gets a details button that opens the slot in a row under it. A column with `help` gets an info button (`UiHelpHint`) after its header. Groups: with `list.query.group` (a column offered by `definition.groupBy`) the table and the cards split the rows on screen by that column; each group has a header (a `<tbody>` with a `rowgroup` header row, or an `<h3>` over the cards) whose button folds it and shows the value, the row count and `definition.groupSummary`. Grouping turns virtual rows off. Inline edit: a column with `edit` gets an edit button per cell (or double-click the cell); Enter saves through the column's `edit.save`, Escape cancels, focus returns to the button, a failed save shows its reason as an alert in the cell. After a save or a bulk action (`list.runBulk`) a status line names the result (failed rows and why) with Undo. Selection: the rows get checkboxes (and the toolbar a selection bar) with `definition.bulkActions` or with `definition.selectable` alone; `selectedIds(list)` returns the picked ids.
+The rows of a list as a table, cards or a board (lanes by `definition.boardBy`), chosen by `list.view`. The views `map` (compact list beside the map) and `table+map` (table beside the map) need `definition.map: true` and the `map` slot: the engine brings no map library; the consumer draws the map and its markers from the slot props `rows`, `activeId`, `hoveredId`, `select(id)` and `hover(id | null)`, and a row click or hover and a marker click or hover highlight each other. Under 820 px the list and the map are two tabs. The views `calendar` (the calendar alone) and `list+calendar` (compact list beside it) need `definition.calendar: true` and fill the `calendar` slot the same way, with the same props: the consumer places the rows on its own calendar. An app view from `definition.views` (id `quadrants`, say) renders through the slot `view-quadrants` with the props `rows` (the visible rows: search, filters, sort and page applied) and `list`; a stored view the definition no longer offers falls back to the table. An app view marked `pane: true` is a side panel (list plus pane): the table renders as usual and the `view-<id>` slot sits beside it with the map pane's props as well (`activeId`, `hoveredId`, `select`, `hover`; a row click sets `activeId`), so the pane can show the clicked row; under 820 px they are two tabs. The layout is `list.view` (the URL's with `definition.urlView`, else `list.prefs.view`). The list's one fixed colour (exclude chips, danger buttons, edit errors) is `--ui-list-danger` (then `--ui-danger`, then #b3261e); a Vuetify app sets `--ui-list-danger: rgb(var(--v-theme-error))` so it follows the dark theme. The table takes three theme hooks, each unset by default (plain look): `--ui-list-font` (the table's `font`), `--ui-list-row-height` (minimum row height) and `--ui-list-row-hover` (hovered row background). Inside a Vuetify app: `--ui-list-font: 400 0.875rem/1.425 Roboto, sans-serif; --ui-list-row-height: 52px; --ui-list-row-hover: rgba(var(--v-theme-on-surface), var(--v-hover-opacity))`. Loading, empty, no-results and error come from `UiListState`. Slots: `map`, `calendar`, `view-<id>` (above), `cell` ({ row, column }), `card` ({ row }), `actions` ({ row }), `expand` ({ row }) and the state slots. In a default table cell the text the search box matched sits in a `<mark>`. The container takes the list shortcuts (focus it with Tab): `/` focuses the toolbar's search, `j`/`k` move the focus from row to row, Enter opens, `x` selects, Ctrl/Cmd+A selects the page (with bulk actions or `selectable`), Escape closes an open menu and then clears the selection, `?` opens the shortcut list (a dialog; Escape or Close returns focus); never while typing in a field, and none with `definition.shortcuts: false`. On a phone (under 600 px) the `table` layout shows as cards unless `definition.phoneCards` is false. The error state names `list.error` and its "Try again" runs `list.refresh` (when `useList` got `refresh`) and emits `retry`; with `addLabel` the empty state offers that button, which emits `add`. `row-click` (row) is emitted when the user clicks a row or card (not one of its buttons, links or fields, and not at the end of a text selection) or presses Enter on the focused row: the event for a page that picks a row. Table features from `definition.table` (all opt-in): `sticky` (own scroll box, sticky header and first column, pinned columns), `resize` (a drag handle per header that is also a focusable separator: arrow keys, Home, End, Delete), `rowHeights` (`prefs.rowHeight`), `actionsMenu` (one "⋮" menu per row, destructive actions confirmed through `useConfirm`, or the `confirm` prop's instance) and `virtualAbove` (only the rows in view are rendered). With the `expand` slot each row gets a details button that opens the slot in a row under it. A column with `help` gets an info button (`UiHelpHint`) after its header. Groups: with `list.query.group` (a column offered by `definition.groupBy`) the table and the cards split the rows on screen by that column; each group has a header (a `<tbody>` with a `rowgroup` header row, or an `<h3>` over the cards) whose button folds it and shows the value, the row count and `definition.groupSummary`. Grouping turns virtual rows off. Inline edit: a column with `edit` gets an edit button per cell (or double-click the cell); Enter saves through the column's `edit.save`, Escape cancels, focus returns to the button, a failed save shows its reason as an alert in the cell. After a save or a bulk action (`list.runBulk`) a status line names the result (failed rows and why) with Undo. Selection: the rows get checkboxes (and the toolbar a selection bar) with `definition.bulkActions` or with `definition.selectable` alone; `selectedIds(list)` returns the picked ids.
 
 Usage: `<UiListView>` (demo page: [UiListToolbar, UiListView](examples.md#uilisttoolbar-uilistview)).
 
@@ -4888,7 +4967,7 @@ Accessibility: A focusable named group around a native table with aria-sort, car
 | `add-label` | `string \| undefined` |  |  |
 | `confirm` | `Confirm \| undefined` |  |  |
 
-Events: `open`, `retry`, `add`
+Events: `open`, `rowClick`, `retry`, `add`
 
 Slots: `slotName`, ``view-${view}``, `cell`, `actions`, `expand`, `card`, `map`, `calendar`
 

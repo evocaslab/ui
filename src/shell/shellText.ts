@@ -334,6 +334,14 @@ export interface ShellText {
   credLastWay: string;
   credMethodNotSet: string;
   credMethodSetUp: string;
+  /** The state of a method that is set up with no date; `credMethodSetUp` is the button. */
+  credMethodIsSetUp: string;
+  fieldClear: string;
+  fieldCount: string;
+  fieldCountOf: string;
+  comboboxEmpty: string;
+  comboboxResultsOne: string;
+  comboboxResults: string;
   credMethodSetUpFor: string;
   credAddSecond: string;
   credEnrol: string;
@@ -355,6 +363,7 @@ export interface ShellText {
   secRecoveryLeft: string;
   secSessionsRevokeOthers: string;
   secRecoveryGenerate: string;
+  secRecoveryNeedsFactor: string;
   credUnsupported: string;
   credInsecure: string;
   credRpMismatch: string;
@@ -712,6 +721,13 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   credLastWay: "This is your only way to sign in. Add a password or another passkey before you remove it.",
   credMethodNotSet: "Not set up",
   credMethodSetUp: "Set up",
+  credMethodIsSetUp: "Set up",
+  fieldClear: "Clear {n}",
+  fieldCount: "{n} characters",
+  fieldCountOf: "{n} of {max} characters",
+  comboboxEmpty: "No matches.",
+  comboboxResultsOne: "{n} choice",
+  comboboxResults: "{n} choices",
   credMethodSetUpFor: "Set up {n}",
   credAddSecond: "You have one passkey. Add a second one so losing a device does not lock you out.",
   credEnrol: "Add a passkey",
@@ -733,6 +749,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   secRecoveryLeft: "Unused recovery codes: {n}",
   secSessionsRevokeOthers: "Sign out all other devices",
   secRecoveryGenerate: "Generate new codes",
+  secRecoveryNeedsFactor: "Add a way to sign in before you make recovery codes.",
   credUnsupported: "This browser cannot use passkeys. Use a current browser, or sign in another way.",
   credInsecure: "Passkeys work only on a secure (https) address. Open the app through its https address.",
   credRpMismatch: "Passkeys for this app belong to {n}. Open the app at that address to use them.",
@@ -799,6 +816,7 @@ export const uiShellConfigKey: InjectionKey<ShellConfig> = Symbol("uiShellConfig
 const SPLIT_FROM: ReadonlyMap<string | symbol, keyof ShellText> = new Map<keyof ShellText, keyof ShellText>([
   ["signInPassword", "credMethodPassword"],
   ["secondCode", "totpCode"],
+  ["credMethodIsSetUp", "credMethodSetUp"],
 ]);
 
 /** The app's own text for `key`, if any. */
