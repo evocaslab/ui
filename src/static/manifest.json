@@ -4,6 +4,14 @@
       "sha256": "4763e6f3bc65078a698e8b684b1a664ba4afdec7ff4adda4a0ca312771e9bc26",
       "bytes": 6923
     },
+    "diagram.js": {
+      "sha256": "577a1706c1628a5d56e8145e93db1232276e59c334a3567db19f147e5d22d0af",
+      "bytes": 21859
+    },
+    "diagram.css": {
+      "sha256": "0ccc2830afcadc97a0ce02c6b6e89ebceb49396023180b57b08cca8582de0373",
+      "bytes": 3944
+    },
     "ui.css": {
       "sha256": "e64132243a6d9046b9aff8e5cfcd8b134f0aa7e5ad4b8eace5997cf3f595cb53",
       "bytes": 4840

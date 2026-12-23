@@ -96,6 +96,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiStatCard, UiSummaryChips, UiBusyOverlay](#uistatcard-uisummarychips-uibusyoverlay) | A figure with its label, counts that also filter, and a cover for a region that is working. | `UiStatCard`, `UiSummaryChips`, `UiBusyOverlay` |
 | [UiChart, renderChart](#uichart-renderchart) | Small accessible charts (bar, grouped bar, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom. | `UiChart` |
 | [UiChartFrame](#uichartframe) | The frame around any chart: a title row with Fit to screen and Reset zoom, and a plot box whose width and height go to the slot; fit to screen sizes the plot to the window. | `UiChartFrame` |
+| [UiDiagram](#uidiagram) | An Atlas drawing made interactive: hover or pin a box to light its path, walk it with the arrow keys, step through the flow, zoom, pan and fit. The framework-free twin is <ui-diagram>. | `UiDiagram` |
 | [UiZoomBox, useDiagramZoom](#uizoombox-usediagramzoom) | A scrolling box that zooms and pans the SVG in its slot (buttons, Ctrl + wheel, drag, double click, pinch, keys) without a library; useDiagramZoom is the same logic for a box of your own. | `UiZoomBox`, `useDiagramZoom` |
 | [UiQuadrantBoard](#uiquadrantboard) | Tasks sorted into named quadrants (an Eisenhower matrix) with move buttons, done checkboxes and optional drag and drop. | `UiQuadrantBoard`, `useQuadrantItems` |
 | [UiCopyButton, UiRelativeTime](#uicopybutton-uirelativetime) | Copy a value with one real button that says what happened, and show when something happened as "5 minutes ago" with the exact time one hover, focus or tap away. | `UiCopyButton`, `UiRelativeTime` |
@@ -6434,6 +6435,59 @@ function points(width: number, height: number): string {
     </template>
   </UiChartFrame>
   <p>Fit to screen: {{ fit ? "on" : "off" }}. Press f inside the frame to toggle it, 0 to reset the zoom.</p>
+</template>
+```
+
+## UiDiagram
+
+An Atlas drawing made interactive: hover or pin a box to light its path, walk it with the arrow keys, step through the flow, zoom, pan and fit. The framework-free twin is <ui-diagram>.
+
+Exports: `UiDiagram`
+
+Keyboard:
+
+- Tab reaches the buttons (Previous step, Next step, Play steps, Zoom out, Zoom in, Reset zoom, Fit to screen) and then each box; Enter or Space pins a box.
+- On a box: Right follows an arrow, Left goes back along one, Up and Down move through the boxes; a pin moves with them.
+- Escape clears the pin and the step. f toggles fit to screen, + and - zoom, 0 resets the zoom, Shift + arrows pan while zoomed.
+
+Accessibility:
+
+- The picture is a group of buttons; each box is named by its title and says whether it is pinned (aria-pressed).
+- The path, step and hint are read from a polite status line. A box's description shows as a tooltip on hover and focus, linked with aria-describedby; Escape dismisses it.
+- Without script, and in print, the whole picture shows unzoomed. Nothing moves by itself; with reduced motion there is no Play button.
+
+`demo/examples/DiagramExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiDiagram } from "@evocaslab/ui";
+
+// An Atlas drawing goes in the slot (`evocaslab-atlas render <view> --format svg --id-prefix x`); this one is written
+// by hand to show the marks: `data-atlas` on the svg, `data-id` on a box, `data-from` and `data-to` on a line.
+const boxes = [
+  { id: "web", name: "Web app", about: "What members use.", x: 20 },
+  { id: "api", name: "API", about: "Loans and the catalog.", x: 200 },
+  { id: "db", name: "Database", about: "Where the loans are kept.", x: 380 },
+];
+const pinned = ref<string | null>(null);
+</script>
+
+<template>
+  <UiDiagram v-model:selected="pinned">
+    <svg data-atlas="demo" viewBox="0 0 540 120" width="540" height="120" role="img" aria-label="Web app, API, database">
+      <g class="edge" data-from="web" data-to="api"><path d="M160,60 L200,60" fill="none" stroke="currentColor" stroke-width="2" /></g>
+      <g class="edge" data-from="api" data-to="db"><path d="M340,60 L380,60" fill="none" stroke="currentColor" stroke-width="2" /></g>
+      <g v-for="box in boxes" :key="box.id" class="node" :data-id="box.id">
+        <title>{{ box.name }}</title>
+        <desc>{{ box.about }}</desc>
+        <rect :x="box.x" y="30" width="140" height="60" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" />
+        <text :x="box.x + 70" y="66" text-anchor="middle" font-size="15" fill="currentColor">{{ box.name }}</text>
+      </g>
+    </svg>
+  </UiDiagram>
+  <p>Pinned box: {{ pinned ?? "none" }}</p>
 </template>
 ```
 

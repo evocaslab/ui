@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiDiagram` and the framework-free `<ui-diagram>` (`static/diagram.js`, `static/diagram.css`): make an Atlas drawing
+  interactive, with hover and pin lighting the path, arrow keys, step-through, zoom, pan and fit, and box tooltips
+  ([docs/diagram.md](docs/diagram.md)).
 - `UiComboboxField`: one choice from a long list, found by typing (the ARIA combobox pattern), with the label, hint,
   errors and rules of `UiSelectField`. A `required` one stops the form while empty, and `name` posts only a value
   that is in `options`.
