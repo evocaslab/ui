@@ -298,7 +298,9 @@ test(`keys: ${idOf("theme-panel:0")}`, async ({ page }) => {
     light.getByRole("group", { name: "Theme presets" }).getByRole("radio", { checked: true }),
     light.getByRole("group", { name: "Accent color" }).getByRole("radio", { checked: true }),
     // The demo's light accent is filled, so its Clear button is a stop too (an empty field's is disabled).
-    ...custom(light).toSpliced(2, 0, light.getByRole("button", { name: "Clear" }).and(light.locator("button:not([disabled])"))),
+    ...custom(light).slice(0, 2),
+    light.getByRole("button", { name: "Clear" }).and(light.locator("button:not([disabled])")),
+    ...custom(light).slice(2),
     dark.getByRole("group", { name: "Theme presets" }).getByRole("radio", { checked: true }),
     dark.getByRole("group", { name: "Accent color" }).getByRole("radio", { checked: true }),
     ...custom(dark),
