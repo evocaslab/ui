@@ -24,6 +24,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Changed
 
+- `UiRefreshButton`: the "Updated …" text is a `<time datetime>` element whose `title` gives the full date and time.
 - `UiVersionInfo`, `UiAboutPanel` and `UiAboutDialog`: a `date` that is an ISO date-time now shows as local time
   with the zone name and its age (the copied diagnostics carry the zone too); new `timeZone` prop. Other text is
   shown as before.

@@ -508,6 +508,9 @@ describe("auto-refresh and UiRefreshButton", () => {
     vi.setSystemTime(Date.parse("2026-11-02T12:00:00Z"));
     const wrapper = mount(UiRefreshButton, { storageKey: "u", updatedAt: "2026-11-02T11:55:00Z", storageName: "my.key", refreshOnVisible: true });
     expect(wrapper.get("[data-testid=refresh-updated]").text()).toBe("Updated 5 minutes ago");
+    const time = wrapper.get("time[data-testid=refresh-updated]");
+    expect(time.attributes("datetime")).toBe("2026-11-02T11:55:00.000Z");
+    expect(time.attributes("title")).toContain("2026");
     vi.advanceTimersByTime(300_000);
     await nextTick();
     expect(wrapper.get("[data-testid=refresh-updated]").text()).toBe("Updated 10 minutes ago");
