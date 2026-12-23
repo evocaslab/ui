@@ -2,7 +2,7 @@ import type { Plugin } from "vite";
 
 /** The stamp as written to `build.json` (snake_case on disk) and as the page sees it. */
 export interface BuildInfo {
-  /** The page's own SemVer (`package.json`); the server has its own. */
+  /** The page's own SemVer (`package.json`, or the release tag with `versionFromTags`); the server has its own. */
   version: string;
   commit: string;
   builtAt: string;
@@ -18,6 +18,14 @@ export interface BuildInfoOptions {
   envDirty?: readonly string[];
   /** The `package.json` that gives the version. Default `<root>/package.json`. */
   packageJson?: string;
+  /**
+   * Take the version from the last `vX.Y.Z` tag (`0.1.2`, `0.1.2+170` with commits since); a higher `package.json`
+   * version wins, and it is used where there is no tag or git. Switch the server's version at the same time, or the
+   * page and the server differ. Default `false`.
+   */
+  versionFromTags?: boolean;
+  /** Environment variables checked in order for the version (a Docker build has no tags); first non-empty wins. */
+  envVersion?: readonly string[];
   /** Where `git` runs and `package.json` is found. Default `process.cwd()`. */
   root?: string;
   /** The environment to read. Default `process.env`. */
