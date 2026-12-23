@@ -6,6 +6,7 @@ import "./shell/shell.css";
 import ShellIcon from "./nav/ShellIcon.vue";
 import { normalizeMode } from "./nav/rail";
 import type { MenuMode } from "./nav/rail";
+import type { ShellSide } from "./shell/shellPrefs";
 import { useShellText } from "./shell/shellText";
 import type { VersionDetail } from "./shell/version";
 
@@ -17,6 +18,8 @@ import type { VersionDetail } from "./shell/version";
  * "Collapse the menu") that emits `toggle`; hide it with `:collapsible="false"` when the top bar owns the toggle.
  * With `mode` (the shell passes it) row two is the mode chooser instead: a disclosure named "Menu: Compact" that opens a
  * group of four radio buttons (Full, Compact, Hover, Hidden) and emits `update:mode`; Esc closes it and returns the focus.
+ * With `sides` naming both (and `mode`) the same popover has a second group, "Menu side" (`side` is the checked one,
+ * `update:side` the choice), labelled Left and Right as the page's text direction draws them.
  * Collapsed (the icon rail) only the icons stay, each with its accessible name and a tooltip. Without `version` the
  * About row reads "About"; `:about="false"` drops the row. Put it in the foot of the menu panel, after `UiNav`.
  * `updateAvailable` puts a dot on the About row and adds "Update available" to its name.
@@ -31,10 +34,12 @@ const props = withDefaults(
     aboutLabel?: string | undefined;
     updateAvailable?: boolean;
     mode?: MenuMode | undefined;
+    side?: "start" | "end";
+    sides?: readonly ("start" | "end")[] | undefined;
   }>(),
-  { version: undefined, collapsed: false, collapsible: true, about: true, aboutLabel: undefined, updateAvailable: false, mode: undefined },
+  { version: undefined, collapsed: false, collapsible: true, about: true, aboutLabel: undefined, updateAvailable: false, mode: undefined, side: "start", sides: undefined },
 );
-const emit = defineEmits<{ about: []; toggle: []; "update:mode": [value: "full" | "compact" | "hover" | "hidden"] }>();
+const emit = defineEmits<{ about: []; toggle: []; "update:mode": [value: "full" | "compact" | "hover" | "hidden"]; "update:side": [value: "start" | "end"] }>();
 const text = useShellText();
 
 const aboutName = computed(() => props.aboutLabel ?? text.navAbout);
@@ -72,6 +77,12 @@ const activeRadioIndex = computed(() => {
 });
 const modeName = computed(() => text.navModeButton.replace("{n}", allModes.value.find((entry) => entry.value === current.value)?.label ?? ""));
 const directToggleLabel = computed(() => (current.value === "full" ? text.navCollapse : text.navExpand));
+const sideChoices = computed(() => (["start", "end"] as const).filter((entry) => props.sides?.includes(entry) === true));
+/** Read when the chooser opens: in right-to-left the start side is the right one. */
+const rtl = ref(false);
+function sideLabel(value: ShellSide): string {
+  return (value === "start") === rtl.value ? text.navSideRight : text.navSideLeft;
+}
 const chooserId = `ui-nav-modes-${useId()}`;
 const chooserOpen = ref(false);
 const chooserButton = ref<HTMLButtonElement | null>(null);
@@ -80,6 +91,7 @@ const chooser = ref<HTMLElement | null>(null);
 async function toggleChooser(): Promise<void> {
   chooserOpen.value = !chooserOpen.value;
   if (!chooserOpen.value) return;
+  rtl.value = chooser.value !== null && getComputedStyle(chooser.value).direction === "rtl";
   await nextTick();
   const target =
     chooser.value?.querySelector<HTMLButtonElement>("[role=radio][aria-checked=true]") ??
@@ -99,8 +111,15 @@ function pick(value: "full" | "compact" | "hover" | "hidden"): void {
   emit("update:mode", value);
   if (value !== "hidden") void nextTick(() => chooserButton.value?.focus());
 }
+function pickSide(value: ShellSide): void {
+  chooserOpen.value = false;
+  emit("update:side", value);
+  void nextTick(() => chooserButton.value?.focus());
+}
+/** Arrows, Home and End move inside the radio group that has the focus. */
 function onChooserKey(event: KeyboardEvent): void {
-  const items = [...(chooser.value?.querySelectorAll<HTMLButtonElement>("[role=radio]") ?? [])];
+  const group = event.currentTarget as HTMLElement;
+  const items = [...group.querySelectorAll<HTMLButtonElement>("[role=radio]")];
   if (items.length === 0) return;
   const index = items.indexOf(document.activeElement as HTMLButtonElement);
   let next = -1;
@@ -171,36 +190,54 @@ const toggleName = computed(() => (props.collapsed ? text.navExpand : text.navCo
           <ShellIcon name="chevronUp" class="ui-nav-footer__chevron" :class="{ 'ui-nav-footer__chevron--open': chooserOpen }" />
         </button>
       </div>
-      <div
-        v-show="chooserOpen"
-        :id="chooserId"
-        ref="chooser"
-        class="ui-nav-footer__chooser"
-        role="radiogroup"
-        tabindex="-1"
-        :aria-label="text.navModeGroup"
-        data-testid="nav-mode-group"
-        @keydown="onChooserKey"
-      >
-        <button
-          v-for="(entry, index) in modes"
-          :key="entry.value"
-          type="button"
-          role="radio"
-          class="ui-nav-footer__choice"
-          :class="{ 'ui-nav-footer__choice--active': current === entry.value }"
-          :aria-checked="current === entry.value"
-          :tabindex="activeRadioIndex === index ? 0 : -1"
-          :data-testid="`nav-mode-${entry.value}`"
-          @click="pick(entry.value)"
+      <div v-show="chooserOpen" :id="chooserId" ref="chooser" class="ui-nav-footer__chooser">
+        <div class="ui-nav-footer__choices" role="radiogroup" tabindex="-1" :aria-label="text.navModeGroup" data-testid="nav-mode-group" @keydown="onChooserKey">
+          <button
+            v-for="(entry, index) in modes"
+            :key="entry.value"
+            type="button"
+            role="radio"
+            class="ui-nav-footer__choice"
+            :class="{ 'ui-nav-footer__choice--active': current === entry.value }"
+            :aria-checked="current === entry.value"
+            :tabindex="activeRadioIndex === index ? 0 : -1"
+            :data-testid="`nav-mode-${entry.value}`"
+            @click="pick(entry.value)"
+          >
+            <ShellIcon :name="entry.icon" class="ui-nav-footer__choice-icon" />
+            <span class="ui-nav-footer__choice-text">
+              <span class="ui-nav-footer__choice-label">{{ entry.label }}</span>
+              <span class="ui-nav-footer__choice-desc">{{ entry.desc }}</span>
+            </span>
+            <ShellIcon v-if="current === entry.value" name="check" class="ui-nav-footer__choice-check" />
+          </button>
+        </div>
+        <div
+          v-if="sideChoices.length > 1"
+          class="ui-nav-footer__choices ui-nav-footer__choices--side"
+          role="radiogroup"
+          tabindex="-1"
+          :aria-label="text.navSideGroup"
+          data-testid="nav-side-group"
+          @keydown="onChooserKey"
         >
-          <ShellIcon :name="entry.icon" class="ui-nav-footer__choice-icon" />
-          <span class="ui-nav-footer__choice-text">
-            <span class="ui-nav-footer__choice-label">{{ entry.label }}</span>
-            <span class="ui-nav-footer__choice-desc">{{ entry.desc }}</span>
-          </span>
-          <ShellIcon v-if="current === entry.value" name="check" class="ui-nav-footer__choice-check" />
-        </button>
+          <span class="ui-nav-footer__choices-title" aria-hidden="true">{{ text.navSideGroup }}</span>
+          <button
+            v-for="entry in sideChoices"
+            :key="entry"
+            type="button"
+            role="radio"
+            class="ui-nav-footer__choice"
+            :class="{ 'ui-nav-footer__choice--active': side === entry }"
+            :aria-checked="side === entry"
+            :tabindex="side === entry ? 0 : -1"
+            :data-testid="`nav-side-${entry}`"
+            @click="pickSide(entry)"
+          >
+            <span class="ui-nav-footer__choice-text"><span class="ui-nav-footer__choice-label">{{ sideLabel(entry) }}</span></span>
+            <ShellIcon v-if="side === entry" name="check" class="ui-nav-footer__choice-check" />
+          </button>
+        </div>
       </div>
     </div>
     <button

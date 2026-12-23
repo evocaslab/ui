@@ -6,6 +6,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `UiAppShell` and `UiNavFooter`: `sides` lets a user choose the menu side in the foot's mode chooser; the choice is kept
+  with the menu mode in `ShellPrefsStore`. Without `sides` nothing changes. New texts `navSideGroup`, `navSideLeft`,
+  `navSideRight`; `useShellPrefs` takes optional `defaults`. A side stored before this release is `start`, so an app
+  with `side="end"` that now gives both `sides` shows `start` to users who had changed the menu mode.
+
 ## [0.75.0] - 2026-12-24
 
 ### Added

@@ -283,6 +283,10 @@ export interface ShellText {
   navModeHidden: string;
   navModeHiddenDesc: string;
   navPin: string;
+  /** The side choice in the same chooser (`sides`): the group's name and the two sides as drawn. */
+  navSideGroup: string;
+  navSideLeft: string;
+  navSideRight: string;
   /** The label of the `[` shortcut in the shortcuts help. */
   navModeShortcut: string;
   skipToContent: string;
@@ -672,6 +676,9 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   navModeHidden: "Hidden",
   navModeHiddenDesc: "Opens from menu button",
   navPin: "Pin the menu open",
+  navSideGroup: "Menu side",
+  navSideLeft: "Left",
+  navSideRight: "Right",
   navModeShortcut: "Switch between the last two menu modes",
   skipToContent: "Skip to content",
   skipToMenu: "Skip to menu",

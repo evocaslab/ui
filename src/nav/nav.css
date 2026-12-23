@@ -110,6 +110,9 @@
   background: Canvas; color: CanvasText; box-shadow: var(--ui-shadow-overlay, 0 0 24px rgb(0 0 0 / 30%));
 }
 .ui-shell--end .ui-nav-footer__chooser { inset-inline-start: auto; inset-inline-end: 0; }
+.ui-nav-footer__choices { display: flex; flex-direction: column; gap: 0.125rem; }
+.ui-nav-footer__choices--side { border-block-start: 1px solid var(--ui-shell-border-color, color-mix(in srgb, currentColor 22%, transparent)); padding-block-start: 0.25rem; }
+.ui-nav-footer__choices-title { padding: 0.25rem 0.625rem 0; font-size: 0.75rem; opacity: 0.75; }
 .ui-nav-footer .ui-nav-footer__choice {
   display: flex; align-items: center; gap: 0.625rem; width: 100%; min-height: 44px; padding: 0.45rem 0.625rem; border: 0;
   border-radius: var(--ui-nav-radius, 6px); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer;

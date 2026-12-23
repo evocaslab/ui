@@ -74,6 +74,15 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page.locator(".ui-shell")).toHaveClass(/ui-shell--collapsed/);
     });
 
+    test("the chosen side survives a reload", async ({ page }) => {
+      await open(page, theme);
+      await page.locator(".shell-frame [data-testid=nav-mode]").click();
+      await page.locator(".shell-frame [data-testid=nav-side-end]").click({ force: true });
+      await expect(page.locator(".ui-shell")).toHaveClass(/ui-shell--end/);
+      await page.reload();
+      await expect(page.locator(".ui-shell")).toHaveClass(/ui-shell--end/);
+    });
+
     test("hover mode keeps the icon column, widens over the page and does not move it", async ({ page }) => {
       await open(page, theme);
       await page.locator(".shell-frame [data-testid=nav-mode]").click();
