@@ -6,11 +6,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
-## [0.74.0] - 2026-12-22
-### Fixed
-
-- `UiListView`: a long list with rows of uneven height no longer freezes the page while scrolling (the row-height
-  estimate could flip between two values without end).
+## [0.74.0] - 2026-12-23
 
 ### Added
 
@@ -33,6 +29,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiListView`: a long list with rows of uneven height no longer freezes the page while scrolling (the row-height
+  estimate could flip between two values without end).
 - `focusFirstError` (so `UiFormDialog` and `UiAuthCard`) focuses a failing Vuetify field that has a `name`; before, a
   submit with errors left the focus where it was.
 - The phone drawers of `UiAppShell` and `UiNavDrawer` take the focus again when opened from the keyboard: the panel is
