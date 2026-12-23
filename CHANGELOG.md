@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiUserMenu` `showSignOut` (default `true`; `false` leaves Sign out out, for an app without a session) and `showName`
+  (the name next to the avatar in the bar, cut with an ellipsis). `UiNav` entries take `description`: the link's tooltip
+  (in the icon rail "Label: description") and its accessible description. `UiAppShell` `menuBadge` (a count or `true` for a
+  dot) and `menuBadgeLabel` mark the phone menu button for waiting counts, announced in the button's name.
 - `UiToastHistory`: an `icon` prop shows the button as a bell without text (same accessible name), and below 600 px the
   popover spans the screen instead of running off it.
 - Static layer: `<ui-appearance>` (opt-in `static/appearance.js` and `appearance.css`) with mode, contrast, font size,

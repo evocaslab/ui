@@ -162,6 +162,8 @@
 /* In the menu foot: avatar and name in a row as wide as the menu, the panel opens upward. */
 .ui-usermenu--menu { display: block; }
 .ui-usermenu--menu .ui-usermenu__button { width: 100%; justify-content: flex-start; gap: 0.5rem; padding: 0.25rem; border-radius: var(--ui-card-radius, 8px); }
+.ui-usermenu--named.ui-usermenu--bar .ui-usermenu__button { gap: 0.5rem; padding-inline: 0.25rem 0.75rem; border-radius: 999px; }
+.ui-usermenu--named.ui-usermenu--bar .ui-usermenu__label { max-width: 12rem; }
 .ui-usermenu__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .ui-usermenu--menu .ui-usermenu__panel { inset-block-start: auto; inset-block-end: 100%; inset-inline-start: 0; inset-inline-end: auto; }
 /* On a phone the panel spans the width under the bar. */
