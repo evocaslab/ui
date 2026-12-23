@@ -162,6 +162,7 @@ export { default as UiQuantityField } from "./UiQuantityField.vue";
 export { default as UiNumberField } from "./UiNumberField.vue";
 export { default as UiPasswordField } from "./UiPasswordField.vue";
 export { default as UiSelectField } from "./UiSelectField.vue";
+export { default as UiComboboxField } from "./UiComboboxField.vue";
 export { default as UiMultiSelectField } from "./UiMultiSelectField.vue";
 export { useFieldRules } from "./forms/useFieldRules";
 export type { UiFieldRule, UiFieldRules, UseFieldRulesOptions } from "./forms/useFieldRules";
@@ -243,6 +244,21 @@ export { DEFAULT_THEME_TEXT, uiThemeConfigKey, useThemeText } from "./theme/them
 export type { ThemeConfig, ThemeText } from "./theme/themeText";
 export { default as UiThemeSwitch } from "./UiThemeSwitch.vue";
 export { default as UiThemePanel } from "./UiThemePanel.vue";
+export { default as UiAppearancePanel } from "./UiAppearancePanel.vue";
+export {
+  appearanceInitScript,
+  applyAppearance,
+  DEFAULT_APPEARANCE,
+  prefersNativeContextMenu,
+  readAppearance,
+  UI_FONT_SIZES,
+  UI_FONTS,
+  watchStoredAppearance,
+  writeAppearance,
+} from "./theme/appearanceState";
+export type { AppearanceValue, UiFont } from "./theme/appearanceState";
+export { APPEARANCE_TEXT } from "./theme/appearanceText";
+export type { AppearanceText } from "./theme/appearanceText";
 export { AAA_TEXT, checkContrast, contrastRatio, nearestPassing } from "./theme/themeColors";
 export type { ContrastCheck } from "./theme/themeColors";
 export {

@@ -6,6 +6,7 @@ import type { ListColumn, RowAction } from "./lists/listDefinition";
 import type { List } from "./lists/useList";
 import { type HighlightPart, highlightParts } from "./lists/highlight";
 import { groupRows, type RowGroup } from "./lists/listGroups";
+import { listKeyAction } from "./lists/listKeys";
 import { appViews, isBuiltinView, isPaneView, MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH } from "./lists/listPrefs";
 import { fmt, useListText } from "./lists/listText";
 import { hasSelection } from "./lists/selection";
@@ -44,6 +45,8 @@ import UiRowActions, { type RowActionItem } from "./UiRowActions.vue";
  * `definition.phoneCards` is false.
  * The error state names `list.error` and its "Try again" runs `list.refresh` (when `useList` got `refresh`) and emits
  * `retry`; with `addLabel` the empty state offers that button, which emits `add`.
+ * `row-click` (row) is emitted when the user clicks a row or card (not one of its buttons, links or fields, and not at
+ * the end of a text selection) or presses Enter on the focused row: the event for a page that picks a row.
  * Table features from `definition.table` (all opt-in): `sticky` (own scroll box, sticky header and first column, pinned
  * columns), `resize` (a drag handle per header that is also a focusable separator: arrow keys, Home, End, Delete),
  * `rowHeights` (`prefs.rowHeight`), `actionsMenu` (one "⋮" menu per row, destructive actions confirmed through
@@ -60,7 +63,7 @@ import UiRowActions, { type RowActionItem } from "./UiRowActions.vue";
  * Selection: the rows get checkboxes (and the toolbar a selection bar) with `definition.bulkActions` or with
  * `definition.selectable` alone; `selectedIds(list)` returns the picked ids. */
 const props = defineProps<{ list: List<R>; label: string; addLabel?: string | undefined; confirm?: Confirm | undefined }>();
-const emit = defineEmits<{ open: [row: R]; retry: []; add: [] }>();
+const emit = defineEmits<{ open: [row: R]; rowClick: [row: R]; retry: []; add: [] }>();
 const slots = useSlots();
 function retry(): void {
   if (props.list.refresh !== undefined) void props.list.refresh();
@@ -130,6 +133,12 @@ function cellStyle(key: string, header: boolean): Record<string, string> | undef
 
 const scrollBox = useTemplateRef<HTMLDivElement>("scroll");
 const headRow = useTemplateRef<HTMLTableRowElement>("head");
+/** Row heights measured, by row position; cleared when the rows change. */
+const heights = new Map<string, number>();
+watch(
+  () => props.list.rows.value,
+  () => heights.clear(),
+);
 function measure(): void {
   const head = headRow.value;
   if (head === null) return;
@@ -149,10 +158,12 @@ function measure(): void {
   };
   offsets("start", "s");
   offsets("end", "e");
-  // Rows that wrap differ in height: the window works from the average of the rendered rows.
-  const shown = [...box.querySelectorAll<HTMLElement>("tbody tr.ui-list__row")];
-  const height = shown.reduce((sum, row) => sum + row.offsetHeight, 0);
-  const average = height > 0 ? Math.round(height / shown.length) : rowSize.value;
+  // Rows that wrap differ in height: the window works from the average of every row measured so far. An average of the
+  // rendered rows alone depends on the window it sets, and can flip between two windows forever.
+  for (const [at, row] of [...box.querySelectorAll<HTMLElement>("tbody tr.ui-list__row")].entries()) {
+    if (row.offsetHeight > 0) heights.set(row.getAttribute("aria-rowindex") ?? String(at), row.offsetHeight);
+  }
+  const average = heights.size > 0 ? Math.round([...heights.values()].reduce((sum, height) => sum + height, 0) / heights.size) : rowSize.value;
   // A small change is noise: ignoring it keeps measuring from re-rendering the window over and over.
   if (Math.abs(average - rowSize.value) > 2) rowSize.value = average;
   headSize.value = head.offsetHeight;
@@ -441,6 +452,24 @@ async function undoChange(): Promise<void> {
   noticeBox.value?.querySelector<HTMLElement>("[data-list-notice-dismiss]")?.focus();
 }
 
+/** A click that is the row's own: not on a control inside it, and not the end of selecting its text. */
+function onRowClick(row: R, event: MouseEvent): void {
+  select(id(row));
+  const target = event.target instanceof Element ? event.target : null;
+  const control = target?.closest("a, button, input, select, textarea, label, summary, [role=button], [role=menuitem]");
+  if (control !== null && control !== undefined) return;
+  if ((window.getSelection()?.toString() ?? "") !== "") return;
+  emit("rowClick", row);
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  const opens = props.list.definition.shortcuts !== false && listKeyAction(event) === "open";
+  props.list.onKeydown(event);
+  if (!opens) return;
+  const row = props.list.rows.value.find((candidate) => id(candidate) === props.list.focusedId.value);
+  if (row !== undefined) emit("rowClick", row);
+}
+
 function onSelect(row: R, event: MouseEvent): void {
   if (event.shiftKey) props.list.selection.toggleRange(pageIds.value, id(row));
   else props.list.selection.toggle(id(row));
@@ -459,7 +488,7 @@ function onSelect(row: R, event: MouseEvent): void {
     tabindex="0"
     role="group"
     :aria-label="label"
-    @keydown="list.onKeydown"
+    @keydown="onKeydown"
   >
     <div v-if="split" class="ui-list__panetabs" role="group" :aria-label="text.layout">
       <button type="button" class="ui-list__btn" :aria-pressed="pane === 'list'" @click="pane = 'list'">{{ text.paneList }}</button>
@@ -565,7 +594,7 @@ function onSelect(row: R, event: MouseEvent): void {
             :data-active="activeId === id(row)"
             :data-hovered="hoveredId === id(row)"
             @dblclick="emit('open', row)"
-            @click="select(id(row))"
+            @click="onRowClick(row, $event)"
             @mouseenter="hover(id(row))"
             @mouseleave="hover(null)"
             @focusin="hover(id(row))"
@@ -630,7 +659,7 @@ function onSelect(row: R, event: MouseEvent): void {
           :data-selected="list.selection.isSelected(id(row))"
           :data-active="activeId === id(row)"
           :data-hovered="hoveredId === id(row)"
-          @click="select(id(row))"
+          @click="onRowClick(row, $event)"
           @keyup.enter="select(id(row))"
           @mouseenter="hover(id(row))"
           @mouseleave="hover(null)"

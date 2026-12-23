@@ -8,6 +8,39 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiComboboxField`: one choice from a long list, found by typing (the ARIA combobox pattern), with the label, hint,
+  errors and rules of `UiSelectField`.
+- `UiTextField`: `counter` (characters, out of `maxlength`), `clearable` (a Clear button) and `autoGrow` with `maxRows`
+  for `multiline`. The class `ui-reserve-errors` on a form or a field keeps a line free for the error message, so a
+  message that appears on blur does not move the control below.
+- `UiSecurityPanel`: `addPasskey` (the name field and button, event `enrolPasskey`; `rpId`, `passkeyStatus`),
+  `canGenerateCodes` (`false` disables "Generate new codes" and says why) and `sessionsError` (an alert with "Try again",
+  event `retrySessions`).
+- `UiListView` emits `rowClick` for a click on a row outside its controls, and for Enter on the focused row.
+- Texts `credMethodIsSetUp` (the state of a method with no date; an app that set only `credMethodSetUp` keeps its
+  wording), `secRecoveryNeedsFactor`, `fieldClear`, `fieldCount`, `fieldCountOf`, `comboboxEmpty`, `comboboxResults`
+  and `comboboxResultsOne`.
+
+### Fixed
+
+- A list whose page is past the last one (rows were removed, or an old link) goes to the last page.
+- The theme's `.js` modules import each other with file extensions, so plain Node can load them (a consumer no longer
+  needs `server.deps.inline` for `@evocaslab/ui` because of this).
+
+## [0.74.0] - 2026-12-23
+
+### Added
+
+- `UiAppearancePanel`: theme, contrast, font and font size, plus collapsed Advanced settings (reduce motion, the app's
+  right-click menus, a screen reader hint, an `advanced` slot); `watchStoredAppearance` and `appearanceInitScript` paint
+  the choice. With the app's menus off, `useContextActions` / `UiContextActions` leave the browser's menu alone.
+  `UiThemePanel` has a `basics` slot. `theme-init.js` paints the new fields too, and `<ui-appearance>` Reset clears them.
+- `UiUserMenu` `showSignOut` (default `true`; `false` leaves Sign out out, for an app without a session) and `showName`
+  (the name next to the avatar in the bar, cut with an ellipsis). `UiNav` entries take `description`: the link's tooltip
+  (in the icon rail "Label: description") and its accessible description. `UiAppShell` `menuBadge` (a count or `true` for a
+  dot) and `menuBadgeLabel` mark the phone menu button for waiting counts, announced in the button's name.
+- `UiToastHistory`: an `icon` prop shows the button as a bell without text (same accessible name), and below 600 px the
+  popover spans the screen instead of running off it.
 - Static layer: `<ui-appearance>` (opt-in `static/appearance.js` and `appearance.css`) with mode, contrast, font size,
   reduced motion and reset. Mode and contrast are one choice with `useTheme` and `UiThemePanel`; `theme-init.js` paints
   all of them first. A panel value that holds only `mode` or `contrast` keeps the brand schemes, and the paint cache now
@@ -17,13 +50,24 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiListView`: a long list with rows of uneven height no longer freezes the page while scrolling (the row-height
+  estimate could flip between two values without end).
+- `focusFirstError` (so `UiFormDialog` and `UiAuthCard`) focuses a failing Vuetify field that has a `name`; before, a
+  submit with errors left the focus where it was.
 - The phone drawers of `UiAppShell` and `UiNavDrawer` take the focus again when opened from the keyboard: the panel is
   visible at once on the way in (only closing animates its visibility), so the first entry can be focused.
 - Static language picker: a stored choice no longer changes `<html lang>` and `dir` on a page of a multi-page site,
   where the choices are links to other pages.
+- `UiStepUpDialog` with several methods: the focus starts in the password or code field, not on the method choice.
+- `UiProblemReport`: Escape no longer closes the dialog while the report is being sent.
+- `UiListToolbar` / `useRovingGroups`: the Filters button and the rest of the find group are reachable by keyboard. A
+  text field or select keeps its arrows, so it is now a Tab stop of its own, beside the group's stop for the other
+  controls (the sort "Add sort level" select too).
+- `useModalStack`: a hand-made modal with `aria-modal="true"` is no longer made `inert` while a modal is open.
 
 ### Changed
 
+- `UiRefreshButton`: the "Updated …" text is a `<time datetime>` element whose `title` gives the full date and time.
 - `UiVersionInfo`, `UiAboutPanel` and `UiAboutDialog`: a `date` that is an ISO date-time now shows as local time
   with the zone name and its age (the copied diagnostics carry the zone too); new `timeZone` prop. Other text is
   shown as before.

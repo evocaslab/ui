@@ -20,6 +20,9 @@ requirements:
   - id: R5
     text: Without the toasts prop it reads the shared queue
     test: tests/toastHistory.test.ts
+  - id: R6
+    text: With icon the button is a bell without text that keeps its accessible name and tooltip
+    test: tests/toastHistory.test.ts
 a11y:
   pattern: WAI-ARIA disclosure that opens a labelled group
   keyboard: Enter or Space on the button opens or closes, Tab reaches Clear, Escape closes and focuses the button

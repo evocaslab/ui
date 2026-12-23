@@ -34,7 +34,8 @@ import { uiThemeConfigKey } from "./theme/themeText";
 /**
  * The "Theme and colors" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast;
  * separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground
- * guarded at WCAG AA / AAA); an optional `preview` slot; Reset to the brand default. `defaults` is a plain object an
+ * guarded at WCAG AA / AAA); an optional `basics` slot after the contrast (`UiAppearancePanel` puts the font there); an
+ * optional `preview` slot; Reset to the brand default. `defaults` is a plain object an
  * app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice
  * is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally
  * synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*`
@@ -241,6 +242,7 @@ const previewStyle = computed(() => ({
     </header>
     <ThemePanelChoice :model-value="value.mode" :legend="t.mode" :options="modeOptions" @update:model-value="setMode" />
     <ThemePanelChoice :model-value="value.contrast" :legend="t.contrast" :options="contrastOptions" @update:model-value="setContrast" />
+    <slot name="basics" />
 
     <section class="ui-theme-panel__scheme" :aria-labelledby="lightTitleId">
       <h3 :id="lightTitleId" class="ui-theme-panel__scheme-title">{{ t.lightTheme }}</h3>

@@ -12,9 +12,9 @@
   "static/tokens.css": 4300,
   "static/layout.css": 3000,
   "static/code.css": 3500,
-  "static/appearance.js": 11000,
+  "static/appearance.js": 12500,
   "static/appearance.css": 1700,
-  "chart": 83200,
-  "map": 70800,
-  "root": 1696000
+  "chart": 84200,
+  "map": 72000,
+  "root": 1746000
 }
