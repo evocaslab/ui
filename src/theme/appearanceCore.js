@@ -2,7 +2,7 @@
  * `appearance.js` and `theme-init.js` carry a copy of both modules between their markers
  * (`just release-static-build`; `tests/staticBuild.test.ts` fails when stale). Plain ES2019 with `var`, so the copy runs
  * in a classic script. Keep it that way; the one import line is dropped from the copy. */
-import { applyThemeTo, parsePreference, readPreference, resolveTheme } from "./themeCore";
+import { applyThemeTo, parsePreference, readPreference, resolveTheme } from "./themeCore.js";
 
 export var PANEL_KEY = "ui.theme-panel.v2";
 export var APPEARANCE_KEY = "ui.appearance.v1";
