@@ -308,6 +308,27 @@ describe("virtual rows", () => {
     expect(box.scrollTop).toBeGreaterThan(30_000);
   });
 
+  it("settles when the rows one window shows are much taller than the rows of the next", async () => {
+    localStorage.clear();
+    // jsdom has no layout: rows 1-45 are 20 px and the rest 200 px, so an estimate from the rendered rows alone flips
+    // between two windows forever.
+    const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+      const at = this.getAttribute("aria-rowindex");
+      if (at === null) return 0;
+      return Number(at) - 1 <= 45 ? 20 : 200;
+    });
+    try {
+      const { wrapper } = await setup(tableList("test.table.uneven", { pageSize: 1000 }), make(1000));
+      const box = wrapper.get(".ui-list__scroll").element as HTMLElement;
+      box.scrollTop = 2000;
+      await wrapper.get(".ui-list__scroll").trigger("scroll");
+      await flushPromises();
+      expect(wrapper.findAll("tbody tr.ui-list__row").length).toBeLessThan(80);
+    } finally {
+      height.mockRestore();
+    }
+  });
+
   it("stays off at or below the threshold and when it is 0", async () => {
     localStorage.clear();
     // Small numbers keep the mount cheap (B-261126-list-table-virtual-off-flaky): a virtual window in a test is

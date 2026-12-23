@@ -24,8 +24,9 @@ function restoreInert(): void {
 }
 
 /**
- * Everything but the open modals and the path to them: the siblings of every ancestor of `.v-overlay-container` and of
- * an open native `<dialog>` (which may sit deep inside the page) get `inert`; the dialog itself and its content do not.
+ * Everything but the open modals and the path to them: the siblings of every ancestor of `.v-overlay-container`, of an
+ * open native `<dialog>` (which may sit deep inside the page) and of a hand-made `aria-modal="true"` element get
+ * `inert`; the dialog itself and its content do not.
  */
 function applyInert(): void {
   if (typeof document === "undefined") return;
@@ -35,7 +36,12 @@ function applyInert(): void {
   // modal root's own children are the dialogs and stay live).
   const keep = new Set<Element>();
   const parents = new Set<Element>([document.body]);
-  for (const modal of document.querySelectorAll(".v-overlay-container, dialog")) {
+  // An `aria-modal` inside an overlay or a dialog is left out: it is live already, and listing it would make its
+  // siblings (the scrim) inert.
+  const handMade = [...document.querySelectorAll('[aria-modal="true"]')].filter(
+    (element) => element.closest(".v-overlay-container, dialog") === null,
+  );
+  for (const modal of [...document.querySelectorAll(".v-overlay-container, dialog"), ...handMade]) {
     keep.add(modal);
     for (let node = modal.parentElement; node && node !== document.body; node = node.parentElement) {
       keep.add(node);
@@ -78,7 +84,9 @@ watch(
 
 /**
  * Register a dialog in the page-wide stack of open modals while `open` is true. `MovableDialog` does this itself;
- * use it for a hand-made modal so Esc and the focus rules agree with the library's dialogs.
+ * use it for a hand-made modal so Esc and the focus rules agree with the library's dialogs. Its element carries
+ * `aria-modal="true"`, or it is made `inert` with the page. Its focus is the caller's: move it in and back, and over
+ * a `v-dialog` stop the Tab keydown on the modal, or Vuetify's focus trap takes the focus back.
  */
 export function useModalStack(open: Ref<boolean>): ModalStack {
   const id = Symbol("modal");

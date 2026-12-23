@@ -221,7 +221,7 @@ const entries: readonly DemoPage[] = [
     exports: ["UiFiltersPanel", "UiQuickFilters", "UiViewMenu"],
     examples: ["ListToolbarPartsExample.vue"],
     keyboard: [
-      "In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel.",
+      "In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel; the search box and a select are Tab stops of their own, so Tab goes from them to the Filters button.",
       "The filters panel and the columns list are native disclosures (Enter or Space opens); inside an open panel Tab moves through its fields.",
       "The compact toolbar's View menu is a disclosure with one Tab stop; inside it Tab moves through the menus and layout groups, and Escape closes the innermost open menu and returns focus to its button.",
       "A chip's remove button and Clear all are buttons; the sort add control is a select named Add sort level.",
@@ -243,7 +243,7 @@ const entries: readonly DemoPage[] = [
     examples: ["ListLayoutsExample.vue"],
     keyboard: [
       "The layout buttons and the options are the toolbar's Layout and Layout options groups: one Tab stop each, Left/Right move within a group, Home/End to its ends.",
-      "useRovingGroups(root, selector) gives an app's own toolbar the same roving focus per group.",
+      "useRovingGroups(root, selector) gives an app's own toolbar the same roving focus per group; a text field or select in a group is a Tab stop of its own.",
     ],
     a11y: [
       "Each layout is a toggle button with aria-pressed; the card size is a named select (Card size).",
@@ -322,7 +322,7 @@ const entries: readonly DemoPage[] = [
     exports: ["UiListPaging"],
     examples: ["ListTableExample.vue", "ListThemeExample.vue"],
     keyboard: [
-      "The scroll box is a labelled region in the tab order, so arrow keys scroll it; j and k keep the focused row in view.",
+      "The scroll box is a labelled region in the tab order: Left and Right arrows scroll it sideways; Up and Down, like j and k, move the row focus and keep the focused row in view.",
       "A resize handle is a focusable separator: Left and Right change the width by 10 px (Shift: 50), Home and End go to the limits, Delete back to automatic.",
       "The details button and the actions menu are native buttons and a disclosure; Escape closes the menu and returns focus to its button.",
     ],
@@ -340,7 +340,7 @@ const entries: readonly DemoPage[] = [
       "A sticky table over 10 000 rows from a local in-memory source, with a search, a status filter and two quick filters: only the rows in view render (virtual rows), so it scrolls smoothly and a filter change re-renders fast. The page shows a pattern, not an export: just q-perf measures it (e2e/list-perf.perf.ts).",
     exports: [],
     examples: ["ListPerformanceExample.vue"],
-    keyboard: ["Same as the table on the UiListView table features page: the scroll box is in the tab order and the arrow keys scroll it."],
+    keyboard: ["Same as the table on the UiListView table features page: the scroll box is in the tab order, Left and Right arrows scroll it sideways and Up and Down move the row focus."],
     a11y: ["Only the rows in view are in the DOM; the table keeps aria-rowcount (all rows plus the header) and each row its aria-rowindex."],
   },
   {
@@ -414,7 +414,7 @@ const entries: readonly DemoPage[] = [
     advanced: ["activeNavGroupId", "activeNavParentId", "rollUpBadges", "navTabs", "capBadge", "pathOf", "useRailMode", "normalizeMode"],
     examples: ["NavExample.vue"],
     keyboard: [
-      "Tab reaches each group button and link; Up/Down/Home/End move between links.",
+      "The menu is one Tab stop (the last focused entry, else the current one, else the first); Up/Down/Home/End move between group buttons and links.",
       "In the phone drawer Esc closes it and focus returns to the control that opened it.",
     ],
     a11y: [
@@ -544,7 +544,7 @@ const entries: readonly DemoPage[] = [
     ],
     examples: ["ThemeExample.vue"],
     keyboard: [
-      "Menu (default): Tab to the icon button; Enter, Space or ArrowDown opens the menu (ArrowUp opens on the last item) and focuses the current one; Arrow keys, Home and End move, a letter jumps; Enter or Space picks and returns focus; Esc closes and returns focus; Tab or a click outside closes.",
+      "Menu (default): Tab to the icon button; Enter or Space opens the menu on the current item, ArrowDown on the first, ArrowUp on the last; Arrow keys, Home and End move, a letter jumps; Enter or Space picks and returns focus; Esc closes and returns focus; Tab or a click outside closes.",
       "Segmented: Tab reaches the group once; Arrow keys move between light, dark and system and select the option.",
     ],
     a11y: [
@@ -552,6 +552,49 @@ const entries: readonly DemoPage[] = [
       "Segmented: a fieldset with a legend and native radio buttons, filled with a check when chosen and neutral otherwise (never only the accent colour); icon only below 30rem, the text stays as the name.",
       "Targets are at least 40 px (44 px on coarse pointers), focus is visible, motion respects prefers-reduced-motion; colours come from --ui-choice-* tokens with Canvas/CanvasText fallbacks.",
       "The head script sets data-theme and color-scheme before the first paint, so there is no flash; `system` follows the OS live.",
+    ],
+  },
+  {
+    slug: "appearance-panel",
+    group: "App shell",
+    title: "UiAppearancePanel",
+    summary:
+      "The \"Appearance\" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts.",
+    exports: [
+      "UiAppearancePanel",
+      "appearanceInitScript",
+      "applyAppearance",
+      "DEFAULT_APPEARANCE",
+      "prefersNativeContextMenu",
+      "readAppearance",
+      "UI_FONT_SIZES",
+      "UI_FONTS",
+      "watchStoredAppearance",
+      "writeAppearance",
+      "APPEARANCE_TEXT",
+    ],
+    advanced: [
+      "appearanceInitScript",
+      "applyAppearance",
+      "DEFAULT_APPEARANCE",
+      "prefersNativeContextMenu",
+      "readAppearance",
+      "UI_FONT_SIZES",
+      "UI_FONTS",
+      "watchStoredAppearance",
+      "writeAppearance",
+      "APPEARANCE_TEXT",
+    ],
+    examples: ["AppearancePanelExample.vue"],
+    keyboard: [
+      "Tab: the theme panel's controls, with the Font and Font size selects after the contrast group, then the Advanced settings button.",
+      "Enter or Space opens Advanced settings; Tab then reaches the three checkboxes and the app's own controls.",
+    ],
+    a11y: [
+      "Font and font size are labelled native selects; the size hint is the select's description.",
+      "The toggles are native checkboxes in a fieldset with a legend; a collapsed section is inert.",
+      "Font size scales the root font, so rem sizes follow it; reduce motion stops animations and transitions.",
+      "Turning the app's right-click menus off leaves the browser's menu on right click, long press and Shift+F10; the visible more button still opens the app's menu.",
     ],
   },
   {
@@ -792,7 +835,7 @@ const entries: readonly DemoPage[] = [
       "A disclosure (aria-expanded, aria-controls) over a labelled group, not an ARIA menu: the panel holds the two compact switchers (menu buttons that open in the flow of the panel) and buttons.",
       "The update dot is decorative; the button's name says 'Update available' in words.",
       "The access summary shows group chips and an 'N permissions' button (aria-expanded) that discloses the list; Help rows (shortcuts, about, report) show only when their event has a handler.",
-      "Customize: props (name, email, role, avatarUrl, locales, themeSwitch, page/server/api, signOutLabel, access, placement, compact, shortcutsKeys), events shortcuts, about, report, slots account and footer, CSS variables --ui-usermenu-width, --ui-usermenu-avatar, --ui-usermenu-dot.",
+      "Customize: props (name, email, role, avatarUrl, locales, themeSwitch, page/server/api, signOutLabel, showSignOut, showName, access, placement, compact, shortcutsKeys), events shortcuts, about, report, slots account and footer, CSS variables --ui-usermenu-width, --ui-usermenu-avatar, --ui-usermenu-dot.",
       "placement='menu' (set by UiAppShell userPlacement='menu') shows the name beside the avatar and opens the panel upward.",
       "On a phone the panel spans the width under the bar; on a large screen it is --ui-usermenu-width (22rem).",
     ],
@@ -1447,7 +1490,7 @@ const entries: readonly DemoPage[] = [
     exports: ["UiQuadrantBoard", "useQuadrantItems"],
     examples: ["QuadrantBoardExample.vue", "ListQuadrantsExample.vue"],
     keyboard: [
-      "Tab reaches each done checkbox, the Move to buttons and Add task; Enter or Space activates. Dragging is only a shortcut.",
+      "Tab reaches each done checkbox, the Move to buttons and Add task; Space ticks a checkbox, Enter or Space activates a button. Dragging is only a shortcut.",
       "With add-title, Add task opens a title field: Enter adds (emits create), Escape cancels; both return focus to Add task.",
       "Second example: a list with an app view (definition.views) named Quadrants in the toolbar's layout group.",
       "Its Details layout (pane: true) is the table with a pane beside it; a row click shows that row there, and under 820 px List and Details are two toggle buttons. The layout is in the URL (urlView, ?layout=).",
@@ -1713,7 +1756,10 @@ const entries: readonly DemoPage[] = [
       "Esc closes only the top dialog, including a persistent one (its owner can ask first).",
       "Closing a dialog returns focus to the element that opened it, which can be inside the dialog below.",
     ],
-    a11y: ["Focus is trapped by the top dialog (v-dialog); the page and the dialogs below stay behind it."],
+    a11y: [
+      "Focus is trapped by the top dialog (v-dialog); the page and the dialogs below stay behind it.",
+      'A hand-made modal carries aria-modal="true" to stay live, and keeps its own focus (in, on Tab, back).',
+    ],
   },
   {
     slug: "list-helpers",

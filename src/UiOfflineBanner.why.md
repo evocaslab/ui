@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: A WAI-ARIA status region
   keyboard: Nothing to focus; it has no controls of its own
-consumers: []
+consumers:
+  - demo/examples/ErrorPagesExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

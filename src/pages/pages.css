@@ -36,7 +36,7 @@
 .ui-page__sections a { display: flex; align-items: center; min-height: 44px; padding: 0.5rem 0.75rem; box-sizing: border-box; overflow-wrap: anywhere; color: inherit; text-decoration: none; border-radius: 6px; }
 .ui-page__cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 @media (min-width: 1000px) { .ui-page__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.ui-settings-card { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; box-sizing: border-box; padding: 1rem; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: var(--ui-card-radius, 8px); }
+.ui-settings-card { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; box-sizing: border-box; --ui-card-padding: 1rem; padding: var(--ui-card-padding); border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: var(--ui-card-radius, 8px); }
 .ui-settings-card--wide { grid-column: 1 / -1; }
 .ui-settings-card__title { margin: 0; font-size: 1rem; }
 .ui-settings-card__note { margin: 0; font-size: 0.875rem; color: var(--ui-muted, color-mix(in srgb, currentColor 80%, Canvas)); }
@@ -45,7 +45,7 @@
 .ui-settings-card__status, .ui-settings-card__error { margin: 0; font-size: 0.875rem; }
 .ui-settings-card__error { font-weight: 600; }
 .ui-settings-card__save, .ui-settings-card__undo { min-height: 44px; min-width: 44px; }
-.ui-settings-card__save { padding: 0 1rem; border: 1px solid var(--ui-primary, ButtonBorder); border-radius: var(--ui-button-radius, 4px); background: var(--ui-primary, ButtonFace); color: var(--ui-on-primary, ButtonText); font: inherit; font-weight: 500; cursor: pointer; }
+.ui-settings-card__save { padding: 0 1rem; border: 1px solid var(--ui-primary, ButtonBorder); border-radius: max(var(--ui-inner-radius-min, 0.25rem), calc(var(--ui-card-radius, 8px) - var(--ui-card-padding, 1rem) - var(--ui-card-border-width, 1px))); background: var(--ui-primary, ButtonFace); color: var(--ui-on-primary, ButtonText); font: inherit; font-weight: 500; cursor: pointer; }
 .ui-settings-card__save:disabled { opacity: 0.6; cursor: default; }
 .ui-page__sections a:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 .ui-page__section { padding-block-end: 1.5rem; scroll-margin-block-start: 1rem; }

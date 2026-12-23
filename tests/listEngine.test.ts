@@ -188,6 +188,8 @@ describe("keys", () => {
   it("maps j k x / Enter", () => {
     expect(press("j")).toBe("next");
     expect(press("k")).toBe("previous");
+    expect(press("ArrowDown")).toBe("next");
+    expect(press("ArrowUp")).toBe("previous");
     expect(press("x")).toBe("toggle");
     expect(press("/")).toBe("search");
     expect(press("Escape")).toBe("clear");
@@ -199,10 +201,14 @@ describe("keys", () => {
     expect(press("j", {}, document.createElement("input"))).toBeNull();
     expect(press("j", { ctrlKey: true })).toBeNull();
     expect(press("Enter", {}, document.createElement("button"))).toBeNull();
+    expect(press("Enter", {}, document.createElement("a"))).toBeNull();
+    expect(press("j", {}, document.createElement("textarea"))).toBeNull();
+    expect(press("j", { altKey: true })).toBeNull();
+    expect(press("j", { metaKey: true })).toBeNull();
   });
 });
 
-async function mountList(url: string, rows: Task[], total = rows.length) {
+async function mountList(url: string, rows: Task[], total = rows.length, onSearch?: () => void) {
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: { render: () => null } }] });
   await router.push(url);
   const open = vi.fn();
@@ -212,7 +218,7 @@ async function mountList(url: string, rows: Task[], total = rows.length) {
   let list!: List<Task>;
   const Host = defineComponent({
     setup() {
-      list = useList(definition, { rows: data, total: ref(total), loading, error }, { onOpen: open });
+      list = useList(definition, { rows: data, total: ref(total), loading, error }, { onOpen: open, ...(onSearch && { onSearch }) });
       return () => h("div");
     },
   });
@@ -275,8 +281,9 @@ describe("useList", () => {
     expect(list.selection.any.value).toBe(false);
   });
 
-  it("moves with j and k, selects with x and opens with Enter", async () => {
-    const { list, open } = await mountList("/", tasks);
+  it("moves with j and k, selects with x, opens with Enter and searches with /", async () => {
+    const search = vi.fn();
+    const { list, open } = await mountList("/", tasks, tasks.length, search);
     const press = (key: string) => list.onKeydown(new KeyboardEvent("keydown", { key, cancelable: true }));
     press("j");
     expect(list.focusedId.value).toBe("1");
@@ -289,6 +296,12 @@ describe("useList", () => {
     expect(open).toHaveBeenCalledWith(tasks[1]);
     press("k");
     expect(list.focusedId.value).toBe("1");
+    press("ArrowDown");
+    expect(list.focusedId.value).toBe("2");
+    press("ArrowUp");
+    expect(list.focusedId.value).toBe("1");
+    press("/");
+    expect(search).toHaveBeenCalledOnce();
   });
 
   it("applies a saved view from the first page and offers only the row actions that apply", async () => {

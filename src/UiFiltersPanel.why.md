@@ -24,7 +24,8 @@ requirements:
 a11y:
   pattern: Native details disclosure with fieldsets; a bottom sheet under 600 px
   keyboard: Enter or Space opens it; Tab moves through the fields; Escape closes it
-consumers: ["a consumer app"]
+consumers:
+  - UiListToolbar
 static_twin: none
 alternatives_rejected:
   - { option: keeping a consumer app's local patched toolbar, reason: the fix belongs in the shared parts }

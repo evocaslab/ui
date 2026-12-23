@@ -16,7 +16,8 @@ requirements:
 a11y:
   pattern: "fieldset with legend, toggle buttons with aria-pressed"
   keyboard: "every swatch and the none button are in the Tab order; Enter or Space picks; the picker and hex field are native inputs"
-consumers: ["a consumer app"]
+consumers:
+  - demo/examples/DateColorFieldsExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []

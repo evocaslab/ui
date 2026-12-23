@@ -146,6 +146,61 @@ describe("modal stack", () => {
     already.remove();
   });
 
+  it("keeps a hand-made aria-modal modal live, and the page beside it inert", async () => {
+    const page = document.createElement("div");
+    const handMade = document.createElement("div");
+    handMade.setAttribute("role", "dialog");
+    handMade.setAttribute("aria-modal", "true");
+    const wrapped = document.createElement("div");
+    const nested = document.createElement("div");
+    nested.setAttribute("aria-modal", "true");
+    const beside = document.createElement("div");
+    wrapped.append(nested, beside);
+    document.body.append(page, handMade, wrapped);
+    const open = ref(false);
+    mountAttached(
+      defineComponent({
+        setup() {
+          useModalStack(open);
+          return () => h("div");
+        },
+      }),
+    );
+    open.value = true;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect([page, handMade, wrapped, nested, beside].map((node) => node.hasAttribute("inert"))).toEqual([true, false, false, false, true]);
+    open.value = false;
+    await nextTick();
+    for (const node of [page, handMade, wrapped]) node.remove();
+  });
+
+  it("leaves the scrim and the other overlays of an aria-modal v-dialog live", async () => {
+    const overlays = document.createElement("div");
+    overlays.className = "v-overlay-container";
+    const scrim = document.createElement("div");
+    const content = document.createElement("div");
+    content.setAttribute("aria-modal", "true");
+    const dialog = document.createElement("div");
+    dialog.append(scrim, content);
+    overlays.append(dialog);
+    document.body.append(overlays);
+    const open = ref(false);
+    mountAttached(
+      defineComponent({
+        setup() {
+          useModalStack(open);
+          return () => h("div");
+        },
+      }),
+    );
+    open.value = true;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(scrim.hasAttribute("inert")).toBe(false);
+    open.value = false;
+    await nextTick();
+    overlays.remove();
+  });
+
   it("leaves a dialog that is not persistent to v-dialog's own Esc, which also closes it", async () => {
     const open = ref(true);
     mountAttached(

@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const LIMIT = 80;
+const LIMIT = 78;
 
 function styleFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -27,6 +27,6 @@ function literalRadii(css: string): string[] {
 describe("literal border radii", () => {
   it("do not grow past the recorded count", () => {
     const found = styleFiles(resolve(process.cwd(), "src")).flatMap((file) => literalRadii(readFileSync(file, "utf8")));
-    expect(found.length).toBeLessThanOrEqual(LIMIT);
+    expect(found.length, `${String(found.length)} literal radii, limit ${String(LIMIT)}: use var(--ui-*-radius) or the nested pattern`).toBeLessThanOrEqual(LIMIT);
   });
 });

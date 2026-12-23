@@ -31,11 +31,10 @@ All 77 pages pass both checks, in light and dark, after the fixes below.
   `B-261205-a11y-about-dialog-landmarks` lands.
 - `list-table` has hundreds of row buttons; its Tab walk stops at 600 presses, so the "every control is reached" part is
   not asserted there (the focus rings still are).
-- Partly automated: that each key named in a page's registry `keyboard` note does what it says. The walk proves Tab
-  order, visible focus, and Escape with focus return; `e2e/a11y-keys.spec.ts` asserts the keys of the lines listed in
-  `e2e/a11yKeys.ts` (collapsible, tabs, quantity-field, banner so far), and `tests/a11yKeysTable.test.ts` fails when
-  that table names a line that is gone or the count of key-naming lines without an assertion (110) grows. The rest is
-  tracked in `B-261205-a11y-registry-keys-walk`.
+- Automated: that each key named in a page's registry `keyboard` note does what it says. The walk proves Tab order,
+  visible focus, and Escape with focus return; the `e2e/a11y-keys*.spec.ts` files assert the keys of the lines listed in
+  `e2e/a11yKeys.ts` (some lines name a Vitest file instead), and `tests/a11yKeysTable.test.ts` fails when that table
+  names a line that is gone or a key-naming line has no assertion.
 - Error and busy states are reached only where a page's buttons open them as an overlay; a page that shows them inline is
   covered by the first-state run of `e2e/axe.spec.ts`.
 

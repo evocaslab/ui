@@ -42,7 +42,8 @@ requirements:
 a11y:
   pattern: Named region of native radio groups, per-scheme sections and colour inputs with a polite warning
   keyboard: Tab reaches each radio group once, arrows choose; Tab moves between the other controls
-consumers: []
+consumers:
+  - demo/examples/ThemePanelExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: applying any custom colour as typed, reason: "text could become unreadable, so it is applied only when it reads at WCAG AA (or AAA in strong contrast)" }

@@ -30,7 +30,9 @@ requirements:
 a11y:
   pattern: "button plus hidden file input; drop and paste are never the only way"
   keyboard: "Tab to the button, Enter or Space opens the picker"
-consumers: ["a consumer app"]
+consumers:
+  - UiImportDialog
+  - demo/examples/FileInputExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: "a drop zone as the only control", reason: "drop zones are not keyboard or screen reader operable" }

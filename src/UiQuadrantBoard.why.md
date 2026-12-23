@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: Labelled groups with move buttons and checkboxes
   keyboard: Tab to checkboxes, Move to buttons and Add task; Enter adds and Escape cancels in the title field
-consumers: []
+consumers:
+  - demo/examples/QuadrantBoardExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: drag and drop as the only way to move, reason: no complete keyboard path }

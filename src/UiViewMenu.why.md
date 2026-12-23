@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: Two named groups of toggle buttons and selects, in a native details disclosure when narrow
   keyboard: Tab or arrow keys inside a toolbar group; Enter or Space presses a button or opens the menu
-consumers: ["a consumer app"]
+consumers:
+  - UiListToolbar
 static_twin: none
 alternatives_rejected:
   - { option: keeping a consumer app's local patched toolbar, reason: the fix belongs in the shared parts }

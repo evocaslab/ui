@@ -22,7 +22,7 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG modal dialog wrapping `UiTotpSetup` in `bare` mode
   keyboard: Enter or Ctrl+Enter submits a six-digit code, Esc closes and emits `cancel` unless `busy`
-consumers: [a consumer app]
+consumers: [demo/examples/TotpReplaceExample.vue]
 static_twin: none
 alternatives_rejected:
   - { option: calling the replace API inside the dialog, reason: "only the app owns its API routes, step-up tokens and error messages" }

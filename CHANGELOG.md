@@ -7,17 +7,82 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ## [Unreleased]
 
 ## [0.74.0] - 2026-12-22
+### Fixed
+
+- `UiListView`: a long list with rows of uneven height no longer freezes the page while scrolling (the row-height
+  estimate could flip between two values without end).
+
+### Added
+
+- `UiAppearancePanel`: theme, contrast, font and font size, plus collapsed Advanced settings (reduce motion, the app's
+  right-click menus, a screen reader hint, an `advanced` slot); `watchStoredAppearance` and `appearanceInitScript` paint
+  the choice. With the app's menus off, `useContextActions` / `UiContextActions` leave the browser's menu alone.
+  `UiThemePanel` has a `basics` slot. `theme-init.js` paints the new fields too, and `<ui-appearance>` Reset clears them.
+- `UiUserMenu` `showSignOut` (default `true`; `false` leaves Sign out out, for an app without a session) and `showName`
+  (the name next to the avatar in the bar, cut with an ellipsis). `UiNav` entries take `description`: the link's tooltip
+  (in the icon rail "Label: description") and its accessible description. `UiAppShell` `menuBadge` (a count or `true` for a
+  dot) and `menuBadgeLabel` mark the phone menu button for waiting counts, announced in the button's name.
+- `UiToastHistory`: an `icon` prop shows the button as a bell without text (same accessible name), and below 600 px the
+  popover spans the screen instead of running off it.
+- Static layer: `<ui-appearance>` (opt-in `static/appearance.js` and `appearance.css`) with mode, contrast, font size,
+  reduced motion and reset. Mode and contrast are one choice with `useTheme` and `UiThemePanel`; `theme-init.js` paints
+  all of them first. A panel value that holds only `mode` or `contrast` keeps the brand schemes, and the paint cache now
+  holds both schemes whatever the mode.
+- `@evocaslab/ui/vite`: `buildInfo` can take the version from the last `vX.Y.Z` tag (`versionFromTags`, shown as
+  `0.1.2+170` with commits since) or from an environment variable (`envVersion`, for builds without git).
+
+### Fixed
+
+- `focusFirstError` (so `UiFormDialog` and `UiAuthCard`) focuses a failing Vuetify field that has a `name`; before, a
+  submit with errors left the focus where it was.
+- The phone drawers of `UiAppShell` and `UiNavDrawer` take the focus again when opened from the keyboard: the panel is
+  visible at once on the way in (only closing animates its visibility), so the first entry can be focused.
+- Static language picker: a stored choice no longer changes `<html lang>` and `dir` on a page of a multi-page site,
+  where the choices are links to other pages.
+- `UiStepUpDialog` with several methods: the focus starts in the password or code field, not on the method choice.
+- `UiProblemReport`: Escape no longer closes the dialog while the report is being sent.
+- `UiListToolbar` / `useRovingGroups`: the Filters button and the rest of the find group are reachable by keyboard. A
+  text field or select keeps its arrows, so it is now a Tab stop of its own, beside the group's stop for the other
+  controls (the sort "Add sort level" select too).
+- `useModalStack`: a hand-made modal with `aria-modal="true"` is no longer made `inert` while a modal is open.
 
 ### Changed
 
+- `UiRefreshButton`: the "Updated …" text is a `<time datetime>` element whose `title` gives the full date and time.
+- `UiVersionInfo`, `UiAboutPanel` and `UiAboutDialog`: a `date` that is an ISO date-time now shows as local time
+  with the zone name and its age (the copied diagnostics carry the zone too); new `timeZone` prop. Other text is
+  shown as before.
+- Buttons inside a list card and the settings card save button take the concentric corner radius; the list card takes
+  `--ui-card-radius`. __Migration__: the save button no longer reads `--ui-button-radius`.
+- Colour tokens have two layers: 11-step OKLCH scales (`--ui-neutral-*`, `--ui-brand-*`, `--ui-red-*`, 50 to 950) and the
+  semantic names as aliases of a step. The visible colours of the semantic names are the same (focus and light
+  `on-primary` move by at most one 8-bit unit); `tokens.json` adds a `scale` group.
+  __Migration__: script that reads a colour token with `getComputedStyle` now gets an `oklch()` value, not hex; take the
+  hex from `tokens.json`.
+- New token `--ui-danger`: errors, error borders and error banners read it, so in the dark theme they turn light red
+  (the old `#b3261e` failed WCAG AA there). An app's own `--ui-danger` still wins.
 - `ThemePanelValue` is now `v2`: `{ mode, contrast, light, dark }`, where each scheme holds `preset`, `background`,
   `foreground` and `accent`. The default storage key is `ui.theme-panel.v2`; a stored `v1` choice is read and migrated.
   __Migration__: code that reads or builds the value uses the scheme blocks (`value.dark.accent`, not `value.accent`);
   an app that passes its own `storageName` keeps it (old values under it are migrated), and one that hard-codes
   `ui.theme-panel.v1` drops that argument.
 
+### Fixed
+
+- Spacing and alignment faults found on the demo pages: the date and time parts of `UiDateTimeField` no longer touch;
+  segmented choices without icons (`UiLanguageSwitch`) keep their text on a narrow screen instead of going blank;
+  Layout and Layout options are two toolbar groups with a gap on a wide screen, and `UiViewMenu` used outside a list
+  toolbar keeps its gaps; an extra link on `UiErrorPage` sits on the buttons' centre line; "Got it" in `UiWhatsNew`
+  has space above it; the version flag no longer breaks across two lines. In the demo, the plain-button style no
+  longer reaches any button with a `ui-` class.
+- `UiBusyOverlay`: the label has a solid backing, so it stays readable over a line of content on a short region.
+- `UiAuditLog`: a time stays on one line on a phone instead of breaking one word per line.
+
 ### Added
 
+- Nested radii (B-261201-ui-nested-radius-tokens, slice 2): tokens `--ui-inner-radius-min`, `--ui-card-padding` and
+  `--ui-card-border-width`; the `UiCollapsible` card header and the confirm dialog buttons take the concentric radius
+  (the dialog buttons now sit on the 0.25rem floor); `DESIGN.md` names the pattern; the demo shows tight and roomy padding.
 - `UiTotpReplaceDialog`: dialog to replace the active authenticator app in one step without removing the old one first
   (`UiFormDialog` + `UiTotpSetup` in `bare` mode); emits `submit` (6 digits) and `cancel` once on Cancel, Esc or
   close, and states that the current authenticator keeps working until confirmed.
@@ -81,6 +146,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `copyText` / `UiCopyButton`: the plain-http textarea fallback now copies from a button inside a modal `<dialog>` (the
+  textarea goes into the dialog, since everything outside a modal is inert).
+- List bulk-action bar (`UiListToolbar`, rows selected): its buttons are 40 px like the toolbar's controls (were 36 px), and
+  the bar takes the toolbar groups' 8 px corners and softer border.
 - List toolbar: a selected layout button (`Cards`) and the disabled default-view star of Saved views no longer lose their
   text colour to an app's own `button:disabled` / `button[aria-pressed]` rule (near-black on a dark ground, or an invisible
   star); both keep the page's text colour, a disabled `.ui-list__btn` is dimmed by `--ui-list-disabled-opacity` (default

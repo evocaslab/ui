@@ -24,7 +24,19 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG modal dialog (title as the dialog label)
   keyboard: The full-screen and close buttons are reached with Tab and pressed with Enter or Space; dragging is pointer only and only repositions
-consumers: ["a consumer app"]
+consumers:
+  - DiscardDialog
+  - MovableDialog
+  - UiAboutDialog
+  - UiCommandPalette
+  - UiConfirmDialog
+  - UiDetailsDialog
+  - UiFormDialog
+  - UiImportDialog
+  - UiManageViewsDialog
+  - UiPageHelp
+  - UiProblemReport
+  - UiShortcutsHelp
 static_twin: none
 alternatives_rejected: []
 sources:

@@ -17,7 +17,7 @@ const text = useShellText();
 <template>
   <div class="ui-busy" :aria-busy="busy">
     <div :inert="busy ? true : undefined"><slot /></div>
-    <div v-if="busy" class="ui-busy__cover" aria-hidden="true">{{ label ?? text.working }}</div>
+    <div v-if="busy" class="ui-busy__cover" aria-hidden="true"><span class="ui-busy__label">{{ label ?? text.working }}</span></div>
     <div class="ui-sr" role="status">{{ busy ? (label ?? text.working) : "" }}</div>
   </div>
 </template>

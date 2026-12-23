@@ -38,7 +38,23 @@ SMOKE: Final[dict[str, str]] = {
 
 # Suites that open every demo page: never picked by a path at the landing. They run on main, nightly and in `full`.
 SLOW: Final[frozenset[str]] = frozenset(
-    {"a11y-audit", "a11y-keys", "axe", "forced-colors", "phone-width", "reduced-motion", "visual", "worst-case"},
+    {
+        "a11y-audit",
+        "a11y-keys",
+        "a11y-keys-account",
+        "a11y-keys-data",
+        "a11y-keys-dialogs",
+        "a11y-keys-forms",
+        "a11y-keys-lists",
+        "a11y-keys-shell",
+        "a11y-keys-status",
+        "axe",
+        "forced-colors",
+        "phone-width",
+        "reduced-motion",
+        "visual",
+        "worst-case",
+    },
 )
 
 # Changed path (regex) to the specs that look at it.
@@ -48,6 +64,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (
         r"^src/(lists/|UiList|UiDataTable|UiFiltersPanel|UiSavedViewsMenu|UiManageViewsDialog|UiColumnsMenu|UiViewMenu)",
         (
+            "list-bulk-bar",
             "manage-views",
             "list-phone",
             "list-toolbar",
@@ -65,6 +82,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
         ("app-shell", "shell-footer-inside", "shell-matrix", "user-panel"),
     ),
     (r"^src/(dialogs/|dialog|\w*Dialog)", ("dialog-action-row", "dialog-fit", "form-dialog-actions", "native-dialog")),
+    (r"^src/(shell/clipboard|UiCopyButton)", ("copy-fallback-modal",)),
     (r"^src/UiDate", ("date-calendar",)),
     (r"^src/(forms/|UiTextField|UiSelectField)", ("field-button-row", "filled-label-contrast", "select-field")),
     (r"^src/(UiMultiSelectField|UiNumberField|forms/(multiSelect|number|useField))", ("form-controls",)),
@@ -72,12 +90,16 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/UiQuantityField", ("quantity-field",)),
     (r"^src/(map/|UiMap|UiPointPicker|UiAddressSearch|forms/addressSearch)|^demo/data/tiles", ("map-picker",)),
     (r"^src/(UiHelpHint|helpHint|helpMedia)", ("help-hint-media",)),
+    (r"^src/(UiAuditLog|auditLog)", ("audit-log-phone",)),
     (r"^src/(UiPin|pin)", ("pins-phone",)),
     (r"^src/UiZoomBox", ("zoom-box",)),
     (r"^src/(UiContext|contextActions)", ("context-actions",)),
+    (r"^src/(UiAppearance|UiThemePanel|UiContext|contextActions|theme/appearance)", ("appearance",)),
     (r"^src/(UiCollapsible|collapsible)", ("collapsible-align",)),
     (r"^demo/(highlight|src/CodeBlock)", ("code-highlight",)),
     (r"^demo/(src/|registry|search|catalog)", ("docs-nav", "site-header", "example-popups")),
+    (r"^demo/(src/App\.vue|examples/(FieldRules|ListEngine|Theme|UrlState)Example)", ("demo-plain-inputs",)),
+    (r"^demo/(src/App|examples/)|^src/(lists/lists|shell/shell|forms/fields|theme/theme)\.css$", ("demo-spacing",)),
 )
 
 # Pages of the slow `visual` suite that show a release's own data (CHANGELOG.md, the package version): a changed path

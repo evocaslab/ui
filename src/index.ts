@@ -243,6 +243,21 @@ export { DEFAULT_THEME_TEXT, uiThemeConfigKey, useThemeText } from "./theme/them
 export type { ThemeConfig, ThemeText } from "./theme/themeText";
 export { default as UiThemeSwitch } from "./UiThemeSwitch.vue";
 export { default as UiThemePanel } from "./UiThemePanel.vue";
+export { default as UiAppearancePanel } from "./UiAppearancePanel.vue";
+export {
+  appearanceInitScript,
+  applyAppearance,
+  DEFAULT_APPEARANCE,
+  prefersNativeContextMenu,
+  readAppearance,
+  UI_FONT_SIZES,
+  UI_FONTS,
+  watchStoredAppearance,
+  writeAppearance,
+} from "./theme/appearanceState";
+export type { AppearanceValue, UiFont } from "./theme/appearanceState";
+export { APPEARANCE_TEXT } from "./theme/appearanceText";
+export type { AppearanceText } from "./theme/appearanceText";
 export { AAA_TEXT, checkContrast, contrastRatio, nearestPassing } from "./theme/themeColors";
 export type { ContrastCheck } from "./theme/themeColors";
 export {

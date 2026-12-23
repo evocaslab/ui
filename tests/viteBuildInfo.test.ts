@@ -68,6 +68,31 @@ describe("readBuildInfo", () => {
     writeFileSync(join(dir, "other.json"), "{}");
     expect(readBuildInfo({ root: dir, packageJson: join(dir, "other.json"), env: {} }).version).toBe("0.0.0");
   });
+
+  it("with versionFromTags shows the release tag, not the stale package version", () => {
+    const git = (...args: string[]): string =>
+      execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "tag.gpgSign=false", ...args], {
+        cwd: dir,
+        encoding: "utf-8",
+      });
+    const version = (): string => readBuildInfo({ root: dir, env: {}, versionFromTags: true }).version;
+    git("init", "-q");
+    git("add", "package.json");
+    git("commit", "-q", "-m", "init");
+    expect(version()).toBe("1.2.3"); // no tag yet
+    git("tag", "v1.4.0");
+    expect(version()).toBe("1.4.0");
+    git("commit", "-q", "--allow-empty", "-m", "more");
+    git("tag", "part-v9.0.0"); // another part's tag does not count
+    expect(version()).toBe("1.4.0+1");
+    expect(readBuildInfo({ root: dir, env: {} }).version).toBe("1.2.3"); // opt-in
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ version: "1.5.0" }));
+    expect(version()).toBe("1.5.0"); // prepared release, not tagged yet
+  });
+
+  it("takes the version from the first set env variable", () => {
+    expect(readBuildInfo({ root: dir, env: { V: " 2.0.0+4 " }, envVersion: ["NONE", "V"] }).version).toBe("2.0.0+4");
+  });
 });
 
 describe("build.json", () => {

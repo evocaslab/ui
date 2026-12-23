@@ -77,6 +77,11 @@ watch(
   { immediate: true },
 );
 
+// The persistent dialog asks to close on Escape; while the report is being sent it stays.
+function onDialog(value: boolean): void {
+  if (value || !busy.value) open.value = value;
+}
+
 function focusFirst(): void {
   void nextTick(() => happenedField.value?.$el.querySelector("textarea")?.focus());
 }
@@ -116,7 +121,7 @@ async function send(): Promise<void> {
 </script>
 
 <template>
-  <MovableDialog v-model="open" name="problem-report" :expandable="false" max-width="560" :persistent="busy" @after-enter="focusFirst">
+  <MovableDialog :model-value="open" @update:model-value="onDialog" name="problem-report" :expandable="false" max-width="560" :persistent="busy" @after-enter="focusFirst">
     <v-card data-testid="problem-report">
       <DialogTitle icon="mdi-bug-outline" icon-color="primary">{{ title ?? text.problemTitle }}</DialogTitle>
       <form :aria-busy="busy" novalidate @submit.prevent="send">

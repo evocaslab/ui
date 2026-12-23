@@ -21,7 +21,16 @@ requirements:
 a11y:
   pattern: Toggletip; a tooltip when text only, a named group with aria-expanded on the button when it has media
   keyboard: Focus opens it, Tab reaches the pause button of a long clip, Escape closes it and returns focus
-consumers: []
+consumers:
+  - UiFiltersPanel
+  - UiListView
+  - UiMultiSelectField
+  - UiQuickFilters
+  - UiSelectField
+  - UiSortChips
+  - UiTextField
+  - UiViewMenu
+  - demo/examples/HelpHintExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: a second rich tooltip component, reason: "it would repeat the same open, close and placement rules" }

@@ -33,7 +33,8 @@ requirements:
 a11y:
   pattern: Text name beside a decorative logo; the environment is text, not only colour
   keyboard: Not focusable; wrap it in your own home link
-consumers: []
+consumers:
+  - demo/examples/BrandExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []

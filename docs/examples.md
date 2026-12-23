@@ -18,6 +18,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle`, `PAGE_TEXT_UK` |
 | [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard` |
 | [UiThemeSwitch, useTheme](#uithemeswitch-usetheme) | Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script. | `UiThemeSwitch`, `useTheme`, `themeInitScript` |
+| [UiAppearancePanel](#uiappearancepanel) | The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts. | `UiAppearancePanel` |
 | [UiThemePanel](#uithemepanel) | The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage. | `UiThemePanel` |
 | [UiLanguageSwitch, useLocale](#uilanguageswitch-uselocale) | Pick the language: the stored choice, else the best browser match (uk-UA gives uk), else a fallback; remembered per browser (and per account through save/load) and written to <html lang>. | `UiLanguageSwitch`, `useLocale`, `pickLocale` |
 | [UiTabs, useTabQuery](#uitabs-usetabquery) | Tabs that switch a view of one page (the WAI-ARIA tabs pattern): icon, label and badge per tab, a panel slot per tab, a vertical list under 560 px, and the selected tab kept in the address as ?tab=. | `UiTabs` |
@@ -140,7 +141,7 @@ const added = ref(0);
   <UiCollapsible>
     <template #title>Plain section</template>
     The body stays mounted while collapsed, so typed values survive.
-    <label>Name <input name="name" /></label>
+    <label>Name <input class="demo-input" name="name" /></label>
   </UiCollapsible>
 
   <!-- Variants: card (bordered, tinted header) and link (text-style trigger) -->
@@ -153,6 +154,24 @@ const added = ref(0);
     <template #actions><button type="button" @click="added += 1">Add item</button></template>
     Items added: {{ added }}
   </UiCollapsible>
+
+  <!-- Concentric corners: the inner radius follows the card's padding and stops at --ui-inner-radius-min -->
+  <div
+    v-for="padding in ['0.25rem', '1.5rem']"
+    :key="padding"
+    :style="{ '--ui-card-padding': padding, padding, border: '1px solid currentColor', borderRadius: 'var(--ui-card-radius, 8px)' }"
+  >
+    <div
+      :style="{
+        padding: '0.5rem',
+        background: 'color-mix(in srgb, currentColor 12%, transparent)',
+        borderRadius:
+          'max(var(--ui-inner-radius-min, 0.25rem), calc(var(--ui-card-radius, 8px) - var(--ui-card-padding) - var(--ui-card-border-width, 1px)))',
+      }"
+    >
+      Nested box, {{ padding === "0.25rem" ? "tight" : "roomy" }} padding ({{ padding }})
+    </div>
+  </div>
 
   <!-- Title is a heading (the button sits inside it); the title slot knows the state -->
   <UiCollapsible v-model="open" :heading-level="3">
@@ -313,7 +332,7 @@ Exports: `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId`, `acti
 
 Keyboard:
 
-- Tab reaches each group button and link; Up/Down/Home/End move between links.
+- The menu is one Tab stop (the last focused entry, else the current one, else the first); Up/Down/Home/End move between group buttons and links.
 - In the phone drawer Esc closes it and focus returns to the control that opened it.
 
 Accessibility:
@@ -597,7 +616,7 @@ usePageTitle(title, { suffix: "Demo app" });
     help-key="demo.report"
     @navigate="(crumb) => (where = crumb.to ?? '')"
   >
-    <template #actions><button type="button" @click="title = title + '!'">Rename</button></template>
+    <template #actions><button type="button" style="margin: 0" @click="title = title + '!'">Rename</button></template>
   </UiPageHeader>
   <p>Navigated to: {{ where }}. The browser tab title is now "{{ title }} – Demo app".</p>
   <!-- Ukrainian header and save texts: `app.provide(uiPageConfigKey, { text: PAGE_TEXT_UK })`. -->
@@ -656,7 +675,7 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   <label><input v-model="busy" type="checkbox" /> form is busy</label>
 
   <UiPageList v-if="kind === 'list'" title="Reports" :crumbs="crumbs" :status="noGone()" name="reports" error="The server did not answer." @retry="status = 'ready'">
-    <template #toolbar><input aria-label="Search" placeholder="Search" /></template>
+    <template #toolbar><input class="demo-input" aria-label="Search" placeholder="Search" /></template>
     <ul><li>Report 1</li><li>Report 2</li></ul>
     <template #footer>Showing 2 of 2 reports</template>
   </UiPageList>
@@ -669,7 +688,7 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   </UiPageDetail>
 
   <UiPageForm v-else-if="kind === 'form'" title="Edit report" :crumbs="crumbs" :status="status" :busy="busy" @submit="busy = true" @retry="status = 'ready'">
-    <label>Name <input name="name" /></label>
+    <label>Name <input class="demo-input" name="name" /></label>
     <template #actions-bar="{ busy: working }">
       <button type="button" :disabled="working">Cancel</button>
       <button type="submit" :disabled="working">{{ working ? "Saving" : "Save" }}</button>
@@ -681,7 +700,7 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   </UiPageDashboard>
 
   <UiPageSettings v-else title="Settings" :sections="sections" :status="noGone()" @retry="status = 'ready'">
-    <template #section-profile><label>Display name <input name="display" /></label></template>
+    <template #section-profile><label>Display name <input class="demo-input" name="display" /></label></template>
     <template #section-alerts><label><input type="checkbox" /> Email me</label></template>
   </UiPageSettings>
 </template>
@@ -742,7 +761,7 @@ Exports: `UiThemeSwitch`, `useTheme`, `themeInitScript`, `resolveTheme`, `applyT
 
 Keyboard:
 
-- Menu (default): Tab to the icon button; Enter, Space or ArrowDown opens the menu (ArrowUp opens on the last item) and focuses the current one; Arrow keys, Home and End move, a letter jumps; Enter or Space picks and returns focus; Esc closes and returns focus; Tab or a click outside closes.
+- Menu (default): Tab to the icon button; Enter or Space opens the menu on the current item, ArrowDown on the first, ArrowUp on the last; Arrow keys, Home and End move, a letter jumps; Enter or Space picks and returns focus; Esc closes and returns focus; Tab or a click outside closes.
 - Segmented: Tab reaches the group once; Arrow keys move between light, dark and system and select the option.
 
 Accessibility:
@@ -800,6 +819,50 @@ const theme = useTheme({
       <p v-for="n in 8" :key="n" style="margin: 0.25rem 0">Scrollable item {{ n }} inside {{ mode }} container.</p>
     </section>
   </div>
+</template>
+```
+
+## UiAppearancePanel
+
+The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts.
+
+Exports: `UiAppearancePanel`, `appearanceInitScript`, `applyAppearance`, `DEFAULT_APPEARANCE`, `prefersNativeContextMenu`, `readAppearance`, `UI_FONT_SIZES`, `UI_FONTS`, `watchStoredAppearance`, `writeAppearance`, `APPEARANCE_TEXT`
+
+Keyboard:
+
+- Tab: the theme panel's controls, with the Font and Font size selects after the contrast group, then the Advanced settings button.
+- Enter or Space opens Advanced settings; Tab then reaches the three checkboxes and the app's own controls.
+
+Accessibility:
+
+- Font and font size are labelled native selects; the size hint is the select's description.
+- The toggles are native checkboxes in a fieldset with a legend; a collapsed section is inert.
+- Font size scales the root font, so rem sizes follow it; reduce motion stops animations and transitions.
+- Turning the app's right-click menus off leaves the browser's menu on right click, long press and Shift+F10; the visible more button still opens the app's menu.
+
+`demo/examples/AppearancePanelExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+import { UiAppearancePanel } from "@evocaslab/ui";
+import type { AppearanceValue, ThemePanelDefaults } from "@evocaslab/ui";
+
+// Demo-only: a detached element, so the demo page itself keeps its look. An app omits `root` (it defaults to <html>).
+const stage = document.createElement("div");
+const defaults: ThemePanelDefaults = { preset: "light", accent: "#1D4ED8" };
+const appearance = ref<AppearanceValue>();
+const summary = computed(() => (appearance.value === undefined ? "nothing chosen yet" : JSON.stringify(appearance.value)));
+</script>
+
+<template>
+  <UiAppearancePanel v-model:appearance="appearance" :defaults="defaults" storage-name="demo.theme-panel" :root="stage" style="max-width: 40rem">
+    <template #advanced>
+      <label style="display: flex; align-items: center; gap: 0.5rem; min-height: 44px"><input type="checkbox" /> Show the quota meter</label>
+    </template>
+  </UiAppearancePanel>
+  <p role="status">Chosen: {{ summary }}</p>
 </template>
 ```
 
@@ -989,13 +1052,15 @@ const deepLink = () => startPageTarget({ path: "/", query: { redirect: "/records
 </script>
 
 <template>
-  <UiStartPageSetting
-    v-model="start"
-    label="Start page"
-    hint="The page that opens after login without a link to a record."
-    :choices="choices"
-    :save="save"
-  />
+  <div style="margin-block-end: 0.75rem">
+    <UiStartPageSetting
+      v-model="start"
+      label="Start page"
+      hint="The page that opens after login without a link to a record."
+      :choices="choices"
+      :save="save"
+    />
+  </div>
   <UiSetAsStartPage
     page="calendar"
     :saved="start"
@@ -1346,7 +1411,7 @@ Accessibility:
 - A disclosure (aria-expanded, aria-controls) over a labelled group, not an ARIA menu: the panel holds the two compact switchers (menu buttons that open in the flow of the panel) and buttons.
 - The update dot is decorative; the button's name says 'Update available' in words.
 - The access summary shows group chips and an 'N permissions' button (aria-expanded) that discloses the list; Help rows (shortcuts, about, report) show only when their event has a handler.
-- Customize: props (name, email, role, avatarUrl, locales, themeSwitch, page/server/api, signOutLabel, access, placement, compact, shortcutsKeys), events shortcuts, about, report, slots account and footer, CSS variables --ui-usermenu-width, --ui-usermenu-avatar, --ui-usermenu-dot.
+- Customize: props (name, email, role, avatarUrl, locales, themeSwitch, page/server/api, signOutLabel, showSignOut, showName, access, placement, compact, shortcutsKeys), events shortcuts, about, report, slots account and footer, CSS variables --ui-usermenu-width, --ui-usermenu-avatar, --ui-usermenu-dot.
 - placement='menu' (set by UiAppShell userPlacement='menu') shows the name beside the avatar and opens the panel upward.
 - On a phone the panel spans the width under the bar; on a large screen it is --ui-usermenu-width (22rem).
 
@@ -1545,12 +1610,12 @@ const locked = ref<number | null>(2_000);
   <UiQuantityField data-demo-state="quantity-by-eye" v-model="eggs" label="Eggs" unit="pcs" separator="," />
   <p>{{ eggs === null ? "By eye" : `${fromMilli(eggs, ",")} pcs` }}</p>
   <!-- Two fields share one row and shrink with it: they stay inside a 360 px phone. -->
-  <div style="display: flex; gap: 0.5rem">
+  <div style="display: flex; gap: 0.5rem; margin-block-end: 0.75rem">
     <UiQuantityField v-model="sugar" label="Sugar" unit="g" style="flex: 1" />
     <UiQuantityField v-model="salt" label="Salt" unit="g" style="flex: 1" />
   </div>
   <!-- A disabled field: the input and both buttons are off. -->
-  <UiQuantityField data-demo-state="quantity-disabled" v-model="locked" label="Packs (locked)" unit="pcs" disabled />
+  <UiQuantityField data-demo-state="quantity-disabled" v-model="locked" label="Packs (locked)" unit="pcs" disabled style="margin-block-end: 0.75rem" />
   <!-- The filled look next to Vuetify fields: a long label is cut before the − and + buttons, never under them. -->
   <UiQuantityField v-model="eggs" label="Keep at least this many in the fridge" unit="pcs" variant="filled" />
 </template>
@@ -1719,7 +1784,7 @@ const check = useFieldRules(code, [required, (value) => /^\d{4}$/u.test(value) |
   </v-form>
 
   <p>
-    <label>Door code <input v-model="code" inputmode="numeric" :aria-invalid="check.invalid.value" aria-describedby="door-code-error" @focusout="check.onFocusout" /></label>
+    <label>Door code <input class="demo-input" v-model="code" inputmode="numeric" :aria-invalid="check.invalid.value" aria-describedby="door-code-error" @focusout="check.onFocusout" /></label>
     <span id="door-code-error"> {{ check.error.value }}</span>
     <button type="button" @click="check.validate()">Check</button>
   </p>
@@ -2041,7 +2106,7 @@ onBeforeUnmount(() => timers.forEach((timer) => clearInterval(timer)));
   </UiFileInput>
   <!-- drop-anywhere: a file dropped anywhere on the page is added; `dragging` drives an app's own overlay -->
   <p v-if="dragging" role="status">Drop the files anywhere on the page.</p>
-  <div data-demo-state="file-input-disabled">
+  <div data-demo-state="file-input-disabled" style="margin-block: 1rem">
     <UiFileInput label="Attachments (locked)" hint="Disabled: the picker and the zone do nothing." disabled @add="add" />
   </div>
   <div data-demo-state="file-input-busy">
@@ -2138,9 +2203,11 @@ const accept = () => Promise.resolve();
   <p role="status">{{ out }}</p>
 
   <h2>The pieces on their own</h2>
-  <button type="button" class="ui-btn" @click="part = 'totp'">Authenticator</button>
-  <button type="button" class="ui-btn" @click="part = 'passkey'">Passkey</button>
-  <button type="button" class="ui-btn" @click="part = 'codes'">Recovery codes</button>
+  <p style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+    <button type="button" class="ui-btn" @click="part = 'totp'">Authenticator</button>
+    <button type="button" class="ui-btn" @click="part = 'passkey'">Passkey</button>
+    <button type="button" class="ui-btn" @click="part = 'codes'">Recovery codes</button>
+  </p>
   <UiTotpEnrol v-if="part === 'totp'" :start="secret" :confirm="accept" :error-text="errorText" @enrolled="out = 'Enrolled.'" />
   <UiPasskeyEnrol v-else-if="part === 'passkey'" :options="options" :register="accept" :error-text="errorText" />
   <UiRecoveryCodesStep v-else-if="part === 'codes'" :codes="codes" level="h2" @done="part = undefined" />
@@ -2368,12 +2435,12 @@ onBeforeUnmount(() => clearTimeout(timer));
     <p v-if="restored">Your earlier draft was restored. Reload the page: typed text stays until you close the form.</p>
     <v-text-field v-model="form.name" label="Name" @update:model-value="changed" />
     <v-text-field v-model="form.note" label="Note" @update:model-value="changed" />
-    <v-btn type="submit" color="primary" variant="flat">Save and close</v-btn>
+    <v-btn type="submit" color="primary" variant="flat" class="me-2">Save and close</v-btn>
     <v-btn @click="open = false">Cancel</v-btn>
   </form>
   <p v-else>Closed: the draft is gone.</p>
   <!-- On sign-out call clearFormDrafts() so the next person never sees the last one's work. -->
-  <v-btn variant="text" @click="clearFormDrafts()">Simulate sign-out</v-btn>
+  <div class="mt-2"><v-btn variant="text" @click="clearFormDrafts()">Simulate sign-out</v-btn></div>
 </template>
 ```
 
@@ -2423,7 +2490,7 @@ function save(): void {
     <v-text-field v-model="form.name" label="Name" />
     <v-text-field v-model="form.note" label="Note" />
     <p v-if="guard.dirty.value">Unsaved changes: they are kept as a draft, so a reload brings them back.</p>
-    <v-btn type="submit" color="primary" variant="flat">Save</v-btn>
+    <v-btn type="submit" color="primary" variant="flat" class="me-3">Save</v-btn>
     <router-link to="/theme">Leave this page</router-link>
   </form>
   <DiscardDialog :guard="guard" />
@@ -2533,16 +2600,18 @@ function remove(id: string): void {
 
 <template>
   <UiReadinessNotice :reasons="['The public address is not set, so passkeys cannot be bound to it.']" />
-  <label><input v-model="hasPassword" type="checkbox" /> This account also has a password</label>
+  <p><label><input v-model="hasPassword" type="checkbox" /> This account also has a password</label></p>
   <UiCredentialList :credentials="keys" :methods="[totp]" :other-methods="hasPassword ? 1 : 0" @rename="rename" @remove="remove" @setup-method="setupTotp" @remove-method="removeTotp" />
-  <UiPasskeyEnrolButton @enrol="enrol" />
-  <UiPasskeySignInButton />
-  <!-- The app's own submit button in its own form: Enter submits, the reason line says why the key step is off. -->
-  <form @submit.prevent>
-    <UiPasskeyReason v-slot="{ blocked, describedBy }">
-      <button type="submit" class="ui-btn" :disabled="blocked" :aria-describedby="describedBy">Continue with a passkey</button>
-    </UiPasskeyReason>
-  </form>
+  <div style="display: grid; justify-items: start; gap: 0.75rem; margin-block-start: 0.75rem">
+    <UiPasskeyEnrolButton @enrol="enrol" />
+    <UiPasskeySignInButton />
+    <!-- The app's own submit button in its own form: Enter submits, the reason line says why the key step is off. -->
+    <form @submit.prevent>
+      <UiPasskeyReason v-slot="{ blocked, describedBy }">
+        <button type="submit" class="ui-btn" :disabled="blocked" :aria-describedby="describedBy">Continue with a passkey</button>
+      </UiPasskeyReason>
+    </form>
+  </div>
   <UiStepUpDialog v-model="stepUp" :methods="['password', 'totp', 'passkey']" @password="proved" @totp="proved" @passkey="proved" />
 </template>
 ```
@@ -2578,9 +2647,11 @@ const said = ref("");
 </script>
 
 <template>
-  <UiSecondFactorBanner deadline="2026-12-31" @enrol="said = 'Open the account page.'" />
-  <UiSecondFactorBanner must-enrol />
-  <UiSignInMethodSwitch v-model="method" :methods="['passkey', 'totp', 'recovery']" />
+  <div style="display: grid; gap: 0.75rem">
+    <UiSecondFactorBanner deadline="2026-12-31" @enrol="said = 'Open the account page.'" />
+    <UiSecondFactorBanner must-enrol />
+    <UiSignInMethodSwitch v-model="method" :methods="['passkey', 'totp', 'recovery']" />
+  </div>
   <p role="status">Chosen: {{ method }}. {{ said }}</p>
 </template>
 ```
@@ -2759,7 +2830,7 @@ const done = ref("");
   <!-- `bare`: no form and no button, so it sits inside the host's own form and button. -->
   <form class="ui-totp-bare-host" @submit.prevent="done = `Host form sent ${bareCode}.`">
     <UiTotpSetup v-model:code="bareCode" bare :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" />
-    <button type="submit" class="ui-btn">Verify and continue</button>
+    <button type="submit" class="ui-btn" style="margin-block-start: 0.75rem">Verify and continue</button>
   </form>
 </template>
 ```
@@ -2880,7 +2951,7 @@ const recents = createRecents({ storageKey: "ui-demo-palette-recents" });
   <button type="button" @click="palette = true">Open palette</button>
   <button type="button" @click="help = true">Shortcuts</button>
   <label><input v-model="hasItems" type="checkbox" /> Items exist (shows "Clear the items")</label>
-  <input aria-label="Try typing a / or ? here" placeholder="Typing here does not trigger / or ?" />
+  <input class="demo-input" aria-label="Try typing a / or ? here" placeholder="Typing here does not trigger / or ?" />
   <p>{{ log }}</p>
   <UiCommandPalette v-model="palette" :commands="commands" :recents="recents" />
   <UiShortcutsHelp v-model="help" />
@@ -2990,7 +3061,7 @@ async function publish(): Promise<void> {
     <template #alt><v-btn type="button" prepend-icon="mdi-key-variant">Підтвердити ключем доступу</v-btn></template>
   </UiConfirmDialog>
   <UiConfirmDialog v-model="unsaved" title="Edit note" confirm-label="Save" :guard="leaveEditor" @confirm="answer = 'Note saved.'" @cancel="answer = 'Note discarded.'">
-    <label>Note <input v-model="note" /></label>
+    <label>Note <input class="demo-input" v-model="note" /></label>
   </UiConfirmDialog>
   <UiConfirmDialog
     v-model="caution"
@@ -3015,7 +3086,7 @@ async function publish(): Promise<void> {
     :close-on-confirm="false"
     @confirm="reject"
   >
-    <label>Reason <input v-model="reason" /></label>
+    <label>Reason <input class="demo-input" v-model="reason" /></label>
   </UiConfirmDialog>
 </template>
 ```
@@ -3337,12 +3408,13 @@ Keyboard:
 Accessibility:
 
 - Focus is trapped by the top dialog (v-dialog); the page and the dialogs below stay behind it.
+- A hand-made modal carries aria-modal="true" to stay live, and keeps its own focus (in, on Tab, back).
 
 `demo/examples/ModalStackExample.vue`
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, useTemplateRef, watch } from "vue";
 import { DialogTitle, MovableDialog, useModalStack } from "@evocaslab/ui";
 
 const outer = ref(false);
@@ -3350,6 +3422,23 @@ const inner = ref(false);
 const handMade = ref(false);
 // A modal that is not a MovableDialog still joins the page's stack, so Esc closes only the top one.
 const stack = useModalStack(handMade);
+// Its focus is its own: in when it opens, kept inside on Tab, back to the opener when it closes. `aria-modal` keeps it
+// live; the Tab keydown stops here, or the v-dialog below would pull the focus back into itself.
+const closeButton = useTemplateRef<HTMLButtonElement>("close");
+const box = useTemplateRef<HTMLElement>("box");
+let opener: Element | null = null;
+watch(
+  box,
+  (now) => {
+    if (now === null) {
+      if (opener instanceof HTMLElement) opener.focus();
+      return;
+    }
+    opener = document.activeElement;
+    now.focus();
+  },
+  { flush: "post" },
+);
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === "Escape" && stack.isTop.value) handMade.value = false;
@@ -3378,9 +3467,9 @@ function onKeydown(event: KeyboardEvent): void {
   </MovableDialog>
 
   <Teleport to="body">
-    <div v-if="handMade" role="dialog" aria-modal="true" aria-label="Hand-made modal" class="demo-modal" tabindex="-1" @keydown="onKeydown">
+    <div v-if="handMade" ref="box" role="dialog" aria-modal="true" aria-label="Hand-made modal" class="demo-modal" tabindex="-1" @keydown="onKeydown" @keydown.tab.stop.prevent="closeButton?.focus()">
       <p>Open dialogs: {{ stack.depth.value }}. This is the top one: {{ stack.isTop.value ? "yes" : "no" }}.</p>
-      <button type="button" @click="handMade = false">Close</button>
+      <button ref="close" type="button" @click="handMade = false">Close</button>
     </div>
   </Teleport>
 </template>
@@ -3621,8 +3710,10 @@ function wait(ms: number): Promise<void> {
     <p>Fast work (100 ms) never shows the overlay; slow work (1.5 s) shows it after 300 ms and holds it at least 500 ms.</p>
     <UiBusyOverlay :busy="region.busy.value">
       <p>A region that saves.</p>
-      <button type="button" class="ui-btn" @click="region.track(wait(100))">Fast save</button>
-      <button type="button" class="ui-btn" @click="region.track(wait(1500))">Slow save</button>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+        <button type="button" class="ui-btn" @click="region.track(wait(100))">Fast save</button>
+        <button type="button" class="ui-btn" @click="region.track(wait(1500))">Slow save</button>
+      </div>
     </UiBusyOverlay>
     <div data-demo-state="busy-overlay-idle">
       <UiBusyOverlay :busy="false"><p>Idle: the content is live.</p></UiBusyOverlay>
@@ -4143,9 +4234,11 @@ function report(message: string): void {
 </script>
 
 <template>
-  <button v-if="entry" type="button" class="ui-btn" @click="open = true">Report a problem</button>
-  <button type="button" class="ui-btn" @click="snack = 'The order could not be saved.'; toasts.push({ kind: 'error', message: 'The order could not be saved.' })">Cause an error</button>
-  <label><input v-model="failNext" type="checkbox" /> make the next send fail</label>
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem">
+    <button v-if="entry" type="button" class="ui-btn" @click="open = true">Report a problem</button>
+    <button type="button" class="ui-btn" @click="snack = 'The order could not be saved.'; toasts.push({ kind: 'error', message: 'The order could not be saved.' })">Cause an error</button>
+    <label><input v-model="failNext" type="checkbox" /> make the next send fail</label>
+  </div>
   <p>{{ sentText }} Shortcut: Alt+Shift+R.</p>
   <UiProblemReport v-model="open" :source="source" :submit="submit" issue-url="https://github.com/example/orders/issues/new" />
   <UiErrorSnack v-model="snack" reportable @report="report" />
@@ -4369,7 +4462,7 @@ const state = useUrlState(
 </script>
 
 <template>
-  <label>Search <input v-model="state.q" type="search" /></label>
+  <label>Search <input class="demo-input" v-model="state.q" type="search" /></label>
   <button type="button" @click="state.page++">Next page (page {{ state.page }})</button>
   <p>Filters reset the page to 1. Query now: <code>{{ JSON.stringify(route.query) }}</code></p>
   <p>Try the browser's Back and Forward buttons, or reload.</p>
@@ -4553,7 +4646,7 @@ watchEffect(() => {
 
 <template>
   <div tabindex="0" @keydown="list.onKeydown">
-    <label>Search <input v-model="list.query.q" type="search" /></label>
+    <label>Search <input class="demo-input" v-model="list.query.q" type="search" /></label>
     <button type="button" @click="list.setFilter('status', ['open'])">Only open</button>
     <button type="button" @click="list.clearFilters()">Clear filters</button>
     <button type="button" @click="list.query.sort = { key: 'newest', direction: 'asc' }">Newest first</button>
@@ -4625,7 +4718,7 @@ Exports: `UiFiltersPanel`, `UiQuickFilters`, `UiViewMenu`
 
 Keyboard:
 
-- In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel.
+- In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel; the search box and a select are Tab stops of their own, so Tab goes from them to the Filters button.
 - The filters panel and the columns list are native disclosures (Enter or Space opens); inside an open panel Tab moves through its fields.
 - The compact toolbar's View menu is a disclosure with one Tab stop; inside it Tab moves through the menus and layout groups, and Escape closes the innermost open menu and returns focus to its button.
 - A chip's remove button and Clear all are buttons; the sort add control is a select named Add sort level.
@@ -4714,7 +4807,7 @@ const variant = ref<"full" | "plain" | "compact">("full");
   </UiListToolbar>
 
   <p>The two parts on their own, in a custom toolbar:</p>
-  <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem">
     <UiQuickFilters :list="list" />
     <UiFiltersPanel :list="list" :chips="false" />
     <UiViewMenu :list="list" />
@@ -4731,7 +4824,7 @@ Exports: `defaultListLayouts`, `defineListLayout`, `tableLayout`, `cardsLayout`,
 Keyboard:
 
 - The layout buttons and the options are the toolbar's Layout and Layout options groups: one Tab stop each, Left/Right move within a group, Home/End to its ends.
-- useRovingGroups(root, selector) gives an app's own toolbar the same roving focus per group.
+- useRovingGroups(root, selector) gives an app's own toolbar the same roving focus per group; a text field or select in a group is a Tab stop of its own.
 
 Accessibility:
 
@@ -5303,7 +5396,7 @@ Exports: `UiListPaging`
 
 Keyboard:
 
-- The scroll box is a labelled region in the tab order, so arrow keys scroll it; j and k keep the focused row in view.
+- The scroll box is a labelled region in the tab order: Left and Right arrows scroll it sideways; Up and Down, like j and k, move the row focus and keep the focused row in view.
 - A resize handle is a focusable separator: Left and Right change the width by 10 px (Shift: 50), Home and End go to the limits, Delete back to automatic.
 - The details button and the actions menu are native buttons and a disclosure; Escape closes the menu and returns focus to its button.
 
@@ -5428,7 +5521,7 @@ A sticky table over 10 000 rows from a local in-memory source, with a search, a 
 
 Keyboard:
 
-- Same as the table on the UiListView table features page: the scroll box is in the tab order and the arrow keys scroll it.
+- Same as the table on the UiListView table features page: the scroll box is in the tab order, Left and Right arrows scroll it sideways and Up and Down move the row focus.
 
 Accessibility:
 
@@ -5829,7 +5922,7 @@ const shown = ref(3);
 </script>
 
 <template>
-  <p>
+  <p style="display: flex; flex-wrap: wrap; gap: 0.5rem">
     <button type="button" class="ui-btn" @click="((pending = true), (error = ''))">Pending</button>
     <button type="button" class="ui-btn" @click="((pending = false), (error = 'The server did not answer.'))">Error</button>
     <button type="button" class="ui-btn" @click="((pending = false), (error = ''))">Loaded</button>
@@ -6302,7 +6395,7 @@ Exports: `UiQuadrantBoard`, `useQuadrantItems`
 
 Keyboard:
 
-- Tab reaches each done checkbox, the Move to buttons and Add task; Enter or Space activates. Dragging is only a shortcut.
+- Tab reaches each done checkbox, the Move to buttons and Add task; Space ticks a checkbox, Enter or Space activates a button. Dragging is only a shortcut.
 - With add-title, Add task opens a title field: Enter adds (emits create), Escape cancels; both return focus to Add task.
 - Second example: a list with an app view (definition.views) named Quadrants in the toolbar's layout group.
 - Its Details layout (pane: true) is the table with a pane beside it; a row click shows that row there, and under 820 px List and Details are two toggle buttons. The layout is in the URL (urlView, ?layout=).
@@ -6688,9 +6781,9 @@ const parsed = computed(() => parseQuantity(amount.value));
 </script>
 
 <template>
-  <label>Days <input v-model.number="days" type="number" min="0" /></label>
+  <label>Days <input class="demo-input" v-model.number="days" type="number" min="0" /></label>
   <p>ru: {{ days }} {{ uiPlural(days, ["день", "дня", "дней"], "ru") }}; en: {{ days }} {{ uiPlural(days, ["day", "days"]) }}</p>
-  <label>Amount <input v-model="amount" inputmode="decimal" /></label>
+  <label>Amount <input class="demo-input" v-model="amount" inputmode="decimal" /></label>
   <p v-if="parsed.kind === 'ok'">{{ parsed.milli }} thousandths, shown as {{ fromMilli(parsed.milli, ",") }}</p>
   <p v-else>{{ parsed.kind === "empty" ? "By eye (empty)" : "Not a quantity" }}</p>
   <p>Step: {{ quantityStep("g") }} for g, {{ quantityStep("pcs") }} for pieces</p>
@@ -6736,7 +6829,7 @@ const wait = (): Promise<void> => new Promise((done) => setTimeout(done, 1200));
   <p>
     <UiActionButton variant="primary" :icon="SAVE" :on-click="wait">Save (takes a moment)</UiActionButton>
   </p>
-  <ul style="list-style: none; padding: 0; max-width: 28rem">
+  <ul style="list-style: none; padding: 0; max-width: 28rem; display: grid; gap: 0.5rem">
     <li
       v-for="(item, index) in items"
       :key="item"

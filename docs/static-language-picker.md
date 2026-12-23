@@ -32,6 +32,8 @@ current.
 - The script fires `ui-language` on `document` (`detail.lang`): switch your text in that handler (or with `:lang()` CSS).
 - Flags are off by default: a language is not a country. Where a country is really meant, inline
   `flagSvg("UA")` (`@evocaslab/ui/static/flags`) inside the item, never instead of the name.
+- On load, a stored choice whose item is a link with a real address is not applied: that language has its own page, so
+  this page keeps its `<html lang>` and `dir`.
 
 ## Generator
 

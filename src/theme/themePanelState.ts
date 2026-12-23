@@ -3,6 +3,7 @@ import { AAA_TEXT, AA_TEXT, checkContrast, mixColors, nearestPassing, readableOn
 import type { ContrastCheck } from "./themeColors";
 import { isThemePreference, resolveTheme, systemPrefersDark } from "./theme";
 import type { ResolvedTheme, ThemePreference } from "./theme";
+import { PANEL_KEY, parseContrast, resolveContrast } from "./appearanceCore";
 import { DEFAULT_PRESET, THEME_ACCENTS, THEME_PANEL_VARS, THEME_PRESETS } from "./themePresets";
 import type { ThemePreset } from "./themePresets";
 
@@ -61,16 +62,13 @@ export interface ThemeColors {
 }
 
 export const LEGACY_THEME_PANEL_KEY = "ui.theme-panel.v1";
-export const DEFAULT_THEME_PANEL_KEY = "ui.theme-panel.v2";
+export const DEFAULT_THEME_PANEL_KEY: string = PANEL_KEY;
 
 export function isThemeContrast(value: unknown): value is ThemeContrast {
-  return value === "default" || value === "strong" || value === "system";
+  return parseContrast(value) !== undefined;
 }
 
-export function resolveContrast(contrast: ThemeContrast, prefersMore: boolean): ResolvedContrast {
-  if (contrast === "system") return prefersMore ? "strong" : "default";
-  return contrast;
-}
+export { resolveContrast };
 
 /** Whether the OS asks for stronger contrast; `false` without `matchMedia`. */
 export function systemPrefersMoreContrast(): boolean {
@@ -262,6 +260,9 @@ export function normalizeValue(raw: unknown, defaults: ThemePanelDefaults): Them
     };
   }
 
+  // Only `mode` / `contrast` (written by the static `<ui-appearance>`): the schemes stay the brand default.
+  if (!["preset", "accent", "background"].some((field) => field in raw)) return { mode, contrast, light: base.light, dark: base.dark };
+
   // v1 -> v2 migration: flat { mode, preset, accent, background }
   const presetId = readString(raw, "preset");
   const matched = allowedPresets(defaults).find((entry) => entry.id === presetId);
@@ -366,8 +367,9 @@ export function panelPaintKey(key: string): string {
 
 /** The painted colours of a value for both OS modes and both contrast modes, as the text of the paint cache. */
 export function panelPaintCache(value: ThemePanelValue, defaults: ThemePanelDefaults): string {
+  // Both schemes whatever the mode, so `<ui-appearance>` can switch the mode without the colour code.
   const entry = (prefersDark: boolean, contrast: ResolvedContrast): PanelPaint => {
-    const { t, c, v } = panelPaint(value, defaults, { prefersDark, contrast });
+    const { t, c, v } = panelPaint({ ...value, mode: "system" }, defaults, { prefersDark, contrast });
     return { t, c, v };
   };
   return JSON.stringify({
