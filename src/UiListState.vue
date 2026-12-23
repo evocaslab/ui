@@ -7,6 +7,7 @@ import { fmt, useListText } from "./lists/listText";
 import type { ViewMode } from "./lists/listPrefs";
 import { logTechnical, userCause } from "./lists/userError";
 import type { ListStatus } from "./lists/useList";
+import UiBusyOverlay from "./UiBusyOverlay.vue";
 import UiListSkeleton from "./UiListSkeleton.vue";
 
 /**
@@ -15,7 +16,8 @@ import UiListSkeleton from "./UiListSkeleton.vue";
  * filters and offers to clear them) and error (offers a retry). The error state names a cause only when the app chose
  * one for the user: a string, or an error with a `userMessage` (`UserFacingError`); any other error shows the generic
  * text and goes to `console.error`, so a raw "Failed to fetch" never reaches the screen. Replace any of them with the
- * slots of the same name.
+ * slots of the same name. The default slot is the content of a `ready` list; `reloading` covers it (inert, with the
+ * "Refreshing" text) while the app fetches it again.
  */
 const props = defineProps<{
   status: ListStatus;
@@ -24,6 +26,7 @@ const props = defineProps<{
   error?: unknown;
   addLabel?: string | undefined;
   columns?: number | undefined;
+  reloading?: boolean | undefined;
 }>();
 const emit = defineEmits<{ clear: []; retry: []; add: [] }>();
 const text = useListText();
@@ -61,4 +64,7 @@ watch(
       <button v-if="addLabel" type="button" class="ui-list__btn" data-list-add @click="emit('add')">{{ addLabel }}</button>
     </slot>
   </div>
+  <UiBusyOverlay v-else-if="$slots.default" :busy="reloading === true" :label="text.refreshing">
+    <slot />
+  </UiBusyOverlay>
 </template>

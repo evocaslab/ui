@@ -6706,7 +6706,7 @@ function create(quadrant: string, title: string): void {
 
 Copy a value with one real button that says what happened, and show when something happened as "5 minutes ago" with the exact time one hover, focus or tap away.
 
-Exports: `UiCopyButton`, `copyText`, `UiRelativeTime`, `relativeTime`, `shortDate`, `isDayOnly`, `useNow`
+Exports: `UiCopyButton`, `copyText`, `UiRelativeTime`, `relativeTime`, `shortDate`, `isDayOnly`, `useNow`, `uiRelativeTimeDefaultsKey`
 
 Keyboard:
 

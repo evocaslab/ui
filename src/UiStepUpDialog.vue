@@ -16,7 +16,8 @@ import UiTextField from "./UiTextField.vue";
  * then closes the dialog (`v-model`) or sets `error`. Built on `UiFormDialog`: Enter or Ctrl+Enter submits, Esc and Cancel
  * close (not while `busy`), the focus starts in the field. The secret is cleared on close and after each submit. The
  * passkey method is feature-detected like `UiPasskeySignInButton`; when it cannot work it stays listed, disabled, with the
- * reason. Texts come from `uiShellConfigKey` (`credStep*`, `credMethod*`).
+ * reason. Texts come from `uiShellConfigKey` (`credStep*`, `credMethod*`); `title` and `intro` replace the two general
+ * ones, and the default slot (what the change is about) comes before the method and the field.
  */
 const props = withDefaults(
   defineProps<{
@@ -27,8 +28,10 @@ const props = withDefaults(
     problem?: PasskeyProblem | null | undefined;
     env?: PasskeyEnvironment | undefined;
     name?: string;
+    title?: string | undefined;
+    intro?: string | undefined;
   }>(),
-  { methods: () => ["password"], rpId: "", busy: false, error: undefined, problem: undefined, env: undefined, name: "step-up" },
+  { methods: () => ["password"], rpId: "", busy: false, error: undefined, problem: undefined, env: undefined, name: "step-up", title: undefined, intro: undefined },
 );
 const open = defineModel<boolean>({ required: true });
 const emit = defineEmits<{ password: [password: string]; totp: [code: string]; passkey: [] }>();
@@ -71,7 +74,8 @@ function submit(): void {
 </script>
 
 <template>
-  <UiFormDialog v-model="open" :name="name" :title="text.credStepTitle" :intro="text.credStepIntro" :submit-label="text.credStepConfirm" :busy="busy" :valid="valid" :error="error" icon="mdi-shield-key-outline" submit-icon="mdi-check" @submit="submit">
+  <UiFormDialog v-model="open" :name="name" :title="title ?? text.credStepTitle" :intro="intro ?? text.credStepIntro" :submit-label="text.credStepConfirm" :busy="busy" :valid="valid" :error="error" icon="mdi-shield-key-outline" submit-icon="mdi-check" @submit="submit">
+    <slot />
     <fieldset v-if="methods.length > 1" class="ui-stepup__methods">
       <legend>{{ text.credStepMethod }}</legend>
       <label v-for="m in methods" :key="m" class="ui-stepup__method">

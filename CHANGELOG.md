@@ -30,6 +30,16 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - A list whose page is past the last one (rows were removed, or an old link) goes to the last page.
 - The theme's `.js` modules import each other with file extensions, so plain Node can load them (a consumer no longer
   needs `server.deps.inline` for `@evocaslab/ui` because of this).
+- `UiConfirmDialog`: a field with `autofocus` in the body keeps the focus on open (it moved to an answer button), and a
+  new `error` is scrolled into view. New `unsaved` prop: the "Unsaved changes" badge on the title.
+- `UiUpdatePrompt`: the space between the sentence and the version is no longer lost.
+- `UiRelativeTime`: the short date is written in `timeZone`; a tap inside a link no longer follows the link; the bubble
+  sits in the top layer and flips, so it is no longer clipped. New `uiRelativeTimeDefaultsKey` sets the defaults for an
+  app once; `shortDate` also takes `{ now, timeZone }` as its third argument.
+- `UiColumnsMenu`: the panel floats over the page instead of pushing the content down.
+- `UiListState`: a default slot for the ready content and `reloading`, which covers it while the list is fetched again.
+- `UiVersionInfo` takes `extra` rows, `UiStepUpDialog` takes `title`, `intro` and a slot, `UiBrand` takes `logoLabel`
+  and `stacked`, `UiCommandPalette` has a `footer` slot.
 
 ## [0.74.0] - 2026-12-23
 

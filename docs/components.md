@@ -1270,7 +1270,7 @@ The app's mark for the header or menu: logo, name and an environment badge in wo
 
 ### UiBrand
 
-The app's brand mark for the header or the menu: the `logo` slot (an SVG or image, decorative), the `name`, and an optional `tagline` (a short line after the name, hidden visually when collapsed) and an optional `env` badge ("staging", "dev") that is text, not colour alone. `collapsed` shows the logo only (icon rail); the name and the environment stay for assistive tech. The `name` slot draws the name itself (a wordmark in the brand font); it keeps the same place and hiding. `busy` wraps the logo in `UiLogoLoader`, so the mark itself tells the app is working. An app whose own mark already shows that sets `loader` to false: `busy` then only sets `aria-busy` on the lockup, and nothing is announced. `wordmark` is for a wide logo that already spells the name (a white-label mark): only the logo shows, `logoSize` high and never wider than `--ui-brand-wordmark-max` (12rem); the name and tagline stay as the text alternative for assistive tech, the environment badge stays visible. A collapsed wordmark is scaled into the 2rem square of the icon rail. While busy a wordmark pulses instead of getting the loader's ring, and the busy text is announced. Wrap it in your own link to the home page.
+The app's brand mark for the header or the menu: the `logo` slot (an SVG or image, decorative), the `name`, and an optional `tagline` (a short line after the name, hidden visually when collapsed) and an optional `env` badge ("staging", "dev") that is text, not colour alone. `collapsed` shows the logo only (icon rail); the name and the environment stay for assistive tech. The `name` slot draws the name itself (a wordmark in the brand font); it keeps the same place and hiding. `busy` wraps the logo in `UiLogoLoader`, so the mark itself tells the app is working. An app whose own mark already shows that sets `loader` to false: `busy` then only sets `aria-busy` on the lockup, and nothing is announced. `wordmark` is for a wide logo that already spells the name (a white-label mark): only the logo shows, `logoSize` high and never wider than `--ui-brand-wordmark-max` (12rem); the name and tagline stay as the text alternative for assistive tech, the environment badge stays visible. A collapsed wordmark is scaled into the 2rem square of the icon rail. While busy a wordmark pulses instead of getting the loader's ring, and the busy text is announced. Wrap it in your own link to the home page. The logo is decorative unless `logoLabel` names what it shows (a status mark): then it is an image with that name. `stacked` puts the tagline under the name. An app whose mark animates on its own sets `loader` to false.
 
 Usage: `<UiBrand>` (demo page: [UiBrand](examples.md#uibrand)).
 
@@ -1304,6 +1304,8 @@ Accessibility: Text name beside a decorative logo; the environment is text, not 
 | `loader` | `boolean` | `true` |  |
 | `logo-size` | `string` | `"2rem"` |  |
 | `wordmark` | `boolean` | `false` |  |
+| `logo-label` | `string \| undefined` |  |  |
+| `stacked` | `boolean` | `false` |  |
 
 Slots: `logo`, `name`
 
@@ -1326,7 +1328,7 @@ Page build, server build and API revision kept apart, a poll that notices a new 
 
 ### UiVersionInfo
 
-Which build runs where: the `page` (the code this tab loaded), the `server` and the `api` revision, each its own row with version, build and date. The API is a separate contract and is never compared with the page. When the page and the server differ the row says so in words ("Differs from the server"), not by colour. A `date` that is an ISO date-time shows with its zone name and age, in `timeZone` (default: the viewer's) and `locale` (default: the page's).
+Which build runs where: the `page` (the code this tab loaded), the `server` and the `api` revision, each its own row with version, build and date. The API is a separate contract and is never compared with the page. When the page and the server differ the row says so in words ("Differs from the server"), not by colour. A `date` that is an ISO date-time shows with its zone name and age, in `timeZone` (default: the viewer's) and `locale` (default: the page's). `extra` adds the app's own rows (commit, start time, schema) after them. For alerts put `UiUpdatePrompt` or `UiServerOlderNotice` next to it.
 
 Usage: `<UiVersionInfo>` (demo page: [UiVersionInfo, UiUpdatePrompt, UiWhatsNew, useUpdateCheck](examples.md#uiversioninfo-uiupdateprompt-uiwhatsnew-useupdatecheck)).
 
@@ -1357,6 +1359,7 @@ Rejected alternatives:
 | `api` | `VersionDetail \| undefined` |  |  |
 | `locale` | `string \| undefined` |  |  |
 | `time-zone` | `string \| undefined` |  |  |
+| `extra` | `readonly { label: string; value: string }[] \| undefined` |  |  |
 
 ### UiUpdatePrompt
 
@@ -2801,7 +2804,7 @@ Slots: `default`
 
 ### UiStepUpDialog
 
-A fresh proof before a sensitive change: choose password, authenticator code or passkey (only the `methods` the person has) and confirm. It calls no API: it emits `password` (the text), `totp` (6 digits) or `passkey`, and the app proves it, then closes the dialog (`v-model`) or sets `error`. Built on `UiFormDialog`: Enter or Ctrl+Enter submits, Esc and Cancel close (not while `busy`), the focus starts in the field. The secret is cleared on close and after each submit. The passkey method is feature-detected like `UiPasskeySignInButton`; when it cannot work it stays listed, disabled, with the reason. Texts come from `uiShellConfigKey` (`credStep*`, `credMethod*`).
+A fresh proof before a sensitive change: choose password, authenticator code or passkey (only the `methods` the person has) and confirm. It calls no API: it emits `password` (the text), `totp` (6 digits) or `passkey`, and the app proves it, then closes the dialog (`v-model`) or sets `error`. Built on `UiFormDialog`: Enter or Ctrl+Enter submits, Esc and Cancel close (not while `busy`), the focus starts in the field. The secret is cleared on close and after each submit. The passkey method is feature-detected like `UiPasskeySignInButton`; when it cannot work it stays listed, disabled, with the reason. Texts come from `uiShellConfigKey` (`credStep*`, `credMethod*`); `title` and `intro` replace the two general ones, and the default slot (what the change is about) comes before the method and the field.
 
 Usage: `<UiStepUpDialog>` (demo page: [UiCredentialList](examples.md#uicredentiallist)).
 
@@ -2837,9 +2840,13 @@ Rejected alternatives:
 | `problem` | `PasskeyProblem \| null \| undefined` |  |  |
 | `env` | `PasskeyEnvironment \| undefined` |  |  |
 | `name` | `string` | `"step-up"` |  |
+| `title` | `string \| undefined` |  |  |
+| `intro` | `string \| undefined` |  |  |
 | `model-value` | `boolean` | `false` | yes |
 
 Events: `password`, `totp`, `passkey`, `update:modelValue`
+
+Slots: `default`
 
 ### UiReadinessNotice
 
@@ -3278,7 +3285,7 @@ One keyboard registry: bind shortcuts with useShortcuts, search them and any oth
 
 ### UiCommandPalette
 
-A command palette: a dialog (`v-model` is open) with a search field and the matching `commands` (a combobox over a listbox: type to filter by every word, Arrow Up/Down, Home/End move, Enter runs, Esc closes). The palette closes first, then runs the command, so a command may open another dialog. A match is exact, by label, group and `keywords`, or fuzzy (letters in order); a command whose `when` returns false is hidden. With an empty search the recent commands come first under a heading, then the rest under their `group` headings; a search shows one ranked list. The count of matches is announced. Bind it to Ctrl/Cmd+K with `useShortcuts`; pass the registry's `shortcuts` as `commands` to make every shortcut searchable. Texts come from `uiShellConfigKey`, the title and placeholder from the props.
+A command palette: a dialog (`v-model` is open) with a search field and the matching `commands` (a combobox over a listbox: type to filter by every word, Arrow Up/Down, Home/End move, Enter runs, Esc closes). The palette closes first, then runs the command, so a command may open another dialog. A match is exact, by label, group and `keywords`, or fuzzy (letters in order); a command whose `when` returns false is hidden. With an empty search the recent commands come first under a heading, then the rest under their `group` headings; a search shows one ranked list. The count of matches is announced. Bind it to Ctrl/Cmd+K with `useShortcuts`; pass the registry's `shortcuts` as `commands` to make every shortcut searchable. Texts come from `uiShellConfigKey`, the title and placeholder from the props. The `footer` slot sits under the list (key hints, a link).
 
 Usage: `<UiCommandPalette>` (demo page: [UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts](examples.md#uicommandpalette-uishortcutshelp-usecommands-useshortcuts)).
 
@@ -3308,6 +3315,8 @@ Accessibility: WAI-ARIA APG combobox with listbox popup, inside a modal dialog; 
 | `model-value` | `boolean` | `false` | yes |
 
 Events: `update:modelValue`
+
+Slots: `footer`
 
 ### UiShortcutsHelp
 
@@ -3358,7 +3367,7 @@ A confirmation on the dialog stack: ask with await confirm({...}) from anywhere,
 
 ### UiConfirmDialog
 
-A confirmation built on `MovableDialog`: a `title`, a `message`, the `target` it acts on (own line, and part of the confirm button's accessible name: "Delete Report 12"), `confirmLabel`/`cancelLabel`. `v-model` is open. Enter confirms (the confirm button submits the form), Esc and a click outside cancel. A `destructive` question focuses Cancel (`data-autofocus`) and paints the confirm button as an error; a `warning` question (risky, not destructive: it changes something others rely on) also focuses Cancel, with a warning icon and a warning-coloured confirm button; otherwise the confirm button is focused. Emits `confirm` or `cancel` (and closes through `v-model`). Use `useConfirm()` with `UiConfirmHost` for the promise form. For a confirmation that does work (a delete request, a form with a reason): `busy` disables the buttons, shows a spinner on the confirm button and blocks every way to close; `error` shows a message (role=alert) under the content; `closeOnConfirm` false keeps the dialog open after `confirm` so the app closes it (`v-model`) when the work succeeds; the default slot holds fields (Enter in a field confirms, Ctrl/Cmd+Enter confirms from anywhere, including a multi-line field). `subtitle` is a second line under the title; `icon` replaces the title icon (a destructive question has a warning icon otherwise), `iconColor` tints it (a warning question's icon is warning-coloured by default) and `confirmIcon` is shown before the confirm label. `confirmValue` asks the user to type that exact text (compared after trimming, case-sensitive) in a field labelled `confirmValueLabel` (default from `uiDialogConfigKey` text); the confirm button stays disabled and Enter does nothing until it matches; the field is cleared whenever the dialog opens. `guard` is asked before the dialog is cancelled (Cancel, Esc, a click outside): when it returns (or resolves to) false the dialog stays open and `cancel` is not emitted; use it to ask about unsaved changes in the slot fields. The action row wraps (labels wrap too, nothing is clipped) and stacks full width under 480 px; the `alt` slot holds extra alternative actions (a passkey button) before Cancel, primary action last.
+A confirmation built on `MovableDialog`: a `title`, a `message`, the `target` it acts on (own line, and part of the confirm button's accessible name: "Delete Report 12"), `confirmLabel`/`cancelLabel`. `v-model` is open. Enter confirms (the confirm button submits the form), Esc and a click outside cancel. A `destructive` question focuses Cancel (`data-autofocus`) and paints the confirm button as an error; a `warning` question (risky, not destructive: it changes something others rely on) also focuses Cancel, with a warning icon and a warning-coloured confirm button; otherwise the confirm button is focused. Emits `confirm` or `cancel` (and closes through `v-model`). Use `useConfirm()` with `UiConfirmHost` for the promise form. For a confirmation that does work (a delete request, a form with a reason): `busy` disables the buttons, shows a spinner on the confirm button and blocks every way to close; `error` shows a message (role=alert) under the content; `closeOnConfirm` false keeps the dialog open after `confirm` so the app closes it (`v-model`) when the work succeeds; the default slot holds fields (Enter in a field confirms, Ctrl/Cmd+Enter confirms from anywhere, including a multi-line field). `subtitle` is a second line under the title; `icon` replaces the title icon (a destructive question has a warning icon otherwise), `iconColor` tints it (a warning question's icon is warning-coloured by default) and `confirmIcon` is shown before the confirm label. `confirmValue` asks the user to type that exact text (compared after trimming, case-sensitive) in a field labelled `confirmValueLabel` (default from `uiDialogConfigKey` text); the confirm button stays disabled and Enter does nothing until it matches; the field is cleared whenever the dialog opens. `guard` is asked before the dialog is cancelled (Cancel, Esc, a click outside): when it returns (or resolves to) false the dialog stays open and `cancel` is not emitted; use it to ask about unsaved changes in the slot fields. The action row wraps (labels wrap too, nothing is clipped) and stacks full width under 480 px; the `alt` slot holds extra alternative actions (a passkey button) before Cancel, primary action last. A field with `autofocus` (or `data-autofocus`) in the dialog body has the focus when the dialog opens, instead of an answer button. `unsaved` shows the "Unsaved changes" badge on the title (the app says when its slot fields are edited). A new or changed `error` is scrolled into view.
 
 Use instead of: `window.confirm` or a hand-built dialog for a yes/no question.
 
@@ -3405,6 +3414,7 @@ Accessibility: WAI-ARIA APG modal dialog, error in an alert region; keyboard: En
 | `confirm-value` | `string \| undefined` |  |  |
 | `confirm-value-label` | `string \| undefined` |  |  |
 | `guard` | `(() => boolean \| Promise<boolean>) \| undefined` |  |  |
+| `unsaved` | `boolean` | `false` |  |
 | `model-value` | `boolean` | `false` | yes |
 
 Events: `confirm`, `cancel`, `update:modelValue`
@@ -5210,7 +5220,7 @@ Slots: `default`
 
 ### UiListState
 
-What a list shows instead of rows, each naming the cause and offering the next action: loading (a skeleton of the `view` with `columns` columns), empty (with `addLabel`, a button that emits `add`), no results (names the active filters and offers to clear them) and error (offers a retry). The error state names a cause only when the app chose one for the user: a string, or an error with a `userMessage` (`UserFacingError`); any other error shows the generic text and goes to `console.error`, so a raw "Failed to fetch" never reaches the screen. Replace any of them with the slots of the same name.
+What a list shows instead of rows, each naming the cause and offering the next action: loading (a skeleton of the `view` with `columns` columns), empty (with `addLabel`, a button that emits `add`), no results (names the active filters and offers to clear them) and error (offers a retry). The error state names a cause only when the app chose one for the user: a string, or an error with a `userMessage` (`UserFacingError`); any other error shows the generic text and goes to `console.error`, so a raw "Failed to fetch" never reaches the screen. Replace any of them with the slots of the same name. The default slot is the content of a `ready` list; `reloading` covers it (inert, with the "Refreshing" text) while the app fetches it again.
 
 Usage: `<UiListState>` (demo page: [UiListDashboard, UiListWidget, UiListState](examples.md#uilistdashboard-uilistwidget-uiliststate)).
 
@@ -5243,10 +5253,11 @@ Rejected alternatives:
 | `error` | `unknown` |  |  |
 | `add-label` | `string \| undefined` |  |  |
 | `columns` | `number \| undefined` |  |  |
+| `reloading` | `boolean \| undefined` | `false` |  |
 
 Events: `clear`, `retry`, `add`
 
-Slots: `loading`, `error`, `no-results`, `empty`
+Slots: `loading`, `error`, `no-results`, `empty`, `default`
 
 Keyboard:
 
@@ -6102,7 +6113,7 @@ Events: `copied`, `failed`
 
 ### UiRelativeTime
 
-"3 days ago" for the time of an event, in a real `<time datetime>`. The exact date and time are part of the accessible name ("3 days ago, 2 Nov 2026, 10:15") and show in a bubble on hover, on keyboard focus and on a tap (touch) or Enter/Space (a toggletip, `role="tooltip"`), closed by a second tap, Escape, a tap outside, blur or leaving. A tap never reaches a clickable row around it. While the bubble is closed the exact time is also the native `title`. Not for business dates (a report date): keep those absolute. `locale` defaults to the page language. `absoluteAfterDays` (off by default) shows a short date ("12 Oct", with the year when it is another year) once the value is further than that many days from now, in either direction; the text before and after stays in `aria-label`. A day-only value (`YYYY-MM-DD`) is that calendar day in every time zone: it ages in whole days and its exact form is the date alone. `empty` is the text for an empty or invalid value; without it nothing is rendered. `timeZone` (an IANA name such as "Europe/Kyiv") is the zone of the exact date and time in the tooltip and the accessible name; without it the viewer's own zone. A day-only value ignores it. A date-time string without an offset is UTC, not local time.
+"3 days ago" for the time of an event, in a real `<time datetime>`. The exact date and time are part of the accessible name ("3 days ago, 2 Nov 2026, 10:15") and show in a bubble on hover, on keyboard focus and on a tap (touch) or Enter/Space (a toggletip, `role="tooltip"`), closed by a second tap, Escape, a tap outside, blur or leaving. A tap never reaches a clickable row around it. While the bubble is closed the exact time is also the native `title`. Not for business dates (a report date): keep those absolute. `locale` defaults to the page language. `absoluteAfterDays` (off by default) shows a short date ("12 Oct", with the year when it is another year) once the value is further than that many days from now, in either direction; the text before and after stays in `aria-label`. A day-only value (`YYYY-MM-DD`) is that calendar day in every time zone: it ages in whole days and its exact form is the date alone. `empty` is the text for an empty or invalid value; without it nothing is rendered. `timeZone` (an IANA name such as "Europe/Kyiv") is the zone of the exact date and time and of the short date; without it the viewer's own zone. A day-only value ignores it. A date-time string without an offset is UTC, not local time. The bubble sits in the top layer, so a clipping row or card never cuts it off, and flips above near the window's bottom edge. A plain click prevents the default, so a tap inside a link shows the time instead of following it (Ctrl, Cmd or Shift click still opens the link). Set `locale`, `timeZone`, `absoluteAfterDays` and `empty` once for the whole app with `provide(uiRelativeTimeDefaultsKey, {...})`.
 
 Usage: `<UiRelativeTime>` (demo page: [UiCopyButton, UiRelativeTime](examples.md#uicopybutton-uirelativetime)).
 

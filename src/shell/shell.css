@@ -5,6 +5,9 @@
 .ui-brand__logo > :is(svg, img) { width: 100%; height: 100%; }
 .ui-brand__name { font-weight: 600; white-space: nowrap; }
 .ui-brand__tagline { font-size: 0.875rem; opacity: 0.75; white-space: nowrap; }
+/* The wrapper leaves the row layout alone unless the tagline is stacked under the name. */
+.ui-brand__text { display: contents; }
+.ui-brand--stacked .ui-brand__text { display: grid; line-height: 1.2; }
 .ui-brand .ui-logo-loader { padding: 0; }
 .ui-brand .ui-logo-loader__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* A wide wordmark: the logo keeps its ratio and shrinks before it can push the page wider than a phone. */
