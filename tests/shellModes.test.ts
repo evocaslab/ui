@@ -419,6 +419,71 @@ describe("remembered preferences", () => {
   });
 });
 
+describe("the side choice (sides)", () => {
+  const both = ["start", "end"] as const;
+  const end = (wrapper: ReturnType<typeof mountShell>): boolean => wrapper.get(".ui-shell").classes().includes("ui-shell--end");
+  const openChooser = (wrapper: ReturnType<typeof mountShell>) => wrapper.get("[data-testid=nav-mode]").trigger("click");
+
+  it("without sides there is no choice and a stored side is ignored", async () => {
+    localStorage.setItem("ui.shell.nav.v2", '{"mode":"full","side":"end"}');
+    const wrapper = mountShell();
+    await openChooser(wrapper);
+    expect(wrapper.find("[data-testid=nav-side-group]").exists()).toBe(false);
+    expect(end(wrapper)).toBe(false);
+    cleanup();
+    localStorage.setItem("ui.shell.nav.v2", '{"mode":"full","side":"start"}');
+    expect(end(mountShell({ side: "end" }))).toBe(true);
+  });
+
+  it("applies the chosen side, returns the focus and keeps it after a reload", async () => {
+    const first = mountShell({ sides: both });
+    expect(end(first)).toBe(false);
+    await openChooser(first);
+    expect(first.get("[data-testid=nav-side-start]").attributes("aria-checked")).toBe("true");
+    expect(first.get("[data-testid=nav-side-group]").text()).toContain("Right");
+    await first.get("[data-testid=nav-side-end]").trigger("click");
+    await flushPromises();
+    expect(end(first)).toBe(true);
+    expect(document.activeElement).toBe(first.get("[data-testid=nav-mode]").element);
+    expect(localStorage.getItem("ui.shell.nav.v2")).toBe('{"mode":"full","side":"end"}');
+    cleanup();
+    expect(end(mountShell({ sides: both }))).toBe(true);
+  });
+
+  it("limits the choice to sides: a stored side outside them is not applied, one side offers no choice", async () => {
+    localStorage.setItem("ui.shell.nav.v2", '{"mode":"full","side":"end"}');
+    const wrapper = mountShell({ sides: ["start"] });
+    expect(end(wrapper)).toBe(false);
+    await openChooser(wrapper);
+    expect(wrapper.find("[data-testid=nav-side-group]").exists()).toBe(false);
+    cleanup();
+    localStorage.clear();
+    expect(end(mountShell({ sides: ["end"] }))).toBe(true);
+  });
+
+  it("keeps the app's side until the user chooses, also after a mode change and a v1 migration", async () => {
+    localStorage.setItem("ui.rail.nav.v1", "false");
+    const first = mountShell({ side: "end", sides: both });
+    expect(end(first)).toBe(true);
+    await first.get("[data-testid=nav-mode-toggle]").trigger("click");
+    cleanup();
+    expect(end(mountShell({ side: "end", sides: both }))).toBe(true);
+  });
+
+  it("moves with the arrows inside its own group, and passes axe", async () => {
+    const wrapper = mountShell({ sides: both });
+    await openChooser(wrapper);
+    const start = wrapper.get("[data-testid=nav-side-start]").element as HTMLElement;
+    start.focus();
+    await wrapper.get("[data-testid=nav-side-group]").trigger("keydown", { key: "ArrowDown" });
+    expect(document.activeElement).toBe(wrapper.get("[data-testid=nav-side-end]").element);
+    await wrapper.get("[data-testid=nav-side-group]").trigger("keydown", { key: "ArrowDown" });
+    expect(document.activeElement).toBe(start);
+    vi.useRealTimers();
+    expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+  });
+});
+
 describe("browserShellPrefsStore", () => {
   const storage = (initial: Record<string, string>) => {
     const data = new Map(Object.entries(initial));
@@ -433,10 +498,10 @@ describe("browserShellPrefsStore", () => {
     const kv = storage({ "ui.rail.nav.v1": v1 });
     const store = browserShellPrefsStore("nav", kv);
     expect(store.read()).toEqual({ mode });
-    expect(kv.data.get("ui.shell.nav.v2")).toBe(JSON.stringify({ mode, side: "start" }));
+    expect(kv.data.get("ui.shell.nav.v2")).toBe(JSON.stringify({ mode }));
     // v2 wins from now on, a later change of the v1 key is not read.
     kv.data.set("ui.rail.nav.v1", mode === "full" ? "true" : "false");
-    expect(store.read()).toEqual({ mode, side: "start" });
+    expect(store.read()).toEqual({ mode });
   });
 
   it("returns nothing for an empty or unusable store and drops invalid values", () => {

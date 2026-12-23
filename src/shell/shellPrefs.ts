@@ -76,7 +76,8 @@ export function browserShellPrefsStore(key = "nav", storage?: KeyValueStorage): 
       if (stored !== undefined) return cleaned(stored);
       const migrated = fromV1(readJson(`ui.rail.${key}.v1`, storage));
       if (migrated === undefined) return undefined;
-      writeJson(storageKey, { ...DEFAULT_SHELL_PREFS, mode: migrated }, storage);
+      // Mode only: a side nobody chose is not stored, so the app's own side stays.
+      writeJson(storageKey, { mode: migrated }, storage);
       return { mode: migrated };
     },
     write(prefs) {
@@ -126,10 +127,12 @@ function firstRead(store: ShellPrefsStore, refs: { loaded: (value: Partial<Shell
 /**
  * The user's shell preferences over a store. A change shows at once and is written in the background, in order; a
  * failed write puts back the last value the store accepted and sets `error`, and a versioned write the store refused
- * reads the stored value again.
+ * reads the stored value again. `defaults` replaces `DEFAULT_SHELL_PREFS` for the values the store does not hold (the
+ * shell passes the app's own side).
  */
-export function useShellPrefs(store: ShellPrefsStore = browserShellPrefsStore()): UseShellPrefs {
-  const prefs = shallowRef<ShellPrefs>({ ...DEFAULT_SHELL_PREFS });
+export function useShellPrefs(store: ShellPrefsStore = browserShellPrefsStore(), defaults: Partial<ShellPrefs> = {}): UseShellPrefs {
+  const initial: ShellPrefs = { ...DEFAULT_SHELL_PREFS, ...defaults };
+  const prefs = shallowRef<ShellPrefs>(initial);
   const ready = ref(false);
   const error = shallowRef<unknown>(null);
   let accepted: ShellPrefs = prefs.value;
@@ -138,7 +141,7 @@ export function useShellPrefs(store: ShellPrefsStore = browserShellPrefsStore())
   let chain: Promise<void> = Promise.resolve();
 
   const loaded = (value: Partial<ShellPrefs> | undefined): void => {
-    accepted = { ...DEFAULT_SHELL_PREFS, ...cleaned(value) };
+    accepted = { ...initial, ...cleaned(value) };
     prefs.value = accepted;
   };
   const refuse = async (reason: unknown): Promise<void> => {

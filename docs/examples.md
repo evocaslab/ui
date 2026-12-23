@@ -460,6 +460,7 @@ const groups = defineNav([
 const tabs = navTabs(groups);
 // The switchers: the menu mode and the side are props here; the band follows the window width (phone under 600 px,
 // tablet 600 to 1023, desktop from 1024), so resize the window to see the three.
+// With "start" here the user may also choose the side in the menu foot (`sides`).
 // "" leaves the shell uncontrolled (the mode chosen in the menu foot, remembered in this browser); a name controls it.
 const mode = ref<MenuMode | "">("");
 const side = ref<"start" | "end">("start");
@@ -496,7 +497,7 @@ const inMenu = ref(false);
   </div>
   <!-- The frame is the shell at a fixed height; an app lets it fill the window. -->
   <div class="shell-frame" style="--ui-shell-h: 30rem; height: 30rem; overflow: auto; border: 1px solid currentColor">
-    <UiAppShell :menu="mode === '' ? undefined : mode" :side="side" :tabs="tabs" :tab-active="url === '/' ? 'home' : url.slice(1)" :user-placement="inMenu ? 'menu' : 'bar'" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'" @navigate="(item) => (url = item.to)">
+    <UiAppShell :menu="mode === '' ? undefined : mode" :side="side" :sides="side === 'start' ? ['start', 'end'] : undefined" :tabs="tabs" :tab-active="url === '/' ? 'home' : url.slice(1)" :user-placement="inMenu ? 'menu' : 'bar'" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'" @navigate="(item) => (url = item.to)">
       <template #brand="{ variant }">
         <UiBrand name="Demo app" :collapsed="variant === 'mark'">
           <template #logo><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8" fill="currentColor" /></svg></template>
