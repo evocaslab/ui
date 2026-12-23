@@ -4033,7 +4033,7 @@ Rejected alternatives:
 
 ### UiToastHistory
 
-A "Notifications" button that opens a popover with the last toasts (`history` of `useToasts()`, or a private `createToasts()` passed as `toasts`), newest first, so a user who missed one can read it again. Each line names its kind in words, shows the message, how long ago it was shown and how often it repeated; a Clear button empties the history. Escape closes the popover and returns focus to the button. Place it in a toolbar or the app bar, next to the `UiToastHost` that shows the live toasts.
+A "Notifications" button that opens a popover with the last toasts (`history` of `useToasts()`, or a private `createToasts()` passed as `toasts`), newest first, so a user who missed one can read it again. Each line names its kind in words, shows the message, how long ago it was shown and how often it repeated; a Clear button empties the history. Escape closes the popover and returns focus to the button. Place it in a toolbar or the app bar, next to the `UiToastHost` that shows the live toasts. With `icon` the button is a bell without text (its name stays for screen readers and as the tooltip), for a narrow app bar. Below 600 px the popover spans the screen.
 
 Usage: `<UiToastHistory>` (demo page: [UiToastHost, useToasts](examples.md#uitoasthost-usetoasts)).
 
@@ -4051,12 +4051,14 @@ Requirements (each proved by a test):
 - R3: Clear empties the history, shows the empty text and disables itself (`tests/toastHistory.test.ts`)
 - R4: Escape closes an open panel and returns focus to the button; a closed one lets Escape through (`tests/toastHistory.test.ts`)
 - R5: Without the toasts prop it reads the shared queue (`tests/toastHistory.test.ts`)
+- R6: With icon the button is a bell without text that keeps its accessible name and tooltip (`tests/toastHistory.test.ts`)
 
 Accessibility: WAI-ARIA disclosure that opens a labelled group; keyboard: Enter or Space on the button opens or closes, Tab reaches Clear, Escape closes and focuses the button.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `toasts` | `Toasts \| undefined` |  |  |
+| `icon` | `boolean \| undefined` | `false` |  |
 
 Keyboard:
 
