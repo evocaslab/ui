@@ -30,6 +30,8 @@ FILES = (
     "tokens.css",
     "layout.css",
     "code.css",
+    "appearance.js",
+    "appearance.css",
 )
 
 

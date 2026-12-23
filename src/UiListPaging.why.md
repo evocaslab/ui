@@ -21,7 +21,9 @@ requirements:
 a11y:
   pattern: A group of pressed buttons for the mode, then UiListPager or a Load more button with a live count
   keyboard: Tab moves between the controls; Enter or Space presses a button
-consumers: []
+consumers:
+  - demo/examples/ListClientRowsExample.vue
+  - demo/examples/ListTableExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

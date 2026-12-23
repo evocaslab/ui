@@ -21,7 +21,9 @@ requirements:
 a11y:
   pattern: Button and native select, with a polite status
   keyboard: Enter or Space refreshes; arrow keys change the interval
-consumers: ["a consumer app"]
+consumers:
+  - demo/examples/ListViewsExample.vue
+  - demo/examples/RefreshExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

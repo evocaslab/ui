@@ -142,7 +142,6 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointer));
       class="ui-usermenu__button"
       :aria-expanded="open"
       :aria-controls="panelId"
-      aria-haspopup="dialog"
       @click="open = !open"
     >
       <img

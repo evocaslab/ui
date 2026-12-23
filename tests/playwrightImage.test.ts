@@ -22,6 +22,10 @@ describe("the pinned Playwright image", () => {
     expect(manifest.devDependencies["@playwright/test"]).toBe(version);
   });
 
+  it("is the base of e2e/Dockerfile.playwright", () => {
+    expect(read("e2e/Dockerfile.playwright")).toContain(`FROM ${image}\n`);
+  });
+
   it("is the container of every browser job in check.yml", () => {
     const workflow = read(".github/workflows/check.yml");
     const images = [...workflow.matchAll(/^ {6}image: (\S+)$/gm)].map((match) => match[1]);

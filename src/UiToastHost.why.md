@@ -27,7 +27,8 @@ requirements:
 a11y:
   pattern: A labelled region holding a WAI-ARIA status and an alert
   keyboard: Tab reaches the action and close buttons, Enter or Space presses them
-consumers: [a consumer app]
+consumers:
+  - UiToastHistory
 static_twin: none
 alternatives_rejected:
   - { option: letting error toasts expire, reason: "the person must be able to read them (WCAG 2.2.1 Timing Adjustable)" }

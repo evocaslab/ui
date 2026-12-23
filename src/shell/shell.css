@@ -24,13 +24,13 @@
 .ui-version__row { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; padding: 0.25rem 0; }
 .ui-version dt { min-width: 6rem; font-weight: 600; }
 .ui-version dd { margin: 0; }
-.ui-version__flag { margin-left: 0.5rem; padding: 0 0.4rem; border: 1px solid currentColor; border-radius: 4px; font-size: 0.75rem; font-weight: 700; }
+.ui-version__flag { display: inline-block; margin-left: 0.5rem; padding: 0 0.4rem; border: 1px solid currentColor; border-radius: 4px; font-size: 0.75rem; font-weight: 700; }
 
 .ui-update { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.5rem 1rem; border: 1px solid currentColor; border-radius: 6px; }
 .ui-update__text { flex: 1; min-width: 12rem; }
 .ui-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.5rem 1rem; border: 1px solid currentColor; border-inline-start-width: 6px; border-radius: 6px; }
 .ui-banner--warning { border-color: var(--ui-banner-warning, #b26a00); }
-.ui-banner--error { border-color: var(--ui-banner-error, #b3261e); }
+.ui-banner--error { border-color: var(--ui-banner-error, var(--ui-danger, #b3261e)); }
 .ui-banner__body { flex: 1; min-width: 12rem; display: flex; flex-direction: column; gap: 0.125rem; }
 .ui-banner__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .ui-btn {
@@ -44,6 +44,7 @@
 .ui-whatsnew__title { margin: 0 0 0.5rem; font-size: 1.125rem; }
 .ui-whatsnew h4 { margin: 0.5rem 0 0.25rem; font-size: 0.9375rem; }
 .ui-whatsnew ul { margin: 0; padding-left: 1.25rem; }
+.ui-whatsnew > .ui-whatsnew__done { margin-top: 0.75rem; }
 
 .ui-toasts { position: fixed; z-index: 2500; inset: auto 1rem 1rem auto; display: flex; flex-direction: column; gap: 0.5rem; max-width: min(24rem, calc(100vw - 2rem)); }
 .ui-toasts__list { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
@@ -78,11 +79,18 @@
 .ui-toast-history__time { display: block; font-size: 0.875rem; opacity: 0.8; }
 .ui-toast-history__empty { margin: 0; }
 .ui-toast-history__clear { justify-self: start; }
+.ui-toast-history__button--icon { padding: 0; border: 0; border-radius: 50%; }
+.ui-toast-history__icon { display: block; width: 1.5rem; height: 1.5rem; margin: auto; fill: currentColor; }
+/* A popover anchored to a button near either edge runs off a phone: span the screen instead. With no `top`, a fixed box
+   keeps the place it would have had below the button. */
+@media (max-width: 599px) {
+  .ui-toast-history__panel { position: fixed; inset-block-start: auto; inset-inline: 0.5rem; width: auto; min-width: 0; max-width: none; }
+}
 
 .ui-error-page { display: grid; justify-items: center; gap: 0.75rem; max-width: 32rem; margin: 3rem auto; padding: 0 1rem; text-align: center; }
 .ui-error-page__title { margin: 0; font-size: 1.5rem; }
 .ui-error-page__text { margin: 0; }
-.ui-error-page__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.5rem; }
+.ui-error-page__actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
 
 .ui-offline { display: block; }
 .ui-offline__bar { padding: 0.5rem 1rem; border-bottom: 2px solid currentColor; text-align: center; font-weight: 600; }
@@ -211,6 +219,8 @@
 
 .ui-busy { position: relative; }
 .ui-busy__cover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, Canvas 75%, transparent); color: CanvasText; font-weight: 600; }
+/* A solid backing: on a short region the label sits on the content's own line. */
+.ui-busy__label { padding: 0.125rem 0.75rem; border: 1px solid GrayText; border-radius: var(--ui-control-radius, 0.375rem); background: Canvas; }
 
 .ui-newpw { display: grid; gap: 0.75rem; }
 .ui-newpw__rules { font-size: 0.875rem; }
@@ -239,7 +249,7 @@
 .ui-problem__value { overflow-wrap: anywhere; }
 .ui-problem__heading { margin: 0.5rem 0 0; font-weight: 600; }
 .ui-problem__note { min-height: 1.25rem; margin: 0.5rem 0 0; font-size: 0.875rem; }
-.ui-problem__error { margin: 0.5rem 0 0; padding: 0.5rem 0.75rem; border: 2px solid currentColor; border-radius: var(--ui-field-radius, 6px); color: var(--ui-error, #b3261e); font-weight: 600; }
+.ui-problem__error { margin: 0.5rem 0 0; padding: 0.5rem 0.75rem; border: 2px solid currentColor; border-radius: var(--ui-field-radius, 6px); color: var(--ui-error, var(--ui-danger, #b3261e)); font-weight: 600; }
 .ui-problem__done p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
 .ui-snack__close { min-width: 44px; min-height: 44px; padding: 0 0.75rem; border: 1px solid currentColor; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .ui-snack__close:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
@@ -323,10 +333,10 @@
 .ui-stat.ui-stat--pressed { box-shadow: inset 0 0 0 2px currentColor; background: color-mix(in srgb, currentColor 12%, var(--ui-card-bg, transparent)); }
 /* Header variant: a title row (tonal avatar + label) above the figure; the accent is --ui-stat-accent. */
 .ui-stat--header { --ui-stat-tone: var(--ui-stat-accent, currentColor); gap: 0.5rem; }
-.ui-stat--header.ui-stat--attention { --ui-stat-tone: var(--ui-stat-attention-accent, var(--ui-error, #b3261e)); border-color: var(--ui-stat-tone); }
+.ui-stat--header.ui-stat--attention { --ui-stat-tone: var(--ui-stat-attention-accent, var(--ui-error, var(--ui-danger, #b3261e))); border-color: var(--ui-stat-tone); }
 .ui-stat--header .ui-stat__head { gap: 0.75rem; }
 .ui-stat--header .ui-stat__icon { align-items: center; justify-content: center; flex: none; box-sizing: border-box; width: 2.5rem; height: 2.5rem; border-radius: 50%; color: var(--ui-stat-tone); background: color-mix(in srgb, var(--ui-stat-tone) 14%, transparent); }
-.ui-stat--header .ui-stat__error { color: var(--ui-stat-error-accent, var(--ui-error, #b3261e)); }
+.ui-stat--header .ui-stat__error { color: var(--ui-stat-error-accent, var(--ui-error, var(--ui-danger, #b3261e))); }
 @media (forced-colors: active) {
   .ui-stat--header .ui-stat__icon { border: 1px solid CanvasText; color: CanvasText; }
   .ui-stat--header.ui-stat--attention { border-color: Highlight; }
@@ -342,7 +352,7 @@
 .ui-material {
   --ui-field-border: color-mix(in srgb, currentColor 38%, transparent); --ui-field-border-width: 1px; --ui-field-focus: #1867c0; --ui-field-radius: 4px;
   --ui-card-border: color-mix(in srgb, currentColor 12%, transparent); --ui-card-shadow: 0 1px 3px rgb(0 0 0 / 20%), 0 1px 2px rgb(0 0 0 / 14%); --ui-card-bg: Canvas;
-  --ui-alert-bg: color-mix(in srgb, #b3261e 12%, Canvas); --ui-alert-border: #b3261e; --ui-alert-fg: CanvasText; --ui-alert-radius: 4px;
+  --ui-alert-bg: color-mix(in srgb, #b3261e 12%, Canvas); --ui-alert-border: var(--ui-danger, #b3261e); --ui-alert-fg: CanvasText; --ui-alert-radius: 4px;
 }
 
 /* UiQuadrantBoard: quadrants stack on a phone, 2x2 from 40rem. */

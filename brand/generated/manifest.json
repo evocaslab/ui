@@ -3,6 +3,11 @@
   "version": "0.2.0",
   "files": [
     {
+      "path": "generated/REUSE.snippet.toml",
+      "bytes": 593,
+      "sha256": "8ecb24410825eba03b69a8c504b2384e12ff3636f10e5678ab5b074b62af2855"
+    },
+    {
       "path": "generated/banner-dark.svg",
       "bytes": 12346,
       "sha256": "e659fd46f3634793bf92d75ce3b3ba3414feb9cd78c3f798c001d1f0d7559a6e"

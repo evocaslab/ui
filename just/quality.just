@@ -20,6 +20,11 @@ q-e2e:
 q-e2e-full:
     uv run --script scripts/quality/e2e.py full
 
+# Every screenshot spec in the pinned browser image; `--update-snapshots` there rewrites the baselines
+[group('quality')]
+q-shots *args:
+    scripts/quality/pw-image.sh pnpm exec playwright test $(grep -l toHaveScreenshot e2e/*.spec.ts) {{ args }}
+
 # The quarantined browser specs (flaky ones, left out of the landing set); never fails
 [group('quality')]
 q-e2e-quarantine:
@@ -79,6 +84,11 @@ q-architecture:
 [group('quality')]
 q-changelog-tags:
     uv run --script scripts/release/check_changelog_tags.py
+
+# README install line, package.json version and the newest tag agree (also a prek hook in the gate)
+[group('quality')]
+q-release-version:
+    uv run --script scripts/release/check_release_version.py
 
 # Authoritative type check: vue-tsc for the package, basedpyright for the repo scripts
 [group('quality')]

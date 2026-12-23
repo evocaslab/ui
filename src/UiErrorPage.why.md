@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: A section with a heading, a paragraph and native buttons; the illustration is hidden from assistive technology
   keyboard: Tab reaches the buttons in order, Enter or Space presses one
-consumers: []
+consumers:
+  - demo/examples/ErrorPagesExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

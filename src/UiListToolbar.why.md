@@ -33,7 +33,15 @@ requirements:
 a11y:
   pattern: A search landmark and named groups with one roving tab stop each, after the WAI-ARIA toolbar keyboard model
   keyboard: Tab and Shift+Tab move between groups; Left and Right move within one; Home and End go to its first and last control
-consumers: []
+consumers:
+  - UiAuditLog
+  - UiColumnsMenu
+  - UiFiltersPanel
+  - UiListExport
+  - UiPageList
+  - UiQuickFilters
+  - UiSavedViewsMenu
+  - UiViewMenu
 static_twin: none
 alternatives_rejected:
   - { option: writing the search to the query on every key, reason: "a server list should fetch once per pause, not per key" }

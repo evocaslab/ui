@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: Toggle button with aria-pressed, a changing label and a polite status
   keyboard: Enter or Space saves or clears
-consumers: []
+consumers:
+  - demo/examples/StartPageExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: storing the page URL, reason: "a stored choice id and allow-listed query keys cannot redirect off-site" }

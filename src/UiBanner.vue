@@ -4,6 +4,7 @@ import { computed, ref } from "vue";
 
 import { readJson, writeJson } from "./lists/storage";
 import type { KeyValueStorage } from "./lists/storage";
+import { keepFocusAfterRemoval } from "./shell/focusAfterRemove";
 import { useShellText } from "./shell/shellText";
 
 /**
@@ -38,7 +39,9 @@ const expired = computed(() => {
   return !Number.isNaN(end) && (props.now ?? new Date()).getTime() >= end;
 });
 
-function dismiss(): void {
+function dismiss(event: Event): void {
+  // The focused Dismiss button goes away with the banner: hand the focus to the next control first.
+  keepFocusAfterRemoval(event.currentTarget instanceof Element ? event.currentTarget.closest(".ui-banner") : null);
   dismissed.value = true;
   if (storageKey.value !== undefined) writeJson(storageKey.value, true, props.storage);
   emit("dismiss");

@@ -21,7 +21,9 @@ requirements:
 a11y:
   pattern: A native link with visually hidden text that announces the new tab
   keyboard: Tab reaches it and Enter follows it
-consumers: []
+consumers:
+  - UiLinkChip
+  - demo/examples/ExternalLinkExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: a hand-written anchor with a new-tab target, reason: "each copy has to remember the rel, the warning and the scheme check" }

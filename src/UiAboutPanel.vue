@@ -43,6 +43,8 @@ const props = withDefaults(
     source?: ProblemReportSource | undefined;
     changelog?: readonly ChangelogEntry[] | undefined;
     appId?: string | undefined;
+    /** Zone of the version dates; without it the viewer's own. */
+    timeZone?: string | undefined;
   }>(),
   {
     logoSrc: undefined,
@@ -57,6 +59,7 @@ const props = withDefaults(
     source: undefined,
     changelog: undefined,
     appId: undefined,
+    timeZone: undefined,
   },
 );
 const emit = defineEmits<{ report: [] }>();
@@ -79,6 +82,7 @@ const diagnostics = computed(() =>
     api: props.api,
     rows: props.rows,
     detail: props.detail,
+    timeZone: props.timeZone,
     labels: { page: text.versionPage, server: text.versionServer, api: text.versionApi },
   }),
 );
@@ -113,7 +117,7 @@ if (getCurrentScope() !== undefined) onScopeDispose(() => clearTimeout(timer));
     <p v-if="page !== undefined" class="ui-about__version" data-testid="about-version">
       <span class="ui-about__number">{{ page.version }}</span>
     </p>
-    <UiVersionInfo v-if="page !== undefined || server !== undefined || api !== undefined" :page="page" :server="server" :api="api" />
+    <UiVersionInfo v-if="page !== undefined || server !== undefined || api !== undefined" :page="page" :server="server" :api="api" :time-zone="timeZone" />
     <section v-if="detail === 'full' && rows !== undefined && rows.length > 0" class="ui-about__staff" :aria-label="text.aboutStaff" data-testid="about-staff">
       <dl class="ui-version">
         <div v-for="row in rows" :key="row.label" class="ui-version__row">

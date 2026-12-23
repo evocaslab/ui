@@ -195,7 +195,7 @@ function onKey(event: KeyboardEvent): void {
 
 <template>
   <nav ref="root" class="ui-nav" :class="{ 'ui-nav--collapsed': collapsed }" :aria-label="label" @keydown="onKey" @focusin="onFocusIn">
-    <section v-for="group in shown" :key="group.id" class="ui-nav__group" :aria-label="flat ? groupName(group) : undefined">
+    <section v-for="group in shown" :key="group.id" class="ui-nav__group" :aria-label="flat || collapsed ? groupName(group) : undefined">
       <div v-if="collapsed && (group.icon !== undefined || groupMark(group) !== undefined)" class="ui-nav__group-mark" :title="group.label" aria-hidden="true">
         <slot name="group-icon" :group="group" />
         <span v-if="groupMark(group)" class="ui-nav__badge" :class="{ 'ui-nav__badge--dot': groupMark(group)?.kind === 'dot' }"><span aria-hidden="true">{{ groupMark(group)?.text }}</span></span>

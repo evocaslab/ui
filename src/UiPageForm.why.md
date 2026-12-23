@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: Native form with a fieldset that disables the fields while busy
   keyboard: Tab through the fields; Enter in a field submits
-consumers: []
+consumers:
+  - demo/examples/PageTemplatesExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: sending the form to the server natively, reason: "the app saves through its own API, so the submit is turned into an event" }
