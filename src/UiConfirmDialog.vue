@@ -28,6 +28,9 @@ import { useShellText } from "./shell/shellText";
  * when it returns (or resolves to) false the dialog stays open and `cancel` is not emitted; use it to ask about unsaved
  * changes in the slot fields. The action row wraps (labels wrap too, nothing is clipped) and stacks full width under
  * 480 px; the `alt` slot holds extra alternative actions (a passkey button) before Cancel, primary action last.
+ * A field with `autofocus` (or `data-autofocus`) in the dialog body has the focus when the dialog opens, instead of an
+ * answer button. `unsaved` shows the "Unsaved changes" badge on the title (the app says when its slot fields are
+ * edited). A new or changed `error` is scrolled into view.
  *
  * Use instead of: `window.confirm` or a hand-built dialog for a yes/no question.
  * Use instead of: `useConfirm()` when the dialog holds fields, shows `busy` work or an `error`, or asks for a typed `confirmValue`.
@@ -52,6 +55,7 @@ const props = withDefaults(
     confirmValue?: string | undefined;
     confirmValueLabel?: string | undefined;
     guard?: (() => boolean | Promise<boolean>) | undefined;
+    unsaved?: boolean;
   }>(),
   {
     title: undefined,
@@ -71,6 +75,7 @@ const props = withDefaults(
     confirmValue: undefined,
     confirmValueLabel: undefined,
     guard: undefined,
+    unsaved: false,
   },
 );
 const open = defineModel<boolean>({ required: true });
@@ -88,10 +93,28 @@ watch(open, (value) => {
 const cancelButton = ref<{ $el: HTMLElement } | null>(null);
 const confirmButton = ref<{ $el: HTMLElement } | null>(null);
 
-// v-dialog focuses its own content right after `after-enter`; put the focus on the safe or the primary answer after it.
+const body = ref<HTMLElement | null>(null);
+
+// v-dialog focuses its own content right after `after-enter`; after it, put the focus on the field that asks for it,
+// else on the safe or the primary answer.
 function focusAnswer(): void {
-  void nextTick(() => (cautious.value ? cancelButton.value : confirmButton.value)?.$el.focus());
+  void nextTick(() => {
+    const field = body.value?.querySelector<HTMLElement>("[autofocus], [data-autofocus]");
+    if (field) field.focus();
+    else (cautious.value ? cancelButton.value : confirmButton.value)?.$el.focus();
+  });
 }
+
+// The body scrolls: an error that appears below the fold would be missed.
+watch(
+  () => props.error,
+  (error) => {
+    if (error === undefined || error === "") return;
+    const alert = body.value?.querySelector<HTMLElement>("[data-testid=confirm-error]");
+    if (alert && typeof alert.scrollIntoView === "function") alert.scrollIntoView({ block: "nearest" });
+  },
+  { flush: "post" },
+);
 
 function cancel(): void {
   open.value = false;
@@ -139,9 +162,10 @@ function onKeydown(event: KeyboardEvent): void {
     @after-enter="focusAnswer"
   >
     <v-card data-testid="confirm-dialog">
-      <DialogTitle :icon="icon ?? (cautious ? icons.discardWarning : undefined)" :icon-color="titleIconColor" :subtitle="subtitle">{{ title ?? shell.confirmTitle }}</DialogTitle>
+      <DialogTitle :icon="icon ?? (cautious ? icons.discardWarning : undefined)" :icon-color="titleIconColor" :subtitle="subtitle" :unsaved="unsaved">{{ title ?? shell.confirmTitle }}</DialogTitle>
       <form :aria-busy="busy" @submit.prevent="answer(true)" @keydown="onKeydown">
         <v-card-text>
+          <div ref="body">
           <p v-if="message !== undefined" class="ui-confirm__message">{{ message }}</p>
           <p v-if="target !== undefined" class="ui-confirm__target">
             <strong>{{ target }}</strong>
@@ -162,6 +186,7 @@ function onKeydown(event: KeyboardEvent): void {
           />
           <slot />
           <v-alert v-if="error" type="error" variant="tonal" density="compact" class="mt-4" role="alert" data-testid="confirm-error">{{ error }}</v-alert>
+          </div>
         </v-card-text>
         <v-card-actions class="ui-dialog-actions" :class="{ 'ui-dialog-actions--destructive': cautious }">
           <v-spacer />

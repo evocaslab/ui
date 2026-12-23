@@ -22,7 +22,7 @@ async function reload(): Promise<void> {
 <template>
   <div role="status">
     <div v-if="available" class="ui-update">
-      <span class="ui-update__text">{{ text.updateAvailable }}<template v-if="version !== undefined"> {{ fmt(text.updateVersion, { n: version }) }}</template></span>
+      <span class="ui-update__text">{{ text.updateAvailable }}<template v-if="version !== undefined">{{ ` ${fmt(text.updateVersion, { n: version })}` }}</template></span>
       <button type="button" class="ui-btn" @click="reload">{{ text.reload }}</button>
     </div>
   </div>

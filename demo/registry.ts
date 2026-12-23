@@ -980,8 +980,8 @@ const entries: readonly DemoPage[] = [
     group: "Helpers",
     title: "UiCopyButton, UiRelativeTime",
     summary: "Copy a value with one real button that says what happened, and show when something happened as \"5 minutes ago\" with the exact time one hover, focus or tap away.",
-    exports: ["UiCopyButton", "copyText", "UiRelativeTime", "relativeTime", "shortDate", "isDayOnly", "useNow"],
-    advanced: ["copyText", "relativeTime", "shortDate", "isDayOnly", "useNow"],
+    exports: ["UiCopyButton", "copyText", "UiRelativeTime", "relativeTime", "shortDate", "isDayOnly", "useNow", "uiRelativeTimeDefaultsKey"],
+    advanced: ["copyText", "relativeTime", "shortDate", "isDayOnly", "useNow", "uiRelativeTimeDefaultsKey"],
     examples: ["CopyAndTimeExample.vue"],
     keyboard: [
       "The copy button and the time are in the tab order; Enter or Space copies. Focus stays where it was.",
