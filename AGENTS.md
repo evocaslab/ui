@@ -84,7 +84,7 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
 | Writing Python, tests | [HQ python-style](https://github.com/evocaslab/hq/blob/main/practices/python-style.md), [testing](https://github.com/evocaslab/hq/blob/main/practices/testing.md) |
 | Dependencies, `just` recipes, scripts | [HQ tooling-and-deps](https://github.com/evocaslab/hq/blob/main/practices/tooling-and-deps.md), [just-task-runner](https://github.com/evocaslab/hq/blob/main/practices/just-task-runner.md) |
 | Architecture page, diagrams | `ARCHITECTURE.md`; [HQ architecture-diagrams](https://github.com/evocaslab/hq/blob/main/practices/architecture-diagrams.md) |
-| Backlog, chores, changelog, decisions | [docs/README.md](docs/README.md) (`just docs-backlog`) |
+| Backlog, chores, changelog, decisions | [docs/README.md](docs/README.md) |
 | Delegating to subagents or the local model | [docs/agents/subagents.md](docs/agents/subagents.md) |
 | Long unattended sessions (`/autopilot`) | [HQ autonomous-sessions](https://github.com/evocaslab/hq/blob/main/practices/autonomous-sessions.md) |
 | Running a service: health, logs, incidents, data, releases | "Operations" below |
@@ -96,14 +96,14 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
 2. Read the relevant code and tests before editing.
 3. Make the narrowest change, with tests for changed behavior. Test your use of a library, not the library
    (the HQ testing practice, section of that name).
-4. Track work in files: every request not finished in the same session, and every follow-up you leave for
-   later, becomes `docs/backlog/B-YYMMDD-<slug>.md` at once; delete the file in the commit that finishes it
-   (no `done` status). `just docs-backlog` before picking work; `just docs-backlog-check` validates.
-   Questions for the maintainer are `maintainer-question` GitHub issues, asked with `just docs-questions-ask`
-   (`scripts/docs/questions.sh`); do not stop for them (take the safe, reversible option meanwhile and say so in
+4. Tasks live in HQ's backlog, not in this repo ("Tasks live in HQ" below): every request not finished in the same
+   session, and every follow-up you leave for later, is filed there at once.
+   Questions for the maintainer are `maintainer-question` GitHub issues
+   (`gh issue create --label maintainer-question`); do not stop for them
+   (take the safe, reversible option meanwhile and say so in
    the question). Rules: [HQ maintainer-questions](https://github.com/evocaslab/hq/blob/main/practices/maintainer-questions.md).
    A step only the maintainer can do (deploy, publish, login) is a `manual-action` issue
-   (`just docs-actions-add`, list with `just docs-actions`), never only a line in chat.
+   (`gh issue create --label manual-action`), never only a line in chat.
 5. `just q-fast` while editing; `just q-check` (the landing gate) before calling it done.
 6. Land (below) and report what landed and which checks ran.
 
@@ -173,11 +173,6 @@ fix the test or file a backlog item.
 - `just git-cleanup`: delete agent branches already merged into `origin/main`.
 - `just setup-all`: set up a machine (just + completion, uv environment + git hooks, repo shortcut), then
   `just setup-check` (read-only report). `just setup-upgrade`: uv, uv tools, hook revisions.
-- `just docs-backlog` (`--status <s>`): open backlog items by status.
-- `just docs-questions` (`--answered`): open maintainer questions (GitHub issues); `just docs-questions-ask`
-  asks one; `scripts/docs/questions.sh wait [minutes]` blocks until one gets an answer (only when nothing else is
-  pickable).
-- `just docs-chores`: recurring chores with the last run (`Chore: <id>` commit trailer) and whether they are due.
 - markdownlint (a prek hook) needs Node.js on PATH.
 
 Opt in later, once the suite takes minutes or there is browser e2e (not shipped here, the reasoning is in
@@ -222,9 +217,9 @@ git worktree add -b <type>/<short-name> .worktrees/<short-name> origin/main
 | --- | --- | --- | --- |
 | `q-` | `quality` | `quality.just` | lint, types, tests, the gate |
 | `git-` | `git` | `git.just` | branch and worktree housekeeping |
-| `docs-` | `docs` | `docs.just` | backlog listing and check, maintainer questions |
+| `docs-` | `docs` | `docs.just` | `n/a` stubs: no backlog, question or chore tooling here |
 | `setup-` | `setup` | `setup.just` | machine setup, check, upgrade, uv pins |
-| `cc-` | `claude` | `claude.just` | Claude Code sessions in tmux, Remote Control autostart |
+| `cc-` | `claude` | `claude.just` | `n/a` stubs: no session launcher here |
 | `release-` | `release` | `release.just` | release checks before tagging |
 
 A new area gets a new module, prefix and group, an `import` in `justfile`, and a row here. Scripts are
