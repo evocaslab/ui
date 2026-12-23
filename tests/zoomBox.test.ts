@@ -155,12 +155,18 @@ describe("UiZoomBox", () => {
   });
 
   it("ignores the keys with Ctrl, Alt or Meta and inside a text field", async () => {
-    const w = box({ title: "Steps" }, { slots: { default: picture, toolbar: () => h("label", ["Find ", h("input", { "data-testid": "find" })]) } });
+    const fields = () => [
+      h("input", { "data-testid": "find" }),
+      h("textarea", { "data-testid": "note" }),
+      h("select", { "data-testid": "pick" }, [h("option", "one")]),
+      h("div", { "data-testid": "rich", contenteditable: "true" }),
+    ];
+    const w = box({ title: "Steps" }, { slots: { default: picture, toolbar: fields } });
     const group = w.get("[data-testid=zoom-box]");
     await group.trigger("keydown", { key: "+", ctrlKey: true });
     await group.trigger("keydown", { key: "+", altKey: true });
     await group.trigger("keydown", { key: "+", metaKey: true });
-    await w.get("[data-testid=find]").trigger("keydown", { key: "+" });
+    for (const id of ["find", "note", "pick", "rich"]) await w.get(`[data-testid=${id}]`).trigger("keydown", { key: "+" });
     expect(level(w)).toBe("100 %");
   });
 

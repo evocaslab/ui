@@ -221,7 +221,7 @@ const entries: readonly DemoPage[] = [
     exports: ["UiFiltersPanel", "UiQuickFilters", "UiViewMenu"],
     examples: ["ListToolbarPartsExample.vue"],
     keyboard: [
-      "In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel.",
+      "In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel; the search box and a select are Tab stops of their own, so Tab goes from them to the Filters button.",
       "The filters panel and the columns list are native disclosures (Enter or Space opens); inside an open panel Tab moves through its fields.",
       "The compact toolbar's View menu is a disclosure with one Tab stop; inside it Tab moves through the menus and layout groups, and Escape closes the innermost open menu and returns focus to its button.",
       "A chip's remove button and Clear all are buttons; the sort add control is a select named Add sort level.",
@@ -243,7 +243,7 @@ const entries: readonly DemoPage[] = [
     examples: ["ListLayoutsExample.vue"],
     keyboard: [
       "The layout buttons and the options are the toolbar's Layout and Layout options groups: one Tab stop each, Left/Right move within a group, Home/End to its ends.",
-      "useRovingGroups(root, selector) gives an app's own toolbar the same roving focus per group.",
+      "useRovingGroups(root, selector) gives an app's own toolbar the same roving focus per group; a text field or select in a group is a Tab stop of its own.",
     ],
     a11y: [
       "Each layout is a toggle button with aria-pressed; the card size is a named select (Card size).",
@@ -322,7 +322,7 @@ const entries: readonly DemoPage[] = [
     exports: ["UiListPaging"],
     examples: ["ListTableExample.vue", "ListThemeExample.vue"],
     keyboard: [
-      "The scroll box is a labelled region in the tab order, so arrow keys scroll it; j and k keep the focused row in view.",
+      "The scroll box is a labelled region in the tab order: Left and Right arrows scroll it sideways; Up and Down, like j and k, move the row focus and keep the focused row in view.",
       "A resize handle is a focusable separator: Left and Right change the width by 10 px (Shift: 50), Home and End go to the limits, Delete back to automatic.",
       "The details button and the actions menu are native buttons and a disclosure; Escape closes the menu and returns focus to its button.",
     ],
@@ -340,7 +340,7 @@ const entries: readonly DemoPage[] = [
       "A sticky table over 10 000 rows from a local in-memory source, with a search, a status filter and two quick filters: only the rows in view render (virtual rows), so it scrolls smoothly and a filter change re-renders fast. The page shows a pattern, not an export: just q-perf measures it (e2e/list-perf.perf.ts).",
     exports: [],
     examples: ["ListPerformanceExample.vue"],
-    keyboard: ["Same as the table on the UiListView table features page: the scroll box is in the tab order and the arrow keys scroll it."],
+    keyboard: ["Same as the table on the UiListView table features page: the scroll box is in the tab order, Left and Right arrows scroll it sideways and Up and Down move the row focus."],
     a11y: ["Only the rows in view are in the DOM; the table keeps aria-rowcount (all rows plus the header) and each row its aria-rowindex."],
   },
   {
@@ -552,6 +552,49 @@ const entries: readonly DemoPage[] = [
       "Segmented: a fieldset with a legend and native radio buttons, filled with a check when chosen and neutral otherwise (never only the accent colour); icon only below 30rem, the text stays as the name.",
       "Targets are at least 40 px (44 px on coarse pointers), focus is visible, motion respects prefers-reduced-motion; colours come from --ui-choice-* tokens with Canvas/CanvasText fallbacks.",
       "The head script sets data-theme and color-scheme before the first paint, so there is no flash; `system` follows the OS live.",
+    ],
+  },
+  {
+    slug: "appearance-panel",
+    group: "App shell",
+    title: "UiAppearancePanel",
+    summary:
+      "The \"Appearance\" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts.",
+    exports: [
+      "UiAppearancePanel",
+      "appearanceInitScript",
+      "applyAppearance",
+      "DEFAULT_APPEARANCE",
+      "prefersNativeContextMenu",
+      "readAppearance",
+      "UI_FONT_SIZES",
+      "UI_FONTS",
+      "watchStoredAppearance",
+      "writeAppearance",
+      "APPEARANCE_TEXT",
+    ],
+    advanced: [
+      "appearanceInitScript",
+      "applyAppearance",
+      "DEFAULT_APPEARANCE",
+      "prefersNativeContextMenu",
+      "readAppearance",
+      "UI_FONT_SIZES",
+      "UI_FONTS",
+      "watchStoredAppearance",
+      "writeAppearance",
+      "APPEARANCE_TEXT",
+    ],
+    examples: ["AppearancePanelExample.vue"],
+    keyboard: [
+      "Tab: the theme panel's controls, with the Font and Font size selects after the contrast group, then the Advanced settings button.",
+      "Enter or Space opens Advanced settings; Tab then reaches the three checkboxes and the app's own controls.",
+    ],
+    a11y: [
+      "Font and font size are labelled native selects; the size hint is the select's description.",
+      "The toggles are native checkboxes in a fieldset with a legend; a collapsed section is inert.",
+      "Font size scales the root font, so rem sizes follow it; reduce motion stops animations and transitions.",
+      "Turning the app's right-click menus off leaves the browser's menu on right click, long press and Shift+F10; the visible more button still opens the app's menu.",
     ],
   },
   {
@@ -804,17 +847,19 @@ const entries: readonly DemoPage[] = [
     summary:
       "Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button.",
     exports: ["UiTextField", "UiPasswordField"],
-    examples: ["FormFieldsExample.vue"],
+    examples: ["FormFieldsExample.vue", "TextExtrasExample.vue"],
     states: ["field-error", "field-disabled", "field-button-row", "field-button-row-filled"],
     keyboard: [
       "Tab reaches the input, then (for a password) the reveal button; Space or Enter on the button toggles it.",
       "Enter in a password field submits the form and masks the value again.",
+      "With clearable, Tab reaches the Clear button after the input; it empties the field and returns focus to it.",
     ],
     a11y: [
       "The label is always visible; the icon is decorative (aria-hidden) and a placeholder never replaces the label.",
       "The hint and the error are linked with aria-describedby; an error sets aria-invalid and is written as text, not only a colour.",
       "The reveal button is a <button type=\"button\"> of at least 44 px whose name changes (Show / Hide the password); the value hides again on Enter and on submit; paste is never blocked.",
-      "Customize: props (label, kind, icon, hint, error), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, and texts through uiShellConfigKey (showPassword, hidePassword).",
+      "counter is read with the field (aria-describedby), not announced on each key; the class ui-reserve-errors on a form keeps a line free so a message never moves the control below.",
+      "Customize: props (label, kind, icon, hint, error, counter, clearable, autoGrow, maxRows), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, and texts through uiShellConfigKey (showPassword, hidePassword).",
       "kind sets the defaults: username, email, password, code (numeric, one-time-code), search, tel, url, text (no icon); pass autocomplete=\"new-password\" when the user creates a password.",
     ],
   },
@@ -1197,6 +1242,23 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "combobox-field",
+    group: "Forms and inputs",
+    title: "UiComboboxField",
+    summary: "One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty.",
+    exports: ["UiComboboxField"],
+    examples: ["ComboboxFieldExample.vue"],
+    keyboard: [
+      "Type to filter; Down and Up move through the matches, Alt+Down only opens the list, Enter takes the marked option.",
+      "Escape closes the list and restores the chosen title; a second Escape clears the choice. Tab leaves the field.",
+    ],
+    a11y: [
+      "The ARIA combobox pattern: role=combobox with aria-expanded, aria-controls and aria-activedescendant over a listbox; focus stays in the input and the number of matches is announced.",
+      "Text that is not an option is never kept: leaving the field takes a fully typed title, clears on empty text, else restores the choice.",
+      "Customize: the props and end slot of UiSelectField, CSS variables --ui-combobox-height, --ui-field-* and texts comboboxEmpty, comboboxResults, comboboxResultsOne through uiShellConfigKey.",
+    ],
+  },
+  {
     slug: "address-search",
     group: "Forms and inputs",
     title: "UiAddressSearch",
@@ -1447,7 +1509,7 @@ const entries: readonly DemoPage[] = [
     exports: ["UiQuadrantBoard", "useQuadrantItems"],
     examples: ["QuadrantBoardExample.vue", "ListQuadrantsExample.vue"],
     keyboard: [
-      "Tab reaches each done checkbox, the Move to buttons and Add task; Enter or Space activates. Dragging is only a shortcut.",
+      "Tab reaches each done checkbox, the Move to buttons and Add task; Space ticks a checkbox, Enter or Space activates a button. Dragging is only a shortcut.",
       "With add-title, Add task opens a title field: Enter adds (emits create), Escape cancels; both return focus to Add task.",
       "Second example: a list with an app view (definition.views) named Quadrants in the toolbar's layout group.",
       "Its Details layout (pane: true) is the table with a pane beside it; a row click shows that row there, and under 820 px List and Details are two toggle buttons. The layout is in the URL (urlView, ?layout=).",
@@ -1713,7 +1775,10 @@ const entries: readonly DemoPage[] = [
       "Esc closes only the top dialog, including a persistent one (its owner can ask first).",
       "Closing a dialog returns focus to the element that opened it, which can be inside the dialog below.",
     ],
-    a11y: ["Focus is trapped by the top dialog (v-dialog); the page and the dialogs below stay behind it."],
+    a11y: [
+      "Focus is trapped by the top dialog (v-dialog); the page and the dialogs below stay behind it.",
+      'A hand-made modal carries aria-modal="true" to stay live, and keeps its own focus (in, on Tab, back).',
+    ],
   },
   {
     slug: "list-helpers",

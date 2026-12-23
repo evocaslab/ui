@@ -265,6 +265,7 @@ function pagingApi<R>(definition: ListDefinition<R>, source: ListSource<R>, stat
       query.page = 1;
     },
   );
+  clampPage(source, query, { pageSize: () => pageSize.value, more: () => prefs.paging === "more" });
   const canLoadMore = computed(() => source.rows.value.length < source.total.value);
   return {
     pageSize,
@@ -408,6 +409,22 @@ function loadActiveOptions<R>(definition: ListDefinition<R>, query: ListQuery): 
         const used = (query.filters[filter.key]?.length ?? 0) + (query.exclude?.[filter.key]?.length ?? 0);
         if (used > 0) void loadFilterOptions(filter);
       }
+    },
+    { immediate: true },
+  );
+}
+
+/**
+ * Rows removed (or a stale link) can leave the URL on a page past the last one: go to the last page. At mount and when
+ * the total arrives or changes, never while loading (the old total is another query's) nor for 0 (not loaded yet).
+ */
+function clampPage<R>(source: ListSource<R>, query: ListQuery, paging: { pageSize: () => number; more: () => boolean }): void {
+  watch(
+    () => [source.total.value, source.loading?.value === true] as const,
+    ([total, loading]) => {
+      if (loading || total <= 0 || paging.more()) return;
+      const last = pageCount(total, paging.pageSize());
+      if (query.page > last) query.page = last;
     },
     { immediate: true },
   );

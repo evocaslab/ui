@@ -18,6 +18,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle`, `PAGE_TEXT_UK` |
 | [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard` |
 | [UiThemeSwitch, useTheme](#uithemeswitch-usetheme) | Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script. | `UiThemeSwitch`, `useTheme`, `themeInitScript` |
+| [UiAppearancePanel](#uiappearancepanel) | The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts. | `UiAppearancePanel` |
 | [UiThemePanel](#uithemepanel) | The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage. | `UiThemePanel` |
 | [UiLanguageSwitch, useLocale](#uilanguageswitch-uselocale) | Pick the language: the stored choice, else the best browser match (uk-UA gives uk), else a fallback; remembered per browser (and per account through save/load) and written to <html lang>. | `UiLanguageSwitch`, `useLocale`, `pickLocale` |
 | [UiTabs, useTabQuery](#uitabs-usetabquery) | Tabs that switch a view of one page (the WAI-ARIA tabs pattern): icon, label and badge per tab, a panel slot per tab, a vertical list under 560 px, and the selected tab kept in the address as ?tab=. | `UiTabs` |
@@ -35,6 +36,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiMultiSelectField](#uimultiselectfield) | Several choices from a short list as chips in the text field's box; the panel is a list of native checkboxes and the model is an array of values. | `UiMultiSelectField` |
 | [useFieldRules](#usefieldrules) | Vuetify-style rules on the shared fields: they join a v-form, so validate(), v-model validity and reset() work; useFieldRules does the same for any other input. | `useFieldRules` |
 | [UiSelectField](#uiselectfield) | A labelled choice from a short list: a native select in the text field's box, with the same label, hint, help, errors, icon and filled variant; options are { value, title, disabled? } and the model is the chosen value. | `UiSelectField` |
+| [UiComboboxField](#uicomboboxfield) | One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty. | `UiComboboxField` |
 | [UiAddressSearch](#uiaddresssearch) | An address or place search field over the app's async search: a result list with loading, empty and error states and a slot for the geocoder's credit. | `UiAddressSearch` |
 | [Map and point picker](#map-and-point-picker) | From @evocaslab/ui/map (needs the leaflet peer): a themed map base over the app's tiles with its credit, and a picker that sets one point by click or keyboard. | `UiPointPicker`, `UiMap` |
 | [UiFileInput](#uifileinput) | Add files by picker, drag and drop or paste with one set of checks (type, size, count, duplicates), a reason for each refused file, and an optional list with progress, cancel, retry and a preview slot; compact or zone layout, busy and disabled states. | `UiFileInput` |
@@ -821,6 +823,50 @@ const theme = useTheme({
 </template>
 ```
 
+## UiAppearancePanel
+
+The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts.
+
+Exports: `UiAppearancePanel`, `appearanceInitScript`, `applyAppearance`, `DEFAULT_APPEARANCE`, `prefersNativeContextMenu`, `readAppearance`, `UI_FONT_SIZES`, `UI_FONTS`, `watchStoredAppearance`, `writeAppearance`, `APPEARANCE_TEXT`
+
+Keyboard:
+
+- Tab: the theme panel's controls, with the Font and Font size selects after the contrast group, then the Advanced settings button.
+- Enter or Space opens Advanced settings; Tab then reaches the three checkboxes and the app's own controls.
+
+Accessibility:
+
+- Font and font size are labelled native selects; the size hint is the select's description.
+- The toggles are native checkboxes in a fieldset with a legend; a collapsed section is inert.
+- Font size scales the root font, so rem sizes follow it; reduce motion stops animations and transitions.
+- Turning the app's right-click menus off leaves the browser's menu on right click, long press and Shift+F10; the visible more button still opens the app's menu.
+
+`demo/examples/AppearancePanelExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+import { UiAppearancePanel } from "@evocaslab/ui";
+import type { AppearanceValue, ThemePanelDefaults } from "@evocaslab/ui";
+
+// Demo-only: a detached element, so the demo page itself keeps its look. An app omits `root` (it defaults to <html>).
+const stage = document.createElement("div");
+const defaults: ThemePanelDefaults = { preset: "light", accent: "#1D4ED8" };
+const appearance = ref<AppearanceValue>();
+const summary = computed(() => (appearance.value === undefined ? "nothing chosen yet" : JSON.stringify(appearance.value)));
+</script>
+
+<template>
+  <UiAppearancePanel v-model:appearance="appearance" :defaults="defaults" storage-name="demo.theme-panel" :root="stage" style="max-width: 40rem">
+    <template #advanced>
+      <label style="display: flex; align-items: center; gap: 0.5rem; min-height: 44px"><input type="checkbox" /> Show the quota meter</label>
+    </template>
+  </UiAppearancePanel>
+  <p role="status">Chosen: {{ summary }}</p>
+</template>
+```
+
 ## UiThemePanel
 
 The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage.
@@ -1468,13 +1514,15 @@ Keyboard:
 
 - Tab reaches the input, then (for a password) the reveal button; Space or Enter on the button toggles it.
 - Enter in a password field submits the form and masks the value again.
+- With clearable, Tab reaches the Clear button after the input; it empties the field and returns focus to it.
 
 Accessibility:
 
 - The label is always visible; the icon is decorative (aria-hidden) and a placeholder never replaces the label.
 - The hint and the error are linked with aria-describedby; an error sets aria-invalid and is written as text, not only a colour.
 - The reveal button is a <button type="button"> of at least 44 px whose name changes (Show / Hide the password); the value hides again on Enter and on submit; paste is never blocked.
-- Customize: props (label, kind, icon, hint, error), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, and texts through uiShellConfigKey (showPassword, hidePassword).
+- counter is read with the field (aria-describedby), not announced on each key; the class ui-reserve-errors on a form keeps a line free so a message never moves the control below.
+- Customize: props (label, kind, icon, hint, error, counter, clearable, autoGrow, maxRows), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, and texts through uiShellConfigKey (showPassword, hidePassword).
 - kind sets the defaults: username, email, password, code (numeric, one-time-code), search, tel, url, text (no icon); pass autocomplete="new-password" when the user creates a password.
 
 `demo/examples/FormFieldsExample.vue`
@@ -1525,6 +1573,30 @@ const createdErrors = computed(() => [...(created.value.length < 12 ? ["Use at l
     </div>
     <button type="submit" class="ui-btn">Submit</button>
     <p role="status">{{ submitted }}</p>
+  </form>
+</template>
+```
+
+`demo/examples/TextExtrasExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+import { UiTextField } from "@evocaslab/ui";
+
+const title = ref("Weekly report");
+const notes = ref("The second line shows that the field grows with its text.\nSo does a third.");
+const reference = ref("");
+const referenceError = computed(() => (reference.value.length > 0 && reference.value.length < 3 ? "Use at least 3 characters." : undefined));
+</script>
+
+<template>
+  <form class="ui-reserve-errors" style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent>
+    <UiTextField v-model="title" label="Title" maxlength="60" counter clearable />
+    <UiTextField v-model="notes" label="Notes" multiline auto-grow :max-rows="8" :rows="2" icon="none" clearable />
+    <UiTextField v-model="reference" label="Reference" :error="referenceError" />
+    <button type="button" class="ui-btn">A button that must not move when the message appears</button>
   </form>
 </template>
 ```
@@ -1869,6 +1941,59 @@ const tags = [
       </tbody>
     </table>
   </div>
+</template>
+```
+
+## UiComboboxField
+
+One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty.
+
+Exports: `UiComboboxField`
+
+Keyboard:
+
+- Type to filter; Down and Up move through the matches, Alt+Down only opens the list, Enter takes the marked option.
+- Escape closes the list and restores the chosen title; a second Escape clears the choice. Tab leaves the field.
+
+Accessibility:
+
+- The ARIA combobox pattern: role=combobox with aria-expanded, aria-controls and aria-activedescendant over a listbox; focus stays in the input and the number of matches is announced.
+- Text that is not an option is never kept: leaving the field takes a fully typed title, clears on empty text, else restores the choice.
+- Customize: the props and end slot of UiSelectField, CSS variables --ui-combobox-height, --ui-field-* and texts comboboxEmpty, comboboxResults, comboboxResultsOne through uiShellConfigKey.
+
+`demo/examples/ComboboxFieldExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiComboboxField } from "@evocaslab/ui";
+import type { UiSelectOption } from "@evocaslab/ui";
+
+const countries: UiSelectOption[] = [
+  { value: "at", title: "Austria" },
+  { value: "be", title: "Belgium" },
+  { value: "cz", title: "Czechia" },
+  { value: "dk", title: "Denmark" },
+  { value: "ee", title: "Estonia" },
+  { value: "fi", title: "Finland" },
+  { value: "de", title: "Germany" },
+  { value: "is", title: "Iceland (not served)", disabled: true },
+  { value: "lv", title: "Latvia" },
+  { value: "lt", title: "Lithuania" },
+  { value: "pl", title: "Poland" },
+  { value: "ua", title: "Ukraine" },
+];
+const country = ref("");
+const second = ref("ua");
+</script>
+
+<template>
+  <form style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent>
+    <UiComboboxField v-model="country" class="ui-reserve-errors" label="Country" :options="countries" placeholder="Type to search" name="country" hint="Where the order goes." />
+    <UiComboboxField v-model="second" label="Country (filled variant)" variant="filled" :options="countries" />
+    <p role="status">{{ country || "no country" }}, {{ second || "no country" }}</p>
+  </form>
 </template>
 ```
 
@@ -2681,6 +2806,9 @@ function rename(id: string, label: string): void {
   const key = keys.value.find((candidate) => candidate.id === id);
   if (key !== undefined) key.label = label;
 }
+function addPasskey(name: string): void {
+  keys.value.push({ id: name, label: name, created: new Date().toISOString() });
+}
 function generate(): void {
   codes.value = ["4f8k-29xa", "m3p1-77qz", "c9d2-0wte", "h6ny-b41r"];
 }
@@ -2691,6 +2819,7 @@ function generate(): void {
     :credentials="keys"
     :methods="[totp]"
     :sessions="sessions"
+    add-passkey
     :recovery-codes="codes"
     :recovery-codes-left="codes.length === 0 ? 8 : codes.length"
     deadline="2026-12-31T00:00:00Z"
@@ -2701,6 +2830,7 @@ function generate(): void {
     @remove-method="totp = { ...totp, created: null }"
     @revoke-session="(id) => (sessions = sessions.filter((session) => session.id !== id))"
     @generate-codes="generate"
+    @enrol-passkey="addPasskey"
   />
 </template>
 ```
@@ -3363,12 +3493,13 @@ Keyboard:
 Accessibility:
 
 - Focus is trapped by the top dialog (v-dialog); the page and the dialogs below stay behind it.
+- A hand-made modal carries aria-modal="true" to stay live, and keeps its own focus (in, on Tab, back).
 
 `demo/examples/ModalStackExample.vue`
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, useTemplateRef, watch } from "vue";
 import { DialogTitle, MovableDialog, useModalStack } from "@evocaslab/ui";
 
 const outer = ref(false);
@@ -3376,6 +3507,23 @@ const inner = ref(false);
 const handMade = ref(false);
 // A modal that is not a MovableDialog still joins the page's stack, so Esc closes only the top one.
 const stack = useModalStack(handMade);
+// Its focus is its own: in when it opens, kept inside on Tab, back to the opener when it closes. `aria-modal` keeps it
+// live; the Tab keydown stops here, or the v-dialog below would pull the focus back into itself.
+const closeButton = useTemplateRef<HTMLButtonElement>("close");
+const box = useTemplateRef<HTMLElement>("box");
+let opener: Element | null = null;
+watch(
+  box,
+  (now) => {
+    if (now === null) {
+      if (opener instanceof HTMLElement) opener.focus();
+      return;
+    }
+    opener = document.activeElement;
+    now.focus();
+  },
+  { flush: "post" },
+);
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === "Escape" && stack.isTop.value) handMade.value = false;
@@ -3404,9 +3552,9 @@ function onKeydown(event: KeyboardEvent): void {
   </MovableDialog>
 
   <Teleport to="body">
-    <div v-if="handMade" role="dialog" aria-modal="true" aria-label="Hand-made modal" class="demo-modal" tabindex="-1" @keydown="onKeydown">
+    <div v-if="handMade" ref="box" role="dialog" aria-modal="true" aria-label="Hand-made modal" class="demo-modal" tabindex="-1" @keydown="onKeydown" @keydown.tab.stop.prevent="closeButton?.focus()">
       <p>Open dialogs: {{ stack.depth.value }}. This is the top one: {{ stack.isTop.value ? "yes" : "no" }}.</p>
-      <button type="button" @click="handMade = false">Close</button>
+      <button ref="close" type="button" @click="handMade = false">Close</button>
     </div>
   </Teleport>
 </template>
@@ -4217,6 +4365,15 @@ import { UiTooltip } from "@evocaslab/ui";
     <span>Draft</span>
     <template #content>Only you can see a draft until it is published.</template>
   </UiTooltip>
+
+  <!-- A stacked list of icon buttons: placement="end" keeps each tooltip off the rows above and below -->
+  <ul data-demo-state="tooltip-stacked-list" style="display: grid; gap: 0.25rem; list-style: none; padding: 0; margin: 1rem 0 0; inline-size: 12rem">
+    <li v-for="row in ['first', 'second', 'third']" :key="row">
+      <UiTooltip text="Move up" placement="end">
+        <button type="button" :aria-label="`Move ${row} item up`">↑</button>
+      </UiTooltip>
+    </li>
+  </ul>
 </template>
 ```
 
@@ -4655,7 +4812,7 @@ Exports: `UiFiltersPanel`, `UiQuickFilters`, `UiViewMenu`
 
 Keyboard:
 
-- In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel.
+- In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel; the search box and a select are Tab stops of their own, so Tab goes from them to the Filters button.
 - The filters panel and the columns list are native disclosures (Enter or Space opens); inside an open panel Tab moves through its fields.
 - The compact toolbar's View menu is a disclosure with one Tab stop; inside it Tab moves through the menus and layout groups, and Escape closes the innermost open menu and returns focus to its button.
 - A chip's remove button and Clear all are buttons; the sort add control is a select named Add sort level.
@@ -4761,7 +4918,7 @@ Exports: `defaultListLayouts`, `defineListLayout`, `tableLayout`, `cardsLayout`,
 Keyboard:
 
 - The layout buttons and the options are the toolbar's Layout and Layout options groups: one Tab stop each, Left/Right move within a group, Home/End to its ends.
-- useRovingGroups(root, selector) gives an app's own toolbar the same roving focus per group.
+- useRovingGroups(root, selector) gives an app's own toolbar the same roving focus per group; a text field or select in a group is a Tab stop of its own.
 
 Accessibility:
 
@@ -5333,7 +5490,7 @@ Exports: `UiListPaging`
 
 Keyboard:
 
-- The scroll box is a labelled region in the tab order, so arrow keys scroll it; j and k keep the focused row in view.
+- The scroll box is a labelled region in the tab order: Left and Right arrows scroll it sideways; Up and Down, like j and k, move the row focus and keep the focused row in view.
 - A resize handle is a focusable separator: Left and Right change the width by 10 px (Shift: 50), Home and End go to the limits, Delete back to automatic.
 - The details button and the actions menu are native buttons and a disclosure; Escape closes the menu and returns focus to its button.
 
@@ -5458,7 +5615,7 @@ A sticky table over 10 000 rows from a local in-memory source, with a search, a 
 
 Keyboard:
 
-- Same as the table on the UiListView table features page: the scroll box is in the tab order and the arrow keys scroll it.
+- Same as the table on the UiListView table features page: the scroll box is in the tab order, Left and Right arrows scroll it sideways and Up and Down move the row focus.
 
 Accessibility:
 
@@ -6332,7 +6489,7 @@ Exports: `UiQuadrantBoard`, `useQuadrantItems`
 
 Keyboard:
 
-- Tab reaches each done checkbox, the Move to buttons and Add task; Enter or Space activates. Dragging is only a shortcut.
+- Tab reaches each done checkbox, the Move to buttons and Add task; Space ticks a checkbox, Enter or Space activates a button. Dragging is only a shortcut.
 - With add-title, Add task opens a title field: Enter adds (emits create), Escape cancels; both return focus to Add task.
 - Second example: a list with an app view (definition.views) named Quadrants in the toolbar's layout group.
 - Its Details layout (pane: true) is the table with a pane beside it; a row click shows that row there, and under 820 px List and Details are two toggle buttons. The layout is in the URL (urlView, ?layout=).

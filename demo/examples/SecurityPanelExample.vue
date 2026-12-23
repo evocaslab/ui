@@ -17,6 +17,9 @@ function rename(id: string, label: string): void {
   const key = keys.value.find((candidate) => candidate.id === id);
   if (key !== undefined) key.label = label;
 }
+function addPasskey(name: string): void {
+  keys.value.push({ id: name, label: name, created: new Date().toISOString() });
+}
 function generate(): void {
   codes.value = ["4f8k-29xa", "m3p1-77qz", "c9d2-0wte", "h6ny-b41r"];
 }
@@ -27,6 +30,7 @@ function generate(): void {
     :credentials="keys"
     :methods="[totp]"
     :sessions="sessions"
+    add-passkey
     :recovery-codes="codes"
     :recovery-codes-left="codes.length === 0 ? 8 : codes.length"
     deadline="2026-12-31T00:00:00Z"
@@ -37,5 +41,6 @@ function generate(): void {
     @remove-method="totp = { ...totp, created: null }"
     @revoke-session="(id) => (sessions = sessions.filter((session) => session.id !== id))"
     @generate-codes="generate"
+    @enrol-passkey="addPasskey"
   />
 </template>
