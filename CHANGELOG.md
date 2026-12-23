@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.76.0] - 2026-12-24
+
 ### Added
 
 - `UiAppShell` and `UiNavFooter`: `sides` lets a user choose the menu side in the foot's mode chooser; the choice is kept
