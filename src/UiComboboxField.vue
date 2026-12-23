@@ -21,8 +21,9 @@ defineOptions({ inheritAttrs: false });
  * those of `UiSelectField`. Typing keeps the options whose title contains the text (any case). Up and Down move through
  * them, Enter takes one, Escape closes the list and restores the chosen title, a second Escape clears the choice.
  * Leaving the field takes an option whose title was typed in full, clears the choice when the text is empty, and
- * otherwise puts the chosen title back: the model is always one of the options or `""`. `name` posts the value in a
- * hidden input. Options that come from a server belong in `UiAddressSearch`'s pattern, not here.
+ * otherwise puts the chosen title back. `name` posts the value in a hidden input, `""` while the model is not one of
+ * the options (say, the chosen one was removed); `required` then stops the form, as it does for an empty field.
+ * Options that come from a server belong in `UiAddressSearch`'s pattern, not here.
  *
  * Use instead of: `UiSelectField` when the list is too long to scroll (countries, users, products).
  */
@@ -69,7 +70,9 @@ defineExpose({ validate: checked.validate, resetValidation: checked.resetValidat
 const required = computed(() => attrs.required !== undefined && attrs.required !== false && attrs.required !== null);
 const name = computed(() => (typeof attrs.name === "string" ? attrs.name : undefined));
 
-const chosenTitle = computed(() => props.options.find((option) => option.value === model.value)?.title ?? "");
+const chosen = computed(() => props.options.find((option) => option.value === model.value));
+const chosenTitle = computed(() => chosen.value?.title ?? "");
+const posted = computed(() => chosen.value?.value ?? "");
 /** The text in the input: what is being typed, else the chosen option's title. */
 const typed = ref<string | null>(null);
 const shown = computed(() => typed.value ?? chosenTitle.value);
@@ -167,6 +170,8 @@ function escape(event: KeyboardEvent): void {
 }
 
 function onKey(event: KeyboardEvent): void {
+  // Enter, Escape and the arrows belong to the input method while it composes a character.
+  if (event.isComposing) return;
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     event.preventDefault();
     const wasOpen = open.value;
@@ -229,6 +234,7 @@ const inputAttrs = computed<Record<string, unknown>>(() => {
           :aria-controls="open ? `${id}-list` : undefined"
           :aria-activedescendant="activeId"
           :aria-invalid="isInvalid ? 'true' : undefined"
+          :required="required"
           :aria-required="required ? 'true' : undefined"
           :aria-describedby="describedBy"
           :placeholder="placeholder"
@@ -263,7 +269,7 @@ const inputAttrs = computed<Record<string, unknown>>(() => {
       <p v-if="matches.length === 0" class="ui-combobox__empty" aria-hidden="true">{{ text.comboboxEmpty }}</p>
     </div>
     <span class="ui-field__sr" role="status">{{ status }}</span>
-    <input v-if="name !== undefined" type="hidden" :name="name" :value="model" :disabled="state.disabled.value" />
+    <input v-if="name !== undefined" type="hidden" :name="name" :value="posted" :disabled="state.disabled.value" />
     <p v-if="hint" :id="`${id}-hint`" class="ui-field__hint">{{ hint }}</p>
     <div v-if="messages.length > 0" :id="`${id}-error`" class="ui-field__errors">
       <p v-for="message in messages" :key="message" class="ui-field__error">{{ message }}</p>
