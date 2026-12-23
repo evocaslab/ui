@@ -5,4 +5,4 @@ parent: ui
 tech: "GitHub Actions (jobs run in the pinned Playwright image)"
 sources:
   - {kind: file, ref: .github/workflows/check.yml}
-description: "On a pull request autofix.yml commits what the fixer hooks, lint fixes and regeneration change, runs the gate on that commit and reports it as the required check."
+description: "On a pull request autofix.yml commits what the fixer hooks, lint fixes and regeneration change, runs the gate on that commit and reports it as the required check. The gate checks out a given commit only on a pull request run."
