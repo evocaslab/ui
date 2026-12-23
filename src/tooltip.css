@@ -1,6 +1,7 @@
 /* UiTooltip: the bubble is absolutely positioned, so opening it never moves the layout. Colours come from the system
    colours (Canvas / CanvasText), overridable with --ui-tooltip-bg and --ui-tooltip-fg, so it works in light, dark and
    forced colours. */
+@import "./motion.css";
 .ui-tooltip {
   position: relative;
   display: inline-flex;
@@ -32,7 +33,7 @@
   text-align: start;
   text-transform: none;
   white-space: normal;
-  animation: ui-tooltip-in 0.12s ease-out;
+  animation: ui-tooltip-in var(--ui-motion-quick) var(--ui-motion-ease-enter);
 }
 
 .ui-tooltip__bubble[hidden] {

@@ -60,6 +60,7 @@
     "./tokens.css": "./src/tokens.css",
     "./tokens.json": "./src/tokens.json",
     "./base.css": "./src/base.css",
+    "./motion.css": "./src/motion.css",
     "./focus.css": "./src/focus.css",
     "./scrollbar.css": "./src/scrollbar.css",
     "./spacing.css": "./src/spacing.css",

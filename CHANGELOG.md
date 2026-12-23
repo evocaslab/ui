@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Motion tokens (`motion.css`, also in `static/tokens.css`): every duration of the kit is a `--ui-motion-*` variable an
+  app can change on `:root`. The kit's stylesheets import it themselves. A framework-free page that vendors
+  `parts.css` or `diagram.css` needs `static/tokens.css` for the fades; without it they happen at once.
 - `UiDiagram` and the framework-free `<ui-diagram>` (`static/diagram.js`, `static/diagram.css`): make an Atlas drawing
   interactive, with hover and pin lighting the path, arrow keys, step-through, zoom, pan and fit, and box tooltips
   ([docs/diagram.md](docs/diagram.md)).
@@ -24,6 +27,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - Texts `credMethodIsSetUp` (the state of a method with no date; an app that set only `credMethodSetUp` keeps its
   wording), `secRecoveryNeedsFactor`, `fieldClear`, `fieldCount`, `fieldCountOf`, `comboboxEmpty`, `comboboxResults`
   and `comboboxResultsOne`.
+
+### Changed
+
+- The command palette and the nav footer chooser open at once; the toast enters in 0.12 s (was 0.15 s).
 
 ### Fixed
 

@@ -128,7 +128,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .ui-dg-node,
   .ui-dg-edge {
-    transition: opacity 0.18s;
+    transition: opacity var(--ui-motion-base);
   }
 }
 @media (forced-colors: active) {

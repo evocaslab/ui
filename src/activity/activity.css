@@ -5,6 +5,7 @@
  *   --ui-activity-warning  the warning icon (default --color-warning, else currentColor)
  *   --ui-activity-border   item and control borders (default --color-border-strong, else currentColor)
  */
+@import "../motion.css";
 .ui-activity__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .ui-activity { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
@@ -62,7 +63,7 @@
 .ui-status-bar__value { min-width: 0; overflow-wrap: anywhere; }
 .ui-status-bar__item--error .ui-status-bar__icon { color: var(--ui-activity-error, var(--color-error, currentColor)); }
 .ui-status-bar__item--warning .ui-status-bar__icon { color: var(--ui-activity-warning, var(--color-warning, currentColor)); }
-.ui-status-bar__item--busy .ui-status-bar__icon { animation: ui-status-spin 1s linear infinite; }
+.ui-status-bar__item--busy .ui-status-bar__icon { animation: ui-status-spin var(--ui-motion-loop-status) linear infinite; }
 .ui-status-bar__end { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 @keyframes ui-status-spin { to { transform: rotate(360deg); } }
 

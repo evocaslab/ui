@@ -1,4 +1,5 @@
 /* UiActionButton, UiIconButton and UiDragHandle. Colours follow the theme variables with system fallbacks. */
+@import "./motion.css";
 .ui-action {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--ui-space-2); box-sizing: border-box; min-height: 44px; min-width: 44px;
   padding: 0 var(--ui-space-4); border: 1px solid currentColor; border-radius: var(--ui-button-radius, 6px); background: transparent; color: inherit;
@@ -15,11 +16,11 @@
 .ui-action__icon { width: 1.25rem; height: 1.25rem; flex: none; fill: currentColor; }
 .ui-action__spinner {
   width: 1.25rem; height: 1.25rem; flex: none; box-sizing: border-box; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%;
-  animation: ui-action-spin 0.8s linear infinite;
+  animation: ui-action-spin var(--ui-motion-loop-spin) linear infinite;
 }
 .ui-action__key { padding: 0 var(--ui-space-1); border: 1px solid currentColor; border-radius: var(--ui-button-radius, 4px); font-size: 0.75rem; }
 .ui-action--handle { cursor: grab; touch-action: none; border-color: transparent; }
 .ui-action--handle:active { cursor: grabbing; }
 .ui-action__hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @keyframes ui-action-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .ui-action__spinner { animation-duration: 3s; } }
+@media (prefers-reduced-motion: reduce) { .ui-action__spinner { animation-duration: var(--ui-motion-loop-spin-reduced); } }

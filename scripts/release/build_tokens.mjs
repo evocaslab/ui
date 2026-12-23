@@ -243,7 +243,12 @@ export function renderStaticCss(brand = readBrand()) {
    without Vue (docs/static-layer.md): the --ui-* variables the kit's components read, light and dark, without the
    fonts. Follows the OS, or <html data-theme="light|dark"> (ui.js sets it). */`,
     "",
-  );
+  ) + motionCss();
+}
+
+// The motion tokens (hand-written in src/motion.css), for pages that load only the static token file.
+function motionCss() {
+  return `\n${readFileSync(resolve(root, "src/motion.css"), "utf8")}`;
 }
 
 export function renderJson(brand = readBrand()) {

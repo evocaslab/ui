@@ -9,8 +9,8 @@
       "bytes": 22315
     },
     "diagram.css": {
-      "sha256": "bd46ae52035fc66f62333f7b57d5b11a0a956c7dff8f96c088a6f96e0c4c7dbf",
-      "bytes": 3942
+      "sha256": "79ddc11eec7ca83a445b9df46012a60825d674fae87914ae0ae01659220f85fc",
+      "bytes": 3958
     },
     "ui.css": {
       "sha256": "e64132243a6d9046b9aff8e5cfcd8b134f0aa7e5ad4b8eace5997cf3f595cb53",
@@ -37,12 +37,12 @@
       "bytes": 5615
     },
     "parts.css": {
-      "sha256": "e687e24203dde65df49b1695deada159e509d053a082473e42aae78a7aa7be6c",
-      "bytes": 4313
+      "sha256": "6b17977586adff71b222be397e556abaf2d5df0367d05e79fecc37194e12919c",
+      "bytes": 4349
     },
     "tokens.css": {
-      "sha256": "8161a1841cb172d223f35a882771e978ffa177917c6981517c839564afa7c171",
-      "bytes": 4194
+      "sha256": "f95bc9cfa9336899bf136d6665137e352c13b865e617da1d141ad9166c902094",
+      "bytes": 5398
     },
     "layout.css": {
       "sha256": "931f5dfdc7357c56fee67e0150ea2df6ff649b74b7aad8c92fcf487c3d163ede",
