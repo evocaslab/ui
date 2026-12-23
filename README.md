@@ -29,7 +29,7 @@ Status: beta. Releases are tagged `v0.x`, so a minor version may break the API; 
 A git dependency pinned to an exact tag, never a range or a branch (the lockfile diff is the upgrade):
 
 ```bash
-pnpm add github:evocaslab/ui#v0.75.0
+pnpm add github:evocaslab/ui#v0.76.0
 ```
 
 `vue` and `vuetify` are peer dependencies: the consumer's single copy is used. The package ships TypeScript and `.vue`
