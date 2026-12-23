@@ -1879,7 +1879,7 @@ One choice from a long list, found by typing: a text input with a list of the ma
 
 ### UiComboboxField
 
-One choice from a long list, found by typing: a text input with a list of the matching options (the ARIA combobox pattern). The model, `options`, `placeholder`, `hint`, `help`, `error`/`errors`, `invalid`, `rules`, `validateOn`, `density`, `hideLabel`, `icon`, `variant`, the `end` slot and the exposed `validate()` and `resetValidation()` are those of `UiSelectField`. Typing keeps the options whose title contains the text (any case). Up and Down move through them, Enter takes one, Escape closes the list and restores the chosen title, a second Escape clears the choice. Leaving the field takes an option whose title was typed in full, clears the choice when the text is empty, and otherwise puts the chosen title back: the model is always one of the options or `""`. `name` posts the value in a hidden input. Options that come from a server belong in `UiAddressSearch`'s pattern, not here.
+One choice from a long list, found by typing: a text input with a list of the matching options (the ARIA combobox pattern). The model, `options`, `placeholder`, `hint`, `help`, `error`/`errors`, `invalid`, `rules`, `validateOn`, `density`, `hideLabel`, `icon`, `variant`, the `end` slot and the exposed `validate()` and `resetValidation()` are those of `UiSelectField`. Typing keeps the options whose title contains the text (any case). Up and Down move through them, Enter takes one, Escape closes the list and restores the chosen title, a second Escape clears the choice. Leaving the field takes an option whose title was typed in full, clears the choice when the text is empty, and otherwise puts the chosen title back. `name` posts the value in a hidden input, `""` while the model is not one of the options (say, the chosen one was removed); `required` then stops the form, as it does for an empty field. Options that come from a server belong in `UiAddressSearch`'s pattern, not here.
 
 Use instead of: `UiSelectField` when the list is too long to scroll (countries, users, products).
 
@@ -5898,6 +5898,59 @@ Accessibility:
 - The frame is a group named by its title (or "Chart"); the fit button has aria-pressed, both buttons aria-keyshortcuts and a 44 px target.
 - The chart in the slot needs its own text alternative (role=img with a label, or a table of the data).
 - Texts (chartLabel, chartFit, chartResetZoom) come from uiShellConfigKey; Ukrainian: Графік, Вмістити в екран, Скинути масштаб.
+
+## UiDiagram
+
+An Atlas drawing made interactive: hover or pin a box to light its path, walk it with the arrow keys, step through the flow, zoom, pan and fit. The framework-free twin is <ui-diagram>.
+
+### UiDiagram
+
+A diagram an Atlas drawing (or any SVG with the same marks) becomes interactive in: hover and pin with the path lit, arrow keys, step-through, zoom, pan and fit (`f`, `0`) and box tooltips. Put the `<svg data-atlas>` in the default slot, with an optional `<script type="application/json">` of box texts (`docs/diagram.md` has the markup contract). `selected` (`v-model:selected`) is the pinned box id. The framework-free twin is `<ui-diagram>` of `static/diagram.js`; both run the same logic. A picture that the app replaces later is taken up again.
+
+Usage: `<UiDiagram>` (demo page: [UiDiagram](examples.md#uidiagram)).
+
+**Why**
+
+Atlas drawings are shown by Atlas pages, folio documents and Vue apps. One interaction script for all of them keeps the keys, the lit path and the accessibility the same, instead of a copy in each.
+
+The drawing stays Atlas's: this element only adds controls and marks around it, and reads the marks listed in
+[docs/diagram.md](../docs/diagram.md).
+
+Requirements (each proved by a test):
+
+- R1: A box pins on Enter or a click and its upstream and downstream path is lit; Escape clears. (`tests/diagramBehaviour.test.ts`)
+- R2: Arrow keys walk the graph, steps light it breadth-first, and f, 0, + and - fit and zoom. (`tests/diagramBehaviour.test.ts`)
+- R3: Without script and in print the picture is complete and unzoomed, under a strict CSP. (`e2e/static-diagram.spec.ts`)
+
+Accessibility: A group of toggle buttons inside the picture, with a status line and a described tooltip; keyboard: Tab reaches the buttons and boxes; Enter or Space pins; Right, Left, Up and Down walk; Escape clears; f fits, + and - zoom, 0 resets, Shift + arrows pan.
+
+Static twin: `ui-diagram (src/static/diagram.js)`.
+
+Rejected alternatives:
+
+- The script inside ui.js: every page would load it; charts and appearance are opt-in files for the same reason
+- Controls drawn inside the SVG, as Atlas's own script does: plain buttons are smaller, follow the page theme and print rules, and need no text measuring
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `selected` | `string \| null` | `null` |  |
+| `lang` | `string \| undefined` |  |  |
+
+Events: `update:selected`
+
+Slots: `default`
+
+Keyboard:
+
+- Tab reaches the buttons (Previous step, Next step, Play steps, Zoom out, Zoom in, Reset zoom, Fit to screen) and then each box; Enter or Space pins a box.
+- On a box: Right follows an arrow, Left goes back along one, Up and Down move through the boxes; a pin moves with them.
+- Escape clears the pin and the step. f toggles fit to screen, + and - zoom, 0 resets the zoom, Shift + arrows pan while zoomed.
+
+Accessibility:
+
+- The picture is a group of buttons; each box is named by its title and says whether it is pinned (aria-pressed).
+- The path, step and hint are read from a polite status line. A box's description shows as a tooltip on hover and focus, linked with aria-describedby; Escape dismisses it.
+- Without script, and in print, the whole picture shows unzoomed. Nothing moves by itself; with reduced motion there is no Play button.
 
 ## UiZoomBox, useDiagramZoom
 

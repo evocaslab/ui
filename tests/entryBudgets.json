@@ -14,7 +14,9 @@
   "static/code.css": 3500,
   "static/appearance.js": 12500,
   "static/appearance.css": 1700,
+  "static/diagram.js": 22500,
+  "static/diagram.css": 4500,
   "chart": 84200,
   "map": 72000,
-  "root": 1746000
+  "root": 1775000
 }

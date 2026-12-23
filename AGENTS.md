@@ -48,6 +48,11 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
 - The full suite does not block a landing; it blocks the release. The release accepts a `just q-e2e-full` record of the
   same tree, or a `check.yml` run of the same commit with every `e2e` leg green. No record is not a pass; for a commit
   CI skipped (docs only, or a cancelled run) start one with `gh workflow run check.yml --ref main`.
+- `just q-e2e-full` waits for HQ's machine-wide heavy lock (`hq machine-heavy`) where `hq` is installed, so parallel
+  sessions run one full suite at a time.
+- `pages.yml` and `release.yml` each have a `record` job (`e2e.py passed --wait`): the site is deployed and the tarball
+  built only when check.yml's `e2e` legs of that commit are green (for the site, a docs-only commit takes its parent's).
+  A local record does not count there.
 - A red `e2e` on main is fixed forward before the next feature landing.
 - Deviation from gate-tiers: a changed path that the map does not know adds no spec at the landing (smoke only), because
   main, the nightly run and the release run everything. One exception: `SHOT_MAP` runs the `visual` shots of the
@@ -56,7 +61,8 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
 - Environments: none deployed except the docs site (`pages.yml`, on push to main). Promotion is by tag: `just release <version>`
   (`scripts/release/release.sh`: clean green main, CHANGELOG section, green full browser suite, annotated `vX.Y.Z`),
   then `release.yml` builds the tarball, checksums and provenance. The release smoke is the tarball build and
-  `tests/staticBuild.test.ts`. `release.yml` does not read the e2e record, so tag only with the recipe.
+  `tests/staticBuild.test.ts`. A tag released on a local record alone stops at `release.yml`'s `record` job: run
+  `gh workflow run check.yml --ref <tag>`, then re-run the failed jobs.
 - Changelog: every user-visible change adds its entry under `## [Unreleased]` in the same commit; the release
   section is cut from it, and `changelog-tags` fails when a released section drifts. Internal-only changes are not listed.
 - DAST: none ([HQ security-tooling](https://github.com/evocaslab/hq/blob/main/practices/security-tooling.md#dast-which-tool-which-stage)).
@@ -76,9 +82,10 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
 | Branching, landing | "Git flow" below; [HQ git-worktrees-and-autoland](https://github.com/evocaslab/hq/blob/main/practices/git-worktrees-and-autoland.md) |
 | Checks, the gate | [HQ quality-gate](https://github.com/evocaslab/hq/blob/main/practices/quality-gate.md), [lint-strictness](https://github.com/evocaslab/hq/blob/main/practices/lint-strictness.md) |
 | Writing Python, tests | [HQ python-style](https://github.com/evocaslab/hq/blob/main/practices/python-style.md), [testing](https://github.com/evocaslab/hq/blob/main/practices/testing.md) |
+| Tests that touch a library | Test your use of a library, not the library: HQ `practices/testing.md`, section "Test your use of a library, not the library" (no link: this repo is public) |
 | Dependencies, `just` recipes, scripts | [HQ tooling-and-deps](https://github.com/evocaslab/hq/blob/main/practices/tooling-and-deps.md), [just-task-runner](https://github.com/evocaslab/hq/blob/main/practices/just-task-runner.md) |
 | Architecture page, diagrams | `ARCHITECTURE.md`; [HQ architecture-diagrams](https://github.com/evocaslab/hq/blob/main/practices/architecture-diagrams.md) |
-| Backlog, chores, changelog, decisions | [docs/README.md](docs/README.md) (`just docs-backlog`) |
+| Backlog, chores, changelog, decisions | [docs/README.md](docs/README.md) |
 | Delegating to subagents or the local model | [docs/agents/subagents.md](docs/agents/subagents.md) |
 | Long unattended sessions (`/autopilot`) | [HQ autonomous-sessions](https://github.com/evocaslab/hq/blob/main/practices/autonomous-sessions.md) |
 | Running a service: health, logs, incidents, data, releases | "Operations" below |
@@ -90,14 +97,14 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
 2. Read the relevant code and tests before editing.
 3. Make the narrowest change, with tests for changed behavior. Test your use of a library, not the library
    (the HQ testing practice, section of that name).
-4. Track work in files: every request not finished in the same session, and every follow-up you leave for
-   later, becomes `docs/backlog/B-YYMMDD-<slug>.md` at once; delete the file in the commit that finishes it
-   (no `done` status). `just docs-backlog` before picking work; `just docs-backlog-check` validates.
-   Questions for the maintainer are `maintainer-question` GitHub issues, asked with `just docs-questions-ask`
-   (`scripts/docs/questions.sh`); do not stop for them (take the safe, reversible option meanwhile and say so in
+4. Tasks live in HQ's backlog, not in this repo ("Tasks live in HQ" below): every request not finished in the same
+   session, and every follow-up you leave for later, is filed there at once.
+   Questions for the maintainer are `maintainer-question` GitHub issues
+   (`gh issue create --label maintainer-question`); do not stop for them
+   (take the safe, reversible option meanwhile and say so in
    the question). Rules: [HQ maintainer-questions](https://github.com/evocaslab/hq/blob/main/practices/maintainer-questions.md).
    A step only the maintainer can do (deploy, publish, login) is a `manual-action` issue
-   (`just docs-actions-add`, list with `just docs-actions`), never only a line in chat.
+   (`gh issue create --label manual-action`), never only a line in chat.
 5. `just q-fast` while editing; `just q-check` (the landing gate) before calling it done.
 6. Land (below) and report what landed and which checks ran.
 
@@ -167,11 +174,6 @@ fix the test or file a backlog item.
 - `just git-cleanup`: delete agent branches already merged into `origin/main`.
 - `just setup-all`: set up a machine (just + completion, uv environment + git hooks, repo shortcut), then
   `just setup-check` (read-only report). `just setup-upgrade`: uv, uv tools, hook revisions.
-- `just docs-backlog` (`--status <s>`): open backlog items by status.
-- `just docs-questions` (`--answered`): open maintainer questions (GitHub issues); `just docs-questions-ask`
-  asks one; `scripts/docs/questions.sh wait [minutes]` blocks until one gets an answer (only when nothing else is
-  pickable).
-- `just docs-chores`: recurring chores with the last run (`Chore: <id>` commit trailer) and whether they are due.
 - markdownlint (a prek hook) needs Node.js on PATH.
 
 Opt in later, once the suite takes minutes or there is browser e2e (not shipped here, the reasoning is in
@@ -216,9 +218,9 @@ git worktree add -b <type>/<short-name> .worktrees/<short-name> origin/main
 | --- | --- | --- | --- |
 | `q-` | `quality` | `quality.just` | lint, types, tests, the gate |
 | `git-` | `git` | `git.just` | branch and worktree housekeeping |
-| `docs-` | `docs` | `docs.just` | backlog listing and check, maintainer questions |
+| `docs-` | `docs` | `docs.just` | `n/a` stubs: no backlog, question or chore tooling here |
 | `setup-` | `setup` | `setup.just` | machine setup, check, upgrade, uv pins |
-| `cc-` | `claude` | `claude.just` | Claude Code sessions in tmux, Remote Control autostart |
+| `cc-` | `claude` | `claude.just` | `n/a` stubs: no session launcher here |
 | `release-` | `release` | `release.just` | release checks before tagging |
 
 A new area gets a new module, prefix and group, an `import` in `justfile`, and a row here. Scripts are
@@ -288,6 +290,10 @@ Short binding versions of three HQ practices.
 
 ## Component notes
 
+- Where a command guard refuses local test and browser runs (this repo's heavy checks run on hosted CI), get new
+  screenshot baselines from CI: push the branch, `gh workflow run check.yml --ref <branch>`, `gh run download <run>
+  -n test-results-rest-<n>` and copy each `*-actual.png` to `e2e/visual.spec.ts-snapshots/<name>-linux.png`. Look at
+  the pictures before committing them.
 - After a change to `demo/src/DemoPage.vue`, run `e2e/shell-matrix.spec.ts` and `e2e/pins-phone.spec.ts` (through
   `scripts/quality/pw-image.sh`): their element shots sit on the demo page. They pin the font (`e2e/visual.css`) and
   snap the element to a whole pixel (`snapToWholePixel`), so extra content above it should not move them.

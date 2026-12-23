@@ -415,8 +415,8 @@ function loadActiveOptions<R>(definition: ListDefinition<R>, query: ListQuery): 
 }
 
 /**
- * Rows removed (or a stale link) can leave the URL on a page past the last one: go to the last page. Only when the
- * total arrives or changes, never while loading (the old total is another query's) nor for 0 (not loaded yet).
+ * Rows removed (or a stale link) can leave the URL on a page past the last one: go to the last page. At mount and when
+ * the total arrives or changes, never while loading (the old total is another query's) nor for 0 (not loaded yet).
  */
 function clampPage<R>(source: ListSource<R>, query: ListQuery, paging: { pageSize: () => number; more: () => boolean }): void {
   watch(
@@ -426,6 +426,7 @@ function clampPage<R>(source: ListSource<R>, query: ListQuery, paging: { pageSiz
       const last = pageCount(total, paging.pageSize());
       if (query.page > last) query.page = last;
     },
+    { immediate: true },
   );
 }
 

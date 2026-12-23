@@ -15,10 +15,10 @@ q-check:
 q-e2e:
     uv run --script scripts/quality/e2e.py run
 
-# The whole browser suite (about 12 min); a green run on a clean tree is the record `just release` accepts
+# Whole browser suite (about 12 min) under the machine's heavy lock; a green clean run is the release record
 [group('quality')]
 q-e2e-full:
-    uv run --script scripts/quality/e2e.py full
+    if command -v hq >/dev/null; then hq machine-heavy uv run --script scripts/quality/e2e.py full; else uv run --script scripts/quality/e2e.py full; fi
 
 # Every screenshot spec in the pinned browser image; `--update-snapshots` there rewrites the baselines
 [group('quality')]

@@ -10,6 +10,9 @@ Usage: scripts/quality/e2e.py list     the specs the landing gate would run for 
        scripts/quality/e2e.py full     the whole Playwright suite; a green run on a clean tree is recorded
        scripts/quality/e2e.py passed   exit 0 only when the full suite is green for this tree (the release needs it):
                                        a local `full` record, or a check.yml run of this commit with every e2e leg green
+         --wait MINUTES                wait that long for the commit's CI run to finish (pages.yml, release.yml)
+         --docs-carry                  a docs-only commit, which CI does not test, takes its first parent's record
+                                       (pages.yml)
 Changed paths are the diff against the merge base with origin/main plus untracked files. Without a merge base `run`
 runs the whole suite. HQ practices/gate-tiers.md; this repo's tiers: AGENTS.md "Dev flow".
 """
@@ -17,10 +20,11 @@ runs the whole suite. HQ practices/gate-tiers.md; this repo's tiers: AGENTS.md "
 import os
 import re
 import subprocess
+import time
 from collections.abc import Callable, Iterable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Final, NamedTuple
+from typing import Annotated, Final, NamedTuple
 
 import typer
 
@@ -60,6 +64,7 @@ SLOW: Final[frozenset[str]] = frozenset(
 # Changed path (regex) to the specs that look at it.
 PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/static/|^demo/static-", ("static-layer", "static-parts")),
+    (r"^src/(diagram/|UiDiagram)|^src/static/diagram|^demo/static-diagram|^demo/data/diagram-", ("static-diagram",)),
     (r"^src/(chart/|UiChart)", ("chart",)),
     (
         r"^src/(lists/|UiList|UiDataTable|UiFiltersPanel|UiSavedViewsMenu|UiManageViewsDialog|UiColumnsMenu|UiViewMenu)",
@@ -99,10 +104,14 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/(UiContext|contextActions)", ("context-actions",)),
     (r"^src/(UiAppearance|UiThemePanel|UiContext|contextActions|theme/appearance)", ("appearance",)),
     (r"^src/(UiCollapsible|collapsible)", ("collapsible-align",)),
+    (r"^src/(UiTooltip|tooltip)|^demo/examples/TooltipExample", ("tooltip-placement",)),
     (r"^demo/(highlight|src/CodeBlock)", ("code-highlight",)),
     (r"^demo/(src/|registry|search|catalog)", ("docs-nav", "site-header", "example-popups")),
     (r"^demo/(src/App\.vue|examples/(FieldRules|ListEngine|Theme|UrlState)Example)", ("demo-plain-inputs",)),
     (r"^demo/(src/App|examples/)|^src/(lists/lists|shell/shell|forms/fields|theme/theme)\.css$", ("demo-spacing",)),
+    # shell-matrix shoots the demo's frame: the demo's global styles and the shell's and theme's CSS move it.
+    (r"^demo/src/(App|DemoPage)\.vue$|^src/(shell/shell|theme/theme)\.css$", ("shell-matrix",)),
+    (r"^demo/src/DemoPage\.vue$", ("pins-phone",)),
 )
 
 # Pages of the slow `visual` suite that show a release's own data (CHANGELOG.md, the package version): a changed path
@@ -124,11 +133,24 @@ _OWN_SPEC: Final[re.Pattern[str]] = re.compile(r"^e2e/([\w-]+)\.spec\.ts")
 _WORKFLOW: Final[str] = "check.yml"
 _LEG_PREFIX: Final[str] = "e2e ("
 _RED: Final[frozenset[str]] = frozenset({"failure", "timed_out", "startup_failure"})
+_NO_SUITE: Final[str] = "no finished CI run of this commit ran the full suite"
+# What check.yml's `scope` job calls docs only (tests/test_e2e_tiers.py keeps the two equal).
+DOCS_ONLY: Final[str] = r"(\.md$|^docs/)"
+_POLL_SECONDS: Final[int] = 30
 
 
 class Run(NamedTuple):
     run_id: int
     status: str
+
+
+class Ci(NamedTuple):
+    """What `awaited` reads: a commit's runs, a run's jobs, a docs-only commit's first parent, and the pause."""
+
+    runs: Callable[[str], Sequence[Run]]
+    jobs: Callable[[int], Sequence[tuple[str, str]]]
+    docs_parent: Callable[[str], str | None]
+    pause: Callable[[], None]
 
 
 def select(changed: Iterable[str]) -> list[str]:
@@ -172,7 +194,29 @@ def ci_verdict(runs: Iterable[Run], jobs_of: Callable[[int], Sequence[tuple[str,
         verdict = leg_verdict(jobs_of(run.run_id))
         if verdict is not None:
             return verdict, f"CI run {run.run_id} is {'green' if verdict else 'red'}"
-    return False, "no finished CI run of this commit ran the full suite"
+    return False, _NO_SUITE
+
+
+def awaited(sha: str, ci: Ci, *, polls: int, docs_carry: bool) -> tuple[bool, str]:
+    """`ci_verdict` for a commit, pausing up to `polls` times while its run is missing or unfinished.
+
+    With `docs_carry`, a commit whose finished runs skipped the suite and that changed only docs against its first
+    parent is judged by that parent.
+    """
+    while True:
+        runs = ci.runs(sha)
+        green, why = ci_verdict(runs, ci.jobs)
+        if green:
+            return True, why
+        pending = not runs or any(run.status != "completed" for run in runs)
+        if pending and polls > 0:
+            polls -= 1
+            ci.pause()
+            continue
+        if docs_carry and not pending and why == _NO_SUITE and (parent := ci.docs_parent(sha)) is not None:
+            sha = parent
+            continue
+        return False, why
 
 
 def _output(*argv: str) -> str:
@@ -269,7 +313,13 @@ def full() -> None:
 
 
 @app.command()
-def passed() -> None:
+def passed(
+    *,
+    wait: Annotated[int, typer.Option(min=0, help="Minutes to wait for the commit's CI run to finish.")] = 0,
+    docs_carry: Annotated[
+        bool, typer.Option("--docs-carry", help="A docs-only commit takes its parent's record.")
+    ] = False,
+) -> None:
     """Exit 0 only when the full suite is green for this tree."""
     tree = _clean_tree()
     if tree is None:
@@ -280,7 +330,8 @@ def passed() -> None:
         return
     sha = _output("git", "rev-parse", "HEAD")
     try:
-        green, why = ci_verdict(_runs(sha), _jobs)
+        ci = Ci(_runs, _jobs, _docs_parent, lambda: time.sleep(_POLL_SECONDS))
+        green, why = awaited(sha, ci, polls=wait * 60 // _POLL_SECONDS, docs_carry=docs_carry)
     except (OSError, subprocess.CalledProcessError) as error:
         green, why = False, f"cannot read CI runs ({type(error).__name__})"
     if green:
@@ -300,6 +351,14 @@ def _runs(sha: str) -> list[Run]:
         "--json", "databaseId,status", "--jq", r'.[] | "\(.databaseId) \(.status)"',
     )  # fmt: skip
     return [Run(int(run_id), status) for run_id, status in (line.split(" ", 1) for line in listed.splitlines())]
+
+
+def _docs_parent(sha: str) -> str | None:
+    """Give the first parent of a commit that changed only docs against it, else None (needs the history)."""
+    changed = _output("git", "diff", "--name-only", "--no-renames", f"{sha}^1", sha).splitlines()
+    if all(re.search(DOCS_ONLY, path) for path in changed):
+        return _output("git", "rev-parse", f"{sha}^1")
+    return None
 
 
 def _jobs(run_id: int) -> list[tuple[str, str]]:
