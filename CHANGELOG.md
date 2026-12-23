@@ -27,6 +27,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `focusFirstError` (so `UiFormDialog` and `UiAuthCard`) focuses a failing Vuetify field that has a `name`; before, a
+  submit with errors left the focus where it was.
 - The phone drawers of `UiAppShell` and `UiNavDrawer` take the focus again when opened from the keyboard: the panel is
   visible at once on the way in (only closing animates its visibility), so the first entry can be focused.
 - Static language picker: a stored choice no longer changes `<html lang>` and `dir` on a page of a multi-page site,

@@ -20,8 +20,18 @@ export async function focusFirstError(form: ValidatingForm | undefined | null): 
   const { valid, errors } = await form.validate();
   if (valid !== false) return true;
   const first = errors[0];
-  if (first !== undefined) document.getElementById(String(first.id))?.focus();
+  if (first !== undefined) fieldInError(form, String(first.id))?.focus();
   return false;
+}
+
+/**
+ * The control a form's error `id` stands for. Vuetify reports a field with a `name` under that name, not its DOM id, so
+ * the name is looked up first, inside the form only (a `VForm` has `$el`).
+ */
+function fieldInError(form: ValidatingForm & { $el?: unknown }, id: string): HTMLElement | null | undefined {
+  const root = form.$el instanceof Element ? form.$el : undefined;
+  const controls = root?.querySelectorAll<HTMLElement>("input:not([type=hidden]), textarea, select") ?? [];
+  return Array.from(controls).find((control) => control.getAttribute("name") === id) ?? document.getElementById(id);
 }
 
 /**
