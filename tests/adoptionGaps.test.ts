@@ -105,7 +105,7 @@ describe("UiRelativeTime", () => {
     vi.setSystemTime(now);
     expect(make({ absoluteAfterDays: 7, timeZone: "UTC" }).get("time").text()).toBe("Oct 12");
     expect(make({ absoluteAfterDays: 7, timeZone: "Asia/Tokyo" }).get("time").text()).toBe("Oct 13");
-    expect(shortDate("2025-12-31T23:30:00Z", "en", now, "Asia/Tokyo")).toBe("Jan 1");
+    expect(shortDate("2025-12-31T23:30:00Z", "en", { now, timeZone: "Asia/Tokyo" })).toBe("Jan 1");
   });
 
   it("prevents the default of a plain click, so a tap inside a link does not follow it", () => {

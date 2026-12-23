@@ -46,8 +46,9 @@ export function daysFromToday(value: string, now: number = Date.now()): number {
   return Math.round((dayOnlyDate(value).getTime() - todayUtc) / 86_400_000);
 }
 
-/** "12 Oct" (the year is added when it is not the year of `now`) in `timeZone` (an IANA name; default the viewer's own); a day-only value is formatted as its own day in any zone. */
-export function shortDate(value: Date | string | number, locale: string | undefined, now: number = Date.now(), timeZone?: string): string {
+/** "12 Oct" (the year is added when it is not the year of `now`) in `timeZone` (an IANA name; default the viewer's own); a day-only value is formatted as its own day in any zone. A number as the third argument is `now`. */
+export function shortDate(value: Date | string | number, locale: string | undefined, when: number | { now?: number; timeZone?: string | undefined } = {}): string {
+  const { now = Date.now(), timeZone } = typeof when === "number" ? { now: when } : when;
   const dayOnly = isDayOnly(value);
   const date = dayOnly ? dayOnlyDate(value) : toInstant(value);
   const zone = dayOnly ? "UTC" : timeZone;

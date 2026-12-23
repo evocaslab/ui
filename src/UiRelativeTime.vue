@@ -42,7 +42,7 @@ const exact = computed(() => {
 });
 const relative = computed(() => {
   if (!valid.value) return "";
-  if (absolute.value) return shortDate(dayOnly.value ? (props.value as string) : date.value, locale.value, now.value, timeZone.value);
+  if (absolute.value) return shortDate(dayOnly.value ? (props.value as string) : date.value, locale.value, { now: now.value, timeZone: timeZone.value });
   if (!dayOnly.value) return relativeTime(date.value, locale.value, now.value);
   return new Intl.RelativeTimeFormat(locale.value, { numeric: "auto" }).format(daysFromToday(props.value as string, now.value), "day");
 });

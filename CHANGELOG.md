@@ -35,7 +35,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiUpdatePrompt`: the space between the sentence and the version is no longer lost.
 - `UiRelativeTime`: the short date is written in `timeZone`; a tap inside a link no longer follows the link; the bubble
   sits in the top layer and flips, so it is no longer clipped. New `uiRelativeTimeDefaultsKey` sets the defaults for an
-  app once; `shortDate` takes an optional time zone.
+  app once; `shortDate` also takes `{ now, timeZone }` as its third argument.
 - `UiColumnsMenu`: the panel floats over the page instead of pushing the content down.
 - `UiListState`: a default slot for the ready content and `reloading`, which covers it while the list is fetched again.
 
