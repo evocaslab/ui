@@ -141,6 +141,11 @@ describe("UiListView gaps", () => {
     expect(host.emitted("picked")?.at(-1)).toEqual([rows[0]]);
   });
 
+  it("goes to the last page when the total is already loaded at mount", async () => {
+    const { list } = await listPage("/?page=9", 60);
+    expect(list().query.page).toBe(3);
+  });
+
   it("goes to the last page when the URL is past it, once the total is known", async () => {
     const loading = ref(true);
     const { list, count } = await listPage("/?page=9", 0, loading);
