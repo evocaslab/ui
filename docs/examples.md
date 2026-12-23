@@ -5378,7 +5378,7 @@ Exports: `UiListPaging`
 
 Keyboard:
 
-- The scroll box is a labelled region in the tab order, so arrow keys scroll it; j and k keep the focused row in view.
+- The scroll box is a labelled region in the tab order: Left and Right arrows scroll it sideways; Up and Down, like j and k, move the row focus and keep the focused row in view.
 - A resize handle is a focusable separator: Left and Right change the width by 10 px (Shift: 50), Home and End go to the limits, Delete back to automatic.
 - The details button and the actions menu are native buttons and a disclosure; Escape closes the menu and returns focus to its button.
 
@@ -5503,7 +5503,7 @@ A sticky table over 10 000 rows from a local in-memory source, with a search, a 
 
 Keyboard:
 
-- Same as the table on the UiListView table features page: the scroll box is in the tab order and the arrow keys scroll it.
+- Same as the table on the UiListView table features page: the scroll box is in the tab order, Left and Right arrows scroll it sideways and Up and Down move the row focus.
 
 Accessibility:
 
@@ -6377,7 +6377,7 @@ Exports: `UiQuadrantBoard`, `useQuadrantItems`
 
 Keyboard:
 
-- Tab reaches each done checkbox, the Move to buttons and Add task; Enter or Space activates. Dragging is only a shortcut.
+- Tab reaches each done checkbox, the Move to buttons and Add task; Space ticks a checkbox, Enter or Space activates a button. Dragging is only a shortcut.
 - With add-title, Add task opens a title field: Enter adds (emits create), Escape cancels; both return focus to Add task.
 - Second example: a list with an app view (definition.views) named Quadrants in the toolbar's layout group.
 - Its Details layout (pane: true) is the table with a pane beside it; a row click shows that row there, and under 820 px List and Details are two toggle buttons. The layout is in the URL (urlView, ?layout=).

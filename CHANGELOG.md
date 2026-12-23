@@ -31,6 +31,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   visible at once on the way in (only closing animates its visibility), so the first entry can be focused.
 - Static language picker: a stored choice no longer changes `<html lang>` and `dir` on a page of a multi-page site,
   where the choices are links to other pages.
+- `UiStepUpDialog` with several methods: the focus starts in the password or code field, not on the method choice.
+- `UiProblemReport`: Escape no longer closes the dialog while the report is being sent.
 
 ### Changed
 

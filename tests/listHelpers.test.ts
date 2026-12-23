@@ -75,7 +75,7 @@ describe("UiDataTable", () => {
   });
 
   it("opens a clickable row on click, Enter and Space, but not from a button inside it", async () => {
-    const w = table({ clickable: true }, { actions: "<button type='button'>Act</button>" });
+    const w = table({ clickable: true }, { actions: "<button type='button'>Act</button> <a href='#more'>More</a>" });
     const first = w.findAll("tbody tr")[0];
     expect(first?.attributes("tabindex")).toBe("0");
     await first?.trigger("click");
@@ -83,7 +83,9 @@ describe("UiDataTable", () => {
     await first?.trigger("keydown", { key: " " });
     expect(w.emitted("rowClick")).toHaveLength(3);
     await w.find("tbody button").trigger("click");
-    await w.find("tbody button").trigger("keydown", { key: "Enter" });
+    for (const inside of ["tbody button", "tbody a"]) {
+      for (const key of ["Enter", " "]) await w.find(inside).trigger("keydown", { key });
+    }
     expect(w.emitted("rowClick")).toHaveLength(3);
     expect(table().find("tbody tr").attributes("tabindex")).toBeUndefined();
   });
