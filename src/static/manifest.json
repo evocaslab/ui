@@ -1,16 +1,16 @@
 {
   "files": {
     "ui.js": {
-      "sha256": "8e82577f5f6f987e9917cbd6d05e8a0ede3b9f8e3c96dcc728af96e10427318e",
-      "bytes": 6884
+      "sha256": "4763e6f3bc65078a698e8b684b1a664ba4afdec7ff4adda4a0ca312771e9bc26",
+      "bytes": 6923
     },
     "ui.css": {
       "sha256": "e64132243a6d9046b9aff8e5cfcd8b134f0aa7e5ad4b8eace5997cf3f595cb53",
       "bytes": 4840
     },
     "language-picker.js": {
-      "sha256": "8bd394874070f3d8b15d6dd8c9806c5ca36d30018253c598a2b09925ddd53ad6",
-      "bytes": 2035
+      "sha256": "4b79e2ce3bba462eca6b0553a409950a25b77184c56a16a903669831d848a8ca",
+      "bytes": 2045
     },
     "language-picker.css": {
       "sha256": "7cd2ef1f427e42eb72631335698d9c68766271ad84d3cf406cca45f2ecf1dde9",
