@@ -9,7 +9,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Added
 
 - `UiComboboxField`: one choice from a long list, found by typing (the ARIA combobox pattern), with the label, hint,
-  errors and rules of `UiSelectField`.
+  errors and rules of `UiSelectField`. A `required` one stops the form while empty, and `name` posts only a value
+  that is in `options`.
 - `UiTextField`: `counter` (characters, out of `maxlength`), `clearable` (a Clear button) and `autoGrow` with `maxRows`
   for `multiline`. The class `ui-reserve-errors` on a form or a field keeps a line free for the error message, so a
   message that appears on blur does not move the control below.
