@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.75.0] - 2026-12-24
+
 ### Added
 
 - Motion tokens (`motion.css`, also in `static/tokens.css`): every duration of the kit is a `--ui-motion-*` variable an
