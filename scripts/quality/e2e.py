@@ -42,7 +42,17 @@ SMOKE: Final[dict[str, str]] = {
 
 # Suites that open every demo page: never picked by a path at the landing. They run on main, nightly and in `full`.
 SLOW: Final[frozenset[str]] = frozenset(
-    {"a11y-audit", "a11y-keys", "axe", "forced-colors", "phone-width", "reduced-motion", "visual", "worst-case"},
+    {
+        "a11y-audit",
+        "a11y-keys",
+        "a11y-keys-shell",
+        "axe",
+        "forced-colors",
+        "phone-width",
+        "reduced-motion",
+        "visual",
+        "worst-case",
+    },
 )
 
 # Changed path (regex) to the specs that look at it.

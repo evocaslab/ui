@@ -331,7 +331,7 @@ Exports: `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId`, `acti
 
 Keyboard:
 
-- Tab reaches each group button and link; Up/Down/Home/End move between links.
+- The menu is one Tab stop (the last focused entry, else the current one, else the first); Up/Down/Home/End move between group buttons and links.
 - In the phone drawer Esc closes it and focus returns to the control that opened it.
 
 Accessibility:
@@ -760,7 +760,7 @@ Exports: `UiThemeSwitch`, `useTheme`, `themeInitScript`, `resolveTheme`, `applyT
 
 Keyboard:
 
-- Menu (default): Tab to the icon button; Enter, Space or ArrowDown opens the menu (ArrowUp opens on the last item) and focuses the current one; Arrow keys, Home and End move, a letter jumps; Enter or Space picks and returns focus; Esc closes and returns focus; Tab or a click outside closes.
+- Menu (default): Tab to the icon button; Enter or Space opens the menu on the current item, ArrowDown on the first, ArrowUp on the last; Arrow keys, Home and End move, a letter jumps; Enter or Space picks and returns focus; Esc closes and returns focus; Tab or a click outside closes.
 - Segmented: Tab reaches the group once; Arrow keys move between light, dark and system and select the option.
 
 Accessibility:

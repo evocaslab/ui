@@ -69,7 +69,8 @@
   transform: translateX(calc(var(--ui-shell-slide) * 100%)); visibility: hidden; transition: transform 0.2s, visibility 0.2s;
 }
 .ui-shell--drawer .ui-shell__rail { touch-action: pan-y; }
-.ui-shell--open .ui-shell__rail { transform: none; visibility: visible; }
+/* Visibility animates only on the way out: an opening drawer is visible at once, so it can take the focus. */
+.ui-shell--open .ui-shell__rail { transform: none; visibility: visible; transition: transform 0.2s; }
 .ui-shell--end .ui-shell__rail { inset-inline: auto 0; }
 .ui-shell--drawer .ui-shell__rail-head { padding-inline-end: 3.5rem; }
 .ui-shell__close { position: absolute; inset-block-start: calc((var(--ui-shell-bar-h) - 44px) / 2); inset-inline-end: 0.5rem; }
@@ -116,7 +117,7 @@
 .ui-shell:has(.ui-shell__tabbar) { grid-template-rows: auto auto minmax(0, 1fr) auto auto; grid-template-areas: "bar" "notice" "main" "footer" "tabbar"; }
 html { scroll-padding-top: 4.5rem; }
 
-@media (prefers-reduced-motion: reduce) { .ui-shell--narrow .ui-shell__rail { transition: none; } .ui-shell--hidden .ui-shell__rail { transition: none; } .ui-shell--drawer .ui-shell__rail { transition: none; } .ui-shell:not(.ui-shell--drawer, .ui-shell--bare), .ui-shell:not(.ui-shell--drawer) .ui-shell__rail { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ui-shell--narrow .ui-shell__rail { transition: none; } .ui-shell--hidden .ui-shell__rail { transition: none; } .ui-shell--drawer .ui-shell__rail { transition: none; } .ui-shell--open .ui-shell__rail { transition: none; } .ui-shell:not(.ui-shell--drawer, .ui-shell--bare), .ui-shell:not(.ui-shell--drawer) .ui-shell__rail { transition: none; } }
 /* Forced colours drop the shadow that sets the overlay panel apart from the page: draw its edge. */
 @media (forced-colors: active) { .ui-shell--drawer .ui-shell__rail { border-inline-end: 1px solid CanvasText; } }
 /* The label stays in the tree (visually hidden) so the icon-only button keeps its name. */
