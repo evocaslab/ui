@@ -106,7 +106,9 @@ test(`keys: ${idOf("app-shell:3")}`, async ({ page }) => {
   const mode = frame.getByRole("button", { name: /^Menu: / });
   await mode.focus();
   await page.keyboard.press("Enter");
-  await expect(frame.getByRole("radio")).toHaveCount(4);
+  await expect(frame.getByRole("radiogroup", { name: "Menu mode" }).getByRole("radio")).toHaveCount(4);
+  // The demo allows both sides (`sides`), so the second group is there too.
+  await expect(frame.getByRole("radiogroup", { name: "Menu side" }).getByRole("radio")).toHaveCount(2);
   await frame.getByRole("radio", { name: /hidden/iu }).click();
   const burger = frame.locator("[data-testid='shell-menu-open']");
   await expect(burger).toBeVisible();
