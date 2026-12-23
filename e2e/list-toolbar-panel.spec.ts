@@ -15,7 +15,8 @@ async function long(page: Page, bar: Locator): Promise<void> {
   for (const [label, value] of [["Status", "open"], ["Owner", "ann"], ["Team", "platform"]] as const) {
     await pop.getByRole("textbox", { name: label }).fill(value);
   }
-  await pop.locator("summary").first().click();
+  // Escape, not the button: on a phone the open sheet's backdrop covers it.
+  await page.keyboard.press("Escape");
 }
 
 async function views(page: Page, bar: Locator): Promise<void> {
@@ -31,7 +32,7 @@ async function views(page: Page, bar: Locator): Promise<void> {
   const pop = bar.getByTestId("filters-pop");
   await pop.locator("summary").first().click();
   await pop.getByRole("checkbox", { name: "doing" }).check();
-  await pop.locator("summary").first().click();
+  await page.keyboard.press("Escape");
   if (phone) await more.click();
   await page.locator("body").click({ position: { x: 1, y: 1 } });
 }
