@@ -217,7 +217,7 @@ describe("ui-appearance: font size, reduced motion and reset", () => {
 describe("ui-appearance: opt-in file", () => {
   it("stays plain ES2019 with no eval or network, under its written size numbers", () => {
     // Also in entryBudgets.json and docs/static-layer.md.
-    expect(appearance.length).toBeLessThan(11_000);
+    expect(appearance.length).toBeLessThan(12_500);
     expect(read("src/static/appearance.css").length).toBeLessThan(1700);
     expect(appearance).not.toMatch(/\beval\(|fetch\(|XMLHttpRequest|\bon\w+=|^\s*(import|export) /m);
   });

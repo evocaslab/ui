@@ -1,5 +1,7 @@
 import { onBeforeUnmount } from "vue";
 
+import { prefersNativeContextMenu } from "./theme/appearanceState";
+
 /** Where a context menu opens: viewport coordinates (`clientX` / `clientY`). */
 export interface ContextPoint {
   x: number;
@@ -31,7 +33,8 @@ export interface ContextActionsHandlers {
  * the focused element (the menu then opens at the element's top-left corner area, below it). `open` receives the
  * point and the trigger element. The browser's own menu is suppressed only on the element the handlers are bound to
  * (nothing else on the page changes). A menu is never the only path to an action: also give a visible "more" button
- * or an existing control (`UiContextActions` does).
+ * or an existing control (`UiContextActions` does). When the person turned the app's context menus off
+ * (`customContextMenus`, `UiAppearancePanel`), these triggers do nothing and the browser's own menu opens.
  */
 export function useContextActions(
   open: (point: ContextPoint, trigger: HTMLElement) => void,
@@ -41,7 +44,7 @@ export function useContextActions(
   return {
     onContextmenu(event) {
       const target = triggerOf(event);
-      if (target === null) return;
+      if (target === null || prefersNativeContextMenu()) return;
       // The long press of a touch screen also raises `contextmenu` on some browsers: one menu, not two.
       event.preventDefault();
       const already = press.fired();
@@ -51,7 +54,7 @@ export function useContextActions(
     },
     onKeydown(event) {
       const target = triggerOf(event);
-      if (target === null || event.target !== target) return;
+      if (target === null || event.target !== target || prefersNativeContextMenu()) return;
       if (event.key !== "ContextMenu" && !(event.key === "F10" && event.shiftKey)) return;
       event.preventDefault();
       const box = target.getBoundingClientRect();
@@ -99,7 +102,7 @@ function useLongPress(open: (point: ContextPoint, trigger: HTMLElement) => void,
     },
     down(event: PointerEvent): void {
       fired = false;
-      if (event.pointerType === "mouse") return;
+      if (event.pointerType === "mouse" || prefersNativeContextMenu()) return;
       if (timer !== undefined) {
         // A second finger: not a long press.
         cancel();

@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiAppearancePanel`: theme, contrast, font and font size, plus collapsed Advanced settings (reduce motion, the app's
+  right-click menus, a screen reader hint, an `advanced` slot); `watchStoredAppearance` and `appearanceInitScript` paint
+  the choice. With the app's menus off, `useContextActions` / `UiContextActions` leave the browser's menu alone.
+  `UiThemePanel` has a `basics` slot. `theme-init.js` paints the new fields too, and `<ui-appearance>` Reset clears them.
 - `UiUserMenu` `showSignOut` (default `true`; `false` leaves Sign out out, for an app without a session) and `showName`
   (the name next to the avatar in the bar, cut with an ellipsis). `UiNav` entries take `description`: the link's tooltip
   (in the icon rail "Label: description") and its accessible description. `UiAppShell` `menuBadge` (a count or `true` for a

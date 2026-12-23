@@ -38,7 +38,7 @@ Put `themeInitScript()`'s output in `<head>` to avoid a flash before the script 
 ## `ui-appearance`
 
 Mode, contrast, font size, reduced motion and reset for a static page. It is an opt-in file pair, `appearance.js` (under
-11 KB raw) and `appearance.css` (under 1.7 KB), so `ui.js` does not grow; a vendored page adds both. Put
+12.5 KB raw) and `appearance.css` (under 1.7 KB), so `ui.js` does not grow; a vendored page adds both. Put
 `theme-init.js` in `<head>` (no `defer`), so the choice is painted before the first paint. Live example:
 `demo/static-appearance.html` (strict CSP).
 
@@ -81,12 +81,15 @@ A choice sends the `ui-appearance` event on `document`.
 | --- | --- | --- | --- |
 | Mode | `data-theme`, `color-scheme` | `ui.theme.v1`; `mode` in `ui.theme-panel.v2` and `m` in its `.paint` cache | `useTheme`, `UiThemePanel` |
 | Contrast | `data-contrast` | `contrast` in `ui.theme-panel.v2`, `c` in its `.paint` cache | `UiThemePanel` |
-| Font size (0.8 to 2) | `data-font-size`, `--ui-font-scale`, root `font-size` | `fontSize` in `ui.appearance.v1` | not yet |
-| Reduced motion | `data-motion="reduce"` | `motion` in `ui.appearance.v1` (absent: the OS decides) | not yet |
+| Font size (0.8 to 2) | `data-font-size`, `--ui-font-scale`, root `font-size` | `fontSize` in `ui.appearance.v1` | `UiAppearancePanel` |
+| Reduced motion | `data-motion="reduce"` | `motion` in `ui.appearance.v1` (absent: the OS decides) | `UiAppearancePanel` |
+| Font (`system`, `sans`, `serif`, `mono`) | `data-font`, `--ui-font-user`, `--ui-font-body`, `--ui-font-display` | `font` in `ui.appearance.v1` | `UiAppearancePanel`; no static control |
+| App context menus off | `data-context-menus="native"` | `customContextMenus` in `ui.appearance.v1` | `UiAppearancePanel`; no static control |
+| Screen reader hint | `data-sr-mode` | `screenReaderMode` in `ui.appearance.v1` | `UiAppearancePanel`; no static control |
 
 - Only `mode` and `contrast` of the panel value are changed; presets and colour overrides stay. A choice still under
   `ui.theme-panel.v1` is changed there.
-- Reset forgets these four settings only, so the app's brand mode and contrast apply again.
+- Reset forgets mode, contrast and everything in `ui.appearance.v1`, so the app's brand mode and contrast apply again.
 - The colours come from the paint cache that the Vue side wrote; the static layer computes none. With no saved panel
   choice, strong contrast only sets `data-contrast="strong"`, and the page's stylesheet must style it. A cache written by
   a release before this one holds one scheme when the mode was light or dark: switching the mode then drops the custom

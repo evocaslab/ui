@@ -44,7 +44,11 @@ ui-appearance :focus-visible {
     display: none;
   }
 }
-/* The chosen font size and reduced motion (theme-init.js sets them before the first paint). */
+/* The chosen font, font size and reduced motion (theme-init.js sets them before the first paint). */
+html[data-font],
+html[data-font] body {
+  font-family: var(--ui-font-user);
+}
 html[data-font-size] {
   font-size: calc(var(--ui-font-scale, 1) * 100%);
 }

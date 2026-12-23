@@ -19,6 +19,21 @@ test(`keys: ${idOf("collapsible:0")}`, async ({ page }) => {
   await expect(trigger).toBeFocused();
 });
 
+test(`keys: ${idOf("appearance-panel:1")}`, async ({ page }) => {
+  await open(page, "appearance-panel");
+  const trigger = page.locator(".v-main").getByRole("button", { name: "Advanced settings" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Space");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Enter");
+  for (const name of ["Reduce motion", "Use the app's right-click menus", "Simpler views for screen readers", "Show the quota meter"]) {
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("checkbox", { name })).toBeFocused();
+  }
+});
+
 test(`keys: ${idOf("tabs:0")}`, async ({ page }) => {
   await open(page, "tabs");
   const tabs = page.getByRole("tab");

@@ -71,6 +71,46 @@
     return undefined;
   }
 
+  /** The stored appearance object made safe and, with a `root`, painted on it: font, font size, reduced motion, the
+   * context menu choice and the screen reader hint. A default removes its attribute, so the page's own look stays.
+   * Self-contained on purpose: `appearanceInitScript` puts this function's own source in an inline script. */
+  function paintAppearance(root, stored) {
+    var fonts = {
+      system: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+      sans: 'Arial, "Helvetica Neue", Helvetica, sans-serif',
+      serif: 'Georgia, "Times New Roman", serif',
+      mono: 'ui-monospace, "Cascadia Code", Menlo, Consolas, monospace',
+    };
+    var extra = stored && typeof stored === "object" ? stored : {};
+    var size = extra.fontSize;
+    var state = {
+      font: Object.prototype.hasOwnProperty.call(fonts, extra.font) ? extra.font : "default",
+      fontSize: typeof size === "number" && size >= 0.8 && size <= 2 ? size : 1,
+      motion: extra.motion === "reduce" ? "reduce" : "system",
+      customContextMenus: extra.customContextMenus !== false,
+      screenReaderMode: extra.screenReaderMode === true,
+    };
+    if (!root) return state;
+    var flag = function (name, value) {
+      if (value === null) root.removeAttribute(name);
+      else root.setAttribute(name, value);
+    };
+    var names = ["--ui-font-user", "--ui-font-body", "--ui-font-display"];
+    if (state.font !== "default") {
+      for (var i = 0; i < names.length; i++) root.style.setProperty(names[i], fonts[state.font]);
+    } else if (root.hasAttribute("data-font")) {
+      for (var j = 0; j < names.length; j++) root.style.removeProperty(names[j]);
+    }
+    flag("data-font", state.font === "default" ? null : state.font);
+    if (state.fontSize === 1) root.style.removeProperty("--ui-font-scale");
+    else root.style.setProperty("--ui-font-scale", String(state.fontSize));
+    flag("data-font-size", state.fontSize === 1 ? null : "");
+    flag("data-motion", state.motion === "reduce" ? "reduce" : null);
+    flag("data-context-menus", state.customContextMenus ? null : "native");
+    flag("data-sr-mode", state.screenReaderMode ? "" : null);
+    return state;
+  }
+
   /** Paints what is stored on `root` and returns it with the colour variables set. `options`: `key` (panel), `modeKey`,
    * `dark` and `strong` (what the OS asks for), `all` (also paint the defaults when nothing is chosen). */
   function paintStored(root, storage, options) {
@@ -82,12 +122,12 @@
     var extra = look ? look.value : {};
     var mode = (paint && parsePreference(paint.m)) || readPreference(storage, options.modeKey) || parsePreference(value.mode);
     var contrast = (paint && parseContrast(paint.c)) || parseContrast(value.contrast);
-    var size = typeof extra.fontSize === "number" && extra.fontSize >= 0.8 && extra.fontSize <= 2 ? extra.fontSize : 1;
+    var own = paintAppearance(null, extra);
     var state = {
       mode: mode || "system",
       contrast: contrast || "system",
-      fontSize: size,
-      motion: extra.motion === "reduce" ? "reduce" : "system",
+      fontSize: own.fontSize,
+      motion: own.motion,
       vars: [],
     };
     var scheme = resolveTheme(state.mode, options.dark);
@@ -107,15 +147,7 @@
       if (options.all || mode) applyThemeTo(root, state.mode, options.dark);
       root.setAttribute("data-contrast", resolveContrast(state.contrast, options.strong));
     }
-    if (size === 1) {
-      root.removeAttribute("data-font-size");
-      root.style.removeProperty("--ui-font-scale");
-    } else {
-      root.setAttribute("data-font-size", "");
-      root.style.setProperty("--ui-font-scale", String(size));
-    }
-    if (state.motion === "reduce") root.setAttribute("data-motion", "reduce");
-    else root.removeAttribute("data-motion");
+    paintAppearance(root, extra);
     return state;
   }
   /* END appearanceCore */
