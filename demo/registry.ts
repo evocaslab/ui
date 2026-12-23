@@ -221,7 +221,7 @@ const entries: readonly DemoPage[] = [
     exports: ["UiFiltersPanel", "UiQuickFilters", "UiViewMenu"],
     examples: ["ListToolbarPartsExample.vue"],
     keyboard: [
-      "In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel.",
+      "In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel; the search box and a select are Tab stops of their own, so Tab goes from them to the Filters button.",
       "The filters panel and the columns list are native disclosures (Enter or Space opens); inside an open panel Tab moves through its fields.",
       "The compact toolbar's View menu is a disclosure with one Tab stop; inside it Tab moves through the menus and layout groups, and Escape closes the innermost open menu and returns focus to its button.",
       "A chip's remove button and Clear all are buttons; the sort add control is a select named Add sort level.",
@@ -243,7 +243,7 @@ const entries: readonly DemoPage[] = [
     examples: ["ListLayoutsExample.vue"],
     keyboard: [
       "The layout buttons and the options are the toolbar's Layout and Layout options groups: one Tab stop each, Left/Right move within a group, Home/End to its ends.",
-      "useRovingGroups(root, selector) gives an app's own toolbar the same roving focus per group.",
+      "useRovingGroups(root, selector) gives an app's own toolbar the same roving focus per group; a text field or select in a group is a Tab stop of its own.",
     ],
     a11y: [
       "Each layout is a toggle button with aria-pressed; the card size is a named select (Card size).",
@@ -1756,7 +1756,10 @@ const entries: readonly DemoPage[] = [
       "Esc closes only the top dialog, including a persistent one (its owner can ask first).",
       "Closing a dialog returns focus to the element that opened it, which can be inside the dialog below.",
     ],
-    a11y: ["Focus is trapped by the top dialog (v-dialog); the page and the dialogs below stay behind it."],
+    a11y: [
+      "Focus is trapped by the top dialog (v-dialog); the page and the dialogs below stay behind it.",
+      'A hand-made modal carries aria-modal="true" to stay live, and keeps its own focus (in, on Tab, back).',
+    ],
   },
   {
     slug: "list-helpers",

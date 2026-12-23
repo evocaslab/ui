@@ -33,6 +33,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   where the choices are links to other pages.
 - `UiStepUpDialog` with several methods: the focus starts in the password or code field, not on the method choice.
 - `UiProblemReport`: Escape no longer closes the dialog while the report is being sent.
+- `UiListToolbar` / `useRovingGroups`: the Filters button and the rest of the find group are reachable by keyboard. A
+  text field or select keeps its arrows, so it is now a Tab stop of its own, beside the group's stop for the other
+  controls (the sort "Add sort level" select too).
+- `useModalStack`: a hand-made modal with `aria-modal="true"` is no longer made `inert` while a modal is open.
 
 ### Changed
 

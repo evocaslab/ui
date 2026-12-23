@@ -191,6 +191,40 @@ test(`keys: ${idOf("problem-report:2")}`, async ({ page }) => {
   await expect(report).toContainText("The order could not be saved.");
 });
 
+test(`keys: ${idOf("modal-stack:0")}`, async ({ page }) => {
+  await open(page, "modal-stack");
+  const opener = example(page, "ModalStackExample").getByRole("button", { name: "Open the outer dialog" });
+  const outer = page.getByRole("dialog", { name: "Outer dialog" });
+  const inner = page.getByRole("dialog", { name: "Inner dialog" });
+  const handMade = page.getByRole("dialog", { name: "Hand-made modal" });
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  // Both dialogs are persistent: Esc still closes the top one only.
+  const openInner = outer.getByRole("button", { name: "Open the inner dialog" });
+  await tabTo(page, openInner);
+  await page.keyboard.press("Enter");
+  await expect(inner).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(inner).toBeHidden();
+  await expect(outer).toBeVisible();
+  await expect(openInner).toBeFocused();
+  // The hand-made modal over it: live, takes the focus, and Esc closes it alone.
+  const openHandMade = outer.getByRole("button", { name: "Open a hand-made modal" });
+  await tabTo(page, openHandMade);
+  await page.keyboard.press("Enter");
+  await expect(handMade).toBeFocused();
+  await expect(handMade).not.toHaveAttribute("inert");
+  await page.keyboard.press("Tab");
+  await expect(handMade.getByRole("button", { name: "Close" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(handMade).toBeHidden();
+  await expect(outer).toBeVisible();
+  await expect(openHandMade).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(outer).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
 test(`keys: ${idOf("toasts:1")}`, async ({ page }) => {
   await open(page, "toasts");
   const button = example(page, "ToastsExample").getByRole("button", { name: "Notifications" });

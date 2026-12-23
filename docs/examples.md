@@ -3408,12 +3408,13 @@ Keyboard:
 Accessibility:
 
 - Focus is trapped by the top dialog (v-dialog); the page and the dialogs below stay behind it.
+- A hand-made modal carries aria-modal="true" to stay live, and keeps its own focus (in, on Tab, back).
 
 `demo/examples/ModalStackExample.vue`
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, useTemplateRef, watch } from "vue";
 import { DialogTitle, MovableDialog, useModalStack } from "@evocaslab/ui";
 
 const outer = ref(false);
@@ -3421,6 +3422,23 @@ const inner = ref(false);
 const handMade = ref(false);
 // A modal that is not a MovableDialog still joins the page's stack, so Esc closes only the top one.
 const stack = useModalStack(handMade);
+// Its focus is its own: in when it opens, kept inside on Tab, back to the opener when it closes. `aria-modal` keeps it
+// live; the Tab keydown stops here, or the v-dialog below would pull the focus back into itself.
+const closeButton = useTemplateRef<HTMLButtonElement>("close");
+const box = useTemplateRef<HTMLElement>("box");
+let opener: Element | null = null;
+watch(
+  box,
+  (now) => {
+    if (now === null) {
+      if (opener instanceof HTMLElement) opener.focus();
+      return;
+    }
+    opener = document.activeElement;
+    now.focus();
+  },
+  { flush: "post" },
+);
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === "Escape" && stack.isTop.value) handMade.value = false;
@@ -3449,9 +3467,9 @@ function onKeydown(event: KeyboardEvent): void {
   </MovableDialog>
 
   <Teleport to="body">
-    <div v-if="handMade" role="dialog" aria-modal="true" aria-label="Hand-made modal" class="demo-modal" tabindex="-1" @keydown="onKeydown">
+    <div v-if="handMade" ref="box" role="dialog" aria-modal="true" aria-label="Hand-made modal" class="demo-modal" tabindex="-1" @keydown="onKeydown" @keydown.tab.stop.prevent="closeButton?.focus()">
       <p>Open dialogs: {{ stack.depth.value }}. This is the top one: {{ stack.isTop.value ? "yes" : "no" }}.</p>
-      <button type="button" @click="handMade = false">Close</button>
+      <button ref="close" type="button" @click="handMade = false">Close</button>
     </div>
   </Teleport>
 </template>
@@ -4700,7 +4718,7 @@ Exports: `UiFiltersPanel`, `UiQuickFilters`, `UiViewMenu`
 
 Keyboard:
 
-- In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel.
+- In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel; the search box and a select are Tab stops of their own, so Tab goes from them to the Filters button.
 - The filters panel and the columns list are native disclosures (Enter or Space opens); inside an open panel Tab moves through its fields.
 - The compact toolbar's View menu is a disclosure with one Tab stop; inside it Tab moves through the menus and layout groups, and Escape closes the innermost open menu and returns focus to its button.
 - A chip's remove button and Clear all are buttons; the sort add control is a select named Add sort level.
@@ -4806,7 +4824,7 @@ Exports: `defaultListLayouts`, `defineListLayout`, `tableLayout`, `cardsLayout`,
 Keyboard:
 
 - The layout buttons and the options are the toolbar's Layout and Layout options groups: one Tab stop each, Left/Right move within a group, Home/End to its ends.
-- useRovingGroups(root, selector) gives an app's own toolbar the same roving focus per group.
+- useRovingGroups(root, selector) gives an app's own toolbar the same roving focus per group; a text field or select in a group is a Tab stop of its own.
 
 Accessibility:
 
