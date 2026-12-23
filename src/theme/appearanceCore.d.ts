@@ -7,6 +7,16 @@ export declare function readStored(
   key: string,
   suffix: string,
 ): { key: string; value: Record<string, unknown> } | undefined;
+export declare function paintAppearance(
+  root: HTMLElement | null,
+  stored: unknown,
+): {
+  font: "default" | "system" | "sans" | "serif" | "mono";
+  fontSize: number;
+  motion: "reduce" | "system";
+  customContextMenus: boolean;
+  screenReaderMode: boolean;
+};
 export declare function paintStored(
   root: HTMLElement,
   storage: Pick<Storage, "getItem"> | undefined,

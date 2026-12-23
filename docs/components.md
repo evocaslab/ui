@@ -829,13 +829,75 @@ Accessibility:
 - Targets are at least 40 px (44 px on coarse pointers), focus is visible, motion respects prefers-reduced-motion; colours come from --ui-choice-* tokens with Canvas/CanvasText fallbacks.
 - The head script sets data-theme and color-scheme before the first paint, so there is no flash; `system` follows the OS live.
 
+## UiAppearancePanel
+
+The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts.
+
+### UiAppearancePanel
+
+The "Appearance" panel: `UiThemePanel` (mode, contrast, per-scheme colours) with Font and Font size after the contrast, and a collapsed "Advanced settings" section with the Accessibility toggles (reduce motion, the app's right-click menus, simpler views for screen readers) and the `advanced` slot for an app's own controls. The theme choice is `v-model`, the rest `v-model:appearance`, remembered under `ui.appearance.v1` and painted on `<html>` (or `root`); Reset returns both. `fonts` limits the fonts offered. The other props are `UiThemePanel`'s; `asyncStorage` and `extensionStorage` keep the theme only. Without the panel, `watchStoredAppearance` keeps a page on the choice.
+
+Usage: `<UiAppearancePanel>` (demo page: [UiAppearancePanel](examples.md#uiappearancepanel)).
+
+**Why**
+
+People need font, font size, motion and right-click choices beside the theme, kept as one choice with the static pages, and apps need one place for their own display settings.
+
+Use it on a settings page. Use `UiThemePanel` alone when only colours are personal. Call `watchStoredAppearance` at app
+start, and put `appearanceInitScript` or `@evocaslab/ui/static/theme-init.js` in the page head.
+
+Requirements (each proved by a test):
+
+- R1: Offers theme, contrast, font and font size, remembers them and paints them on the page (`tests/appearancePanel.test.ts`)
+- R2: Keeps the Accessibility toggles and the app's own controls in a collapsed Advanced settings section (`tests/appearancePanel.test.ts`)
+- R3: With context menus off, the app's context menu triggers leave the browser's menu alone (`tests/appearancePanel.test.ts`)
+- R4: The inline head script and theme-init.js paint the stored choice before the app starts (`tests/appearancePanel.test.ts`)
+
+Accessibility: UiThemePanel plus labelled native selects, a fieldset of checkboxes and a disclosure; keyboard: Tab reaches each control; arrows choose in selects and radio groups; Enter or Space opens Advanced settings.
+
+Rejected alternatives:
+
+- a second stored appearance model: the static element and theme-init.js already read ui.appearance.v1
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `defaults` | `ThemePanelDefaults` |  | yes |
+| `storage-name` | `string` | `"ui.theme-panel.v2"` |  |
+| `locale` | `ThemePanelLocale` | `"en"` |  |
+| `text` | `Partial<AppearanceText>` | (computed) |  |
+| `theme-text` | `Partial<ThemePanelText>` | (computed) |  |
+| `fonts` | `readonly UiFont[]` | (computed) |  |
+| `root` | `HTMLElement \| undefined` |  |  |
+| `apply` | `boolean` | `true` |  |
+| `async-storage` | `AsyncThemeStorage \| undefined` |  |  |
+| `extension-storage` | `ExtensionStorageArea \| undefined` |  |  |
+| `exportable` | `boolean` | `false` |  |
+| `model-value` | `any` |  |  |
+| `appearance` | `any` |  |  |
+
+Events: `reset`, `export`, `update:modelValue`, `update:appearance`
+
+Slots: `preview`, `advanced`
+
+Keyboard:
+
+- Tab: the theme panel's controls, with the Font and Font size selects after the contrast group, then the Advanced settings button.
+- Enter or Space opens Advanced settings; Tab then reaches the three checkboxes and the app's own controls.
+
+Accessibility:
+
+- Font and font size are labelled native selects; the size hint is the select's description.
+- The toggles are native checkboxes in a fieldset with a legend; a collapsed section is inert.
+- Font size scales the root font, so rem sizes follow it; reduce motion stops animations and transitions.
+- Turning the app's right-click menus off leaves the browser's menu on right click, long press and Shift+F10; the visible more button still opens the app's menu.
+
 ## UiThemePanel
 
 The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage.
 
 ### UiThemePanel
 
-The "Theme and colors" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional `preview` slot; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings. In a browser extension pass `extensionStorage` (`chrome.storage.local`): the choice is then also kept there, read from it when the panel opens and followed when another window changes it. `exportable` adds an "Export theme" button that saves the choice and its colour variables as a JSON file and emits `export` with the text. Without the panel, `watchStoredPanelValue` keeps a page on the choice, and `static/theme-init.js` paints it first under a strict CSP.
+The "Theme and colors" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional `basics` slot after the contrast (`UiAppearancePanel` puts the font there); an optional `preview` slot; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings. In a browser extension pass `extensionStorage` (`chrome.storage.local`): the choice is then also kept there, read from it when the panel opens and followed when another window changes it. `exportable` adds an "Export theme" button that saves the choice and its colour variables as a JSON file and emits `export` with the text. Without the panel, `watchStoredPanelValue` keeps a page on the choice, and `static/theme-init.js` paints it first under a strict CSP.
 
 Usage: `<UiThemePanel>` (demo page: [UiThemePanel](examples.md#uithemepanel)).
 
@@ -883,7 +945,7 @@ Rejected alternatives:
 
 Events: `reset`, `export`, `update:modelValue`
 
-Slots: `preview`
+Slots: `basics`, `preview`
 
 Keyboard:
 

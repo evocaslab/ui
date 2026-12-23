@@ -88,6 +88,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/(UiPin|pin)", ("pins-phone",)),
     (r"^src/UiZoomBox", ("zoom-box",)),
     (r"^src/(UiContext|contextActions)", ("context-actions",)),
+    (r"^src/(UiAppearance|UiThemePanel|UiContext|contextActions|theme/appearance)", ("appearance",)),
     (r"^src/(UiCollapsible|collapsible)", ("collapsible-align",)),
     (r"^demo/(highlight|src/CodeBlock)", ("code-highlight",)),
     (r"^demo/(src/|registry|search|catalog)", ("docs-nav", "site-header", "example-popups")),

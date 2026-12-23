@@ -7,6 +7,7 @@
     "ActivityLevel": "\"info\" | \"success\" | \"warning\" | \"error\"",
     "ActivityLogLabels": "{ region: string; filterLegend: string; filterAll: string; filterErrors: string; filterWarnings: string; filterInfo: string; levelInfo: string; levelSuccess: string; levelWarning: string; levelError: string; details: string; dismiss: string; dismissAll: string; copy: string; copied: string; copyFailed: string; clear: string; empty: string; noMatch: string; }",
     "AddressSearchState": "{ kind: \"idle\" } | { kind: \"loading\" } | { kind: \"done\"; results: readonly R[] } | { kind: \"error\" }",
+    "AppearanceText": "{ title: string; font: string; fontNames: Record<UiFont, string>; fontSize: string; fontSizeHint: string; advanced: string; accessibility: string; reduceMotion: string; customContextMenus: string; screenReaderMode: string; }",
     "AsyncThemeStorage": "{ getItem: (key: string) => Promise<string | null>; setItem: (key: string, value: string) => Promise<void>; removeItem?: (key: string) => Promise<void>; subscribe?: (listener: (key: string, newValue: string | null) => void) => () => void; }",
     "AuditBlocked": "\"forbidden\" | \"step-up\"",
     "AuditEntry": "{ id: string; at: string; actor: { id: string; label: string }; action: string; entity: { type: string; id: string; label: string }; outcome?: string; address?: string; details?: string | Readonly<Record<string, string | number | boolean | null>>; }",
@@ -165,6 +166,7 @@
     "UiCredential": "{ id: string; label: string; created: Date | string | number; lastUsed?: Date | string | number | null; detail?: string | undefined; }",
     "UiFieldRule": "unknown> = ((value: T) => boolean | string | PromiseLike<boolean | string>) | boolean | string; export interface UseFieldRulesOptions { id?: string | undefined",
     "UiFileEntry": "{ id: string | number; file: File; state?: \"queued\" | \"uploading\" | \"done\" | \"error\"; progress?: number; error?: string; }",
+    "UiFont": "\"default\" | \"system\" | \"sans\" | \"serif\" | \"mono\"",
     "UiMethod": "{ id: string; label: string; created?: Date | string | number | true | null; wayIn?: boolean; }",
     "UiSelectOption": "extends string { string | number> { value: T; title: string; disabled?: boolean | undefined; }",
     "UiSession": "{ id: string; label: string; detail?: string | undefined; lastActive?: Date | string | number | null; current?: boolean; }",
@@ -1186,8 +1188,104 @@
       "slots": []
     },
     {
+      "name": "UiAppearancePanel",
+      "purpose": "The \"Appearance\" panel: `UiThemePanel` (mode, contrast, per-scheme colours) with Font and Font size after the contrast, and a collapsed \"Advanced settings\" section with the Accessibility toggles (reduce motion, the app's right-click menus, simpler views for screen readers) and the `advanced` slot for an app's own controls. The theme choice is `v-model`, the rest `v-model:appearance`, remembered under `ui.appearance.v1` and painted on `<html>` (or `root`); Reset returns both. `fonts` limits the fonts offered. The other props are `UiThemePanel`'s; `asyncStorage` and `extensionStorage` keep the theme only. Without the panel, `watchStoredAppearance` keeps a page on the choice.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "defaults",
+          "type": "ThemePanelDefaults",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "storage-name",
+          "type": "string",
+          "default": "\"ui.theme-panel.v2\"",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "ThemePanelLocale",
+          "default": "\"en\"",
+          "required": false
+        },
+        {
+          "name": "text",
+          "type": "Partial<AppearanceText>",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "theme-text",
+          "type": "Partial<ThemePanelText>",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "fonts",
+          "type": "readonly UiFont[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "root",
+          "type": "HTMLElement | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "apply",
+          "type": "boolean",
+          "default": "true",
+          "required": false
+        },
+        {
+          "name": "async-storage",
+          "type": "AsyncThemeStorage | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "extension-storage",
+          "type": "ExtensionStorageArea | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "appearance",
+          "type": "any",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "reset",
+        "export",
+        "update:modelValue",
+        "update:appearance"
+      ],
+      "slots": [
+        "preview",
+        "advanced"
+      ]
+    },
+    {
       "name": "UiThemePanel",
-      "purpose": "The \"Theme and colors\" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional `preview` slot; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings. In a browser extension pass `extensionStorage` (`chrome.storage.local`): the choice is then also kept there, read from it when the panel opens and followed when another window changes it. `exportable` adds an \"Export theme\" button that saves the choice and its colour variables as a JSON file and emits `export` with the text. Without the panel, `watchStoredPanelValue` keeps a page on the choice, and `static/theme-init.js` paints it first under a strict CSP.",
+      "purpose": "The \"Theme and colors\" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional `basics` slot after the contrast (`UiAppearancePanel` puts the font there); an optional `preview` slot; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings. In a browser extension pass `extensionStorage` (`chrome.storage.local`): the choice is then also kept there, read from it when the panel opens and followed when another window changes it. `exportable` adds an \"Export theme\" button that saves the choice and its colour variables as a JSON file and emits `export` with the text. Without the panel, `watchStoredPanelValue` keeps a page on the choice, and `static/theme-init.js` paints it first under a strict CSP.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1258,6 +1356,7 @@
         "update:modelValue"
       ],
       "slots": [
+        "basics",
         "preview"
       ]
     },

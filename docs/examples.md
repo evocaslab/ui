@@ -18,6 +18,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle`, `PAGE_TEXT_UK` |
 | [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard` |
 | [UiThemeSwitch, useTheme](#uithemeswitch-usetheme) | Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script. | `UiThemeSwitch`, `useTheme`, `themeInitScript` |
+| [UiAppearancePanel](#uiappearancepanel) | The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts. | `UiAppearancePanel` |
 | [UiThemePanel](#uithemepanel) | The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage. | `UiThemePanel` |
 | [UiLanguageSwitch, useLocale](#uilanguageswitch-uselocale) | Pick the language: the stored choice, else the best browser match (uk-UA gives uk), else a fallback; remembered per browser (and per account through save/load) and written to <html lang>. | `UiLanguageSwitch`, `useLocale`, `pickLocale` |
 | [UiTabs, useTabQuery](#uitabs-usetabquery) | Tabs that switch a view of one page (the WAI-ARIA tabs pattern): icon, label and badge per tab, a panel slot per tab, a vertical list under 560 px, and the selected tab kept in the address as ?tab=. | `UiTabs` |
@@ -818,6 +819,50 @@ const theme = useTheme({
       <p v-for="n in 8" :key="n" style="margin: 0.25rem 0">Scrollable item {{ n }} inside {{ mode }} container.</p>
     </section>
   </div>
+</template>
+```
+
+## UiAppearancePanel
+
+The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts.
+
+Exports: `UiAppearancePanel`, `appearanceInitScript`, `applyAppearance`, `DEFAULT_APPEARANCE`, `prefersNativeContextMenu`, `readAppearance`, `UI_FONT_SIZES`, `UI_FONTS`, `watchStoredAppearance`, `writeAppearance`, `APPEARANCE_TEXT`
+
+Keyboard:
+
+- Tab: the theme panel's controls, with the Font and Font size selects after the contrast group, then the Advanced settings button.
+- Enter or Space opens Advanced settings; Tab then reaches the three checkboxes and the app's own controls.
+
+Accessibility:
+
+- Font and font size are labelled native selects; the size hint is the select's description.
+- The toggles are native checkboxes in a fieldset with a legend; a collapsed section is inert.
+- Font size scales the root font, so rem sizes follow it; reduce motion stops animations and transitions.
+- Turning the app's right-click menus off leaves the browser's menu on right click, long press and Shift+F10; the visible more button still opens the app's menu.
+
+`demo/examples/AppearancePanelExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+import { UiAppearancePanel } from "@evocaslab/ui";
+import type { AppearanceValue, ThemePanelDefaults } from "@evocaslab/ui";
+
+// Demo-only: a detached element, so the demo page itself keeps its look. An app omits `root` (it defaults to <html>).
+const stage = document.createElement("div");
+const defaults: ThemePanelDefaults = { preset: "light", accent: "#1D4ED8" };
+const appearance = ref<AppearanceValue>();
+const summary = computed(() => (appearance.value === undefined ? "nothing chosen yet" : JSON.stringify(appearance.value)));
+</script>
+
+<template>
+  <UiAppearancePanel v-model:appearance="appearance" :defaults="defaults" storage-name="demo.theme-panel" :root="stage" style="max-width: 40rem">
+    <template #advanced>
+      <label style="display: flex; align-items: center; gap: 0.5rem; min-height: 44px"><input type="checkbox" /> Show the quota meter</label>
+    </template>
+  </UiAppearancePanel>
+  <p role="status">Chosen: {{ summary }}</p>
 </template>
 ```
 
