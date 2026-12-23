@@ -41,7 +41,8 @@ import UiViewMenu from "./UiViewMenu.vue";
  * Keyboard (WAI-ARIA toolbar pattern, one roving tab stop per group): Tab and Shift+Tab move from group to group, each
  * group keeping one control in the Tab order (the last one focused, at first the first); Left/Right move between the
  * controls of a group and Home/End go to its first and last. Arrows stay with the search box (caret), a select, and an
- * open panel such as the filters panel or saved views, which keep their own keys.
+ * open panel such as the filters panel or saved views, which keep their own keys. The search box and a select are Tab
+ * stops of their own, so Tab goes from them to the rest of their group (the Filters button).
  */
 const props = withDefaults(
   defineProps<{

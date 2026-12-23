@@ -141,6 +141,34 @@ test(`keys: ${idOf("list-views:5")}`, async ({ page }) => {
   await expect(rows.first()).toBeFocused();
 });
 
+test(`keys: ${idOf("audit-log:0")}`, async ({ page }) => {
+  await open(page, "audit-log");
+  const main = example(page, "AuditLogExample");
+  const search = main.getByRole("searchbox");
+  const filters = main.getByTestId("filters-button");
+  const panel = main.getByTestId("filters-pop");
+  await search.focus();
+  await page.keyboard.press("Tab");
+  await expect(filters).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(panel).toHaveAttribute("open", "");
+  // Each facet option cycles is, is not, off with Enter or Space; the time range is after them.
+  const option = panel.locator(".ui-filters__facet").first();
+  await tabTo(page, option);
+  for (const [key, state] of [["Enter", "is"], ["Space", "not"], ["Enter", "off"]] as const) {
+    await page.keyboard.press(key);
+    await expect(option).toHaveAttribute("data-state", state);
+    await expect(option).toBeFocused();
+  }
+  await tabTo(page, panel.getByRole("combobox"));
+  await page.keyboard.press("Escape");
+  await expect(panel).not.toHaveAttribute("open", "");
+  await expect(filters).toBeFocused();
+  const row = main.locator("tbody .ui-list__row").first();
+  await tabTo(page, row.getByRole("button", { name: /details/i }));
+  await tabTo(page, row.getByRole("link"));
+});
+
 test(`keys: ${idOf("audit-log:2")}`, async ({ page }) => {
   await open(page, "audit-log");
   const rows = example(page, "AuditLogExample").locator("tbody .ui-list__row");

@@ -17,7 +17,8 @@ interface Roving {
  * Roving tabindex over the labelled groups of a toolbar (WAI-ARIA toolbar pattern): each group under `root` that
  * matches `groupSelector` keeps one control in the Tab order (the last one focused, at first the first one), so Tab and
  * Shift+Tab move from group to group, and Left/Right (mirrored in a right-to-left group), Home and End move the focus
- * among that group's controls.
+ * among that group's controls. A text field or select keeps its arrows, so it is a Tab stop of its own, beside the
+ * group's one stop for the other controls.
  *
  * A group's controls are its focusable, enabled, visible elements, read anew on every key, focus and DOM change (slot
  * content comes and goes), minus anything inside a nested disclosure's panel (`<details>` content: an open filters or
@@ -54,15 +55,25 @@ function listen(roving: Roving): () => void {
   };
 }
 
-/** Give the group's remembered control (else its first) `tabindex=0` and the others `-1`. */
+/**
+ * Give `tabindex=0` to each control that needs the arrows itself (a text field, a select) and, among the others, to the
+ * remembered one (else the first); `-1` to the rest. A text field must not hold the group's only stop: its arrows never
+ * leave it, so the other controls could not be reached by any key.
+ */
 function apply(roving: Roving, group: HTMLElement): void {
   const items = rovingItems(group, roving.groupSelector);
+  const movable = items.filter((item) => !takesArrows(item));
   const remembered = roving.last.get(group);
-  const active = remembered !== undefined && items.includes(remembered) ? remembered : items[0];
+  const active = remembered !== undefined && movable.includes(remembered) ? remembered : movable[0];
   for (const item of items) {
     managed.add(item);
-    item.tabIndex = item === active ? 0 : -1;
+    item.tabIndex = item === active || takesArrows(item) ? 0 : -1;
   }
+}
+
+/** Remember `element` as the group's tab stop; a control with a stop of its own leaves the memory as it is. */
+function remember(roving: Roving, group: HTMLElement, element: HTMLElement): void {
+  if (!takesArrows(element)) roving.last.set(group, element);
 }
 
 function groupOf(roving: Roving, target: EventTarget | null): HTMLElement | undefined {
@@ -74,7 +85,7 @@ function groupOf(roving: Roving, target: EventTarget | null): HTMLElement | unde
 function focusIn(roving: Roving, event: FocusEvent): void {
   const group = groupOf(roving, event.target);
   if (group === undefined || !(event.target instanceof HTMLElement)) return;
-  if (rovingItems(group, roving.groupSelector).includes(event.target)) roving.last.set(group, event.target);
+  if (rovingItems(group, roving.groupSelector).includes(event.target)) remember(roving, group, event.target);
   apply(roving, group);
 }
 
@@ -88,7 +99,7 @@ function keydown(roving: Roving, event: KeyboardEvent): void {
   const next = to === undefined ? undefined : items[to];
   if (next === undefined) return;
   event.preventDefault();
-  roving.last.set(group, next);
+  remember(roving, group, next);
   apply(roving, group);
   next.focus();
 }
@@ -132,9 +143,14 @@ function visible(element: HTMLElement): boolean {
   return typeof element.checkVisibility !== "function" || element.checkVisibility();
 }
 
+/** A control that needs the arrow keys itself, whatever its state: a text field, a select, a radio. */
+function takesArrows(element: HTMLElement): boolean {
+  if (element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement || element.isContentEditable) return true;
+  return element instanceof HTMLInputElement && !["button", "submit", "reset", "checkbox", "image"].includes(element.type);
+}
+
 /** Controls that need the arrow keys themselves, and an open disclosure's summary. */
 function keepsArrows(element: HTMLElement): boolean {
-  if (element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement || element.isContentEditable) return true;
-  if (element instanceof HTMLInputElement) return !["button", "submit", "reset", "checkbox", "image"].includes(element.type);
+  if (takesArrows(element)) return true;
   return element.tagName === "SUMMARY" && element.parentElement instanceof HTMLDetailsElement && element.parentElement.open;
 }

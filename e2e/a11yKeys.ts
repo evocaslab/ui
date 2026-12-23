@@ -119,6 +119,8 @@ export const COVERED: Readonly<Record<string, Cover>> = {
   "list-performance:0": { e2e: "list-performance:0 does what its note says" },
   "list-views:4": { e2e: "list-views:4 does what its note says" },
   "list-views:5": { e2e: "list-views:5 does what its note says" },
+  "audit-log:0": { e2e: "audit-log:0 does what its note says" },
+  "modal-stack:0": { e2e: "modal-stack:0 does what its note says" },
   "audit-log:2": { e2e: "audit-log:2 does what its note says" },
   "form-fields:0": { e2e: "form-fields:0 does what its note says" },
   "form-fields:1": { e2e: "form-fields:1 does what its note says" },

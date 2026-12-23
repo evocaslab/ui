@@ -1,5 +1,5 @@
 // The list toolbar's keyboard (B-261126-list-ui-toolbar-keyboard): one roving tab stop per group, Left/Right and
-// Home/End within a group, arrows left alone in the search box. Synthetic data only.
+// Home/End within a group, arrows left alone in the search box, which is a stop of its own. Synthetic data only.
 import { flushPromises, type VueWrapper } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -71,11 +71,28 @@ afterEach(() => {
 describe("list toolbar roving focus", () => {
   it("tab_order_has_one_stop_per_group", async () => {
     const wrapper = await setup();
-    for (const name of ["find", "order", "layout", "options"]) {
+    for (const name of ["order", "layout", "options"]) {
       const items = controls(group(wrapper, name));
       expect(items.length, name).toBeGreaterThan(0);
-      expect(items.filter((item) => item.tabIndex === 0), name).toEqual([items[0]]);
+      // A select keeps its arrows, so it is a stop of its own (the next test).
+      expect(items.filter((item) => item.tabIndex === 0 && !(item instanceof HTMLSelectElement)), name).toEqual([items[0]]);
+      expect(items.filter((item) => item instanceof HTMLSelectElement && item.tabIndex !== 0), name).toEqual([]);
     }
+  });
+
+  // The search box keeps its arrows, so no key could leave it for the rest of the group (WCAG 2.1.1): the other
+  // controls have a tab stop of their own.
+  it("a_text_field_does_not_take_the_groups_tab_stop_from_the_other_controls", async () => {
+    const wrapper = await setup();
+    const items = controls(group(wrapper, "find"));
+    const search = items[0] as HTMLElement;
+    const stops = (): HTMLElement[] => items.filter((item) => item.tabIndex === 0);
+    const filters = wrapper.get<HTMLElement>("[data-testid=filters-button]").element;
+    expect(stops()).toEqual([search, items[1]]);
+    filters.focus();
+    expect(stops()).toEqual([search, filters]);
+    search.focus();
+    expect(stops()).toEqual([search, filters]);
   });
 
   it("arrows_move_within_a_group_and_wrap", async () => {

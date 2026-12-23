@@ -21,8 +21,12 @@ test(`keys: ${idOf("list-toolbar-parts:0")}`, async ({ page }) => {
     await page.keyboard.press(key);
     await expect(search).toBeFocused();
   }
+  // The search box is a stop of its own: Tab goes on to the find group's one other stop, then to the next group.
+  await page.keyboard.press("Tab");
+  expect(await focusedGroup(page)).toBe("find");
   await page.keyboard.press("Tab");
   expect(await focusedGroup(page)).toBe("views");
+  await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
   await expect(search).toBeFocused();
   // Within a group: Left and Right move, Home and End go to its first and last.
