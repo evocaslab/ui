@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Appearance</title>
+    <link rel="stylesheet" href="../src/static/ui.css" />
+    <link rel="stylesheet" href="../src/static/appearance.css" />
+    <script src="../src/static/theme-init.js"></script>
+    <script src="../src/static/ui.js" defer></script>
+    <script src="../src/static/appearance.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>Appearance</h1>
+      <p>The page reads without script; with it, the control below appears.</p>
+      <ui-appearance>
+        <fieldset>
+          <legend>Theme</legend>
+          <label><input type="radio" name="ui-mode" value="light" />Light</label>
+          <label><input type="radio" name="ui-mode" value="dark" />Dark</label>
+          <label><input type="radio" name="ui-mode" value="system" checked />System</label>
+        </fieldset>
+        <fieldset>
+          <legend>Contrast</legend>
+          <label><input type="radio" name="ui-contrast" value="default" />Default</label>
+          <label><input type="radio" name="ui-contrast" value="strong" />Strong</label>
+          <label><input type="radio" name="ui-contrast" value="system" checked />System</label>
+        </fieldset>
+        <label
+          >Font size
+          <select name="ui-font-size">
+            <option value="0.875">87.5 %</option>
+            <option value="1" selected>100 %</option>
+            <option value="1.125">112.5 %</option>
+            <option value="1.25">125 %</option>
+            <option value="1.5">150 %</option>
+          </select></label
+        >
+        <label><input type="checkbox" name="ui-motion" />Reduce motion</label>
+        <button type="button" data-reset>Reset</button>
+      </ui-appearance>
+    </main>
+  </body>
+</html>

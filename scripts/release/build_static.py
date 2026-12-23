@@ -3,10 +3,11 @@
 # requires-python = ">=3.12"
 # dependencies = ["typer"]
 # ///
-"""Inline `src/theme/themeCore.js` into `src/static/ui.js` between the `themeCore` markers (docs/static-layer.md).
+"""Inline the shared cores of `src/theme` into the classic scripts of `src/static` (docs/static-layer.md).
 
-The Vue side imports the module; the classic script carries a copy with `export ` removed. Run
-`just release-static-build`, then `just release-static-manifest` (the new hash).
+The Vue side imports the modules; each script carries a copy between `BEGIN <module>` and `END <module>` markers, with
+`import` lines and `export ` removed. Run `just release-static-build`, then `just release-static-manifest`
+(the new hashes).
 """
 
 import re
@@ -17,39 +18,50 @@ import typer
 app = typer.Typer(add_completion=False, no_args_is_help=True)
 
 ROOT = Path(__file__).resolve().parents[2]
-CORE = ROOT / "src" / "theme" / "themeCore.js"
-UI = ROOT / "src" / "static" / "ui.js"
-REGION = re.compile(r"(  /\* BEGIN themeCore[^\n]*\*/\n)(.*?)(  /\* END themeCore \*/\n)", re.DOTALL)
+STATIC = ROOT / "src" / "static"
+TARGETS = {
+    "ui.js": ("themeCore",),
+    "appearance.js": ("themeCore", "appearanceCore"),
+    "theme-init.js": ("themeCore", "appearanceCore"),
+}
+IMPORTS = re.compile(r"^import [^\n]*\n", re.MULTILINE)
 
 
-def inlined() -> str:
-    """The module body as it sits in ui.js: no header comment, no `export`, indented by two."""
-    body = CORE.read_text(encoding="utf-8").split("*/\n", 1)[1]
+def inlined(module: str) -> str:
+    """The module's code as it sits in a script, indented by two."""
+    source = (ROOT / "src" / "theme" / f"{module}.js").read_text(encoding="utf-8")
+    body = IMPORTS.sub("", source.split("*/\n", 1)[1])
     lines = [line.removeprefix("export ") for line in body.strip().splitlines()]
     return "".join(f"  {line}\n" if line else "\n" for line in lines)
 
 
-def render() -> str:
-    """ui.js with the region replaced."""
-    text = UI.read_text(encoding="utf-8")
-    if not REGION.search(text):
-        msg = "ui.js has no themeCore markers"
-        raise typer.BadParameter(msg)
-    return REGION.sub(lambda m: m.group(1) + inlined() + m.group(3), text, count=1)
+def render(name: str) -> str:
+    """The script with its regions replaced."""
+    text = (STATIC / name).read_text(encoding="utf-8")
+    for module in TARGETS[name]:
+        region = re.compile(rf"(  /\* BEGIN {module}[^\n]*\*/\n)(.*?)(  /\* END {module} \*/\n)", re.DOTALL)
+        code = inlined(module)
+        text, found = region.subn(lambda m, code=code: m.group(1) + code + m.group(3), text, count=1)
+        if not found:
+            msg = f"{name} has no {module} markers"
+            raise typer.BadParameter(msg)
+    return text
 
 
 @app.command()
 def write() -> None:
-    """Rewrite the region in ui.js."""
-    _ = UI.write_text(render(), encoding="utf-8")
-    typer.echo("wrote src/static/ui.js")
+    """Rewrite the regions in each script."""
+    for name in TARGETS:
+        _ = (STATIC / name).write_text(render(name), encoding="utf-8")
+        typer.echo(f"wrote src/static/{name}")
 
 
 @app.command()
 def check() -> None:
-    """Fail when the region differs from the module."""
-    if UI.read_text(encoding="utf-8") != render():
-        typer.echo("ui.js themeCore is stale: run `just release-static-build`", err=True)
+    """Fail when a region differs from its module."""
+    stale = [name for name in TARGETS if (STATIC / name).read_text(encoding="utf-8") != render(name)]
+    if stale:
+        typer.echo(f"a shared core is stale in {', '.join(stale)}: run `just release-static-build`", err=True)
         raise typer.Exit(1)
     typer.echo("static build ok")
 

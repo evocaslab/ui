@@ -1,23 +1,132 @@
-/* The first-paint script of UiThemePanel as a file, for a page whose content security policy forbids inline scripts (a
- * browser extension page, or `script-src 'self'`): `<script src="theme-init.js" data-key="my.key"></script>` in
- * `<head>`. It paints the remembered choice before the first paint (the same work as `themePanelInitScript`), then
- * keeps `data-theme`, `data-contrast` and the colour variables right while the page lives: it follows the system scheme
- * and contrast and another window's change. With no panel choice it applies the light / dark / system preference of
- * the theme switch.
+/* The first-paint script of UiThemePanel and `<ui-appearance>` as a file, for a page whose content security policy
+ * forbids inline scripts (a browser extension page, or `script-src 'self'`):
+ * `<script src="theme-init.js" data-key="my.key"></script>` in `<head>`. It paints the remembered choice before the first
+ * paint (theme, contrast, colour variables, font size, reduced motion), then keeps it right while the page lives: it
+ * follows the system scheme and contrast and another window's change. With nothing chosen it changes nothing.
  * Optional attributes on the `<script>` tag:
  *   data-key, data-theme-key   panel storage key (default "ui.theme-panel.v2")
  *   data-theme-mode-key        theme switch preference key (default "ui.theme.v1")
  * Plain ES2019 with `var`, so it runs as a classic script. Keep it that way. */
 (function () {
+  /* BEGIN themeCore: generated from src/theme/themeCore.js by `just release-static-build`; do not edit here */
+  var THEME_KEY = "ui.theme.v1";
+
+  /** `light`, `dark` or `system`; anything else is `undefined`. */
+  function parsePreference(raw) {
+    return raw === "light" || raw === "dark" || raw === "system" ? raw : undefined;
+  }
+
+  /** `system` follows the OS; the other two are themselves. */
+  function resolveTheme(preference, prefersDark) {
+    if (preference === "system") return prefersDark ? "dark" : "light";
+    return preference;
+  }
+
+  /** The remembered preference, or `undefined` when nothing valid is stored or storage is blocked. */
+  function readPreference(storage, key) {
+    try {
+      return parsePreference(storage.getItem(key));
+    } catch (e) {
+      return undefined;
+    }
+  }
+
+  /** Sets `data-theme` (light|dark) and `color-scheme` on `root`; returns what was applied. */
+  function applyThemeTo(root, preference, prefersDark) {
+    var resolved = resolveTheme(preference, prefersDark);
+    root.setAttribute("data-theme", resolved);
+    root.style.colorScheme = resolved;
+    return resolved;
+  }
+  /* END themeCore */
+  /* BEGIN appearanceCore: generated from src/theme/appearanceCore.js by `just release-static-build`; do not edit here */
+  var PANEL_KEY = "ui.theme-panel.v2";
+  var APPEARANCE_KEY = "ui.appearance.v1";
+
+  /** `default`, `strong` or `system`; anything else is `undefined`. */
+  function parseContrast(raw) {
+    return raw === "default" || raw === "strong" || raw === "system" ? raw : undefined;
+  }
+
+  function resolveContrast(contrast, prefersMore) {
+    if (contrast === "system") return prefersMore ? "strong" : "default";
+    return contrast;
+  }
+
+  /** The stored object under `key + suffix` and where it sits; the panel's v1 key counts while v2 is absent. */
+  function readStored(storage, key, suffix) {
+    var keys = [key + suffix];
+    if (key === PANEL_KEY) keys.push("ui.theme-panel.v1" + suffix);
+    try {
+      for (var i = 0; i < keys.length; i++) {
+        var raw = storage.getItem(keys[i]);
+        if (raw) {
+          var value = JSON.parse(raw);
+          return value && typeof value === "object" ? { key: keys[i], value: value } : undefined;
+        }
+      }
+    } catch (e) {
+      /* Blocked or broken: as if nothing is stored. */
+    }
+    return undefined;
+  }
+
+  /** Paints what is stored on `root` and returns it with the colour variables set. `options`: `key` (panel), `modeKey`,
+   * `dark` and `strong` (what the OS asks for), `all` (also paint the defaults when nothing is chosen). */
+  function paintStored(root, storage, options) {
+    var cache = readStored(storage, options.key, ".paint");
+    var paint = cache && cache.value;
+    var panel = readStored(storage, options.key, "");
+    var value = panel ? panel.value : {};
+    var look = readStored(storage, APPEARANCE_KEY, "");
+    var extra = look ? look.value : {};
+    var mode = (paint && parsePreference(paint.m)) || readPreference(storage, options.modeKey) || parsePreference(value.mode);
+    var contrast = (paint && parseContrast(paint.c)) || parseContrast(value.contrast);
+    var size = typeof extra.fontSize === "number" && extra.fontSize >= 0.8 && extra.fontSize <= 2 ? extra.fontSize : 1;
+    var state = {
+      mode: mode || "system",
+      contrast: contrast || "system",
+      fontSize: size,
+      motion: extra.motion === "reduce" ? "reduce" : "system",
+      vars: [],
+    };
+    var scheme = resolveTheme(state.mode, options.dark);
+    var dark = scheme === "dark";
+    var strong = resolveContrast(state.contrast, options.strong) === "strong";
+    var entry = paint && ((strong ? (dark ? paint.ds : paint.ls) : null) || (dark ? paint.d : paint.l));
+    // A cache written by an older release may hold one scheme only: never paint it over the other one.
+    if (entry && entry.v && entry.t === scheme) {
+      root.setAttribute("data-theme", entry.t);
+      if (entry.c) root.setAttribute("data-contrast", entry.c);
+      root.style.colorScheme = entry.t;
+      for (var name in entry.v) {
+        root.style.setProperty(name, entry.v[name]);
+        state.vars.push(name);
+      }
+    } else if (options.all || mode || contrast) {
+      if (options.all || mode) applyThemeTo(root, state.mode, options.dark);
+      root.setAttribute("data-contrast", resolveContrast(state.contrast, options.strong));
+    }
+    if (size === 1) {
+      root.removeAttribute("data-font-size");
+      root.style.removeProperty("--ui-font-scale");
+    } else {
+      root.setAttribute("data-font-size", "");
+      root.style.setProperty("--ui-font-scale", String(size));
+    }
+    if (state.motion === "reduce") root.setAttribute("data-motion", "reduce");
+    else root.removeAttribute("data-motion");
+    return state;
+  }
+  /* END appearanceCore */
+
   var script = document.currentScript;
   var attribute = function (name) {
     return script && script.getAttribute(name);
   };
-  var key = attribute("data-key") || attribute("data-theme-key") || "ui.theme-panel.v2";
-  var modeKey = attribute("data-theme-mode-key") || "ui.theme.v1";
-  var cacheKey = key + ".paint";
-  // A choice made before v2 paints on the first load too.
-  var oldCacheKey = key === "ui.theme-panel.v2" ? "ui.theme-panel.v1.paint" : null;
+  var key = attribute("data-key") || attribute("data-theme-key") || PANEL_KEY;
+  var modeKey = attribute("data-theme-mode-key") || THEME_KEY;
+  var painted = [];
 
   function matches(query) {
     try {
@@ -29,31 +138,17 @@
   function paint() {
     try {
       var root = document.documentElement;
-      var dark = matches("(prefers-color-scheme: dark)");
-      var strong = matches("(prefers-contrast: more)");
-      var raw = localStorage.getItem(cacheKey) || (oldCacheKey && localStorage.getItem(oldCacheKey));
-      if (raw) {
-        var cache = JSON.parse(raw);
-        var useDark = cache.m === "dark" || (cache.m !== "light" && dark);
-        var useStrong = cache.c === "strong" || (cache.c !== "default" && strong);
-        var entry = (useStrong ? (useDark ? cache.ds : cache.ls) : null) || (useDark ? cache.d : cache.l);
-        if (entry && entry.v) {
-          root.setAttribute("data-theme", entry.t);
-          if (entry.c) root.setAttribute("data-contrast", entry.c);
-          root.style.colorScheme = entry.t;
-          for (var name in entry.v) root.style.setProperty(name, entry.v[name]);
-          return;
-        }
-      }
-      var pref = localStorage.getItem(modeKey);
-      if (pref === "light" || pref === "dark" || pref === "system") {
-        var resolved = pref === "system" ? (dark ? "dark" : "light") : pref;
-        root.setAttribute("data-theme", resolved);
-        root.setAttribute("data-contrast", strong ? "strong" : "default");
-        root.style.colorScheme = resolved;
-      }
+      painted.forEach(function (name) {
+        root.style.removeProperty(name);
+      });
+      painted = paintStored(root, localStorage, {
+        key: key,
+        modeKey: modeKey,
+        dark: matches("(prefers-color-scheme: dark)"),
+        strong: matches("(prefers-contrast: more)"),
+      }).vars;
     } catch (e) {
-      /* Nothing remembered or storage blocked: the page keeps its own look. */
+      /* Storage blocked: the page keeps its own look. */
     }
   }
   paint();
@@ -65,6 +160,6 @@
     }
   });
   addEventListener("storage", function (event) {
-    if (event.key === null || event.key === cacheKey) paint();
+    if (event.key === null || [key, key + ".paint", modeKey, APPEARANCE_KEY].indexOf(event.key) >= 0) paint();
   });
 })();
