@@ -160,6 +160,9 @@ describe("UiThemePanel with extension storage and export", () => {
   });
 
   it("exports the theme as JSON that imports back", async () => {
+    // jsdom has no object URLs and Vitest's stand-in cannot read a jsdom 31.3 Blob: stub them, as the other download tests do.
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: vi.fn(() => "blob:theme"), revokeObjectURL: vi.fn() }));
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     const wrapper = mountAttached(UiThemePanel, { props: { defaults, storageName: KEY, exportable: true } });
     await wrapper.findAll("button").find((b) => b.text() === "Export theme")?.trigger("click");
     const json = (wrapper.emitted("export") ?? [])[0]?.[0];
