@@ -2,6 +2,11 @@
 .ui-field { display: flex; flex-direction: column; gap: 0.25rem; min-inline-size: min(8rem, 100%); }
 .ui-field__label { font-weight: 600; }
 .ui-field__hint { margin: 0; font-size: 0.875rem; color: var(--ui-muted, color-mix(in srgb, currentColor 80%, Canvas)); }
+.ui-field__count { align-self: flex-end; margin: 0; font-size: 0.875rem; color: var(--ui-muted, color-mix(in srgb, currentColor 80%, Canvas)); }
+.ui-field__sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* `ui-reserve-errors` (on a form, or on one field): a free line where the message will appear, so nothing below moves. */
+.ui-reserve-errors .ui-field:not(:has(> .ui-field__errors))::after,
+.ui-field.ui-reserve-errors:not(:has(> .ui-field__errors))::after { content: "\a0"; font-size: 0.875rem; font-weight: 600; }
 .ui-field__errors { display: flex; flex-direction: column; gap: 0.125rem; }
 .ui-field__error { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--ui-field-error, var(--ui-danger, #b3261e)); }
 .ui-field__box {
@@ -13,6 +18,7 @@
 .ui-field__icon { flex: none; width: 1.25rem; height: 1.25rem; fill: currentColor; opacity: 0.75; }
 .ui-field__input { flex: 1 1 0; width: 0; min-width: 0; padding: 0.5rem 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }
 .ui-field__input--multiline { resize: vertical; min-height: 4.5rem; }
+.ui-field__input--grow { resize: none; box-sizing: border-box; overflow-y: auto; }
 .ui-field__input::-ms-reveal { display: none; }
 .ui-field__end { display: inline-flex; flex: none; margin-inline-end: -0.5rem; }
 /* High specificity on purpose: a host's `.page button:not(.x)` reset (margin, border, padding) must not reshape the control. */

@@ -847,17 +847,19 @@ const entries: readonly DemoPage[] = [
     summary:
       "Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button.",
     exports: ["UiTextField", "UiPasswordField"],
-    examples: ["FormFieldsExample.vue"],
+    examples: ["FormFieldsExample.vue", "TextExtrasExample.vue"],
     states: ["field-error", "field-disabled", "field-button-row", "field-button-row-filled"],
     keyboard: [
       "Tab reaches the input, then (for a password) the reveal button; Space or Enter on the button toggles it.",
       "Enter in a password field submits the form and masks the value again.",
+      "With clearable, Tab reaches the Clear button after the input; it empties the field and returns focus to it.",
     ],
     a11y: [
       "The label is always visible; the icon is decorative (aria-hidden) and a placeholder never replaces the label.",
       "The hint and the error are linked with aria-describedby; an error sets aria-invalid and is written as text, not only a colour.",
       "The reveal button is a <button type=\"button\"> of at least 44 px whose name changes (Show / Hide the password); the value hides again on Enter and on submit; paste is never blocked.",
-      "Customize: props (label, kind, icon, hint, error), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, and texts through uiShellConfigKey (showPassword, hidePassword).",
+      "counter is read with the field (aria-describedby), not announced on each key; the class ui-reserve-errors on a form keeps a line free so a message never moves the control below.",
+      "Customize: props (label, kind, icon, hint, error, counter, clearable, autoGrow, maxRows), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, and texts through uiShellConfigKey (showPassword, hidePassword).",
       "kind sets the defaults: username, email, password, code (numeric, one-time-code), search, tel, url, text (no icon); pass autocomplete=\"new-password\" when the user creates a password.",
     ],
   },
@@ -1237,6 +1239,23 @@ const entries: readonly DemoPage[] = [
       "A native <select> with a visible <label for>: the platform's own list, keyboard and screen-reader support; the chevron is decorative.",
       "The hint and the error are linked with aria-describedby; an error or the invalid prop sets aria-invalid, and an error is text, not only a colour.",
       "Customize: props (label, options, placeholder, icon, hint, help, error, errors, invalid, rules, validateOn, density, hideLabel, variant), the end slot, any select attribute (name, required, disabled, autocomplete), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, --ui-field-bg, --ui-field-fg.",
+    ],
+  },
+  {
+    slug: "combobox-field",
+    group: "Forms and inputs",
+    title: "UiComboboxField",
+    summary: "One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty.",
+    exports: ["UiComboboxField"],
+    examples: ["ComboboxFieldExample.vue"],
+    keyboard: [
+      "Type to filter; Down and Up move through the matches, Alt+Down only opens the list, Enter takes the marked option.",
+      "Escape closes the list and restores the chosen title; a second Escape clears the choice. Tab leaves the field.",
+    ],
+    a11y: [
+      "The ARIA combobox pattern: role=combobox with aria-expanded, aria-controls and aria-activedescendant over a listbox; focus stays in the input and the number of matches is announced.",
+      "Text that is not an option is never kept: leaving the field takes a fully typed title, clears on empty text, else restores the choice.",
+      "Customize: the props and end slot of UiSelectField, CSS variables --ui-combobox-height, --ui-field-* and texts comboboxEmpty, comboboxResults, comboboxResultsOne through uiShellConfigKey.",
     ],
   },
   {

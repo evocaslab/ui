@@ -66,6 +66,36 @@ test(`keys: ${idOf("select-field:0")}`, async ({ page }) => {
   await expect(select).toHaveValue("pcs");
 });
 
+test(`keys: ${idOf("combobox-field:0")}`, async ({ page }) => {
+  await open(page, "combobox-field");
+  const field = example(page, "ComboboxFieldExample").getByRole("combobox", { name: "Country", exact: true });
+  await field.focus();
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(field).toHaveAttribute("aria-expanded", "true");
+  await expect(field).not.toHaveAttribute("aria-activedescendant", /./);
+  await page.keyboard.type("lan");
+  await expect(page.getByRole("option")).toHaveText(["Finland", "Iceland (not served)", "Poland"]);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(field).toHaveValue("Poland");
+  await expect(field).toHaveAttribute("aria-expanded", "false");
+});
+
+test(`keys: ${idOf("combobox-field:1")}`, async ({ page }) => {
+  await open(page, "combobox-field");
+  const field = example(page, "ComboboxFieldExample").getByRole("combobox", { name: "Country (filled variant)" });
+  await field.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(field).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(field).toHaveAttribute("aria-expanded", "false");
+  await expect(field).toHaveValue("Ukraine");
+  await page.keyboard.press("Escape");
+  await expect(field).toHaveValue("");
+  await page.keyboard.press("Tab");
+  await expect(field).not.toBeFocused();
+});
+
 test(`keys: ${idOf("file-input:0")}`, async ({ page }) => {
   await page.clock.install();
   await open(page, "file-input");
