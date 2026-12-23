@@ -24,7 +24,9 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG combobox with listbox popup, inside a modal dialog
   keyboard: Arrows and Home or End move, Enter runs, Escape closes
-consumers: []
+consumers:
+  - UiAppShell
+  - demo/examples/CommandPaletteExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

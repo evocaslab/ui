@@ -15,7 +15,8 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG modal dialog
   keyboard: Focus starts on Close, Escape closes, Tab stays inside
-consumers: ["a consumer app"]
+consumers:
+  - UiNavFooter
 static_twin: ui-about (src/static/ui.js)
 alternatives_rejected:
   - { option: keep a small version-only dialog, reason: the branded content should also be mountable on an about page }

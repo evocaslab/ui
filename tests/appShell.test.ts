@@ -103,9 +103,7 @@ function shell(props: Record<string, unknown> = {}) {
 /** Open the foot's mode chooser and pick a mode, as a user does. */
 async function chooseMode(wrapper: ReturnType<typeof shell>, mode: string): Promise<void> {
   await wrapper.get("[data-testid=nav-mode]").trigger("click");
-  const radio = wrapper.get(`[data-testid=nav-mode-${mode}]`);
-  (radio.element as HTMLInputElement).checked = true;
-  await radio.trigger("change");
+  await wrapper.get(`[data-testid=nav-mode-${mode}]`).trigger("click");
 }
 
 describe("UiAppShell userPlacement", () => {

@@ -35,6 +35,65 @@ the stored choice is checked at start, a change sets `data-theme` and `color-sch
 
 Put `themeInitScript()`'s output in `<head>` to avoid a flash before the script runs.
 
+## `ui-appearance`
+
+Mode, contrast, font size, reduced motion and reset for a static page. It is an opt-in file pair, `appearance.js` (under
+11 KB raw) and `appearance.css` (under 1.7 KB), so `ui.js` does not grow; a vendored page adds both. Put
+`theme-init.js` in `<head>` (no `defer`), so the choice is painted before the first paint. Live example:
+`demo/static-appearance.html` (strict CSP).
+
+```html
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/appearance.css" />
+<script src="node_modules/@evocaslab/ui/src/static/theme-init.js"></script>
+<script src="node_modules/@evocaslab/ui/src/static/appearance.js" defer></script>
+
+<ui-appearance>
+  <fieldset>
+    <legend>Theme</legend>
+    <label><input type="radio" name="ui-mode" value="light" />Light</label>
+    <label><input type="radio" name="ui-mode" value="dark" />Dark</label>
+    <label><input type="radio" name="ui-mode" value="system" checked />System</label>
+  </fieldset>
+  <fieldset>
+    <legend>Contrast</legend>
+    <label><input type="radio" name="ui-contrast" value="default" />Default</label>
+    <label><input type="radio" name="ui-contrast" value="strong" />Strong</label>
+    <label><input type="radio" name="ui-contrast" value="system" checked />System</label>
+  </fieldset>
+  <label>Font size
+    <select name="ui-font-size">
+      <option value="0.875">87.5 %</option>
+      <option value="1" selected>100 %</option>
+      <option value="1.25">125 %</option>
+      <option value="1.5">150 %</option>
+    </select>
+  </label>
+  <label><input type="checkbox" name="ui-motion" />Reduce motion</label>
+  <button type="button" data-reset>Reset</button>
+</ui-appearance>
+```
+
+Write only the controls the page needs, in its own language. Without script the element is hidden. `data-key` names the
+panel storage key, as the `storageName` of `UiThemePanel` does (put the same `data-key` on the `theme-init.js` tag).
+A choice sends the `ui-appearance` event on `document`.
+
+| Control | On `<html>` | Stored (`localStorage`) | Read by the Vue side |
+| --- | --- | --- | --- |
+| Mode | `data-theme`, `color-scheme` | `ui.theme.v1`; `mode` in `ui.theme-panel.v2` and `m` in its `.paint` cache | `useTheme`, `UiThemePanel` |
+| Contrast | `data-contrast` | `contrast` in `ui.theme-panel.v2`, `c` in its `.paint` cache | `UiThemePanel` |
+| Font size (0.8 to 2) | `data-font-size`, `--ui-font-scale`, root `font-size` | `fontSize` in `ui.appearance.v1` | not yet |
+| Reduced motion | `data-motion="reduce"` | `motion` in `ui.appearance.v1` (absent: the OS decides) | not yet |
+
+- Only `mode` and `contrast` of the panel value are changed; presets and colour overrides stay. A choice still under
+  `ui.theme-panel.v1` is changed there.
+- Reset forgets these four settings only, so the app's brand mode and contrast apply again.
+- The colours come from the paint cache that the Vue side wrote; the static layer computes none. With no saved panel
+  choice, strong contrast only sets `data-contrast="strong"`, and the page's stylesheet must style it. A cache written by
+  a release before this one holds one scheme when the mode was light or dark: switching the mode then drops the custom
+  colours until the Vue app starts again.
+- Text set in `px` does not follow the font size; use `rem`.
+- A `<ui-theme-switch>` on the same page stays in step. Not here yet: presets and per-scheme colour overrides.
+
 ## `ui-copy`
 
 A `<button>` inside `<ui-copy data-target="#id">` (copies that element's text) or `data-text="..."`. For 2 s the element
@@ -100,17 +159,20 @@ More on `<ui-chart>` (all optional, all by attribute or markup, no script of you
 - Tap, click, Enter or Space on a point or bar shows its value and selects it (the same again clears). With
   `data-list="#id"` the items of that list whose `data-period` starts with the selected x value stay and the others get
   `hidden`; a bubbling `ui-chart-select` event carries `{ period, row, shown }`.
-- The chart core writes `style="fill:…"` and `style="stroke:…"` attributes into the SVG. A strict CSP therefore needs
-  `style-src-attr 'unsafe-inline'` for a page with a chart (`style-src 'self'` stays for stylesheets); `demo/static-parts.html`
-  sets exactly that.
+- Series colours: `renderChart(spec, rows, { colours: "class" })` writes `class="ui-chart-fill-N"` / `ui-chart-stroke-N`
+  (N = 1 to 8, cycling) and no `style` attribute; `static/chart.css` defines those classes from the `--ui-chart-N` tokens
+  with the same fallbacks. A server that draws the SVG for `<ui-chart>` passes `colours: "class"`, and the page then
+  passes a strict CSP (`style-src 'self'`, no `style-src-attr`); `<ui-chart>` itself redraws in class mode, and
+  `demo/static-parts.html` has no inline style at all. The default stays `colours: "style"` (inline
+  `style="fill:var(--ui-chart-N, …)"`), which needs `style-src-attr 'unsafe-inline'`; `UiChart` (Vue) keeps it.
 - `chart.js` is now about 36 KB raw (37 KB number in `tests/staticChart.test.ts` and `tests/entryBudgets.json`; the
   last raise paid for the direct series labels at the end of a line).
 
 ## Tokens, card, badge with tooltip and filter chips
 
 Another opt-in pair for HTML-only pages, no Vue: `tokens.css` (the brand colour roles as `--ui-*` custom properties for
-light and dark, from `brand/generated/tokens.css`; a test keeps them equal; dark follows the system or
-`data-theme="dark"`), `parts.css` and `parts.js`.
+light and dark, aliases of 11-step OKLCH scales; generated by `just release-tokens` from the brand file; dark follows
+the system or `data-theme="dark"`), `parts.css` and `parts.js`.
 
 ```html
 <link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/tokens.css" />
@@ -202,7 +264,8 @@ classes). A site with its own palette sets the `--code-*` variables on `.code` (
 ## Pin and check a vendored copy
 
 `@evocaslab/ui/static/manifest.json` lists the sha256 and byte size of `ui.js`, `ui.css`, `language-picker.js`,
-`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css`, `tokens.css`, `layout.css` and `code.css` at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
+`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css`, `tokens.css`, `layout.css`, `code.css`,
+`appearance.js` and `appearance.css` at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
 `just release-static-manifest` regenerates it (`check` fails when stale); `tests/staticManifest.test.ts` fails in the
 gate when a static file changed without it. Before the element is defined, `ui-copy:not(:defined)` stays hidden (a copy
 button does nothing without script).

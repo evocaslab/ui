@@ -15,7 +15,8 @@ requirements:
 a11y:
   pattern: A WAI-ARIA status region
   keyboard: Nothing to focus; it has no controls
-consumers: []
+consumers:
+  - demo/examples/TotpExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

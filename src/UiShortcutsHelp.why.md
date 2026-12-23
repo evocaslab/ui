@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG modal dialog
   keyboard: Tab reaches the switch and Close, Escape closes
-consumers: ["a consumer app"]
+consumers:
+  - UiPageHelp
 static_twin: none
 alternatives_rejected:
   - { option: a hand-written list of shortcuts, reason: a second list to keep in step with what pages register }

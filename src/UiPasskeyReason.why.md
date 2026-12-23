@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: Status line linked to the app's control with aria-describedby
   keyboard: None of its own; the app's control and form keep theirs
-consumers: [a consumer app]
+consumers:
+  - demo/examples/CredentialsExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: use the passkey buttons as they are, reason: "they are type=button with their own handler, so Enter in the parent form could not run the ceremony" }

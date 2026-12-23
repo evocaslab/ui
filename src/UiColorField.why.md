@@ -16,7 +16,8 @@ requirements:
 a11y:
   pattern: "fieldset with legend, toggle buttons with aria-pressed"
   keyboard: "every swatch and the none button are in the Tab order; Enter or Space picks; the picker and hex field are native inputs"
-consumers: ["a consumer app"]
+consumers:
+  - demo/examples/DateColorFieldsExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []
@@ -24,5 +25,10 @@ sources: []
 
 Use it for a colour that a person picks for a thing such as a label or a category, where a few suggested colours cover
 most choices and an exact one is still possible. The empty string means no colour.
+
+Reason it exists (recorded from the code and its consumer, not a stated maintainer decision): a consumer app lets a
+person colour-code items, and a native colour input alone gives no suggested palette, no "none" state and no
+non-colour cue for the chosen swatch; the field adds those (R1, R2). It stays `experimental` until the maintainer
+confirms the need; if no second consumer appears, the proposal is to remove it and let that app keep its own copy.
 
 It is not a design tool: there is no alpha channel, no HSL editing and no saved custom swatches.

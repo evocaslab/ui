@@ -41,8 +41,9 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
   `just q-e2e-full` the whole suite.
 - The browser is the pinned image in `e2e/playwright-image.env` (digest, version = `@playwright/test`), here through
   `scripts/quality/pw-image.sh` (Docker; `UI_E2E_BROWSER=host` skips it) and in CI as the job container. Screenshot
-  baselines are made only there: regenerate with `scripts/quality/pw-image.sh pnpm exec playwright test <specs>
-  --update-snapshots`, never with a host browser. Bump version, digest and `check.yml` together
+  baselines are made only there: `just q-shots` checks every screenshot spec, `just q-shots --update-snapshots`
+  regenerates them (some specs only: `scripts/quality/pw-image.sh pnpm exec playwright test <specs>
+  --update-snapshots`), never with a host browser. Bump version, digest and `check.yml` together
   (`tests/playwrightImage.test.ts` checks them).
 - The full suite does not block a landing; it blocks the release. The release accepts a `just q-e2e-full` record of the
   same tree, or a `check.yml` run of the same commit with every `e2e` leg green. No record is not a pass; for a commit
@@ -88,7 +89,8 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
 
 1. Never edit on `main`: work in a branch inside a worktree (below). Read-only questions need no branch.
 2. Read the relevant code and tests before editing.
-3. Make the narrowest change, with tests for changed behavior.
+3. Make the narrowest change, with tests for changed behavior. Test your use of a library, not the library
+   (the HQ testing practice, section of that name).
 4. Track work in files: every request not finished in the same session, and every follow-up you leave for
    later, becomes `docs/backlog/B-YYMMDD-<slug>.md` at once; delete the file in the commit that finishes it
    (no `done` status). `just docs-backlog` before picking work; `just docs-backlog-check` validates.
@@ -287,6 +289,9 @@ Short binding versions of three HQ practices.
 
 ## Component notes
 
+- After a change to `demo/src/DemoPage.vue`, run `e2e/shell-matrix.spec.ts` and `e2e/pins-phone.spec.ts` (through
+  `scripts/quality/pw-image.sh`): their element shots sit on the demo page. They pin the font (`e2e/visual.css`) and
+  snap the element to a whole pixel (`snapToWholePixel`), so extra content above it should not move them.
 - A test that runs `git` in a temp dir must first drop every `GIT_*` variable from `process.env` (see
   `tests/viteBuildInfo.test.ts`): hooks run vitest with `GIT_DIR` set, and `git init` would then rewrite the real
   repository's config (`core.bare=true` broke every worktree once).
@@ -295,8 +300,9 @@ Short binding versions of three HQ practices.
   with the `.vue` file and need no extra import. The reduced-motion rule and the 44 px trigger are asserted by
   reading that file in `tests/collapsible.test.ts` (Vitest's CSS handling returns empty for `?raw`, and
   `import.meta.url` is not a `file:` URL in tests: use `readFileSync(resolve(process.cwd(), …))`).
-- The demo app (`demo/src/App.vue`) styles the examples' own plain buttons; a library class it should not touch goes in
-  that rule's `:not(:where(…))` list. A layout bug seen only on a demo page may come from there: read the computed
+- The demo app (`demo/src/App.vue`) styles the examples' own plain buttons and skips every button with a `ui-` class; a
+  plain button in a library row goes in that rule's `:not(:where(…))` list. An example spaces its own blocks and
+  `ui-btn` buttons (flex or grid `gap`). A layout bug seen only on a demo page may come from there: read the computed
   styles in Playwright before changing the library CSS (B-261126-list-toolbar-find-align).
 - New CSS can trip a ratchet test elsewhere (`tests/radiusLiterals.test.ts` counts literal `border-radius` lengths; use
   `var(--ui-control-radius, 0.5rem)`): run the full `npx vitest run` once before `repos-ship`, not only the changed
@@ -315,10 +321,11 @@ Short binding versions of three HQ practices.
 - A new field or text on a demo page can drift a second visual test that shows the same page (the form-fields change
   broke the "filled variants" shots, found only by CI): after a demo-page change, run `visual.spec.ts` with the page's
   slug as a plain `--grep` (not only `'<slug> matches'`) and regenerate every shot that fails.
-- `pins-phone`, `shell-matrix` and the "filled variants" shots are drawn with Chromium's own `sans-serif`, which must be
-  Liberation Sans (`fonts-liberation`, as on the CI image); `e2e/baseline-font.ts` fails them with that message. Install
-  the package, never regenerate these baselines in another font. `fc-match` does not show what Chromium picks: ask it
-  (`CSS.getPlatformFontsForNode`).
+- After a change to `demo/src/DemoPage.vue`, run `pins-phone.spec.ts` and `shell-matrix.spec.ts`: they shoot one element
+  of a demo page. An element shot goes through `snapToWholePixel` (`e2e/pin.ts`: pinned font, whole-pixel position), so
+  content added above the element does not move its rows.
+- Screenshot text is drawn with the font `e2e/visual.css` carries, never one installed on the host; a shot that is
+  measured before it is taken adds that file to the page first.
 - A test that renders a generic component (`UiDataTable`, `generic="T"`) through `h()` gets `T = unknown` and fails
   vue-tsc: write that consumer as a small SFC fixture under `tests/fixtures/` (the template infers `T`), never a cast.
   To fake the clipboard, define only `navigator.clipboard` (`Object.defineProperty`, removed in `afterEach`): a

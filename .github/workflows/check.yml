@@ -16,8 +16,10 @@ on:
   workflow_call: # T4: nightly.yml runs these jobs once a day
   workflow_dispatch:
 
+# A newer push replaces a branch's or pull request's run. On main each commit keeps its own group, so a later push
+# neither cancels nor displaces its full browser run, which `just release` may need.
 concurrency:
-  group: check-${{ github.ref }}
+  group: check-${{ github.ref == 'refs/heads/main' && format('{0}-{1}', github.event_name, github.sha) || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -30,7 +32,7 @@ jobs:
     outputs:
       docs_only: ${{ steps.scope.outputs.docs_only }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The gate diffs against origin/main.
           fetch-depth: 0
@@ -60,7 +62,7 @@ jobs:
       # Browser tests run in the `smoke` and `e2e` jobs below.
       GATE_SKIP_E2E: "1"
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The gate diffs against origin/main.
           fetch-depth: 0
@@ -100,7 +102,7 @@ jobs:
     env:
       UI_E2E_BROWSER: host
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The selection diffs against origin/main.
           fetch-depth: 0
@@ -150,7 +152,7 @@ jobs:
           - { name: rest-4, args: '--grep-invert "a11y states|keyboard walk" --shard=4/5' }
           - { name: rest-5, args: '--grep-invert "a11y states|keyboard walk" --shard=5/5' }
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1

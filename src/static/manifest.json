@@ -1,28 +1,28 @@
 {
   "files": {
     "ui.js": {
-      "sha256": "8e82577f5f6f987e9917cbd6d05e8a0ede3b9f8e3c96dcc728af96e10427318e",
-      "bytes": 6884
+      "sha256": "4763e6f3bc65078a698e8b684b1a664ba4afdec7ff4adda4a0ca312771e9bc26",
+      "bytes": 6923
     },
     "ui.css": {
       "sha256": "e64132243a6d9046b9aff8e5cfcd8b134f0aa7e5ad4b8eace5997cf3f595cb53",
       "bytes": 4840
     },
     "language-picker.js": {
-      "sha256": "8bd394874070f3d8b15d6dd8c9806c5ca36d30018253c598a2b09925ddd53ad6",
-      "bytes": 2035
+      "sha256": "4b79e2ce3bba462eca6b0553a409950a25b77184c56a16a903669831d848a8ca",
+      "bytes": 2045
     },
     "language-picker.css": {
       "sha256": "7cd2ef1f427e42eb72631335698d9c68766271ad84d3cf406cca45f2ecf1dde9",
       "bytes": 1446
     },
     "chart.js": {
-      "sha256": "f888f88caa28dffbf1480360b512bf32d171696c9da11bc4cba02c5c199d9a1e",
-      "bytes": 37440
+      "sha256": "459429840d9ec93caad12ddcfd43774474d296bc1d1b53acb48a32a025881e9a",
+      "bytes": 37697
     },
     "chart.css": {
-      "sha256": "6a95a006e4ba290c39ff39560e908359b0869be2dcf0ac56d2cb33eb878a3312",
-      "bytes": 3649
+      "sha256": "2fb0edeae7adb5705da4e39a0e4c330bf04e0251cab97d0587ac3707cd42522e",
+      "bytes": 4705
     },
     "parts.js": {
       "sha256": "7d574f22a6357df019079312200024dc06273d211e178122ce41214e5dc8b435",
@@ -33,8 +33,8 @@
       "bytes": 4313
     },
     "tokens.css": {
-      "sha256": "7bae721a54a4cee61abe65c95ab17cf2ef8bb730985def1b3a8bfbce5c6a6181",
-      "bytes": 1904
+      "sha256": "8161a1841cb172d223f35a882771e978ffa177917c6981517c839564afa7c171",
+      "bytes": 4194
     },
     "layout.css": {
       "sha256": "931f5dfdc7357c56fee67e0150ea2df6ff649b74b7aad8c92fcf487c3d163ede",
@@ -43,6 +43,14 @@
     "code.css": {
       "sha256": "1c7ffb991d74a2d4c1b1e52e989f8d497c4ded8fbc4f4f9b35367fb78b67b25a",
       "bytes": 2709
+    },
+    "appearance.js": {
+      "sha256": "3eb4e1d1e8660f35aec356c1f22e62fbe787763c9ab100d38c53d73b66c30907",
+      "bytes": 10453
+    },
+    "appearance.css": {
+      "sha256": "02cc96cb3090b9b04b0cbb96d8b2cb4e11abc151a77e07f6d788373ade6035d5",
+      "bytes": 1507
     }
   }
 }

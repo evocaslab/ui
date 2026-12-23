@@ -28,6 +28,22 @@ function packageVersion(path) {
   return typeof version === "string" ? version : "0.0.0";
 }
 
+/**
+ * The version the last `vX.Y.Z` tag gives: `0.1.2`, or `0.1.2+170` with 170 commits since. A `manifest` version above
+ * the tag wins (a release prepared but not tagged yet); so does it with no git, no tag or a shallow clone.
+ */
+function taggedVersion(root, manifest) {
+  const described = git(root, "describe", "--tags", "--long", "--match", "v[0-9]*.[0-9]*.[0-9]*");
+  const match = /^v(\d+)\.(\d+)\.(\d+)-(\d+)-g[0-9a-f]+$/.exec(described ?? "");
+  if (match === null) return manifest;
+  const [, major, minor, patch, since] = match;
+  const tag = [major, minor, patch].map(Number);
+  const own = (manifest.split(/[-+]/)[0] ?? "").split(".").map((part) => Number.parseInt(part, 10) || 0);
+  const ahead = tag.map((part, index) => (own[index] ?? 0) - part).find((difference) => difference !== 0) ?? 0;
+  if (ahead > 0) return manifest;
+  return since === "0" ? tag.join(".") : `${tag.join(".")}+${since}`;
+}
+
 export function readBuildInfo(options = {}) {
   const root = options.root ?? process.cwd();
   const env = options.env ?? process.env;
@@ -36,8 +52,10 @@ export function readBuildInfo(options = {}) {
   const dirty = envCommit !== ""
     ? ["1", "true", "yes", "on"].includes(envDirty)
     : Boolean(git(root, "status", "--porcelain", "--untracked-files=no"));
+  const manifest = () => packageVersion(options.packageJson ?? resolve(root, "package.json"));
+  const version = firstSet(env, options.envVersion ?? []) || (options.versionFromTags ? taggedVersion(root, manifest()) : manifest());
   return {
-    version: packageVersion(options.packageJson ?? resolve(root, "package.json")),
+    version,
     commit: envCommit || git(root, "rev-parse", "HEAD") || "unknown",
     builtAt: new Date().toISOString(),
     dirty,

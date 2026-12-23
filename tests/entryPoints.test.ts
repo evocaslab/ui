@@ -75,6 +75,8 @@ const ENTRIES: Entry[] = [
   { name: "static/tokens.css", file: "src/static/tokens.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "static/layout.css", file: "src/static/layout.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "static/code.css", file: "src/static/code.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
+  { name: "static/appearance.js", file: "src/static/appearance.js", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
+  { name: "static/appearance.css", file: "src/static/appearance.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "chart", file: "src/UiChart.vue", packages: ["vue", "vuetify"], forbidden: ["src/static/"] },
   { name: "map", file: "src/map/index.ts", packages: ["vue", "leaflet"], forbidden: ["src/static/", "src/index.ts", "src/chart/"] },
   // Leaflet is an optional peer: the root entry imports neither it nor the map files.

@@ -7,6 +7,7 @@
     "ActivityLevel": "\"info\" | \"success\" | \"warning\" | \"error\"",
     "ActivityLogLabels": "{ region: string; filterLegend: string; filterAll: string; filterErrors: string; filterWarnings: string; filterInfo: string; levelInfo: string; levelSuccess: string; levelWarning: string; levelError: string; details: string; dismiss: string; dismissAll: string; copy: string; copied: string; copyFailed: string; clear: string; empty: string; noMatch: string; }",
     "AddressSearchState": "{ kind: \"idle\" } | { kind: \"loading\" } | { kind: \"done\"; results: readonly R[] } | { kind: \"error\" }",
+    "AsyncThemeStorage": "{ getItem: (key: string) => Promise<string | null>; setItem: (key: string, value: string) => Promise<void>; removeItem?: (key: string) => Promise<void>; subscribe?: (listener: (key: string, newValue: string | null) => void) => () => void; }",
     "AuditBlocked": "\"forbidden\" | \"step-up\"",
     "AuditEntry": "{ id: string; at: string; actor: { id: string; label: string }; action: string; entity: { type: string; id: string; label: string }; outcome?: string; address?: string; details?: string | Readonly<Record<string, string | number | boolean | null>>; }",
     "AuditFacetKey": "\"actor\" | \"action\" | \"entityType\"",
@@ -42,6 +43,7 @@
     "Density": "\"comfortable\" | \"compact\"",
     "DetailRow": "{ label: string; value?: string | undefined; chips?: readonly string[] | undefined; href?: string | undefined; }",
     "DetailSection": "{ key: string; title: string; icon?: string | undefined; rows: readonly DetailRow[]; }",
+    "DragMove": "\"up\" | \"down\" | \"first\" | \"last\"",
     "DroppedNotice": "{ view: string; count: number; }",
     "EnrolKind": "\"totp\" | \"passkey\" | \"securityKey\"",
     "EnumCellEdit": "{ kind: \"enum\"; options: readonly FilterOption[]; value?: (row: R) => string; save: (row: R, value: string) => Promise<void>; }",
@@ -50,6 +52,7 @@
     "ExportJobState": "\"queued\" | \"running\" | \"done\" | \"failed\" | \"cancelled\" | \"expired\"",
     "ExportJobStatus": "{ state: ExportJobState; done: number; total: number; error?: string | undefined; url?: string | undefined; expiresAt?: string | undefined; }",
     "ExportRun": "| { kind: \"counting\" } | { kind: \"over-limit\"; count: number; limit: number } | { kind: \"paging\"; done: number; total: number } | { kind: \"downloaded\"; rows: number } | { kind: \"job\"; jobId: string } | { kind: \"cancelled\" } | { kind: \"failed\"; error: string }",
+    "ExtensionStorageArea": "{ get(key: string): Promise<Record<string, unknown>>; set(items: Record<string, unknown>): Promise<void>; remove(key: string): Promise<void>; onChanged?: { addListener(listener: (changes: Record<string, { newValue?: unknown }>) => void): void; removeListener(listener: (changes: Record<string, { newValue?: unknown }>) => void): void; }; }",
     "FacetCounts": "Record<string, Record<string, number>>",
     "FieldKind": "\"text\" | \"username\" | \"email\" | \"newEmail\" | \"password\" | \"code\" | \"search\" | \"tel\" | \"url\"",
     "FileReject": "{ file: File; reason: FileRejectReason; limit?: number; }",
@@ -85,7 +88,7 @@
     "MenuMode": "\"full\" | \"compact\" | \"hover\" | \"hidden\" | \"expanded\" | \"rail\"",
     "NavChild": "Omit<NavItem, \"items\">",
     "NavGroup": "{ id: string; label: string; icon?: string; items: readonly NavItem[]; }",
-    "NavItem": "{ id: string; label: string; to: string; icon?: string; items?: readonly NavChild[]; badgeKind?: BadgeKind; rollUp?: boolean; activeFor?: readonly string[]; exact?: boolean; tabbar?: boolean; badge?: number | string; badgeLabel?: string; permission?: string; }",
+    "NavItem": "{ id: string; label: string; to: string; description?: string; icon?: string; items?: readonly NavChild[]; badgeKind?: BadgeKind; rollUp?: boolean; activeFor?: readonly string[]; exact?: boolean; tabbar?: boolean; badge?: number | string; badgeLabel?: string; permission?: string; }",
     "PageCrumb": "{ label: string; to?: string; }",
     "PageDetailStatus": "PageStatus | \"gone\"",
     "PageHeaderProps": "{ title: string; subtitle?: string | undefined; crumbs?: readonly PageCrumb[] | undefined; help?: PageHelp | undefined; helpKey?: string | undefined; }",
@@ -144,9 +147,10 @@
     "TabBarAction": "{ label: string; after?: number; }",
     "TabBarItem": "{ id: string; label: string; to: string; badge?: number | string; badgeLabel?: string; }",
     "TextCellEdit": "{ kind: \"text\"; value?: (row: R) => string; save: (row: R, value: string) => Promise<void>; }",
-    "ThemePanelDefaults": "{ preset: string; accent?: string; brandAccent?: { light: string; dark: string }; allowedPresets?: readonly string[]; mode?: ThemePreference; }",
+    "ThemeContrast": "\"default\" | \"strong\" | \"system\"",
+    "ThemePanelDefaults": "{ preset: string; accent?: string; brandAccent?: { light: string; dark: string }; allowedPresets?: readonly string[]; mode?: ThemePreference; contrast?: ThemeContrast; }",
     "ThemePanelLocale": "\"en\" | \"uk\" | \"ru\"",
-    "ThemePanelText": "{ title: string; reset: string; mode: string; light: string; dark: string; system: string; presets: string; accent: string; accentOwn: string; customAccent: string; customBackground: string; hexLabel: string; clear: string; invalidHex: string; againstPage: string; againstText: string; refused: string; nearest: string; noNearest: string; use: string; preview: string; previewSample: string; previewButton: string; presetNames: Record<string, string>; accentNames: Record<string, string>; }",
+    "ThemePanelText": "{ title: string; reset: string; exportTheme: string; mode: string; light: string; dark: string; system: string; contrast: string; contrastDefault: string; contrastStrong: string; contrastSystem: string; lightTheme: string; darkTheme: string; presets: string; accent: string; accentOwn: string; customAccent: string; customBackground: string; customForeground: string; hexLabel: string; clear: string; invalidHex: string; againstPage: string; againstText: string; againstBackground: string; refused: string; nearest: string; noNearest: string; use: string; preview: string; previewSample: string; previewButton: string; presetNames: Record<string, string>; accentNames: Record<string, string>; }",
     "ThemePreference": "\"light\" | \"dark\" | \"system\"",
     "ThemeText": "{ label: string; light: string; dark: string; system: string; }",
     "Toast": "{ id: number; kind: ToastKind; message: string; count: number; actions: readonly ToastAction[]; }",
@@ -164,7 +168,7 @@
     "UiMethod": "{ id: string; label: string; created?: Date | string | number | true | null; wayIn?: boolean; }",
     "UiSelectOption": "extends string { string | number> { value: T; title: string; disabled?: boolean | undefined; }",
     "UiSession": "{ id: string; label: string; detail?: string | undefined; lastActive?: Date | string | number | null; current?: boolean; }",
-    "UiTabItem": "{ id: string; label: string; icon?: string; badge?: string; }",
+    "UiTabItem": "{ id: string; label: string; icon?: string; badge?: string; badgeLabel?: string; title?: string; }",
     "UnsavedGuard": "{ dirty: ComputedRef<boolean>; confirming: Ref<boolean>; update: (value: boolean) => void; requestClose: () => void; discard: () => void; keepEditing: () => void; rebase: () => void; restoreDraft: <T = unknown>() => T | undefined; clearDraft: () => void; }",
     "UseFieldRulesOptions": "{ id?: string | undefined; external?: (() => readonly string[]) | undefined; reset?: (() => void | Promise<void>) | undefined; validateOn?: MaybeRefOrGetter<string | undefined>; register?: boolean | undefined; }",
     "UserAccess": "{ groups?: readonly string[] | undefined; permissions?: readonly string[] | undefined; }",
@@ -344,7 +348,7 @@
     },
     {
       "name": "UiNav",
-      "purpose": "The menu of an app, from a definition. `url` is the current route (`route.fullPath`): an entry is current for its whole subtree and with any query string (`/lists` is current on `/lists?status=x` and `/lists/42/edit`), or where its `activeFor` patterns say; the most specific entry wins and carries `aria-current=\"page\"`. Entries the `can` callback refuses are hidden (a refused child adds nothing to a count). Groups are collapsible (the one holding the current entry opens; with `persistKey` each is remembered); `initialOpen: \"current\"` starts with only that group open (a remembered choice wins; a new current page opens its group and folds none; a group the user closed stays closed until the current page leaves it and comes back). `collapsed` is the icon rail: labels stay for assistive tech and as the tooltip. An item may have one level of `items` (children): the link keeps navigating and a button beside it opens the children (disclosure links, not an ARIA menu); the parent of the current child opens. Counts roll up: a closed group, a parent with closed children and every group in the rail show the sum of the counts inside (capped `99+`, a dot when only dots are inside); the full number is in the accessible name, there is no live region; `rollUp: false` on an entry opts it out. Router-agnostic: a plain link emits `navigate` for a normal click; the `link` slot swaps in the router's own link. The menu is one Tab stop (the last focused entry, else the current one, else the first) with roving focus: Up/Down/Home/End move between the visible links and group buttons, Right opens a closed group or entry (focus stays) or moves into an open one, Left closes it or moves to the parent, and typing letters jumps to the next entry that starts with them. Slots: `icon` (scoped `item`, also for children), `group-icon` (scoped `group`), `link` (scoped `item`, `current`, `href`).",
+      "purpose": "The menu of an app, from a definition. `url` is the current route (`route.fullPath`): an entry is current for its whole subtree and with any query string (`/lists` is current on `/lists?status=x` and `/lists/42/edit`), or where its `activeFor` patterns say; the most specific entry wins and carries `aria-current=\"page\"`. Entries the `can` callback refuses are hidden (a refused child adds nothing to a count). Groups are collapsible (the one holding the current entry opens; with `persistKey` each is remembered); `initialOpen: \"current\"` starts with only that group open (a remembered choice wins; a new current page opens its group and folds none; a group the user closed stays closed until the current page leaves it and comes back). `collapsed` is the icon rail: labels stay for assistive tech and as the tooltip. An entry's `description` is its tooltip (in the rail \"Label: description\") and its accessible description. An item may have one level of `items` (children): the link keeps navigating and a button beside it opens the children (disclosure links, not an ARIA menu); the parent of the current child opens. Counts roll up: a closed group, a parent with closed children and every group in the rail show the sum of the counts inside (capped `99+`, a dot when only dots are inside); the full number is in the accessible name, there is no live region; `rollUp: false` on an entry opts it out. Router-agnostic: a plain link emits `navigate` for a normal click; the `link` slot swaps in the router's own link. The menu is one Tab stop (the last focused entry, else the current one, else the first) with roving focus: Up/Down/Home/End move between the visible links and group buttons, Right opens a closed group or entry (focus stays) or moves into an open one, Left closes it or moves to the parent, and typing letters jumps to the next entry that starts with them. Slots: `icon` (scoped `item`, also for children), `group-icon` (scoped `group`), `link` (scoped `item`, `current`, `href`).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -428,7 +432,7 @@
     },
     {
       "name": "UiAppShell",
-      "purpose": "The frame of every signed-in screen: one top bar and one menu that work together. Wide (from `breakpoint`, default 1024 px) the menu is a left rail with its own header (the brand), the entries and the foot (`UiNavFooter`: version and About, the collapse control); the bar has no menu button. Narrow, the rail becomes an off-canvas drawer opened by the menu button at the start of the bar, which shows the brand mark. The rail header and the bar have the same height and border, so the brand and the title sit on one line. Only one control toggles the menu per width: the bar's button when narrow, the rail's collapse control when wide. Bar, left to right: menu button (narrow), brand (narrow or `bare`), the `title` (a page title or breadcrumb; default: `title` as a paragraph, not a heading, the page keeps its own h1), the `actions` slot (page actions), the search button (`search`, emits `search`; open `UiCommandPalette` from it; `searchKeys` shows the shortcut), then `status` (sync, notifications), `tools` (quick language/theme) and `user` (`UiUserMenu`; with `userPlacement=\"menu\"` it sits in the menu foot on desktop instead, and the slot gets `placement` and `collapsed`). Landmarks and focus order: two skip links first (\"Skip to content\" to `mainId`, \"Skip to menu\" to the current entry, opening the drawer first when the menu is one), then the bar (banner), the menu (a `group` named by `menuLabel` around the `nav`, which is the landmark), then `main` (focusable with the skip link or `focusMain`). The drawer: Esc and the scrim close it, focus moves in and returns to the button; it closes when `path` changes. While it is open, the skip link, the bar, `main` and the rest of the page are `inert`, so Tab stays in the drawer (its close button and Esc close it). A swipe on the open drawer towards its edge closes it too (the touch twin of the close button). Why 1024 px and not `UiNavDrawer`'s 768 px: the shell puts a rail and a full top bar (title, actions, search, status, account) side by side, which needs more width than a page with a bare drawer; set `breakpoint` for another split. The wide menu has four modes (`menu`: `full`, `compact` the icon rail, `hover`, `hidden`; the v1 names `expanded` and `rail` still work as aliases for one more minor version). `hover` keeps the icon rail in the page and widens it over the page, never pushing the content, when the pointer rests on it (open after 150 ms, close 300 ms after it left) or a keyboard focus enters it; its pin button (top of the widened menu) switches to `full`. `hidden` takes the menu out of the page and puts the menu button in the bar. Wide, that button reveals the full menu as an overlay that does not push or lock the page: hover (open after 150 ms, close 300 ms after the pointer left the button and the panel) or keyboard focus opens it, a click or tap toggles it (no hover on touch), Enter on a revealed panel keeps it open and moves in, Esc and a press outside close it, and no focus is trapped. Narrow it is the modal drawer. The mode is remembered in this browser under `persistKey` (key `ui.shell.<persistKey>.v2`; the v1 key is read once), in the store you pass as `prefs` (`ShellPrefsStore`, for example per user on a server), or controlled with `v-model:menu` (or the older `collapsed`, which knows only compact and full). The foot has the mode chooser (four radio buttons in a disclosure named \"Menu: Compact\"); the `[` key switches between the last two modes used (wide screens only). `bare` is the signed-out frame: no menu, the bar keeps the brand and the tools, and the title when you give a `title` or the `title` slot (so a narrow page can drop the menu and keep its heading). The page behind the bar is transparent: `--ui-shell-bg` colours the bar only, `--ui-shell-page-bg` the page (default transparent, so a gradient body shows and axe sees the real background). The footer shows the short version; its tooltip holds the full build stamp; `updateAvailable` puts a dot on its About row. A Vuetify app maps `--ui-shell-bg` and `--ui-shell-rail-bg` to its surface (`rgb(var(--v-theme-surface))`). `embedded` is for a framed preview inside another page: the bar, menu and main drop their page landmarks (banner, complementary, main) so the host page keeps its own. Add `RouteAnnouncer` yourself, it needs your route. `contentWidth` limits the page column: `full` (default), `reading` (`--ui-shell-reading-width`, 48rem) or `form` (`--ui-shell-form-width`, 36rem); an app sets it per route. The `notice` slot is in the grid under the bar and is not sticky: a sticky banner in it sticks at `top: 0` and slides under the sticky bar, so give it `top` = the bar height. Bands: `bands` (`{ tablet: 600, desktop: 1024 }`; `breakpoint` is the older name of `bands.desktop`). Under `tablet` it is a phone (the drawer and the tab bar); from `tablet` to under `desktop` a tablet: the menu is the `hover` icon rail whatever the saved mode (a `hidden` menu stays hidden); from `desktop` the wide layout. `side=\"end\"` puts the menu on the end side (mirrored with logical properties, so right-to-left flips it again); the DOM and focus order do not change. `tabs` (from `navTabs(groups)`: the entries with `tabbar: true`) builds the phone tab bar from the same definition as the menu, `tabActive` is the current id, `tab-icon` draws an icon, `navigate` is a click; a `tabbar` slot replaces it. Slots: `brand` (scoped `variant`: `auto`, `mark`, `full`), `title`, `actions`, `status`, `tools`, `user`, `nav` (scoped `collapsed`), `rail` (above the foot, scoped `collapsed`), `notice` (a banner under the bar), default (the page), `footer` (under the page), `tabbar` (a `UiTabBar`, shown fixed to the bottom only below `breakpoint`, never when `bare`; the page gets room under it). Style with `--ui-shell-*` variables (see the catalog).",
+      "purpose": "The frame of every signed-in screen: one top bar and one menu that work together. Wide (from `breakpoint`, default 1024 px) the menu is a left rail with its own header (the brand), the entries and the foot (`UiNavFooter`: version and About, the collapse control); the bar has no menu button. Narrow, the rail becomes an off-canvas drawer opened by the menu button at the start of the bar, which shows the brand mark. The rail header and the bar have the same height and border, so the brand and the title sit on one line. Only one control toggles the menu per width: the bar's button when narrow, the rail's collapse control when wide. Bar, left to right: menu button (narrow), brand (narrow or `bare`), the `title` (a page title or breadcrumb; default: `title` as a paragraph, not a heading, the page keeps its own h1), the `actions` slot (page actions), the search button (`search`, emits `search`; open `UiCommandPalette` from it; `searchKeys` shows the shortcut), then `status` (sync, notifications), `tools` (quick language/theme) and `user` (`UiUserMenu`; with `userPlacement=\"menu\"` it sits in the menu foot on desktop instead, and the slot gets `placement` and `collapsed`). Landmarks and focus order: two skip links first (\"Skip to content\" to `mainId`, \"Skip to menu\" to the current entry, opening the drawer first when the menu is one), then the bar (banner), the menu (a `group` named by `menuLabel` around the `nav`, which is the landmark), then `main` (focusable with the skip link or `focusMain`). The drawer: Esc and the scrim close it, focus moves in and returns to the button; it closes when `path` changes. While it is open, the skip link, the bar, `main` and the rest of the page are `inert`, so Tab stays in the drawer (its close button and Esc close it). A swipe on the open drawer towards its edge closes it too (the touch twin of the close button). Why 1024 px and not `UiNavDrawer`'s 768 px: the shell puts a rail and a full top bar (title, actions, search, status, account) side by side, which needs more width than a page with a bare drawer; set `breakpoint` for another split. The wide menu has four modes (`menu`: `full`, `compact` the icon rail, `hover`, `hidden`; the v1 names `expanded` and `rail` still work as aliases for one more minor version). `hover` keeps the icon rail in the page and widens it over the page, never pushing the content, when the pointer rests on it (open after 150 ms, close 300 ms after it left) or a keyboard focus enters it; its pin button (top of the widened menu) switches to `full`. `hidden` takes the menu out of the page and puts the menu button in the bar. Wide, that button reveals the full menu as an overlay that does not push or lock the page: hover (open after 150 ms, close 300 ms after the pointer left the button and the panel) or keyboard focus opens it, a click or tap toggles it (no hover on touch), Enter on a revealed panel keeps it open and moves in, Esc and a press outside close it, and no focus is trapped. Narrow it is the modal drawer. The mode is remembered in this browser under `persistKey` (key `ui.shell.<persistKey>.v2`; the v1 key is read once), in the store you pass as `prefs` (`ShellPrefsStore`, for example per user on a server), or controlled with `v-model:menu` (or the older `collapsed`, which knows only compact and full). The foot has the mode chooser (four radio buttons in a disclosure named \"Menu: Compact\"); the `[` key switches between the last two modes used (wide screens only). `bare` is the signed-out frame: no menu, the bar keeps the brand and the tools, and the title when you give a `title` or the `title` slot (so a narrow page can drop the menu and keep its heading). The page behind the bar is transparent: `--ui-shell-bg` colours the bar only, `--ui-shell-page-bg` the page (default transparent, so a gradient body shows and axe sees the real background). The footer shows the short version; its tooltip holds the full build stamp; `updateAvailable` puts a dot on its About row. A Vuetify app maps `--ui-shell-bg` and `--ui-shell-rail-bg` to its surface (`rgb(var(--v-theme-surface))`). `embedded` is for a framed preview inside another page: the bar, menu and main drop their page landmarks (banner, complementary, main) so the host page keeps its own. Add `RouteAnnouncer` yourself, it needs your route. `contentWidth` limits the page column: `full` (default), `reading` (`--ui-shell-reading-width`, 48rem) or `form` (`--ui-shell-form-width`, 36rem); an app sets it per route. The `notice` slot is in the grid under the bar and is not sticky: a sticky banner in it sticks at `top: 0` and slides under the sticky bar, so give it `top` = the bar height. Bands: `bands` (`{ tablet: 600, desktop: 1024 }`; `breakpoint` is the older name of `bands.desktop`). Under `tablet` it is a phone (the drawer and the tab bar); from `tablet` to under `desktop` a tablet: the menu is the `hover` icon rail whatever the saved mode (a `hidden` menu stays hidden); from `desktop` the wide layout. `side=\"end\"` puts the menu on the end side (mirrored with logical properties, so right-to-left flips it again); the DOM and focus order do not change. `tabs` (from `navTabs(groups)`: the entries with `tabbar: true`) builds the phone tab bar from the same definition as the menu, `tabActive` is the current id, `tab-icon` draws an icon, `navigate` is a click; a `tabbar` slot replaces it. `menuBadge` marks the menu button in the bar for things waiting inside the menu: a number above 0 is a count (capped `99+`), `true` a dot, `0`, `false` or nothing no mark; `menuBadgeLabel` (\"3 unread\") is added to the button's accessible name, the mark itself is `aria-hidden` (without a label a count is read as the number, a dot is silent). Slots: `brand` (scoped `variant`: `auto`, `mark`, `full`), `title`, `actions`, `status`, `tools`, `user`, `nav` (scoped `collapsed`), `rail` (above the foot, scoped `collapsed`), `notice` (a banner under the bar), default (the page), `footer` (under the page), `tabbar` (a `UiTabBar`, shown fixed to the bottom only below `breakpoint`, never when `bare`; the page gets room under it). Style with `--ui-shell-*` variables (see the catalog).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -562,6 +566,18 @@
           "name": "user-placement",
           "type": "\"bar\" | \"menu\"",
           "default": "\"bar\"",
+          "required": false
+        },
+        {
+          "name": "menu-badge",
+          "type": "number | boolean | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "menu-badge-label",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         }
       ],
@@ -1171,7 +1187,7 @@
     },
     {
       "name": "UiThemePanel",
-      "purpose": "The \"Theme and colors\" panel: light, dark or follow the system; a list of named presets (each is light or dark, and the mode filters the list); accent swatches with visible names; a custom accent and a custom background that are applied only when they read at WCAG AA (otherwise a warning and the nearest passing colour); a live preview; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName`, and written to the page (`data-theme`, `color-scheme` and the `--ui-paper`, `--ui-surface`, `--ui-ink`, `--ui-muted`, `--ui-border-strong`, `--ui-primary`, `--ui-primary-text`, `--ui-on-primary` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings.",
+      "purpose": "The \"Theme and colors\" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional `preview` slot; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings. In a browser extension pass `extensionStorage` (`chrome.storage.local`): the choice is then also kept there, read from it when the panel opens and followed when another window changes it. `exportable` adds an \"Export theme\" button that saves the choice and its colour variables as a JSON file and emits `export` with the text. Without the panel, `watchStoredPanelValue` keeps a page on the choice, and `static/theme-init.js` paints it first under a strict CSP.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1184,7 +1200,7 @@
         {
           "name": "storage-name",
           "type": "string",
-          "default": "\"ui.theme-panel.v1\"",
+          "default": "\"ui.theme-panel.v2\"",
           "required": false
         },
         {
@@ -1212,6 +1228,24 @@
           "required": false
         },
         {
+          "name": "async-storage",
+          "type": "AsyncThemeStorage | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "extension-storage",
+          "type": "ExtensionStorageArea | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "exportable",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
           "name": "model-value",
           "type": "any",
           "default": "",
@@ -1220,9 +1254,12 @@
       ],
       "emits": [
         "reset",
+        "export",
         "update:modelValue"
       ],
-      "slots": []
+      "slots": [
+        "preview"
+      ]
     },
     {
       "name": "UiLanguageSwitch",
@@ -1292,7 +1329,7 @@
     },
     {
       "name": "UiTabs",
-      "purpose": "Tabs that switch a view of one page (never navigation: a tab has no path or permission of its own). The WAI-ARIA tabs pattern: `role=\"tablist\"`, `tab`, `tabpanel`, `aria-selected`, `aria-controls`, `aria-labelledby`, a roving `tabindex`. Click selects; the arrow keys (wrapping), Home and End move focus and select at once (automatic activation); Tab leaves the list for the panel. Bind the selected id with `v-model`; `useTabQuery` keeps it in the address (`?tab=`). A tab has an `id`, a `label`, an optional MDI `icon` path and an optional `badge` (a count or \"recommended\"). Panels: a slot per tab id (`#<id>`), else the scoped `default` slot `{ id }`. Only the selected panel renders content; `keep` renders them all and hides the others, so a form keeps its input across tabs. Under 560 px the tab list stacks vertically (full-width rows), like the client report. `label` names the list for screen readers.",
+      "purpose": "Tabs that switch a view of one page (never navigation: a tab has no path or permission of its own). The WAI-ARIA tabs pattern: `role=\"tablist\"`, `tab`, `tabpanel`, `aria-selected`, `aria-controls`, `aria-labelledby`, a roving `tabindex`. Click selects; the arrow keys (wrapping), Home and End move focus and select at once (automatic activation); Tab leaves the list for the panel. Bind the selected id with `v-model`; `useTabQuery` keeps it in the address (`?tab=`). A tab has an `id`, a `label`, an optional MDI `icon` path and an optional `badge` (a count or \"recommended\") with an optional `badgeLabel` for screen readers, and an optional `title` tooltip. Panels: a slot per tab id (`#<id>`), else the scoped `default` slot `{ id }`. Only the selected panel renders content; `keep` renders them all and hides the others, so a form keeps its input across tabs. Set `panels` to `false` for a tab-list-only mode when the panels live in the parent (no tabpanels are rendered and `aria-controls` is omitted). Use the `#end` slot for trailing controls in the tab row (outside `role=\"tablist\"`). Below 560 px the tab list stays on one horizontally scrollable row and keeps the selected tab visible. `label` names the list for screen readers.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1333,6 +1370,12 @@
           "required": false
         },
         {
+          "name": "panels",
+          "type": "boolean",
+          "default": "true",
+          "required": false
+        },
+        {
           "name": "model-value",
           "type": "string",
           "default": "",
@@ -1343,6 +1386,7 @@
         "update:modelValue"
       ],
       "slots": [
+        "end",
         "tab.id",
         "default"
       ]
@@ -1625,7 +1669,7 @@
     },
     {
       "name": "UiVersionInfo",
-      "purpose": "Which build runs where: the `page` (the code this tab loaded), the `server` and the `api` revision, each its own row with version, build and date. The API is a separate contract and is never compared with the page. When the page and the server differ the row says so in words (\"Differs from the server\"), not by colour.",
+      "purpose": "Which build runs where: the `page` (the code this tab loaded), the `server` and the `api` revision, each its own row with version, build and date. The API is a separate contract and is never compared with the page. When the page and the server differ the row says so in words (\"Differs from the server\"), not by colour. A `date` that is an ISO date-time shows with its zone name and age, in `timeZone` (default: the viewer's) and `locale` (default: the page's).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1644,6 +1688,18 @@
         {
           "name": "api",
           "type": "VersionDetail | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "time-zone",
+          "type": "string | undefined",
           "default": "",
           "required": false
         }
@@ -1725,7 +1781,7 @@
     },
     {
       "name": "UiUserMenu",
-      "purpose": "The account menu of the app bar: an avatar button (the image `avatarUrl`, else the initials of `name`) that opens a panel with the account (`name`, `role`, `email`, the `account` slot for links), the theme (`v-model:theme`, hide it with `:theme-switch=\"false\"`), the language (`v-model:locale`, shown when `locales` is given), the build versions (`page`, `server`, `api`: any given), the update prompt and Sign out (emits `sign-out`; the app signs out). A dot on the avatar and the words \"Update available\" in the button's name show `updateAvailable`; Reload emits `reload`. The panel is a disclosure (aria-expanded, a labelled dialog region), not an ARIA menu: it holds form controls. Esc and a click outside close it and Esc returns focus to the button. On a phone it spans the width; it never goes off-screen. Style it with `--ui-usermenu-width` (panel width), `--ui-usermenu-avatar` (button size) and `--ui-usermenu-dot` (dot colour). Slots: `account` (above the settings), `footer` (below Sign out). Panel order: identity (avatar, name, role, email), the access summary (`access`: group chips and an \"N permissions\" disclosure), the `account` slot, preferences (theme, language), Help (Keyboard shortcuts, About and version, Report a problem: a row shows only when its event has a handler, `@shortcuts`, `@about`, `@report`; `shortcutsKeys` is the hint next to the first), the build versions, the update prompt and Sign out. `placement=\"menu\"` is for the foot of the menu (`UiAppShell` `userPlacement=\"menu\"`): the button also shows the name (not when `compact`) and the panel opens upward. Texts come from `uiShellConfigKey`.",
+      "purpose": "The account menu of the app bar: an avatar button (the image `avatarUrl`, else the initials of `name`) that opens a panel with the account (`name`, `role`, `email`, the `account` slot for links), the theme (`v-model:theme`, hide it with `:theme-switch=\"false\"`), the language (`v-model:locale`, shown when `locales` is given), the build versions (`page`, `server`, `api`: any given), the update prompt and Sign out (emits `sign-out`; the app signs out). A dot on the avatar and the words \"Update available\" in the button's name show `updateAvailable`; Reload emits `reload`. The panel is a disclosure (aria-expanded, a labelled dialog region), not an ARIA menu: it holds form controls. Esc and a click outside close it and Esc returns focus to the button. On a phone it spans the width; it never goes off-screen. Style it with `--ui-usermenu-width` (panel width), `--ui-usermenu-avatar` (button size) and `--ui-usermenu-dot` (dot colour). Slots: `account` (above the settings), `footer` (below Sign out). Panel order: identity (avatar, name, role, email), the access summary (`access`: group chips and an \"N permissions\" disclosure), the `account` slot, preferences (theme, language), Help (Keyboard shortcuts, About and version, Report a problem: a row shows only when its event has a handler, `@shortcuts`, `@about`, `@report`; `shortcutsKeys` is the hint next to the first), the build versions, the update prompt and Sign out. `showSignOut=\"false\"` leaves Sign out out (an app with no session). `showName` also shows the name next to the avatar in the bar (a long name is cut with an ellipsis; the button's accessible name is the same). `placement=\"menu\"` is for the foot of the menu (`UiAppShell` `userPlacement=\"menu\"`): the button also shows the name (not when `compact`) and the panel opens upward. Texts come from `uiShellConfigKey`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1829,6 +1885,18 @@
           "name": "shortcuts-keys",
           "type": "string | undefined",
           "default": "",
+          "required": false
+        },
+        {
+          "name": "show-sign-out",
+          "type": "boolean",
+          "default": "true",
+          "required": false
+        },
+        {
+          "name": "show-name",
+          "type": "boolean",
+          "default": "false",
           "required": false
         },
         {
@@ -2757,566 +2825,6 @@
       ]
     },
     {
-      "name": "UiCredentialList",
-      "purpose": "The person's passkeys: name, when it was added and last used, Rename (inline, Enter saves, Esc cancels, focus goes back to the Rename button) and Remove. It never calls an API: it emits `rename` (id, new name) and `remove` (id) and the app does the work (ask first with `useConfirm`, and re-check on the server). `other-methods` is how many other ways in the person has (a password, SSO, ...): when the last passkey is the only way in, its Remove button is disabled and the reason is written next to it (not only a greyed button). One passkey with another way in gets a hint to add a second. `methods` adds rows for other sign-in methods (an authenticator app): a set-up one (`created` set; `true` when the date is unknown, then the row says \"Set up\" and no date) offers Remove (`remove-method`), one not set up offers Set up (`setup-method`); a method counts as a way in unless `wayIn` is `false`, and the same last-way-in rule applies to it and to the passkeys. `renamable` (default `true`) set to `false` leaves Rename out for an app that cannot rename; a credential's optional `detail` is shown as a line under its name. `busy` disables the buttons; `error` shows in an alert. Texts come from `uiShellConfigKey` (`cred*`).",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "credentials",
-          "type": "readonly UiCredential[]",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "methods",
-          "type": "readonly UiMethod[]",
-          "default": "(computed)",
-          "required": false
-        },
-        {
-          "name": "other-methods",
-          "type": "number",
-          "default": "0",
-          "required": false
-        },
-        {
-          "name": "renamable",
-          "type": "boolean",
-          "default": "true",
-          "required": false
-        },
-        {
-          "name": "busy",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "error",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "locale",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        }
-      ],
-      "emits": [
-        "rename",
-        "remove",
-        "removeMethod",
-        "setupMethod"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiPasskeyEnrolButton",
-      "purpose": "\"Add a passkey\": an optional name field (so the list can tell devices apart) and a button. It emits `enrol` with the trimmed name and never runs the browser ceremony itself. It feature-detects `PublicKeyCredential` and its JSON helpers (and a secure address and, with `rp-id`, the relying-party id): when passkeys cannot work the button is disabled and the reason is written under it instead of hiding the control. `problem` overrides the detection; `env` replaces the browser lookup (tests, SSR). `status` (\"waiting\" while the browser prompt is open, \"cancelled\" after a cancel or timeout; the app sets it from the ceremony) writes that state under the button. Texts come from `uiShellConfigKey` (`cred*`).",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "rp-id",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        },
-        {
-          "name": "with-name",
-          "type": "boolean",
-          "default": "true",
-          "required": false
-        },
-        {
-          "name": "busy",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "label",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "problem",
-          "type": "PasskeyProblem | null | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "env",
-          "type": "PasskeyEnvironment | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "status",
-          "type": "PasskeyStatus | null | undefined",
-          "default": "null",
-          "required": false
-        }
-      ],
-      "emits": [
-        "enrol"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiPasskeySignInButton",
-      "purpose": "\"Sign in with a passkey\": one button that emits `sign-in`; the app runs the ceremony. Same feature detection as `UiPasskeyEnrolButton`: when passkeys cannot work the button is disabled and the reason is written under it, so the person is never left wondering where the option went. `status` (\"waiting\" while the browser prompt is open, \"cancelled\" after a cancel or timeout; the app sets it from the ceremony) writes that state under the button. Texts come from `uiShellConfigKey` (`credSignIn`, ...).",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "rp-id",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        },
-        {
-          "name": "busy",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "label",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "problem",
-          "type": "PasskeyProblem | null | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "env",
-          "type": "PasskeyEnvironment | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "status",
-          "type": "PasskeyStatus | null | undefined",
-          "default": "null",
-          "required": false
-        }
-      ],
-      "emits": [
-        "sign-in"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiPasskeyReason",
-      "purpose": "The passkey reason line alone, for an app that keeps its own control (a submit button in a `UiAuthCard` form, a Vuetify button): the default slot gets `{ blocked, describedBy }`, so the app disables its control and points `aria-describedby` at the line that says why passkeys cannot work (same detection and texts as `UiPasskeySignInButton`). `status` writes \"waiting\" or \"cancelled\" in the same place. The component adds no button and no handler, so Enter in the parent form still submits it.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "rp-id",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        },
-        {
-          "name": "problem",
-          "type": "PasskeyProblem | null | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "env",
-          "type": "PasskeyEnvironment | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "status",
-          "type": "PasskeyStatus | null | undefined",
-          "default": "null",
-          "required": false
-        }
-      ],
-      "emits": [],
-      "slots": [
-        "default"
-      ]
-    },
-    {
-      "name": "UiStepUpDialog",
-      "purpose": "A fresh proof before a sensitive change: choose password, authenticator code or passkey (only the `methods` the person has) and confirm. It calls no API: it emits `password` (the text), `totp` (6 digits) or `passkey`, and the app proves it, then closes the dialog (`v-model`) or sets `error`. Built on `UiFormDialog`: Enter or Ctrl+Enter submits, Esc and Cancel close (not while `busy`), the focus starts in the field. The secret is cleared on close and after each submit. The passkey method is feature-detected like `UiPasskeySignInButton`; when it cannot work it stays listed, disabled, with the reason. Texts come from `uiShellConfigKey` (`credStep*`, `credMethod*`).",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "methods",
-          "type": "readonly StepUpMethod[]",
-          "default": "(computed)",
-          "required": false
-        },
-        {
-          "name": "rp-id",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        },
-        {
-          "name": "busy",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "error",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "problem",
-          "type": "PasskeyProblem | null | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "env",
-          "type": "PasskeyEnvironment | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "name",
-          "type": "string",
-          "default": "\"step-up\"",
-          "required": false
-        },
-        {
-          "name": "model-value",
-          "type": "boolean",
-          "default": "false",
-          "required": true
-        }
-      ],
-      "emits": [
-        "password",
-        "totp",
-        "passkey",
-        "update:modelValue"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiReadinessNotice",
-      "purpose": "Says why a sign-in method (passkeys, SSO, e-mail codes) is not ready, in the words of the app: a list of `reasons` such as \"The public address is not set\" or \"The secrets key is missing\". Nothing is rendered for an empty list. It is a polite status with a text title (not colour alone); the app maps its readiness codes to sentences. `title` replaces \"Not ready yet\". Texts come from `uiShellConfigKey` (`credReadinessTitle`).",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "reasons",
-          "type": "readonly string[]",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "title",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        }
-      ],
-      "emits": [],
-      "slots": []
-    },
-    {
-      "name": "UiSecondFactorBanner",
-      "purpose": "The notice of a required second factor. With `deadline` (the day the grace period ends) it is a warning that names the day and has a button that emits `enrol` (the app opens its account page). With `mustEnrol` (the grace period is over and the session is limited) it is an error saying only the account page opens until a second factor is added; it wins over a deadline. Nothing when neither applies. Texts come from `uiShellConfigKey` (`factor*`).",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "deadline",
-          "type": "Date | string | null | undefined",
-          "default": "null",
-          "required": false
-        },
-        {
-          "name": "must-enrol",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "locale",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        }
-      ],
-      "emits": [
-        "enrol"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiSignInMethodSwitch",
-      "purpose": "Picks which second factor to use at sign-in: a radio group (a `<fieldset>` with a legend, native radios, so the arrow keys move between them) of `methods` in their order, bound with `v-model`. With one method or none it renders nothing: the app shows that method's form. The app renders the chosen method's form itself. Texts come from `uiShellConfigKey` (`factorMethod`, `factorPasskey`, `factorTotp`, `factorRecovery`); `legend` overrides the legend.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "methods",
-          "type": "readonly SignInFactor[]",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "legend",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "disabled",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "model-value",
-          "type": "any",
-          "default": "",
-          "required": false
-        }
-      ],
-      "emits": [
-        "update:modelValue"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiRecoveryCodes",
-      "purpose": "One-time recovery codes: the list, \"Copy the codes\" and \"Download the codes\" (a text file). They are shown once, so both ways out are real buttons (at least 44 px) with a polite status, and the codes are selectable by hand as the last resort. `title` heads the downloaded file; `filename` defaults to `recovery-codes.txt`.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "codes",
-          "type": "readonly string[]",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "title",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "filename",
-          "type": "string",
-          "default": "\"recovery-codes.txt\"",
-          "required": false
-        }
-      ],
-      "emits": [
-        "copied",
-        "downloaded"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiSecurityPanel",
-      "purpose": "The account-security section of a settings page, laid out as three `UiSettingsCard`s in this order: sign-in factors (`UiCredentialList`), signed-in devices (a sessions list) and recovery codes (`UiRecoveryCodes`); the second-factor banner shows above them when `deadline` or `must-enrol` is set. It takes data as props and never fetches: `credentials`, `methods` and `other-methods` go to the factor list (same rules as `UiCredentialList`), `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen). A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`, `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol` (the banner's button). `renamable` (default `true`) goes to the factor list and hides Rename when `false`; `recovery-codes-left` (a number) shows \"Unused recovery codes: N\" in the recovery card without the codes themselves (leave it out to show nothing); `revoke-others` is emitted by a \"Sign out all other devices\" button under the sessions list, which appears when at least one session is not the current one. `show-sessions` (default `true`) set to `false` leaves the devices card out for an app without a sessions API. Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its title stay). `busy` disables the buttons; `error` shows in an alert under the banner. Texts come from `uiShellConfigKey` (`sec*`).",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "credentials",
-          "type": "readonly UiCredential[]",
-          "default": "(computed)",
-          "required": false
-        },
-        {
-          "name": "methods",
-          "type": "readonly UiMethod[]",
-          "default": "(computed)",
-          "required": false
-        },
-        {
-          "name": "other-methods",
-          "type": "number",
-          "default": "0",
-          "required": false
-        },
-        {
-          "name": "renamable",
-          "type": "boolean",
-          "default": "true",
-          "required": false
-        },
-        {
-          "name": "show-sessions",
-          "type": "boolean",
-          "default": "true",
-          "required": false
-        },
-        {
-          "name": "sessions",
-          "type": "readonly UiSession[]",
-          "default": "(computed)",
-          "required": false
-        },
-        {
-          "name": "recovery-codes",
-          "type": "readonly string[]",
-          "default": "(computed)",
-          "required": false
-        },
-        {
-          "name": "recovery-codes-left",
-          "type": "number | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "deadline",
-          "type": "Date | string | null | undefined",
-          "default": "null",
-          "required": false
-        },
-        {
-          "name": "must-enrol",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "busy",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "error",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "locale",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        }
-      ],
-      "emits": [
-        "rename",
-        "remove",
-        "removeMethod",
-        "setupMethod",
-        "revokeSession",
-        "revokeOthers",
-        "generateCodes",
-        "copied",
-        "downloaded",
-        "enrol"
-      ],
-      "slots": [
-        "factors",
-        "sessions",
-        "recovery"
-      ]
-    },
-    {
-      "name": "UiNewPasswordField",
-      "purpose": "A \"choose a password\" pair: the new password, its rules as a checklist and a repeat field. Every rule says `met` or `not met` in text (never only a tick or a colour) and the checklist is linked to the field with `aria-describedby`. The mismatch message appears once the repeat field has a value. `valid` is emitted whenever the pair becomes valid or invalid; the server stays the judge of the password. `minLength` defaults to 12; `requireDigit` adds a digit rule; `confirm=false` drops the repeat field. `hint`, `name` and other attributes go to the first field. `username` (the account's name or e-mail) adds a visually hidden, read-only `autocomplete=\"username\"` input before the password, so a password manager saves the new password for that account. `meter` adds a strength hint (a `progress` plus its level in text, never colour alone); it is a rough guide, not a rule. `generate` (opt in) adds a \"Generate a password\" button: it fills both fields with a random password (`generatePassword`: CSPRNG, at least `minLength`, never containing `username`), shows it in a labelled box with a \"Copy\" button until the user edits the field, and announces the result in a polite live region (the password itself is never announced). The rules, meter and `valid` event stay honest because the fields hold the value. `generateKind=\"passphrase\"` makes the button fill a passphrase of EFF words instead (`generatePassword` kind `passphrase`, with a digit when `requireDigit` is set); the default `random` keeps the random characters. Both fields use `autocomplete=\"new-password\"`. Texts come from `uiShellConfigKey`.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "label",
-          "type": "string",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "min-length",
-          "type": "number",
-          "default": "12",
-          "required": false
-        },
-        {
-          "name": "require-digit",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "confirm",
-          "type": "boolean",
-          "default": "true",
-          "required": false
-        },
-        {
-          "name": "username",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "meter",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "generate",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "generate-kind",
-          "type": "\"random\" | \"passphrase\"",
-          "default": "\"random\"",
-          "required": false
-        },
-        {
-          "name": "common-passwords",
-          "type": "readonly string[]",
-          "default": "(computed)",
-          "required": false
-        },
-        {
-          "name": "model-value",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        },
-        {
-          "name": "repeat",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        }
-      ],
-      "emits": [
-        "valid",
-        "update:modelValue",
-        "update:repeat"
-      ],
-      "slots": []
-    },
-    {
       "name": "UiChangePasswordForm",
       "purpose": "A change-password form: the current password, then `UiNewPasswordField` (rules and repeat), in one explicit-save `UiSettingsCard`. `change` is the app's call: resolve and the card says \"Saved\", the fields are cleared and `changed` is emitted; reject and `errorText(error)` is shown as an alert with the fields kept. With no current password, or a new one that breaks the rules or differs from its repeat, `change` is not called and the form says why. The server stays the judge of both passwords. `username`, `minLength`, `requireDigit`, `generate`, `meter` and `commonPasswords` go to the new password field; `title` replaces the card's title. Texts come from `uiShellConfigKey` and `uiPageConfigKey`.",
       "useInsteadOf": [],
@@ -3380,77 +2888,6 @@
       "emits": [
         "changed"
       ],
-      "slots": []
-    },
-    {
-      "name": "UiTotpSetup",
-      "purpose": "The authenticator step of a sign-up: the QR code, the secret to type by hand and the 6-digit code field. The page owns the call: this form only collects the code (`v-model:code`) and emits `submit` once it is six digits. The QR is the server's SVG text shown as an `<img>` data URI (an image never runs scripts and the text is never put into the page as HTML) on a white quiet zone in every theme. `busy` disables the button and marks the form `aria-busy`; `error` shows under the code. `bare` leaves out the `<form>` and the button (a plain `div` with the QR, the secret and the code field), so it can sit inside a host form such as `UiAuthCard` or `UiFormDialog`: that form's own submit button sends it, and `v-model:code` still holds the code (the field is named `otp`). Texts come from `uiShellConfigKey`.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "qr-svg",
-          "type": "string",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "secret",
-          "type": "string",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "busy",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "error",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "bare",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "code",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        }
-      ],
-      "emits": [
-        "submit",
-        "update:code"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiServerOlderNotice",
-      "purpose": "Tells the user that the server speaks an older API than this page was written for, so a missing feature is not a bug of the page: ask for a server update. A newer server is fine and shows nothing. Pass the server's `apiRevision` (`undefined` while unknown shows nothing) and the page's own. The region is always in the page (role=status), so the text is announced when it appears; it has no timeout and no button. Texts come from `uiShellConfigKey`.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "server-revision",
-          "type": "number | undefined",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "page-revision",
-          "type": "number",
-          "default": "",
-          "required": true
-        }
-      ],
-      "emits": [],
       "slots": []
     },
     {
@@ -3799,8 +3236,8 @@
         },
         {
           "name": "invalid-text",
-          "type": "string",
-          "default": "\"Enter a time such as 21:05\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
@@ -3829,7 +3266,7 @@
     },
     {
       "name": "UiDateTimeField",
-      "purpose": "A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `\"\"` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle=\"native\"` keeps one browser `<input type=\"datetime-local\">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step`, `name`, `required` and `disabled` go to the native input only. `rules` (they get the combined value, `\"\"` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.",
+      "purpose": "A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `\"\"` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle=\"native\"` keeps one browser `<input type=\"datetime-local\">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step` and `name` go to the native input only; `disabled` and `required` also reach both parts of the split field. `rules` (they get the combined value, `\"\"` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -3949,6 +3386,694 @@
         }
       ],
       "emits": [],
+      "slots": []
+    },
+    {
+      "name": "UiCredentialList",
+      "purpose": "The person's passkeys: name, when it was added and last used, Rename (inline, Enter saves, Esc cancels, focus goes back to the Rename button) and Remove. It never calls an API: it emits `rename` (id, new name) and `remove` (id) and the app does the work (ask first with `useConfirm`, and re-check on the server). `other-methods` is how many other ways in the person has (a password, SSO, ...): when the last passkey is the only way in, its Remove button is disabled and the reason is written next to it (not only a greyed button). One passkey with another way in gets a hint to add a second. `methods` adds rows for other sign-in methods (an authenticator app): a set-up one (`created` set; `true` when the date is unknown, then the row says \"Set up\" and no date) offers Remove (`remove-method`), one not set up offers Set up (`setup-method`); a method counts as a way in unless `wayIn` is `false`, and the same last-way-in rule applies to it and to the passkeys. `renamable` (default `true`) set to `false` leaves Rename out for an app that cannot rename; a credential's optional `detail` is shown as a line under its name. `busy` disables the buttons; `error` shows in an alert. Texts come from `uiShellConfigKey` (`cred*`).",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "credentials",
+          "type": "readonly UiCredential[]",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "methods",
+          "type": "readonly UiMethod[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "other-methods",
+          "type": "number",
+          "default": "0",
+          "required": false
+        },
+        {
+          "name": "renamable",
+          "type": "boolean",
+          "default": "true",
+          "required": false
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "rename",
+        "remove",
+        "removeMethod",
+        "setupMethod"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiPasskeyEnrolButton",
+      "purpose": "\"Add a passkey\": an optional name field (so the list can tell devices apart) and a button. It emits `enrol` with the trimmed name and never runs the browser ceremony itself. It feature-detects `PublicKeyCredential` and its JSON helpers (and a secure address and, with `rp-id`, the relying-party id): when passkeys cannot work the button is disabled and the reason is written under it instead of hiding the control. `problem` overrides the detection; `env` replaces the browser lookup (tests, SSR). `status` (\"waiting\" while the browser prompt is open, \"cancelled\" after a cancel or timeout; the app sets it from the ceremony) writes that state under the button. Texts come from `uiShellConfigKey` (`cred*`).",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "rp-id",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "with-name",
+          "type": "boolean",
+          "default": "true",
+          "required": false
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "problem",
+          "type": "PasskeyProblem | null | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "env",
+          "type": "PasskeyEnvironment | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "PasskeyStatus | null | undefined",
+          "default": "null",
+          "required": false
+        }
+      ],
+      "emits": [
+        "enrol"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiPasskeySignInButton",
+      "purpose": "\"Sign in with a passkey\": one button that emits `sign-in`; the app runs the ceremony. Same feature detection as `UiPasskeyEnrolButton`: when passkeys cannot work the button is disabled and the reason is written under it, so the person is never left wondering where the option went. `status` (\"waiting\" while the browser prompt is open, \"cancelled\" after a cancel or timeout; the app sets it from the ceremony) writes that state under the button. Texts come from `uiShellConfigKey` (`credSignIn`, ...).",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "rp-id",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "problem",
+          "type": "PasskeyProblem | null | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "env",
+          "type": "PasskeyEnvironment | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "PasskeyStatus | null | undefined",
+          "default": "null",
+          "required": false
+        }
+      ],
+      "emits": [
+        "sign-in"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiPasskeyReason",
+      "purpose": "The passkey reason line alone, for an app that keeps its own control (a submit button in a `UiAuthCard` form, a Vuetify button): the default slot gets `{ blocked, describedBy }`, so the app disables its control and points `aria-describedby` at the line that says why passkeys cannot work (same detection and texts as `UiPasskeySignInButton`). `status` writes \"waiting\" or \"cancelled\" in the same place. The component adds no button and no handler, so Enter in the parent form still submits it.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "rp-id",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "problem",
+          "type": "PasskeyProblem | null | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "env",
+          "type": "PasskeyEnvironment | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "PasskeyStatus | null | undefined",
+          "default": "null",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": [
+        "default"
+      ]
+    },
+    {
+      "name": "UiStepUpDialog",
+      "purpose": "A fresh proof before a sensitive change: choose password, authenticator code or passkey (only the `methods` the person has) and confirm. It calls no API: it emits `password` (the text), `totp` (6 digits) or `passkey`, and the app proves it, then closes the dialog (`v-model`) or sets `error`. Built on `UiFormDialog`: Enter or Ctrl+Enter submits, Esc and Cancel close (not while `busy`), the focus starts in the field. The secret is cleared on close and after each submit. The passkey method is feature-detected like `UiPasskeySignInButton`; when it cannot work it stays listed, disabled, with the reason. Texts come from `uiShellConfigKey` (`credStep*`, `credMethod*`).",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "methods",
+          "type": "readonly StepUpMethod[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "rp-id",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "problem",
+          "type": "PasskeyProblem | null | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "env",
+          "type": "PasskeyEnvironment | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": "\"step-up\"",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "boolean",
+          "default": "false",
+          "required": true
+        }
+      ],
+      "emits": [
+        "password",
+        "totp",
+        "passkey",
+        "update:modelValue"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiReadinessNotice",
+      "purpose": "Says why a sign-in method (passkeys, SSO, e-mail codes) is not ready, in the words of the app: a list of `reasons` such as \"The public address is not set\" or \"The secrets key is missing\". Nothing is shown for an empty list. It is a polite status with a text title (not colour alone); the status region stays in the page while the list is empty, so a list that fills later is announced (some screen readers skip a region inserted with its text); the app maps its readiness codes to sentences. `title` replaces \"Not ready yet\". Texts come from `uiShellConfigKey` (`credReadinessTitle`).",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "reasons",
+          "type": "readonly string[]",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": []
+    },
+    {
+      "name": "UiSecondFactorBanner",
+      "purpose": "The notice of a required second factor. With `deadline` (the day the grace period ends) it is a warning that names the day and has a button that emits `enrol` (the app opens its account page). With `mustEnrol` (the grace period is over and the session is limited) it is an error saying only the account page opens until a second factor is added; it wins over a deadline. Nothing when neither applies. Texts come from `uiShellConfigKey` (`factor*`).",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "deadline",
+          "type": "Date | string | null | undefined",
+          "default": "null",
+          "required": false
+        },
+        {
+          "name": "must-enrol",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "enrol"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiSignInMethodSwitch",
+      "purpose": "Picks which second factor to use at sign-in: a radio group (a `<fieldset>` with a legend, native radios, so the arrow keys move between them) of `methods` in their order, bound with `v-model`. With one method or none it renders nothing: the app shows that method's form. The app renders the chosen method's form itself. Texts come from `uiShellConfigKey` (`factorMethod`, `factorPasskey`, `factorTotp`, `factorRecovery`); `legend` overrides the legend.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "methods",
+          "type": "readonly SignInFactor[]",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "legend",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "any",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiRecoveryCodes",
+      "purpose": "One-time recovery codes: the list, \"Copy the codes\" and \"Download the codes\" (a text file). They are shown once, so both ways out are real buttons (at least 44 px) with a polite status, and the codes are selectable by hand as the last resort. `title` heads the downloaded file; `filename` defaults to `recovery-codes.txt`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "codes",
+          "type": "readonly string[]",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "filename",
+          "type": "string",
+          "default": "\"recovery-codes.txt\"",
+          "required": false
+        }
+      ],
+      "emits": [
+        "copied",
+        "downloaded"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiSecurityPanel",
+      "purpose": "The account-security section of a settings page, laid out as three `UiSettingsCard`s in this order: sign-in factors (`UiCredentialList`), signed-in devices (a sessions list) and recovery codes (`UiRecoveryCodes`); the second-factor banner shows above them when `deadline` or `must-enrol` is set. It takes data as props and never fetches: `credentials`, `methods` and `other-methods` go to the factor list (same rules as `UiCredentialList`), `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen). A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`, `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol` (the banner's button). `renamable` (default `true`) goes to the factor list and hides Rename when `false`; `recovery-codes-left` (a number) shows \"Unused recovery codes: N\" in the recovery card without the codes themselves (leave it out to show nothing); `revoke-others` is emitted by a \"Sign out all other devices\" button under the sessions list, which appears when at least one session is not the current one. `show-sessions` (default `true`) set to `false` leaves the devices card out for an app without a sessions API. Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its title stay). `busy` disables the buttons; `error` shows in an alert under the banner. Texts come from `uiShellConfigKey` (`sec*`).",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "credentials",
+          "type": "readonly UiCredential[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "methods",
+          "type": "readonly UiMethod[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "other-methods",
+          "type": "number",
+          "default": "0",
+          "required": false
+        },
+        {
+          "name": "renamable",
+          "type": "boolean",
+          "default": "true",
+          "required": false
+        },
+        {
+          "name": "show-sessions",
+          "type": "boolean",
+          "default": "true",
+          "required": false
+        },
+        {
+          "name": "sessions",
+          "type": "readonly UiSession[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "recovery-codes",
+          "type": "readonly string[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "recovery-codes-left",
+          "type": "number | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "deadline",
+          "type": "Date | string | null | undefined",
+          "default": "null",
+          "required": false
+        },
+        {
+          "name": "must-enrol",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "rename",
+        "remove",
+        "removeMethod",
+        "setupMethod",
+        "revokeSession",
+        "revokeOthers",
+        "generateCodes",
+        "copied",
+        "downloaded",
+        "enrol"
+      ],
+      "slots": [
+        "factors",
+        "sessions",
+        "recovery"
+      ]
+    },
+    {
+      "name": "UiNewPasswordField",
+      "purpose": "A \"choose a password\" pair: the new password, its rules as a checklist and a repeat field. Every rule says `met` or `not met` in text (never only a tick or a colour) and the checklist is linked to the field with `aria-describedby`. The mismatch message appears once the repeat field has a value. `valid` is emitted whenever the pair becomes valid or invalid; the server stays the judge of the password. `minLength` defaults to 12; `requireDigit` adds a digit rule; `confirm=false` drops the repeat field. `hint`, `name` and other attributes go to the first field. `username` (the account's name or e-mail) adds a visually hidden, read-only `autocomplete=\"username\"` input before the password, so a password manager saves the new password for that account. `meter` adds a strength hint (a `progress` plus its level in text, never colour alone); it is a rough guide, not a rule. `generate` (opt in) adds a \"Generate a password\" button: it fills both fields with a random password (`generatePassword`: CSPRNG, at least `minLength`, never containing `username`), shows it in a labelled box with a \"Copy\" button until the user edits the field, and announces the result in a polite live region (the password itself is never announced). The rules, meter and `valid` event stay honest because the fields hold the value. `generateKind=\"passphrase\"` makes the button fill a passphrase of EFF words instead (`generatePassword` kind `passphrase`, with a digit when `requireDigit` is set); the default `random` keeps the random characters. Both fields use `autocomplete=\"new-password\"`. Texts come from `uiShellConfigKey`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "min-length",
+          "type": "number",
+          "default": "12",
+          "required": false
+        },
+        {
+          "name": "require-digit",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "confirm",
+          "type": "boolean",
+          "default": "true",
+          "required": false
+        },
+        {
+          "name": "username",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "meter",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "generate",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "generate-kind",
+          "type": "\"random\" | \"passphrase\"",
+          "default": "\"random\"",
+          "required": false
+        },
+        {
+          "name": "common-passwords",
+          "type": "readonly string[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "repeat",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        }
+      ],
+      "emits": [
+        "valid",
+        "update:modelValue",
+        "update:repeat"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiTotpSetup",
+      "purpose": "The authenticator step of a sign-up: the QR code, the secret to type by hand and the 6-digit code field. The page owns the call: this form only collects the code (`v-model:code`) and emits `submit` once it is six digits. The QR is the server's SVG text shown as an `<img>` data URI (an image never runs scripts and the text is never put into the page as HTML) on a white quiet zone in every theme. `busy` disables the button and marks the form `aria-busy`; `error` shows under the code. `bare` leaves out the `<form>` and the button (a plain `div` with the QR, the secret and the code field), so it can sit inside a host form such as `UiAuthCard` or `UiFormDialog`: that form's own submit button sends it, and `v-model:code` still holds the code (the field is named `otp`). Texts come from `uiShellConfigKey`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "qr-svg",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "secret",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "bare",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        }
+      ],
+      "emits": [
+        "submit",
+        "update:code"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiServerOlderNotice",
+      "purpose": "Tells the user that the server speaks an older API than this page was written for, so a missing feature is not a bug of the page: ask for a server update. A newer server is fine and shows nothing. Pass the server's `apiRevision` (`undefined` while unknown shows nothing) and the page's own. The region is always in the page (role=status), so the text is announced when it appears; it has no timeout and no button. Texts come from `uiShellConfigKey`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "server-revision",
+          "type": "number | undefined",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "page-revision",
+          "type": "number",
+          "default": "",
+          "required": true
+        }
+      ],
+      "emits": [],
+      "slots": []
+    },
+    {
+      "name": "UiTotpReplaceDialog",
+      "purpose": "A dialog to replace the authenticator app in one step without removing the existing one first: it shows the new QR code, the secret to type by hand and the 6-digit code field (`UiTotpSetup` in `bare` mode) inside `UiFormDialog`, and tells the person their current authenticator keeps working until the new code is confirmed. It calls no API: it emits `submit` with the 6-digit code (`v-model:code`), and `cancel` once on Cancel, Esc or close so the app can drop the parked secret. Texts come from `uiShellConfigKey` (`totpReplace*`, `totp*`).",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "qr-svg",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "secret",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": "\"totp-replace\"",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "boolean",
+          "default": "false",
+          "required": true
+        },
+        {
+          "name": "code",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        }
+      ],
+      "emits": [
+        "submit",
+        "cancel",
+        "update:modelValue",
+        "update:code"
+      ],
       "slots": []
     },
     {
@@ -4778,6 +4903,12 @@
           "required": false
         },
         {
+          "name": "time-zone",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
           "name": "model-value",
           "type": "boolean",
           "default": "false",
@@ -4874,6 +5005,12 @@
         },
         {
           "name": "app-id",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "time-zone",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -4997,7 +5134,7 @@
     },
     {
       "name": "UiLogoLoader",
-      "purpose": "An animated loader around the app's own logo: put the SVG (or any image) in the default slot. It pulses and turns a faint ring; with `prefers-reduced-motion` it stays still and only the label tells. `label` is announced (role=status); `size` is the logo box in CSS length.",
+      "purpose": "An animated loader around the app's own logo: put the SVG (or any image) in the default slot. It pulses and turns a faint ring; with `prefers-reduced-motion` it stays still and only the label tells. `label` is announced (role=status): the region is inserted empty and the label is filled in right after mount, because a screen reader may skip a live region inserted together with its text (a loader is usually mounted by a `v-if`); `size` is the logo box in CSS length.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -5037,7 +5174,7 @@
     },
     {
       "name": "UiToastHistory",
-      "purpose": "A \"Notifications\" button that opens a popover with the last toasts (`history` of `useToasts()`, or a private `createToasts()` passed as `toasts`), newest first, so a user who missed one can read it again. Each line names its kind in words, shows the message, how long ago it was shown and how often it repeated; a Clear button empties the history. Escape closes the popover and returns focus to the button. Place it in a toolbar or the app bar, next to the `UiToastHost` that shows the live toasts.",
+      "purpose": "A \"Notifications\" button that opens a popover with the last toasts (`history` of `useToasts()`, or a private `createToasts()` passed as `toasts`), newest first, so a user who missed one can read it again. Each line names its kind in words, shows the message, how long ago it was shown and how often it repeated; a Clear button empties the history. Escape closes the popover and returns focus to the button. Place it in a toolbar or the app bar, next to the `UiToastHost` that shows the live toasts. With `icon` the button is a bell without text (its name stays for screen readers and as the tooltip), for a narrow app bar. Below 600 px the popover spans the screen.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -5046,6 +5183,12 @@
           "type": "Toasts | undefined",
           "default": "",
           "required": false
+        },
+        {
+          "name": "icon",
+          "type": "boolean | undefined",
+          "default": "false",
+          "required": false
         }
       ],
       "emits": [],
@@ -5053,7 +5196,7 @@
     },
     {
       "name": "UiStatusBar",
-      "purpose": "A row of \"label: value\" items that says what the app is doing (Connection: online, Sync: retrying in 5 s), each with a tone icon (busy spins unless reduced motion is asked for; ok, warning, error and neutral have different shapes). It wraps on a narrow screen, and a long value is cut with an ellipsis but kept whole in its title and accessible text. Two visually hidden live regions exist from the first render: `role=status` reads `announcement` politely and `role=alert` reads `alert` at once, so change those props to speak. The `end` slot holds actions (an \"Activity (2 errors)\" button that opens `UiActivityLog`). Where it sits is up to the app: for a bar pinned to the bottom put it in a wrapper with `position: sticky; bottom: 0` (or the last row of a grid layout).",
+      "purpose": "A row of \"label: value\" items that says what the app is doing (Connection: online, Sync: retrying in 5 s), each with a tone icon (busy spins unless reduced motion is asked for; ok, warning, error and neutral have different shapes). It wraps on a narrow screen, and a long value wraps too (`overflow-wrap: anywhere`, never cut with an ellipsis) and is also kept whole in its title. Two visually hidden live regions exist from the first render: `role=status` reads `announcement` politely and `role=alert` reads `alert` at once, so change those props to speak. The `end` slot holds actions (an \"Activity (2 errors)\" button that opens `UiActivityLog`). Where it sits is up to the app: for a bar pinned to the bottom put it in a wrapper with `position: sticky; bottom: 0` (or the last row of a grid layout).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -5127,7 +5270,7 @@
     },
     {
       "name": "UiErrorPage",
-      "purpose": "A full-page state for `kind`: \"not-found\", \"offline\", \"error\" or \"forbidden\", each with a title and a text in plain words (override with `title` and `text`). Actions: `retry` (default for offline and error) and `home` (default for not-found, forbidden and error) emit `retry` / `home`; `actions` picks them, the `actions` slot replaces the buttons (or add to them) and the `illustration` slot holds a decorative picture. `\"report\"` in `actions` adds a \"Report\" button (emits `report`; the app opens `UiProblemReport` with this error ticked); it is never a default. `headingLevel` sets the title's `h` level (1).",
+      "purpose": "A full-page state for `kind`: \"not-found\", \"offline\", \"error\" or \"forbidden\", each with a title and a text in plain words (override with `title` and `text`). Actions: `retry` (default for offline and error) and `home` (default for not-found, forbidden and error) emit `retry` / `home`; `actions` picks them (`[]` shows none), the `actions` slot adds its content after the buttons (it does not replace them; pass `actions: []` to replace) and the `illustration` slot holds a decorative picture. `\"report\"` in `actions` adds a \"Report\" button (emits `report`; the app opens `UiProblemReport` with this error ticked); it is never a default. `headingLevel` sets the title's `h` level (1).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -5189,6 +5332,231 @@
       "slots": [
         "default"
       ]
+    },
+    {
+      "name": "UiBanner",
+      "purpose": "A notice with a tone (info, warning, error), an optional title, text in the default slot and an action in the `action` slot. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info is `role=\"status\"`, warning and error are `role=\"alert\"`. The Dismiss text comes from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a banner that appears later is announced (some screen readers skip a region inserted with its text).",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "tone",
+          "type": "\"info\" | \"warning\" | \"error\"",
+          "default": "\"info\"",
+          "required": false
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "persist-key",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "expires",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "storage",
+          "type": "KeyValueStorage | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "now",
+          "type": "Date | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "dismiss"
+      ],
+      "slots": [
+        "default",
+        "action"
+      ]
+    },
+    {
+      "name": "UiStaleTabNotice",
+      "purpose": "Tells the user that this tab shows data older than the server's, with a Refresh button. It never fetches: the app decides `stale` (a version header, a push message) and reloads on `refresh`. A polite `role=\"status\"` region stays in the page while the notice is hidden, so it is announced when it appears. Dismiss hides it for the current stale cycle; it returns when `stale` goes false and true again. `message`, `refreshLabel` and `dismissLabel` replace the texts, which come from `uiShellConfigKey` (`staleTabMessage`, `refresh`, `bannerDismiss`). It animates nothing and paints no tint, so reduced motion and forced colours need no extra rule.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "stale",
+          "type": "boolean",
+          "default": "false",
+          "required": true
+        },
+        {
+          "name": "message",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "refresh-label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "dismiss-label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "refresh",
+        "dismiss"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiRefreshButton",
+      "purpose": "A screen's \"Refresh\" button with an auto-refresh choice beside it (off, every minute, 10 minutes, hour). `storageKey` names the screen: the choice is remembered per screen in this browser. `loading` sets `aria-busy`, disables the button and pauses the timer, so requests never stack. The select is a native one: keyboard and phone pickers for free. `updatedAt` (a date, timestamp or ISO string) adds \"Updated 5 minutes ago\" in a `<time>` whose `title` is the full date and time; it ages by itself. `refreshOnVisible` refreshes once when a hidden tab is shown again; `storageName` is the whole localStorage key of the choice. `v-model` is the interval in seconds (0 is off): with it the component only shows and changes the value, and the app does the polling (`useList`'s `autoRefresh` ref, which is part of a saved view, or `useAutoRefresh`); without it the component polls itself and remembers the choice. A refresh the user starts is announced politely as \"Updated 12:41\" (never on a timer tick). The `icon` slot puts an icon before the label; with `compact` the label becomes the button's `aria-label` and `title` and only the icon shows (the icon slot is then needed, and the 44 px target stays).",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "storage-key",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "updated-at",
+          "type": "Date | string | number | null | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "refresh-on-visible",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "storage-name",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "number | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "refresh",
+        "update:modelValue"
+      ],
+      "slots": [
+        "icon"
+      ]
+    },
+    {
+      "name": "UiErrorSnack",
+      "purpose": "One error message pinned to the bottom of the screen. It stays until it is closed: a timed message can vanish before a screen reader or a slow reader gets to it. `v-model` is the message; an empty string hides it, and the Close button (at least 44 px) sets it back to `\"\"`. It is an `alert`, so it is announced at once. Customize with `--ui-snack-bg` and `--ui-snack-fg`. For messages that may expire use the toast host instead. The `alert` region stays in the page while empty, so the first message is announced too (some screen readers skip a region inserted with its text). `reportable` adds a \"Report\" button before Close that emits `report` with the message (the app opens `UiProblemReport` with that error ticked); the snack stays until the user closes it.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "reportable",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        }
+      ],
+      "emits": [
+        "report",
+        "update:modelValue"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiProblemReport",
+      "purpose": "\"Report a problem\": a dialog that prefills what a fixer needs (version, page, user, browser, viewport, language, time zone, time, and the recent `source.errors`) from `source`, and lets the user write \"What happened?\" and \"What did you expect?\", see every prefilled field in a disclosure and untick any of them; errors are tick boxes, off unless the app marks one `ticked`. Secret-looking values are redacted before they are shown. The library never posts: `submit(report)` is the app's callback (resolve `{ id?, url? }`, reject on failure; a failure keeps the dialog and the text and shows an alert). Without `submit` the dialog offers \"Copy as text\" and, with `issueUrl`, a link to a prefilled new issue (`title` and `body` query parameters; a long report is cut and the dialog says so). Show the entry button only when `problemReportAvailable({ submit, issueUrl })` is true. Emits `sent` with the `submit` result. `v-model` is open; `title` overrides the \"Report a problem\" text.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "source",
+          "type": "ProblemReportSource",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "submit",
+          "type": "((report: ProblemReport) => Promise<{ id?: string | undefined; url?: string | undefined } | undefined>) | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "issue-url",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "title",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "boolean",
+          "default": "false",
+          "required": true
+        }
+      ],
+      "emits": [
+        "sent",
+        "update:modelValue"
+      ],
+      "slots": []
     },
     {
       "name": "UiTooltip",
@@ -5321,231 +5689,6 @@
         "default",
         "link"
       ]
-    },
-    {
-      "name": "UiBanner",
-      "purpose": "A notice with a tone (info, warning, error), an optional title, text in the default slot and an action in the `action` slot. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info is `role=\"status\"`, warning and error are `role=\"alert\"`. The Dismiss text comes from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a banner that appears later is announced (some screen readers skip a region inserted with its text).",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "tone",
-          "type": "\"info\" | \"warning\" | \"error\"",
-          "default": "\"info\"",
-          "required": false
-        },
-        {
-          "name": "title",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "dismissible",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "persist-key",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "expires",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "storage",
-          "type": "KeyValueStorage | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "now",
-          "type": "Date | undefined",
-          "default": "",
-          "required": false
-        }
-      ],
-      "emits": [
-        "dismiss"
-      ],
-      "slots": [
-        "default",
-        "action"
-      ]
-    },
-    {
-      "name": "UiStaleTabNotice",
-      "purpose": "Tells the user that this tab shows data older than the server's, with a Refresh button. It never fetches: the app decides `stale` (a version header, a push message) and reloads on `refresh`. A polite `role=\"status\"` region stays in the page while the notice is hidden, so it is announced when it appears. Dismiss hides it for the current stale cycle; it returns when `stale` goes false and true again. `message`, `refreshLabel` and `dismissLabel` replace the English texts. It animates nothing and paints no tint, so reduced motion and forced colours need no extra rule.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "stale",
-          "type": "boolean",
-          "default": "false",
-          "required": true
-        },
-        {
-          "name": "message",
-          "type": "string",
-          "default": "\"This tab is out of date. Refresh to see the latest data.\"",
-          "required": false
-        },
-        {
-          "name": "refresh-label",
-          "type": "string",
-          "default": "\"Refresh\"",
-          "required": false
-        },
-        {
-          "name": "dismiss-label",
-          "type": "string",
-          "default": "\"Dismiss\"",
-          "required": false
-        }
-      ],
-      "emits": [
-        "refresh",
-        "dismiss"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiRefreshButton",
-      "purpose": "A screen's \"Refresh\" button with an auto-refresh choice beside it (off, every minute, 10 minutes, hour). `storageKey` names the screen: the choice is remembered per screen in this browser. `loading` sets `aria-busy`, disables the button and pauses the timer, so requests never stack. The select is a native one: keyboard and phone pickers for free. `updatedAt` (a date, timestamp or ISO string) adds \"Updated 5 minutes ago\", which ages by itself; `refreshOnVisible` refreshes once when a hidden tab is shown again; `storageName` is the whole localStorage key of the choice. `v-model` is the interval in seconds (0 is off): with it the component only shows and changes the value, and the app does the polling (`useList`'s `autoRefresh` ref, which is part of a saved view, or `useAutoRefresh`); without it the component polls itself and remembers the choice. A refresh the user starts is announced politely as \"Updated 12:41\" (never on a timer tick). The `icon` slot puts an icon before the label; with `compact` the label becomes the button's `aria-label` and `title` and only the icon shows (the icon slot is then needed, and the 44 px target stays).",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "loading",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "storage-key",
-          "type": "string",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "label",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "updated-at",
-          "type": "Date | string | number | null | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "refresh-on-visible",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "storage-name",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "compact",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "model-value",
-          "type": "number | undefined",
-          "default": "",
-          "required": false
-        }
-      ],
-      "emits": [
-        "refresh",
-        "update:modelValue"
-      ],
-      "slots": [
-        "icon"
-      ]
-    },
-    {
-      "name": "UiErrorSnack",
-      "purpose": "One error message pinned to the bottom of the screen. It stays until it is closed: a timed message can vanish before a screen reader or a slow reader gets to it. `v-model` is the message; an empty string hides it, and the Close button (at least 44 px) sets it back to `\"\"`. It is an `alert`, so it is announced at once. Customize with `--ui-snack-bg` and `--ui-snack-fg`. For messages that may expire use the toast host instead. The `alert` region stays in the page while empty, so the first message is announced too (some screen readers skip a region inserted with its text). `reportable` adds a \"Report\" button before Close that emits `report` with the message (the app opens `UiProblemReport` with that error ticked); the snack stays until the user closes it.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "reportable",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "model-value",
-          "type": "string",
-          "default": "\"\"",
-          "required": false
-        }
-      ],
-      "emits": [
-        "report",
-        "update:modelValue"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiProblemReport",
-      "purpose": "\"Report a problem\": a dialog that prefills what a fixer needs (version, page, user, browser, viewport, language, time zone, time, and the recent `source.errors`) from `source`, and lets the user write \"What happened?\" and \"What did you expect?\", see every prefilled field in a disclosure and untick any of them; errors are tick boxes, off unless the app marks one `ticked`. Secret-looking values are redacted before they are shown. The library never posts: `submit(report)` is the app's callback (resolve `{ id?, url? }`, reject on failure; a failure keeps the dialog and the text and shows an alert). Without `submit` the dialog offers \"Copy as text\" and, with `issueUrl`, a link to a prefilled new issue (`title` and `body` query parameters; a long report is cut and the dialog says so). Show the entry button only when `problemReportAvailable({ submit, issueUrl })` is true. Emits `sent` with the `submit` result. `v-model` is open; `title` overrides the \"Report a problem\" text.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "source",
-          "type": "ProblemReportSource",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "submit",
-          "type": "((report: ProblemReport) => Promise<{ id?: string | undefined; url?: string | undefined } | undefined>) | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "issue-url",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "title",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "model-value",
-          "type": "boolean",
-          "default": "false",
-          "required": true
-        }
-      ],
-      "emits": [
-        "sent",
-        "update:modelValue"
-      ],
-      "slots": []
     },
     {
       "name": "UiFiltersPanel",
@@ -6557,7 +6700,7 @@
     },
     {
       "name": "UiBusyOverlay",
-      "purpose": "Covers a region while it works (saving, a long request): the content under it is `inert` (no focus, no clicks) and `aria-busy`, and a visible message with a polite status tells what is going on. Use it for one region, not the whole page; the message defaults to the shell's \"Working…\" text.",
+      "purpose": "Covers a region while it works (saving, a long request): the content under it is `inert` (no focus, no clicks) and `aria-busy`, and a visible message tells what is going on. The polite `role=\"status\"` region stays in the page (empty while idle) and is filled when busy starts, so a screen reader that skips a region inserted together with its text still announces it; the visible cover is `aria-hidden` to avoid a double reading. Use it for one region, not the whole page; the message defaults to the shell's \"Working…\" text.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -6944,6 +7087,142 @@
       "slots": [
         "default"
       ]
+    },
+    {
+      "name": "UiActionButton",
+      "purpose": "A button with an optional icon (an MDI path) and a text label (the default slot). It is busy, shows a spinner and cannot be clicked again while the promise that `onClick` returns is pending, or while `busy` says so (a form's submit button): a double click never starts the work twice. `variant` is `primary` (the theme accent fill) or `danger`. `hint` names the key that does the same (`Esc`) and sets `aria-keyshortcuts`. `focus()` is exposed. Other attributes go to the button.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "icon",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "type",
+          "type": "\"button\" | \"submit\"",
+          "default": "\"button\"",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "\"primary\" | \"danger\" | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "hint",
+          "type": "\"Esc\" | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "on-click",
+          "type": "((event: MouseEvent) => unknown) | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": [
+        "default"
+      ]
+    },
+    {
+      "name": "UiIconButton",
+      "purpose": "A button that shows only its icon, for an action repeated on every row of a list. `icon` is an MDI path (24 px viewBox). `name` is the accessible name (say which row: \"Delete pattern 3\"), `tip` the short words shown on hover and focus in a `UiTooltip` (its description, so the name is not read twice); `placement` is the tooltip's, `end` by default so in a stacked list the bubble never covers the next row's button. `variant=\"danger\"` marks a destructive action. The target is 44 px. Other attributes and listeners (`onClick`, `data-*`) go to the button itself.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "icon",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "tip",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "variant",
+          "type": "\"danger\" | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "placement",
+          "type": "\"bottom\" | \"top\" | \"end\"",
+          "default": "\"end\"",
+          "required": false
+        },
+        {
+          "name": "type",
+          "type": "\"button\" | \"submit\"",
+          "default": "\"button\"",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": []
+    },
+    {
+      "name": "UiDragHandle",
+      "purpose": "The grip of a row that can be put in another place. With a pointer it is dragged: bind `useReorder().handle(index)` to it (`v-bind`) and the row with `row(index)`. Without one it is a button: Up and Down move the row one place, Home and End to the ends, and the component emits `move` with `up`, `down`, `first` or `last`; the app changes its list (`moveItem`) and the handle takes focus back when the list has been redrawn. `label` is the accessible name (name the row: \"Move pattern 3\"); `hint` is read with it (\"Press Up or Down to move\"). The target is 44 px.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "hint",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        }
+      ],
+      "emits": [
+        "move"
+      ],
+      "slots": []
     }
   ]
 }

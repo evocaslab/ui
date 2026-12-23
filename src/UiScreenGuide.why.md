@@ -24,7 +24,8 @@ requirements:
 a11y:
   pattern: Labelled region with a hide button named after the guide
   keyboard: Tab to the buttons and link; Enter or Space hides or shows
-consumers: []
+consumers:
+  - demo/examples/ScreenGuideExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: reading the stored choice during setup, reason: "a server-rendered page would then mismatch on hydration" }

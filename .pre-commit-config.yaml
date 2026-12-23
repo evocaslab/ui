@@ -11,7 +11,7 @@ default_stages: [pre-commit]
 
 repos:
 -   repo: https://github.com/astral-sh/uv-pre-commit
-    rev: e32018497cb0b7ec9adbd7af761607d0d29ed4c0  # frozen: 0.13.14
+    rev: 2eebb15a678f00f4bbce9fd2eea72aa5213b3dbd  # frozen: 0.13.15
     hooks:
     -   id: uv-lock
 
@@ -144,6 +144,13 @@ repos:
         entry: uv run --script scripts/release/check_changelog_tags.py
         language: system
         files: ^(CHANGELOG\.md|scripts/release/check_changelog_tags\.py)$
+        pass_filenames: false
+    -   id: release-version
+        # README install line, package.json version and the newest vX.Y.Z tag agree (a release in preparation passes).
+        name: release version matches README and tags
+        entry: uv run --script scripts/release/check_release_version.py
+        language: system
+        files: ^(README\.md|package\.json|scripts/release/check_release_version\.py)$
         pass_filenames: false
     -   id: gate-integrity-tests
         # Tests of check_gate_integrity.py (just q-integrity; HQ practices/review-lenses.md, "Gate integrity").

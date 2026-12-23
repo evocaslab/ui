@@ -27,7 +27,8 @@ import type { ThemePreference } from "./theme/theme";
  * Panel order: identity (avatar, name, role, email), the access summary (`access`: group chips and an "N permissions"
  * disclosure), the `account` slot, preferences (theme, language), Help (Keyboard shortcuts, About and version, Report a
  * problem: a row shows only when its event has a handler, `@shortcuts`, `@about`, `@report`; `shortcutsKeys` is the
- * hint next to the first), the build versions, the update prompt and Sign out. `placement="menu"` is for the foot of the
+ * hint next to the first), the build versions, the update prompt and Sign out. `showSignOut="false"` leaves Sign out out (an app with no session). `showName` also shows the name next to the avatar in the bar (a
+ * long name is cut with an ellipsis; the button's accessible name is the same). `placement="menu"` is for the foot of the
  * menu (`UiAppShell` `userPlacement="menu"`): the button also shows the name (not when `compact`) and the panel opens
  * upward. Texts come from `uiShellConfigKey`.
  */
@@ -50,8 +51,10 @@ const props = withDefaults(
     placement?: "bar" | "menu";
     compact?: boolean;
     shortcutsKeys?: string | undefined;
+    showSignOut?: boolean;
+    showName?: boolean;
   }>(),
-  { email: undefined, role: undefined, avatarUrl: undefined, locales: undefined, themeSwitch: true, page: undefined, server: undefined, api: undefined, updateAvailable: false, updateVersion: undefined, beforeReload: undefined, signOutLabel: undefined, access: undefined, placement: "bar", compact: false, shortcutsKeys: undefined },
+  { email: undefined, role: undefined, avatarUrl: undefined, locales: undefined, themeSwitch: true, page: undefined, server: undefined, api: undefined, updateAvailable: false, updateVersion: undefined, beforeReload: undefined, signOutLabel: undefined, access: undefined, placement: "bar", compact: false, shortcutsKeys: undefined, showSignOut: true, showName: false },
 );
 const theme = defineModel<ThemePreference>("theme", { default: "system" });
 const locale = defineModel<string>("locale", { default: "" });
@@ -73,6 +76,8 @@ const open = ref(false);
 const root = ref<HTMLElement | null>(null);
 const button = ref<HTMLButtonElement | null>(null);
 
+// The name beside the avatar: always in the menu foot (unless compact), in the bar only when asked.
+const showLabel = computed(() => (props.placement === "menu" && !props.compact) || (props.placement === "bar" && props.showName));
 const initials = computed(
   () =>
     props.name
@@ -130,14 +135,13 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointer));
 </script>
 
 <template>
-  <div ref="root" class="ui-usermenu" :class="`ui-usermenu--${placement}`" @keydown="onKey" @focusout="onFocusOut">
+  <div ref="root" class="ui-usermenu" :class="[`ui-usermenu--${placement}`, { 'ui-usermenu--named': showLabel }]" @keydown="onKey" @focusout="onFocusOut">
     <button
       ref="button"
       type="button"
       class="ui-usermenu__button"
       :aria-expanded="open"
       :aria-controls="panelId"
-      aria-haspopup="dialog"
       @click="open = !open"
     >
       <img
@@ -150,7 +154,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointer));
       />
       <span v-else class="ui-usermenu__avatar ui-usermenu__initials" aria-hidden="true">{{ initials }}</span>
       <span v-if="updateAvailable" class="ui-usermenu__dot" aria-hidden="true" />
-      <span v-if="placement === 'menu' && !compact" class="ui-usermenu__label" aria-hidden="true">{{ name }}</span>
+      <span v-if="showLabel" class="ui-usermenu__label" aria-hidden="true">{{ name }}</span>
       <span class="ui-sr">{{ name }}<template v-if="updateAvailable">, {{ text.userMenuUpdate }}</template></span>
     </button>
     <div v-show="open" :id="panelId" class="ui-usermenu__panel" role="group" :aria-label="text.userMenu">
@@ -187,7 +191,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointer));
       <div v-if="updateAvailable" class="ui-usermenu__section">
         <UiUpdatePrompt :available="updateAvailable" :version="updateVersion" :before-reload="beforeReload" @reload="emit('reload')" />
       </div>
-      <div class="ui-usermenu__section"><button type="button" class="ui-btn ui-usermenu__signout" @click="signOut">{{ signOutLabel ?? text.signOut }}</button></div>
+      <div v-if="showSignOut" class="ui-usermenu__section"><button type="button" class="ui-btn ui-usermenu__signout" @click="signOut">{{ signOutLabel ?? text.signOut }}</button></div>
       <div v-if="$slots['footer']" class="ui-usermenu__section"><slot name="footer" /></div>
     </div>
   </div>

@@ -17,7 +17,7 @@ import { useShellText } from "./shell/shellText";
  * current entry opens; with `persistKey` each is remembered); `initialOpen: "current"` starts with only that group open
  * (a remembered choice wins; a new current page opens its group and folds none; a group the user closed stays closed
  * until the current page leaves it and comes back). `collapsed` is the icon rail: labels stay for assistive
- * tech and as the tooltip. An item may have one level of `items` (children): the link keeps navigating and a button
+ * tech and as the tooltip. An entry's `description` is its tooltip (in the rail "Label: description") and its accessible description. An item may have one level of `items` (children): the link keeps navigating and a button
  * beside it opens the children (disclosure links, not an ARIA menu); the parent of the current child opens.
  * Counts roll up: a closed group, a parent with closed children and every group in the rail show the sum of the
  * counts inside (capped `99+`, a dot when only dots are inside); the full number is in the accessible name, there is
@@ -102,6 +102,12 @@ function groupName(group: NavGroup): string {
   return mark === undefined ? group.label : `${group.label}, ${mark.name}`;
 }
 const childrenId = (item: NavItem): string => `${uid}-${item.id}`;
+const descId = (entry: NavChild): string => `${uid}-d-${entry.id}`;
+/** The tooltip: the description (with the label in the rail, where it is the only text), else the label in the rail. */
+function tip(entry: NavChild, withLabel: boolean): string | undefined {
+  if (entry.description === undefined) return withLabel ? entry.label : undefined;
+  return withLabel ? `${entry.label}: ${entry.description}` : entry.description;
+}
 
 function onClick(event: MouseEvent, item: NavChild): void {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -189,7 +195,7 @@ function onKey(event: KeyboardEvent): void {
 
 <template>
   <nav ref="root" class="ui-nav" :class="{ 'ui-nav--collapsed': collapsed }" :aria-label="label" @keydown="onKey" @focusin="onFocusIn">
-    <section v-for="group in shown" :key="group.id" class="ui-nav__group" :aria-label="flat ? groupName(group) : undefined">
+    <section v-for="group in shown" :key="group.id" class="ui-nav__group" :aria-label="flat || collapsed ? groupName(group) : undefined">
       <div v-if="collapsed && (group.icon !== undefined || groupMark(group) !== undefined)" class="ui-nav__group-mark" :title="group.label" aria-hidden="true">
         <slot name="group-icon" :group="group" />
         <span v-if="groupMark(group)" class="ui-nav__badge" :class="{ 'ui-nav__badge--dot': groupMark(group)?.kind === 'dot' }"><span aria-hidden="true">{{ groupMark(group)?.text }}</span></span>
@@ -216,8 +222,9 @@ function onKey(event: KeyboardEvent): void {
                 <a
                   class="ui-nav__link"
                   :href="item.to"
-                  :title="collapsed ? item.label : undefined"
+                  :title="tip(item, collapsed)"
                   :aria-current="current === item.id ? 'page' : undefined"
+                  :aria-describedby="item.description === undefined ? undefined : descId(item)"
                   @click="onClick($event, item)"
                 >
                   <slot name="icon" :item="item" />
@@ -228,6 +235,7 @@ function onKey(event: KeyboardEvent): void {
                       <span class="ui-nav__sr">, {{ itemMark(item)?.name }}</span>
                     </span>
                   </template>
+                  <span v-if="item.description !== undefined" :id="descId(item)" class="ui-nav__sr">{{ item.description }}</span>
                 </a>
               </slot>
               <button
@@ -245,7 +253,7 @@ function onKey(event: KeyboardEvent): void {
             <ul v-if="item.items && !collapsed" :id="childrenId(item)" class="ui-nav__list ui-nav__list--children" :hidden="openItems[item.id] !== true">
               <li v-for="child in item.items" :key="child.id">
                 <slot name="link" :item="child" :current="current === child.id" :href="child.to">
-                  <a class="ui-nav__link" :href="child.to" :aria-current="current === child.id ? 'page' : undefined" @click="onClick($event, child)">
+                  <a class="ui-nav__link" :href="child.to" :title="tip(child, false)" :aria-current="current === child.id ? 'page' : undefined" :aria-describedby="child.description === undefined ? undefined : descId(child)" @click="onClick($event, child)">
                     <slot name="icon" :item="child" />
                     <span class="ui-nav__label">{{ child.label }}</span>
                     <template v-if="ownMark(child)">
@@ -254,6 +262,7 @@ function onKey(event: KeyboardEvent): void {
                         <span class="ui-nav__sr">, {{ ownMark(child)?.name }}</span>
                       </span>
                     </template>
+                    <span v-if="child.description !== undefined" :id="descId(child)" class="ui-nav__sr">{{ child.description }}</span>
                   </a>
                 </slot>
               </li>

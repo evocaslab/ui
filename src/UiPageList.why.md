@@ -24,7 +24,8 @@ requirements:
 a11y:
   pattern: Page heading with a status region while loading and an alert on error
   keyboard: Native controls in reading order; Enter or Space presses Try again
-consumers: []
+consumers:
+  - demo/examples/PageTemplatesExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: the template fetching or filtering the data, reason: "templates are layout and states only; the list engine and the data stay in the app" }

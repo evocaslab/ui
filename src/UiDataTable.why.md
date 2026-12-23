@@ -24,7 +24,8 @@ requirements:
 a11y:
   pattern: Native table with a caption, column headers and aria-sort on sortable ones
   keyboard: Tab reaches the sort buttons, checkboxes and clickable rows; Enter or Space on a focused row opens it
-consumers: ["a consumer app"]
+consumers:
+  - demo/examples/ListHelpersExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

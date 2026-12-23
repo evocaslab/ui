@@ -31,9 +31,11 @@ const accept = () => Promise.resolve();
   <p role="status">{{ out }}</p>
 
   <h2>The pieces on their own</h2>
-  <button type="button" class="ui-btn" @click="part = 'totp'">Authenticator</button>
-  <button type="button" class="ui-btn" @click="part = 'passkey'">Passkey</button>
-  <button type="button" class="ui-btn" @click="part = 'codes'">Recovery codes</button>
+  <p style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+    <button type="button" class="ui-btn" @click="part = 'totp'">Authenticator</button>
+    <button type="button" class="ui-btn" @click="part = 'passkey'">Passkey</button>
+    <button type="button" class="ui-btn" @click="part = 'codes'">Recovery codes</button>
+  </p>
   <UiTotpEnrol v-if="part === 'totp'" :start="secret" :confirm="accept" :error-text="errorText" @enrolled="out = 'Enrolled.'" />
   <UiPasskeyEnrol v-else-if="part === 'passkey'" :options="options" :register="accept" :error-text="errorText" />
   <UiRecoveryCodesStep v-else-if="part === 'codes'" :codes="codes" level="h2" @done="part = undefined" />

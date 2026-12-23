@@ -37,6 +37,14 @@ export async function openStyled(page: Page, url: string): Promise<void> {
   );
 }
 
+/** Waits for the shell's width transitions to end, so a box is measured where it settles, not on the way. */
+export async function shellSettled(page: Page): Promise<void> {
+  await page.locator(".ui-shell").first().evaluate(async (shell) => {
+    const running = shell.getAnimations({ subtree: true }).filter((animation) => animation instanceof CSSTransition);
+    await Promise.allSettled(running.map((animation) => animation.finished));
+  });
+}
+
 /** Vuetify's default dark `background` (#121212), which the demo does not override. */
 const DARK_BACKGROUND = "rgb(18, 18, 18)";
 

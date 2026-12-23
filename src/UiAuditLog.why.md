@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: Labelled region with a table, disclosure rows and facet toggle buttons
   keyboard: Tab through search, filters and rows; Enter or Space opens details; j and k move between rows in the table
-consumers: []
+consumers:
+  - demo/examples/AuditLogExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []

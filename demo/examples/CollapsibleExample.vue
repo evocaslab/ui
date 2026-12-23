@@ -12,7 +12,7 @@ const added = ref(0);
   <UiCollapsible>
     <template #title>Plain section</template>
     The body stays mounted while collapsed, so typed values survive.
-    <label>Name <input name="name" /></label>
+    <label>Name <input class="demo-input" name="name" /></label>
   </UiCollapsible>
 
   <!-- Variants: card (bordered, tinted header) and link (text-style trigger) -->
@@ -25,6 +25,24 @@ const added = ref(0);
     <template #actions><button type="button" @click="added += 1">Add item</button></template>
     Items added: {{ added }}
   </UiCollapsible>
+
+  <!-- Concentric corners: the inner radius follows the card's padding and stops at --ui-inner-radius-min -->
+  <div
+    v-for="padding in ['0.25rem', '1.5rem']"
+    :key="padding"
+    :style="{ '--ui-card-padding': padding, padding, border: '1px solid currentColor', borderRadius: 'var(--ui-card-radius, 8px)' }"
+  >
+    <div
+      :style="{
+        padding: '0.5rem',
+        background: 'color-mix(in srgb, currentColor 12%, transparent)',
+        borderRadius:
+          'max(var(--ui-inner-radius-min, 0.25rem), calc(var(--ui-card-radius, 8px) - var(--ui-card-padding) - var(--ui-card-border-width, 1px)))',
+      }"
+    >
+      Nested box, {{ padding === "0.25rem" ? "tight" : "roomy" }} padding ({{ padding }})
+    </div>
+  </div>
 
   <!-- Title is a heading (the button sits inside it); the title slot knows the state -->
   <UiCollapsible v-model="open" :heading-level="3">

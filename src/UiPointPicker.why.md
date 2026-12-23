@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: An application region with a visible cross for the keyboard and a status line with the chosen point
   keyboard: Arrows move the map, plus and minus zoom, Enter or Space sets the point
-consumers: []
+consumers:
+  - demo/examples/MapPickerExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: a focusable pin moved by arrows, reason: "a second tab stop and a second set of arrow keys on top of the map's own" }
