@@ -69,10 +69,11 @@
     position: fixed; inset: 0 auto 0 0; z-index: 1100; width: min(20rem, 85vw); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; background: Canvas; color: CanvasText;
     transform: translateX(-100%); visibility: hidden; transition: transform 0.2s, visibility 0.2s;
   }
-  .ui-nav-drawer--open .ui-nav-drawer__panel { transform: none; visibility: visible; }
+  /* Visibility animates only on the way out: an opening drawer is visible at once, so it can take the focus. */
+  .ui-nav-drawer--open .ui-nav-drawer__panel { transform: none; visibility: visible; transition: transform 0.2s; }
   .ui-nav-drawer--open .ui-nav-drawer__scrim { display: block; position: fixed; inset: 0; z-index: 1099; background: var(--ui-scrim, rgb(0 0 0 / 50%)); }
 }
-@media (prefers-reduced-motion: reduce) { .ui-nav-drawer__panel { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ui-nav-drawer__panel, .ui-nav-drawer--open .ui-nav-drawer__panel { transition: none; } }
 
 /* The foot of the menu (UiNavFooter): rows with the entries' box, so the icons share one column with UiNav. */
 .ui-shell-icon { width: 1.25rem; height: 1.25rem; flex: none; }
