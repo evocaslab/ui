@@ -56,6 +56,10 @@ test(`keys: ${idOf("command-palette:0")}`, async ({ page }) => {
   await expect(dialog).toBeHidden();
   await main.getByRole("button", { name: "Open palette" }).press("Control+k");
   await expect(input).toBeFocused();
+  // Opened from the keyboard, so no dialog motion (DESIGN.md, "Motion").
+  for (const part of [".v-overlay__content", ".v-overlay__scrim"]) {
+    await expect(page.locator(`[data-dialog="palette"] ${part}`)).toHaveCSS("transition-duration", "0s");
+  }
   await active(options.first());
   await page.keyboard.press("ArrowDown");
   await active(options.nth(1));
