@@ -31,7 +31,8 @@ watch(title, (value) => {
 
 /** `/` outside a field jumps to the component filter (HQ practices/keyboard.md), opening the drawer on a phone. */
 function onKey(event: KeyboardEvent): void {
-  if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+  // A component that used the key (a list's "/", the command palette's) has already called preventDefault.
+  if (event.defaultPrevented || event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
   const target = event.target;
   if (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select") !== null)) return;
   event.preventDefault();

@@ -41,8 +41,13 @@ SLOW: Final[frozenset[str]] = frozenset(
     {
         "a11y-audit",
         "a11y-keys",
+        "a11y-keys-account",
+        "a11y-keys-data",
+        "a11y-keys-dialogs",
+        "a11y-keys-forms",
         "a11y-keys-lists",
         "a11y-keys-shell",
+        "a11y-keys-status",
         "axe",
         "forced-colors",
         "phone-width",

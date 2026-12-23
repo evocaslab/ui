@@ -322,7 +322,7 @@ const entries: readonly DemoPage[] = [
     exports: ["UiListPaging"],
     examples: ["ListTableExample.vue", "ListThemeExample.vue"],
     keyboard: [
-      "The scroll box is a labelled region in the tab order, so arrow keys scroll it; j and k keep the focused row in view.",
+      "The scroll box is a labelled region in the tab order: Left and Right arrows scroll it sideways; Up and Down, like j and k, move the row focus and keep the focused row in view.",
       "A resize handle is a focusable separator: Left and Right change the width by 10 px (Shift: 50), Home and End go to the limits, Delete back to automatic.",
       "The details button and the actions menu are native buttons and a disclosure; Escape closes the menu and returns focus to its button.",
     ],
@@ -340,7 +340,7 @@ const entries: readonly DemoPage[] = [
       "A sticky table over 10 000 rows from a local in-memory source, with a search, a status filter and two quick filters: only the rows in view render (virtual rows), so it scrolls smoothly and a filter change re-renders fast. The page shows a pattern, not an export: just q-perf measures it (e2e/list-perf.perf.ts).",
     exports: [],
     examples: ["ListPerformanceExample.vue"],
-    keyboard: ["Same as the table on the UiListView table features page: the scroll box is in the tab order and the arrow keys scroll it."],
+    keyboard: ["Same as the table on the UiListView table features page: the scroll box is in the tab order, Left and Right arrows scroll it sideways and Up and Down move the row focus."],
     a11y: ["Only the rows in view are in the DOM; the table keeps aria-rowcount (all rows plus the header) and each row its aria-rowindex."],
   },
   {
@@ -1490,7 +1490,7 @@ const entries: readonly DemoPage[] = [
     exports: ["UiQuadrantBoard", "useQuadrantItems"],
     examples: ["QuadrantBoardExample.vue", "ListQuadrantsExample.vue"],
     keyboard: [
-      "Tab reaches each done checkbox, the Move to buttons and Add task; Enter or Space activates. Dragging is only a shortcut.",
+      "Tab reaches each done checkbox, the Move to buttons and Add task; Space ticks a checkbox, Enter or Space activates a button. Dragging is only a shortcut.",
       "With add-title, Add task opens a title field: Enter adds (emits create), Escape cancels; both return focus to Add task.",
       "Second example: a list with an app view (definition.views) named Quadrants in the toolbar's layout group.",
       "Its Details layout (pane: true) is the table with a pane beside it; a row click shows that row there, and under 820 px List and Details are two toggle buttons. The layout is in the URL (urlView, ?layout=).",

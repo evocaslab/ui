@@ -24,8 +24,12 @@ export async function focusFirstError(form: ValidatingForm | undefined | null): 
   return false;
 }
 
-/** Focus the first enabled field inside `root` (a form), unless something in it already has the focus. */
+/**
+ * Focus the first enabled field inside `root` (a form), unless something in it already has the focus. A field marked
+ * `data-first-focus` wins over an earlier one (a choice of method above the field to type in).
+ */
 export function focusFirstField(root: HTMLElement | undefined | null): void {
   if (root === undefined || root === null || root.contains(document.activeElement)) return;
-  root.querySelector<HTMLElement>("input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])")?.focus();
+  const marked = root.querySelector<HTMLElement>("input[data-first-focus], [data-first-focus] input");
+  (marked ?? root.querySelector<HTMLElement>("input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])"))?.focus();
 }
