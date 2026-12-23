@@ -4,7 +4,8 @@
 # Usage: scripts/boundaries.sh
 #
 #   peers    src/ imports only relative paths and the peers (vue, vue-router, vuetify); `vite` and `node:*` only in
-#            src/vite/ (the build-stamp plugin, which runs in the consumer's build, never in the browser)
+#            src/vite/ (the build-stamp plugin, which runs in the consumer's build, never in the browser); the optional
+#            peer `leaflet` only in the files of the `./map` entry, so no other entry needs it installed
 #   layers   src/ never imports the demo, the tests, the e2e specs or the repo scripts
 #   network  src/ never fetches (fetch, XMLHttpRequest, WebSocket, EventSource): a component takes data and emits events
 #
@@ -20,9 +21,10 @@ report() {
     problems=$((problems + 1))
 }
 
-# Every `from '<spec>'`, `import '<spec>'` and `import('<spec>')` in src/ code, as "file:line:spec".
+# Every `from '<spec>'`, `import '<spec>'` and `import('<spec>')` in src/ code, as "file:line:spec". The keyword must
+# stand alone: `getAttribute("data-from") || x.getAttribute("y")` is not an import.
 specs="$(grep -rnoE --include='*.ts' --include='*.js' --include='*.vue' \
-    "(from|import)[[:space:]]*\(?[[:space:]]*['\"][^'\"]+['\"]" src |
+    "(^|[^-_.[:alnum:]])(from|import)[[:space:]]*\(?[[:space:]]*['\"][^'\"]+['\"]" src |
     sed -E "s/^([^:]+:[0-9]+):.*['\"]([^'\"]+)['\"]$/\1:\2/" || true)"
 
 while IFS= read -r row; do
@@ -40,6 +42,12 @@ while IFS= read -r row; do
         case "${file}" in
         src/vite/*) ;;
         *) report "peers: ${row} (vite and node:* only in src/vite/)" ;;
+        esac
+        ;;
+    leaflet | leaflet/*)
+        case "${file}" in
+        src/map/* | src/UiMap.vue | src/UiPointPicker.vue) ;;
+        *) report "peers: ${row} (leaflet only in the ./map entry's files)" ;;
         esac
         ;;
     *)
