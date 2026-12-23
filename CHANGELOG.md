@@ -15,6 +15,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `@evocaslab/ui/vite`: `buildInfo` can take the version from the last `vX.Y.Z` tag (`versionFromTags`, shown as
   `0.1.2+170` with commits since) or from an environment variable (`envVersion`, for builds without git).
 
+### Fixed
+
+- Static language picker: a stored choice no longer changes `<html lang>` and `dir` on a page of a multi-page site,
+  where the choices are links to other pages.
+
 ### Changed
 
 - `UiVersionInfo`, `UiAboutPanel` and `UiAboutDialog`: a `date` that is an ISO date-time now shows as local time
