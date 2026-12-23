@@ -18,7 +18,9 @@ requirements:
 a11y:
   pattern: A named group with a heading and a description list; focus moves in and back (a non-modal panel)
   keyboard: Escape or the Close button closes it
-consumers: []
+consumers:
+  - UiSlideDeck
+  - demo/examples/HotkeyHelpExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: a modal dialog, reason: the keys are help for the screen behind it and the person keeps working there }

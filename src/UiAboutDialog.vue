@@ -35,6 +35,8 @@ defineProps<{
   /** See `UiAboutPanel`: the changelog entries and the key that remembers the last seen version. */
   changelog?: readonly ChangelogEntry[] | undefined;
   appId?: string | undefined;
+  /** Zone of the version dates; without it the viewer's own. */
+  timeZone?: string | undefined;
 }>();
 const emit = defineEmits<{ report: [] }>();
 const open = defineModel<boolean>({ required: true });
@@ -69,11 +71,12 @@ function focusClose(): void {
           :source="source"
           :changelog="changelog"
           :app-id="appId"
+          :time-zone="timeZone"
           @report="emit('report')"
         >
           <template #actions><slot name="actions" /></template>
         </UiAboutPanel>
-        <UiVersionInfo v-else-if="page !== undefined || server !== undefined || api !== undefined" :page="page" :server="server" :api="api" />
+        <UiVersionInfo v-else-if="page !== undefined || server !== undefined || api !== undefined" :page="page" :server="server" :api="api" :time-zone="timeZone" />
         <slot />
       </v-card-text>
       <v-card-actions>

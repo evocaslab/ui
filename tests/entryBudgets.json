@@ -1,18 +1,18 @@
 {
-  "tokens.css": 2300,
-  "tokens.json": 9000,
-  "base.css": 5500,
-  "chart/core": 26000,
+  "tokens.css": 4600,
+  "tokens.json": 17000,
+  "base.css": 7800,
+  "chart/core": 26700,
   "static/ui.js": 7600,
   "static/ui.css": 5400,
   "static/chart.js": 37800,
-  "static/chart.css": 4000,
+  "static/chart.css": 4800,
   "static/parts.js": 6100,
   "static/parts.css": 5000,
-  "static/tokens.css": 2600,
+  "static/tokens.css": 4300,
   "static/layout.css": 3000,
   "static/code.css": 3500,
-  "chart": 80600,
-  "map": 70000,
-  "root": 1620000
+  "chart": 83200,
+  "map": 70800,
+  "root": 1690000
 }

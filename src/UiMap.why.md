@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: A named application region with its keys written under it, and native zoom links
   keyboard: Tab reaches the map and the zoom buttons; arrows move the map, plus and minus zoom
-consumers: []
+consumers:
+  - UiPointPicker
 static_twin: none
 alternatives_rejected:
   - { option: MapLibre GL, reason: "vector tiles and WebGL are far heavier than a raster picker needs" }

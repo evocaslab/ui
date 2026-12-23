@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: Chips made of buttons, with a named select to add a level
   keyboard: Tab to a button; Enter or Space activates; focus follows a moved level
-consumers: ["a consumer app"]
+consumers:
+  - UiListToolbar
 static_twin: none
 alternatives_rejected:
   - { option: drag as the only way to reorder, reason: no keyboard path }

@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: "spinbutton with step buttons"
   keyboard: "type the number; Up and Down step it, PageUp and PageDown by ten steps, Home and End go to the limits"
-consumers: []
+consumers:
+  - demo/examples/NumberFieldExample.vue
 static_twin: none
 alternatives_rejected:
   - option: "a native input type=number"

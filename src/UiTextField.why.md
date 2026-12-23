@@ -27,7 +27,20 @@ requirements:
 a11y:
   pattern: "native input or textarea with a label and aria-describedby"
   keyboard: "native text input keys"
-consumers: ["a consumer app"]
+consumers:
+  - UiColorField
+  - UiCredentialList
+  - UiDateField
+  - UiDateTimeField
+  - UiMultiSelectField
+  - UiNumberField
+  - UiPasskeyEnrolButton
+  - UiPasswordField
+  - UiQuantityField
+  - UiSelectField
+  - UiStepUpDialog
+  - UiTimeField
+  - UiTotpSetup
 static_twin: none
 alternatives_rejected:
   - { option: "a leading icon in place of the label", reason: "an icon never replaces a visible label" }
