@@ -38,6 +38,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   app once; `shortDate` also takes `{ now, timeZone }` as its third argument.
 - `UiColumnsMenu`: the panel floats over the page instead of pushing the content down.
 - `UiListState`: a default slot for the ready content and `reloading`, which covers it while the list is fetched again.
+- `UiVersionInfo` takes `extra` rows, `UiStepUpDialog` takes `title`, `intro` and a slot, `UiBrand` takes `logoLabel`
+  and `stacked`, `UiCommandPalette` has a `footer` slot.
 
 ## [0.74.0] - 2026-12-23
 

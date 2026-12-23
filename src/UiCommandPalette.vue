@@ -17,7 +17,7 @@ import type { Command } from "./shell/shortcuts";
  * (letters in order); a command whose `when` returns false is hidden. With an empty search the recent commands come
  * first under a heading, then the rest under their `group` headings; a search shows one ranked list. The count of matches is announced. Bind it to Ctrl/Cmd+K
  * with `useShortcuts`; pass the registry's `shortcuts` as `commands` to make every shortcut searchable. Texts come from
- * `uiShellConfigKey`, the title and placeholder from the props.
+ * `uiShellConfigKey`, the title and placeholder from the props. The `footer` slot sits under the list (key hints, a link).
  */
 const props = defineProps<{
   commands: readonly Command[];
@@ -150,6 +150,7 @@ function onKey(event: KeyboardEvent): void {
           </li>
         </ul>
         <p class="ui-palette__status" role="status">{{ matches.length === 0 ? text.paletteEmpty : fmt(text.paletteResults, { n: matches.length }) }}</p>
+        <slot name="footer" />
       </v-card-text>
     </v-card>
   </MovableDialog>

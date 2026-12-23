@@ -14,6 +14,8 @@ import { formatVersionDate } from "./shell/versionDate";
  * with version, build and date. The API is a separate contract and is never compared with the page. When the page and
  * the server differ the row says so in words ("Differs from the server"), not by colour. A `date` that is an ISO
  * date-time shows with its zone name and age, in `timeZone` (default: the viewer's) and `locale` (default: the page's).
+ * `extra` adds the app's own rows (commit, start time, schema) after them. For alerts put `UiUpdatePrompt` or
+ * `UiServerOlderNotice` next to it.
  */
 const props = defineProps<{
   page?: VersionDetail | undefined;
@@ -21,6 +23,7 @@ const props = defineProps<{
   api?: VersionDetail | undefined;
   locale?: string | undefined;
   timeZone?: string | undefined;
+  extra?: readonly { label: string; value: string }[] | undefined;
 }>();
 const now = useNow();
 const text = useShellText();
@@ -57,6 +60,10 @@ function summary(detail: VersionDetail): string {
             differs ? text.versionDiffers : text.versionMatches
           }}</span>
         </dd>
+      </div>
+      <div v-for="(row, i) in extra ?? []" :key="row.label" class="ui-version__row" :data-row="`extra-${i}`">
+        <dt>{{ row.label }}</dt>
+        <dd>{{ row.value }}</dd>
       </div>
     </dl>
   </section>
