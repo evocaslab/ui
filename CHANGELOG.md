@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Static layer: `<ui-appearance>` (opt-in `static/appearance.js` and `appearance.css`) with mode, contrast, font size,
+  reduced motion and reset. Mode and contrast are one choice with `useTheme` and `UiThemePanel`; `theme-init.js` paints
+  all of them first. A panel value that holds only `mode` or `contrast` keeps the brand schemes, and the paint cache now
+  holds both schemes whatever the mode.
 - `@evocaslab/ui/vite`: `buildInfo` can take the version from the last `vX.Y.Z` tag (`versionFromTags`, shown as
   `0.1.2+170` with commits since) or from an environment variable (`envVersion`, for builds without git).
 

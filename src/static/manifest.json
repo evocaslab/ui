@@ -43,6 +43,14 @@
     "code.css": {
       "sha256": "1c7ffb991d74a2d4c1b1e52e989f8d497c4ded8fbc4f4f9b35367fb78b67b25a",
       "bytes": 2709
+    },
+    "appearance.js": {
+      "sha256": "3eb4e1d1e8660f35aec356c1f22e62fbe787763c9ab100d38c53d73b66c30907",
+      "bytes": 10453
+    },
+    "appearance.css": {
+      "sha256": "02cc96cb3090b9b04b0cbb96d8b2cb4e11abc151a77e07f6d788373ade6035d5",
+      "bytes": 1507
     }
   }
 }

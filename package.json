@@ -74,6 +74,8 @@
     "./static/tokens.css": "./src/static/tokens.css",
     "./static/layout.css": "./src/static/layout.css",
     "./static/code.css": "./src/static/code.css",
+    "./static/appearance.js": "./src/static/appearance.js",
+    "./static/appearance.css": "./src/static/appearance.css",
     "./static/ui.js": "./src/static/ui.js",
     "./static/theme-init.js": "./src/static/theme-init.js",
     "./static/ui.css": "./src/static/ui.css",
