@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- The theme's `.js` modules import each other with file extensions, so plain Node can load them (a consumer no longer
+  needs `server.deps.inline` for `@evocaslab/ui` because of this).
+
 ## [0.74.0] - 2026-12-23
 
 ### Added
