@@ -294,6 +294,10 @@ Short binding versions of three HQ practices.
 
 ## Component notes
 
+- Where a command guard refuses local test and browser runs (this repo's heavy checks run on hosted CI), get new
+  screenshot baselines from CI: push the branch, `gh workflow run check.yml --ref <branch>`, `gh run download <run>
+  -n test-results-rest-<n>` and copy each `*-actual.png` to `e2e/visual.spec.ts-snapshots/<name>-linux.png`. Look at
+  the pictures before committing them.
 - After a change to `demo/src/DemoPage.vue`, run `e2e/shell-matrix.spec.ts` and `e2e/pins-phone.spec.ts` (through
   `scripts/quality/pw-image.sh`): their element shots sit on the demo page. They pin the font (`e2e/visual.css`) and
   snap the element to a whole pixel (`snapToWholePixel`), so extra content above it should not move them.
