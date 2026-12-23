@@ -248,7 +248,8 @@ export function renderStaticCss(brand = readBrand()) {
 
 // The motion tokens (hand-written in src/motion.css), for pages that load only the static token file.
 function motionCss() {
-  return `\n${readFileSync(resolve(root, "src/motion.css"), "utf8")}`;
+  const css = readFileSync(resolve(root, "src/motion.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  return `\n${css.replace(/\n\s*(?=\n)/g, "").trimStart()}`;
 }
 
 export function renderJson(brand = readBrand()) {

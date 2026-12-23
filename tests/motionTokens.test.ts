@@ -33,6 +33,8 @@ describe("motion tokens", () => {
   });
 
   it("gives static pages the same tokens", () => {
-    expect(read("static/tokens.css")).toContain(read("motion.css"));
+    const tokens = read("motion.css").match(/--ui-motion-[\w-]+: [^;]+;/g) ?? [];
+    expect(tokens.length).toBeGreaterThan(10);
+    for (const token of tokens) expect(read("static/tokens.css")).toContain(token);
   });
 });
