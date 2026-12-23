@@ -430,6 +430,7 @@ export { createTranslator, fillPlaceholders, localeParityProblems } from "./loca
 export type { Messages, TranslateParams, TranslatorOptions } from "./locale/translate";
 export { DEFAULT_PLURAL_FORMS, pluralFormProblems, uiPlural } from "./locale/plural";
 export { fromMilli, parseQuantity, quantityStep, toMilli } from "./forms/quantity";
+export { default as UiDiagram } from "./UiDiagram.vue";
 export { default as UiChartFrame } from "./UiChartFrame.vue";
 export { CHART_DEFAULT_HEIGHT, CHART_FIT_MARGIN, CHART_FIT_MAX_ASPECT, CHART_FIT_MIN_HEIGHT, chartFitHeight, chartPlotHeight } from "./chart/fit";
 export type { ChartPlotSize } from "./chart/fit";

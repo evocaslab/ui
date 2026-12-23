@@ -1,0 +1,162 @@
+/* The diagram of `<ui-diagram>` and `UiDiagram` (docs/diagram.md). The picture keeps its own colours; these rules add
+   the controls, the lit path and the tooltip. Without script nothing here applies, except the print rules. */
+.ui-dg {
+  --ui-dg-up: var(--ui-chart-1, #1d4ed8);
+  --ui-dg-down: var(--ui-chart-2, #c2410c);
+  position: relative;
+  display: block;
+}
+.ui-dg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+.ui-dg-btn {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: var(--ui-control-radius, 0.5rem);
+  cursor: pointer;
+}
+.ui-dg-btn[aria-pressed="true"] {
+  border-width: 2px;
+  border-color: var(--ui-dg-down);
+}
+.ui-dg-btn[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: default;
+}
+.ui-dg-view {
+  overflow: hidden;
+}
+.ui-dg-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  transform-origin: 0 0;
+}
+.ui-dg-fit .ui-dg-svg {
+  width: auto;
+  max-height: calc(100vh - 10rem);
+}
+.ui-dg-zoomed {
+  cursor: grab;
+  touch-action: none;
+}
+.ui-dg-status {
+  margin: 0.5rem 0 0;
+  min-height: 1.5em;
+}
+.ui-dg-tip {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  gap: 0.25rem;
+  max-width: min(20rem, 100%);
+  padding: 0.5rem 0.75rem;
+  color: var(--ui-tooltip-fg, CanvasText);
+  background: var(--ui-tooltip-bg, Canvas);
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: var(--ui-control-radius, 0.5rem);
+  box-shadow: var(--ui-shadow-overlay, 0 4px 12px rgb(0 0 0 / 25%));
+}
+.ui-dg-tip[hidden] {
+  display: none;
+}
+.ui-dg-node {
+  cursor: pointer;
+}
+.ui-dg-hit {
+  pointer-events: stroke;
+}
+.ui-dg-node:focus {
+  outline: none;
+}
+.ui-dg-node:focus-visible > rect:first-of-type,
+.ui-dg-node:focus-visible > polygon,
+.ui-dg-node:focus-visible > circle,
+.ui-dg-node:focus-visible > path {
+  stroke: var(--ui-focus-color, #d97706);
+  stroke-width: 3;
+}
+.ui-dg-dim .ui-dg-node,
+.ui-dg-dim .ui-dg-edge {
+  opacity: 0.6;
+}
+.ui-dg-dim .ui-dg-seen {
+  opacity: 0.8;
+}
+.ui-dg-dim .ui-dg-up,
+.ui-dg-dim .ui-dg-down,
+.ui-dg-dim .ui-dg-on {
+  opacity: 1;
+}
+.ui-dg-dim .ui-dg-edge:is(.ui-dg-on, .ui-dg-seen, .ui-dg-down) path:not(.ui-dg-hit) {
+  stroke: var(--ui-dg-down);
+}
+.ui-dg-dim .ui-dg-edge.ui-dg-up path:not(.ui-dg-hit) {
+  stroke: var(--ui-dg-up);
+}
+.ui-dg-dim .ui-dg-edge.ui-dg-on path:not(.ui-dg-hit) {
+  stroke-width: 3.5;
+}
+.ui-dg-dim .ui-dg-node.ui-dg-down > rect:first-of-type,
+.ui-dg-dim .ui-dg-node.ui-dg-down > polygon,
+.ui-dg-dim .ui-dg-node.ui-dg-down > circle,
+.ui-dg-dim .ui-dg-node:is(.ui-dg-on, .ui-dg-seen) > rect:first-of-type,
+.ui-dg-dim .ui-dg-node:is(.ui-dg-on, .ui-dg-seen) > polygon,
+.ui-dg-dim .ui-dg-node:is(.ui-dg-on, .ui-dg-seen) > circle {
+  stroke: var(--ui-dg-down);
+  stroke-width: 2;
+}
+.ui-dg-dim .ui-dg-node.ui-dg-up:not(.ui-dg-on) > rect:first-of-type,
+.ui-dg-dim .ui-dg-node.ui-dg-up:not(.ui-dg-on) > polygon,
+.ui-dg-dim .ui-dg-node.ui-dg-up:not(.ui-dg-on) > circle {
+  stroke: var(--ui-dg-up);
+  stroke-width: 2;
+}
+.ui-dg-dim .ui-dg-node.ui-dg-sel > rect:first-of-type,
+.ui-dg-dim .ui-dg-node.ui-dg-sel > polygon,
+.ui-dg-dim .ui-dg-node.ui-dg-sel > circle {
+  stroke-width: 4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-dg-node,
+  .ui-dg-edge {
+    transition: opacity 0.18s;
+  }
+}
+@media (forced-colors: active) {
+  .ui-dg-btn[aria-pressed="true"] {
+    color: SelectedItemText;
+    background: SelectedItem;
+  }
+  .ui-dg-dim .ui-dg-node.ui-dg-sel > rect:first-of-type {
+    stroke: SelectedItem;
+  }
+}
+@media print {
+  .ui-dg-bar,
+  .ui-dg-status,
+  .ui-dg-tip {
+    display: none;
+  }
+  .ui-dg-view {
+    overflow: visible;
+  }
+  .ui-dg .ui-dg-svg {
+    width: auto;
+    max-width: 100%;
+    max-height: none;
+    transform: none !important;
+  }
+  .ui-dg .ui-dg-node,
+  .ui-dg .ui-dg-edge {
+    opacity: 1 !important;
+  }
+}
