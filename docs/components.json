@@ -4405,7 +4405,7 @@
     },
     {
       "name": "UiConfirmDialog",
-      "purpose": "A confirmation built on `MovableDialog`: a `title`, a `message`, the `target` it acts on (own line, and part of the confirm button's accessible name: \"Delete Report 12\"), `confirmLabel`/`cancelLabel`. `v-model` is open. Enter confirms (the confirm button submits the form), Esc and a click outside cancel. A `destructive` question focuses Cancel (`data-autofocus`) and paints the confirm button as an error; a `warning` question (risky, not destructive: it changes something others rely on) also focuses Cancel, with a warning icon and a warning-coloured confirm button; otherwise the confirm button is focused. Emits `confirm` or `cancel` (and closes through `v-model`). Use `useConfirm()` with `UiConfirmHost` for the promise form. For a confirmation that does work (a delete request, a form with a reason): `busy` disables the buttons, shows a spinner on the confirm button and blocks every way to close; `error` shows a message (role=alert) under the content; `closeOnConfirm` false keeps the dialog open after `confirm` so the app closes it (`v-model`) when the work succeeds; the default slot holds fields (Enter in a field confirms, Ctrl/Cmd+Enter confirms from anywhere, including a multi-line field). `subtitle` is a second line under the title; `icon` replaces the title icon (a destructive question has a warning icon otherwise), `iconColor` tints it (a warning question's icon is warning-coloured by default) and `confirmIcon` is shown before the confirm label. `confirmValue` asks the user to type that exact text (compared after trimming, case-sensitive) in a field labelled `confirmValueLabel` (default from `uiDialogConfigKey` text); the confirm button stays disabled and Enter does nothing until it matches; the field is cleared whenever the dialog opens. `guard` is asked before the dialog is cancelled (Cancel, Esc, a click outside): when it returns (or resolves to) false the dialog stays open and `cancel` is not emitted; use it to ask about unsaved changes in the slot fields. The action row wraps (labels wrap too, nothing is clipped) and stacks full width under 480 px; the `alt` slot holds extra alternative actions (a passkey button) before Cancel, primary action last.",
+      "purpose": "A confirmation built on `MovableDialog`: a `title`, a `message`, the `target` it acts on (own line, and part of the confirm button's accessible name: \"Delete Report 12\"), `confirmLabel`/`cancelLabel`. `v-model` is open. Enter confirms (the confirm button submits the form), Esc and a click outside cancel. A `destructive` question focuses Cancel (`data-autofocus`) and paints the confirm button as an error; a `warning` question (risky, not destructive: it changes something others rely on) also focuses Cancel, with a warning icon and a warning-coloured confirm button; otherwise the confirm button is focused. Emits `confirm` or `cancel` (and closes through `v-model`). Use `useConfirm()` with `UiConfirmHost` for the promise form. For a confirmation that does work (a delete request, a form with a reason): `busy` disables the buttons, shows a spinner on the confirm button and blocks every way to close; `error` shows a message (role=alert) under the content; `closeOnConfirm` false keeps the dialog open after `confirm` so the app closes it (`v-model`) when the work succeeds; the default slot holds fields (Enter in a field confirms, Ctrl/Cmd+Enter confirms from anywhere, including a multi-line field). `subtitle` is a second line under the title; `icon` replaces the title icon (a destructive question has a warning icon otherwise), `iconColor` tints it (a warning question's icon is warning-coloured by default) and `confirmIcon` is shown before the confirm label. `confirmValue` asks the user to type that exact text (compared after trimming, case-sensitive) in a field labelled `confirmValueLabel` (default from `uiDialogConfigKey` text); the confirm button stays disabled and Enter does nothing until it matches; the field is cleared whenever the dialog opens. `guard` is asked before the dialog is cancelled (Cancel, Esc, a click outside): when it returns (or resolves to) false the dialog stays open and `cancel` is not emitted; use it to ask about unsaved changes in the slot fields. The action row wraps (labels wrap too, nothing is clipped) and stacks full width under 480 px; the `alt` slot holds extra alternative actions (a passkey button) before Cancel, primary action last. A field with `autofocus` (or `data-autofocus`) in the dialog body has the focus when the dialog opens, instead of an answer button. `unsaved` shows the \"Unsaved changes\" badge on the title (the app says when its slot fields are edited). A new or changed `error` is scrolled into view.",
       "useInsteadOf": [
         "`window.confirm` or a hand-built dialog for a yes/no question.",
         "`useConfirm()` when the dialog holds fields, shows `busy` work or an `error`, or asks for a typed `confirmValue`."
@@ -4514,6 +4514,12 @@
           "name": "guard",
           "type": "(() => boolean | Promise<boolean>) | undefined",
           "default": "",
+          "required": false
+        },
+        {
+          "name": "unsaved",
+          "type": "boolean",
+          "default": "false",
           "required": false
         },
         {
@@ -6286,7 +6292,7 @@
     },
     {
       "name": "UiListState",
-      "purpose": "What a list shows instead of rows, each naming the cause and offering the next action: loading (a skeleton of the `view` with `columns` columns), empty (with `addLabel`, a button that emits `add`), no results (names the active filters and offers to clear them) and error (offers a retry). The error state names a cause only when the app chose one for the user: a string, or an error with a `userMessage` (`UserFacingError`); any other error shows the generic text and goes to `console.error`, so a raw \"Failed to fetch\" never reaches the screen. Replace any of them with the slots of the same name.",
+      "purpose": "What a list shows instead of rows, each naming the cause and offering the next action: loading (a skeleton of the `view` with `columns` columns), empty (with `addLabel`, a button that emits `add`), no results (names the active filters and offers to clear them) and error (offers a retry). The error state names a cause only when the app chose one for the user: a string, or an error with a `userMessage` (`UserFacingError`); any other error shows the generic text and goes to `console.error`, so a raw \"Failed to fetch\" never reaches the screen. Replace any of them with the slots of the same name. The default slot is the content of a `ready` list; `reloading` covers it (inert, with the \"Refreshing\" text) while the app fetches it again.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -6325,6 +6331,12 @@
           "type": "number | undefined",
           "default": "",
           "required": false
+        },
+        {
+          "name": "reloading",
+          "type": "boolean | undefined",
+          "default": "false",
+          "required": false
         }
       ],
       "emits": [
@@ -6336,7 +6348,8 @@
         "loading",
         "error",
         "no-results",
-        "empty"
+        "empty",
+        "default"
       ]
     },
     {
@@ -7206,7 +7219,7 @@
     },
     {
       "name": "UiRelativeTime",
-      "purpose": "\"3 days ago\" for the time of an event, in a real `<time datetime>`. The exact date and time are part of the accessible name (\"3 days ago, 2 Nov 2026, 10:15\") and show in a bubble on hover, on keyboard focus and on a tap (touch) or Enter/Space (a toggletip, `role=\"tooltip\"`), closed by a second tap, Escape, a tap outside, blur or leaving. A tap never reaches a clickable row around it. While the bubble is closed the exact time is also the native `title`. Not for business dates (a report date): keep those absolute. `locale` defaults to the page language. `absoluteAfterDays` (off by default) shows a short date (\"12 Oct\", with the year when it is another year) once the value is further than that many days from now, in either direction; the text before and after stays in `aria-label`. A day-only value (`YYYY-MM-DD`) is that calendar day in every time zone: it ages in whole days and its exact form is the date alone. `empty` is the text for an empty or invalid value; without it nothing is rendered. `timeZone` (an IANA name such as \"Europe/Kyiv\") is the zone of the exact date and time in the tooltip and the accessible name; without it the viewer's own zone. A day-only value ignores it. A date-time string without an offset is UTC, not local time.",
+      "purpose": "\"3 days ago\" for the time of an event, in a real `<time datetime>`. The exact date and time are part of the accessible name (\"3 days ago, 2 Nov 2026, 10:15\") and show in a bubble on hover, on keyboard focus and on a tap (touch) or Enter/Space (a toggletip, `role=\"tooltip\"`), closed by a second tap, Escape, a tap outside, blur or leaving. A tap never reaches a clickable row around it. While the bubble is closed the exact time is also the native `title`. Not for business dates (a report date): keep those absolute. `locale` defaults to the page language. `absoluteAfterDays` (off by default) shows a short date (\"12 Oct\", with the year when it is another year) once the value is further than that many days from now, in either direction; the text before and after stays in `aria-label`. A day-only value (`YYYY-MM-DD`) is that calendar day in every time zone: it ages in whole days and its exact form is the date alone. `empty` is the text for an empty or invalid value; without it nothing is rendered. `timeZone` (an IANA name such as \"Europe/Kyiv\") is the zone of the exact date and time and of the short date; without it the viewer's own zone. A day-only value ignores it. A date-time string without an offset is UTC, not local time. The bubble sits in the top layer, so a clipping row or card never cuts it off, and flips above near the window's bottom edge. A plain click prevents the default, so a tap inside a link shows the time instead of following it (Ctrl, Cmd or Shift click still opens the link). Set `locale`, `timeZone`, `absoluteAfterDays` and `empty` once for the whole app with `provide(uiRelativeTimeDefaultsKey, {...})`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
