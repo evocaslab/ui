@@ -65,7 +65,18 @@ behind a drawer. Each keeps its old value as the fallback, so a dark theme can d
 
 ## Motion
 
-Short height or fade transitions only, all switched off under `prefers-reduced-motion`.
+Short height or fade transitions only, all switched off under `prefers-reduced-motion`. Every duration is a token of
+`src/motion.css` (`tests/motionTokens.test.ts` fails on a literal). Practice: HQ `practices/motion-and-timing.md`.
+
+| Tier | Parts | Token |
+| --- | --- | --- |
+| Instant (keyboard-started or very frequent) | command palette, menus (context, columns, saved views, nav footer chooser), tab switching, row focus and selection | none, or `--ui-motion-instant` |
+| Quick (small popovers and hints) | tooltip, help hint, badge tooltip, toast, chevrons, choice hover | `--ui-motion-quick` (0.12 s) |
+| Base (overlays a few times a day) | dialogs (Vuetify's own), drawers, sidebar, collapsible, diagram dimming | `--ui-motion-base` (0.2 s) |
+| Slow (rare) | a slide's blocks entering | `--ui-motion-slow` (0.4 s) |
+
+Easings: `--ui-motion-ease-enter` (ease-out) and `--ui-motion-ease-exit` (ease-in). Loops (spinner, shimmer, pulse)
+have their own `--ui-motion-loop-*` tokens; the slide deck has `--ui-motion-slide` and `--ui-motion-stagger`.
 
 ## Focus
 

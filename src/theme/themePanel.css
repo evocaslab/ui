@@ -4,6 +4,7 @@
  *   --ui-panel-border, --ui-panel-radius
  * The preview and the dots draw the colours being chosen (set inline as --ui-pv-* and --ui-dot).
  */
+@import "../motion.css";
 .ui-theme-panel {
   --_fg: var(--ui-panel-fg, CanvasText);
   --_bg: var(--ui-panel-bg, Canvas);
@@ -79,5 +80,5 @@
   .ui-theme-panel__option:has(input:checked) { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .ui-theme-panel__option, .ui-theme-panel__button { transition: background-color 0.12s; }
+  .ui-theme-panel__option, .ui-theme-panel__button { transition: background-color var(--ui-motion-quick); }
 }

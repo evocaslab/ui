@@ -1,5 +1,6 @@
 /* One slide in view; the track slides sideways. `touch-action: pan-y` leaves vertical scrolling to the browser, so only a
    horizontal move reaches the gesture code. */
+@import "./motion.css";
 .ui-slide-deck {
   position: relative;
   display: grid;
@@ -16,7 +17,7 @@
 .ui-slide-deck__viewport { overflow: hidden; border-radius: var(--ui-control-radius, 0.5rem); }
 .ui-slide-deck__track {
   display: flex;
-  transition: transform 0.3s ease;
+  transition: transform var(--ui-motion-slide) ease;
 }
 .ui-slide-deck--dragging .ui-slide-deck__track,
 .ui-slide-deck--still .ui-slide-deck__track { transition: none; }
@@ -27,11 +28,11 @@
 /* Entrance: the children of the slide in view fade up one after the other. Only on screen and only when motion is
    welcome; reduced motion and paper get the slide as it is. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .ui-slide-deck__slide--active > * { animation: ui-slide-deck-enter 0.4s ease both; }
-  .ui-slide-deck__slide--active > :nth-child(2) { animation-delay: 0.06s; }
-  .ui-slide-deck__slide--active > :nth-child(3) { animation-delay: 0.12s; }
-  .ui-slide-deck__slide--active > :nth-child(4) { animation-delay: 0.18s; }
-  .ui-slide-deck__slide--active > :nth-child(n + 5) { animation-delay: 0.24s; }
+  .ui-slide-deck__slide--active > * { animation: ui-slide-deck-enter var(--ui-motion-slow) ease both; }
+  .ui-slide-deck__slide--active > :nth-child(2) { animation-delay: var(--ui-motion-stagger); }
+  .ui-slide-deck__slide--active > :nth-child(3) { animation-delay: calc(2 * var(--ui-motion-stagger)); }
+  .ui-slide-deck__slide--active > :nth-child(4) { animation-delay: calc(3 * var(--ui-motion-stagger)); }
+  .ui-slide-deck__slide--active > :nth-child(n + 5) { animation-delay: calc(4 * var(--ui-motion-stagger)); }
 }
 @keyframes ui-slide-deck-enter {
   from { opacity: 0; transform: translateY(0.5rem); }

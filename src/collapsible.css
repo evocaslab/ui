@@ -1,6 +1,7 @@
 /* One transition for every collapsible: height through grid-template-rows, switched off for reduced motion.
    The trigger is a <button>, and apps often style `button` / `button:not(.v-btn)` globally (0,1,1); the trigger rules
    below use two classes (0,2,0), and its hover / active / disabled states three, so the app's button look never leaks in. */
+@import "./motion.css";
 .ui-collapsible .ui-collapsible__trigger {
   display: flex;
   align-items: center;
@@ -35,7 +36,7 @@
   border-inline-end: 2px solid currentColor;
   border-block-end: 2px solid currentColor;
   transform: rotate(45deg);
-  transition: transform 0.2s ease;
+  transition: transform var(--ui-motion-base) ease;
 }
 
 .ui-collapsible--open > .ui-collapsible__head .ui-collapsible__chevron,
@@ -70,7 +71,7 @@
 .ui-collapsible__region {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.2s ease;
+  transition: grid-template-rows var(--ui-motion-base) ease;
 }
 
 .ui-collapsible--open > .ui-collapsible__region {

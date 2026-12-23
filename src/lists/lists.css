@@ -1,6 +1,7 @@
 /* Shared look of the list components: plain CSS on currentColor and system colours, so any theme fits.
    The one fixed colour (exclude chips, danger buttons, edit errors, failed notices) reads `--ui-list-danger`, then
    `--ui-danger`, then #b3261e: a Vuetify app sets `--ui-list-danger: rgb(var(--v-theme-error))` for its dark theme. */
+@import "../motion.css";
 .ui-list { display: block; }
 .ui-list__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-block-end: 0.5rem; }
 .ui-list__toolbar input, .ui-list__toolbar select, .ui-list__btn {
@@ -91,7 +92,7 @@
 .ui-list__bone {
   height: 1rem; border-radius: 4px;
   background: linear-gradient(90deg, color-mix(in srgb, currentColor 10%, transparent) 25%, color-mix(in srgb, currentColor 20%, transparent) 50%, color-mix(in srgb, currentColor 10%, transparent) 75%);
-  background-size: 200% 100%; animation: ui-list-shimmer 1.4s linear infinite;
+  background-size: 200% 100%; animation: ui-list-shimmer var(--ui-motion-loop-shimmer) linear infinite;
 }
 .ui-list__bone--block { height: 5rem; }
 @keyframes ui-list-shimmer { to { background-position: -200% 0; } }

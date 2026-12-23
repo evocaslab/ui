@@ -104,3 +104,21 @@
 :root[data-theme="light"] {
   color-scheme: light;
 }
+
+:where(:root) {
+  --ui-motion-instant: 0s;
+  --ui-motion-quick: 0.12s;
+  --ui-motion-base: 0.2s;
+  --ui-motion-slow: 0.4s;
+  --ui-motion-load-delay: 0.2s;
+  --ui-motion-ease-enter: ease-out;
+  --ui-motion-ease-exit: ease-in;
+  --ui-motion-slide: 0.3s;
+  --ui-motion-stagger: 0.06s;
+  --ui-motion-loop-spin: 0.8s;
+  --ui-motion-loop-spin-reduced: 3s;
+  --ui-motion-loop-status: 1s;
+  --ui-motion-loop-logo: 1.2s;
+  --ui-motion-loop-shimmer: 1.4s;
+  --ui-motion-loop-pulse: 1.6s;
+}

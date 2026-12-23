@@ -1,4 +1,5 @@
 @import "../scrollbar.css";
+@import "../motion.css";
 
 /* UiAppShell. Variables (all optional): --ui-shell-rail-w (14.5rem), --ui-shell-rail-w-collapsed (4.25rem), --ui-shell-bar-h (3.5rem), --ui-shell-h (100vh),
    --ui-shell-gutter, --ui-shell-bg (bar), --ui-shell-page-bg, --ui-shell-rail-bg, --ui-shell-border. */
@@ -73,11 +74,11 @@
 .ui-shell--drawer .ui-shell__nav { display: contents; }
 .ui-shell--drawer .ui-shell__rail {
   position: fixed; inset-block: 0; inset-inline: 0 auto; z-index: 1100; width: min(20rem, 85vw); box-shadow: var(--ui-shadow-overlay, 0 0 24px rgb(0 0 0 / 30%));
-  transform: translateX(calc(var(--ui-shell-slide) * 100%)); visibility: hidden; transition: transform 0.2s, visibility 0.2s;
+  transform: translateX(calc(var(--ui-shell-slide) * 100%)); visibility: hidden; transition: transform var(--ui-motion-base), visibility var(--ui-motion-base);
 }
 .ui-shell--drawer .ui-shell__rail { touch-action: pan-y; }
 /* Visibility animates only on the way out: an opening drawer is visible at once, so it can take the focus. */
-.ui-shell--open .ui-shell__rail { transform: none; visibility: visible; transition: transform 0.2s; }
+.ui-shell--open .ui-shell__rail { transform: none; visibility: visible; transition: transform var(--ui-motion-base); }
 .ui-shell--end .ui-shell__rail { inset-inline: auto 0; }
 .ui-shell--drawer .ui-shell__rail-head { padding-inline-end: 3.5rem; }
 .ui-shell__close { position: absolute; inset-block-start: calc((var(--ui-shell-bar-h) - 44px) / 2); inset-inline-end: 0.5rem; }
@@ -87,7 +88,7 @@
 .ui-shell:not(.ui-shell--drawer, .ui-shell--bare) {
   grid-template-columns: var(--ui-shell-rail-w, 14.5rem) minmax(0, 1fr);
   grid-template-areas: "rail bar" "rail notice" "rail main" "rail footer";
-  transition: grid-template-columns 0.2s ease;
+  transition: grid-template-columns var(--ui-motion-base) ease;
 }
 .ui-shell:not(.ui-shell--narrow) .ui-shell__bar { height: var(--ui-shell-bar-h); } /* one fixed height, so the rail header and the bar match to the pixel */
 .ui-shell--collapsed:not(.ui-shell--narrow) { grid-template-columns: var(--ui-shell-rail-w-collapsed, 4.25rem) minmax(0, 1fr); }
@@ -101,7 +102,7 @@
 .ui-shell:not(.ui-shell--drawer) .ui-shell__nav { grid-area: rail; border-inline-end: 1px solid var(--ui-shell-border-color); background: var(--ui-shell-rail-bg, color-mix(in srgb, CanvasText 4%, Canvas)); }
 .ui-shell:not(.ui-shell--drawer) .ui-shell__rail {
   position: sticky; top: 0; width: var(--ui-shell-rail-w, 14.5rem); height: var(--ui-shell-h, 100vh); min-height: 0;
-  transition: width 0.2s ease, margin-inline-start 0.2s ease, margin-inline-end 0.2s ease, box-shadow 0.2s ease;
+  transition: width var(--ui-motion-base) ease, margin-inline-start var(--ui-motion-base) ease, margin-inline-end var(--ui-motion-base) ease, box-shadow var(--ui-motion-base) ease;
 }
 .ui-shell--collapsed:not(.ui-shell--narrow, .ui-shell--peek, .ui-shell--drawer) .ui-shell__rail { width: var(--ui-shell-rail-w-collapsed, 4.25rem); }
 .ui-shell--collapsed:not(.ui-shell--narrow) .ui-shell__rail-head { justify-content: center; padding-inline: 0; }
