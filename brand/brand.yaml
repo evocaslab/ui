@@ -85,3 +85,9 @@ budgets:
 
 icons:
   background_role: paper
+
+# The code is MIT (LICENSE); the logo artwork and the name are not: all rights reserved (NOTICE), so a fork picks its own.
+legal:
+  owner: EvoCASLab
+  artwork_license: LicenseRef-All-Rights-Reserved
+  license_file: legal/all-rights-reserved.txt
