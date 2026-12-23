@@ -111,7 +111,11 @@ def _ci(
     def runs(sha: str) -> list[Run]:
         return seen[sha].pop(0) if len(seen[sha]) > 1 else seen[sha][0]
 
-    return Ci(runs, lambda _: jobs, (parents or {}).get, lambda: None if pauses is None else pauses.append(None))
+    def jobs_of(run_id: int) -> list[tuple[str, str]]:
+        del run_id
+        return jobs
+
+    return Ci(runs, jobs_of, (parents or {}).get, lambda: None if pauses is None else pauses.append(None))
 
 
 def test_waits_for_a_run_to_appear_and_finish() -> None:
