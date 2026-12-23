@@ -1657,7 +1657,7 @@
     },
     {
       "name": "UiVersionInfo",
-      "purpose": "Which build runs where: the `page` (the code this tab loaded), the `server` and the `api` revision, each its own row with version, build and date. The API is a separate contract and is never compared with the page. When the page and the server differ the row says so in words (\"Differs from the server\"), not by colour.",
+      "purpose": "Which build runs where: the `page` (the code this tab loaded), the `server` and the `api` revision, each its own row with version, build and date. The API is a separate contract and is never compared with the page. When the page and the server differ the row says so in words (\"Differs from the server\"), not by colour. A `date` that is an ISO date-time shows with its zone name and age, in `timeZone` (default: the viewer's) and `locale` (default: the page's).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1676,6 +1676,18 @@
         {
           "name": "api",
           "type": "VersionDetail | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "time-zone",
+          "type": "string | undefined",
           "default": "",
           "required": false
         }
@@ -4867,6 +4879,12 @@
           "required": false
         },
         {
+          "name": "time-zone",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
           "name": "model-value",
           "type": "boolean",
           "default": "false",
@@ -4963,6 +4981,12 @@
         },
         {
           "name": "app-id",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "time-zone",
           "type": "string | undefined",
           "default": "",
           "required": false

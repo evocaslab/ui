@@ -76,7 +76,7 @@ flowchart TB
   (update polling, changelog parser, "what's new" memory in versioned `localStorage` key `ui.whatsnew.v1.*`),
   `toasts.ts` and `confirm.ts` (queues that the `UiToastHost` / `UiConfirmHost` components show; one shared instance
   each, private ones through `createToasts` / `createConfirm`), `useOnline.ts`, `clipboard.ts`, `relativeTime.ts`,
-  `autoRefresh.ts` (versioned `localStorage` key `ui.refresh.<screen>.v1`, guarded) and `shell.css`. The components
+  `versionDate.ts` (a version's date with zone name and age), `autoRefresh.ts` (versioned `localStorage` key `ui.refresh.<screen>.v1`, guarded) and `shell.css`. The components
   (`UiBrand`, `UiVersionInfo`, `UiUpdatePrompt`, `UiWhatsNew`, `UiConfirmDialog`, `UiToastHost`, `UiErrorPage`,
   `UiOfflineBanner`, `UiCopyButton`, `UiRelativeTime`, `UiRecoveryCodes`, `UiRefreshButton`, `UiStatCard`, `UiQuadrantBoard`, `UiSummaryChips`, `UiBusyOverlay`, `UiNewPasswordField`, `UiErrorSnack`, `UiTotpSetup`, `UiServerOlderNotice`, `UiCredentialList`, `UiPasskeyEnrolButton`, `UiPasskeySignInButton`, `UiReadinessNotice`, `UiSelectionBar`, `UiAvatar`, `UiLoadSection`, `UiListPager`, the date/colour fields, the form/details/about dialogs, `UiAuthCard` and the standalone list parts) sit in `src/`; the confirm dialog and `UiStepUpDialog` (via `UiFormDialog`) sit on `MovableDialog` (Vuetify).
 - `src/pages/`: the app-shell page logic (`pageHeader.ts`: header types, versioned `localStorage` memory of a closed

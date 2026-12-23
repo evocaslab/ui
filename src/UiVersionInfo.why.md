@@ -15,6 +15,9 @@ requirements:
   - id: R3
     text: The API revision is never compared with the page.
     test: tests/shell.test.ts
+  - id: R4
+    text: A date-time shows with its zone name and age; a day or other text is shown unchanged.
+    test: tests/versionDate.test.ts
 a11y:
   pattern: Labelled section with a description list; a difference is text, not colour
   keyboard: No controls of its own
