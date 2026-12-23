@@ -3,22 +3,9 @@
 // that every id below has a test and every test has a line.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { COVERED } from "./a11yKeys";
+import { idOf, open } from "./a11yKeysPage";
 
 test.use({ viewport: { width: 1280, height: 900 } });
-
-async function open(page: Page, slug: string): Promise<void> {
-  await page.goto(`/#/${slug}`);
-  await page.reload();
-  await expect(page.locator(".v-main")).toBeVisible();
-  await page.waitForLoadState("networkidle");
-}
-
-function idOf(key: string): string {
-  const cover = COVERED[key];
-  if (cover === undefined || !("e2e" in cover)) throw new Error(`no e2e cover for ${key}`);
-  return cover.e2e;
-}
 
 test(`keys: ${idOf("collapsible:0")}`, async ({ page }) => {
   await open(page, "collapsible");
