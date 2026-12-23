@@ -111,6 +111,38 @@ describe("UiComboboxField", () => {
     expect([hidden.name, hidden.value]).toEqual(["country", "de"]);
   });
 
+  it("blocks form submission while required and empty", async () => {
+    const { w, element } = field({ required: true, name: "country" });
+    const root = w.element as HTMLElement;
+    const form = document.createElement("form");
+    root.before(form);
+    form.append(root);
+    expect(form.checkValidity()).toBe(false);
+    await w.setProps({ modelValue: "de" });
+    expect(element.value).toBe("Germany");
+    expect(form.checkValidity()).toBe(true);
+    form.before(root);
+    form.remove();
+  });
+
+  it("does not post a value that is not in the options", async () => {
+    const { w, element } = field({ required: true, name: "country", modelValue: "de" });
+    const hidden = w.get("input[type=hidden]").element as HTMLInputElement;
+    await w.setProps({ options: options.filter((option) => option.value !== "de") });
+    expect([element.value, hidden.value]).toEqual(["", ""]);
+    expect(element.validity.valueMissing).toBe(true);
+    await w.setProps({ options });
+    expect(hidden.value).toBe("de");
+  });
+
+  it("leaves the Enter that ends an input method composition to the input method", async () => {
+    const { input, picked } = field();
+    await input.trigger("keydown", { key: "ArrowDown" });
+    await input.trigger("keydown", { key: "Enter", isComposing: true });
+    expect(picked()).toBeUndefined();
+    expect(input.attributes("aria-expanded")).toBe("true");
+  });
+
   it("describes the hint and error on the input and passes axe, closed and open", async () => {
     const { w, input } = field({ hint: "Where to send it.", error: "Pick a country.", required: true });
     expect(input.attributes("aria-invalid")).toBe("true");
