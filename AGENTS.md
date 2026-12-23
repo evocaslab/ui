@@ -48,6 +48,11 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
 - The full suite does not block a landing; it blocks the release. The release accepts a `just q-e2e-full` record of the
   same tree, or a `check.yml` run of the same commit with every `e2e` leg green. No record is not a pass; for a commit
   CI skipped (docs only, or a cancelled run) start one with `gh workflow run check.yml --ref main`.
+- `just q-e2e-full` waits for HQ's machine-wide heavy lock (`hq machine-heavy`) where `hq` is installed, so parallel
+  sessions run one full suite at a time.
+- `pages.yml` and `release.yml` each have a `record` job (`e2e.py passed --wait`): the site is deployed and the tarball
+  built only when check.yml's `e2e` legs of that commit are green (for the site, a docs-only commit takes its parent's).
+  A local record does not count there.
 - A red `e2e` on main is fixed forward before the next feature landing.
 - Deviation from gate-tiers: a changed path that the map does not know adds no spec at the landing (smoke only), because
   main, the nightly run and the release run everything. One exception: `SHOT_MAP` runs the `visual` shots of the
@@ -56,7 +61,8 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
 - Environments: none deployed except the docs site (`pages.yml`, on push to main). Promotion is by tag: `just release <version>`
   (`scripts/release/release.sh`: clean green main, CHANGELOG section, green full browser suite, annotated `vX.Y.Z`),
   then `release.yml` builds the tarball, checksums and provenance. The release smoke is the tarball build and
-  `tests/staticBuild.test.ts`. `release.yml` does not read the e2e record, so tag only with the recipe.
+  `tests/staticBuild.test.ts`. A tag released on a local record alone stops at `release.yml`'s `record` job: run
+  `gh workflow run check.yml --ref <tag>`, then re-run the failed jobs.
 - Changelog: every user-visible change adds its entry under `## [Unreleased]` in the same commit; the release
   section is cut from it, and `changelog-tags` fails when a released section drifts. Internal-only changes are not listed.
 - DAST: none ([HQ security-tooling](https://github.com/evocaslab/hq/blob/main/practices/security-tooling.md#dast-which-tool-which-stage)).
