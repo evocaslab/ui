@@ -150,6 +150,15 @@ export function mountDiagram(host, options) {
       });
     }
     addClass(n, "ui-dg-node");
+    // A label wrapped onto several lines is several elements: without a space between them the visible words run
+    // together and no longer match the name.
+    toArray(n.querySelectorAll("text + text, tspan + tspan")).forEach(function (line) {
+      var space = document.createTextNode(" ");
+      line.parentNode.insertBefore(space, line);
+      undo.push(function () {
+        space.parentNode.removeChild(space);
+      });
+    });
     setAttr(n, "aria-label", info[id].name);
     setAttr(n, "role", "button");
     setAttr(n, "tabindex", "0");

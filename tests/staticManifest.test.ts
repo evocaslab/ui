@@ -14,13 +14,15 @@ interface Manifest {
 const manifest = JSON.parse(readFileSync(resolve(dir, "manifest.json"), "utf8")) as Manifest;
 
 describe("static manifest", () => {
-  it("names the thirteen static files", () => {
+  it("names the fifteen static files", () => {
     expect(Object.keys(manifest.files).sort()).toEqual([
       "appearance.css",
       "appearance.js",
       "chart.css",
       "chart.js",
       "code.css",
+      "diagram.css",
+      "diagram.js",
       "language-picker.css",
       "language-picker.js",
       "layout.css",

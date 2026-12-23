@@ -27,7 +27,7 @@
   border-color: var(--ui-dg-down);
 }
 .ui-dg-btn[aria-disabled="true"] {
-  opacity: 0.55;
+  opacity: 0.6;
   cursor: default;
 }
 .ui-dg-view {
@@ -86,10 +86,10 @@
 }
 .ui-dg-dim .ui-dg-node,
 .ui-dg-dim .ui-dg-edge {
-  opacity: 0.4;
+  opacity: 0.6;
 }
 .ui-dg-dim .ui-dg-seen {
-  opacity: 0.75;
+  opacity: 0.8;
 }
 .ui-dg-dim .ui-dg-up,
 .ui-dg-dim .ui-dg-down,
