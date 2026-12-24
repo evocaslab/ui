@@ -126,6 +126,51 @@ describe("UiCommandPalette registry features", () => {
     expect(options()).toEqual(["Open settings"]);
   });
 
+  it("reports the query and shows the app's async results unfiltered, after the local matches", async () => {
+    const queries: string[] = [];
+    const run = vi.fn();
+    const open = ref(false);
+    const results = ref<Command[]>([]);
+    const searching = ref(false);
+    mountAttached(
+      defineComponent({
+        setup: () => () =>
+          h(UiCommandPalette, {
+            modelValue: open.value,
+            commands: sample(),
+            results: results.value,
+            searching: searching.value,
+            onQuery: (query: string) => queries.push(query),
+            "onUpdate:modelValue": (v: boolean) => (open.value = v),
+          }),
+      }),
+      { global: { plugins: [vuetify()] } },
+    );
+    open.value = true;
+    await flushPromises();
+    results.value = [{ id: "s1", label: "Invoice 42", group: "Search", run }];
+    await nextTick();
+    expect(options()).not.toContain("Invoice 42");
+    await type("open");
+    searching.value = true;
+    await nextTick();
+    expect(queries).toEqual(["", "open"]);
+    const status = (): string | undefined => document.querySelector(".ui-palette__status")?.textContent?.trim();
+    expect(status()).toBe(DEFAULT_SHELL_TEXT.busy);
+    searching.value = false;
+    results.value = [
+      { id: "a", label: "Open reports", run: noop },
+      { id: "s1", label: "Invoice 42", group: "Search", run },
+    ];
+    await nextTick();
+    expect(options()).toEqual(["Open reports", "Open settings", "Invoice 42"]);
+    expect(status()).toContain("3");
+    key({ key: "End" }, input());
+    key({ key: "Enter" }, input());
+    expect(run).toHaveBeenCalledOnce();
+    expect(open.value).toBe(false);
+  });
+
   it("hides a command whose `when` is false and shows it when the state changes", async () => {
     const shown = ref(false);
     mountPalette([...sample(), { id: "e", label: "Clear all", when: () => shown.value, run: noop }]);
