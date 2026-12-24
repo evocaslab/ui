@@ -18,6 +18,10 @@ import type { Command } from "./shell/shortcuts";
  * first under a heading, then the rest under their `group` headings; a search shows one ranked list. The count of matches is announced. Bind it to Ctrl/Cmd+K
  * with `useShortcuts`; pass the registry's `shortcuts` as `commands` to make every shortcut searchable. Texts come from
  * `uiShellConfigKey`, the title and placeholder from the props. The `footer` slot sits under the list (key hints, a link).
+ * For matches the app has to fetch (records, a server search), listen to `query` (on open and on every change) and pass
+ * them as `results`: they are not filtered again, come after the local matches and only while there is a query; a result
+ * with the id of a local match is left out. Debouncing and dropping a stale answer are the app's job; while it fetches,
+ * `searching` makes the status say so instead of the count.
  */
 const props = defineProps<{
   commands: readonly Command[];
@@ -25,7 +29,12 @@ const props = defineProps<{
   placeholder?: string | undefined;
   /** Where run commands are remembered (`createRecents({ storageKey })` keeps them across visits); default: in memory. */
   recents?: CommandRecents | undefined;
+  /** The app's own matches for the last `query`, shown unfiltered after the local ones. */
+  results?: readonly Command[] | undefined;
+  /** The app is still fetching `results`. */
+  searching?: boolean | undefined;
 }>();
+const emit = defineEmits<{ query: [query: string] }>();
 const open = defineModel<boolean>({ required: true });
 const text = useShellText();
 const base = `ui-palette-${useId()}`;
@@ -35,12 +44,17 @@ const input = ref<HTMLInputElement | null>(null);
 
 const ownRecents = createRecents();
 const recentIds = computed(() => (props.recents ?? ownRecents).ids.value);
-const matches = computed(() =>
-  filterCommands(
-    props.commands.filter((command) => command.when?.() !== false),
-    query.value,
-  ),
-);
+const available = (command: Command): boolean => command.when?.() !== false;
+const matches = computed(() => {
+  const local = filterCommands(props.commands.filter(available), query.value);
+  if (query.value.trim() === "") return local;
+  const known = new Set(local.map((command) => command.id));
+  return [...local, ...(props.results ?? []).filter((command) => !known.has(command.id) && available(command))];
+});
+const status = computed(() => {
+  if (props.searching === true) return text.busy;
+  return matches.value.length === 0 ? text.paletteEmpty : fmt(text.paletteResults, { n: matches.value.length });
+});
 
 interface Row {
   command: Command;
@@ -73,13 +87,21 @@ const sections = computed<Section[]>(() => {
 });
 const activeId = computed(() => (matches.value[active.value] === undefined ? undefined : `${base}-${active.value}`));
 
-watch(query, () => (active.value = 0));
-watch(open, (isOpen) => {
-  if (isOpen) {
-    query.value = "";
-    active.value = 0;
-  }
+watch(query, (value) => {
+  active.value = 0;
+  if (open.value) emit("query", value);
 });
+watch(
+  open,
+  (isOpen) => {
+    if (!isOpen) return;
+    // A query left from last time is reported by the watcher above when it is cleared; an empty one is reported here.
+    if (query.value === "") emit("query", "");
+    else query.value = "";
+    active.value = 0;
+  },
+  { immediate: true },
+);
 
 function focusInput(): void {
   void nextTick(() => input.value?.focus());
@@ -149,7 +171,7 @@ function onKey(event: KeyboardEvent): void {
             </ul>
           </li>
         </ul>
-        <p class="ui-palette__status" role="status">{{ matches.length === 0 ? text.paletteEmpty : fmt(text.paletteResults, { n: matches.length }) }}</p>
+        <p class="ui-palette__status" role="status">{{ status }}</p>
         <slot name="footer" />
       </v-card-text>
     </v-card>
