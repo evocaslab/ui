@@ -1,0 +1,117 @@
+// Checks a Brandforge kit as the kit's components will paint it: the mapping is read from `brandforge.css` itself, so
+// the check and the look cannot drift.
+
+import { AA_TEXT, contrastRatio, UI_CONTRAST_DEFAULT } from "../theme/themeColors";
+
+type Theme = "light" | "dark";
+type Tokens = ReadonlyMap<string, string>;
+type Rgb = [number, number, number];
+
+const REQUIRED = ["--color-paper", "--color-ink", "--color-primary", "--color-on-primary"];
+const BACKGROUNDS = ["paper", "surface", "surface-sunken"];
+const TEXT = ["ink", "muted", "primary-text", "danger"];
+const PARTS = ["border-strong", "focus", "primary", "danger"];
+const PAIRS: readonly [string, string, number][] = [
+  ...BACKGROUNDS.flatMap((under) => TEXT.map((over): [string, string, number] => [over, under, AA_TEXT])),
+  ["on-primary", "primary", AA_TEXT],
+  ...["paper", "surface"].flatMap((under) => PARTS.map((over): [string, string, number] => [over, under, UI_CONTRAST_DEFAULT])),
+];
+
+const clean = (css: string): string => css.replaceAll(/\/\*[\s\S]*?\*\//g, "");
+
+/** The declarations of every rule whose whole selector is `selector`, at any nesting depth. */
+function declarations(css: string, selector: string): [string, string][] {
+  const found: [string, string][] = [];
+  for (const [, at = "", body = ""] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (at.trim() !== selector) continue;
+    for (const [, name = "", value = ""] of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+)/g)) found.push([name, value.trim()]);
+  }
+  return found;
+}
+
+/** Splits at the top-level commas of a function's arguments. */
+function args(text: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let from = 0;
+  for (let at = 0; at < text.length; at += 1) {
+    if (text[at] === "(") depth += 1;
+    else if (text[at] === ")") depth -= 1;
+    else if (text[at] === "," && depth === 0) {
+      parts.push(text.slice(from, at).trim());
+      from = at + 1;
+    }
+  }
+  parts.push(text.slice(from).trim());
+  return parts;
+}
+
+function hex(value: string): Rgb | undefined {
+  const short = /^#([\da-f])([\da-f])([\da-f])$/i.exec(value);
+  const long = short === null ? /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(value) : short;
+  if (long === null) return undefined;
+  const channel = (part = ""): number => Number.parseInt(part.length === 1 ? part + part : part, 16);
+  return [channel(long[1]), channel(long[2]), channel(long[3])];
+}
+
+/** The colour a value paints, or undefined when it names something missing or a form this check does not know. */
+function painter(tokens: Tokens, theme: Theme): (value: string) => Rgb | undefined {
+  const paint = (value: string, depth = 0): Rgb | undefined => {
+    if (depth > 12) return undefined;
+    const call = /^(var|light-dark|color-mix)\(([\s\S]*)\)$/.exec(value);
+    if (call === null) return hex(value);
+    const parts = args(call[2] ?? "");
+    const [first = "", second = "", third = ""] = parts;
+    const next = (part: string): Rgb | undefined => paint(part, depth + 1);
+    if (call[1] === "var") return next(tokens.get(first) ?? parts.slice(1).join(", "));
+    if (call[1] === "light-dark") return next(theme === "light" ? first : second);
+    const mixed = /^([\s\S]+?)\s+([\d.]+)%$/.exec(second);
+    const one = next(mixed?.[1] ?? "");
+    const two = next(third);
+    if (mixed === null || one === undefined || two === undefined) return undefined;
+    const share = Number(mixed[2]) / 100;
+    return [0, 1, 2].map((at) => Math.round((one[at] ?? 0) * share + (two[at] ?? 0) * (1 - share))) as Rgb;
+  };
+  return paint;
+}
+
+const toHex = (rgb: Rgb): string => `#${rgb.map((part) => part.toString(16).padStart(2, "0")).join("")}`;
+
+/**
+ * Every pair of a Brandforge kit that fails WCAG AA where the components use it, light and dark; an empty list is a
+ * pass. `tokensCss` is the app's `brand/generated/tokens.css`, `bridgeCss` the text of `@evocaslab/ui/brandforge.css`.
+ * A missing or unreadable colour is a problem too, so nothing passes unchecked. In a test:
+ * `expect(brandContrastProblems(read("brand/generated/tokens.css"), read(bridgePath))).toEqual([])`.
+ */
+export function brandContrastProblems(tokensCss: string, bridgeCss: string): string[] {
+  const kit = clean(tokensCss);
+  const bridge = clean(bridgeCss);
+  const problems: string[] = [];
+  // A kit without a dark block has one theme only.
+  const themes: Theme[] = declarations(kit, ':root[data-theme="dark"]').length > 0 ? ["light", "dark"] : ["light"];
+  for (const theme of themes) {
+    const tokens = new Map([
+      ...declarations(kit, ":root"),
+      ...(theme === "dark" ? declarations(kit, ':root[data-theme="dark"]') : []),
+      ...declarations(bridge, ":root"),
+      ...declarations(bridge, ":root:root"),
+    ]);
+    const missing = REQUIRED.filter((name) => !tokens.has(name));
+    if (missing.length > 0) {
+      problems.push(`${theme}: the kit has no ${missing.join(", ")}`);
+      continue;
+    }
+    const paint = painter(tokens, theme);
+    for (const [over, under, least] of PAIRS) {
+      const front = paint(`var(--ui-${over})`);
+      const back = paint(`var(--ui-${under})`);
+      if (front === undefined || back === undefined) {
+        problems.push(`${theme}: ${over} on ${under} cannot be read (use #rrggbb colours)`);
+        continue;
+      }
+      const ratio = contrastRatio(toHex(front), toHex(back));
+      if (ratio < least) problems.push(`${theme}: ${over} ${toHex(front)} on ${under} ${toHex(back)} is ${ratio.toFixed(2)}:1, needs ${String(least)}:1`);
+    }
+  }
+  return problems;
+}

@@ -1149,7 +1149,7 @@ const isAccessible = (location: string): PinAccess => (location === "archive" ? 
 
 The app's mark for the header or menu: logo, name and an environment badge in words; collapses to the logo; the logo loader shows busy.
 
-Exports: `UiBrand`
+Exports: `UiBrand`, `brandKit`, `uiBrandKitKey`
 
 Keyboard:
 

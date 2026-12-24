@@ -1,0 +1,53 @@
+/*
+ * The bridge from a Brandforge kit to the --ui-* tokens. Import the app's `brand/generated/tokens.css`, then this file:
+ * the components take the kit's colours and fonts, light and dark (both follow the kit's own theme rules).
+ *
+ * It needs the roles paper, ink, primary and on-primary. Every other role is used when the kit has it, else derived from
+ * those four. `brandContrastProblems` of `@evocaslab/ui/testing` checks a kit against the pairs below; run it in a test.
+ *
+ * `:root:root` beats the default tokens of tokens.css and base.css, in any theme, when this file comes after them.
+ */
+:root:root {
+  --ui-paper: var(--color-paper);
+  --ui-surface: var(--color-surface, var(--color-paper));
+  --ui-surface-sunken: var(--color-surface-sunken, color-mix(in srgb, var(--color-ink) 5%, var(--color-paper)));
+  --ui-ink: var(--color-ink);
+  --ui-muted: var(--color-muted, var(--color-secondary, color-mix(in srgb, var(--color-ink) 75%, var(--color-paper))));
+  --ui-border-strong: var(--color-border-strong, color-mix(in srgb, var(--color-ink) 60%, var(--color-paper)));
+  --ui-primary: var(--color-primary);
+  --ui-on-primary: var(--color-on-primary);
+  /* A fill colour is often too light for text: without its own role, the primary is pulled toward the ink. */
+  --ui-primary-text: var(--color-primary-text, color-mix(in srgb, var(--color-primary) 45%, var(--color-ink)));
+  --ui-focus: var(--color-focus, var(--color-ink));
+  --ui-danger: var(--color-danger, light-dark(#b3261e, #ffb4ab));
+  --ui-font-display: var(--font-display, var(--font-body, var(--font-sans, system-ui, sans-serif)));
+  --ui-font-body: var(--font-body, var(--font-sans, system-ui, sans-serif));
+  --focus-ring: 2px solid var(--ui-focus);
+}
+
+/* What single components read. Plain `:root`, so an app's own `:root` rule after this file wins. */
+:root {
+  --ui-on-surface: var(--ui-ink);
+  --ui-field-bg: var(--ui-surface);
+  --ui-field-fg: var(--ui-ink);
+  --ui-field-border: var(--ui-border-strong);
+  --ui-field-focus: var(--ui-focus);
+  --ui-card-bg: var(--ui-surface);
+  --ui-card-border: color-mix(in srgb, var(--ui-ink) 18%, var(--ui-paper));
+  --ui-shell-border-color: var(--ui-card-border);
+  --ui-panel-bg: var(--ui-surface);
+  --ui-panel-fg: var(--ui-ink);
+  --ui-panel-border: var(--ui-border-strong);
+  --ui-tooltip-bg: var(--ui-surface);
+  --ui-tooltip-fg: var(--ui-ink);
+  --ui-confirm-primary-bg: var(--ui-primary);
+  --ui-confirm-primary-fg: var(--ui-on-primary);
+  --ui-banner-success: var(--color-success, light-dark(#2e7d32, #81c995));
+  --ui-banner-warning: var(--color-warning, light-dark(#8a5300, #ffb95c));
+}
+
+:where(body) {
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-body);
+}

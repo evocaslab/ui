@@ -4,6 +4,13 @@
 .ui-brand { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 44px; }
 .ui-brand__logo { display: inline-grid; place-items: center; width: 2rem; height: 2rem; flex: none; }
 .ui-brand__logo > :is(svg, img) { width: 100%; height: 100%; }
+.ui-brand img.ui-brand__art--dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ui-brand img.ui-brand__art--light { display: none; }
+  :root:not([data-theme="light"]) .ui-brand img.ui-brand__art--dark { display: block; }
+}
+:root[data-theme="dark"] .ui-brand img.ui-brand__art--light { display: none; }
+:root[data-theme="dark"] .ui-brand img.ui-brand__art--dark { display: block; }
 .ui-brand__name { font-weight: 600; white-space: nowrap; }
 .ui-brand__tagline { font-size: 0.875rem; opacity: 0.75; white-space: nowrap; }
 /* The wrapper leaves the row layout alone unless the tagline is stacked under the name. */

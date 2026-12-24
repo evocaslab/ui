@@ -192,6 +192,44 @@ app.provide(uiListConfigKey, { text: LIST_TEXT_UK });
 the second step to take a pending token; an API that wants the same login sent again with the code does not fit it.
 Such an app keeps its own sign-in and register forms. `UiChangePasswordForm` works without Vuetify.
 
+## Your brand: a Brandforge kit
+
+An app with a [Brandforge](https://github.com/evocaslab/brandforge) kit imports the kit's tokens, then one file of this
+library. The components take the kit's colours and fonts, light and dark, following the kit's own theme rules.
+
+```ts
+import "../brand/generated/tokens.css";
+import "@evocaslab/ui/brandforge.css"; // after it, and after tokens.css or base.css if the app imports them
+```
+
+For `UiBrand` to draw the mark without a `logo` slot, provide the kit's pictures once:
+
+```ts
+import { brandKit, uiBrandKitKey } from "@evocaslab/ui";
+
+app.provide(uiBrandKitKey, brandKit(import.meta.glob("../brand/generated/*.svg", { eager: true, query: "?url", import: "default" })));
+```
+
+- **Roles the kit needs**: `paper`, `ink`, `primary`, `on-primary`. `surface`, `surface-sunken`, `muted` (or
+  `secondary`), `border-strong`, `primary-text`, `focus`, `danger`, `success` and `warning` are used when the kit has
+  them and derived otherwise. Fonts: `--font-body` or `--font-sans`, and `--font-display`.
+- **Contrast**: a colour that reads well in a logo can fail as a button border or as text. Check the kit in a test; the
+  list names each failing pair with its ratio, and a colour it cannot read is a failure too:
+
+  ```ts
+  import { brandContrastProblems } from "@evocaslab/ui/testing";
+
+  expect(brandContrastProblems(read("brand/generated/tokens.css"), read("node_modules/@evocaslab/ui/src/brandforge.css"))).toEqual([]);
+  ```
+
+- **Change one thing**: set any `--ui-*` variable in the app's own CSS after the import (`:root:root` for the colour and
+  font roles, `:root` for the rest).
+- An app without a kit imports nothing new and looks as before.
+
+Why the mapping is a CSS file here and not a Brandforge export: the `--ui-*` names belong to this library and change
+with it, in one commit; `--color-<role>` and `--font-<family>` are Brandforge's documented output. An export would copy
+this library's names into the generator, where a rename breaks them silently until each app rebuilds its kit.
+
 ## Icons by meaning
 
 The kit draws one icon per meaning as inline SVG (Material Design Icons paths), with no icon font or package: `save`,
