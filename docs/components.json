@@ -4998,7 +4998,7 @@
     },
     {
       "name": "DialogTitle",
-      "purpose": "The title bar of a `MovableDialog`: drag it to move the dialog, double-click it or use the button to expand it to full screen. `icon` shows a decorative icon before the text (`iconColor` tints it); the text labels the dialog (`aria-labelledby`). `subtitle` shows a second line; `unsaved` shows the \"Unsaved changes\" badge; `onClose` adds the close button (a dialog with its own Cancel can leave it out). Outside a `MovableDialog` it is a plain title. Texts and icons come from `uiDialogConfigKey` (English and mdi class names by default).",
+      "purpose": "The title bar of a `MovableDialog`: drag it to move the dialog, double-click it or use the button to expand it to full screen. `icon` shows a decorative icon before the text (`iconColor` tints it); the text labels the dialog (`aria-labelledby`). `subtitle` shows a second line; `unsaved` shows the \"Unsaved changes\" badge; `onClose` adds the close button (a dialog with its own Cancel can leave it out). Outside a `MovableDialog` it is a plain title. Texts and icons come from `uiDialogConfigKey` (English and inline SVG paths by default).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -5825,13 +5825,13 @@
     },
     {
       "name": "UiBanner",
-      "purpose": "A notice with a tone (info, warning, error), an optional title, text in the default slot and an action in the `action` slot. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info is `role=\"status\"`, warning and error are `role=\"alert\"`. The Dismiss text comes from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a banner that appears later is announced (some screen readers skip a region inserted with its text).",
+      "purpose": "A notice with a tone (`info`, `success`, `warning`, `error`), a default decorative icon per tone (replaceable with the `icon` slot), an optional title, text in the default slot and an action in the `action` slot. With `retry` it shows a Retry button (`retry` event). With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info and success are `role=\"status\"`, warning and error are `role=\"alert\"`. The Dismiss and Retry texts come from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a banner that appears later is announced (some screen readers skip a region inserted with its text).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
         {
           "name": "tone",
-          "type": "\"info\" | \"warning\" | \"error\"",
+          "type": "\"info\" | \"success\" | \"warning\" | \"error\"",
           "default": "\"info\"",
           "required": false
         },
@@ -5843,6 +5843,12 @@
         },
         {
           "name": "dismissible",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "retry",
           "type": "boolean",
           "default": "false",
           "required": false
@@ -5873,9 +5879,11 @@
         }
       ],
       "emits": [
-        "dismiss"
+        "dismiss",
+        "retry"
       ],
       "slots": [
+        "icon",
         "default",
         "action"
       ]

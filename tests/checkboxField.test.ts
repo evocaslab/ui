@@ -189,6 +189,17 @@ describe("UiCheckboxField", () => {
     expect(wrapper.find(".ui-field__error").exists()).toBe(false);
   });
 
+  it("exposes validate and resetValidation without a form", async () => {
+    const wrapper = mountAttached(UiCheckboxField, { props: { label: "Confirm", modelValue: false, rules: [(value: unknown) => value === true || "Please confirm."] } });
+    const field = wrapper.getComponent(UiCheckboxField).vm;
+    expect(await field.validate()).toEqual(["Please confirm."]);
+    await nextTick();
+    expect(wrapper.get(".ui-field__error").text()).toBe("Please confirm.");
+    await field.resetValidation();
+    await nextTick();
+    expect(wrapper.find(".ui-field__error").exists()).toBe(false);
+  });
+
   it("is disabled by a disabled form", () => {
     const Host = defineComponent(() => () => h(VForm, { disabled: true }, { default: () => h(UiCheckboxField, { label: "A", modelValue: false }) }));
     expect(mountAttached(Host, { global: { plugins: [vuetify()] } }).get<HTMLInputElement>("input").element.disabled).toBe(true);

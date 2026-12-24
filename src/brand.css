@@ -1,0 +1,18 @@
+/* Bridge from a Brandforge kit (`brand/generated/tokens.css`) to `@evocaslab/ui` tokens.
+   Import your kit's generated `tokens.css` first, then `@evocaslab/ui/brand.css`.
+   Light and dark themes follow automatically because Brandforge swaps its `--color-*`
+   variables for `prefers-color-scheme: dark` and `:root[data-theme="dark"|"light"]`. */
+:root {
+  --ui-paper: var(--color-paper);
+  --ui-surface: var(--color-surface);
+  --ui-surface-sunken: var(--color-surface-sunken);
+  --ui-ink: var(--color-ink);
+  --ui-muted: var(--color-muted);
+  --ui-border-strong: var(--color-border-strong);
+  --ui-primary: var(--color-primary);
+  --ui-on-primary: var(--color-on-primary);
+  --ui-primary-text: var(--color-primary-text);
+  --ui-focus: var(--color-focus);
+  --ui-font-display: var(--font-display);
+  --ui-font-body: var(--font-body);
+}

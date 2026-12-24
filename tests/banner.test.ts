@@ -27,12 +27,29 @@ describe("UiBanner", () => {
     expect(wrapper.get("a").text()).toBe("Details");
   });
 
-  it("is a status for info and an alert for warning and error", () => {
+  it("is a status for info and success and an alert for warning and error", () => {
     expect(mount().get(".ui-banner-region").attributes("role")).toBe("status");
+    cleanup();
+    expect(mount({ tone: "success" }).get(".ui-banner-region").attributes("role")).toBe("status");
     cleanup();
     expect(mount({ tone: "warning" }).get(".ui-banner-region").attributes("role")).toBe("alert");
     cleanup();
     expect(mount({ tone: "error" }).get(".ui-banner-region").attributes("role")).toBe("alert");
+  });
+
+  it("shows a default decorative SVG icon per tone, replaceable with the icon slot", () => {
+    const wrapper = mount({ tone: "success" });
+    expect(wrapper.get(".ui-banner__icon").attributes("aria-hidden")).toBe("true");
+    expect(wrapper.find(".ui-banner__icon svg path[d]").exists()).toBe(true);
+    cleanup();
+    const custom = mount({}, { default: "Notice", icon: "<span data-testid='custom-icon'>!</span>" });
+    expect(custom.find("[data-testid=custom-icon]").exists()).toBe(true);
+  });
+
+  it("shows a Retry button when retry is true and emits retry", async () => {
+    const wrapper = mount({ tone: "error", retry: true });
+    await wrapper.get("[data-testid=banner-retry]").trigger("click");
+    expect(wrapper.emitted("retry")).toHaveLength(1);
   });
 
   it("keeps its live region in the page while hidden, and the banner lands inside it", async () => {

@@ -3,6 +3,7 @@ import { computed, nextTick, ref, watch } from "vue";
 
 import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
+import DialogIcon from "./dialogs/DialogIcon.vue";
 import { useDialogConfig } from "./dialogs/dialogText";
 import { isSubmitShortcut } from "./dialogs/formKeys";
 import "./dialogActions.css";
@@ -199,14 +200,15 @@ function onKeydown(event: KeyboardEvent): void {
             type="submit"
             variant="flat"
             :color="destructive ? 'error' : warning ? 'warning' : 'primary'"
-            v-bind="confirmIcon === undefined ? {} : { prependIcon: confirmIcon }"
             :loading="busy"
             :disabled="!matches"
             :aria-label="target === undefined ? undefined : `${confirmLabel ?? shell.confirm} ${target}`"
             :data-autofocus="cautious ? undefined : ''"
             data-testid="confirm-ok"
-            >{{ confirmLabel ?? shell.confirm }}</v-btn
           >
+            <template v-if="confirmIcon !== undefined" #prepend><DialogIcon :icon="confirmIcon" /></template>
+            {{ confirmLabel ?? shell.confirm }}
+          </v-btn>
         </v-card-actions>
       </form>
     </v-card>

@@ -14,6 +14,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Changed
 
+- Dialog icons (`DialogTitle`, `DiscardDialog`, `UiConfirmDialog`, `UiFormDialog`, `UiDetailsDialog`, `UiImportDialog`,
+  `UiAboutDialog`, `UiStepUpDialog`, `UiTotpReplaceDialog`, `UiManageViewsDialog`) now default to inline 24×24 SVG
+  paths instead of `mdi-*` font class names, so dialogs show their icons with no icon font or Vuetify icon mapping.
+  Overriding with an `mdi-*` name via prop or `uiDialogConfigKey` keeps working.
 - `UiListToolbar` groups its controls in two levels: Find and Views are tinted, and Order, Layout and Layout options
   share one card with captions instead of three boxes. "Shown filters" sits beside "Filters", before the filter chips.
   The "view changed", dropped filters and refresh messages are one strip with their buttons apart. On a phone the folded
@@ -32,6 +36,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `error` does not.
 - `UiCheckboxField`: a native checkbox or, with `variant="switch"`, a switch, with label, hint, errors and `rules` like
   the text fields, a boolean or list `v-model`, `indeterminate` and a 44 px target. Look: `--ui-check-color`.
+- Brandforge and Vuetify CSS bridges (`@evocaslab/ui/brand.css` and `@evocaslab/ui/vuetify.css`): map a Brandforge
+  kit's `--color-*` and `--font-*` tokens or Vuetify's `--v-theme-*` channels to `--ui-*` variables with one import,
+  light and dark.
+- `UiBanner`: adds the `success` tone, default decorative inline SVG icons per tone (replaceable with the `icon` slot)
+  and an optional `retry` button (`retry` event).
+- Docs site: new "Use your brand" guide (`#/brand-kits`) explaining Brandforge kits, the Vuetify bridge and the
+  customizing ladder with a live kit switch.
 
 ## [0.76.0] - 2026-12-24
 
