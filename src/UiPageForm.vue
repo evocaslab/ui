@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance, nextTick, ref, useSlots, useTemplateRef, watch } from "vue";
 
+import { isSubmitShortcut } from "./dialogs/formKeys";
 import DiscardDialog from "./DiscardDialog.vue";
 import { useFormGuard, type FormGuard } from "./forms/useUnsavedGuard";
 import type { PageCrumb, PageDetailStatus, PageHeaderProps } from "./pages/pageHeader";
@@ -15,8 +16,9 @@ import UiActionButton from "./UiActionButton.vue";
  * "Create account"; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules`
  * of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets
  * the focus; else `submit` (the form is not sent to the server). A field's `error` from the server does not hold the
- * next submit back. While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving. `save-error`
- * (when not empty) is shown as an alert over the bar.
+ * next submit back. While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving (or `saving-label`). Ctrl+Enter /
+ * Cmd+Enter submits from any field inside the form. `novalidate` disables native HTML validation and `form-label` sets
+ * the form's accessible name. `save-error` (when not empty) is shown as an alert over the bar.
  * Unsaved changes: pass `model` (the values the form edits; passing the prop switches the guard on, so it may still be
  * `undefined` while a query loads) and the page asks before a route change, a tab close or Cancel while they differ, in
  * every `status`. The clean state is taken when the model first arrives, when `status` turns `ready` (unless the page
@@ -25,7 +27,7 @@ import UiActionButton from "./UiActionButton.vue";
  * (exposed). The question is `DiscardDialog`, which needs Vuetify: without it fill the `discard` slot ({ guard }).
  * Replace the buttons with `save` ({ busy }), `cancel` ({ busy, cancel }) or the whole bar with `actions-bar`
  * ({ busy }). The header's own `actions` slot is separate. Other slots: `footer`, `link`, `loading`, `empty`, `error`,
- * `gone`.
+ * `forbidden`, `gone`.
  */
 const props = defineProps<
   PageHeaderProps & {
@@ -37,7 +39,10 @@ const props = defineProps<
     model?: unknown;
     noCancel?: boolean | undefined;
     saveLabel?: string | undefined;
+    savingLabel?: string | undefined;
     cancelLabel?: string | undefined;
+    novalidate?: boolean | undefined;
+    formLabel?: string | undefined;
   }
 >();
 const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: []; submit: []; cancel: [] }>();
@@ -53,7 +58,7 @@ const frame = computed(() => ({
   error: props.error,
   name: props.name,
 }));
-const passed = computed(() => Object.keys(slots).filter((slot) => ["actions", "footer", "link", "loading", "empty", "error", "gone"].includes(slot)));
+const passed = computed(() => Object.keys(slots).filter((slot) => ["actions", "footer", "link", "loading", "empty", "error", "forbidden", "gone"].includes(slot)));
 
 const fields = providePageForm(() => props.busy === true);
 const form = useTemplateRef<HTMLFormElement>("form");
@@ -121,6 +126,12 @@ async function submit(): Promise<void> {
   focusInvalid();
 }
 
+function onFormKeydown(event: KeyboardEvent): void {
+  if (!isSubmitShortcut(event)) return;
+  event.preventDefault();
+  void submit();
+}
+
 const filled = (): boolean => props.model !== undefined && props.model !== null;
 let arrived = filled();
 watch(
@@ -154,7 +165,7 @@ defineExpose({ saved: clean, focusInvalid });
 <template>
   <PageFrame v-bind="frame" @navigate="emit('navigate', $event)" @retry="emit('retry')">
     <template v-for="slot in passed" :key="slot" #[slot]="scope"><slot :name="slot" v-bind="scope ?? {}" /></template>
-    <form ref="form" class="ui-page__form" :aria-busy="busy ? 'true' : undefined" @submit.prevent="submit">
+    <form ref="form" class="ui-page__form" :aria-busy="busy ? 'true' : undefined" :aria-label="formLabel" :novalidate="novalidate" @submit.prevent="submit" @keydown="onFormKeydown">
       <fieldset class="ui-page__fields" :disabled="busy">
         <slot />
       </fieldset>
@@ -166,7 +177,7 @@ defineExpose({ saved: clean, focusInvalid });
             <UiActionButton :disabled="busy === true" :on-click="cancel">{{ cancelLabel ?? text.cancel }}</UiActionButton>
           </slot>
           <slot name="save" :busy="busy === true">
-            <UiActionButton type="submit" variant="primary" :busy="busy === true">{{ busy === true ? text.saving : (saveLabel ?? text.save) }}</UiActionButton>
+            <UiActionButton type="submit" variant="primary" :busy="busy === true">{{ busy === true ? (savingLabel ?? text.saving) : (saveLabel ?? text.save) }}</UiActionButton>
           </slot>
         </slot>
       </div>

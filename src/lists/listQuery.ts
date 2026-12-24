@@ -7,8 +7,13 @@ import { isDateRangeToken } from "./relativeDates";
 
 const FILTER_PREFIX = "f.";
 const NOT_SUFFIX = "_not";
-/** The URL keys of a list besides its filters (the saved-view name `sv` belongs to `useListViews`). */
-const LIST_KEYS = ["page", "q", "qin", "sort", "group"];
+/** The URL keys of a list besides search and its filters (the saved-view name `sv` belongs to `useListViews`). */
+const LIST_KEYS = ["page", "qin", "sort", "group"];
+
+/** The unprefixed URL key for the search query; default `"q"`. */
+export function searchKeyOf<R>(definition: ListDefinition<R>): string {
+  return definition.searchKey ?? "q";
+}
 
 /** A list URL key with the definition's `urlPrefix` in front (`inv.page`); without the option the key itself. */
 export function listUrlKey<R>(definition: ListDefinition<R>, name: string): string {
@@ -37,6 +42,7 @@ export function isFilterUrlKey<R>(definition: ListDefinition<R>, key: string): b
 /** Whether `queryFromUrl` / `queryToUrl` own a URL key; the page's other keys (`view`, `tab`) are not touched. */
 export function isListUrlKey<R>(definition: ListDefinition<R>, key: string): boolean {
   return (
+    key === listUrlKey(definition, searchKeyOf(definition)) ||
     LIST_KEYS.some((name) => key === listUrlKey(definition, name)) ||
     (key === listUrlKey(definition, "size") && definition.urlPageSize === true) ||
     key === viewKey(definition) ||
@@ -182,7 +188,7 @@ export function queryFromUrl<R>(definition: ListDefinition<R>, url: LocationQuer
   const query = emptyQuery(definition);
   const at = (name: string): string => first(url[listUrlKey(definition, name)]);
   query.page = Math.max(1, Math.floor(Number(at("page"))) || 1);
-  query.q = at("q");
+  query.q = at(searchKeyOf(definition));
   // Always present, so Back/Forward clears a field the URL no longer has.
   query.qIn = searchField(definition, at("qin"));
   query.group = groupFromUrl(definition, at("group"));
@@ -274,7 +280,7 @@ export function queryToUrl<R>(definition: ListDefinition<R>, query: ListQuery): 
   const url: Record<string, string> = {};
   const key = (name: string): string => listUrlKey(definition, name);
   if (query.page > 1) url[key("page")] = String(query.page);
-  if (query.q !== "") url[key("q")] = query.q;
+  if (query.q !== "") url[key(searchKeyOf(definition))] = query.q;
   if (query.qIn !== undefined) url[key("qin")] = query.qIn;
   Object.assign(url, groupToUrl(definition, query), sizeToUrl(definition, query), viewToUrl(definition, query));
   const sort = sortToUrl(definition, query);

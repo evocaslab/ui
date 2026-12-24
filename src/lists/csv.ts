@@ -1,4 +1,4 @@
-import type { ListColumn, ListDefinition, SelectionTarget } from "./listDefinition";
+import { columnLabel, type ListColumn, type ListDefinition, type SelectionTarget } from "./listDefinition";
 
 const BOM = "﻿";
 const FORMULA_START = /^[=+\-@\t\r]/;
@@ -17,7 +17,7 @@ function quote(cell: string): string {
 
 /** CSV text: a BOM, the column labels, then one line per row, every cell quoted, CRLF between lines. */
 export function toCsv<R>(columns: readonly ListColumn<R>[], rows: readonly R[]): string {
-  const lines = [columns.map((column) => quote(column.label)).join(",")];
+  const lines = [columns.map((column) => quote(columnLabel(column))).join(",")];
   for (const row of rows) lines.push(columns.map((column) => quote(cellText(column, row))).join(","));
   return BOM + lines.join("\r\n") + "\r\n";
 }
@@ -25,7 +25,7 @@ export function toCsv<R>(columns: readonly ListColumn<R>[], rows: readonly R[]):
 /** Tab-separated text for the clipboard (a spreadsheet pastes it as a table): labels, then rows; tabs and line breaks in a cell become spaces. */
 export function toTsv<R>(columns: readonly ListColumn<R>[], rows: readonly R[]): string {
   const clean = (cell: string): string => cell.replaceAll(/[\t\r\n]+/gu, " ");
-  const lines = [columns.map((column) => clean(column.label)).join("\t")];
+  const lines = [columns.map((column) => clean(columnLabel(column))).join("\t")];
   for (const row of rows) lines.push(columns.map((column) => clean(cellText(column, row))).join("\t"));
   return lines.join("\n") + "\n";
 }

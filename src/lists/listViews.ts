@@ -2,7 +2,7 @@ import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import type { ListDefinition, ListQuery } from "./listDefinition";
-import { cleanQuery, defaultListQuery, isFilterUrlKey, listUrlKey, savedPart, viewQuery } from "./listQuery";
+import { cleanQuery, defaultListQuery, isFilterUrlKey, listUrlKey, savedPart, searchKeyOf, viewQuery } from "./listQuery";
 import { isAutoRefreshSeconds } from "../shell/autoRefresh";
 import { savedOptionsOf, type SavedLayoutOptions } from "./listLayouts";
 import { CARD_SIZES, cleanFilterKeys, cleanWidths, defaultPrefs, resetPrefs, ROW_HEIGHTS, viewAllowed, type ListPrefs } from "./listPrefs";
@@ -68,7 +68,7 @@ function applyOptions(prefs: ListPrefs, options: SavedLayoutOptions | undefined)
 
 /** The URL keys that make a query the user's own; `page` alone does not. A shared view's name counts too. */
 function hasOwnKeys<R>(definition: ListDefinition<R>, url: Record<string, unknown>): boolean {
-  const own = ["q", "sort", SHARED_VIEW_KEY].map((name) => listUrlKey(definition, name));
+  const own = [searchKeyOf(definition), "sort", SHARED_VIEW_KEY].map((name) => listUrlKey(definition, name));
   return Object.keys(url).some((key) => own.includes(key) || isFilterUrlKey(definition, key));
 }
 

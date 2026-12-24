@@ -194,6 +194,7 @@ export const LIST_TEXT_RU: ListText = {
   pagingPages: "Страницы",
   loadMore: "Загрузить ещё",
   rowsShown: "Показано {n} из {total} строк",
+  rowsShownNoTotal: "Показано строк: {n}",
   moreControls: "Ещё",
   shortcutsTitle: "Сочетания клавиш",
   keySearch: "Поиск",

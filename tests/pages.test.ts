@@ -259,6 +259,20 @@ describe("states shared by the templates", () => {
       expect(custom.text()).not.toContain("Ready for your first item.");
     });
 
+    it("shows forbidden state as an alert and replaces it by slot", async () => {
+      const forbidden = mountAttached(component, { props: { title: "T", status: "forbidden" }, slots });
+      expect(forbidden.find(".content").exists()).toBe(false);
+      expect(forbidden.get("[role=alert]").text()).toContain("You do not have access to this page.");
+      expect(await clean()).toEqual([]);
+      forbidden.unmount();
+      const custom = mountAttached(component, {
+        props: { title: "T", status: "forbidden" },
+        slots: { ...slots, forbidden: () => h("p", { class: "denied" }, "No permission") },
+      });
+      expect(custom.find(".denied").exists()).toBe(true);
+      expect(custom.text()).not.toContain("You do not have access to this page.");
+    });
+
     it("forwards the header slots and navigate", async () => {
       const page = mountAttached(component, {
         props: { title: "T", status: "ready", crumbs },
@@ -277,6 +291,21 @@ describe("UiPageList", () => {
     expect(mountAttached(UiPageList, { props: { title: "T", status: "empty" }, slots }).find("input").exists()).toBe(true);
     expect(mountAttached(UiPageList, { props: { title: "T", status: "ready" }, slots }).find("input").exists()).toBe(true);
     expect(mountAttached(UiPageList, { props: { title: "T", status: "loading" }, slots }).find("input").exists()).toBe(false);
+  });
+
+  it("renders before-toolbar between header and toolbar and after-list in every state", () => {
+    const slots = {
+      "before-toolbar": () => h("p", { class: "before-tb" }, "Notice"),
+      toolbar: () => h("input", { "aria-label": "Search" }),
+      "after-list": () => h("p", { class: "after-list" }, "Below"),
+    };
+    const ready = mountAttached(UiPageList, { props: { title: "T", status: "ready" }, slots });
+    expect(ready.find(".before-tb").exists()).toBe(true);
+    expect(ready.find(".after-list").exists()).toBe(true);
+    ready.unmount();
+    const errored = mountAttached(UiPageList, { props: { title: "T", status: "error" }, slots });
+    expect(errored.find(".before-tb").exists()).toBe(true);
+    expect(errored.find(".after-list").exists()).toBe(true);
   });
 });
 

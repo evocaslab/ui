@@ -10,6 +10,8 @@ export interface PageText {
   emptyNamed: string;
   error: string;
   retry: string;
+  forbidden: string;
+  forbiddenBody: string;
   gone: string;
   goneNamed: string;
   goneBody: string;
@@ -33,6 +35,8 @@ export const DEFAULT_PAGE_TEXT: PageText = {
   emptyNamed: "Start by adding {name}.",
   error: "This page could not be loaded.",
   retry: "Try again",
+  forbidden: "You do not have access to this page.",
+  forbiddenBody: "Ask an administrator if you think you should see it.",
   gone: "This page was not found.",
   goneNamed: "This {name} was not found.",
   goneBody: "It may have been deleted or moved, or the link is wrong.",

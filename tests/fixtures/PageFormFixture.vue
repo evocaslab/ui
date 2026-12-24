@@ -9,7 +9,7 @@ import type { PageDetailStatus } from "../../src";
  * passes `model`; with `late` it is undefined until `arrive()`, as data from a query. `resets` puts the values back on
  * `cancel`.
  */
-const props = defineProps<{ busy?: boolean; status?: PageDetailStatus; saveError?: string; nameError?: string; guarded?: boolean; late?: boolean; resets?: boolean; noCancel?: boolean; saveLabel?: string; cancelLabel?: string; slots?: string[]; initial?: string }>();
+const props = defineProps<{ busy?: boolean; status?: PageDetailStatus; saveError?: string; nameError?: string; guarded?: boolean; late?: boolean; resets?: boolean; noCancel?: boolean; saveLabel?: string; savingLabel?: string; cancelLabel?: string; novalidate?: boolean; formLabel?: string; slots?: string[]; initial?: string }>();
 const emit = defineEmits<{ submit: []; cancel: [] }>();
 
 const model = reactive({ name: props.initial ?? "", news: false });
@@ -30,7 +30,7 @@ defineExpose({ model, form, arrive });
 </script>
 
 <template>
-  <UiPageForm ref="form" title="Edit report" :status="status ?? 'ready'" :busy="busy" :save-error="saveError" :no-cancel="noCancel" :save-label="saveLabel" :cancel-label="cancelLabel" v-bind="modelProps" @submit="emit('submit')" @cancel="cancel">
+  <UiPageForm ref="form" title="Edit report" :status="status ?? 'ready'" :busy="busy" :save-error="saveError" :no-cancel="noCancel" :save-label="saveLabel" :saving-label="savingLabel" :cancel-label="cancelLabel" :novalidate="novalidate" :form-label="formLabel" v-bind="modelProps" @submit="emit('submit')" @cancel="cancel">
     <UiCheckboxField v-model="model.news" label="Send news" />
     <UiTextField v-model="model.name" label="Name" name="name" :rules="required" :error="nameError" validate-on="submit" />
     <template v-if="has('save')" #save="{ busy: working }"><button type="submit" class="my-save" :disabled="working">Publish</button></template>

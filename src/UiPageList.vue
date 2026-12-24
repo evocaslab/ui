@@ -18,10 +18,11 @@ import UiRefreshButton from "./UiRefreshButton.vue";
  * paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `add-label` puts that
  * button into the empty state (`add`), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from
  * them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button
- * stays). A replacement slot that renders nothing shows the default again, so switch a part off with these props.
- * Replace a part with its slot: `header`, `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all
- * the rows and states), `paging` ({ list }); or one piece of the rows: `cell`, `card`, `row-actions` ({ row }, replaces
- * the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`. `actions`
+ * stays); `compact` folds the toolbar's views and layout groups into one "View" menu, and `search-submit` switches the
+ * search box to Enter/button submit instead of debounced typing. A replacement slot that renders nothing shows the default again, so switch a part off with these props.
+ * Replace a part with its slot: `header`, `before-toolbar` (between header and toolbar), `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all
+ * the rows and states), `paging` ({ list }), `after-list` (under the list in every state); or one piece of the rows: `cell`, `cell-<key>`, `card`, `row-actions` ({ row }, replaces
+ * the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`, `forbidden`. `actions`
  * holds the page's own buttons beside the title; `link` and `footer` work as on the other templates.
  * Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a
  * skeleton, `empty` says nothing is there yet (`name` makes it "Start by adding {name}."; the toolbar stays so filters
@@ -38,6 +39,8 @@ const props = defineProps<
     confirm?: Confirm | undefined;
     noToolbar?: boolean | undefined;
     noPaging?: boolean | undefined;
+    compact?: boolean | undefined;
+    searchSubmit?: boolean | undefined;
   }
 >();
 const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: []; add: []; rowClick: [row: R]; open: [row: R] }>();
@@ -45,12 +48,14 @@ defineSlots<
   {
     default?: (props: { list: List<R> | undefined }) => unknown;
     header?: () => unknown;
+    "before-toolbar"?: () => unknown;
     actions?: () => unknown;
     footer?: () => unknown;
     link?: (props: { crumb: PageCrumb; href: string }) => unknown;
     toolbar?: (props: { list: List<R> | undefined }) => unknown;
     refresh?: (props: { list: List<R> }) => unknown;
     paging?: (props: { list: List<R> }) => unknown;
+    "after-list"?: () => unknown;
     cell?: (props: { row: R; column: ListColumn<R> }) => unknown;
     card?: (props: { row: R }) => unknown;
     "row-actions"?: (props: { row: R }) => unknown;
@@ -61,7 +66,9 @@ defineSlots<
     empty?: () => unknown;
     "no-results"?: () => unknown;
     error?: () => unknown;
-  } & Partial<Record<`view-${string}`, (props: MapSlot & { list: List<R> }) => unknown>>
+    forbidden?: () => unknown;
+  } & Partial<Record<`view-${string}`, (props: MapSlot & { list: List<R> }) => unknown>> &
+    Partial<Record<`cell-${string}`, (props: { row: R; column: ListColumn<R> }) => unknown>>
 >();
 interface MapSlot {
   rows: readonly R[];
@@ -72,8 +79,9 @@ interface MapSlot {
 }
 
 const slots = useSlots();
-/** The app's `view-<id>` slots; every other slot of the rows is forwarded by name. */
+/** The app's `view-<id>` and `cell-<key>` slots; every other slot of the rows is forwarded by name. */
 const views = computed(() => Object.keys(slots).filter((slot): slot is `view-${string}` => slot.startsWith("view-")));
+const cellSlots = computed(() => Object.keys(slots).filter((slot): slot is `cell-${string}` => slot.startsWith("cell-")));
 const frame = computed(() => ({
   title: props.title,
   subtitle: props.subtitle,
@@ -89,16 +97,19 @@ const frame = computed(() => ({
 <template>
   <PageFrame v-bind="frame" @navigate="emit('navigate', $event)" @retry="emit('retry')">
     <template v-if="$slots.header" #header><slot name="header" /></template>
+    <template v-if="$slots['before-toolbar']" #before-toolbar><slot name="before-toolbar" /></template>
     <template v-if="$slots.actions" #actions><slot name="actions" /></template>
     <template v-if="$slots.footer" #footer><slot name="footer" /></template>
     <template v-if="$slots.link" #link="{ crumb, href }"><slot name="link" :crumb="crumb" :href="href" /></template>
     <template v-if="list === undefined && $slots.loading" #loading><slot name="loading" /></template>
     <template v-if="list === undefined && $slots.empty" #empty><slot name="empty" /></template>
     <template v-if="list === undefined && $slots.error" #error><slot name="error" /></template>
+    <template v-if="$slots.forbidden" #forbidden><slot name="forbidden" /></template>
+    <template v-if="$slots['after-list']" #after-body><slot name="after-list" /></template>
     <template v-if="list !== undefined || $slots.toolbar" #toolbar>
       <slot v-if="list === undefined" name="toolbar" :list="list" />
       <div v-else class="ui-page__listbar">
-        <slot name="toolbar" :list="list"><UiListToolbar v-if="noToolbar !== true" :list="list" /></slot>
+        <slot name="toolbar" :list="list"><UiListToolbar v-if="noToolbar !== true" :list="list" :compact="compact" :search-submit="searchSubmit" /></slot>
         <slot name="refresh" :list="list">
           <UiRefreshButton
             v-if="list.refresh !== undefined"
@@ -115,6 +126,7 @@ const frame = computed(() => ({
     <slot :list="list">
       <UiListView v-if="list !== undefined" :list="list" :label="title" :add-label="addLabel" :confirm="confirm" @row-click="emit('rowClick', $event)" @open="emit('open', $event)" @retry="emit('retry')" @add="emit('add')">
         <template v-if="$slots.cell" #cell="{ row, column }"><slot name="cell" :row="row" :column="column" /></template>
+        <template v-for="cellSlot in cellSlots" :key="cellSlot" #[cellSlot]="scope"><slot :name="cellSlot" v-bind="scope" /></template>
         <template v-if="$slots.card" #card="{ row }"><slot name="card" :row="row" /></template>
         <template v-if="$slots.expand" #expand="{ row }"><slot name="expand" :row="row" /></template>
         <template v-if="$slots.map" #map="scope"><slot name="map" v-bind="scope" /></template>

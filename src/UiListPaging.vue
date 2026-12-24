@@ -21,7 +21,8 @@ const text = useListText();
 const shell = useShellText();
 
 const sizes = computed(() => props.list.definition.pageSizes ?? [props.list.pageSize.value]);
-const more = computed(() => props.list.definition.loadMore === true && props.list.prefs.paging === "more");
+const cursor = computed(() => !props.list.hasTotal);
+const more = computed(() => cursor.value || (props.list.definition.loadMore === true && props.list.prefs.paging === "more"));
 const page = computed({
   get: () => props.list.query.page,
   set: (value: number) => {
@@ -43,13 +44,13 @@ function onSize(event: Event): void {
 
 <template>
   <div class="ui-paging" data-testid="list-paging">
-    <div v-if="list.definition.loadMore === true" class="ui-paging__mode" role="group" :aria-label="text.paging">
+    <div v-if="list.definition.loadMore === true && !cursor" class="ui-paging__mode" role="group" :aria-label="text.paging">
       <button type="button" class="ui-list__btn" :aria-pressed="!more" @click="list.prefs.paging = 'pages'">{{ text.pagingPages }}</button>
       <button type="button" class="ui-list__btn" :aria-pressed="more" @click="list.prefs.paging = 'more'">{{ text.loadMore }}</button>
     </div>
     <UiListPager v-if="!more" v-model:page="page" v-model:size="size" :total="list.total.value" :sizes="sizes" :disabled="disabled" />
     <div v-else class="ui-paging__more">
-      <span class="ui-paging__shown" aria-live="polite">{{ fmt(text.rowsShown, { n: list.rows.value.length, total: list.total.value }) }}</span>
+      <span class="ui-paging__shown" aria-live="polite">{{ cursor ? fmt(text.rowsShownNoTotal, { n: list.rows.value.length }) : fmt(text.rowsShown, { n: list.rows.value.length, total: list.total.value }) }}</span>
       <button v-if="list.canLoadMore.value" type="button" class="ui-list__btn" data-load-more :disabled="disabled === true" @click="list.loadMore()">{{ text.loadMore }}</button>
       <label v-if="sizes.length > 1" class="ui-pager__size">
         <span>{{ shell.pagerPerPage }}</span>

@@ -26,8 +26,8 @@ export interface PageHeaderProps {
   helpKey?: string | undefined;
 }
 
-/** What a template shows instead of its content. `gone` is for a detail page whose record does not exist. */
-export type PageStatus = "loading" | "ready" | "empty" | "error";
+/** What a template shows instead of its content. `gone` is for a detail page whose record does not exist; `forbidden` means access is denied. */
+export type PageStatus = "loading" | "ready" | "empty" | "error" | "forbidden";
 export type PageDetailStatus = PageStatus | "gone";
 
 const PREFIX = "ui.pagehelp.v1.";
