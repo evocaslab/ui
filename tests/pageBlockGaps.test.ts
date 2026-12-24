@@ -1,7 +1,7 @@
 import { flushPromises } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { defineComponent, h, nextTick, ref } from "vue";
+import { computed, defineComponent, h, nextTick, ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
 import { defineList, UiListPaging, UiListToolbar, UiListView, useList } from "../src";
@@ -65,6 +65,29 @@ describe("useList cursor paging", () => {
     await nextTick();
     expect(captured.canLoadMore.value).toBe(false);
     expect(wrapper.find("[data-load-more]").exists()).toBe(false);
+  });
+});
+
+describe("useList cursor paging without total", () => {
+  it("does not read rows during setup, and offers no export that would stop at the loaded rows", async () => {
+    let captured!: ReturnType<typeof useList<Row>>;
+    mountAttached(
+      defineComponent({
+        setup() {
+          const rows = computed<readonly Row[]>(() => sample.filter((row) => row.name.includes(captured.query.q)));
+          captured = useList(defineList<Row>({ id: "cursor-lazy", columns: [{ key: "name", label: "Name" }], rowId: (row) => row.id }), {
+            rows,
+            hasMore: ref(false),
+            fetchAll: () => Promise.resolve(sample),
+          });
+          return () => h("div");
+        },
+      }),
+      { global: { plugins: [router] } },
+    );
+    await flushPromises();
+    expect(captured.total.value).toBe(2);
+    expect(captured.exports).toBeUndefined();
   });
 });
 

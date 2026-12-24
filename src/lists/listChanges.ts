@@ -1,6 +1,6 @@
 import { ref, type Ref } from "vue";
 
-import type { BulkAction, BulkResult, CellEdit, ListColumn, ListDefinition, ListQuery, SelectionTarget } from "./listDefinition";
+import { columnLabel, type BulkAction, type BulkResult, type CellEdit, type ListColumn, type ListDefinition, type ListQuery, type SelectionTarget } from "./listDefinition";
 import { cellText } from "./listGroups";
 import { fmt, type ListText } from "./listText";
 import type { ListSelection } from "./selection";
@@ -156,7 +156,7 @@ export function createListChanges<R>(context: ChangesContext<R>): ListChanges<R>
     await saveEdit(edit, row, value);
     notice.value = {
       kind: "done",
-      message: fmt(text.cellSaved, { column: column.label, n: nameOf(definition, [row], definition.rowId(row)) }),
+      message: fmt(text.cellSaved, { column: columnLabel(column), n: nameOf(definition, [row], definition.rowId(row)) }),
       failures: [],
       undo: undoWith(state, () => saveEdit(edit, row, before)),
     };

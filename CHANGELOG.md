@@ -11,7 +11,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `brandPlugin` of `@evocaslab/ui/vite`: `import brand from "virtual:ui-brand"; app.use(brand)` gives an app its
   Brandforge kit's colours, fonts and logo at once. Types: `@evocaslab/ui/vite/client`.
 - `useList` / `UiListPaging`: cursor paging without `total` via optional `ListSource.total` and `hasMore` (always
-  "Load more" mode, `rowsShownNoTotal` text in `ListText`, `LIST_TEXT_UK` and `LIST_TEXT_RU`).
+  "Load more" mode, `rowsShownNoTotal` text in `ListText`, `LIST_TEXT_UK` and `LIST_TEXT_RU`). Without `total`, export
+  needs `exportAdapter`.
 - `ListDefinition.searchKey`: custom URL query key for search (default `"q"`).
 - `UiListToolbar` and `UiPageList`: `searchSubmit` prop for Enter/button search submit instead of debounced typing.
 - `UiPageList`: `compact` prop (forwarded to `UiListToolbar`), `#before-toolbar` and `#after-list` (in every state)

@@ -20,7 +20,10 @@ import { useUrlState } from "./useUrlState";
 /** What the app's data layer gives the engine: the shown rows, how many match, and the request state. */
 export interface ListSource<R> {
   rows: Ref<readonly R[]>;
-  /** Rows matching the query over all pages. Optional when cursor paging with `hasMore`. */
+  /**
+   * Rows matching the query over all pages. Optional when cursor paging with `hasMore`; without it, export needs
+   * `exportAdapter` (only the server can count).
+   */
   total?: Ref<number>;
   /** Cursor paging: true while another page exists after the shown rows (used when `total` is absent or in "Load more" mode). */
   hasMore?: Ref<boolean>;
@@ -301,6 +304,8 @@ type ExportInput<R> = Pick<ListExportContext<R>, "definition" | "query" | "selec
 /** The export controller, absent when the list can neither page its source nor start a server job. */
 function optionalExports<R>(input: ExportInput<R>, source: ListSource<R>, options: UseListOptions<R>, total: Ref<number>): Pick<List<R>, "exports"> {
   if (source.fetchPage === undefined && source.fetchAll === undefined && options.exportAdapter === undefined) return {};
+  // Cursor paging has no count of its own: an export built without the adapter's count would stop at the loaded rows.
+  if (source.total === undefined && options.exportAdapter === undefined) return {};
   return {
     exports: createListExport({
       ...input,
@@ -582,15 +587,8 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
   const active = activeChips(definition, query as ListQuery, layout.filterApplies);
   const status = computed<ListStatus>(() => statusOf(source, active.value));
   const listViews = useListViews(definition, { query: query as ListQuery, prefs, autoRefresh }, options.viewsStore);
-  const total = source.total ?? ref(source.rows.value.length);
-  if (source.total === undefined) {
-    watch(
-      () => source.rows.value.length,
-      (length) => {
-        total.value = length;
-      },
-    );
-  }
+  // Lazy: `rows` must not be read during setup (a consumer may derive them from `list.query`).
+  const total: Ref<number> = source.total ?? computed(() => source.rows.value.length);
   const { pinOf, visibleColumns } = columnsApi(definition, prefs);
   const paging = pagingApi(definition, source, { query: query as ListQuery, prefs, total });
   return {
