@@ -7,7 +7,7 @@ import { createMemoryHistory } from "vue-router";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { demoKits, scopedKitCss } from "../demo/brandKits";
-import tokens from "../brand/generated/tokens.json";
+import kitTokens from "../brand/generated/tokens.json";
 import App from "../demo/src/App.vue";
 import { createDemoRouter } from "../demo/src/router";
 import { brandVuetifyThemes } from "../src";
@@ -36,7 +36,7 @@ describe("demo brand kits", () => {
     expect(tokens).toBeGreaterThan(-1);
     expect(main.indexOf('src/brandforge.css"')).toBeGreaterThan(tokens);
     expect(main).toContain("brandVuetifyThemes(kitTokens)");
-    expect(brandVuetifyThemes(tokens)["dark"]?.colors["primary"]).toBe("#FFB43A");
+    expect(brandVuetifyThemes(kitTokens)["dark"]?.colors["primary"]).toBe("#FFB43A");
   });
 
   it("moves a kit from :root into one box, keeping the theme on the root", () => {

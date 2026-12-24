@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from "vue";
+import { computed, ref, useSlots, useTemplateRef } from "vue";
 
 import "./spacing.css";
 import "./actions.css";
