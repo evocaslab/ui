@@ -10,6 +10,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - `UiDateTimeField` in split mode passes `readonly` to both the date and the time input; an explicit `readonly`
   left them editable.
+- The installed package carries `docs/usage.md` and `docs/entry-points.md`, which the README links to.
 
 ### Changed
 
