@@ -11,6 +11,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `brandPlugin` of `@evocaslab/ui/vite`: `import brand from "virtual:ui-brand"; app.use(brand)` gives an app its
   Brandforge kit's colours, fonts and logo at once. Types: `@evocaslab/ui/vite/client`.
 
+### Fixed
+
+- `useList` no longer reads `source.total` or `source.loading` synchronously during setup when clamping the page; a
+  consumer whose `total` is derived from `list.query` no longer throws `ReferenceError` on initialization, and the page
+  is still clamped once the total is known.
+
 ## [0.77.0] - 2026-12-24
 
 ### Added
