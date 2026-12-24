@@ -33,8 +33,16 @@
 .ui-update { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.5rem 1rem; border: 1px solid currentColor; border-radius: 6px; }
 .ui-update__text { flex: 1; min-width: 12rem; }
 .ui-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.5rem 1rem; border: 1px solid currentColor; border-inline-start-width: 6px; border-radius: 6px; }
+.ui-banner--info { border-color: var(--ui-banner-info, currentColor); }
+.ui-banner--success { border-color: var(--ui-banner-success, #2e7d32); }
 .ui-banner--warning { border-color: var(--ui-banner-warning, #b26a00); }
 .ui-banner--error { border-color: var(--ui-banner-error, var(--ui-danger, #b3261e)); }
+.ui-banner__icon { display: inline-flex; flex: none; width: 1.5rem; height: 1.5rem; align-items: center; justify-content: center; color: inherit; }
+.ui-banner__icon svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
+.ui-banner--info .ui-banner__icon { color: var(--ui-banner-info, currentColor); }
+.ui-banner--success .ui-banner__icon { color: var(--ui-banner-success, #2e7d32); }
+.ui-banner--warning .ui-banner__icon { color: var(--ui-banner-warning, #b26a00); }
+.ui-banner--error .ui-banner__icon { color: var(--ui-banner-error, var(--ui-danger, #b3261e)); }
 .ui-banner__body { flex: 1; min-width: 12rem; display: flex; flex-direction: column; gap: 0.125rem; }
 .ui-banner__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .ui-btn {

@@ -59,6 +59,8 @@
     },
     "./tokens.css": "./src/tokens.css",
     "./tokens.json": "./src/tokens.json",
+    "./brand.css": "./src/brand.css",
+    "./vuetify.css": "./src/vuetify.css",
     "./base.css": "./src/base.css",
     "./motion.css": "./src/motion.css",
     "./focus.css": "./src/focus.css",

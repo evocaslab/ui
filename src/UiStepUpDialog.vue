@@ -5,6 +5,7 @@ import "./shell/shell.css";
 import "./credentials/credentials.css";
 import { passkeyProblem, passkeyProblemText } from "./credentials/credentials";
 import type { PasskeyEnvironment, PasskeyProblem, StepUpMethod } from "./credentials/credentials";
+import { useDialogConfig } from "./dialogs/dialogText";
 import { useShellText } from "./shell/shellText";
 import UiFormDialog from "./UiFormDialog.vue";
 import UiPasswordField from "./UiPasswordField.vue";
@@ -36,6 +37,7 @@ const props = withDefaults(
 const open = defineModel<boolean>({ required: true });
 const emit = defineEmits<{ password: [password: string]; totp: [code: string]; passkey: [] }>();
 const text = useShellText();
+const { icons } = useDialogConfig();
 const uid = useId();
 const secret = ref("");
 
@@ -74,7 +76,7 @@ function submit(): void {
 </script>
 
 <template>
-  <UiFormDialog v-model="open" :name="name" :title="title ?? text.credStepTitle" :intro="intro ?? text.credStepIntro" :submit-label="text.credStepConfirm" :busy="busy" :valid="valid" :error="error" icon="mdi-shield-key-outline" submit-icon="mdi-check" @submit="submit">
+  <UiFormDialog v-model="open" :name="name" :title="title ?? text.credStepTitle" :intro="intro ?? text.credStepIntro" :submit-label="text.credStepConfirm" :busy="busy" :valid="valid" :error="error" :icon="icons.shieldKey" :submit-icon="icons.confirm" @submit="submit">
     <slot />
     <fieldset v-if="methods.length > 1" class="ui-stepup__methods">
       <legend>{{ text.credStepMethod }}</legend>

@@ -68,7 +68,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiToastHost, useToasts](#uitoasthost-usetoasts) | A queue of short notices: info, success and warning disappear, errors stay until closed; identical ones are counted, at most five show. | `UiToastHost`, `UiToastHistory`, `useToasts` |
 | [UiStatusBar, UiActivityLog](#uistatusbar-uiactivitylog) | Tell the user what the app is doing: a status bar of "label: value" items with tone icons and two live regions, and a log of what happened with a level filter, details and Copy log. No Vuetify: also at @evocaslab/ui/activity. | `UiStatusBar`, `UiActivityLog`, `createActivityLog` |
 | [UiErrorPage, UiOfflineBanner, useOnline](#uierrorpage-uiofflinebanner-useonline) | Full-page states for not found, offline, error and forbidden with plain words and retry/home actions, a banner while offline, and the online/offline state as a composable. | `UiErrorPage`, `UiOfflineBanner`, `useOnline` |
-| [UiBanner](#uibanner) | A notice with a tone, a title, an action and an optional dismissal that is remembered between visits. | `UiBanner` |
+| [UiBanner](#uibanner) | A notice with a tone (info, success, warning, error), a default decorative icon per tone, a title, an action, an optional retry button and a dismissal remembered between visits. | `UiBanner` |
 | [UiStaleTabNotice](#uistaletabnotice) | A polite notice that this tab's data is older than the server's, with Refresh and Dismiss; it never fetches, and a new stale cycle shows it again. | `UiStaleTabNotice` |
 | [UiRefreshButton, useAutoRefresh](#uirefreshbutton-useautorefresh) | A Refresh button with an auto-refresh choice (off, minute, 10 minutes, hour) remembered per screen; it never stacks requests. | `UiRefreshButton` |
 | [UiErrorSnack](#uierrorsnack) | One error message at the bottom of the screen that stays until the user closes it. | `UiErrorSnack` |
@@ -4208,24 +4208,29 @@ const log = ref("");
 
 ## UiBanner
 
-A notice with a tone, a title, an action and an optional dismissal that is remembered between visits.
+A notice with a tone (info, success, warning, error), a default decorative icon per tone, a title, an action, an optional retry button and a dismissal remembered between visits.
 
 Exports: `UiBanner`
 
 Keyboard:
 
-- Tab reaches the action and the Dismiss button; Enter or Space dismisses.
+- Tab reaches the action, Retry and Dismiss buttons; Enter or Space activates the focused button.
 
 Accessibility:
 
-- Info is role=status, warning and error are role=alert, so the text is announced when it appears.
-- Dismiss is a real button of at least 44 px; its text is the shell text bannerDismiss. A remembered dismissal needs persistKey; a new key shows the banner again.
+- Info and success are role=status, warning and error are role=alert, so the text is announced when it appears.
+- Each tone shows a decorative inline SVG icon (aria-hidden), replaceable with the icon slot; no icon font is needed.
+- Dismiss and Retry are real buttons of at least 44 px; their texts come from uiShellConfigKey (bannerDismiss, retry). A remembered dismissal needs persistKey; a new key shows the banner again.
 
 `demo/examples/BannerExample.vue`
 
 ```vue
 <script setup lang="ts">
+import { ref } from "vue";
+
 import { UiBanner } from "@evocaslab/ui";
+
+const retries = ref(0);
 </script>
 
 <template>
@@ -4233,11 +4238,17 @@ import { UiBanner } from "@evocaslab/ui";
     <UiBanner data-demo-state="info" title="Planned maintenance" dismissible persist-key="demo-maintenance">
       The service is read-only on Sunday from 02:00 to 03:00.
     </UiBanner>
+    <UiBanner data-demo-state="success" tone="success" title="Saved" dismissible>
+      All changes are synced with the server.
+    </UiBanner>
     <UiBanner data-demo-state="warning" tone="warning" title="Old browser">
       Some pages may look wrong.
       <template #action><a href="https://example.com/browsers">Update</a></template>
     </UiBanner>
     <UiBanner data-demo-state="error" tone="error" dismissible>The last save failed. Your changes are kept on this page.</UiBanner>
+    <UiBanner data-demo-state="retry" tone="error" retry @retry="retries += 1">
+      Could not load recent activity.{{ retries > 0 ? ` Retried ${retries} time${retries === 1 ? "" : "s"}.` : "" }}
+    </UiBanner>
     <UiBanner data-demo-state="dismissible" persist-key="demo-dismissible" dismissible>
       Dismiss this notice; it stays dismissed on the next visit.
     </UiBanner>

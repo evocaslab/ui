@@ -2,6 +2,7 @@
 import { computed, inject } from "vue";
 
 import "./dialog.css";
+import DialogIcon from "./dialogs/DialogIcon.vue";
 import { useDialogConfig } from "./dialogs/dialogText";
 import { dialogFrameKey } from "./dialogs/movableDialog";
 
@@ -10,7 +11,7 @@ import { dialogFrameKey } from "./dialogs/movableDialog";
  * to full screen. `icon` shows a decorative icon before the text (`iconColor` tints it); the text labels the dialog
  * (`aria-labelledby`). `subtitle` shows a second line; `unsaved` shows the "Unsaved changes" badge; `onClose` adds
  * the close button (a dialog with its own Cancel can leave it out). Outside a `MovableDialog` it is a plain title.
- * Texts and icons come from `uiDialogConfigKey` (English and mdi class names by default).
+ * Texts and icons come from `uiDialogConfigKey` (English and inline SVG paths by default).
  */
 const props = defineProps<{
   subtitle?: string | undefined;
@@ -35,10 +36,10 @@ const toggleTip = computed(() => (frame?.fullscreen.value ? text.restoreTip : te
     @dblclick="frame?.onDblclick($event)"
   >
     <slot name="prepend" />
-    <v-icon
+    <DialogIcon
       v-if="icon"
       :icon="icon"
-      v-bind="iconColor === undefined ? {} : { color: iconColor }"
+      :color="iconColor"
       size="28"
       :class="{ 'mt-1': subtitle }"
       data-testid="dialog-icon"
@@ -61,24 +62,28 @@ const toggleTip = computed(() => (frame?.fullscreen.value ? text.restoreTip : te
       <template #activator="{ props: tipProps }">
         <v-btn
           v-bind="tipProps"
-          :icon="frame.fullscreen.value ? icons.fullscreenExit : icons.fullscreen"
+          icon
           variant="text"
           size="small"
           :aria-label="toggleLabel"
           :aria-pressed="frame.fullscreen.value"
           data-testid="dialog-fullscreen"
           @click="frame.toggleFullscreen()"
-        />
+        >
+          <DialogIcon :icon="frame.fullscreen.value ? icons.fullscreenExit : icons.fullscreen" />
+        </v-btn>
       </template>
     </v-tooltip>
     <v-btn
       v-if="props.onClose"
-      :icon="icons.close"
+      icon
       variant="text"
       size="small"
       :aria-label="text.close"
       data-testid="dialog-close"
       @click="props.onClose()"
-    />
+    >
+      <DialogIcon :icon="icons.close" />
+    </v-btn>
   </v-card-title>
 </template>

@@ -38,6 +38,9 @@ const props = withDefaults(
   }>(),
   { submit: undefined, issueUrl: undefined, title: undefined },
 );
+// Material Design Icons bug-outline (Apache-2.0), inlined so the title needs no icon font.
+const BUG_ICON =
+  "M20,8H17.19C16.74,7.2 16.12,6.5 15.37,6L17,4.41L15.59,3L13.42,5.17C12.96,5.06 12.5,5 12,5C11.5,5 11.04,5.06 10.59,5.17L8.41,3L7,4.41L8.62,6C7.88,6.5 7.26,7.21 6.81,8H4V10H6.09C6.04,10.33 6,10.66 6,11V12H4V14H6V15C6,15.34 6.04,15.67 6.09,16H4V18H6.81C7.85,19.79 9.78,21 12,21C14.22,21 16.15,19.79 17.19,18H20V16H17.91C17.96,15.67 18,15.34 18,15V14H20V12H18V11C18,10.66 17.96,10.33 17.91,10H20V8M16,15A4,4 0 0,1 12,19A4,4 0 0,1 8,15V11A4,4 0 0,1 12,7A4,4 0 0,1 16,11V15M14,10V12H10V10H14M10,14H14V16H10V14Z";
 const open = defineModel<boolean>({ required: true });
 const emit = defineEmits<{ sent: [result: { id?: string | undefined; url?: string | undefined } | undefined] }>();
 const text = useShellText();
@@ -123,7 +126,7 @@ async function send(): Promise<void> {
 <template>
   <MovableDialog :model-value="open" @update:model-value="onDialog" name="problem-report" :expandable="false" max-width="560" :persistent="busy" @after-enter="focusFirst">
     <v-card data-testid="problem-report">
-      <DialogTitle icon="mdi-bug-outline" icon-color="primary">{{ title ?? text.problemTitle }}</DialogTitle>
+      <DialogTitle :icon="BUG_ICON" icon-color="primary">{{ title ?? text.problemTitle }}</DialogTitle>
       <form :aria-busy="busy" novalidate @submit.prevent="send">
         <v-card-text>
           <div v-if="done" class="ui-problem__done" role="status" data-testid="problem-sent">

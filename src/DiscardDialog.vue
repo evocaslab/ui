@@ -3,6 +3,7 @@ import { nextTick, ref } from "vue";
 
 import "./dialogActions.css";
 import DialogTitle from "./DialogTitle.vue";
+import DialogIcon from "./dialogs/DialogIcon.vue";
 import { useDialogConfig } from "./dialogs/dialogText";
 import type { UnsavedGuard } from "./forms/useUnsavedGuard";
 import MovableDialog from "./MovableDialog.vue";
@@ -42,11 +43,12 @@ function focusKeep(): void {
         <v-btn
           color="error"
           variant="flat"
-          :prepend-icon="icons.discard"
           data-testid="discard-confirm"
           @click="guard.discard()"
-          >{{ text.unsavedDiscard }}</v-btn
         >
+          <template #prepend><DialogIcon :icon="icons.discard" /></template>
+          {{ text.unsavedDiscard }}
+        </v-btn>
       </v-card-actions>
     </v-card>
   </MovableDialog>

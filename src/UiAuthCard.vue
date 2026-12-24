@@ -2,6 +2,8 @@
 import { nextTick, onMounted, ref, useId } from "vue";
 
 import "./shell/shell.css";
+import DialogIcon from "./dialogs/DialogIcon.vue";
+import { DEFAULT_ICONS } from "./dialogs/dialogText";
 import { type ValidatingForm, focusFirstError, focusFirstField, isSubmitShortcut } from "./dialogs/formKeys";
 import { fmt } from "./lists/listText";
 import { useShellText } from "./shell/shellText";
@@ -56,7 +58,10 @@ onMounted(() => {
           <span class="ui-auth__hint text-medium-emphasis ms-2">{{ fmt(text.submitHint, { n: submitLabel.toLowerCase() }) }}</span>
           <v-spacer />
           <slot name="actions" />
-          <v-btn type="submit" color="primary" variant="flat" :prepend-icon="submitIcon ?? 'mdi-check'" :disabled="!valid" :loading="busy" data-testid="auth-submit">{{ submitLabel }}</v-btn>
+          <v-btn type="submit" color="primary" variant="flat" :disabled="!valid" :loading="busy" data-testid="auth-submit">
+            <template #prepend><DialogIcon :icon="submitIcon ?? DEFAULT_ICONS.confirm" /></template>
+            {{ submitLabel }}
+          </v-btn>
         </v-card-actions>
       </v-form>
     </v-card>

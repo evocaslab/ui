@@ -28,6 +28,11 @@ export const guides = [
     summary: "Install the package, add the focus ring CSS, use a first component, set up AI agents and upgrade.",
   },
   {
+    slug: "brand-kits",
+    title: "Use your brand",
+    summary: "Connect a Brandforge kit or Vuetify theme in one import, and pick the right layer on the customizing ladder.",
+  },
+  {
     slug: "changelog",
     title: "Changelog",
     summary: "What changed in each version, with a link per version and the migration line of a breaking change.",
@@ -86,11 +91,11 @@ export const features = [
   },
   {
     title: "Theme, language and accessibility",
-    summary: "Light, dark and forced-colour themes, a language picker, and keyboard and screen-reader notes on every page.",
+    summary: "Light, dark and forced-colour themes, Brandforge kits, a language picker, and keyboard and screen-reader notes on every page.",
     links: [
+      { slug: "brand-kits", label: "Use your brand" },
       { slug: "theme", label: "Theme" },
       { slug: "locale", label: "Language" },
-      { slug: "getting-started", label: "Getting started" },
     ],
   },
 ] as const;
