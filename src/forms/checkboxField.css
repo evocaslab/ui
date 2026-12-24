@@ -1,0 +1,114 @@
+@import "../motion.css";
+
+.ui-check { display: flex; flex-direction: column; gap: 0.25rem; min-inline-size: 0; }
+.ui-check__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--ui-ink, CanvasText);
+}
+.ui-check__label:has(:disabled) { opacity: 0.6; cursor: default; }
+.ui-check__text { font-weight: 500; line-height: 1.3; }
+.ui-check__hint { margin: 0; font-size: 0.875rem; color: var(--ui-muted, color-mix(in srgb, currentColor 80%, Canvas)); }
+.ui-check__errors { display: flex; flex-direction: column; gap: 0.125rem; }
+.ui-check__error { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--ui-field-error, var(--ui-danger, #b3261e)); }
+
+/* Native checkbox styled with the kit tokens. */
+.ui-check__input--checkbox {
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: 2px solid var(--ui-border-strong, currentColor);
+  border-radius: var(--ui-inner-radius-min, 0.25rem);
+  background: var(--ui-field-bg, var(--ui-surface, Canvas));
+  cursor: inherit;
+}
+.ui-check__input--checkbox::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  transform: scale(0);
+  transition: transform var(--ui-motion-quick) var(--ui-motion-ease-enter);
+  box-shadow: inset 1em 1em var(--ui-on-primary, Canvas);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+.ui-check__input--checkbox:checked,
+.ui-check__input--checkbox:indeterminate {
+  border-color: var(--ui-primary, Highlight);
+  background: var(--ui-primary, Highlight);
+}
+.ui-check__input--checkbox:checked::before { transform: scale(1); }
+.ui-check__input--checkbox:indeterminate::before {
+  transform: scale(1);
+  clip-path: polygon(10% 42%, 90% 42%, 90% 58%, 10% 58%);
+}
+.ui-check__input--checkbox:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-check--invalid .ui-check__input--checkbox { border-color: var(--ui-field-error, var(--ui-danger, #b3261e)); }
+
+/* Switch variant: visually hidden real checkbox (role="switch") driving a pill track + thumb. */
+.ui-check__switch-wrap { position: relative; display: inline-flex; flex: none; align-items: center; }
+.ui-check__input--switch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.ui-check__track {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 2.75rem;
+  height: 1.5rem;
+  padding: 2px;
+  border: 2px solid var(--ui-border-strong, currentColor);
+  border-radius: var(--ui-chip-radius, 999px);
+  background: var(--ui-surface-sunken, Canvas);
+  transition: background-color var(--ui-motion-quick) var(--ui-motion-ease-enter), border-color var(--ui-motion-quick) var(--ui-motion-ease-enter);
+}
+.ui-check__thumb {
+  width: 1rem;
+  height: 1rem;
+  border-radius: var(--ui-chip-radius, 999px);
+  background: var(--ui-ink, CanvasText);
+  transition: transform var(--ui-motion-quick) var(--ui-motion-ease-enter), background-color var(--ui-motion-quick) var(--ui-motion-ease-enter);
+}
+.ui-check__input--switch:checked + .ui-check__track {
+  border-color: var(--ui-primary, Highlight);
+  background: var(--ui-primary, Highlight);
+}
+.ui-check__input--switch:checked + .ui-check__track .ui-check__thumb {
+  background: var(--ui-on-primary, Canvas);
+  transform: translateX(1.25rem);
+}
+.ui-check__input--switch:focus-visible + .ui-check__track {
+  outline: var(--focus-ring, 2px solid currentColor);
+  outline-offset: var(--focus-offset, 2px);
+}
+.ui-check--invalid .ui-check__track { border-color: var(--ui-field-error, var(--ui-danger, #b3261e)); }
+
+@media (forced-colors: active) {
+  .ui-check__input--checkbox:checked,
+  .ui-check__input--checkbox:indeterminate,
+  .ui-check__input--switch:checked + .ui-check__track {
+    forced-color-adjust: none;
+    border-color: SelectedItem;
+    background: SelectedItem;
+  }
+  .ui-check__input--checkbox::before { box-shadow: inset 1em 1em SelectedItemText; }
+  .ui-check__input--switch:checked + .ui-check__track .ui-check__thumb { background: SelectedItemText; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-check__input--checkbox::before,
+  .ui-check__track,
+  .ui-check__thumb { transition: none; }
+}

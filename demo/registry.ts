@@ -841,6 +841,25 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "checkbox-field",
+    group: "Forms and inputs",
+    title: "UiCheckboxField",
+    summary:
+      "A labelled native checkbox with a switch variant (role=switch), indeterminate state, hint, errors, v-form rules and 44 px target rows.",
+    exports: ["UiCheckboxField"],
+    examples: ["CheckboxFieldExample.vue"],
+    states: ["checkbox-default", "switch-default", "checkbox-indeterminate", "checkbox-error", "switch-disabled"],
+    keyboard: [
+      "Tab reaches the checkbox or switch; Space toggles it.",
+      "Disabled controls are skipped in the tab order.",
+    ],
+    a11y: [
+      "Uses a real <input type=\"checkbox\"> with a visible linked label; variant=\"switch\" adds role=\"switch\" and aria-checked.",
+      "Hint and errors are linked with aria-describedby; errors set aria-invalid and appear as text, never colour alone.",
+      "Target rows are at least 44 px high; forced-colors mode uses SelectedItem/SelectedItemText and motion respects prefers-reduced-motion.",
+    ],
+  },
+  {
     slug: "form-fields",
     group: "Forms and inputs",
     title: "UiTextField, UiPasswordField",
@@ -1296,14 +1315,15 @@ const entries: readonly DemoPage[] = [
     slug: "banner",
     group: "Notices and status",
     title: "UiBanner",
-    summary: "A notice with a tone, a title, an action and an optional dismissal that is remembered between visits.",
+    summary: "A notice with a tone (info, success, warning, error), a default decorative icon per tone, a title, an action, an optional retry button and a dismissal remembered between visits.",
     exports: ["UiBanner"],
     examples: ["BannerExample.vue"],
-    states: ["info", "warning", "error", "dismissible"],
-    keyboard: ["Tab reaches the action and the Dismiss button; Enter or Space dismisses."],
+    states: ["info", "success", "warning", "error", "retry", "dismissible"],
+    keyboard: ["Tab reaches the action, Retry and Dismiss buttons; Enter or Space activates the focused button."],
     a11y: [
-      "Info is role=status, warning and error are role=alert, so the text is announced when it appears.",
-      "Dismiss is a real button of at least 44 px; its text is the shell text bannerDismiss. A remembered dismissal needs persistKey; a new key shows the banner again.",
+      "Info and success are role=status, warning and error are role=alert, so the text is announced when it appears.",
+      "Each tone shows a decorative inline SVG icon (aria-hidden), replaceable with the icon slot; no icon font is needed.",
+      "Dismiss and Retry are real buttons of at least 44 px; their texts come from uiShellConfigKey (bannerDismiss, retry). A remembered dismissal needs persistKey; a new key shows the banner again.",
     ],
   },
   {

@@ -162,6 +162,7 @@ export { default as UiQuantityField } from "./UiQuantityField.vue";
 export { default as UiNumberField } from "./UiNumberField.vue";
 export { default as UiPasswordField } from "./UiPasswordField.vue";
 export { default as UiSelectField } from "./UiSelectField.vue";
+export { default as UiCheckboxField } from "./UiCheckboxField.vue";
 export { default as UiComboboxField } from "./UiComboboxField.vue";
 export { default as UiMultiSelectField } from "./UiMultiSelectField.vue";
 export { useFieldRules } from "./forms/useFieldRules";

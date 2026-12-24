@@ -1,0 +1,16 @@
+/* Bridge from Vuetify theme channels (`--v-theme-*`) to `@evocaslab/ui` variables.
+   Import once after Vuetify styles: `@evocaslab/ui/vuetify.css`. */
+:root .v-theme--light,
+:root .v-theme--dark {
+  --ui-paper: rgb(var(--v-theme-background));
+  --ui-surface: rgb(var(--v-theme-surface));
+  --ui-ink: rgb(var(--v-theme-on-surface));
+  --ui-primary: rgb(var(--v-theme-primary));
+  --ui-on-primary: rgb(var(--v-theme-on-primary));
+  --ui-danger: rgb(var(--v-theme-error));
+  --ui-field-bg: rgb(var(--v-theme-surface));
+  --ui-field-fg: rgb(var(--v-theme-on-surface));
+  --ui-field-error: rgb(var(--v-theme-error));
+  --ui-field-border: color-mix(in srgb, rgb(var(--v-theme-on-surface)) 42%, transparent);
+  --ui-field-focus: rgb(var(--v-theme-primary));
+}

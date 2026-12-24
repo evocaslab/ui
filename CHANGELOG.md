@@ -22,6 +22,22 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Added
 
 - `UiFiltersPanel`: the `after-button` slot, for controls right after the Filters button and before the chips.
+- `UiCheckboxField`: a labelled native checkbox with a `switch` variant (`role="switch"`), `indeterminate`, `hint`,
+  `error`/`errors`, `rules` (joining `<v-form>`), forced-colors support and 44 px target rows.
+- Brandforge and Vuetify CSS bridges (`@evocaslab/ui/brand.css` and `@evocaslab/ui/vuetify.css`): map a Brandforge
+  kit's `--color-*` and `--font-*` tokens or Vuetify's `--v-theme-*` channels to `--ui-*` variables with one import,
+  light and dark.
+- `UiBanner`: adds the `success` tone, default decorative inline SVG icons per tone (replaceable with the `icon` slot)
+  and an optional `retry` button (`retry` event).
+- Docs site: new "Use your brand" guide (`#/brand-kits`) explaining Brandforge kits, the Vuetify bridge and the
+  customizing ladder with a live kit switch.
+
+### Changed
+
+- Dialog icons (`DialogTitle`, `DiscardDialog`, `UiConfirmDialog`, `UiFormDialog`, `UiDetailsDialog`, `UiImportDialog`,
+  `UiAboutDialog`, `UiStepUpDialog`, `UiTotpReplaceDialog`, `UiManageViewsDialog`) now default to inline 24×24 SVG
+  paths instead of `mdi-*` font class names, so dialogs show their icons with no icon font or Vuetify icon mapping.
+  Overriding with an `mdi-*` name via prop or `uiDialogConfigKey` keeps working.
 
 ## [0.76.0] - 2026-12-24
 

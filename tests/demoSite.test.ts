@@ -219,6 +219,17 @@ describe("docs site shell", () => {
     expect((await axe.run(wrapper.get("main").element, axeOptions)).violations).toEqual([]);
   });
 
+  it("opens the brand kits guide with a live kit and theme switch", async () => {
+    const { router, wrapper } = await open("/brand-kits");
+    expect(router.currentRoute.value.meta.title).toBe("Use your brand");
+    expect(wrapper.get("main h1").text()).toBe("Use your brand");
+    await wrapper.get("[data-testid=kit-fjord]").trigger("click");
+    expect(wrapper.get("section[data-kit=fjord]").attributes("data-theme")).toBe("light");
+    await wrapper.get("[data-testid=preview-dark]").trigger("click");
+    expect(wrapper.get("section[data-kit=fjord]").attributes("data-theme")).toBe("dark");
+    expect((await axe.run(wrapper.get("main").element, axeOptions)).violations).toEqual([]);
+  });
+
   it("offers a skip link that moves focus to the page content", async () => {
     const { wrapper } = await open("/collapsible");
     await wrapper.get("a.skip-link").trigger("click");

@@ -3,6 +3,8 @@ import "./dialogActions.css";
 import "./shell/shell.css";
 import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
+import DialogIcon from "./dialogs/DialogIcon.vue";
+import { useDialogConfig } from "./dialogs/dialogText";
 import type { DetailSection } from "./dialogs/details";
 import { useShellText } from "./shell/shellText";
 
@@ -18,6 +20,7 @@ withDefaults(defineProps<{ title: string; subtitle?: string | undefined; icon?: 
 });
 const open = defineModel<boolean>({ required: true });
 const text = useShellText();
+const { icons } = useDialogConfig();
 const SAFE_SCHEME = /^(?:https?|mailto|tel):/iu;
 const external = (href: string): boolean => /^[a-z][a-z0-9+.-]*:/iu.test(href);
 /** A value links only to a relative address or a safe scheme; `javascript:` and `data:` render as plain text. */
@@ -27,12 +30,12 @@ const linkable = (href: string): boolean => !external(href) || SAFE_SCHEME.test(
 <template>
   <MovableDialog v-model="open" name="details" max-width="600">
     <v-card data-testid="details-dialog">
-      <DialogTitle :subtitle="subtitle" :icon="icon ?? 'mdi-information-outline'">{{ title }}</DialogTitle>
+      <DialogTitle :subtitle="subtitle" :icon="icon ?? icons.info">{{ title }}</DialogTitle>
       <v-card-text>
         <slot name="extra" />
         <section v-for="section in sections" :key="section.key" class="ui-details__section" :aria-labelledby="`ui-details-${section.key}`" :data-testid="`details-${section.key}`">
           <h3 :id="`ui-details-${section.key}`" class="ui-details__title">
-            <v-icon v-if="section.icon" :icon="section.icon" size="small" aria-hidden="true" />
+            <DialogIcon v-if="section.icon" :icon="section.icon" size="small" />
             {{ section.title }}
           </h3>
           <dl class="ui-details__rows">
