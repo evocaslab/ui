@@ -137,7 +137,9 @@
    one plain card, so it reads as one zone with captions instead of three more boxes. */
 .ui-toolbar__find, .ui-toolbar__views { background: color-mix(in srgb, currentColor 4%, transparent); }
 .ui-toolbar__display { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: flex-start; gap: var(--ui-list-gap) calc(var(--ui-list-gap) * 2);
-  box-sizing: border-box; padding: 0.25rem var(--ui-list-gap) var(--ui-list-gap); border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; }
+  box-sizing: border-box; padding: 0.25rem var(--ui-list-gap) var(--ui-list-gap); border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: var(--ui-card-radius, 8px); }
+/* A group is as wide as its controls: the caption, on its own line, must not add to the width that decides the wrap. */
+.ui-toolbar__display .ui-toolbar__title { contain: inline-size; }
 .ui-toolbar__display:not(:has([data-group])) { display: none; }
 .ui-toolbar__display .ui-toolbar__group { flex: 0 1 auto; padding: 0; border: 0; }
 /* A message about the view (changed, filters dropped, refresh state): one strip under Find and Views, its buttons apart. */
