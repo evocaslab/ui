@@ -23,7 +23,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - `UiFiltersPanel`: the `after-button` slot, for controls right after the Filters button and before the chips.
 - `UiPageList`: give it the `list` of `useList` and it renders the whole list page (toolbar, refresh, rows, paging and
-  every state), each part replaceable by a slot; `status` is now optional. All page templates: a `header` slot is new on
+  every state), each part replaceable by a slot (`noToolbar`, `noPaging` drop the default); `status` is now optional. All page templates: a `header` slot is new on
   `UiPageList`.
 - `UiPageForm`: Save and Cancel by default (`cancel` event, `noCancel`, `saveLabel`, `cancelLabel`, slots `save`, `cancel`), `saveError` shown as
   an alert, an unsaved-changes guard with `model`, and the fields' `rules` run on submit with focus on the first invalid

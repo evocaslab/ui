@@ -17,7 +17,8 @@ import UiRefreshButton from "./UiRefreshButton.vue";
  * `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the
  * paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `add-label` puts that
  * button into the empty state (`add`), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from
- * them.
+ * them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button
+ * stays). A replacement slot that renders nothing shows the default again, so switch a part off with these props.
  * Replace a part with its slot: `header`, `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all
  * the rows and states), `paging` ({ list }); or one piece of the rows: `cell`, `card`, `row-actions` ({ row }, the
  * buttons of one row), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`. `actions`
@@ -35,6 +36,8 @@ const props = defineProps<
     name?: string | undefined;
     addLabel?: string | undefined;
     confirm?: Confirm | undefined;
+    noToolbar?: boolean | undefined;
+    noPaging?: boolean | undefined;
   }
 >();
 const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: []; add: []; rowClick: [row: R]; open: [row: R] }>();
@@ -95,7 +98,7 @@ const frame = computed(() => ({
     <template v-if="list !== undefined || $slots.toolbar" #toolbar>
       <slot v-if="list === undefined" name="toolbar" :list="list" />
       <div v-else class="ui-page__listbar">
-        <slot name="toolbar" :list="list"><UiListToolbar :list="list" /></slot>
+        <slot name="toolbar" :list="list"><UiListToolbar v-if="noToolbar !== true" :list="list" /></slot>
         <slot name="refresh" :list="list">
           <UiRefreshButton
             v-if="list.refresh !== undefined"
@@ -124,6 +127,6 @@ const frame = computed(() => ({
         <template v-if="$slots['row-actions']" #actions="{ row }"><slot name="row-actions" :row="row" /></template>
       </UiListView>
     </slot>
-    <slot v-if="list !== undefined && list.status.value === 'ready'" name="paging" :list="list"><UiListPaging :list="list" /></slot>
+    <slot v-if="list !== undefined && noPaging !== true && list.status.value === 'ready'" name="paging" :list="list"><UiListPaging :list="list" /></slot>
   </PageFrame>
 </template>

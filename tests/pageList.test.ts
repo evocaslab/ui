@@ -34,6 +34,14 @@ describe("UiPageList with a list", () => {
     expect(await clean()).toEqual([]);
   });
 
+  it("drops the toolbar and the paging with noToolbar and noPaging", () => {
+    const page = mount({ rows, bare: true, refreshes: () => undefined });
+    expect(page.find("[data-list-search]").exists()).toBe(false);
+    expect(page.find("[data-testid=list-paging]").exists()).toBe(false);
+    expect(page.find(".ui-refresh").exists()).toBe(true);
+    expect(page.get("table").text()).toContain("North");
+  });
+
   it("has no refresh button when the list cannot refresh", () => {
     expect(mount({ rows }).find(".ui-refresh").exists()).toBe(false);
   });
