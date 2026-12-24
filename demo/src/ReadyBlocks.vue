@@ -52,6 +52,9 @@ function refresh(): void {
   border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
   border-radius: 12px;
 }
+.tile h3 {
+  margin: 0;
+}
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));

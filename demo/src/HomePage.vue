@@ -108,6 +108,9 @@ const groups = computed(() => groupPages(shown.value));
   flex: 1;
   min-width: min(100%, 18rem);
 }
+.hero h1 {
+  margin: 0;
+}
 .hero__mark {
   width: 4.5rem;
   height: 4.5rem;
