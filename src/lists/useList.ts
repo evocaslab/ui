@@ -260,11 +260,13 @@ function layoutApi<R>(definition: ListDefinition<R>, state: { query: ListQuery; 
   };
 }
 
-type PagingApi = Pick<List<unknown>, "hasTotal" | "pageSize" | "range" | "loadMore" | "canLoadMore">;
+type PagingApi = Pick<List<unknown>, "total" | "hasTotal" | "pageSize" | "range" | "loadMore" | "canLoadMore">;
 
 /** Page size, the row range to fetch and "Load more"; a new page size or paging mode starts at page 1. */
-function pagingApi<R>(definition: ListDefinition<R>, source: ListSource<R>, state: { query: ListQuery; prefs: ListPrefs; total: Ref<number> }): PagingApi {
-  const { query, prefs, total } = state;
+function pagingApi<R>(definition: ListDefinition<R>, source: ListSource<R>, state: { query: ListQuery; prefs: ListPrefs }): PagingApi {
+  const { query, prefs } = state;
+  // Lazy: `rows` must not be read during setup (a consumer may derive them from `list.query`).
+  const total: Ref<number> = source.total ?? computed(() => source.rows.value.length);
   const hasTotal = source.total !== undefined;
   const pageSize = computed(() => query.size ?? prefs.pageSize ?? definition.pageSize ?? 25);
   watch(
@@ -276,6 +278,7 @@ function pagingApi<R>(definition: ListDefinition<R>, source: ListSource<R>, stat
   if (hasTotal) clampPage(source, query, { pageSize: () => pageSize.value, more: () => prefs.paging === "more" });
   const canLoadMore = computed(() => (source.hasMore !== undefined ? source.hasMore.value : source.rows.value.length < total.value));
   return {
+    total,
     hasTotal,
     pageSize,
     range: computed(() => (!hasTotal || prefs.paging === "more" ? { offset: 0, limit: query.page * pageSize.value } : { offset: (query.page - 1) * pageSize.value, limit: pageSize.value })),
@@ -299,16 +302,17 @@ function optionalFetchAll<R>(source: ListSource<R>): Pick<List<R>, "fetchAll"> {
   return source.fetchAll === undefined ? {} : { fetchAll: source.fetchAll };
 }
 
-type ExportInput<R> = Pick<ListExportContext<R>, "definition" | "query" | "selection" | "columns">;
+type ExportInput<R> = Pick<ListExportContext<R>, "definition" | "query" | "selection" | "columns"> & { total: Ref<number> };
 
 /** The export controller, absent when the list can neither page its source nor start a server job. */
-function optionalExports<R>(input: ExportInput<R>, source: ListSource<R>, options: UseListOptions<R>, total: Ref<number>): Pick<List<R>, "exports"> {
+function optionalExports<R>(input: ExportInput<R>, source: ListSource<R>, options: UseListOptions<R>): Pick<List<R>, "exports"> {
   if (source.fetchPage === undefined && source.fetchAll === undefined && options.exportAdapter === undefined) return {};
   // Cursor paging has no count of its own: an export built without the adapter's count would stop at the loaded rows.
   if (source.total === undefined && options.exportAdapter === undefined) return {};
+  const { total, ...context } = input;
   return {
     exports: createListExport({
-      ...input,
+      ...context,
       total: () => total.value,
       fetchPage: source.fetchPage,
       fetchAll: source.fetchAll,
@@ -594,16 +598,14 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
   const active = activeChips(definition, query as ListQuery, layout.filterApplies);
   const status = computed<ListStatus>(() => statusOf(source, active.value));
   const listViews = useListViews(definition, { query: query as ListQuery, prefs, autoRefresh }, options.viewsStore);
-  // Lazy: `rows` must not be read during setup (a consumer may derive them from `list.query`).
-  const total: Ref<number> = source.total ?? computed(() => source.rows.value.length);
   const { pinOf, visibleColumns } = columnsApi(definition, prefs);
-  const paging = pagingApi(definition, source, { query: query as ListQuery, prefs, total });
+  const paging = pagingApi(definition, source, { query: query as ListQuery, prefs });
   return {
     definition,
     query: query as ListQuery,
     rows: source.rows,
     status,
-    ...sourceApi(source, options, { total, pageSize: () => paging.pageSize.value, every: autoRefresh }),
+    ...sourceApi(source, options, { total: paging.total, pageSize: () => paging.pageSize.value, every: autoRefresh }),
     ...paging,
     pinOf,
     active,
@@ -619,7 +621,7 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
     prefs,
     ...layout,
     visibleColumns,
-    ...optionalExports({ definition, query: query as ListQuery, selection, columns: () => visibleColumns.value }, source, options, total),
+    ...optionalExports({ definition, query: query as ListQuery, selection, columns: () => visibleColumns.value, total: paging.total }, source, options),
     actionsFor: (row) => (definition.rowActions ?? []).filter((action) => action.when?.(row) ?? true),
     ...keys,
     ...createListChanges({ definition, rows: source.rows, query: query as ListQuery, selection, text: useListText() }),
