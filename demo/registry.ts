@@ -500,6 +500,7 @@ const entries: readonly DemoPage[] = [
     examples: ["PageListExample.vue", "PageTemplatesExample.vue", "AccountSettingsExample.vue"],
     keyboard: [
       "A list page keeps the toolbar, row and pager keys of UiListToolbar, UiListView and UiListPager (/ to search, j and k between rows, Enter to open).",
+      "A form page: Enter or Save submits; a failed rule keeps the submit and focuses the first invalid field; the discard question starts on Keep editing.",
       "Enter in a form field emits submit; the sticky action bar stays reachable on a long form.",
       "The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.",
       "A settings section-list link moves focus to its section; the error state's Try again button is a normal button.",
@@ -509,6 +510,7 @@ const entries: readonly DemoPage[] = [
       "A busy form is aria-busy and its fields are disabled through a fieldset; the 'gone' state says the record was not found.",
       "With a list the toolbar stays in every state, so the search keeps focus while rows load; the rows states are status or alert regions.",
       "Customize UiPageList with the slots header, toolbar, refresh, the default slot and paging, or one piece of the rows: cell, card, row-actions, expand, loading, empty, no-results, error.",
+      "The form says Unsaved changes in a status region and a failed save in an alert. Customize UiPageForm with the slots save, cancel, actions-bar and discard; labels come from uiPageConfigKey.",
       "Each settings section is a <section> labelled by its h2, with an 'On this page' <nav>. Texts come from uiPageConfigKey.",
     ],
   },

@@ -637,6 +637,7 @@ Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageS
 Keyboard:
 
 - A list page keeps the toolbar, row and pager keys of UiListToolbar, UiListView and UiListPager (/ to search, j and k between rows, Enter to open).
+- A form page: Enter or Save submits; a failed rule keeps the submit and focuses the first invalid field; the discard question starts on Keep editing.
 - Enter in a form field emits submit; the sticky action bar stays reachable on a long form.
 - The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.
 - A settings section-list link moves focus to its section; the error state's Try again button is a normal button.
@@ -647,6 +648,7 @@ Accessibility:
 - A busy form is aria-busy and its fields are disabled through a fieldset; the 'gone' state says the record was not found.
 - With a list the toolbar stays in every state, so the search keeps focus while rows load; the rows states are status or alert regions.
 - Customize UiPageList with the slots header, toolbar, refresh, the default slot and paging, or one piece of the rows: cell, card, row-actions, expand, loading, empty, no-results, error.
+- The form says Unsaved changes in a status region and a failed save in an alert. Customize UiPageForm with the slots save, cancel, actions-bar and discard; labels come from uiPageConfigKey.
 - Each settings section is a <section> labelled by its h2, with an 'On this page' <nav>. Texts come from uiPageConfigKey.
 
 `demo/examples/PageListExample.vue`
@@ -704,7 +706,7 @@ const list = useList(
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { UiPageDashboard, UiPageDetail, UiPageForm, UiPageList, UiPageSettings } from "@evocaslab/ui";
+import { UiPageDashboard, UiPageDetail, UiPageForm, UiPageList, UiPageSettings, UiTextField } from "@evocaslab/ui";
 import type { PageDetailStatus } from "@evocaslab/ui";
 
 const kinds = ["list", "detail", "form", "dashboard", "settings"] as const;
@@ -712,6 +714,7 @@ const states: readonly PageDetailStatus[] = ["ready", "loading", "empty", "error
 const kind = ref<(typeof kinds)[number]>("list");
 const status = ref<PageDetailStatus>("ready");
 const busy = ref(false);
+const report = ref({ name: "Weekly" });
 const crumbs = [{ label: "Home", to: "/" }, { label: "Reports" }];
 const sections = [
   { id: "profile", label: "Profile", description: "Shown to your team." },
@@ -743,12 +746,8 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
     <template #gone><p>Report 7 was deleted. <a href="/reports">Back to reports</a></p></template>
   </UiPageDetail>
 
-  <UiPageForm v-else-if="kind === 'form'" title="Edit report" :crumbs="crumbs" :status="status" :busy="busy" @submit="busy = true" @retry="status = 'ready'">
-    <label>Name <input class="demo-input" name="name" /></label>
-    <template #actions-bar="{ busy: working }">
-      <button type="button" :disabled="working">Cancel</button>
-      <button type="submit" :disabled="working">{{ working ? "Saving" : "Save" }}</button>
-    </template>
+  <UiPageForm v-else-if="kind === 'form'" title="Edit report" :crumbs="crumbs" :status="status" :busy="busy" :model="report" @submit="busy = true" @cancel="report.name = 'Weekly'" @retry="status = 'ready'">
+    <UiTextField v-model="report.name" label="Name" name="name" :rules="[(value) => value !== '' || 'Name the report']" />
   </UiPageForm>
 
   <UiPageDashboard v-else-if="kind === 'dashboard'" title="Overview" :status="noGone()" @retry="status = 'ready'">

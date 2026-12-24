@@ -605,18 +605,17 @@ Slots: `default`, `aside`
 
 ### UiPageForm
 
-A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar (`actions-bar` slot, scoped `busy`) that stays in view on a long form. Enter in a field emits `submit` (the form is not sent to the server). While `busy` the fields are disabled and the form is `aria-busy`; the bar's buttons are yours to disable from the slot's `busy`. The header's own `actions` slot is separate. Pair it with `useUnsavedGuard`. Layout and states only. Slots: `actions`, `footer`, `link`, `actions-bar`, `loading`, `empty`, `error`, `gone`.
+A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar with Save and Cancel (labels from `uiPageConfigKey`; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules` of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets the focus; else `submit` (the form is not sent to the server). While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving. `save-error` is shown as an alert over the bar. Unsaved changes: pass `model` (the values the form edits; decided when the page is created) and the page asks before a route change, a tab close or Cancel while they differ. The clean state is taken when `status` turns `ready` and when a save ends (`busy` back to false with no `save-error` and no invalid field); `saved()` (exposed) takes it at once, for a page that leaves in the same tick. The question is `DiscardDialog`, which needs Vuetify: without it fill the `discard` slot ({ guard }). Replace the buttons with `save` ({ busy }), `cancel` ({ busy, cancel }) or the whole bar with `actions-bar` ({ busy }). The header's own `actions` slot is separate. Other slots: `footer`, `link`, `loading`, `empty`, `error`, `gone`.
 
 Usage: `<UiPageForm>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
 **Why**
 
-A long form needs its Save buttons to stay in view and its fields locked while saving, on top of the header and states every page shares.
+A form page needs Save and Cancel that stay in view, locked fields while saving, a failed save that says so, a question before unsaved edits are lost and focus on the field to fix, on top of the header and states every page shares.
 
-Use it to create or edit a record that is saved as a whole, and pair it with `useUnsavedGuard`. Do not use it for
-settings that save one by one: `UiPageSettings` with `UiSettingsCard` does that.
-
-The buttons in the bar are the app's: disable them from the slot's `busy`.
+Use it to create or edit a record that is saved as a whole. Pass `model` for the unsaved-changes question, `busy` and
+`save-error` from the save. Do not use it for settings that save one by one: `UiPageSettings` with `UiSettingsCard` does
+that. A page that already calls `useFormGuard` passes no `model`, so it is not asked twice.
 
 Requirements (each proved by a test):
 
@@ -624,12 +623,16 @@ Requirements (each proved by a test):
 - R2: While busy the form is aria-busy, its fields are disabled and the action bar is told. (`tests/pages.test.ts`)
 - R3: Shows content only when ready, with loading, empty and error states otherwise. (`tests/pages.test.ts`)
 - R4: The gone status shows a not-found state instead of the form. (`tests/pages.test.ts`)
+- R5: Save and Cancel show by default, each replaceable by a slot, and a failed save is an alert. (`tests/pageForm.test.ts`)
+- R6: A failed rule holds back the submit and focuses the first invalid field, also inside a Vuetify app. (`tests/pageForm.test.ts`)
+- R7: With model, unsaved edits guard Cancel, a tab close and a route change until a save ends without an error. (`tests/pageForm.test.ts`)
 
-Accessibility: Native form with a fieldset that disables the fields while busy; keyboard: Tab through the fields; Enter in a field submits.
+Accessibility: Native form with a fieldset that disables the fields while busy, a status for unsaved changes and an alert for a failed save; keyboard: Tab through the fields; Enter in a field submits; the discard question starts on Keep editing.
 
 Rejected alternatives:
 
 - sending the form to the server natively: the app saves through its own API, so the submit is turned into an event
+- the page saving by itself from a promise prop: apps save through their query layer, which already has busy and error to pass
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -639,13 +642,16 @@ Rejected alternatives:
 | `help` | `PageHelp \| undefined` |  |  |
 | `help-key` | `string \| undefined` |  |  |
 | `status` | `PageDetailStatus` |  | yes |
-| `busy` | `boolean` | `false` |  |
+| `busy` | `boolean \| undefined` | `false` |  |
 | `error` | `string \| undefined` |  |  |
 | `name` | `string \| undefined` |  |  |
+| `save-error` | `string \| undefined` |  |  |
+| `model` | `unknown` |  |  |
+| `no-cancel` | `boolean \| undefined` | `false` |  |
 
-Events: `navigate`, `retry`, `submit`
+Events: `navigate`, `retry`, `submit`, `cancel`
 
-Slots: `default`, `actions-bar`
+Slots: `default`, `actions-bar`, `cancel`, `save`, `discard`
 
 ### UiPageDashboard
 
@@ -780,6 +786,7 @@ Slots: `default`
 Keyboard:
 
 - A list page keeps the toolbar, row and pager keys of UiListToolbar, UiListView and UiListPager (/ to search, j and k between rows, Enter to open).
+- A form page: Enter or Save submits; a failed rule keeps the submit and focuses the first invalid field; the discard question starts on Keep editing.
 - Enter in a form field emits submit; the sticky action bar stays reachable on a long form.
 - The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.
 - A settings section-list link moves focus to its section; the error state's Try again button is a normal button.
@@ -790,6 +797,7 @@ Accessibility:
 - A busy form is aria-busy and its fields are disabled through a fieldset; the 'gone' state says the record was not found.
 - With a list the toolbar stays in every state, so the search keeps focus while rows load; the rows states are status or alert regions.
 - Customize UiPageList with the slots header, toolbar, refresh, the default slot and paging, or one piece of the rows: cell, card, row-actions, expand, loading, empty, no-results, error.
+- The form says Unsaved changes in a status region and a failed save in an alert. Customize UiPageForm with the slots save, cancel, actions-bar and discard; labels come from uiPageConfigKey.
 - Each settings section is a <section> labelled by its h2, with an 'On this page' <nav>. Texts come from uiPageConfigKey.
 
 ## UiThemeSwitch, useTheme
