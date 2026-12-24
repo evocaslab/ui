@@ -2,7 +2,9 @@
 import { computed, ref, useId, watch } from "vue";
 
 import "./shell/shell.css";
+import "./actions.css";
 import { AUTO_REFRESH_OPTIONS, isAutoRefreshSeconds, useAutoRefresh } from "./shell/autoRefresh";
+import { useUiIcons } from "./icons";
 import type { AutoRefreshSeconds } from "./shell/autoRefresh";
 import { fmt } from "./lists/listText";
 import { relativeTime, toInstant, useNow } from "./shell/relativeTime";
@@ -18,8 +20,8 @@ import { useShellText } from "./shell/shellText";
  * `v-model` is the interval in seconds (0 is off): with it the component only shows and changes the value, and the
  * app does the polling (`useList`'s `autoRefresh` ref, which is part of a saved view, or `useAutoRefresh`); without it
  * the component polls itself and remembers the choice. A refresh the user starts is announced politely as "Updated
- * 12:41" (never on a timer tick). The `icon` slot puts an icon before the label; with `compact` the label becomes the button's `aria-label` and
- * `title` and only the icon shows (the icon slot is then needed, and the 44 px target stays).
+ * 12:41" (never on a timer tick). The refresh icon stands before the label (the `icon` slot replaces it); with `compact` the label becomes the
+ * button's `aria-label` and `title` and only the icon shows (the 44 px target stays).
  */
 const props = defineProps<{
   loading?: boolean;
@@ -33,6 +35,8 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ refresh: []; "update:modelValue": [seconds: number] }>();
 const text = useShellText();
+const resolve = useUiIcons();
+const icon = computed(() => resolve("refresh"));
 const id = useId();
 // Controlled (`v-model`): no timer and no storage here, the app owns both.
 const own =
@@ -100,8 +104,8 @@ function pick(event: Event): void {
       :title="compact === true ? (label ?? text.refresh) : undefined"
       @click="click"
     >
-      <slot name="icon" />
-      <span v-if="compact !== true || $slots.icon === undefined">{{ label ?? text.refresh }}</span>
+      <slot name="icon"><svg v-if="icon !== ''" class="ui-action__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="icon" /></svg></slot>
+      <span v-if="compact !== true || ($slots.icon === undefined && icon === '')">{{ label ?? text.refresh }}</span>
     </button>
     <time v-if="updated !== undefined" class="ui-refresh__updated" data-testid="refresh-updated" :datetime="updated.datetime" :title="updated.title">{{ updated.text }}</time>
     <span class="ui-refresh__live" role="status" data-testid="refresh-live">{{ announced }}</span>

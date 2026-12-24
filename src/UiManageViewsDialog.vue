@@ -139,7 +139,7 @@ watch(open, (isOpen) => {
 <template>
   <MovableDialog v-model="open" name="manage-views" :expandable="false" max-width="640">
     <v-card>
-      <DialogTitle icon="mdi-bookmark-multiple-outline" :on-close="() => (open = false)">{{ text.manageViews }}</DialogTitle>
+      <DialogTitle icon="bookmark" :on-close="() => (open = false)">{{ text.manageViews }}</DialogTitle>
       <v-card-text>
         <div ref="body" class="ui-manage-views">
           <ul v-if="list.views.views.value.length > 0" class="ui-manage-views__list" :aria-label="text.savedViews">

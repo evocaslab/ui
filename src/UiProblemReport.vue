@@ -123,7 +123,7 @@ async function send(): Promise<void> {
 <template>
   <MovableDialog :model-value="open" @update:model-value="onDialog" name="problem-report" :expandable="false" max-width="560" :persistent="busy" @after-enter="focusFirst">
     <v-card data-testid="problem-report">
-      <DialogTitle icon="mdi-bug-outline" icon-color="primary">{{ title ?? text.problemTitle }}</DialogTitle>
+      <DialogTitle icon="report" icon-color="primary">{{ title ?? text.problemTitle }}</DialogTitle>
       <form :aria-busy="busy" novalidate @submit.prevent="send">
         <v-card-text>
           <div v-if="done" class="ui-problem__done" role="status" data-testid="problem-sent">

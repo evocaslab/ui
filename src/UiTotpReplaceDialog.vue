@@ -55,8 +55,8 @@ function submit(): void {
     :busy="busy"
     :valid="valid"
     :error="error"
-    icon="mdi-shield-key-outline"
-    submit-icon="mdi-check"
+    icon="security"
+    submit-icon="confirm"
     @update:model-value="onUpdate"
     @submit="submit"
   >

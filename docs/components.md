@@ -3658,7 +3658,7 @@ Slots: `default`
 
 ### DialogTitle
 
-The title bar of a `MovableDialog`: drag it to move the dialog, double-click it or use the button to expand it to full screen. `icon` shows a decorative icon before the text (`iconColor` tints it); the text labels the dialog (`aria-labelledby`). `subtitle` shows a second line; `unsaved` shows the "Unsaved changes" badge; `onClose` adds the close button (a dialog with its own Cancel can leave it out). Outside a `MovableDialog` it is a plain title. Texts and icons come from `uiDialogConfigKey` (English and mdi class names by default).
+The title bar of a `MovableDialog`: drag it to move the dialog, double-click it or use the button to expand it to full screen. `icon` shows a decorative icon before the text (`iconColor` tints it); the text labels the dialog (`aria-labelledby`). `subtitle` shows a second line; `unsaved` shows the "Unsaved changes" badge; `onClose` adds the close button (a dialog with its own Cancel can leave it out). Outside a `MovableDialog` it is a plain title. Texts and icons come from `uiDialogConfigKey`. `icon` is a meaning (`"save"`, see `UI_ICONS`), an SVG path or a name of the app's Vuetify icon set; the kit's own icons need no icon font.
 
 Usage: `<DialogTitle>` (demo page: [MovableDialog, DialogTitle](examples.md#movabledialog-dialogtitle)).
 
@@ -4488,7 +4488,7 @@ A Refresh button with an auto-refresh choice (off, minute, 10 minutes, hour) rem
 
 ### UiRefreshButton
 
-A screen's "Refresh" button with an auto-refresh choice beside it (off, every minute, 10 minutes, hour). `storageKey` names the screen: the choice is remembered per screen in this browser. `loading` sets `aria-busy`, disables the button and pauses the timer, so requests never stack. The select is a native one: keyboard and phone pickers for free. `updatedAt` (a date, timestamp or ISO string) adds "Updated 5 minutes ago" in a `<time>` whose `title` is the full date and time; it ages by itself. `refreshOnVisible` refreshes once when a hidden tab is shown again; `storageName` is the whole localStorage key of the choice. `v-model` is the interval in seconds (0 is off): with it the component only shows and changes the value, and the app does the polling (`useList`'s `autoRefresh` ref, which is part of a saved view, or `useAutoRefresh`); without it the component polls itself and remembers the choice. A refresh the user starts is announced politely as "Updated 12:41" (never on a timer tick). The `icon` slot puts an icon before the label; with `compact` the label becomes the button's `aria-label` and `title` and only the icon shows (the icon slot is then needed, and the 44 px target stays).
+A screen's "Refresh" button with an auto-refresh choice beside it (off, every minute, 10 minutes, hour). `storageKey` names the screen: the choice is remembered per screen in this browser. `loading` sets `aria-busy`, disables the button and pauses the timer, so requests never stack. The select is a native one: keyboard and phone pickers for free. `updatedAt` (a date, timestamp or ISO string) adds "Updated 5 minutes ago" in a `<time>` whose `title` is the full date and time; it ages by itself. `refreshOnVisible` refreshes once when a hidden tab is shown again; `storageName` is the whole localStorage key of the choice. `v-model` is the interval in seconds (0 is off): with it the component only shows and changes the value, and the app does the polling (`useList`'s `autoRefresh` ref, which is part of a saved view, or `useAutoRefresh`); without it the component polls itself and remembers the choice. A refresh the user starts is announced politely as "Updated 12:41" (never on a timer tick). The refresh icon stands before the label (the `icon` slot replaces it); with `compact` the label becomes the button's `aria-label` and `title` and only the icon shows (the 44 px target stays).
 
 Usage: `<UiRefreshButton>` (demo page: [UiRefreshButton, useAutoRefresh](examples.md#uirefreshbutton-useautorefresh)).
 
@@ -5581,7 +5581,7 @@ Events: `update:modelValue`
 
 ### UiRowActions
 
-One action on a list row. `tooltip` names the target ("Edit profile X"); it is the accessible name of the inline button. With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is an SVG path (24x24 viewBox) shown before the label.
+One action on a list row. `tooltip` names the target ("Edit profile X"); it is the accessible name of the inline button. With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is a meaning (`"edit"`) or an SVG path (24x24 viewBox) shown before the label.
 
 Usage: `<UiRowActions>` (demo page: [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](examples.md#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection)).
 
@@ -6363,7 +6363,7 @@ The buttons of a dense tool page: a labelled action button that is busy while it
 
 ### UiActionButton
 
-A button with an optional icon (an MDI path) and a text label (the default slot). It is busy, shows a spinner and cannot be clicked again while the promise that `onClick` returns is pending, or while `busy` says so (a form's submit button): a double click never starts the work twice. `variant` is `primary` (the theme accent fill) or `danger`. `hint` names the key that does the same (`Esc`) and sets `aria-keyshortcuts`. `focus()` is exposed. Other attributes go to the button.
+A button with an optional icon (a meaning such as `"save"`, or an SVG path) and a text label (the default slot). It is busy, shows a spinner and cannot be clicked again while the promise that `onClick` returns is pending, or while `busy` says so (a form's submit button): a double click never starts the work twice. `variant` is `primary` (the theme accent fill) or `danger`. `hint` names the key that does the same (`Esc`) and sets `aria-keyshortcuts`. `focus()` is exposed. Other attributes go to the button.
 
 Usage: `<UiActionButton>` (demo page: [UiActionButton, UiIconButton, UiDragHandle, useReorder](examples.md#uiactionbutton-uiiconbutton-uidraghandle-usereorder)).
 
@@ -6398,7 +6398,7 @@ Slots: `default`
 
 ### UiIconButton
 
-A button that shows only its icon, for an action repeated on every row of a list. `icon` is an MDI path (24 px viewBox). `name` is the accessible name (say which row: "Delete pattern 3"), `tip` the short words shown on hover and focus in a `UiTooltip` (its description, so the name is not read twice); `placement` is the tooltip's, `end` by default so in a stacked list the bubble never covers the next row's button. `variant="danger"` marks a destructive action. The target is 44 px. Other attributes and listeners (`onClick`, `data-*`) go to the button itself.
+A button that shows only its icon, for an action repeated on every row of a list. `icon` is a meaning (`"delete"`) or an SVG path (24 px viewBox). `name` is the accessible name (say which row: "Delete pattern 3"), `tip` the short words shown on hover and focus in a `UiTooltip` (its description, so the name is not read twice); `placement` is the tooltip's, `end` by default so in a stacked list the bubble never covers the next row's button. `variant="danger"` marks a destructive action. The target is 44 px. Other attributes and listeners (`onClick`, `data-*`) go to the button itself.
 
 Usage: `<UiIconButton>` (demo page: [UiActionButton, UiIconButton, UiDragHandle, useReorder](examples.md#uiactionbutton-uiiconbutton-uidraghandle-usereorder)).
 

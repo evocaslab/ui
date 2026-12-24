@@ -192,6 +192,23 @@ app.provide(uiListConfigKey, { text: LIST_TEXT_UK });
 the second step to take a pending token; an API that wants the same login sent again with the code does not fit it.
 Such an app keeps its own sign-in and register forms. `UiChangePasswordForm` works without Vuetify.
 
+## Icons by meaning
+
+The kit draws one icon per meaning as inline SVG (Material Design Icons paths), with no icon font or package: `save`,
+`delete`, `edit`, `add`, `refresh`, `search`, `settings`, `copy`, `close`, `back`, `download`, `upload`, `confirm`,
+`warning`, `info`, `success`, `error`, `help`, `fullscreen`, `fullscreenExit`, `security`, `report`, `bookmark`.
+
+```ts
+import { uiIconsKey } from "@evocaslab/ui";
+import { mdiTrashCanOutline } from "@mdi/js";
+
+app.provide(uiIconsKey, { delete: mdiTrashCanOutline, refresh: "" }); // swap one icon, hide another
+```
+
+An `icon` prop of a button or dialog takes a meaning (`icon="save"`), an SVG path or, on the Vuetify-based dialogs, a
+name of your icon set (`mdi-bell`). An explicit prop wins over the override. `uiDialogConfigKey`'s `icons` wins over
+`uiIconsKey` for the dialog title bar.
+
 ## Look: `--ui-*` variables
 
 No Vuetify dependency; fields, stat cards and load-section errors follow variables: `--ui-field-border`,

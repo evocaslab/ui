@@ -104,6 +104,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiLinkChip](#uilinkchip) | A link as a chip: a brand icon (or your own), an optional name and the address as visible text; opens in a new tab like UiExternalLink. | `UiLinkChip`, `brandIcons` |
 | [UiChipFilter](#uichipfilter) | Chips filtered by a row of tabs, with a line of detail for the chip that was tapped. | `UiChipFilter` |
 | [UiExternalLink](#uiexternallink) | A link to another site that opens in a new tab with noopener noreferrer, shows a ↗ indicator and says "(opens in a new tab)" to a screen reader. | `UiExternalLink` |
+| [UI_ICONS, uiIconsKey, useUiIcons](#ui_icons-uiiconskey-useuiicons) | One icon per meaning as inline SVG, so no icon font is needed; override single icons once for the whole app. | `UI_ICONS`, `useUiIcons` |
 | [uiPlural, pluralFormProblems, parseQuantity](#uiplural-pluralformproblems-parsequantity) | Pure helpers: the word for a count from two or three forms by the locale's rules, a test helper that fails when locales give a count message a different number of forms, and decimals typed with a comma or a dot kept as integer thousandths. | `uiPlural`, `parseQuantity`, `fromMilli`, `quantityStep` |
 | [UiActionButton, UiIconButton, UiDragHandle, useReorder](#uiactionbutton-uiiconbutton-uidraghandle-usereorder) | The buttons of a dense tool page: a labelled action button that is busy while its promise runs, an icon-only button with a tooltip for row actions, and a drag handle that reorders by pointer (useReorder) or by key (Up, Down, Home, End), on a shared spacing scale (spacing.css, --ui-space-1 to 8). | `UiActionButton`, `UiIconButton`, `UiDragHandle` |
 
@@ -6899,6 +6900,51 @@ import { UiExternalLink } from "@evocaslab/ui";
 
 <template>
   <p>Source on <UiExternalLink href="https://github.com/evocaslab/ui">GitHub</UiExternalLink>.</p>
+</template>
+```
+
+## UI_ICONS, uiIconsKey, useUiIcons
+
+One icon per meaning as inline SVG, so no icon font is needed; override single icons once for the whole app.
+
+Exports: `UI_ICONS`, `uiIconsKey`, `useUiIcons`
+
+Keyboard:
+
+- No interaction of their own: the button that carries an icon is the control.
+
+Accessibility:
+
+- Every icon is decorative (aria-hidden); the button's text or aria-label names the action.
+- Icons are drawn with currentColor, so they follow the text colour in both themes and in forced colours.
+
+`demo/examples/IconsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UI_ICONS, type UiIconName, UiActionButton, UiIconButton, useUiIcons } from "@evocaslab/ui";
+
+const names = Object.keys(UI_ICONS) as UiIconName[];
+// The same lookup the kit's components use: it honours what `app.provide(uiIconsKey, …)` overrides.
+const icon = useUiIcons();
+</script>
+
+<template>
+  <div style="display: grid; gap: 1rem">
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+      <UiActionButton icon="save" variant="primary">Save</UiActionButton>
+      <UiActionButton icon="add">Add</UiActionButton>
+      <UiActionButton icon="delete" variant="danger">Delete</UiActionButton>
+      <UiIconButton icon="edit" name="Edit entry 1" tip="Edit" />
+      <UiIconButton icon="download" name="Download entry 1" tip="Download" />
+    </div>
+    <ul style="display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none">
+      <li v-for="name in names" :key="name" style="display: flex; align-items: center; gap: 0.5rem; min-width: 0">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path :d="icon(name)" /></svg>
+        <code>{{ name }}</code>
+      </li>
+    </ul>
+  </div>
 </template>
 ```
 

@@ -28,6 +28,8 @@ export type { Busy, BusyOptions, BusyRouter } from "./shell/busy";
 export { dialogFrameKey, useDialogFrame, clampOffset } from "./dialogs/movableDialog";
 export type { DialogFrame } from "./dialogs/movableDialog";
 export { uiDialogConfigKey } from "./dialogs/dialogText";
+export { UI_ICONS, uiIconsKey, useUiIcons } from "./icons";
+export type { UiIconMap, UiIconName } from "./icons";
 export type { DialogConfig, DialogIcons, DialogText } from "./dialogs/dialogText";
 export { defineList, NONE_VALUE } from "./lists/listDefinition";
 export type {

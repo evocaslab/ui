@@ -3,9 +3,10 @@ import { computed, ref, useTemplateRef } from "vue";
 
 import "./spacing.css";
 import "./actions.css";
+import { useUiIcons } from "./icons";
 
 /**
- * A button with an optional icon (an MDI path) and a text label (the default slot). It is busy, shows a spinner and
+ * A button with an optional icon (a meaning such as `"save"`, or an SVG path) and a text label (the default slot). It is busy, shows a spinner and
  * cannot be clicked again while the promise that `onClick` returns is pending, or while `busy` says so (a form's submit
  * button): a double click never starts the work twice. `variant` is `primary` (the theme accent fill) or `danger`.
  * `hint` names the key that does the same (`Esc`) and sets `aria-keyshortcuts`. `focus()` is exposed. Other attributes
@@ -24,6 +25,8 @@ const props = withDefaults(
   { icon: undefined, type: "button", variant: undefined, disabled: false, busy: false, hint: undefined, onClick: undefined },
 );
 
+const resolve = useUiIcons();
+const path = computed(() => resolve(props.icon));
 const pending = ref(false);
 const working = computed(() => pending.value || props.busy);
 const button = useTemplateRef<HTMLButtonElement>("button");
@@ -55,7 +58,7 @@ defineExpose({ focus: () => button.value?.focus() });
     @click="click"
   >
     <span v-if="working" class="ui-action__spinner" aria-hidden="true" />
-    <svg v-else-if="icon !== undefined" class="ui-action__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="icon" /></svg>
+    <svg v-else-if="path !== ''" class="ui-action__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="path" /></svg>
     <span><slot /></span>
     <kbd v-if="hint !== undefined" class="ui-action__key" aria-hidden="true">{{ hint }}</kbd>
   </button>

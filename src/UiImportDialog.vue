@@ -7,6 +7,7 @@ import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
 import UiFileInput from "./UiFileInput.vue";
 import type { ImportCheck } from "./dialogs/importCheck";
+import { useUiIcons, vuetifyIcon } from "./icons";
 import { fmt } from "./lists/listText";
 import { uiPlural } from "./locale/plural";
 import { useShellText } from "./shell/shellText";
@@ -38,6 +39,8 @@ const emit = defineEmits<{ imported: [file: File] }>();
 defineSlots<{ help?: () => unknown }>();
 
 const text = useShellText();
+const resolve = useUiIcons();
+const draw = (icon: string) => vuetifyIcon(resolve(icon));
 const file = ref<File | null>(null);
 const result = ref<ImportCheck | null>(null);
 const checking = ref(false);
@@ -109,7 +112,7 @@ const summary = computed(() => {
 <template>
   <MovableDialog v-model="open" :name="name" max-width="640" :persistent="busy">
     <v-card data-testid="import-dialog">
-      <DialogTitle :on-close="() => { if (!busy) open = false; }" icon="mdi-file-upload-outline">{{ title }}</DialogTitle>
+      <DialogTitle :on-close="() => { if (!busy) open = false; }" icon="upload">{{ title }}</DialogTitle>
       <v-card-text>
         <div v-if="$slots['help']" class="mb-3" data-testid="import-help"><slot name="help" /></div>
         <UiFileInput :label="text.importFile" compact :accept="accept" :disabled="busy" @add="pick" />
@@ -123,12 +126,12 @@ const summary = computed(() => {
             <li v-if="hidden > 0">{{ fmt(text.importMore, { n: hidden }) }}</li>
           </ul>
         </template>
-        <v-alert v-if="failure" type="error" variant="tonal" density="compact" class="mt-3" role="alert" data-testid="import-failure">{{ failure }}</v-alert>
+        <v-alert v-if="failure" type="error" :icon="draw('error')" variant="tonal" density="compact" class="mt-3" role="alert" data-testid="import-failure">{{ failure }}</v-alert>
       </v-card-text>
       <v-card-actions class="ui-dialog-actions ui-dialog-actions--compact">
         <v-spacer />
         <v-btn :disabled="busy" data-testid="import-cancel" @click="open = false">{{ text.cancel }}</v-btn>
-        <v-btn color="primary" variant="flat" prepend-icon="mdi-file-upload-outline" :disabled="!clean" :loading="importing" data-testid="import-run" @click="run">{{ text.importAction }}</v-btn>
+        <v-btn color="primary" variant="flat" :prepend-icon="draw('upload')" :disabled="!clean" :loading="importing" data-testid="import-run" @click="run">{{ text.importAction }}</v-btn>
       </v-card-actions>
     </v-card>
   </MovableDialog>

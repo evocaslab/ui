@@ -3,6 +3,7 @@ import { computed, inject } from "vue";
 
 import "./dialog.css";
 import { useDialogConfig } from "./dialogs/dialogText";
+import { useUiIcons, vuetifyIcon } from "./icons";
 import { dialogFrameKey } from "./dialogs/movableDialog";
 
 /**
@@ -10,7 +11,8 @@ import { dialogFrameKey } from "./dialogs/movableDialog";
  * to full screen. `icon` shows a decorative icon before the text (`iconColor` tints it); the text labels the dialog
  * (`aria-labelledby`). `subtitle` shows a second line; `unsaved` shows the "Unsaved changes" badge; `onClose` adds
  * the close button (a dialog with its own Cancel can leave it out). Outside a `MovableDialog` it is a plain title.
- * Texts and icons come from `uiDialogConfigKey` (English and mdi class names by default).
+ * Texts and icons come from `uiDialogConfigKey`. `icon` is a meaning (`"save"`, see `UI_ICONS`), an SVG path or a name
+ * of the app's Vuetify icon set; the kit's own icons need no icon font.
  */
 const props = defineProps<{
   subtitle?: string | undefined;
@@ -21,6 +23,9 @@ const props = defineProps<{
 }>();
 const { text, icons } = useDialogConfig();
 const frame = inject(dialogFrameKey, null);
+const resolve = useUiIcons();
+const draw = (icon: string | undefined) => vuetifyIcon(resolve(icon));
+const titleIcon = computed(() => draw(props.icon));
 
 const toggleLabel = computed(() => (frame?.fullscreen.value ? text.restore : text.expand));
 const toggleTip = computed(() => (frame?.fullscreen.value ? text.restoreTip : text.expandTip));
@@ -36,8 +41,8 @@ const toggleTip = computed(() => (frame?.fullscreen.value ? text.restoreTip : te
   >
     <slot name="prepend" />
     <v-icon
-      v-if="icon"
-      :icon="icon"
+      v-if="titleIcon"
+      :icon="titleIcon"
       v-bind="iconColor === undefined ? {} : { color: iconColor }"
       size="28"
       :class="{ 'mt-1': subtitle }"
@@ -61,7 +66,7 @@ const toggleTip = computed(() => (frame?.fullscreen.value ? text.restoreTip : te
       <template #activator="{ props: tipProps }">
         <v-btn
           v-bind="tipProps"
-          :icon="frame.fullscreen.value ? icons.fullscreenExit : icons.fullscreen"
+          :icon="draw(frame.fullscreen.value ? icons.fullscreenExit : icons.fullscreen)"
           variant="text"
           size="small"
           :aria-label="toggleLabel"
@@ -73,7 +78,7 @@ const toggleTip = computed(() => (frame?.fullscreen.value ? text.restoreTip : te
     </v-tooltip>
     <v-btn
       v-if="props.onClose"
-      :icon="icons.close"
+      :icon="draw(icons.close)"
       variant="text"
       size="small"
       :aria-label="text.close"

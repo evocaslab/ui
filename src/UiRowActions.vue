@@ -3,11 +3,12 @@ import "./lists/lists.css";
 import "./shell/shell.css";
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
 
+import { useUiIcons } from "./icons";
 import { useListText } from "./lists/listText";
 
 /**
  * One action on a list row. `tooltip` names the target ("Edit profile X"); it is the accessible name of the inline
- * button. With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is an SVG path
+ * button. With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is a meaning (`"edit"`) or an SVG path
  * (24x24 viewBox) shown before the label.
  */
 export interface RowActionItem {
@@ -28,6 +29,7 @@ export interface RowActionItem {
  */
 const props = defineProps<{ actions: readonly RowActionItem[]; menuLabel?: string; busy?: boolean; menu?: boolean }>();
 const text = useListText();
+const resolve = useUiIcons();
 const safe = computed(() => props.actions.filter((action) => action.destructive !== true));
 const risky = computed(() => props.actions.filter((action) => action.destructive === true));
 const narrow = ref(false);
@@ -116,7 +118,7 @@ function escape(event: KeyboardEvent): void {
         :aria-label="action.tooltip ?? action.label"
         :title="action.tooltip ?? action.label"
       >
-        <svg v-if="action.icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path :d="action.icon" fill="currentColor" /></svg>
+        <svg v-if="action.icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path :d="resolve(action.icon)" fill="currentColor" /></svg>
         {{ action.label }}<span v-if="newTab(action.href)" class="ui-sr"> {{ text.opensInNewTab }}</span>
       </a>
       <button
@@ -129,7 +131,7 @@ function escape(event: KeyboardEvent): void {
         :title="action.tooltip ?? action.label"
         @click="pick(action)"
       >
-        <svg v-if="action.icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path :d="action.icon" fill="currentColor" /></svg>
+        <svg v-if="action.icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path :d="resolve(action.icon)" fill="currentColor" /></svg>
         {{ action.label }}
       </button>
     </template>

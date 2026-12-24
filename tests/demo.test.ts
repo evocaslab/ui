@@ -10,8 +10,8 @@ import { pages } from "../demo/registry";
 const root = process.cwd();
 const example = (file: string): string => readFileSync(resolve(root, "demo/examples", file), "utf8");
 
-/** GitHub's heading anchor: lower case, punctuation dropped, spaces to hyphens. */
-const anchor = (title: string): string => title.toLowerCase().replaceAll(/[^\p{L}\p{N} -]/gu, "").replaceAll(" ", "-");
+/** GitHub's heading anchor: lower case, punctuation dropped (underscores stay), spaces to hyphens. */
+const anchor = (title: string): string => title.toLowerCase().replaceAll(/[^\p{L}\p{N}_ -]/gu, "").replaceAll(" ", "-");
 
 function docs(): string {
   const parts = [

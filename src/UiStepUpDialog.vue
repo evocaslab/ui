@@ -74,7 +74,7 @@ function submit(): void {
 </script>
 
 <template>
-  <UiFormDialog v-model="open" :name="name" :title="title ?? text.credStepTitle" :intro="intro ?? text.credStepIntro" :submit-label="text.credStepConfirm" :busy="busy" :valid="valid" :error="error" icon="mdi-shield-key-outline" submit-icon="mdi-check" @submit="submit">
+  <UiFormDialog v-model="open" :name="name" :title="title ?? text.credStepTitle" :intro="intro ?? text.credStepIntro" :submit-label="text.credStepConfirm" :busy="busy" :valid="valid" :error="error" icon="security" submit-icon="confirm" @submit="submit">
     <slot />
     <fieldset v-if="methods.length > 1" class="ui-stepup__methods">
       <legend>{{ text.credStepMethod }}</legend>

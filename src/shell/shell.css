@@ -195,7 +195,8 @@
 .ui-codes__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 .ui-refresh { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
-.ui-refresh__btn--compact { min-width: 44px; padding-inline: 0.5rem; display: inline-flex; align-items: center; justify-content: center; }
+.ui-refresh .ui-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+.ui-refresh .ui-btn.ui-refresh__btn--compact { padding-inline: 0.5rem; }
 .ui-refresh__updated { opacity: 0.8; font-size: 0.875rem; }
 .ui-refresh__live { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ui-refresh__label { display: inline-flex; align-items: center; gap: 0.35rem; }

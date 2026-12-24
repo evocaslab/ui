@@ -2,6 +2,7 @@
 import { computed } from "vue";
 
 import DialogTitle from "./DialogTitle.vue";
+import { useUiIcons, vuetifyIcon } from "./icons";
 import MovableDialog from "./MovableDialog.vue";
 import "./shell/shell.css";
 import type { PageHelpDefinition } from "./shell/pageHelp";
@@ -25,6 +26,7 @@ const props = withDefaults(defineProps<{ help?: PageHelpDefinition | undefined; 
 });
 const open = defineModel<boolean>({ default: false });
 const text = useShellText();
+const helpIcon = vuetifyIcon(useUiIcons()("help"));
 
 useShortcuts(
   [{ id: "page-help", keys: props.keys, label: text.pageHelp, group: text.paletteGroupHelp, when: () => props.help !== undefined, run: () => (open.value = true) }],
@@ -35,7 +37,7 @@ const keyshortcuts = computed(() => ariaKeyshortcuts(props.keys));
 
 <template>
   <template v-if="help !== undefined">
-    <v-btn icon="mdi-help-circle-outline" variant="text" :aria-label="text.pageHelp" :title="text.pageHelp" :aria-keyshortcuts="keyshortcuts" data-testid="page-help-button" @click="open = true" />
+    <v-btn :icon="helpIcon" variant="text" :aria-label="text.pageHelp" :title="text.pageHelp" :aria-keyshortcuts="keyshortcuts" data-testid="page-help-button" @click="open = true" />
     <MovableDialog v-model="open" name="page-help" :expandable="false" max-width="560">
       <v-card data-testid="page-help">
         <DialogTitle :on-close="() => (open = false)">{{ help.title }}</DialogTitle>

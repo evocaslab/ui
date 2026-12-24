@@ -1712,6 +1712,20 @@ const entries: readonly DemoPage[] = [
     a11y: ["Translate the aria-label texts too (toastClose, toastRegion), not only the visible ones. `warnMissing: true` (dev) and `missingShellText(config)` (in a test) list what is still English."],
   },
   {
+    slug: "icons",
+    group: "Helpers",
+    title: "UI_ICONS, uiIconsKey, useUiIcons",
+    summary: "One icon per meaning as inline SVG, so no icon font is needed; override single icons once for the whole app.",
+    exports: ["UI_ICONS", "uiIconsKey", "useUiIcons"],
+    advanced: ["uiIconsKey"],
+    examples: ["IconsExample.vue"],
+    keyboard: ["No interaction of their own: the button that carries an icon is the control."],
+    a11y: [
+      "Every icon is decorative (aria-hidden); the button's text or aria-label names the action.",
+      "Icons are drawn with currentColor, so they follow the text colour in both themes and in forced colours.",
+    ],
+  },
+  {
     slug: "dialogs",
     group: "Dialogs",
     title: "MovableDialog, DialogTitle",

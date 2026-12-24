@@ -16,7 +16,7 @@ export interface DialogText {
   confirmValueLabel: string;
 }
 
-/** Icons are strings Vuetify understands (mdi class names by default, or SVG paths from `@mdi/js`). */
+/** Icons of the dialogs: a meaning (`"close"`), an SVG path or a name of the app's Vuetify icon set. */
 export interface DialogIcons {
   fullscreen: string;
   fullscreenExit: string;
@@ -47,11 +47,11 @@ export const DEFAULT_TEXT: DialogText = {
 };
 
 export const DEFAULT_ICONS: DialogIcons = {
-  fullscreen: "mdi-fullscreen",
-  fullscreenExit: "mdi-fullscreen-exit",
-  close: "mdi-close",
-  discardWarning: "mdi-alert-outline",
-  discard: "mdi-delete-outline",
+  fullscreen: "fullscreen",
+  fullscreenExit: "fullscreenExit",
+  close: "close",
+  discardWarning: "warning",
+  discard: "delete",
 };
 
 export const DEFAULT_STORAGE_PREFIX = "ui.dialog.fullscreen.";

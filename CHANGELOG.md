@@ -18,9 +18,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   share one card with captions instead of three boxes. "Shown filters" sits beside "Filters", before the filter chips.
   The "view changed", dropped filters and refresh messages are one strip with their buttons apart. On a phone the folded
   toolbar drops the Find box and caption. No API, saved view or text changes.
+- The kit's dialogs and buttons draw their own icons as inline SVG, so no icon font or mapping is needed. An app that
+  mapped the old `mdi-...` defaults to another icon set now overrides them with `uiIconsKey`. Names an app passes in
+  `icon` props still work. __Migration__: none needed for apps using the Material Design Icons font.
+- `UiRefreshButton` shows a refresh icon before its label, and only the icon when `compact` (no `icon` slot needed).
 
 ### Added
 
+- Icons by meaning: `UI_ICONS`, `uiIconsKey` (override single icons app-wide, `""` hides one) and `useUiIcons`.
+  `icon` props of buttons and dialogs take a meaning such as `"save"`.
 - `UiFiltersPanel`: the `after-button` slot, for controls right after the Filters button and before the chips.
 
 ## [0.76.0] - 2026-12-24
