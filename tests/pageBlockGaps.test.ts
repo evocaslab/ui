@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { computed, defineComponent, h, nextTick, ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
-import { defineList, UiListPaging, UiListToolbar, UiListView, useList } from "../src";
+import { defineList, useList } from "../src";
+import Fixture from "./fixtures/ListBlocksFixture.vue";
 import { axeOptions, cleanup, mountAttached } from "./helpers";
 
 interface Row {
@@ -46,7 +47,7 @@ describe("useList cursor paging", () => {
             { rows, hasMore },
           );
           captured = list;
-          return () => h(UiListPaging, { list });
+          return () => h(Fixture, { list, part: "paging" });
         },
       }),
       { global: { plugins: [router] } },
@@ -109,7 +110,7 @@ describe("ListDefinition.searchKey and UiListToolbar searchSubmit", () => {
             { rows, total: ref(2) },
           );
           captured = list;
-          return () => h(UiListToolbar, { list });
+          return () => h(Fixture, { list, part: "toolbar" });
         },
       }),
       { global: { plugins: [router] } },
@@ -136,7 +137,7 @@ describe("ListDefinition.searchKey and UiListToolbar searchSubmit", () => {
             { rows, total: ref(2) },
           );
           captured = list;
-          return () => h(UiListToolbar, { list, searchSubmit: true, searchDelay: 0 });
+          return () => h(Fixture, { list, part: "toolbar", searchSubmit: true });
         },
       }),
       { global: { plugins: [router] } },
@@ -171,14 +172,7 @@ describe("UiListView cell slots and reactive column labels", () => {
             }),
             { rows, total: ref(2) },
           );
-          return () =>
-            h(
-              UiListView,
-              { list, label: "Rows" },
-              {
-                "cell-when": ({ row }: { row: Row }) => h("time", { class: "fmt-date" }, `d:${row.when}`),
-              },
-            );
+          return () => h(Fixture, { list, part: "view", cells: "column" });
         },
       }),
       { global: { plugins: [router] } },
@@ -206,16 +200,7 @@ describe("UiListView cell slots and reactive column labels", () => {
             { rows, total: ref(2) },
           );
           list.prefs.view = "cards";
-          return () =>
-            h(
-              UiListView,
-              { list, label: "Rows" },
-              {
-                cell: ({ row, column }: { row: Row; column: { key: string } }) =>
-                  column.key === "name" ? h("a", { class: "row-link", href: `#${row.id}` }, row.name) : row.when,
-                "cell-when": ({ row }: { row: Row }) => h("span", { class: "fmt-date" }, `DATE:${row.when}`),
-              },
-            );
+          return () => h(Fixture, { list, part: "view", cells: "both" });
         },
       }),
       { global: { plugins: [router] } },
@@ -240,7 +225,7 @@ describe("UiListView cell slots and reactive column labels", () => {
             }),
             { rows, total: ref(2) },
           );
-          return () => h(UiListView, { list, label: "Rows" });
+          return () => h(Fixture, { list, part: "view" });
         },
       }),
       { global: { plugins: [router] } },
