@@ -10,6 +10,7 @@ import os
 import shutil
 import stat
 import subprocess
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Final
 
@@ -35,7 +36,12 @@ def _executable(path: Path, body: str) -> None:
 
 
 def _run(
-    tmp_path: Path, *, local_pass: bool, hq: str | None, runs: dict[str, str | None] | None = None, dirty: bool = False
+    tmp_path: Path,
+    *,
+    local_pass: bool,
+    hq: str | None,
+    runs: Mapping[str, str | None] | None = None,
+    dirty: bool = False,
 ) -> subprocess.CompletedProcess[str]:
     repo = tmp_path / "repo"
     script = repo / "scripts" / "release" / "gate_passed.sh"
