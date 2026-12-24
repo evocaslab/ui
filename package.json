@@ -37,6 +37,9 @@
       "types": "./src/vite/index.d.ts",
       "default": "./src/vite/index.js"
     },
+    "./vite/client": {
+      "types": "./src/vite/client.d.ts"
+    },
     "./activity": {
       "types": "./src/activity/index.ts",
       "default": "./src/activity/index.ts"

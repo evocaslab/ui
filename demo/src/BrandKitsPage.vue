@@ -19,11 +19,13 @@ const kit = computed(() => demoKits.find((one) => one.id === chosen.value) ?? de
 const css = computed(() => scopedKitCss(kit.value.tokens, ".brand-preview"));
 const groupId = useId();
 
-const importCode = `import "../brand/generated/tokens.css";
-import "@evocaslab/ui/brand.css";`;
-const markCode = `import { brandKit, uiBrandKitKey } from "@evocaslab/ui";
+const importCode = `// vite.config.ts
+import { brandPlugin } from "@evocaslab/ui/vite";
+plugins: [vue(), brandPlugin()],
 
-app.provide(uiBrandKitKey, brandKit(import.meta.glob("../brand/generated/*.svg", { eager: true, query: "?url", import: "default" })));`;
+// main.ts
+import brand from "virtual:ui-brand";
+app.use(brand);`;
 const vuetifyCode = `import { watch } from "vue";
 import { useTheme } from "vuetify";
 import { brandVuetifyThemes } from "@evocaslab/ui";
@@ -83,10 +85,8 @@ const steps: { file: string; title: string; text: string; part: Component }[] = 
 
   <section class="mb-8" aria-labelledby="import">
     <SectionHeading id="import" label="What to import">What to import</SectionHeading>
-    <p class="mb-2">The kit's generated tokens, then the bridge:</p>
+    <p class="mb-2">With Vite, one import brings the kit's colours, fonts and mark (for <code>UiBrand</code>):</p>
     <CodeBlock :code="importCode" label="import lines" />
-    <p class="mb-2">For <code>UiBrand</code> to draw the kit's mark without a <code>logo</code> slot, once:</p>
-    <CodeBlock :code="markCode" label="brand mark setup" />
     <p class="mb-2">A logo of your own goes in the <code>logo</code> slot instead:</p>
     <CodeBlock :code="logoCode" label="logo slot" />
     <p class="mb-2">
