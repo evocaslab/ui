@@ -69,7 +69,7 @@ describe("icons by meaning", () => {
     ["about", dialog(UiAboutDialog, {})],
     ["import", dialog(UiImportDialog, { name: "i", title: "Import", check: () => Promise.resolve({ rows: 0, errors: [] }), importer: () => Promise.resolve() })],
     ["auth card", () => h(UiAuthCard, { title: "Sign in", submitLabel: "Sign in", error: "No" })],
-    ["page help", () => h(UiPageHelp, { title: "Help" })],
+    ["page help", () => h(UiPageHelp, { help: { title: "Help" } })],
   ];
 
   it.each(dialogs)("draws every icon of the %s without a font or a mapping", async (_name, render) => {

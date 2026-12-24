@@ -17,7 +17,11 @@ const PAIRS: readonly [string, string, number][] = [
   ...["paper", "surface"].flatMap((under) => PARTS.map((over): [string, string, number] => [over, under, UI_CONTRAST_DEFAULT])),
 ];
 
-const clean = (css: string): string => css.replaceAll(/\/\*[\s\S]*?\*\//g, "");
+/** The CSS without its comments, in one pass. */
+function clean(css: string): string {
+  const [head = "", ...rest] = css.split("/*");
+  return head + rest.map((part) => part.slice(part.indexOf("*/") === -1 ? part.length : part.indexOf("*/") + 2)).join("");
+}
 
 /** The declarations of every rule whose whole selector is `selector`, at any nesting depth. */
 function declarations(css: string, selector: string): [string, string][] {
