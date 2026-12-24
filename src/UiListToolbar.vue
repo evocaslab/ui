@@ -17,9 +17,11 @@ import UiViewMenu from "./UiViewMenu.vue";
 
 /**
  * The controls of a list in five labelled groups, all driven by the `list` from `useList`: FIND (search, the
- * filters panel with its count badge and the active filters as removable chips with "clear all"), VIEWS (the saved
- * views menu, "Reset to default" and "Copy link"; the modified badge follows), ORDER (the `order` slot, for example `UiSortChips`; absent without the slot), LAYOUT (table, cards, board) and
- * LAYOUT OPTIONS (density, columns), the last two folded into one "View" menu below 820 px. Equal control height and
+ * filters panel with its count badge, "Shown filters", then the active filters as removable chips with "clear all": what
+ * is filtered now), VIEWS (the saved views menu, "Reset to default" and "Copy link"; a strip under both says when the
+ * view is changed), then one card for how the rows are shown: ORDER (the `order` slot, for example `UiSortChips`; absent
+ * without the slot), LAYOUT (table, cards, board) and LAYOUT OPTIONS (density, columns), the last two folded into one
+ * "View" menu below 820 px. FIND and VIEWS are tinted, being used most. Equal control height and
  * one gap come from the `--ui-list-control-h` and `--ui-list-gap` tokens. The bulk bar shows while rows are
  * selected. A smaller toolbar: `:saved-views="false"` drops the VIEWS group (menu, reset and copy link),
  * `:layout="false"` drops LAYOUT and LAYOUT OPTIONS, and `compact` folds VIEWS and both layout groups into one "View"
@@ -178,27 +180,30 @@ function closeMenu(event: KeyboardEvent): void {
         <option v-for="field in list.definition.searchIn" :key="field.key" :value="field.key">{{ field.label }}</option>
       </select>
       <div class="ui-toolbar__extra"><UiQuickFilters :list="list" /></div>
-      <UiFiltersPanel :list="list" />
-      <button
-        type="button"
-        class="ui-list__btn ui-toolbar__more"
-        data-toolbar-more
-        :aria-expanded="more ? 'true' : 'false'"
-        @click="more = !more"
-      >
-        {{ text.moreControls }}
-      </button>
-      <div class="ui-toolbar__extra">
-        <UiColumnsMenu
-          v-if="filterChoices.length > 1"
-          v-model="shownKeys"
-          data-shown-filters
-          :columns="filterChoices"
-          :title="filtersTitle"
-          :reset-text="text.shownFiltersReset"
-          @reset="list.prefs.filters = null"
-        />
-      </div>
+      <UiFiltersPanel :list="list">
+        <template #after-button>
+          <button
+            type="button"
+            class="ui-list__btn ui-toolbar__more"
+            data-toolbar-more
+            :aria-expanded="more ? 'true' : 'false'"
+            @click="more = !more"
+          >
+            {{ text.moreControls }}
+          </button>
+          <div class="ui-toolbar__extra">
+            <UiColumnsMenu
+              v-if="filterChoices.length > 1"
+              v-model="shownKeys"
+              data-shown-filters
+              :columns="filterChoices"
+              :title="filtersTitle"
+              :reset-text="text.shownFiltersReset"
+              @reset="list.prefs.filters = null"
+            />
+          </div>
+        </template>
+      </UiFiltersPanel>
     </div>
 
     <div class="ui-toolbar__extra">
@@ -259,12 +264,14 @@ function closeMenu(event: KeyboardEvent): void {
     </p>
 
     <div class="ui-toolbar__extra">
-      <div v-if="$slots.order" class="ui-toolbar__group ui-toolbar__order" role="group" :aria-label="text.groupOrder" data-group="order">
-        <span class="ui-toolbar__title" aria-hidden="true">{{ text.groupOrder }}</span>
-        <slot name="order" />
-      </div>
+      <div v-if="$slots.order || (layout && !compact)" class="ui-toolbar__display">
+        <div v-if="$slots.order" class="ui-toolbar__group ui-toolbar__order" role="group" :aria-label="text.groupOrder" data-group="order">
+          <span class="ui-toolbar__title" aria-hidden="true">{{ text.groupOrder }}</span>
+          <slot name="order" />
+        </div>
 
-      <UiViewMenu v-if="layout && !compact" :list="list" />
+        <UiViewMenu v-if="layout && !compact" :list="list" />
+      </div>
     </div>
   </div>
 
