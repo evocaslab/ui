@@ -1,7 +1,8 @@
 import { enableAutoUnmount, flushPromises, mount as mountVue } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
-import { nextTick } from "vue";
+import { defineComponent, h, nextTick, reactive } from "vue";
+import { createMemoryHistory, createRouter, RouterView } from "vue-router";
 
 import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
 import PageFormFixture from "./fixtures/PageFormFixture.vue";
@@ -95,6 +96,13 @@ describe("UiPageForm and invalid fields", () => {
     expect(document.activeElement).toBe(page.get("input[name=name]").element);
   });
 
+  it("submits again while a server error shows on a field whose rules pass", async () => {
+    const page = mount({ initial: "North", nameError: "Already taken" });
+    await flushPromises();
+    await send(page);
+    expect(page.emitted("submit")).toHaveLength(1);
+  });
+
   it("focuses the field the app marks when the save ends", async () => {
     const page = mount({ initial: "North", busy: true });
     await flushPromises();
@@ -165,5 +173,92 @@ describe("UiPageForm unsaved changes", () => {
     (page.vm as unknown as { form: { saved: () => void } }).form.saved(); // reason: defineExpose is not on the mounted type
     await nextTick();
     expect(beforeUnload()).toBe(false);
+  });
+
+  it("guards a model that arrives after the page was created", async () => {
+    const page = mount({ guarded: true, late: true });
+    await flushPromises();
+    (page.vm as unknown as { arrive: (name: string) => void }).arrive("North"); // reason: defineExpose is not on the mounted type
+    await flushPromises();
+    expect(beforeUnload()).toBe(false);
+    await nameInput(page).setValue("South");
+    expect(beforeUnload()).toBe(true);
+    expect(page.text()).toContain("Unsaved changes");
+  });
+
+  it("takes data that arrived while loading as the clean state", async () => {
+    const page = mount({ guarded: true, status: "loading" });
+    await flushPromises();
+    (page.vm as unknown as { model: { name: string } }).model.name = "North"; // reason: defineExpose is not on the mounted type
+    await page.setProps({ status: "ready" });
+    await flushPromises();
+    expect(beforeUnload()).toBe(false);
+  });
+
+  it("keeps edits unsaved when the page leaves ready and comes back", async () => {
+    const page = await typed();
+    await page.setProps({ status: "error" });
+    await page.setProps({ status: "ready" });
+    await flushPromises();
+    expect(beforeUnload()).toBe(true);
+  });
+
+  it("is clean after Cancel and Discard when the app resets the values", async () => {
+    const page = await typed({ resets: true });
+    await button(page, "Cancel")?.trigger("click");
+    await page.get(".my-leave").trigger("click");
+    await flushPromises();
+    expect(beforeUnload()).toBe(false);
+    expect(page.text()).not.toContain("Unsaved changes");
+  });
+
+  it("shows no alert for an empty save error, and a save that ends with one is clean", async () => {
+    const page = await typed({ saveError: "" });
+    expect(page.find("[role=alert]").exists()).toBe(false);
+    await page.setProps({ busy: true });
+    await page.setProps({ busy: false });
+    await flushPromises();
+    expect(beforeUnload()).toBe(false);
+  });
+});
+
+describe("UiPageForm on a route", () => {
+  // `onBeforeRouteLeave` only works inside a component that a router-view renders, as in a real app.
+  async function routed() {
+    const props = reactive<{ busy: boolean; status: "ready" | "error" }>({ busy: false, status: "ready" });
+    const Screen = defineComponent({ setup: () => () => h(PageFormFixture, { ...props, guarded: true, initial: "North", slots: ["discard"] }) });
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: "/", component: Screen },
+        { path: "/other", component: { render: () => null } },
+      ],
+    });
+    await router.push("/");
+    const page = mountAttached(defineComponent({ render: () => h(RouterView) }), { global: { plugins: [router] } });
+    await flushPromises();
+    await page.get("input[name=name]").setValue("South");
+    return { page, router, props };
+  }
+
+  it("asks before a route change even when the page is not ready", async () => {
+    const { page, router, props } = await routed();
+    props.status = "error";
+    await flushPromises();
+    void router.push("/other");
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe("/");
+    expect(page.find(".my-discard").exists()).toBe(true);
+  });
+
+  it("leaves without a question right after a save, with no saved() call", async () => {
+    const { page, router, props } = await routed();
+    props.busy = true;
+    await flushPromises();
+    props.busy = false;
+    await router.push("/other");
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe("/other");
+    expect(page.find(".my-discard").exists()).toBe(false);
   });
 });
