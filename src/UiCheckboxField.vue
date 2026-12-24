@@ -58,7 +58,9 @@ const checked = computed(() => {
 /** The model after the box was pressed to `on`: the boolean itself, or the list with `value` added or removed. */
 function next(on: boolean): boolean | readonly (string | number)[] {
   const now: boolean | readonly (string | number)[] = model.value;
-  if (typeof now === "boolean" || props.value === undefined) return on;
+  if (typeof now === "boolean") return on;
+  // A list model without `value` has nothing to add or remove: keep its shape.
+  if (props.value === undefined) return now;
   const rest = now.filter((entry) => entry !== props.value);
   return on ? [...rest, props.value] : rest;
 }
