@@ -1,4 +1,4 @@
-import { computed, isRef, ref, watch, type ComputedRef, type Ref } from "vue";
+import { computed, isRef, ref, watch, watchEffect, type ComputedRef, type Ref } from "vue";
 
 import type { ColumnPin, ListDefinition, ListFilter, ListQuery, QuickFilter, RowAction } from "./listDefinition";
 import { loadFilterOptions } from "./filterOptions";
@@ -417,16 +417,18 @@ function loadActiveOptions<R>(definition: ListDefinition<R>, query: ListQuery): 
 /**
  * Rows removed (or a stale link) can leave the URL on a page past the last one: go to the last page. At mount and when
  * the total arrives or changes, never while loading (the old total is another query's) nor for 0 (not loaded yet).
+ * Runs on post flush so `total` and `loading` are not read during setup (a consumer may derive them from `list.query`).
  */
 function clampPage<R>(source: ListSource<R>, query: ListQuery, paging: { pageSize: () => number; more: () => boolean }): void {
-  watch(
-    () => [source.total.value, source.loading?.value === true] as const,
-    ([total, loading]) => {
-      if (loading || total <= 0 || paging.more()) return;
+  watchEffect(
+    () => {
+      if (source.loading?.value === true || paging.more()) return;
+      const total = source.total.value;
+      if (total <= 0) return;
       const last = pageCount(total, paging.pageSize());
       if (query.page > last) query.page = last;
     },
-    { immediate: true },
+    { flush: "post" },
   );
 }
 
