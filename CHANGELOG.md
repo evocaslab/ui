@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.77.0] - 2026-12-24
+
 ### Added
 
 - `UiCommandPalette` takes asynchronous results: it emits `query`, shows the app's `results` after its own matches
