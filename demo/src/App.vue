@@ -53,9 +53,12 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
     <a class="skip-link" href="#main-content" @click.prevent="skipToContent">Skip to content</a>
     <RouteAnnouncer :path="route.path" :title="title" />
     <v-navigation-drawer :model-value="mdAndUp || drawer" :permanent="mdAndUp" @update:model-value="drawer = $event">
-      <RouterLink to="/" class="drawer-brand px-4 py-2">
-        <UiBrand name="@evocaslab/ui" tagline="Component demo" stacked><template #logo><img :src="mark" alt="" /></template></UiBrand>
-      </RouterLink>
+      <!-- The padding is outside the link: the drawer's corner stays dead space, not a way home. -->
+      <div class="px-4 py-2">
+        <RouterLink to="/" class="drawer-brand">
+          <UiBrand name="@evocaslab/ui" tagline="Component demo" stacked><template #logo><img :src="mark" alt="" /></template></UiBrand>
+        </RouterLink>
+      </div>
       <v-text-field
         ref="filterField"
         v-model="filter"

@@ -40,11 +40,11 @@ const saved = ref(true);
   gap: 0.5rem;
 }
 .primary {
-  border-color: var(--ui-primary, rgb(var(--v-theme-primary)));
-  background: var(--ui-primary, rgb(var(--v-theme-primary)));
-  color: var(--ui-on-primary, rgb(var(--v-theme-on-primary)));
+  border-color: var(--ui-primary, CanvasText);
+  background: var(--ui-primary, CanvasText);
+  color: var(--ui-on-primary, Canvas);
 }
 .primary:hover {
-  background: color-mix(in srgb, var(--ui-primary, rgb(var(--v-theme-primary))) 85%, currentColor);
+  background: color-mix(in srgb, var(--ui-primary, CanvasText) 85%, Canvas);
 }
 </style>

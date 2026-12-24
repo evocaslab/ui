@@ -134,9 +134,9 @@ const groups = computed(() => groupPages(shown.value));
   text-decoration: none;
 }
 .cta--primary {
-  border-color: rgb(var(--v-theme-primary));
-  background: rgb(var(--v-theme-primary));
-  color: rgb(var(--v-theme-on-primary));
+  border-color: rgb(var(--v-theme-on-surface));
+  background: rgb(var(--v-theme-on-surface));
+  color: rgb(var(--v-theme-surface));
 }
 .group {
   margin-bottom: 1.5rem;
