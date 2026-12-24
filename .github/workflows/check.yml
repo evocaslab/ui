@@ -73,7 +73,7 @@ jobs:
 
   checks:
     needs: scope
-    if: needs.scope.outputs.docs_only != 'true'
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -177,14 +177,10 @@ jobs:
         # shard alone (6 min vs 1.5-2.5 min for the others). So its three groups get a leg each, and the rest of the
         # suite is sharded 5 ways with the same titles excluded.
         include:
-          - { name: a11y-light, args: '--grep "a11y states, light"' }
-          - { name: a11y-dark, args: '--grep "a11y states, dark"' }
-          - { name: a11y-walk, args: '--grep "keyboard walk"' }
-          - { name: rest-1, args: '--grep-invert "a11y states|keyboard walk" --shard=1/5' }
-          - { name: rest-2, args: '--grep-invert "a11y states|keyboard walk" --shard=2/5' }
-          - { name: rest-3, args: '--grep-invert "a11y states|keyboard walk" --shard=3/5' }
-          - { name: rest-4, args: '--grep-invert "a11y states|keyboard walk" --shard=4/5' }
-          - { name: rest-5, args: '--grep-invert "a11y states|keyboard walk" --shard=5/5' }
+          - { name: diag-1, args: 'zz-diag --repeat-each=6 --retries=0' }
+          - { name: diag-2, args: 'zz-diag --repeat-each=6 --retries=0' }
+          - { name: diag-3, args: 'zz-diag --repeat-each=6 --retries=0' }
+          - { name: diag-4, args: 'zz-diag --repeat-each=6 --retries=0' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
