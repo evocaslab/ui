@@ -14,6 +14,11 @@ afterEach(cleanup);
 const clean = async (): Promise<unknown[]> => (await axe.run(document.body, axeOptions)).violations;
 const css = readFileSync(resolve(process.cwd(), "src/forms/checkbox.css"), "utf8");
 
+/** What the field exposes to a parent's template ref. */
+function isValidatable(vm: object): vm is { validate: () => Promise<string[]>; resetValidation: () => Promise<void> } {
+  return typeof Reflect.get(vm, "validate") === "function" && typeof Reflect.get(vm, "resetValidation") === "function";
+}
+
 /** A field with a real `v-model`, without Vuetify. */
 function mountField(start: boolean | string[] = false, props: Record<string, unknown> = {}) {
   const model = ref<boolean | string[]>(start);
@@ -191,7 +196,9 @@ describe("UiCheckboxField", () => {
 
   it("exposes validate and resetValidation without a form", async () => {
     const wrapper = mountAttached(UiCheckboxField, { props: { label: "Confirm", modelValue: false, rules: [(value: unknown) => value === true || "Please confirm."] } });
-    const field = wrapper.getComponent(UiCheckboxField).vm;
+    const field: object = wrapper.getComponent(UiCheckboxField).vm;
+    // The component is generic, so its instance type does not carry what it exposes: check at run time.
+    if (!isValidatable(field)) throw new Error("UiCheckboxField exposes no validate / resetValidation");
     expect(await field.validate()).toEqual(["Please confirm."]);
     await nextTick();
     expect(wrapper.get(".ui-field__error").text()).toBe("Please confirm.");
