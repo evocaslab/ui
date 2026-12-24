@@ -24,7 +24,7 @@ const props = defineProps<{
 const { text, icons } = useDialogConfig();
 const frame = inject(dialogFrameKey, null);
 const resolve = useUiIcons();
-const draw = (icon: string | undefined) => vuetifyIcon(resolve(icon));
+const draw = (icon: string | undefined, required = false) => vuetifyIcon(resolve(icon, required));
 const titleIcon = computed(() => draw(props.icon));
 
 const toggleLabel = computed(() => (frame?.fullscreen.value ? text.restore : text.expand));
@@ -66,7 +66,7 @@ const toggleTip = computed(() => (frame?.fullscreen.value ? text.restoreTip : te
       <template #activator="{ props: tipProps }">
         <v-btn
           v-bind="tipProps"
-          :icon="draw(frame.fullscreen.value ? icons.fullscreenExit : icons.fullscreen)"
+          :icon="draw(frame.fullscreen.value ? icons.fullscreenExit : icons.fullscreen, true)"
           variant="text"
           size="small"
           :aria-label="toggleLabel"
@@ -78,7 +78,7 @@ const toggleTip = computed(() => (frame?.fullscreen.value ? text.restoreTip : te
     </v-tooltip>
     <v-btn
       v-if="props.onClose"
-      :icon="draw(icons.close)"
+      :icon="draw(icons.close, true)"
       variant="text"
       size="small"
       :aria-label="text.close"

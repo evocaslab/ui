@@ -33,7 +33,7 @@ const HARBOR_TOKENS = `:root {
   --color-secondary: #47686B;
   --color-primary: #0B6E69;
   --color-on-primary: #FFFFFF;
-  --font-sans: Georgia, "Times New Roman", serif;
+  --font-body: Georgia, "Times New Roman", serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -66,6 +66,8 @@ const OPTIONAL_ROLES = [
   "color-primary-text",
   "color-focus",
   "color-danger",
+  "color-error",
+  "color-on-primary",
   "color-success",
   "color-warning",
   "font-display",

@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
 
-import { brandKit, UiBrand, uiBrandKitKey } from "../src";
+import { brandKit, brandVuetifyThemes, UiBrand, uiBrandKitKey } from "../src";
 import { brandContrastProblems } from "../src/testing";
 
 const read = (path: string): string => readFileSync(resolve(process.cwd(), path), "utf8");
@@ -36,6 +36,17 @@ describe("brandContrastProblems", () => {
     expect(brandContrastProblems(kit(light, dark), bridge)).toEqual([]);
   });
 
+  it("passes a kit without on-primary, in both themes", () => {
+    const { "on-primary": _light, ...noLight } = light;
+    const { "on-primary": _dark, ...noDark } = dark;
+    expect(brandContrastProblems(kit(noLight, noDark), bridge)).toEqual([]);
+  });
+
+  it("reads error as danger", () => {
+    const problems = brandContrastProblems(kit({ ...light, error: "#F4B4B0" }), bridge);
+    expect(problems.some((problem) => problem.startsWith("light: danger #f4b4b0"))).toBe(true);
+  });
+
   it("names a primary too light to draw with, per background", () => {
     const problems = brandContrastProblems(kit(orange), bridge);
     expect(problems).toHaveLength(2);
@@ -60,6 +71,11 @@ describe("brandforge.css", () => {
   it("maps every semantic colour and font of tokens.css", () => {
     const roles = ["paper", "surface", "surface-sunken", "ink", "muted", "border-strong", "primary", "on-primary", "primary-text", "focus", "danger", "font-display", "font-body"];
     for (const role of roles) expect(bridge, role).toMatch(new RegExp(`--ui-${role}: var\\(--(color|font)-`));
+  });
+
+  it("never sets running text in --font-sans, which may ship one heavy weight only", () => {
+    expect(bridge).toContain("--ui-font-body: var(--font-body, system-ui, sans-serif);");
+    expect(bridge).toContain("--ui-font-display: var(--font-display, var(--font-sans,");
   });
 
   it("changes nothing for an app that does not import it", () => {
@@ -89,13 +105,38 @@ describe("UiBrand with a kit", () => {
     expect(wrapper.findAll("img").every((image) => image.attributes("alt") === "")).toBe(true);
   });
 
-  it("draws the lockup as the wordmark", () => {
-    expect(sources(mount(UiBrand, { props: { name: "Lab", wordmark: true }, global: { provide } }))).toEqual(["/a/lockup.svg"]);
+  it("draws the lockup as the wordmark, and the mark in dark when the lockup has no dark file", () => {
+    const wrapper = mount(UiBrand, { props: { name: "Lab", wordmark: true }, global: { provide } });
+    expect(sources(wrapper)).toEqual(["/a/lockup.svg", "/a/mark-dark.svg"]);
+    expect(wrapper.findAll(".ui-brand__logo img").map((image) => image.classes())).toEqual([["ui-brand__art--light"], ["ui-brand__art--dark"]]);
   });
 
   it("keeps the app's own logo slot, and draws nothing without a kit", () => {
     const own = mount(UiBrand, { props: { name: "Lab" }, slots: { logo: "<svg />" }, global: { provide } });
     expect(sources(own)).toEqual([]);
     expect(sources(mount(UiBrand, { props: { name: "Lab" } }))).toEqual([]);
+  });
+});
+
+describe("brandVuetifyThemes", () => {
+  const colour = (hex: string) => ({ $type: "color", $value: { hex } });
+
+  it("builds both themes from the kit, with the bridge's fallbacks", () => {
+    const themes = brandVuetifyThemes({
+      color: {
+        light: { paper: colour("#FFFFFF"), ink: colour("#111111"), primary: colour("#0F766E"), error: colour("#B91C1C") },
+        dark: { paper: colour("#0B1220"), ink: colour("#E2E8F0"), primary: colour("#2DD4BF"), "on-primary": colour("#04201C") },
+      },
+    });
+    expect(themes["light"]).toEqual({
+      dark: false,
+      colors: { background: "#FFFFFF", surface: "#FFFFFF", "on-background": "#111111", "on-surface": "#111111", primary: "#0F766E", "on-primary": "#FFFFFF", error: "#B91C1C" },
+    });
+    expect(themes["dark"]?.colors["on-primary"]).toBe("#04201C");
+    expect(themes["dark"]?.dark).toBe(true);
+  });
+
+  it("leaves Vuetify's dark theme to a kit without one", () => {
+    expect(Object.keys(brandVuetifyThemes({ color: { light: { paper: colour("#FFFFFF") } } }))).toEqual(["light"]);
   });
 });

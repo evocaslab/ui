@@ -22,7 +22,7 @@ docs site, <https://docs.evocaslab.com/ui/> (for example `https://docs.evocaslab
   repository. Drawer: the component filter (`/` jumps to it), the guides, the source link and the build stamp. A skip
   link is the first Tab stop.
 - The site wears this library's own brand kit (`demo/src/main.ts`: `brand/generated/tokens.css`, then
-  `src/brandforge.css`; `demo/vuetifyTheme.ts` gives Vuetify's theme the same roles).
+  `src/brandforge.css`; `brandVuetifyThemes` gives Vuetify's theme the same roles).
 - Sections have ids for deep links (`#/collapsible#keyboard`; also `example-N`, `api`, `accessibility`). The site links
   in one place are `demo/site.ts`.
 

@@ -26,7 +26,8 @@ const props = withDefaults(
 );
 
 const resolve = useUiIcons();
-const path = computed(() => resolve(props.icon));
+const slots = useSlots();
+const path = computed(() => resolve(props.icon, slots.default === undefined));
 const pending = ref(false);
 const working = computed(() => pending.value || props.busy);
 const button = useTemplateRef<HTMLButtonElement>("button");

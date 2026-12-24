@@ -30,7 +30,7 @@ withDefaults(
 <template>
   <UiTooltip :text="tip" :placement="placement">
     <button v-bind="$attrs" :type="type" class="ui-action ui-action--icon" :class="variant === 'danger' ? 'ui-action--danger' : undefined" :disabled="disabled" :aria-label="name">
-      <svg class="ui-action__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="resolve(icon)" /></svg>
+      <svg class="ui-action__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="resolve(icon, true)" /></svg>
     </button>
   </UiTooltip>
 </template>

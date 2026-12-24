@@ -758,8 +758,8 @@ const entries: readonly DemoPage[] = [
     group: "App shell",
     title: "UiBrand",
     summary: "The app's mark for the header or menu: logo, name and an environment badge in words; collapses to the logo; the logo loader shows busy.",
-    exports: ["UiBrand", "brandKit", "uiBrandKitKey"],
-    advanced: ["brandKit", "uiBrandKitKey"],
+    exports: ["UiBrand", "brandKit", "uiBrandKitKey", "brandVuetifyThemes"],
+    advanced: ["brandKit", "uiBrandKitKey", "brandVuetifyThemes"],
     examples: ["BrandExample.vue"],
     keyboard: ["No interaction of its own: wrap it in a link to the home page and that link is the tab stop."],
     a11y: [

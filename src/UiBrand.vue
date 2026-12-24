@@ -18,7 +18,8 @@ import UiLogoLoader from "./UiLogoLoader.vue";
  * 2rem square of the icon rail. While busy a wordmark pulses instead of getting the loader's ring, and the busy text is
  * announced. Wrap it in your own link to the home page.
  * Without a `logo` slot it draws the app's Brandforge mark (the lockup for `wordmark`), provided once with
- * `uiBrandKitKey`; a dark file, where the kit has one, is shown in the dark theme.
+ * `uiBrandKitKey`; a dark file, where the kit has one, is shown in the dark theme (`data-theme` on `<html>`, else the
+ * system's). A lockup without a dark file gives way to the mark there.
  * The logo is decorative unless `logoLabel` names what it shows (a status mark): then it is an image with that name.
  * `stacked` puts the tagline under the name. An app whose mark animates on its own sets `loader` to false.
  */
@@ -44,7 +45,8 @@ const kit = inject(uiBrandKitKey, {});
 const art = computed(() => {
   const wide = props.wordmark && !props.collapsed && kit.lockup !== undefined;
   const light = wide ? kit.lockup : kit.mark;
-  const dark = wide ? kit.lockupDark : kit.markDark;
+  // A lockup without a dark file can vanish on a dark page: the mark stands in for it there.
+  const dark = wide ? (kit.lockupDark ?? kit.markDark ?? kit.mark) : kit.markDark;
   if (light === undefined) return [];
   if (dark === undefined) return [{ src: light, theme: "any" }];
   return [{ src: light, theme: "light" }, { src: dark, theme: "dark" }];

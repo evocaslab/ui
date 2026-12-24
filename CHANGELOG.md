@@ -32,6 +32,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - Brandforge kits from the box: import the kit's `tokens.css`, then `@evocaslab/ui/brandforge.css`, for its colours and
   fonts in light and dark. `UiBrand` draws the kit's mark once the app provides `uiBrandKitKey` (`brandKit`).
   `brandContrastProblems` (`@evocaslab/ui/testing`) names every pair of a kit that fails WCAG AA.
+- `brandVuetifyThemes(tokens)`: the Vuetify light and dark theme colours of a kit, for the parts Vuetify draws.
 - `@evocaslab/ui/vuetify.css`: an opt-in bridge from the Vuetify theme to the `--ui-*` variables, so an app drops its own
   mapping.
 - Docs site: a home page with ready blocks and pages listed by group, and a "Use your brand" page with a live switch

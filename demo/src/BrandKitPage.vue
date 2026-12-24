@@ -24,6 +24,16 @@ import "@evocaslab/ui/brandforge.css";`;
 const markCode = `import { brandKit, uiBrandKitKey } from "@evocaslab/ui";
 
 app.provide(uiBrandKitKey, brandKit(import.meta.glob("../brand/generated/*.svg", { eager: true, query: "?url", import: "default" })));`;
+const vuetifyCode = `import { watch } from "vue";
+import { useTheme } from "vuetify";
+import { brandVuetifyThemes } from "@evocaslab/ui";
+import tokens from "../brand/generated/tokens.json";
+
+createVuetify({ theme: { themes: brandVuetifyThemes(tokens) } });
+
+// In the root component: the kit's CSS and UiBrand follow data-theme, so keep it with Vuetify's theme.
+const theme = useTheme();
+watch(() => theme.global.current.value.dark, (dark) => (document.documentElement.dataset.theme = dark ? "dark" : "light"), { immediate: true });`;
 const testCode = `import { brandContrastProblems } from "@evocaslab/ui/testing";
 
 expect(brandContrastProblems(read("brand/generated/tokens.css"), read("node_modules/@evocaslab/ui/src/brandforge.css"))).toEqual([]);`;
@@ -44,7 +54,8 @@ const steps: { file: string; title: string; text: string; part: Component }[] = 
   <h1 class="text-headline-large mb-2">Use your brand</h1>
   <p class="intro mb-4">
     An app with a <UiExternalLink href="https://github.com/evocaslab/brandforge">Brandforge</UiExternalLink> kit imports the kit's tokens and one
-    file of this library. Every block takes the kit's colours and fonts, light and dark.
+    file of this library. The library's own blocks take the kit's colours and fonts, light and dark; an app drawn with
+    Vuetify gives its theme the kit too (below).
   </p>
 
   <section class="mb-8" aria-labelledby="try">
@@ -72,16 +83,17 @@ const steps: { file: string; title: string; text: string; part: Component }[] = 
     <p class="mb-2">For <code>UiBrand</code> to draw the kit's mark without a <code>logo</code> slot, once:</p>
     <CodeBlock :code="markCode" label="brand mark setup" />
     <p class="mb-2">
-      The kit needs the roles <code>paper</code>, <code>ink</code>, <code>primary</code> and <code>on-primary</code>; the
-      others are used when present. Check its contrast in a test, which names every failing pair:
+      The kit needs the roles <code>paper</code>, <code>ink</code> and <code>primary</code>; the others are used when
+      present. Check its contrast in a test, which names every failing pair:
     </p>
     <CodeBlock :code="testCode" label="contrast test" />
     <p class="mb-2">
-      This site does the same. Its Vuetify parts (bar, drawer, fields) read the Vuetify theme, so the theme takes the kit's
-      colours from <code>brand/generated/tokens.json</code> too.
+      Vuetify's own parts (dialogs, buttons, auth cards, fields, bars) read the Vuetify theme, not these variables. Give the
+      theme the kit, as this site does:
     </p>
+    <CodeBlock :code="vuetifyCode" label="Vuetify setup" />
     <p>
-      A Vuetify app that keeps its colours in the Vuetify theme imports <code>@evocaslab/ui/vuetify.css</code> instead.
+      An app whose colours live in the Vuetify theme, with no kit, imports <code>@evocaslab/ui/vuetify.css</code> instead.
     </p>
   </section>
 

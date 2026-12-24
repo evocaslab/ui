@@ -33,7 +33,7 @@ export const UI_ICONS = {
 export type UiIconName = keyof typeof UI_ICONS;
 
 /**
- * `app.provide(uiIconsKey, { delete: mdiTrashCanOutline })` swaps single icons in the whole app; `""` hides one.
+ * `app.provide(uiIconsKey, { delete: mdiTrashCanOutline })` swaps single icons in the whole app; `""` hides one where the control keeps words.
  * A value is an SVG path; a name of the app's Vuetify icon set also works, but only where the kit draws with Vuetify.
  */
 export type UiIconMap = Partial<Record<UiIconName, string>>;
@@ -44,13 +44,16 @@ const isUiIconName = (value: string): value is UiIconName => Object.hasOwn(UI_IC
 
 /**
  * Turns an `icon` value into what is drawn: a meaning (`"save"`) becomes the app's or the kit's path, anything else
- * (a path, `mdi-bell`) stays as it is. Call it in `setup`.
+ * (a path, `mdi-bell`) stays as it is. `required` is for a control with no visible label: a meaning the app hid keeps
+ * the kit's icon there, else nothing would be left to see. Call it in `setup`.
  */
-export function useUiIcons(): (icon: string | undefined) => string {
+export function useUiIcons(): (icon: string | undefined, required?: boolean) => string {
   const overrides = inject(uiIconsKey, {});
-  return (icon) => {
+  return (icon, required = false) => {
     if (icon === undefined) return "";
-    return isUiIconName(icon) ? (overrides[icon] ?? UI_ICONS[icon]) : icon;
+    if (!isUiIconName(icon)) return icon;
+    const chosen = overrides[icon] ?? UI_ICONS[icon];
+    return chosen === "" && required ? UI_ICONS[icon] : chosen;
   };
 }
 

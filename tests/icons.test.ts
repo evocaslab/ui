@@ -147,3 +147,32 @@ describe("icons by meaning", () => {
     expect(document.querySelector(".ui-refresh button")?.textContent?.trim()).toBe("Refresh");
   });
 });
+
+describe("a hidden meaning on an icon-only control", () => {
+  const hidden = { [uiIconsKey as symbol]: { delete: "", copy: "", close: "", help: "" } };
+
+  it("keeps the kit's icon on UiIconButton, UiCopyButton and an unlabelled UiActionButton", async () => {
+    await show(
+      () =>
+        h("div", [
+          h(UiIconButton, { icon: "delete", name: "Delete row", tip: "Delete" }),
+          h(UiCopyButton, { value: "x", label: "id" }),
+          h(UiActionButton, { icon: "delete", "aria-label": "Delete" }),
+        ]),
+      hidden,
+    );
+    expect(paths(".ui-action--icon")).toEqual([UI_ICONS.delete]);
+    expect(paths(".ui-copy")).toEqual([UI_ICONS.copy]);
+    expect(paths('.ui-action[aria-label="Delete"]:not(.ui-action--icon)')).toEqual([UI_ICONS.delete]);
+  });
+
+  it("hides it where words stay", async () => {
+    await show(() => h("div", [h(UiActionButton, { icon: "delete" }, () => "Delete"), h(UiCopyButton, { value: "x", label: "id", text: "Copy id" })]), hidden);
+    expect(paths(".ui-action")).toEqual([]);
+  });
+
+  it("keeps the close button of a dialog title", async () => {
+    await show(() => h(DialogTitle, { onClose: () => undefined }, () => "Title"), hidden);
+    expect(paths("[data-testid=dialog-close]")).toEqual([UI_ICONS.close]);
+  });
+});

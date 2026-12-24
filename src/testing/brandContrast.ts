@@ -7,7 +7,7 @@ type Theme = "light" | "dark";
 type Tokens = ReadonlyMap<string, string>;
 type Rgb = [number, number, number];
 
-const REQUIRED = ["--color-paper", "--color-ink", "--color-primary", "--color-on-primary"];
+const REQUIRED = ["--color-paper", "--color-ink", "--color-primary"];
 const BACKGROUNDS = ["paper", "surface", "surface-sunken"];
 const TEXT = ["ink", "muted", "primary-text", "danger"];
 const PARTS = ["border-strong", "focus", "primary", "danger"];

@@ -31,6 +31,7 @@ export { uiDialogConfigKey } from "./dialogs/dialogText";
 export { brandKit, uiBrandKitKey } from "./brandKit";
 export type { UiBrandKit } from "./brandKit";
 export { UI_ICONS, uiIconsKey, useUiIcons } from "./icons";
+export { brandVuetifyThemes, type BrandTokens, type BrandVuetifyTheme } from "./brandVuetify";
 export type { UiIconMap, UiIconName } from "./icons";
 export type { DialogConfig, DialogIcons, DialogText } from "./dialogs/dialogText";
 export { defineList, NONE_VALUE } from "./lists/listDefinition";

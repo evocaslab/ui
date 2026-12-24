@@ -7,9 +7,10 @@ import { createMemoryHistory } from "vue-router";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { demoKits, scopedKitCss } from "../demo/brandKits";
-import { siteThemes } from "../demo/vuetifyTheme";
+import tokens from "../brand/generated/tokens.json";
 import App from "../demo/src/App.vue";
 import { createDemoRouter } from "../demo/src/router";
+import { brandVuetifyThemes } from "../src";
 import { brandContrastProblems } from "../src/testing";
 import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
 
@@ -34,8 +35,8 @@ describe("demo brand kits", () => {
     const tokens = main.indexOf('brand/generated/tokens.css"');
     expect(tokens).toBeGreaterThan(-1);
     expect(main.indexOf('src/brandforge.css"')).toBeGreaterThan(tokens);
-    expect(siteThemes.dark.colors["primary"]).toBe("#FFB43A");
-    expect(siteThemes.light.colors["primary"]).toBe("#A85F00");
+    expect(main).toContain("brandVuetifyThemes(kitTokens)");
+    expect(brandVuetifyThemes(tokens)["dark"]?.colors["primary"]).toBe("#FFB43A");
   });
 
   it("moves a kit from :root into one box, keeping the theme on the root", () => {
@@ -56,6 +57,10 @@ describe("demo brand kits", () => {
     await wrapper.get("input[type=radio][value=harbor]").setValue(true);
     await flushPromises();
     expect(wrapper.get("[data-testid=brand-preview] .ui-brand__name").text()).toBe("Harbor");
+    const words = wrapper.get("main").text();
+    expect(words).not.toContain("Every block");
+    expect(words).toContain("brandVuetifyThemes(tokens)");
+    expect(words).toContain("dataset.theme");
     expect((await axe.run(wrapper.get("main").element, axeOptions)).violations).toEqual([]);
   });
 });

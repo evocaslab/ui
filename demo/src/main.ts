@@ -10,10 +10,11 @@ import "vuetify/styles";
 import "../../brand/generated/tokens.css";
 import "../../src/brandforge.css";
 
-import { siteThemes } from "../vuetifyTheme";
+import { brandVuetifyThemes } from "../../src/brandVuetify";
+import kitTokens from "../../brand/generated/tokens.json";
 import App from "./App.vue";
 import { createDemoRouter } from "./router";
 
-const vuetify = createVuetify({ components, directives, theme: { defaultTheme: "light", themes: siteThemes } });
+const vuetify = createVuetify({ components, directives, theme: { defaultTheme: "light", themes: brandVuetifyThemes(kitTokens) } });
 
 createApp(App).use(createDemoRouter()).use(vuetify).mount("#app");

@@ -210,9 +210,10 @@ import { brandKit, uiBrandKitKey } from "@evocaslab/ui";
 app.provide(uiBrandKitKey, brandKit(import.meta.glob("../brand/generated/*.svg", { eager: true, query: "?url", import: "default" })));
 ```
 
-- **Roles the kit needs**: `paper`, `ink`, `primary`, `on-primary`. `surface`, `surface-sunken`, `muted` (or
+- **Roles the kit needs**: `paper`, `ink`, `primary`. Without `on-primary` the paper colour is the text on the primary. `surface`, `surface-sunken`, `muted` (or
   `secondary`), `border-strong`, `primary-text`, `focus`, `danger`, `success` and `warning` are used when the kit has
-  them and derived otherwise. Fonts: `--font-body` or `--font-sans`, and `--font-display`.
+  them and derived otherwise (`error` stands in for `danger`). Fonts: running text takes `--font-body`, else the system's;
+  headings take `--font-display`, else `--font-sans`, which may ship one heavy weight only.
 - **Contrast**: a colour that reads well in a logo can fail as a button border or as text. Check the kit in a test; the
   list names each failing pair with its ratio, and a colour it cannot read is a failure too:
 
@@ -224,9 +225,21 @@ app.provide(uiBrandKitKey, brandKit(import.meta.glob("../brand/generated/*.svg",
 
 - **Change one thing**: set any `--ui-*` variable in the app's own CSS after the import (`:root:root` for the colour and
   font roles, `:root` for the rest).
-- **With Vuetify**: this file colours the library's components. Vuetify's own (bar, drawer, buttons, fields) read the
-  Vuetify theme, so give the theme the kit's colours from `brand/generated/tokens.json`, as this site does
-  ([demo/vuetifyTheme.ts](https://github.com/evocaslab/ui/blob/main/demo/vuetifyTheme.ts)). Do not import `vuetify.css` too.
+- **With Vuetify**: this file colours the library's own components. Vuetify's (dialogs, buttons, auth cards, fields, bars)
+  read the Vuetify theme, so give it the kit too, and keep `data-theme` with Vuetify's theme: the kit's CSS and `UiBrand`
+  follow that attribute (else the system's), not Vuetify. Do not import `vuetify.css` as well.
+
+  ```ts
+  import { brandVuetifyThemes } from "@evocaslab/ui";
+  import tokens from "../brand/generated/tokens.json";
+
+  createVuetify({ theme: { themes: brandVuetifyThemes(tokens) } });
+
+  // In the root component:
+  const theme = useTheme();
+  watch(() => theme.global.current.value.dark, (dark) => (document.documentElement.dataset.theme = dark ? "dark" : "light"), { immediate: true });
+  ```
+
 - An app without a kit imports nothing new and looks as before.
 
 Why the mapping is a CSS file here and not a Brandforge export: the `--ui-*` names belong to this library and change

@@ -60,7 +60,7 @@ if (getCurrentScope() !== undefined) onScopeDispose(() => clearTimeout(timer));
 <template>
   <span class="ui-copy-wrap">
     <button type="button" :class="['ui-copy', { 'ui-copy--text': text }]" :aria-label="name" :title="name" @click.stop="copy">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="resolve(state === 'copied' ? 'confirm' : 'copy')" /></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="resolve(state === 'copied' ? 'confirm' : 'copy', !text)" /></svg>
       <span v-if="text">{{ text }}</span>
     </button>
     <span :class="errorShown ? 'ui-copy-error' : 'ui-sr'" role="status">{{ status }}</span>

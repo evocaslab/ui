@@ -26,7 +26,7 @@ const props = withDefaults(defineProps<{ help?: PageHelpDefinition | undefined; 
 });
 const open = defineModel<boolean>({ default: false });
 const text = useShellText();
-const helpIcon = vuetifyIcon(useUiIcons()("help"));
+const helpIcon = vuetifyIcon(useUiIcons()("help", true));
 
 useShortcuts(
   [{ id: "page-help", keys: props.keys, label: text.pageHelp, group: text.paletteGroupHelp, when: () => props.help !== undefined, run: () => (open.value = true) }],
