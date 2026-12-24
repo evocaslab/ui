@@ -35,6 +35,12 @@ const gone = computed(() => (props.name === undefined ? text.gone : fmt(text.gon
   <div v-else-if="status === 'empty'" class="ui-page__state" role="status">
     <slot name="empty"><p>{{ empty }}</p></slot>
   </div>
+  <div v-else-if="status === 'forbidden'" class="ui-page__state" role="alert">
+    <slot name="forbidden">
+      <p class="ui-page__state-title">{{ text.forbidden }}</p>
+      <p>{{ text.forbiddenBody }}</p>
+    </slot>
+  </div>
   <div v-else-if="status === 'gone'" class="ui-page__state" role="status">
     <slot name="gone">
       <p class="ui-page__state-title">{{ gone }}</p>

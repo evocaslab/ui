@@ -118,6 +118,15 @@ describe("UiPageList with a list", () => {
     expect(page.find("tbody .my-page-action").exists()).toBe(false);
   });
 
+  it("forwards compact, searchSubmit and per-column cell-<key> slots", async () => {
+    const page = mount({ rows, compact: true, searchSubmit: true, slots: ["cell-name"] });
+    await flushPromises();
+    expect(page.find(".ui-toolbar__compact").exists()).toBe(true);
+    expect(page.find("[data-search-submit]").exists()).toBe(true);
+    expect(page.get("tbody .my-col-cell").text()).toBe("[North]");
+    expect(await clean()).toEqual([]);
+  });
+
   it.each([
     ["empty", ".my-empty", { rows: [] }],
     ["error", ".my-error", { rows: [], error: new Error("x") }],

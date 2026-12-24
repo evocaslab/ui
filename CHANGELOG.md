@@ -10,6 +10,24 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - `brandPlugin` of `@evocaslab/ui/vite`: `import brand from "virtual:ui-brand"; app.use(brand)` gives an app its
   Brandforge kit's colours, fonts and logo at once. Types: `@evocaslab/ui/vite/client`.
+- `useList` / `UiListPaging`: cursor paging without `total` via optional `ListSource.total` and `hasMore` (always
+  "Load more" mode, `rowsShownNoTotal` text in `ListText`, `LIST_TEXT_UK` and `LIST_TEXT_RU`).
+- `ListDefinition.searchKey`: custom URL query key for search (default `"q"`).
+- `UiListToolbar` and `UiPageList`: `searchSubmit` prop for Enter/button search submit instead of debounced typing.
+- `UiPageList`: `compact` prop (forwarded to `UiListToolbar`), `#before-toolbar` and `#after-list` (in every state)
+  slots, and per-column `#cell-<key>` slots forwarded to `UiListView`.
+- `ListColumn.labelText`: reactive label getter evaluated on render and export so column labels update on a language
+  switch.
+- Page templates (`PageStatus`, `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`): `"forbidden"` status
+  with `#forbidden` slot and `forbidden` / `forbiddenBody` in `PageText` and `PAGE_TEXT_UK`.
+- `UiPageForm`: `savingLabel`, `novalidate` and `formLabel` props, and Ctrl+Enter / Cmd+Enter submit from any field.
+
+### Fixed
+
+- `UiListView`: the `cards` layout (including phone cards) now renders `#cell-<key>` and `#cell` slots instead of
+  always showing plain text.
+- `UiPageForm`: sticky action bar uses `--ui-page-actionbar-bg` / `--ui-surface` and `--ui-page-actionbar-color` /
+  `--ui-ink` before falling back to `Canvas` / `CanvasText`.
 
 ## [0.77.0] - 2026-12-24
 

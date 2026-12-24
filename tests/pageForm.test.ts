@@ -69,6 +69,23 @@ describe("UiPageForm actions", () => {
     expect(await clean()).toEqual([]);
   });
 
+  it("supports savingLabel, novalidate, formLabel and Ctrl+Enter submit", async () => {
+    const busyPage = mount({ initial: "North", busy: true, savingLabel: "Creating…" });
+    await flushPromises();
+    expect(button(busyPage, "Creating…")?.attributes("disabled")).toBeDefined();
+    busyPage.unmount();
+
+    const page = mount({ initial: "North", novalidate: true, formLabel: "Report editor" });
+    await flushPromises();
+    const form = page.get("form");
+    expect(form.attributes("novalidate")).toBeDefined();
+    expect(form.attributes("aria-label")).toBe("Report editor");
+    await nameInput(page).trigger("keydown", { key: "Enter", ctrlKey: true });
+    await flushPromises();
+    expect(page.emitted("submit")).toHaveLength(1);
+    expect(await clean()).toEqual([]);
+  });
+
   it("shows the save error as an alert", async () => {
     const page = mount({ saveError: "The server refused the change." });
     await flushPromises();
