@@ -261,6 +261,9 @@ from the text above, this section wins.
   `src/index.ts` (a function too, not only a component) also needs its name in both lists of `demo/registry.ts`, or
   `tests/demo.test.ts` ("a page for every runtime export") fails. Write the purpose of a
   component in the doc comment at the top of its `<script setup>`: the catalog prints it.
+  Where the command guard refuses Vitest, so `just demo-docs` cannot run: open the pull request anyway. The `autofix`
+  job regenerates these files (`docs/components.json` too) and pushes a `ci: fixer changes` commit; the first `check`
+  run fails as stale, so fetch that commit and ship again.
 - UI direction and do/don't rules are in [DESIGN.md](DESIGN.md): read it before UI edits. Stranger agents use the
   public skill `skills/ui/SKILL.md` (no scripts, no fetch; name = folder); `package.json` `files` ships `docs/components.md`,
   `docs/examples.md`, `docs/ux-checklist.md` (DESIGN.md links it), `skills` and `DESIGN.md` ([HQ use-with-ai](https://github.com/evocaslab/hq/blob/main/practices/use-with-ai-for-public-tools.md)).
