@@ -66,10 +66,10 @@
     "ImportCheck": "{ rows: number; errors: readonly ImportRowError[]; }",
     "ImportRowError": "{ row: number; message: string; }",
     "KeyValueStorage": "Pick<Storage, \"getItem\" | \"setItem\">",
-    "List": "extends ListChanges<R> { definition: ListDefinition<R>; query: ListQuery; rows: Ref<readonly R[]>; total: Ref<number>; pages: ComputedRef<number>; pageSize: ComputedRef<number>; range: ComputedRef<{ offset: number; limit: number }>; loadMore: () => void; canLoadMore: ComputedRef<boolean>; pinOf: (key: string) => ColumnPin; status: ComputedRef<ListStatus>; error: Ref<unknown>; refresh?: () => Promise<void>; refreshing: ComputedRef<boolean>; stale: Ref<boolean>; paused: Ref<boolean>; editing: Ref<boolean>; updatedAt: Ref<Date | null>; autoRefresh: Ref<number>; sharedView: Ref<string | null>; shareUrl: () => string; active: ComputedRef<ActiveFilter[]>; setFilter: (key: string, values: string[]) => void; setExclude: (key: string, values: string[]) => void; facets: Ref<FacetCounts>; quickCounts: Ref<Record<string, number>>; quickActive: (key: string) => boolean; toggleQuick: (key: string) => void; fetchAll?: (query: ListQuery) => Promise<readonly R[]>; exports?: ListExport; clearFilters: () => void; toggleSort: (key: string) => void; addSort: (key: string) => void; selection: ListSelection; views: SavedViews; applyView: (name: string) => void; resetToDefault: () => void; canResetToDefault: ComputedRef<boolean>; dropped: Ref<DroppedNotice | null>; updateDroppedView: () => void; dismissDropped: () => void; activeView: Ref<string | null>; modified: ComputedRef<boolean>; changes: ComputedRef<ViewChange[]>; revertActiveView: () => void; updateActiveView: () => void; prefs: ListPrefs; view: ComputedRef<ViewMode>; setView: (view: ViewMode) => void; visibleColumns: ComputedRef<ListDefinition<R>[\"columns\"][number][]>; shownFilters: ComputedRef<ListFilter[]>; filterApplies: (key: string) => boolean; actionsFor: (row: R) => RowAction<R>[]; focusIndex: Ref<number>; focusedId: ComputedRef<string | null>; onKeydown: (event: KeyboardEvent) => void; helpOpen: Ref<boolean>; }",
+    "List": "extends ListChanges<R> { definition: ListDefinition<R>; query: ListQuery; rows: Ref<readonly R[]>; total: Ref<number>; hasTotal: boolean; pages: ComputedRef<number>; pageSize: ComputedRef<number>; range: ComputedRef<{ offset: number; limit: number }>; loadMore: () => void; canLoadMore: ComputedRef<boolean>; pinOf: (key: string) => ColumnPin; status: ComputedRef<ListStatus>; error: Ref<unknown>; refresh?: () => Promise<void>; refreshing: ComputedRef<boolean>; stale: Ref<boolean>; paused: Ref<boolean>; editing: Ref<boolean>; updatedAt: Ref<Date | null>; autoRefresh: Ref<number>; sharedView: Ref<string | null>; shareUrl: () => string; active: ComputedRef<ActiveFilter[]>; setFilter: (key: string, values: string[]) => void; setExclude: (key: string, values: string[]) => void; facets: Ref<FacetCounts>; quickCounts: Ref<Record<string, number>>; quickActive: (key: string) => boolean; toggleQuick: (key: string) => void; fetchAll?: (query: ListQuery) => Promise<readonly R[]>; exports?: ListExport; clearFilters: () => void; toggleSort: (key: string) => void; addSort: (key: string) => void; selection: ListSelection; views: SavedViews; applyView: (name: string) => void; resetToDefault: () => void; canResetToDefault: ComputedRef<boolean>; dropped: Ref<DroppedNotice | null>; updateDroppedView: () => void; dismissDropped: () => void; activeView: Ref<string | null>; modified: ComputedRef<boolean>; changes: ComputedRef<ViewChange[]>; revertActiveView: () => void; updateActiveView: () => void; prefs: ListPrefs; view: ComputedRef<ViewMode>; setView: (view: ViewMode) => void; visibleColumns: ComputedRef<ListDefinition<R>[\"columns\"][number][]>; shownFilters: ComputedRef<ListFilter[]>; filterApplies: (key: string) => boolean; actionsFor: (row: R) => RowAction<R>[]; focusIndex: Ref<number>; focusedId: ComputedRef<string | null>; onKeydown: (event: KeyboardEvent) => void; helpOpen: Ref<boolean>; }",
     "ListChanges": "{ notice: Ref<ListNotice | null>; dismissNotice: () => void; changeBusy: Ref<boolean>; runBulk: (action: BulkAction) => Promise<void>; saveCell: (row: R, column: ListColumn<R>, value: string | boolean) => Promise<void>; }",
-    "ListColumn": "{ key: string; label: string; help?: string; value?: (row: R) => string; sortValue?: (row: R) => string | number; filterValue?: (row: R) => string | readonly string[]; sortable?: boolean; align?: \"start\" | \"end\"; visible?: boolean; pinned?: boolean; stick?: ColumnPin; edit?: CellEdit<R>; }",
-    "ListDefinition": "{ id: string; columns: readonly ListColumn<R>[]; filters?: readonly ListFilter[]; searchIn?: readonly { key: string; label: string }[]; urlFilterPrefix?: string; urlPrefix?: string; searchName?: string; weekStart?: 0 | 1; timeZone?: string; quickFilters?: readonly QuickFilter[]; rowId: (row: R) => string; defaultSort?: { key: string; direction: SortDirection }; sorts?: readonly ListNamedSort[]; defaultQuery?: { q?: string; filters?: Record<string, string[]>; exclude?: Record<string, string[]> }; pageSize?: number; pageSizes?: readonly number[]; urlPageSize?: boolean; loadMore?: boolean; table?: ListTableOptions; shortcuts?: boolean; phoneCards?: boolean; rowActions?: readonly RowAction<R>[]; bulkActions?: readonly BulkAction[]; selectable?: boolean; groupBy?: readonly string[]; defaultGroup?: string; groupSummary?: (rows: readonly R[], group: { key: string; value: string }) => string; boardBy?: string; map?: boolean; calendar?: boolean; views?: readonly ListViewOption[]; layouts?: readonly ListLayout[]; urlView?: ListUrlView; schemaVersion?: number; renames?: Readonly<Record<string, string>>; savedView?: { sort?: boolean }; }",
+    "ListColumn": "{ key: string; label: string; labelText?: () => string; help?: string; value?: (row: R) => string; sortValue?: (row: R) => string | number; filterValue?: (row: R) => string | readonly string[]; sortable?: boolean; align?: \"start\" | \"end\"; visible?: boolean; pinned?: boolean; stick?: ColumnPin; edit?: CellEdit<R>; }",
+    "ListDefinition": "{ id: string; columns: readonly ListColumn<R>[]; filters?: readonly ListFilter[]; searchIn?: readonly { key: string; label: string }[]; urlFilterPrefix?: string; urlPrefix?: string; searchName?: string; searchKey?: string; weekStart?: 0 | 1; timeZone?: string; quickFilters?: readonly QuickFilter[]; rowId: (row: R) => string; defaultSort?: { key: string; direction: SortDirection }; sorts?: readonly ListNamedSort[]; defaultQuery?: { q?: string; filters?: Record<string, string[]>; exclude?: Record<string, string[]> }; pageSize?: number; pageSizes?: readonly number[]; urlPageSize?: boolean; loadMore?: boolean; table?: ListTableOptions; shortcuts?: boolean; phoneCards?: boolean; rowActions?: readonly RowAction<R>[]; bulkActions?: readonly BulkAction[]; selectable?: boolean; groupBy?: readonly string[]; defaultGroup?: string; groupSummary?: (rows: readonly R[], group: { key: string; value: string }) => string; boardBy?: string; map?: boolean; calendar?: boolean; views?: readonly ListViewOption[]; layouts?: readonly ListLayout[]; urlView?: ListUrlView; schemaVersion?: number; renames?: Readonly<Record<string, string>>; savedView?: { sort?: boolean }; }",
     "ListExport": "{ run: Ref<ExportRun | null>; busy: ComputedRef<boolean>; jobs: Ref<ExportJob[]>; start: () => Promise<void>; cancel: () => Promise<void>; retry: () => Promise<void>; close: () => void; remove: (jobId: string) => Promise<void>; finishedHidden: Ref<number>; }",
     "ListFilter": "{ key: string; label: string; help?: string; kind: \"text\" | \"select\" | \"multi\" | \"bool\" | \"date-range\"; options?: FilterOptions; facet?: boolean; none?: boolean; saveable?: boolean; modes?: readonly string[]; presets?: readonly string[]; }",
     "ListLayout": "{ id: ViewMode; label?: string; icon?: string; options: readonly ListLayoutOption[]; }",
@@ -97,7 +97,7 @@
     "PageHelpDefinition": "{ title: string; intro?: string | undefined; sections?: readonly PageHelpSection[] | undefined; }",
     "PageHelpSection": "{ heading: string; items: readonly string[]; }",
     "PageSection": "{ id: string; label: string; description?: string; }",
-    "PageStatus": "\"loading\" | \"ready\" | \"empty\" | \"error\"",
+    "PageStatus": "\"loading\" | \"ready\" | \"empty\" | \"error\" | \"forbidden\"",
     "PagingMode": "\"pages\" | \"more\"",
     "PasskeyCredentialJSON": "Record<string, unknown>",
     "PasskeyEnvironment": "{ isSecureContext: boolean; hostname: string; hasPublicKeyCredential: boolean; hasJsonHelpers: boolean; hasCredentials: boolean; }",
@@ -770,7 +770,7 @@
     },
     {
       "name": "UiPageList",
-      "purpose": "A list page. Give it the `list` of `useList` and it renders the whole page: `UiPageHeader`, `UiListToolbar`, a `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `add-label` puts that button into the empty state (`add`), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button stays). A replacement slot that renders nothing shows the default again, so switch a part off with these props. Replace a part with its slot: `header`, `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all the rows and states), `paging` ({ list }); or one piece of the rows: `cell`, `card`, `row-actions` ({ row }, replaces the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`. `actions` holds the page's own buttons beside the title; `link` and `footer` work as on the other templates. Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it \"Start by adding {name}.\"; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry. A `status` given together with `list` wins over the list's own states until it is `ready` (a page that first waits for something else).",
+      "purpose": "A list page. Give it the `list` of `useList` and it renders the whole page: `UiPageHeader`, `UiListToolbar`, a `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `add-label` puts that button into the empty state (`add`), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button stays); `compact` folds the toolbar's views and layout groups into one \"View\" menu, and `search-submit` switches the search box to Enter/button submit instead of debounced typing. A replacement slot that renders nothing shows the default again, so switch a part off with these props. Replace a part with its slot: `header`, `before-toolbar` (between header and toolbar), `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all the rows and states), `paging` ({ list }), `after-list` (under the list in every state); or one piece of the rows: `cell`, `cell-<key>`, `card`, `row-actions` ({ row }, replaces the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`, `forbidden`. `actions` holds the page's own buttons beside the title; `link` and `footer` work as on the other templates. Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it \"Start by adding {name}.\"; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry. A `status` given together with `list` wins over the list's own states until it is `ready` (a page that first waits for something else).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -851,6 +851,18 @@
           "type": "boolean | undefined",
           "default": "false",
           "required": false
+        },
+        {
+          "name": "compact",
+          "type": "boolean | undefined",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "search-submit",
+          "type": "boolean | undefined",
+          "default": "false",
+          "required": false
         }
       ],
       "emits": [
@@ -862,12 +874,15 @@
       ],
       "slots": [
         "header",
+        "before-toolbar",
         "actions",
         "footer",
         "link",
         "loading",
         "empty",
         "error",
+        "forbidden",
+        "after-list",
         "toolbar",
         "refresh",
         "default",
@@ -947,7 +962,7 @@
     },
     {
       "name": "UiPageForm",
-      "purpose": "A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar with Save and Cancel (labels from `uiPageConfigKey`, or `save-label` and `cancel-label` for a form that says something else, such as \"Create account\"; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules` of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets the focus; else `submit` (the form is not sent to the server). A field's `error` from the server does not hold the next submit back. While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving. `save-error` (when not empty) is shown as an alert over the bar. Unsaved changes: pass `model` (the values the form edits; passing the prop switches the guard on, so it may still be `undefined` while a query loads) and the page asks before a route change, a tab close or Cancel while they differ, in every `status`. The clean state is taken when the model first arrives, when `status` turns `ready` (unless the page left `ready` with unsaved edits), after `cancel` is handled and when a save ends (`busy` back to false with no `save-error` and no invalid field), so a page may leave right after that. A save without `busy` calls `saved()` (exposed). The question is `DiscardDialog`, which needs Vuetify: without it fill the `discard` slot ({ guard }). Replace the buttons with `save` ({ busy }), `cancel` ({ busy, cancel }) or the whole bar with `actions-bar` ({ busy }). The header's own `actions` slot is separate. Other slots: `footer`, `link`, `loading`, `empty`, `error`, `gone`.",
+      "purpose": "A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar with Save and Cancel (labels from `uiPageConfigKey`, or `save-label` and `cancel-label` for a form that says something else, such as \"Create account\"; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules` of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets the focus; else `submit` (the form is not sent to the server). A field's `error` from the server does not hold the next submit back. While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving (or `saving-label`). Ctrl+Enter / Cmd+Enter submits from any field inside the form. `novalidate` disables native HTML validation and `form-label` sets the form's accessible name. `save-error` (when not empty) is shown as an alert over the bar. Unsaved changes: pass `model` (the values the form edits; passing the prop switches the guard on, so it may still be `undefined` while a query loads) and the page asks before a route change, a tab close or Cancel while they differ, in every `status`. The clean state is taken when the model first arrives, when `status` turns `ready` (unless the page left `ready` with unsaved edits), after `cancel` is handled and when a save ends (`busy` back to false with no `save-error` and no invalid field), so a page may leave right after that. A save without `busy` calls `saved()` (exposed). The question is `DiscardDialog`, which needs Vuetify: without it fill the `discard` slot ({ guard }). Replace the buttons with `save` ({ busy }), `cancel` ({ busy, cancel }) or the whole bar with `actions-bar` ({ busy }). The header's own `actions` slot is separate. Other slots: `footer`, `link`, `loading`, `empty`, `error`, `forbidden`, `gone`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1030,7 +1045,25 @@
           "required": false
         },
         {
+          "name": "saving-label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
           "name": "cancel-label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "novalidate",
+          "type": "boolean | undefined",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "form-label",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -6294,6 +6327,12 @@
           "required": false
         },
         {
+          "name": "search-submit",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
           "name": "share",
           "type": "boolean",
           "default": "true",
@@ -6374,10 +6413,12 @@
       ],
       "slots": [
         "`view-${view}`",
+        "`cell-${column.key}`",
         "cell",
         "actions",
         "expand",
         "card",
+        "`cell-${primaryColumn.key}`",
         "map",
         "calendar"
       ]

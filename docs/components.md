@@ -511,7 +511,7 @@ Thin page templates: the header plus a layout and built-in loading, empty, error
 
 ### UiPageList
 
-A list page. Give it the `list` of `useList` and it renders the whole page: `UiPageHeader`, `UiListToolbar`, a `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `add-label` puts that button into the empty state (`add`), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button stays). A replacement slot that renders nothing shows the default again, so switch a part off with these props. Replace a part with its slot: `header`, `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all the rows and states), `paging` ({ list }); or one piece of the rows: `cell`, `card`, `row-actions` ({ row }, replaces the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`. `actions` holds the page's own buttons beside the title; `link` and `footer` work as on the other templates. Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it "Start by adding {name}."; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry. A `status` given together with `list` wins over the list's own states until it is `ready` (a page that first waits for something else).
+A list page. Give it the `list` of `useList` and it renders the whole page: `UiPageHeader`, `UiListToolbar`, a `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `add-label` puts that button into the empty state (`add`), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button stays); `compact` folds the toolbar's views and layout groups into one "View" menu, and `search-submit` switches the search box to Enter/button submit instead of debounced typing. A replacement slot that renders nothing shows the default again, so switch a part off with these props. Replace a part with its slot: `header`, `before-toolbar` (between header and toolbar), `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all the rows and states), `paging` ({ list }), `after-list` (under the list in every state); or one piece of the rows: `cell`, `cell-<key>`, `card`, `row-actions` ({ row }, replaces the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`, `forbidden`. `actions` holds the page's own buttons beside the title; `link` and `footer` work as on the other templates. Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it "Start by adding {name}."; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry. A `status` given together with `list` wins over the list's own states until it is `ready` (a page that first waits for something else).
 
 Usage: `<UiPageList>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
@@ -559,10 +559,12 @@ Rejected alternatives:
 | `confirm` | `Confirm \| undefined` |  |  |
 | `no-toolbar` | `boolean \| undefined` | `false` |  |
 | `no-paging` | `boolean \| undefined` | `false` |  |
+| `compact` | `boolean \| undefined` | `false` |  |
+| `search-submit` | `boolean \| undefined` | `false` |  |
 
 Events: `navigate`, `retry`, `add`, `rowClick`, `open`
 
-Slots: `header`, `actions`, `footer`, `link`, `loading`, `empty`, `error`, `toolbar`, `refresh`, `default`, `cell`, `card`, `expand`, `map`, `calendar`, `no-results`, `row-actions`, `paging`
+Slots: `header`, `before-toolbar`, `actions`, `footer`, `link`, `loading`, `empty`, `error`, `forbidden`, `after-list`, `toolbar`, `refresh`, `default`, `cell`, `card`, `expand`, `map`, `calendar`, `no-results`, `row-actions`, `paging`
 
 ### UiPageDetail
 
@@ -607,7 +609,7 @@ Slots: `default`, `aside`
 
 ### UiPageForm
 
-A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar with Save and Cancel (labels from `uiPageConfigKey`, or `save-label` and `cancel-label` for a form that says something else, such as "Create account"; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules` of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets the focus; else `submit` (the form is not sent to the server). A field's `error` from the server does not hold the next submit back. While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving. `save-error` (when not empty) is shown as an alert over the bar. Unsaved changes: pass `model` (the values the form edits; passing the prop switches the guard on, so it may still be `undefined` while a query loads) and the page asks before a route change, a tab close or Cancel while they differ, in every `status`. The clean state is taken when the model first arrives, when `status` turns `ready` (unless the page left `ready` with unsaved edits), after `cancel` is handled and when a save ends (`busy` back to false with no `save-error` and no invalid field), so a page may leave right after that. A save without `busy` calls `saved()` (exposed). The question is `DiscardDialog`, which needs Vuetify: without it fill the `discard` slot ({ guard }). Replace the buttons with `save` ({ busy }), `cancel` ({ busy, cancel }) or the whole bar with `actions-bar` ({ busy }). The header's own `actions` slot is separate. Other slots: `footer`, `link`, `loading`, `empty`, `error`, `gone`.
+A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar with Save and Cancel (labels from `uiPageConfigKey`, or `save-label` and `cancel-label` for a form that says something else, such as "Create account"; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules` of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets the focus; else `submit` (the form is not sent to the server). A field's `error` from the server does not hold the next submit back. While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving (or `saving-label`). Ctrl+Enter / Cmd+Enter submits from any field inside the form. `novalidate` disables native HTML validation and `form-label` sets the form's accessible name. `save-error` (when not empty) is shown as an alert over the bar. Unsaved changes: pass `model` (the values the form edits; passing the prop switches the guard on, so it may still be `undefined` while a query loads) and the page asks before a route change, a tab close or Cancel while they differ, in every `status`. The clean state is taken when the model first arrives, when `status` turns `ready` (unless the page left `ready` with unsaved edits), after `cancel` is handled and when a save ends (`busy` back to false with no `save-error` and no invalid field), so a page may leave right after that. A save without `busy` calls `saved()` (exposed). The question is `DiscardDialog`, which needs Vuetify: without it fill the `discard` slot ({ guard }). Replace the buttons with `save` ({ busy }), `cancel` ({ busy, cancel }) or the whole bar with `actions-bar` ({ busy }). The header's own `actions` slot is separate. Other slots: `footer`, `link`, `loading`, `empty`, `error`, `forbidden`, `gone`.
 
 Usage: `<UiPageForm>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
@@ -651,7 +653,10 @@ Rejected alternatives:
 | `model` | `unknown` |  |  |
 | `no-cancel` | `boolean \| undefined` | `false` |  |
 | `save-label` | `string \| undefined` |  |  |
+| `saving-label` | `string \| undefined` |  |  |
 | `cancel-label` | `string \| undefined` |  |  |
+| `novalidate` | `boolean \| undefined` | `false` |  |
+| `form-label` | `string \| undefined` |  |  |
 
 Events: `navigate`, `retry`, `submit`, `cancel`
 
@@ -5036,6 +5041,7 @@ Rejected alternatives:
 | --- | --- | --- | --- |
 | `list` | `List<R>` |  | yes |
 | `search-delay` | `number` | `250` |  |
+| `search-submit` | `boolean` | `false` |  |
 | `share` | `boolean` | `true` |  |
 | `saved-views` | `boolean` | `true` |  |
 | `layout` | `boolean` | `true` |  |
@@ -5081,7 +5087,7 @@ Accessibility: A focusable named group around a native table with aria-sort, car
 
 Events: `open`, `rowClick`, `retry`, `add`
 
-Slots: ``view-${view}``, `cell`, `actions`, `expand`, `card`, `map`, `calendar`
+Slots: ``view-${view}``, ``cell-${column.key}``, `cell`, `actions`, `expand`, `card`, ``cell-${primaryColumn.key}``, `map`, `calendar`
 
 ### UiSavedViewsMenu
 
