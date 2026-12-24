@@ -22,6 +22,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Added
 
 - `UiFiltersPanel`: the `after-button` slot, for controls right after the Filters button and before the chips.
+- `UiCheckboxField`: a native checkbox or, with `variant="switch"`, a switch, with label, hint, errors and `rules` like
+  the text fields, a boolean or list `v-model`, `indeterminate` and a 44 px target. Look: `--ui-check-color`.
 
 ## [0.76.0] - 2026-12-24
 

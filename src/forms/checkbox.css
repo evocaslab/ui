@@ -1,0 +1,46 @@
+@import "../motion.css";
+/* UiCheckboxField: a native box (or a switch drawn over one). The label is the 44 px target. */
+.ui-check__row { display: flex; align-items: center; gap: 0.25rem; }
+.ui-check__label {
+  display: inline-flex; align-items: center; gap: 0.625rem; box-sizing: border-box; min-height: var(--ui-field-height, 44px); min-width: 44px;
+  margin: 0; cursor: pointer;
+}
+.ui-check__text { min-width: 0; overflow-wrap: anywhere; }
+.ui-check__help { display: inline-flex; flex: none; }
+.ui-check--disabled .ui-check__label { cursor: default; }
+.ui-check--disabled .ui-check__text { opacity: 0.6; }
+/* High specificity on purpose: a host's `input { width: 100% }` rule must not stretch the box. */
+.ui-check .ui-check__label input.ui-check__input {
+  flex: none; width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0; padding: 0; accent-color: var(--ui-check-color, var(--ui-primary, auto));
+  cursor: inherit;
+}
+.ui-check .ui-check__label input.ui-check__input:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+.ui-check--invalid .ui-check__label input.ui-check__input { outline: 2px solid var(--ui-field-error, var(--ui-danger, #b3261e)); outline-offset: 1px; }
+.ui-check--invalid .ui-check__label input.ui-check__input:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+/* The switch: a track with a knob. Off is an outline, on is filled and the knob moves, so it never depends on colour. */
+.ui-check--switch .ui-check__label input.ui-check__input {
+  appearance: none; position: relative; width: 2.5rem; height: 1.5rem; box-sizing: border-box; border: 2px solid currentColor;
+  border-radius: 999px; background: transparent;
+}
+.ui-check--switch .ui-check__label input.ui-check__input::before {
+  content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; width: 0.875rem; height: 0.875rem; border-radius: 50%;
+  background: currentColor; transition: transform var(--ui-motion-fast, 120ms) ease;
+}
+.ui-check--switch .ui-check__label input.ui-check__input:checked {
+  border-color: var(--ui-check-color, var(--ui-primary, currentColor)); background: var(--ui-check-color, var(--ui-primary, currentColor));
+}
+.ui-check--switch .ui-check__label input.ui-check__input:checked::before { transform: translateX(1rem); background: var(--ui-on-primary, Canvas); }
+.ui-check--switch .ui-check__label input.ui-check__input:checked:dir(rtl)::before { transform: translateX(-1rem); }
+.ui-check--switch .ui-check__label input.ui-check__input:disabled { opacity: 0.5; }
+/* hideLabel: the label text is read but not seen; the box stays centred in its 44 px target. */
+.ui-check--nolabel .ui-check__label { justify-content: center; gap: 0; }
+.ui-check--nolabel .ui-check__text { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ui-check--nolabel .ui-check__label { position: relative; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-check--switch .ui-check__label input.ui-check__input::before { transition: none; }
+}
+@media (forced-colors: active) {
+  .ui-check--switch .ui-check__label input.ui-check__input:checked { border-color: SelectedItem; background: SelectedItem; }
+  .ui-check--switch .ui-check__label input.ui-check__input::before { background: CanvasText; }
+  .ui-check--switch .ui-check__label input.ui-check__input:checked::before { background: SelectedItemText; }
+}

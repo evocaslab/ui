@@ -97,6 +97,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/(UiMultiSelectField|UiNumberField|forms/(multiSelect|number|useField))", ("form-controls",)),
     (r"^src/forms/useFieldPopover", ("date-calendar",)),
     (r"^src/UiQuantityField", ("quantity-field",)),
+    (r"^src/(UiCheckboxField|forms/checkbox)", ("checkbox-field",)),
     (r"^src/(map/|UiMap|UiPointPicker|UiAddressSearch|forms/addressSearch)|^demo/data/tiles", ("map-picker",)),
     (r"^src/(UiHelpHint|helpHint|helpMedia)", ("help-hint-media",)),
     (r"^src/(UiAuditLog|auditLog)", ("audit-log-phone",)),

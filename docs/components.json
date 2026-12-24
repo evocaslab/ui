@@ -2257,6 +2257,98 @@
       "slots": []
     },
     {
+      "name": "UiCheckboxField",
+      "purpose": "A yes/no choice as a native checkbox, or as a switch (`variant=\"switch\"`, the same input with `role=\"switch\"`: use it for a setting that applies at once, a checkbox for a choice that is sent with a form). The label is always there and is part of the 44 px target; `hideLabel` hides it from sight only, and the `label` slot takes rich text (a link to the terms). `v-model` is a boolean, or, with `value`, a list that the value joins and leaves (several ticks, one model). `indeterminate` shows the mixed state of a \"select all\" box (checkbox only). `hint`, `error`/`errors`, `invalid`, `help`, `rules` and `validateOn` work as on the text fields: inside a `<v-form>` the field registers with it, so `validate()`, `reset()` and `focusFirstError` work; without Vuetify it needs nothing. Other attributes (`name`, `required`, `disabled`, `readonly`, `aria-label`, `data-testid`) go to the `<input>`; `class` and `style` to the root. A `readonly` box stays focusable and ignores presses. The box shows the model: a parent that refuses a change (a save that failed) sees the box go back. Look: `--ui-check-color` (then `--ui-primary`), `--ui-field-height`, `--ui-field-error`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "variant",
+          "type": "\"checkbox\" | \"switch\"",
+          "default": "\"checkbox\"",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string | number | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "indeterminate",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "hint",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "help",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "errors",
+          "type": "string[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "rules",
+          "type": "readonly UiFieldRule<boolean | readonly (string | number)[]>[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "validate-on",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "hide-label",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "any",
+          "default": "",
+          "required": true
+        }
+      ],
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": [
+        "label"
+      ]
+    },
+    {
       "name": "UiQuantityField",
       "purpose": "A labelled quantity field: type a decimal with a comma or a dot (`1,5`, `0.25`), or step it with the − and + buttons or the Up and Down keys. The model is integer thousandths (`1500` for `1.5`, so `0.1 + 0.2` stays `0.3`) or `null` when the field is empty (\"by eye\"). The step is `quantityStep(unit)` whole units: 50 for g and ml, 1 for anything else; it never goes below 0. Text that is not a quantity (letters, a sign, more than three decimals) keeps the model as it was and shows the invalid-quantity text (shell text `quantityInvalid`) as the field's error; `error` wins over it. `v-model:invalid` is `true` exactly while the typed text is not a quantity (`false` once it parses or is empty, or after a step), so a form can block saving. `separator` sets the decimal mark the step buttons write. Other attributes (`name`, `required`, `disabled`, `placeholder`) go to the `<input>`; `disabled` also turns off the − and + buttons and the Up and Down keys. `rules` (they get the model, `number | null`) and `validateOn` work as on `UiTextField`. The field always joins a surrounding `<v-form>`, because its own text can be wrong: that fails `validate()` and the form. `errors` is a list of messages that wins over `error`. `<v-form disabled>` and `readonly` apply as to `UiTextField`. `validate()` and `resetValidation()` are exposed.",
       "useInsteadOf": [],

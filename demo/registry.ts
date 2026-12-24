@@ -864,6 +864,27 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "checkbox-field",
+    group: "Forms and inputs",
+    title: "UiCheckboxField",
+    summary:
+      "A yes/no choice as a native checkbox or, with variant=\"switch\", a switch: label, hint, errors and the same rules as the text fields; a boolean or a list model, and a mixed state for select all.",
+    exports: ["UiCheckboxField"],
+    examples: ["CheckboxFieldExample.vue"],
+    states: ["checkbox-form"],
+    keyboard: [
+      "Tab reaches the box (and then the help button when there is one); Space toggles it.",
+      "A readonly box keeps focus and ignores Space.",
+    ],
+    a11y: [
+      "A native input type=\"checkbox\"; variant=\"switch\" adds role=\"switch\", so it is read as on or off. indeterminate is the input's own mixed state.",
+      "The label is part of the 44 px target; hideLabel hides it from sight only. hint and error are linked with aria-describedby, an error sets aria-invalid and is written as text.",
+      "The state is never colour alone: a tick, or a knob that moves; forced colours keep both.",
+      "Use a switch for a setting that applies at once, a checkbox for a choice sent with a form.",
+      "Customize: the label slot, props (variant, value, indeterminate, hint, help, error, rules, hideLabel), any input attribute, --ui-check-color (then --ui-primary), --ui-field-height, --ui-field-error.",
+    ],
+  },
+  {
     slug: "command-palette",
     group: "Dialogs",
     title: "UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts",

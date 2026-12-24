@@ -31,6 +31,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiUserMenu](#uiusermenu) | The account button of the app bar (or the menu foot): avatar or initials, an update dot, and a panel with the account, an access summary, theme, language, Help rows, build versions, the update prompt and Sign out. | `UiUserMenu` |
 | [uiShellConfigKey, useShellText](#uishellconfigkey-useshelltext) | Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults; a Ukrainian set ships opt-in. | `uiShellConfigKey`, `useShellText`, `DEFAULT_SHELL_TEXT`, `SHELL_TEXT_UK` |
 | [UiTextField, UiPasswordField](#uitextfield-uipasswordfield) | Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button. | `UiTextField`, `UiPasswordField` |
+| [UiCheckboxField](#uicheckboxfield) | A yes/no choice as a native checkbox or, with variant="switch", a switch: label, hint, errors and the same rules as the text fields; a boolean or a list model, and a mixed state for select all. | `UiCheckboxField` |
 | [UiQuantityField](#uiquantityfield) | A quantity input: a comma or a dot, empty for "by eye", integer thousandths as the model, and − / + buttons stepped by unit (50 for g and ml, 1 for pieces). | `UiQuantityField` |
 | [UiNumberField](#uinumberfield) | A plain number: whole or decimal, a comma or a dot, min, max and step, − / + buttons; the model is a number or null. | `UiNumberField` |
 | [UiMultiSelectField](#uimultiselectfield) | Several choices from a short list as chips in the text field's box; the panel is a list of native checkboxes and the model is an array of values. | `UiMultiSelectField` |
@@ -1599,6 +1600,63 @@ const referenceError = computed(() => (reference.value.length > 0 && reference.v
     <UiTextField v-model="notes" label="Notes" multiline auto-grow :max-rows="8" :rows="2" icon="none" clearable />
     <UiTextField v-model="reference" label="Reference" :error="referenceError" />
     <button type="button" class="ui-btn">A button that must not move when the message appears</button>
+  </form>
+</template>
+```
+
+## UiCheckboxField
+
+A yes/no choice as a native checkbox or, with variant="switch", a switch: label, hint, errors and the same rules as the text fields; a boolean or a list model, and a mixed state for select all.
+
+Exports: `UiCheckboxField`
+
+Keyboard:
+
+- Tab reaches the box (and then the help button when there is one); Space toggles it.
+- A readonly box keeps focus and ignores Space.
+
+Accessibility:
+
+- A native input type="checkbox"; variant="switch" adds role="switch", so it is read as on or off. indeterminate is the input's own mixed state.
+- The label is part of the 44 px target; hideLabel hides it from sight only. hint and error are linked with aria-describedby, an error sets aria-invalid and is written as text.
+- The state is never colour alone: a tick, or a knob that moves; forced colours keep both.
+- Use a switch for a setting that applies at once, a checkbox for a choice sent with a form.
+- Customize: the label slot, props (variant, value, indeterminate, hint, help, error, rules, hideLabel), any input attribute, --ui-check-color (then --ui-primary), --ui-field-height, --ui-field-error.
+
+`demo/examples/CheckboxFieldExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+import { UiCheckboxField } from "@evocaslab/ui";
+
+const terms = ref(false);
+const sent = ref(false);
+const digest = ref(true);
+const days = ["Monday", "Wednesday", "Friday"];
+const picked = ref<string[]>(["Monday"]);
+const all = computed(() => picked.value.length === days.length);
+const some = computed(() => picked.value.length > 0 && !all.value);
+function pickAll(on: boolean): void {
+  picked.value = on ? [...days] : [];
+}
+</script>
+
+<template>
+  <form style="display: grid; gap: 0.5rem; max-width: 28rem" data-demo-state="checkbox-form" novalidate @submit.prevent="sent = true">
+    <UiCheckboxField v-model="terms" label="I accept the terms" required :error="sent && !terms ? 'Accept the terms to continue' : undefined">
+      <template #label>I accept the <a href="#/checkbox-field">terms</a></template>
+    </UiCheckboxField>
+    <UiCheckboxField v-model="digest" variant="switch" label="Weekly digest" hint="Applies at once." help="One summary on Monday with what changed." />
+    <fieldset style="border: 0; margin: 0; padding: 0">
+      <legend>Days</legend>
+      <UiCheckboxField :model-value="all" :indeterminate="some" label="Every day listed" @update:model-value="pickAll" />
+      <UiCheckboxField v-for="day in days" :key="day" v-model="picked" :value="day" :label="day" />
+    </fieldset>
+    <UiCheckboxField :model-value="true" variant="switch" label="Managed by your organisation" disabled />
+    <div><button type="submit">Continue</button></div>
+    <p role="status">{{ picked.join(", ") || "No day" }}</p>
   </form>
 </template>
 ```

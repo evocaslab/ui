@@ -1629,6 +1629,71 @@ Accessibility:
 - Customize: props (label, kind, icon, hint, error, counter, clearable, autoGrow, maxRows), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, and texts through uiShellConfigKey (showPassword, hidePassword).
 - kind sets the defaults: username, email, password, code (numeric, one-time-code), search, tel, url, text (no icon); pass autocomplete="new-password" when the user creates a password.
 
+## UiCheckboxField
+
+A yes/no choice as a native checkbox or, with variant="switch", a switch: label, hint, errors and the same rules as the text fields; a boolean or a list model, and a mixed state for select all.
+
+### UiCheckboxField
+
+A yes/no choice as a native checkbox, or as a switch (`variant="switch"`, the same input with `role="switch"`: use it for a setting that applies at once, a checkbox for a choice that is sent with a form). The label is always there and is part of the 44 px target; `hideLabel` hides it from sight only, and the `label` slot takes rich text (a link to the terms). `v-model` is a boolean, or, with `value`, a list that the value joins and leaves (several ticks, one model). `indeterminate` shows the mixed state of a "select all" box (checkbox only). `hint`, `error`/`errors`, `invalid`, `help`, `rules` and `validateOn` work as on the text fields: inside a `<v-form>` the field registers with it, so `validate()`, `reset()` and `focusFirstError` work; without Vuetify it needs nothing. Other attributes (`name`, `required`, `disabled`, `readonly`, `aria-label`, `data-testid`) go to the `<input>`; `class` and `style` to the root. A `readonly` box stays focusable and ignores presses. The box shows the model: a parent that refuses a change (a save that failed) sees the box go back. Look: `--ui-check-color` (then `--ui-primary`), `--ui-field-height`, `--ui-field-error`.
+
+Usage: `<UiCheckboxField>` (demo page: [UiCheckboxField](examples.md#uicheckboxfield)).
+
+**Why**
+
+Apps built checkboxes and switches by hand or from another library, so labels, hints, errors and target sizes differed and none of them took part in the kit's form rules.
+
+Use it for one yes/no choice or a short list of ticks. Do not use it to choose one of several exclusive options, and do
+not use a switch for a choice that only takes effect on Save.
+
+Requirements (each proved by a test):
+
+- R1: A native checkbox named by its visible label, with a switch variant that has role switch. (`tests/checkboxField.test.ts`)
+- R2: The model is a boolean, or a list that the value joins and leaves, and the box follows a parent that refuses a change. (`tests/checkboxField.test.ts`)
+- R3: Hint, error and rules work as on the text fields, inside a Vuetify form and without Vuetify. (`tests/checkboxField.test.ts`)
+- R4: Disabled and readonly boxes cannot be changed, and indeterminate is the native mixed state. (`tests/checkboxField.test.ts`)
+- R5: The target is at least 44 px and Space toggles the focused box. (`e2e/checkbox-field.spec.ts`)
+
+Accessibility: Native checkbox; WAI-ARIA switch role for the switch variant; keyboard: Tab to the box, Space toggles.
+
+Rejected alternatives:
+
+- a button with aria-pressed or a drawn box: a native input gives forms, keyboard, forced colours and screen readers for free
+- two components for checkbox and switch: they differ only in the role and the drawing
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `variant` | `"checkbox" \| "switch"` | `"checkbox"` |  |
+| `value` | `string \| number \| undefined` |  |  |
+| `indeterminate` | `boolean` | `false` |  |
+| `hint` | `string \| undefined` |  |  |
+| `help` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<boolean \| readonly (string \| number)[]>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `hide-label` | `boolean` | `false` |  |
+| `model-value` | `any` |  | yes |
+
+Events: `update:modelValue`
+
+Slots: `label`
+
+Keyboard:
+
+- Tab reaches the box (and then the help button when there is one); Space toggles it.
+- A readonly box keeps focus and ignores Space.
+
+Accessibility:
+
+- A native input type="checkbox"; variant="switch" adds role="switch", so it is read as on or off. indeterminate is the input's own mixed state.
+- The label is part of the 44 px target; hideLabel hides it from sight only. hint and error are linked with aria-describedby, an error sets aria-invalid and is written as text.
+- The state is never colour alone: a tick, or a knob that moves; forced colours keep both.
+- Use a switch for a setting that applies at once, a checkbox for a choice sent with a form.
+- Customize: the label slot, props (variant, value, indeterminate, hint, help, error, rules, hideLabel), any input attribute, --ui-check-color (then --ui-primary), --ui-field-height, --ui-field-error.
+
 ## UiQuantityField
 
 A quantity input: a comma or a dot, empty for "by eye", integer thousandths as the model, and − / + buttons stepped by unit (50 for g and ml, 1 for pieces).
