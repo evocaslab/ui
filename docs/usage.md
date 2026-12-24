@@ -230,6 +230,19 @@ Why the mapping is a CSS file here and not a Brandforge export: the `--ui-*` nam
 with it, in one commit; `--color-<role>` and `--font-<family>` are Brandforge's documented output. An export would copy
 this library's names into the generator, where a rename breaks them silently until each app rebuilds its kit.
 
+## Under Vuetify: one import
+
+A Vuetify app imports one file and drops its own `--ui-field-*`, `--ui-shell-*` and similar mappings:
+
+```ts
+import "@evocaslab/ui/vuetify.css";
+```
+
+The components then take the theme's colours, light and dark, themed subtrees and overlays included. To change one
+variable, set it on `.v-application` (a rule on `:root` alone does not reach elements that carry a theme). Fonts and
+radii stay as they were. An app uses this or `brandforge.css`: with both, the Vuetify theme wins for the colours, so put
+the kit's colours into the theme.
+
 ## Icons by meaning
 
 The kit draws one icon per meaning as inline SVG (Material Design Icons paths), with no icon font or package: `save`,

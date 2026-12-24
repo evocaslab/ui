@@ -29,6 +29,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - Brandforge kits from the box: import the kit's `tokens.css`, then `@evocaslab/ui/brandforge.css`, for its colours and
   fonts in light and dark. `UiBrand` draws the kit's mark once the app provides `uiBrandKitKey` (`brandKit`).
   `brandContrastProblems` (`@evocaslab/ui/testing`) names every pair of a kit that fails WCAG AA.
+- `@evocaslab/ui/vuetify.css`: an opt-in bridge from the Vuetify theme to the `--ui-*` variables, so an app drops its own
+  mapping.
 - Icons by meaning: `UI_ICONS`, `uiIconsKey` (override single icons app-wide, `""` hides one) and `useUiIcons`.
   `icon` props of buttons and dialogs take a meaning such as `"save"`.
 - `UiFiltersPanel`: the `after-button` slot, for controls right after the Filters button and before the chips.
