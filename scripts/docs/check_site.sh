@@ -37,10 +37,10 @@ while IFS= read -r page; do
     *'http-equiv="Content-Security-Policy"'*"script-src 'self'"*) ;;
     *) report "csp: ${page}: the first tag in <head> is not the CSP meta (${first:-none})" ;;
     esac
-    if ! printf '%s' "${html}" | grep -qF "<link rel=\"canonical\" href=\"${site}\""; then
+    if ! grep -qF "<link rel=\"canonical\" href=\"${site}\"" <<<"${html}"; then
         report "canonical: ${page}: no <link rel=\"canonical\" href=\"${site}\">"
     fi
-    if printf '%s' "${html}" | grep -oiE '<script([[:space:]][^>]*)?>' | grep -viq 'src='; then
+    if grep -viq 'src=' < <(grep -oiE '<script([[:space:]][^>]*)?>' <<<"${html}"); then
         report "inline: ${page}: a <script> without src"
     fi
     while IFS= read -r url; do
