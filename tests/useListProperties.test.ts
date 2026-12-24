@@ -139,6 +139,16 @@ describe("useList paging properties", () => {
     expect(list.query.page).toBe(1);
     wrapper.unmount();
   });
+
+  it("does not clamp a page change against a total that has not changed: it may be the previous query's", async () => {
+    const { list, total, unmount } = await mountList(pagingList);
+    total.value = 10;
+    await flushPromises();
+    list.query.page = 5;
+    await flushPromises();
+    expect(list.query.page).toBe(5);
+    unmount();
+  });
 });
 
 interface ColumnSpec {
