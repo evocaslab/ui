@@ -6,7 +6,7 @@ import PageStates from "./PageStates.vue";
 
 /**
  * Internal: the shell every page template shares: header, an optional `toolbar` slot, the state placeholder for any
- * `status` other than `ready`, and the default slot once ready and an optional `footer` slot (below every state). Not exported.
+ * `status` other than `ready`, and the default slot once ready an optional `footer` slot (below every state) and an `overlay` slot (in every state: a dialog). Not exported.
  */
 defineProps<PageHeaderProps & { status: PageDetailStatus; error?: string | undefined; name?: string | undefined }>();
 const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: [] }>();
@@ -29,5 +29,6 @@ const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: [] }>();
       <template v-if="$slots.gone" #gone><slot name="gone" /></template>
     </PageStates>
     <footer v-if="$slots.footer" class="ui-page__footer"><slot name="footer" /></footer>
+    <slot name="overlay" />
   </div>
 </template>

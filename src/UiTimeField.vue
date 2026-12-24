@@ -69,6 +69,7 @@ const id = typeof attrs.id === "string" ? attrs.id : generated;
 const checked = useFieldRules<string>(model, () => props.rules, {
   id,
   external: () => problem.value,
+  blocking: () => (bad.value ? [props.invalidText ?? shell.timeInvalid] : []),
   reset: () => {
     model.value = "";
     text.value = "";

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useSlots, useTemplateRef, watch } from "vue";
+import { computed, getCurrentInstance, nextTick, ref, useSlots, useTemplateRef, watch } from "vue";
 
 import DiscardDialog from "./DiscardDialog.vue";
 import { useFormGuard, type FormGuard } from "./forms/useUnsavedGuard";
@@ -14,13 +14,15 @@ import UiActionButton from "./UiActionButton.vue";
  * Cancel (labels from `uiPageConfigKey`, or `save-label` and `cancel-label` for a form that says something else, such as
  * "Create account"; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules`
  * of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets
- * the focus; else `submit` (the form is not sent to the server). While `busy` the fields are disabled, the form is
- * `aria-busy` and Save says Saving. `save-error` is shown as an alert over the bar.
- * Unsaved changes: pass `model` (the values the form edits; decided when the page is created) and the page asks before a
- * route change, a tab close or Cancel while they differ. The clean state is taken when `status` turns `ready` and when
- * a save ends (`busy` back to false with no `save-error` and no invalid field); `saved()` (exposed) takes it at once,
- * for a page that leaves in the same tick. The question is `DiscardDialog`, which needs Vuetify: without it fill the
- * `discard` slot ({ guard }).
+ * the focus; else `submit` (the form is not sent to the server). A field's `error` from the server does not hold the
+ * next submit back. While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving. `save-error`
+ * (when not empty) is shown as an alert over the bar.
+ * Unsaved changes: pass `model` (the values the form edits; passing the prop switches the guard on, so it may still be
+ * `undefined` while a query loads) and the page asks before a route change, a tab close or Cancel while they differ, in
+ * every `status`. The clean state is taken when the model first arrives, when `status` turns `ready` (unless the page
+ * left `ready` with unsaved edits), after `cancel` is handled and when a save ends (`busy` back to false with no
+ * `save-error` and no invalid field), so a page may leave right after that. A save without `busy` calls `saved()`
+ * (exposed). The question is `DiscardDialog`, which needs Vuetify: without it fill the `discard` slot ({ guard }).
  * Replace the buttons with `save` ({ busy }), `cancel` ({ busy, cancel }) or the whole bar with `actions-bar`
  * ({ busy }). The header's own `actions` slot is separate. Other slots: `footer`, `link`, `loading`, `empty`, `error`,
  * `gone`.
@@ -62,7 +64,16 @@ function focusInvalid(): boolean {
   return first !== null;
 }
 
-const guard: FormGuard | undefined = props.model === undefined ? undefined : useFormGuard(() => props.model);
+// Whether `model` was passed, not its value: data from a query fills it after the page was created.
+const guarded = "model" in (getCurrentInstance()?.vnode.props ?? {});
+const guard: FormGuard | undefined = guarded ? useFormGuard(() => props.model) : undefined;
+/** Unsaved edits were on the page when it left `ready`: coming back must not take them as the clean state. */
+let held = false;
+/** Take the current values as the clean state. */
+function clean(): void {
+  guard?.rebase();
+  held = false;
+}
 /** Cancel asked about unsaved changes: the answer "Discard" then emits `cancel`. */
 const cancelling = ref(false);
 const asking: FormGuard | undefined =
@@ -72,7 +83,11 @@ const asking: FormGuard | undefined =
         ...guard,
         discard: () => {
           guard.discard();
-          if (cancelling.value) emit("cancel");
+          if (cancelling.value) {
+            emit("cancel");
+            // The handler may have put the values back: that is the clean state now.
+            clean();
+          }
           cancelling.value = false;
         },
         keepEditing: () => {
@@ -106,22 +121,34 @@ async function submit(): Promise<void> {
   focusInvalid();
 }
 
+const filled = (): boolean => props.model !== undefined && props.model !== null;
+let arrived = filled();
 watch(
-  () => props.status,
-  (status) => {
-    if (status === "ready") guard?.rebase();
+  filled,
+  (now) => {
+    if (!now || arrived) return;
+    arrived = true;
+    clean();
   },
   { flush: "post" },
 );
 watch(
-  () => props.busy,
-  async (busy, was) => {
-    if (was !== true || busy === true) return;
-    await nextTick();
-    if (!focusInvalid() && props.saveError === undefined) guard?.rebase();
+  () => props.status,
+  (status, was) => {
+    if (was === "ready") held = guard?.dirty.value === true;
+    else if (status === "ready" && !held) clean();
   },
+  { flush: "post" },
 );
-defineExpose({ saved: () => guard?.rebase(), focusInvalid });
+// In the same flush as the props (no `nextTick`): a `router.push` right after the save must already find it clean.
+watch(
+  () => props.busy,
+  (busy, was) => {
+    if (was === true && busy !== true && !focusInvalid() && !props.saveError) clean();
+  },
+  { flush: "post" },
+);
+defineExpose({ saved: clean, focusInvalid });
 </script>
 
 <template>
@@ -131,7 +158,7 @@ defineExpose({ saved: () => guard?.rebase(), focusInvalid });
       <fieldset class="ui-page__fields" :disabled="busy">
         <slot />
       </fieldset>
-      <p v-if="saveError !== undefined" class="ui-page__save-error" role="alert">{{ saveError }}</p>
+      <p v-if="saveError" class="ui-page__save-error" role="alert">{{ saveError }}</p>
       <div class="ui-page__actionbar">
         <slot name="actions-bar" :busy="busy === true">
           <span v-if="guard !== undefined" class="ui-page__unsaved" role="status">{{ guard.dirty.value ? text.unsaved : "" }}</span>
@@ -144,7 +171,7 @@ defineExpose({ saved: () => guard?.rebase(), focusInvalid });
         </slot>
       </div>
     </form>
-    <template v-if="asking !== undefined">
+    <template v-if="asking !== undefined" #overlay>
       <slot v-if="$slots.discard" name="discard" :guard="asking" />
       <DiscardDialog v-else :guard="asking" />
     </template>

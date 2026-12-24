@@ -1,7 +1,7 @@
 ---
 component: UiCheckboxField
 status: stable
-since: "0.76.0"
+since: "0.77.0"
 why: >-
   Apps built checkboxes and switches by hand or from another library, so labels, hints, errors and target sizes differed
   and none of them took part in the kit's form rules.

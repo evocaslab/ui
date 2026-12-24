@@ -5,7 +5,7 @@
 import { computed, provide, ref } from "vue";
 
 export interface PageFormFields {
-  /** Run every field's rules (they show their messages); false when one fails. */
+  /** Run every field's rules (they show their messages); false when one fails. A server `error` is not a failed rule. */
   validate: () => Promise<boolean>;
   /** Whether any field joined: without one there is nothing to wait for. */
   any: () => boolean;
@@ -14,8 +14,9 @@ export interface PageFormFields {
 export function providePageForm(busy: () => boolean): PageFormFields {
   const items = new Map<string | number, () => Promise<readonly string[]>>();
   provide(Symbol.for("vuetify:form"), {
-    register: (item: { id: string | number; validate: () => Promise<readonly string[]> }) => {
-      items.set(item.id, item.validate);
+    // The shared fields answer `validateRules`; a Vuetify input's `validate` already answers with its rules alone.
+    register: (item: { id: string | number; validate: () => Promise<readonly string[]>; validateRules?: () => Promise<readonly string[]> }) => {
+      items.set(item.id, item.validateRules ?? item.validate);
     },
     unregister: (id: string | number) => {
       items.delete(id);

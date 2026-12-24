@@ -28,7 +28,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiPageForm`: Save and Cancel by default (`cancel` event, `noCancel`, `saveLabel`, `cancelLabel`, slots `save`, `cancel`), `saveError` shown as
   an alert, an unsaved-changes guard with `model`, and the fields' `rules` run on submit with focus on the first invalid
   one. `PageText` has a new `cancel`. __Migration__: the action bar now always shows; a form with its own buttons in
-  the default slot moves them to `actions-bar`. A failed rule inside the form now holds back `submit`.
+  the default slot moves them to `actions-bar`. A failed rule inside the form now holds back `submit`; a field's server
+  `error` does not.
 - `UiCheckboxField`: a native checkbox or, with `variant="switch"`, a switch, with label, hint, errors and `rules` like
   the text fields, a boolean or list `v-model`, `indeterminate` and a 44 px target. Look: `--ui-check-color`.
 
