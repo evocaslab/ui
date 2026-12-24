@@ -16,7 +16,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiAppShell, UiNavFooter](#uiappshell-uinavfooter) | One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens. | `UiAppShell`, `UiNavFooter` |
 | [UiTabBar](#uitabbar) | The bottom tab bar of a phone app: links with the current one marked, an optional raised centre action with its own name, 44 px targets and safe-area padding. UiAppShell shows it in its tabbar slot below its breakpoint. | `UiTabBar` |
 | [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle`, `PAGE_TEXT_UK` |
-| [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard` |
+| [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard` |
 | [UiThemeSwitch, useTheme](#uithemeswitch-usetheme) | Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script. | `UiThemeSwitch`, `useTheme`, `themeInitScript` |
 | [UiAppearancePanel](#uiappearancepanel) | The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts. | `UiAppearancePanel` |
 | [UiThemePanel](#uithemepanel) | The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage. | `UiThemePanel` |
@@ -630,12 +630,13 @@ usePageTitle(title, { suffix: "Demo app" });
 
 ## UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard
 
-Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
+Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
 
 Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard`
 
 Keyboard:
 
+- A list page keeps the toolbar, row and pager keys of UiListToolbar, UiListView and UiListPager (/ to search, j and k between rows, Enter to open).
 - Enter in a form field emits submit; the sticky action bar stays reachable on a long form.
 - The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.
 - A settings section-list link moves focus to its section; the error state's Try again button is a normal button.
@@ -644,7 +645,58 @@ Accessibility:
 
 - Loading is role=status with aria-busy and a hidden Loading text over an aria-hidden skeleton; error is role=alert with a retry button.
 - A busy form is aria-busy and its fields are disabled through a fieldset; the 'gone' state says the record was not found.
+- With a list the toolbar stays in every state, so the search keeps focus while rows load; the rows states are status or alert regions.
+- Customize UiPageList with the slots header, toolbar, refresh, the default slot and paging, or one piece of the rows: cell, card, row-actions, expand, loading, empty, no-results, error.
 - Each settings section is a <section> labelled by its h2, with an 'On this page' <nav>. Texts come from uiPageConfigKey.
+
+`demo/examples/PageListExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+import { defineList, UiPageList, useList } from "@evocaslab/ui";
+
+interface Site {
+  id: string;
+  name: string;
+  owner: string;
+}
+
+const sites = ref<Site[]>([
+  { id: "1", name: "North yard", owner: "Alex" },
+  { id: "2", name: "Harbour", owner: "Sam" },
+  { id: "3", name: "Old mill", owner: "Kim" },
+]);
+const opened = ref("Pick a row.");
+
+const list = useList(
+  defineList<Site>({
+    id: "page-list-demo",
+    columns: [
+      { key: "name", label: "Name", pinned: true },
+      { key: "owner", label: "Owner" },
+    ],
+    rowId: (site) => site.id,
+    pageSizes: [2, 10],
+    pageSize: 2,
+  }),
+  // A real page gives the query's loading and error refs too: the page then shows those states by itself.
+  {
+    rows: computed(() => sites.value.filter((site) => site.name.toLowerCase().includes(list.query.q.toLowerCase())).slice(list.range.value.offset, list.range.value.offset + list.range.value.limit)),
+    total: computed(() => sites.value.filter((site) => site.name.toLowerCase().includes(list.query.q.toLowerCase())).length),
+  },
+  { refresh: () => undefined },
+);
+</script>
+
+<template>
+  <UiPageList title="Sites" :list="list" add-label="New site" @row-click="opened = `Opened ${$event.name}`" @add="opened = 'New site'">
+    <template #row-actions="{ row }"><button type="button" :aria-label="`Archive ${row.name}`">Archive</button></template>
+  </UiPageList>
+  <p role="status">{{ opened }}</p>
+</template>
+```
 
 `demo/examples/PageTemplatesExample.vue`
 

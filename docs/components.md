@@ -507,20 +507,25 @@ Accessibility:
 
 ## UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard
 
-Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
+Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
 
 ### UiPageList
 
-A list page: `UiPageHeader`, a `toolbar` slot (search, filters, saved views: `UiListToolbar` fits) and the list in the default slot, which shows only when `status` is `ready`. `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it "Start by adding {name}."; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry (`retry` event). Replace a state with the slot of the same name. Layout and states only: the list engine (`useList`, `UiListView`) and the data stay in the app. Slots: `actions`, `footer`, `link`, `toolbar`, `loading`, `empty`, `error`.
+A list page. Give it the `list` of `useList` and it renders the whole page: `UiPageHeader`, `UiListToolbar`, a `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `add-label` puts that button into the empty state (`add`), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from them. Replace a part with its slot: `header`, `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all the rows and states), `paging` ({ list }); or one piece of the rows: `cell`, `card`, `row-actions` ({ row }, the buttons of one row), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`. `actions` holds the page's own buttons beside the title; `link` and `footer` work as on the other templates. Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it "Start by adding {name}."; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry. A `status` given together with `list` wins over the list's own states until it is `ready` (a page that first waits for something else).
 
 Usage: `<UiPageList>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
 **Why**
 
-A list page needs the same header, toolbar place and loading, empty and error states each time, driven by one status prop, while the list engine and the data stay in the app.
+A list page needs the same header, toolbar, rows, paging, refresh and loading, empty, no-results and error states each time, so one component renders them from a `useList` list, while the data stays in the app.
 
-Use it for a page whose main content is a list or table, with `UiListToolbar` in the toolbar slot. Do not use it for
-one record (that is `UiPageDetail`) or a grid of widgets (`UiPageDashboard`).
+Use it for a page whose main content is a list or table: pass `list`. Do not use it for one record (that is
+`UiPageDetail`) or a grid of widgets (`UiPageDashboard`).
+
+Before `list`, no app used it. It gave only a header and page-wide states from one `status`, so a page still had to wire
+the toolbar, rows, pager and refresh, map the query's loading and error to a status and draw "no results" itself; list
+pages therefore composed `UiListToolbar`, `UiListView` or `UiListState` directly, or built their own rows. Without
+`list` it still works as that layout, for a page with its own rows.
 
 Requirements (each proved by a test):
 
@@ -529,12 +534,15 @@ Requirements (each proved by a test):
 - R3: Empty names the entity, and error shows the given text with a Try again button that emits retry. (`tests/pages.test.ts`)
 - R4: A slot named after a state replaces that state's default. (`tests/pages.test.ts`)
 - R5: The toolbar stays when the list is empty, so filters can be changed, and is hidden while loading. (`tests/pages.test.ts`)
+- R6: Given a list it renders title, toolbar, rows, paging, refresh and the loading, empty, no-results and error states by itself. (`tests/pageList.test.ts`)
+- R7: Every part can be replaced by a slot. (`tests/pageList.test.ts`)
 
 Accessibility: Page heading with a status region while loading and an alert on error; keyboard: Native controls in reading order; Enter or Space presses Try again.
 
 Rejected alternatives:
 
-- the template fetching or filtering the data: templates are layout and states only; the list engine and the data stay in the app
+- the template fetching or filtering the data: the data and its query stay in the app; the template only draws what useList reports
+- a second list page component: one name to learn: the same component with or without list
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -543,13 +551,16 @@ Rejected alternatives:
 | `crumbs` | `readonly PageCrumb[] \| undefined` |  |  |
 | `help` | `PageHelp \| undefined` |  |  |
 | `help-key` | `string \| undefined` |  |  |
-| `status` | `Exclude<PageDetailStatus, "gone">` |  | yes |
+| `list` | `List<R> \| undefined` |  |  |
+| `status` | `Exclude<PageDetailStatus, "gone"> \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `name` | `string \| undefined` |  |  |
+| `add-label` | `string \| undefined` |  |  |
+| `confirm` | `Confirm \| undefined` |  |  |
 
-Events: `navigate`, `retry`
+Events: `navigate`, `retry`, `add`, `rowClick`, `open`
 
-Slots: `slot`, `default`
+Slots: `header`, `actions`, `footer`, `link`, `loading`, `empty`, `error`, `toolbar`, `refresh`, `default`, `cell`, `card`, `expand`, `map`, `calendar`, `no-results`, `row-actions`, `paging`
 
 ### UiPageDetail
 
@@ -590,7 +601,7 @@ Rejected alternatives:
 
 Events: `navigate`, `retry`
 
-Slots: `slot`, `default`, `aside`
+Slots: `default`, `aside`
 
 ### UiPageForm
 
@@ -634,7 +645,7 @@ Rejected alternatives:
 
 Events: `navigate`, `retry`, `submit`
 
-Slots: `slot`, `default`, `actions-bar`
+Slots: `default`, `actions-bar`
 
 ### UiPageDashboard
 
@@ -673,7 +684,7 @@ Rejected alternatives:
 
 Events: `navigate`, `retry`
 
-Slots: `slot`, `default`
+Slots: `default`
 
 ### UiPageSettings
 
@@ -721,7 +732,7 @@ Rejected alternatives:
 
 Events: `navigate`, `retry`, `save`, `discard`
 
-Slots: `slot`, ``section-${section.id}``
+Slots: ``section-${section.id}``
 
 ### UiSettingsCard
 
@@ -768,6 +779,7 @@ Slots: `default`
 
 Keyboard:
 
+- A list page keeps the toolbar, row and pager keys of UiListToolbar, UiListView and UiListPager (/ to search, j and k between rows, Enter to open).
 - Enter in a form field emits submit; the sticky action bar stays reachable on a long form.
 - The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.
 - A settings section-list link moves focus to its section; the error state's Try again button is a normal button.
@@ -776,6 +788,8 @@ Accessibility:
 
 - Loading is role=status with aria-busy and a hidden Loading text over an aria-hidden skeleton; error is role=alert with a retry button.
 - A busy form is aria-busy and its fields are disabled through a fieldset; the 'gone' state says the record was not found.
+- With a list the toolbar stays in every state, so the search keeps focus while rows load; the rows states are status or alert regions.
+- Customize UiPageList with the slots header, toolbar, refresh, the default slot and paging, or one piece of the rows: cell, card, row-actions, expand, loading, empty, no-results, error.
 - Each settings section is a <section> labelled by its h2, with an 'On this page' <nav>. Texts come from uiPageConfigKey.
 
 ## UiThemeSwitch, useTheme
@@ -1070,7 +1084,7 @@ Rejected alternatives:
 
 Events: `update:modelValue`
 
-Slots: `end`, `tab.id`, `default`
+Slots: `end`, `default`
 
 Keyboard:
 
@@ -5047,7 +5061,7 @@ Accessibility: A focusable named group around a native table with aria-sort, car
 
 Events: `open`, `rowClick`, `retry`, `add`
 
-Slots: `slotName`, ``view-${view}``, `cell`, `actions`, `expand`, `card`, `map`, `calendar`
+Slots: ``view-${view}``, `cell`, `actions`, `expand`, `card`, `map`, `calendar`
 
 ### UiSavedViewsMenu
 

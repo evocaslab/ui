@@ -495,10 +495,11 @@ const entries: readonly DemoPage[] = [
     slug: "page-templates",
     group: "App shell",
     title: "UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard",
-    summary: "Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.",
+    summary: "Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.",
     exports: ["UiPageList", "UiPageDetail", "UiPageForm", "UiPageDashboard", "UiPageSettings", "UiSettingsCard"],
-    examples: ["PageTemplatesExample.vue", "AccountSettingsExample.vue"],
+    examples: ["PageListExample.vue", "PageTemplatesExample.vue", "AccountSettingsExample.vue"],
     keyboard: [
+      "A list page keeps the toolbar, row and pager keys of UiListToolbar, UiListView and UiListPager (/ to search, j and k between rows, Enter to open).",
       "Enter in a form field emits submit; the sticky action bar stays reachable on a long form.",
       "The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.",
       "A settings section-list link moves focus to its section; the error state's Try again button is a normal button.",
@@ -506,6 +507,8 @@ const entries: readonly DemoPage[] = [
     a11y: [
       "Loading is role=status with aria-busy and a hidden Loading text over an aria-hidden skeleton; error is role=alert with a retry button.",
       "A busy form is aria-busy and its fields are disabled through a fieldset; the 'gone' state says the record was not found.",
+      "With a list the toolbar stays in every state, so the search keeps focus while rows load; the rows states are status or alert regions.",
+      "Customize UiPageList with the slots header, toolbar, refresh, the default slot and paging, or one piece of the rows: cell, card, row-actions, expand, loading, empty, no-results, error.",
       "Each settings section is a <section> labelled by its h2, with an 'On this page' <nav>. Texts come from uiPageConfigKey.",
     ],
   },

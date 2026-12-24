@@ -14,10 +14,12 @@ const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: [] }>();
 
 <template>
   <div class="ui-page" :aria-busy="status === 'loading' ? 'true' : undefined">
-    <UiPageHeader :title="title" :subtitle="subtitle" :crumbs="crumbs" :help="help" :help-key="helpKey" @navigate="emit('navigate', $event)">
-      <template #actions><slot name="actions" /></template>
-      <template v-if="$slots.link" #link="scope"><slot name="link" v-bind="scope" /></template>
-    </UiPageHeader>
+    <slot name="header">
+      <UiPageHeader :title="title" :subtitle="subtitle" :crumbs="crumbs" :help="help" :help-key="helpKey" @navigate="emit('navigate', $event)">
+        <template #actions><slot name="actions" /></template>
+        <template v-if="$slots.link" #link="scope"><slot name="link" v-bind="scope" /></template>
+      </UiPageHeader>
+    </slot>
     <div v-if="$slots.toolbar && (status === 'ready' || status === 'empty')" class="ui-page__toolbar"><slot name="toolbar" /></div>
     <div v-if="status === 'ready'" class="ui-page__body"><slot /></div>
     <PageStates v-else :status="status" :error="error" :name="name" @retry="emit('retry')">

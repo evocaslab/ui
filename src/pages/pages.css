@@ -19,6 +19,9 @@
 .ui-page__help-panel p { margin: 0 0 0.5rem; }
 .ui-page__help-panel :last-child { margin-block-end: 0; }
 .ui-page__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+/* The list page's toolbar and its refresh button: side by side, the button under it on a narrow screen. */
+.ui-page__listbar { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem; }
+.ui-page__listbar > :first-child { flex: 1 1 20rem; min-width: 0; }
 .ui-page__body { display: block; min-width: 0; }
 .ui-page__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 @media (min-width: 768px) { .ui-page__layout--aside { grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem); } }

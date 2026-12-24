@@ -22,6 +22,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Added
 
 - `UiFiltersPanel`: the `after-button` slot, for controls right after the Filters button and before the chips.
+- `UiPageList`: give it the `list` of `useList` and it renders the whole list page (toolbar, refresh, rows, paging and
+  every state), each part replaceable by a slot; `status` is now optional. All page templates: a `header` slot is new on
+  `UiPageList`.
 - `UiCheckboxField`: a native checkbox or, with `variant="switch"`, a switch, with label, hint, errors and `rules` like
   the text fields, a boolean or list `v-model`, `indeterminate` and a 44 px target. Look: `--ui-check-color`.
 
