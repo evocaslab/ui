@@ -50,8 +50,8 @@ const groups = computed(() => groupPages(shown.value));
     <ul class="grid" aria-label="Features">
       <li v-for="feature in features" :key="feature.title">
         <v-card variant="outlined" class="card feature pa-4">
-          <h3 class="text-body-large mb-1">{{ feature.title }}</h3>
-          <p class="mb-2">{{ feature.summary }}</p>
+          <h3 class="card-title">{{ feature.title }}</h3>
+          <p class="card-text">{{ feature.summary }}</p>
           <ul class="links">
             <li v-for="link in feature.links" :key="link.slug">
               <RouterLink :to="`/${link.slug}`" class="link">{{ link.label }}</RouterLink>
@@ -88,7 +88,7 @@ const groups = computed(() => groupPages(shown.value));
     No page matches "{{ query }}". Clear the search to see all pages.
   </p>
   <section v-for="(entry, at) in groups" :key="entry.group" class="group" :aria-labelledby="`group-${at}`">
-    <h3 :id="`group-${at}`" class="text-title-medium mb-2">{{ entry.group }}</h3>
+    <h3 :id="`group-${at}`" class="group__title">{{ entry.group }}</h3>
     <ul class="grid" data-testid="pages" :aria-label="`${entry.group} pages`">
       <li v-for="page in entry.pages" :key="page.slug">
         <v-card variant="outlined" class="card" :to="`/${page.slug}`" :title="page.title" :subtitle="page.summary" />
@@ -137,12 +137,18 @@ const groups = computed(() => groupPages(shown.value));
   text-decoration: none;
 }
 .cta--primary {
-  border-color: rgb(var(--v-theme-on-surface));
-  background: rgb(var(--v-theme-on-surface));
-  color: rgb(var(--v-theme-surface));
+  border-color: var(--ui-primary, rgb(var(--v-theme-on-surface)));
+  background: var(--ui-primary, rgb(var(--v-theme-on-surface)));
+  color: var(--ui-on-primary, rgb(var(--v-theme-surface)));
 }
 .group {
   margin-bottom: 1.5rem;
+}
+/* Below the section heading (22px), above a card's title (16px). */
+.group__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 500;
 }
 .grid {
   display: grid;
@@ -167,6 +173,31 @@ const groups = computed(() => groupPages(shown.value));
   height: 100%;
   min-height: 44px;
 }
+/* One rhythm inside every card: 16px around, the title, 8px, the text. */
+.card :deep(.v-card-item) {
+  align-items: start;
+  padding: 1rem;
+}
+.card-title,
+.card :deep(.v-card-title) {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: normal;
+  line-height: 1.4;
+}
+.card-text,
+.card :deep(.v-card-subtitle) {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font-size: 0.875rem;
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+.card :deep(.v-card-subtitle) {
+  margin-bottom: 0;
+}
 /* Vuetify clamps the title and subtitle to one line; the summary is the point of the card. */
 .card :deep(.v-card-item__content),
 .card :deep(.v-card-subtitle),
@@ -179,6 +210,9 @@ const groups = computed(() => groupPages(shown.value));
 @media (max-width: 600px) {
   .card:not(.feature) :deep(.v-card-subtitle) {
     display: none;
+  }
+  .card:not(.feature) :deep(.v-card-title) {
+    margin-bottom: 0;
   }
 }
 .card :deep(.v-card-subtitle) {

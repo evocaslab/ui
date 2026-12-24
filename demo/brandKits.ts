@@ -56,9 +56,28 @@ export const demoKits: readonly [DemoKit, DemoKit] = [
 /** The bridge's text, as an app would import it. */
 export const bridgeCss: string = bridge;
 
+/** The variables `brandforge.css` reads when a kit has them. */
+const OPTIONAL_ROLES = [
+  "color-surface",
+  "color-surface-sunken",
+  "color-muted",
+  "color-secondary",
+  "color-border-strong",
+  "color-primary-text",
+  "color-focus",
+  "color-danger",
+  "color-success",
+  "color-warning",
+  "font-display",
+  "font-body",
+  "font-sans",
+];
+
 /** A kit's tokens and the bridge, moved from `:root` to `box`; the theme attribute stays on the root element. */
 export function scopedKitCss(tokens: string, box: string): string {
-  return `${tokens}\n${bridge}`
+  // The page itself wears a kit: without this, a role this kit lacks would be taken from the page's one.
+  const reset = `${box} {\n${OPTIONAL_ROLES.map((role) => `  --${role}: initial;`).join("\n")}\n}`;
+  return `${reset}\n${tokens}\n${bridge}`
     .replaceAll(/\/\*[^*]*(?:\*(?!\/)[^*]*)*\*\//g, "")
     .replaceAll(/@font-face\s*\{[^}]*\}/g, "")
     .replaceAll(":where(body)", box)

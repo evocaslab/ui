@@ -224,6 +224,9 @@ app.provide(uiBrandKitKey, brandKit(import.meta.glob("../brand/generated/*.svg",
 
 - **Change one thing**: set any `--ui-*` variable in the app's own CSS after the import (`:root:root` for the colour and
   font roles, `:root` for the rest).
+- **With Vuetify**: this file colours the library's components. Vuetify's own (bar, drawer, buttons, fields) read the
+  Vuetify theme, so give the theme the kit's colours from `brand/generated/tokens.json`, as this site does
+  ([demo/vuetifyTheme.ts](../demo/vuetifyTheme.ts)). Do not import `vuetify.css` too.
 - An app without a kit imports nothing new and looks as before.
 
 Why the mapping is a CSS file here and not a Brandforge export: the `--ui-*` names belong to this library and change

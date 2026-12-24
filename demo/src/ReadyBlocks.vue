@@ -49,7 +49,7 @@ function refresh(): void {
   gap: 0.75rem;
   min-width: 0;
   padding: 1.25rem;
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border: 1px solid var(--ui-card-border, currentColor);
   border-radius: 12px;
 }
 .tile h3 {

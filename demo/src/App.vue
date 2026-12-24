@@ -135,6 +135,17 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 </template>
 
 <style>
+/* The kit's fonts in Vuetify's own type, its link colour on plain links, and one quiet card border. */
+:root {
+  --v-font-body: var(--ui-font-body);
+  --v-font-heading: var(--ui-font-display);
+}
+:where(a) {
+  color: var(--ui-primary-text);
+}
+.v-card--variant-outlined {
+  border-color: var(--ui-card-border);
+}
 /* Plain buttons in the examples stand for the app's own: give them a visible shape in both themes. Every button with a
    library class (`ui-…`) keeps its own box: naming them one by one left about forty of them with this margin, padding
    and border. Plain buttons in a library row keep theirs too. The copy button of a code sample (.code-block) is the

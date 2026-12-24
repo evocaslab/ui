@@ -76,6 +76,10 @@ const steps: { file: string; title: string; text: string; part: Component }[] = 
       others are used when present. Check its contrast in a test, which names every failing pair:
     </p>
     <CodeBlock :code="testCode" label="contrast test" />
+    <p class="mb-2">
+      This site does the same. Its Vuetify parts (bar, drawer, fields) read the Vuetify theme, so the theme takes the kit's
+      colours from <code>brand/generated/tokens.json</code> too.
+    </p>
     <p>
       A Vuetify app that keeps its colours in the Vuetify theme imports <code>@evocaslab/ui/vuetify.css</code> instead.
     </p>
@@ -139,8 +143,11 @@ const steps: { file: string; title: string; text: string; part: Component }[] = 
 .step {
   min-width: 0;
   padding: 1rem;
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border: 1px solid var(--ui-card-border, currentColor);
   border-radius: 12px;
+}
+.step h3 {
+  margin: 0 0 0.5rem;
 }
 .live {
   margin-bottom: 0.75rem;

@@ -9,6 +9,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Fixed
 
 - A danger `UiActionButton` or `UiIconButton` without `--ui-danger` is readable in the dark theme.
+- Docs site: it wears the library's own brand kit, card borders are quiet in the dark theme, and the copy button no
+  longer covers code.
 - `UiDateTimeField` in split mode passes `readonly` to both the date and the time input; an explicit `readonly`
   left them editable.
 - The installed package carries `docs/usage.md` and `docs/entry-points.md`, which the README links to.

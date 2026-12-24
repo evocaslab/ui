@@ -7,6 +7,7 @@ import { createMemoryHistory } from "vue-router";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { demoKits, scopedKitCss } from "../demo/brandKits";
+import { siteThemes } from "../demo/vuetifyTheme";
 import App from "../demo/src/App.vue";
 import { createDemoRouter } from "../demo/src/router";
 import { brandContrastProblems } from "../src/testing";
@@ -19,6 +20,22 @@ const bridge = readFileSync(resolve(process.cwd(), "src/brandforge.css"), "utf8"
 describe("demo brand kits", () => {
   it("shows kits that pass the contrast check", () => {
     expect(brandContrastProblems(demoKits[1].tokens, bridge)).toEqual([]);
+  });
+
+  it("gives a box no role of the page's own kit", () => {
+    const css = scopedKitCss(demoKits[1].tokens, ".box");
+    const roles = [...bridge.matchAll(/var\((--(?:color|font)-[a-z-]+)/g)].map((match) => match[1] ?? "");
+    for (const role of new Set(roles)) if (!["--color-paper", "--color-ink", "--color-primary", "--color-on-primary"].includes(role)) expect(css).toContain(`${role}: initial;`);
+    expect(css.indexOf("initial;")).toBeLessThan(css.indexOf("--color-paper:"));
+  });
+
+  it("wears the library's own kit by the two documented imports, in order", () => {
+    const main = readFileSync(resolve(process.cwd(), "demo/src/main.ts"), "utf8");
+    const tokens = main.indexOf('brand/generated/tokens.css"');
+    expect(tokens).toBeGreaterThan(-1);
+    expect(main.indexOf('src/brandforge.css"')).toBeGreaterThan(tokens);
+    expect(siteThemes.dark.colors["primary"]).toBe("#FFB43A");
+    expect(siteThemes.light.colors["primary"]).toBe("#A85F00");
   });
 
   it("moves a kit from :root into one box, keeping the theme on the root", () => {
