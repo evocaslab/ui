@@ -11,7 +11,8 @@ import UiActionButton from "./UiActionButton.vue";
 
 /**
  * A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar with Save and
- * Cancel (labels from `uiPageConfigKey`; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules`
+ * Cancel (labels from `uiPageConfigKey`, or `save-label` and `cancel-label` for a form that says something else, such as
+ * "Create account"; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules`
  * of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets
  * the focus; else `submit` (the form is not sent to the server). While `busy` the fields are disabled, the form is
  * `aria-busy` and Save says Saving. `save-error` is shown as an alert over the bar.
@@ -33,6 +34,8 @@ const props = defineProps<
     saveError?: string | undefined;
     model?: unknown;
     noCancel?: boolean | undefined;
+    saveLabel?: string | undefined;
+    cancelLabel?: string | undefined;
   }
 >();
 const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: []; submit: []; cancel: [] }>();
@@ -133,10 +136,10 @@ defineExpose({ saved: () => guard?.rebase(), focusInvalid });
         <slot name="actions-bar" :busy="busy === true">
           <span v-if="guard !== undefined" class="ui-page__unsaved" role="status">{{ guard.dirty.value ? text.unsaved : "" }}</span>
           <slot v-if="noCancel !== true" name="cancel" :busy="busy === true" :cancel="cancel">
-            <UiActionButton :disabled="busy === true" :on-click="cancel">{{ text.cancel }}</UiActionButton>
+            <UiActionButton :disabled="busy === true" :on-click="cancel">{{ cancelLabel ?? text.cancel }}</UiActionButton>
           </slot>
           <slot name="save" :busy="busy === true">
-            <UiActionButton type="submit" variant="primary" :busy="busy === true">{{ busy === true ? text.saving : text.save }}</UiActionButton>
+            <UiActionButton type="submit" variant="primary" :busy="busy === true">{{ busy === true ? text.saving : (saveLabel ?? text.save) }}</UiActionButton>
           </slot>
         </slot>
       </div>

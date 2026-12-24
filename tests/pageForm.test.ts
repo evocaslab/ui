@@ -29,6 +29,12 @@ describe("UiPageForm actions", () => {
     expect(await clean()).toEqual([]);
   });
 
+  it("takes other labels", () => {
+    const page = mount({ saveLabel: "Create account", cancelLabel: "Back" });
+    expect(button(page, "Create account")?.attributes("type")).toBe("submit");
+    expect(button(page, "Back")).toBeDefined();
+  });
+
   it("drops Cancel with noCancel", () => {
     expect(button(mount({ noCancel: true }), "Cancel")).toBeUndefined();
   });

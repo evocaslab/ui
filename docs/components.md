@@ -605,7 +605,7 @@ Slots: `default`, `aside`
 
 ### UiPageForm
 
-A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar with Save and Cancel (labels from `uiPageConfigKey`; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules` of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets the focus; else `submit` (the form is not sent to the server). While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving. `save-error` is shown as an alert over the bar. Unsaved changes: pass `model` (the values the form edits; decided when the page is created) and the page asks before a route change, a tab close or Cancel while they differ. The clean state is taken when `status` turns `ready` and when a save ends (`busy` back to false with no `save-error` and no invalid field); `saved()` (exposed) takes it at once, for a page that leaves in the same tick. The question is `DiscardDialog`, which needs Vuetify: without it fill the `discard` slot ({ guard }). Replace the buttons with `save` ({ busy }), `cancel` ({ busy, cancel }) or the whole bar with `actions-bar` ({ busy }). The header's own `actions` slot is separate. Other slots: `footer`, `link`, `loading`, `empty`, `error`, `gone`.
+A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar with Save and Cancel (labels from `uiPageConfigKey`, or `save-label` and `cancel-label` for a form that says something else, such as "Create account"; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules` of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets the focus; else `submit` (the form is not sent to the server). While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving. `save-error` is shown as an alert over the bar. Unsaved changes: pass `model` (the values the form edits; decided when the page is created) and the page asks before a route change, a tab close or Cancel while they differ. The clean state is taken when `status` turns `ready` and when a save ends (`busy` back to false with no `save-error` and no invalid field); `saved()` (exposed) takes it at once, for a page that leaves in the same tick. The question is `DiscardDialog`, which needs Vuetify: without it fill the `discard` slot ({ guard }). Replace the buttons with `save` ({ busy }), `cancel` ({ busy, cancel }) or the whole bar with `actions-bar` ({ busy }). The header's own `actions` slot is separate. Other slots: `footer`, `link`, `loading`, `empty`, `error`, `gone`.
 
 Usage: `<UiPageForm>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
@@ -648,6 +648,8 @@ Rejected alternatives:
 | `save-error` | `string \| undefined` |  |  |
 | `model` | `unknown` |  |  |
 | `no-cancel` | `boolean \| undefined` | `false` |  |
+| `save-label` | `string \| undefined` |  |  |
+| `cancel-label` | `string \| undefined` |  |  |
 
 Events: `navigate`, `retry`, `submit`, `cancel`
 
