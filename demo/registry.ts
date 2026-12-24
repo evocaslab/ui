@@ -1326,11 +1326,11 @@ const entries: readonly DemoPage[] = [
     summary: "A notice with a tone and its icon, a title, an action, retry and an optional dismissal that is remembered between visits.",
     exports: ["UiBanner"],
     examples: ["BannerExample.vue"],
-    states: ["info", "success", "warning", "error", "dismissible"],
+    states: ["info", "success", "warning", "error", "retry", "dismissible"],
     keyboard: ["Tab reaches the action, Try again and the Dismiss button; Enter or Space presses them."],
     a11y: [
       "Info and success are role=status, warning and error are role=alert, so the text is announced when it appears.",
-      "The tone icon is decorative and differs in shape, so the tone does not rest on colour alone.",
+      "The tone icon is decorative and differs in shape, so the tone does not rest on colour alone; the icon prop or slot replaces it.",
       "Dismiss is a real button of at least 44 px; its text is the shell text bannerDismiss. A remembered dismissal needs persistKey; a new key shows the banner again.",
     ],
   },

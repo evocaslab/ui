@@ -55,8 +55,8 @@ function submit(): void {
     :busy="busy"
     :valid="valid"
     :error="error"
-    icon="security"
-    submit-icon="confirm"
+    :icon="icons.shieldKey"
+    :submit-icon="icons.confirm"
     @update:model-value="onUpdate"
     @submit="submit"
   >

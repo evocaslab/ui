@@ -29,7 +29,7 @@ const groups = computed(() => groupPages(shown.value));
       </p>
       <p class="hero__links">
         <RouterLink to="/getting-started" class="cta cta--primary">Getting started</RouterLink>
-        <RouterLink to="/use-your-brand" class="cta">Use your brand</RouterLink>
+        <RouterLink to="/brand-kits" class="cta">Use your brand</RouterLink>
         <a :href="docsRoot" class="link">All evocaslab docs</a>
       </p>
     </div>

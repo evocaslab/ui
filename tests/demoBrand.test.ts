@@ -16,7 +16,7 @@ import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
 
 afterEach(cleanup);
 
-const bridge = readFileSync(resolve(process.cwd(), "src/brandforge.css"), "utf8");
+const bridge = readFileSync(resolve(process.cwd(), "src/brand.css"), "utf8");
 
 describe("demo brand kits", () => {
   it("shows kits that pass the contrast check", () => {
@@ -34,7 +34,7 @@ describe("demo brand kits", () => {
     const main = readFileSync(resolve(process.cwd(), "demo/src/main.ts"), "utf8");
     const tokens = main.indexOf('brand/generated/tokens.css"');
     expect(tokens).toBeGreaterThan(-1);
-    expect(main.indexOf('src/brandforge.css"')).toBeGreaterThan(tokens);
+    expect(main.indexOf('src/brand.css"')).toBeGreaterThan(tokens);
     expect(main).toContain("brandVuetifyThemes(kitTokens)");
     expect(brandVuetifyThemes(kitTokens)["dark"]?.colors["primary"]).toBe("#FFB43A");
   });
@@ -48,15 +48,15 @@ describe("demo brand kits", () => {
 
   it("switches the box between the two kits", async () => {
     const router = createDemoRouter(createMemoryHistory());
-    await router.push("/use-your-brand");
+    await router.push("/brand-kits");
     await router.isReady();
     const wrapper = mountAttached(App, { global: { plugins: [router, vuetify()] } });
     await flushPromises();
     const preview = wrapper.get("[data-testid=brand-preview]");
-    expect(preview.get(".ui-brand__name").text()).toBe("ui");
-    await wrapper.get("input[type=radio][value=harbor]").setValue(true);
+    expect(preview.get(".ui-brand__name").text()).toBe("Amber Studio");
+    await wrapper.get("input[type=radio][value=fjord]").setValue(true);
     await flushPromises();
-    expect(wrapper.get("[data-testid=brand-preview] .ui-brand__name").text()).toBe("Harbor");
+    expect(wrapper.get("[data-testid=brand-preview] .ui-brand__name").text()).toBe("Fjord Teal");
     const words = wrapper.get("main").text();
     expect(words).not.toContain("Every block");
     expect(words).toContain("brandVuetifyThemes(tokens)");

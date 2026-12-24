@@ -4220,14 +4220,18 @@ Keyboard:
 Accessibility:
 
 - Info and success are role=status, warning and error are role=alert, so the text is announced when it appears.
-- The tone icon is decorative and differs in shape, so the tone does not rest on colour alone.
+- The tone icon is decorative and differs in shape, so the tone does not rest on colour alone; the icon prop or slot replaces it.
 - Dismiss is a real button of at least 44 px; its text is the shell text bannerDismiss. A remembered dismissal needs persistKey; a new key shows the banner again.
 
 `demo/examples/BannerExample.vue`
 
 ```vue
 <script setup lang="ts">
+import { ref } from "vue";
+
 import { UiBanner } from "@evocaslab/ui";
+
+const retries = ref(0);
 </script>
 
 <template>
@@ -4239,8 +4243,11 @@ import { UiBanner } from "@evocaslab/ui";
       Some pages may look wrong.
       <template #action><a href="https://example.com/browsers">Update</a></template>
     </UiBanner>
-    <UiBanner data-demo-state="success" tone="success">The report was saved.</UiBanner>
-    <UiBanner data-demo-state="error" tone="error" retry dismissible>The last save failed. Your changes are kept on this page.</UiBanner>
+    <UiBanner data-demo-state="success" tone="success" title="Saved" dismissible>All changes are synced with the server.</UiBanner>
+    <UiBanner data-demo-state="error" tone="error" dismissible>The last save failed. Your changes are kept on this page.</UiBanner>
+    <UiBanner data-demo-state="retry" tone="error" retry @retry="retries += 1">
+      Could not load recent activity.{{ retries > 0 ? ` Retried ${retries} time${retries === 1 ? "" : "s"}.` : "" }}
+    </UiBanner>
     <UiBanner icon="none">A plain notice with no icon.</UiBanner>
     <UiBanner data-demo-state="dismissible" persist-key="demo-dismissible" dismissible>
       Dismiss this notice; it stays dismissed on the next visit.

@@ -199,7 +199,7 @@ library. The components take the kit's colours and fonts, light and dark, follow
 
 ```ts
 import "../brand/generated/tokens.css";
-import "@evocaslab/ui/brandforge.css"; // after it, and after tokens.css or base.css if the app imports them
+import "@evocaslab/ui/brand.css"; // after it, and after tokens.css or base.css if the app imports them
 ```
 
 For `UiBrand` to draw the mark without a `logo` slot, provide the kit's pictures once:
@@ -220,7 +220,7 @@ app.provide(uiBrandKitKey, brandKit(import.meta.glob("../brand/generated/*.svg",
   ```ts
   import { brandContrastProblems } from "@evocaslab/ui/testing";
 
-  expect(brandContrastProblems(read("brand/generated/tokens.css"), read("node_modules/@evocaslab/ui/src/brandforge.css"))).toEqual([]);
+  expect(brandContrastProblems(read("brand/generated/tokens.css"), read("node_modules/@evocaslab/ui/src/brand.css"))).toEqual([]);
   ```
 
 - **Change one thing**: set any `--ui-*` variable in the app's own CSS after the import (`:root:root` for the colour and
@@ -256,7 +256,7 @@ import "@evocaslab/ui/vuetify.css";
 
 The components then take the theme's colours, light and dark, themed subtrees and overlays included. To change one
 variable, set it on `.v-application` (a rule on `:root` alone does not reach elements that carry a theme). Fonts and
-radii stay as they were. An app uses this or `brandforge.css`: with both, the Vuetify theme wins for the colours, so put
+radii stay as they were. An app uses this or `brand.css`: with both, the Vuetify theme wins for the colours, so put
 the kit's colours into the theme.
 
 ## Icons by meaning

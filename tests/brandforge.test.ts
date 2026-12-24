@@ -1,4 +1,4 @@
-// A Brandforge kit on the components: `brandforge.css` maps the kit's roles, `brandContrastProblems` names every pair
+// A Brandforge kit on the components: `brand.css` maps the kit's roles, `brandContrastProblems` names every pair
 // that fails, and `UiBrand` draws the kit's mark. The fixtures are made-up kits of three shapes: many roles, the four
 // required ones plus a few, and a primary too light to draw with.
 import { readdirSync, readFileSync } from "node:fs";
@@ -10,7 +10,7 @@ import { brandKit, brandVuetifyThemes, UiBrand, uiBrandKitKey } from "../src";
 import { brandContrastProblems } from "../src/testing";
 
 const read = (path: string): string => readFileSync(resolve(process.cwd(), path), "utf8");
-const bridge = read("src/brandforge.css");
+const bridge = read("src/brand.css");
 
 type Roles = Record<string, string>;
 
@@ -67,7 +67,7 @@ describe("brandContrastProblems", () => {
   });
 });
 
-describe("brandforge.css", () => {
+describe("brand.css", () => {
   it("maps every semantic colour and font of tokens.css", () => {
     const roles = ["paper", "surface", "surface-sunken", "ink", "muted", "border-strong", "primary", "on-primary", "primary-text", "focus", "danger", "font-display", "font-body"];
     for (const role of roles) expect(bridge, role).toMatch(new RegExp(`--ui-${role}: var\\(--(color|font)-`));

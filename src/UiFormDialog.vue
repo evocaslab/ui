@@ -66,7 +66,7 @@ function onKeydown(event: KeyboardEvent): void {
   <MovableDialog :model-value="open" :name="name" max-width="560" :persistent="busy || guard !== undefined" @update:model-value="onUpdate" @after-enter="focusFirstField(formEl?.$el)">
     <v-form ref="formEl" class="h-100" @submit.prevent="submit" @keydown="onKeydown">
       <v-card class="h-100" data-testid="form-dialog">
-        <DialogTitle :unsaved="guard?.dirty.value ?? false" :subtitle="subtitle" :icon="icon ?? 'edit'">{{ title }}</DialogTitle>
+        <DialogTitle :unsaved="guard?.dirty.value ?? false" :subtitle="subtitle" :icon="icon ?? icons.edit">{{ title }}</DialogTitle>
         <v-card-text>
           <p v-if="intro" class="mb-3">{{ intro }}</p>
           <slot />
@@ -77,7 +77,7 @@ function onKeydown(event: KeyboardEvent): void {
           <v-spacer />
           <slot name="alt" />
           <v-btn :disabled="busy" data-testid="form-cancel" @click="close()">{{ text.cancel }}</v-btn>
-          <v-btn type="submit" color="primary" variant="flat" :prepend-icon="draw(submitIcon ?? 'confirm')" :disabled="!valid" :loading="busy" data-testid="form-submit">{{ submitLabel }}</v-btn>
+          <v-btn type="submit" color="primary" variant="flat" :prepend-icon="draw(submitIcon ?? icons.confirm)" :disabled="!valid" :loading="busy" data-testid="form-submit">{{ submitLabel }}</v-btn>
         </v-card-actions>
         <DiscardDialog v-if="guard !== undefined" :guard="guard" />
       </v-card>

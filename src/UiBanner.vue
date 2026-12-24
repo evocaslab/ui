@@ -10,7 +10,8 @@ import { useShellText } from "./shell/shellText";
 
 /**
  * A notice with a tone (info, success, warning, error), the icon of that tone, an optional title, text in the default
- * slot and an action in the `action` slot. `icon` swaps the icon (a meaning or an SVG path), `icon="none"` drops it.
+ * slot and an action in the `action` slot. `icon` swaps the icon (a meaning or an SVG path), `icon="none"` drops it, the `icon` slot
+ * draws your own.
  * `retry` adds a "Try again" button that emits `retry`; the banner stays. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage
  * (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again.
  * `expires` (an ISO date) hides it from that moment on. Info and success are `role="status"`, warning and error are
@@ -58,14 +59,18 @@ function dismiss(event: Event): void {
 <template>
   <div class="ui-banner-region" :role="polite ? 'status' : 'alert'">
     <div v-if="!dismissed && !expired" v-bind="$attrs" :class="['ui-banner', `ui-banner--${tone}`]">
-      <svg v-if="path !== ''" class="ui-banner__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="path" /></svg>
+      <span v-if="path !== ''" class="ui-banner__icon" aria-hidden="true">
+        <slot name="icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="path" /></svg>
+        </slot>
+      </span>
       <div class="ui-banner__body">
         <strong v-if="title !== undefined" class="ui-banner__title">{{ title }}</strong>
         <span class="ui-banner__text"><slot /></span>
       </div>
       <div class="ui-banner__actions">
         <slot name="action" />
-        <button v-if="retry" type="button" class="ui-btn" @click="emit('retry')">{{ text.retry }}</button>
+        <button v-if="retry" type="button" class="ui-btn" data-testid="banner-retry" @click="emit('retry')">{{ text.retry }}</button>
         <button v-if="dismissible" type="button" class="ui-btn" @click="dismiss">{{ text.bannerDismiss }}</button>
       </div>
     </div>

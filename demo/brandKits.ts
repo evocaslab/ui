@@ -1,8 +1,9 @@
 // The two kits of the "Use your brand" page, in the shape Brandforge writes them, and the scoping that lets one page
-// show either inside one box: this library's own kit (brand/generated) and a made-up one.
+// show either inside one box: Amber Studio (this library's own kit, brand/generated)
+// and Fjord Teal, a second made-up one.
 import type { UiBrandKit } from "../src/brandKit";
 
-import bridge from "../src/brandforge.css?raw";
+import bridge from "../src/brand.css?raw";
 import ownTokens from "../brand/generated/tokens.css?raw";
 import ownMarkDark from "../brand/generated/mark-dark.svg?raw";
 import ownMark from "../brand/generated/favicon.svg?raw";
@@ -17,46 +18,55 @@ export interface DemoKit {
 
 const picture = (svg: string): string => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 
-const HARBOR_DARK = `color-scheme: dark;
-  --color-paper: #0E1B1E;
-  --color-surface: #15282C;
-  --color-ink: #E4F1F0;
-  --color-secondary: #9DBBBA;
-  --color-primary: #5FD0C5;
-  --color-on-primary: #05201D;`;
+const FJORD_DARK = `color-scheme: dark;
+  --color-paper: #0D1518;
+  --color-surface: #152227;
+  --color-surface-sunken: #1F3239;
+  --color-ink: #E6F1F4;
+  --color-muted: #A3BAC2;
+  --color-border-strong: #73919C;
+  --color-primary: #5DD6DF;
+  --color-on-primary: #05272A;
+  --color-primary-text: #8FE5EB;
+  --color-focus: #E6F1F4;`;
 
-const HARBOR_TOKENS = `:root {
+const FJORD_TOKENS = `:root {
   color-scheme: light;
-  --color-paper: #F2F7F6;
+  --color-paper: #F3F7F8;
   --color-surface: #FFFFFF;
-  --color-ink: #10272B;
-  --color-secondary: #47686B;
-  --color-primary: #0B6E69;
+  --color-surface-sunken: #DCE7EA;
+  --color-ink: #102026;
+  --color-muted: #455C66;
+  --color-border-strong: #5E7984;
+  --color-primary: #0B6E75;
   --color-on-primary: #FFFFFF;
-  --font-body: Georgia, "Times New Roman", serif;
+  --color-primary-text: #08575D;
+  --color-focus: #0B242B;
+  --font-display: Inter, system-ui, sans-serif;
+  --font-body: Inter, system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-  ${HARBOR_DARK}
+  ${FJORD_DARK}
   }
 }
 :root[data-theme="dark"] {
-  ${HARBOR_DARK}
+  ${FJORD_DARK}
 }
 `;
 
-const wave = (tile: string, line: string): string =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="60" fill="${tile}"/><path d="M18 68q21-30 42 0t42 0" fill="none" stroke="${line}" stroke-width="12" stroke-linecap="round"/></svg>`;
+const ring = (tile: string, line: string): string =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="${tile}"/><circle cx="12" cy="12" r="6" fill="none" stroke="${line}" stroke-width="3"/></svg>`;
 
 export const demoKits: readonly [DemoKit, DemoKit] = [
-  { id: "ui", name: "ui", tokens: ownTokens, kit: { mark: picture(ownMark), markDark: picture(ownMarkDark) } },
-  { id: "harbor", name: "Harbor", tokens: HARBOR_TOKENS, kit: { mark: picture(wave("#0B6E69", "#FFFFFF")), markDark: picture(wave("#5FD0C5", "#05201D")) } },
+  { id: "amber", name: "Amber Studio", tokens: ownTokens, kit: { mark: picture(ownMark), markDark: picture(ownMarkDark) } },
+  { id: "fjord", name: "Fjord Teal", tokens: FJORD_TOKENS, kit: { mark: picture(ring("#0B6E75", "#FFFFFF")), markDark: picture(ring("#5DD6DF", "#05272A")) } },
 ];
 
 /** The bridge's text, as an app would import it. */
 export const bridgeCss: string = bridge;
 
-/** The variables `brandforge.css` reads when a kit has them. */
+/** The variables `brand.css` reads when a kit has them. */
 const OPTIONAL_ROLES = [
   "color-surface",
   "color-surface-sunken",

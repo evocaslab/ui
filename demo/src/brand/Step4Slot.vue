@@ -5,6 +5,6 @@ import { UiBanner } from "@evocaslab/ui";
 <template>
   <UiBanner tone="success">
     The report was saved.
-    <template #action><a href="#/use-your-brand">Open the report</a></template>
+    <template #action><a href="#/brand-kits">Open the report</a></template>
   </UiBanner>
 </template>

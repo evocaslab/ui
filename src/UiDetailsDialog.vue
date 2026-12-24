@@ -30,7 +30,7 @@ const linkable = (href: string): boolean => !external(href) || SAFE_SCHEME.test(
 <template>
   <MovableDialog v-model="open" name="details" max-width="600">
     <v-card data-testid="details-dialog">
-      <DialogTitle :subtitle="subtitle" :icon="icon ?? 'info'">{{ title }}</DialogTitle>
+      <DialogTitle :subtitle="subtitle" :icon="icon ?? icons.info">{{ title }}</DialogTitle>
       <v-card-text>
         <slot name="extra" />
         <section v-for="section in sections" :key="section.key" class="ui-details__section" :aria-labelledby="`ui-details-${section.key}`" :data-testid="`details-${section.key}`">

@@ -112,7 +112,7 @@ const summary = computed(() => {
 <template>
   <MovableDialog v-model="open" :name="name" max-width="640" :persistent="busy">
     <v-card data-testid="import-dialog">
-      <DialogTitle :on-close="() => { if (!busy) open = false; }" icon="upload">{{ title }}</DialogTitle>
+      <DialogTitle :on-close="() => { if (!busy) open = false; }" :icon="icons.upload">{{ title }}</DialogTitle>
       <v-card-text>
         <div v-if="$slots['help']" class="mb-3" data-testid="import-help"><slot name="help" /></div>
         <UiFileInput :label="text.importFile" compact :accept="accept" :disabled="busy" @add="pick" />
@@ -131,7 +131,7 @@ const summary = computed(() => {
       <v-card-actions class="ui-dialog-actions ui-dialog-actions--compact">
         <v-spacer />
         <v-btn :disabled="busy" data-testid="import-cancel" @click="open = false">{{ text.cancel }}</v-btn>
-        <v-btn color="primary" variant="flat" :prepend-icon="draw('upload')" :disabled="!clean" :loading="importing" data-testid="import-run" @click="run">{{ text.importAction }}</v-btn>
+        <v-btn color="primary" variant="flat" :prepend-icon="draw(icons.upload)" :disabled="!clean" :loading="importing" data-testid="import-run" @click="run">{{ text.importAction }}</v-btn>
       </v-card-actions>
     </v-card>
   </MovableDialog>

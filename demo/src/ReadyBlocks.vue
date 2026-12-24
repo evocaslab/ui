@@ -24,7 +24,7 @@ function refresh(): void {
       <h3 class="text-title-medium">Numbers and actions</h3>
       <div class="stats">
         <UiStatCard label="Open orders" :value="12" note="since Monday" />
-        <UiStatCard label="Revenue" value="4 210 €" />
+        <UiStatCard label="Revenue" value="4 210 €" />
       </div>
       <div class="buttons">
         <UiActionButton icon="add" variant="primary">New order</UiActionButton>

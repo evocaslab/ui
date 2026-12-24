@@ -219,6 +219,17 @@ describe("docs site shell", () => {
     expect((await axe.run(wrapper.get("main").element, axeOptions)).violations).toEqual([]);
   });
 
+  it("opens the brand kits guide with a live kit and theme switch", async () => {
+    const { router, wrapper } = await open("/brand-kits");
+    expect(router.currentRoute.value.meta.title).toBe("Use your brand");
+    expect(wrapper.get("main h1").text()).toBe("Use your brand");
+    // The page follows the header's theme switch, so it has no light/dark buttons of its own.
+    await wrapper.get("[data-testid=kit-fjord]").setValue(true);
+    await flushPromises();
+    expect(wrapper.find("[data-kit=fjord]").exists()).toBe(true);
+    expect((await axe.run(wrapper.get("main").element, axeOptions)).violations).toEqual([]);
+  });
+
   it("offers a skip link that moves focus to the page content", async () => {
     const { wrapper } = await open("/collapsible");
     await wrapper.get("a.skip-link").trigger("click");

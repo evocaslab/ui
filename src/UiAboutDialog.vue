@@ -52,7 +52,7 @@ function focusClose(): void {
 <template>
   <MovableDialog v-model="open" name="about" :expandable="false" max-width="520" @after-enter="focusClose">
     <v-card data-testid="about-dialog">
-      <DialogTitle :icon="icon ?? 'info'" icon-color="info">
+      <DialogTitle :icon="icon ?? icons.info" icon-color="info">
         <slot name="title">{{ title ?? text.aboutTitle }}</slot>
       </DialogTitle>
       <v-card-text>

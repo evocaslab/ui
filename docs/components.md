@@ -4483,7 +4483,7 @@ A notice with a tone and its icon, a title, an action, retry and an optional dis
 
 ### UiBanner
 
-A notice with a tone (info, success, warning, error), the icon of that tone, an optional title, text in the default slot and an action in the `action` slot. `icon` swaps the icon (a meaning or an SVG path), `icon="none"` drops it. `retry` adds a "Try again" button that emits `retry`; the banner stays. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info and success are `role="status"`, warning and error are `role="alert"`. The button texts come from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a banner that appears later is announced (some screen readers skip a region inserted with its text).
+A notice with a tone (info, success, warning, error), the icon of that tone, an optional title, text in the default slot and an action in the `action` slot. `icon` swaps the icon (a meaning or an SVG path), `icon="none"` drops it, the `icon` slot draws your own. `retry` adds a "Try again" button that emits `retry`; the banner stays. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info and success are `role="status"`, warning and error are `role="alert"`. The button texts come from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a banner that appears later is announced (some screen readers skip a region inserted with its text).
 
 Usage: `<UiBanner>` (demo page: [UiBanner](examples.md#uibanner)).
 
@@ -4525,7 +4525,7 @@ Rejected alternatives:
 
 Events: `dismiss`, `retry`
 
-Slots: `default`, `action`
+Slots: `icon`, `default`, `action`
 
 Keyboard:
 
@@ -4534,7 +4534,7 @@ Keyboard:
 Accessibility:
 
 - Info and success are role=status, warning and error are role=alert, so the text is announced when it appears.
-- The tone icon is decorative and differs in shape, so the tone does not rest on colour alone.
+- The tone icon is decorative and differs in shape, so the tone does not rest on colour alone; the icon prop or slot replaces it.
 - Dismiss is a real button of at least 44 px; its text is the shell text bannerDismiss. A remembered dismissal needs persistKey; a new key shows the banner again.
 
 ## UiStaleTabNotice

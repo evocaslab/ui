@@ -1,4 +1,4 @@
-// Checks a Brandforge kit as the kit's components will paint it: the mapping is read from `brandforge.css` itself, so
+// Checks a Brandforge kit as the kit's components will paint it: the mapping is read from `brand.css` itself, so
 // the check and the look cannot drift.
 
 import { AA_TEXT, contrastRatio, UI_CONTRAST_DEFAULT } from "../theme/themeColors";
@@ -90,7 +90,7 @@ const toHex = (rgb: Rgb): string => `#${rgb.map((part) => part.toString(16).padS
 
 /**
  * Every pair of a Brandforge kit that fails WCAG AA where the components use it, light and dark; an empty list is a
- * pass. `tokensCss` is the app's `brand/generated/tokens.css`, `bridgeCss` the text of `@evocaslab/ui/brandforge.css`.
+ * pass. `tokensCss` is the app's `brand/generated/tokens.css`, `bridgeCss` the text of `@evocaslab/ui/brand.css`.
  * A missing or unreadable colour is a problem too, so nothing passes unchecked. In a test:
  * `expect(brandContrastProblems(read("brand/generated/tokens.css"), read(bridgePath))).toEqual([])`.
  */

@@ -1,5 +1,5 @@
 // Vuetify's theme colours from a Brandforge kit, for the parts Vuetify draws (dialogs, buttons, fields, bars):
-// `brandforge.css` colours the library's own blocks, Vuetify reads its theme.
+// `brand.css` colours the library's own blocks, Vuetify reads its theme.
 
 interface KitColour {
   readonly $value: { readonly hex: string };
@@ -24,7 +24,7 @@ const ROLES: readonly (readonly [string, ...string[]])[] = [
   ["on-background", "ink"],
   ["on-surface", "ink"],
   ["primary", "primary"],
-  // The same fallback as `brandforge.css`.
+  // The same fallback as `brand.css`.
   ["on-primary", "on-primary", "paper"],
   ["error", "danger", "error"],
   ["success", "success"],

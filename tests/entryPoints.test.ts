@@ -64,7 +64,7 @@ const ENTRIES: Entry[] = [
   { name: "tokens.css", file: "src/tokens.css", packages: [], forbidden: ["src/"] },
   { name: "tokens.json", file: "src/tokens.json", packages: [], forbidden: ["src/"] },
   // The Brandforge bridge is one file over the app's own tokens.
-  { name: "brandforge.css", file: "src/brandforge.css", packages: [], forbidden: ["src/Ui", "src/static/", "src/index.ts", "src/chart/"] },
+  { name: "brand.css", file: "src/brand.css", packages: [], forbidden: ["src/Ui", "src/static/", "src/index.ts", "src/chart/"] },
   { name: "vuetify.css", file: "src/vuetify.css", packages: [], forbidden: ["src/Ui", "src/static/", "src/index.ts", "src/chart/"] },
   // base.css depends on tokens and on nothing else.
   { name: "base.css", file: "src/base.css", packages: [], forbidden: ["src/static/", "src/Ui", "src/index.ts", "src/chart/", "src/focus.css"] },

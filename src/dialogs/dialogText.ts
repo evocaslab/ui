@@ -23,6 +23,12 @@ export interface DialogIcons {
   close: string;
   discardWarning: string;
   discard: string;
+  edit: string;
+  confirm: string;
+  info: string;
+  upload: string;
+  shieldKey: string;
+  bookmarks: string;
 }
 
 export interface DialogConfig {
@@ -52,6 +58,12 @@ export const DEFAULT_ICONS: DialogIcons = {
   close: "close",
   discardWarning: "warning",
   discard: "delete",
+  edit: "edit",
+  confirm: "confirm",
+  info: "info",
+  upload: "upload",
+  shieldKey: "security",
+  bookmarks: "bookmark",
 };
 
 export const DEFAULT_STORAGE_PREFIX = "ui.dialog.fullscreen.";

@@ -7,7 +7,7 @@ const read = (path: string): string => readFileSync(resolve(process.cwd(), path)
 const css = read("src/vuetify.css").replaceAll(/\/\*[\s\S]*?\*\//g, "");
 const declarations = [...css.matchAll(/(--ui-[\w-]+):\s*([^;]+);/g)].map((match) => [match[1] ?? "", match[2] ?? ""] as const);
 const sources = readdirSync(resolve(process.cwd(), "src"), { recursive: true, encoding: "utf8" })
-  .filter((file) => /\.(css|vue|ts)$/.test(file) && !["vuetify.css", "brandforge.css"].includes(file))
+  .filter((file) => /\.(css|vue|ts)$/.test(file) && !["vuetify.css", "brand.css"].includes(file))
   .map((file) => read(`src/${file}`))
   .join("\n");
 

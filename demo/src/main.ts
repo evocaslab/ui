@@ -8,7 +8,7 @@ import * as directives from "vuetify/directives";
 import "vuetify/styles";
 // The site wears this library's own kit, by the two imports "Use your brand" documents.
 import "../../brand/generated/tokens.css";
-import "../../src/brandforge.css";
+import "../../src/brand.css";
 
 import { brandVuetifyThemes } from "../../src/brandVuetify";
 import kitTokens from "../../brand/generated/tokens.json";

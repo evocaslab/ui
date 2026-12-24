@@ -20,7 +20,7 @@ const css = computed(() => scopedKitCss(kit.value.tokens, ".brand-preview"));
 const groupId = useId();
 
 const importCode = `import "../brand/generated/tokens.css";
-import "@evocaslab/ui/brandforge.css";`;
+import "@evocaslab/ui/brand.css";`;
 const markCode = `import { brandKit, uiBrandKitKey } from "@evocaslab/ui";
 
 app.provide(uiBrandKitKey, brandKit(import.meta.glob("../brand/generated/*.svg", { eager: true, query: "?url", import: "default" })));`;
@@ -34,9 +34,14 @@ createVuetify({ theme: { themes: brandVuetifyThemes(tokens) } });
 // In the root component: the kit's CSS and UiBrand follow data-theme, so keep it with Vuetify's theme.
 const theme = useTheme();
 watch(() => theme.global.current.value.dark, (dark) => (document.documentElement.dataset.theme = dark ? "dark" : "light"), { immediate: true });`;
+const logoCode = `<UiBrand name="Fjord Teal" tagline="Operations">
+  <template #logo>
+    <img src="/brand/logo.svg" alt="" />
+  </template>
+</UiBrand>`;
 const testCode = `import { brandContrastProblems } from "@evocaslab/ui/testing";
 
-expect(brandContrastProblems(read("brand/generated/tokens.css"), read("node_modules/@evocaslab/ui/src/brandforge.css"))).toEqual([]);`;
+expect(brandContrastProblems(read("brand/generated/tokens.css"), read("node_modules/@evocaslab/ui/src/brand.css"))).toEqual([]);`;
 
 // The steps' code is the source of the component that runs beside it, so the two cannot drift.
 const sources = import.meta.glob<string>("./brand/Step*.vue", { eager: true, query: "?raw", import: "default" });
@@ -63,12 +68,12 @@ const steps: { file: string; title: string; text: string; part: Component }[] = 
     <fieldset class="kits">
       <legend>Kit of the box below (the theme switch in the header changes light and dark)</legend>
       <label v-for="one in demoKits" :key="one.id" class="kit">
-        <input v-model="chosen" type="radio" :name="groupId" :value="one.id" />
+        <input v-model="chosen" type="radio" :name="groupId" :value="one.id" :data-testid="`kit-${one.id}`" />
         {{ one.name }}
       </label>
     </fieldset>
     <component :is="'style'">{{ css }}</component>
-    <div class="brand-preview" data-testid="brand-preview">
+    <div class="brand-preview" data-testid="brand-preview" :data-kit="kit.id">
       <KitProvider :key="kit.id" :kit="kit.kit">
         <UiBrand :name="kit.name" tagline="Settings" />
         <BlocksSample />
@@ -82,6 +87,8 @@ const steps: { file: string; title: string; text: string; part: Component }[] = 
     <CodeBlock :code="importCode" label="import lines" />
     <p class="mb-2">For <code>UiBrand</code> to draw the kit's mark without a <code>logo</code> slot, once:</p>
     <CodeBlock :code="markCode" label="brand mark setup" />
+    <p class="mb-2">A logo of your own goes in the <code>logo</code> slot instead:</p>
+    <CodeBlock :code="logoCode" label="logo slot" />
     <p class="mb-2">
       The kit needs the roles <code>paper</code>, <code>ink</code> and <code>primary</code>; the others are used when
       present. Check its contrast in a test, which names every failing pair:
