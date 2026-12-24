@@ -133,6 +133,18 @@
   align-content: flex-start; }
 .ui-toolbar__find { flex: 1 1 24rem; }
 .ui-toolbar__views { flex: 0 1 auto; }
+/* Two levels: what is used most (find, views) is tinted; how the rows are shown (order, layout, layout options) shares
+   one plain card, so it reads as one zone with captions instead of three more boxes. */
+.ui-toolbar__find, .ui-toolbar__views { background: color-mix(in srgb, currentColor 4%, transparent); }
+.ui-toolbar__display { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: flex-start; gap: var(--ui-list-gap) calc(var(--ui-list-gap) * 2);
+  box-sizing: border-box; padding: 0.25rem var(--ui-list-gap) var(--ui-list-gap); border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: var(--ui-card-radius, 8px); }
+/* A group is as wide as its controls: the caption, on its own line, must not add to the width that decides the wrap. */
+.ui-toolbar__display .ui-toolbar__title { contain: inline-size; }
+.ui-toolbar__display:not(:has([data-group])) { display: none; }
+.ui-toolbar__display .ui-toolbar__group { flex: 0 1 auto; padding: 0; border: 0; }
+/* A message about the view (changed, filters dropped, refresh state): one strip under Find and Views, its buttons apart. */
+.ui-toolbar > .ui-list__dropped { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: var(--ui-list-gap); box-sizing: border-box; margin: 0;
+  padding: 0.25rem var(--ui-list-gap); border-inline-start: 3px solid currentColor; background: color-mix(in srgb, currentColor 6%, transparent); }
 .ui-toolbar__title { flex: 0 0 100%; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.85; }
 .ui-toolbar input:not([type="checkbox"], [type="radio"]), .ui-toolbar select, .ui-toolbar .ui-list__btn { min-height: var(--ui-list-control-h); box-sizing: border-box; }
 .ui-toolbar summary.ui-list__btn { display: inline-flex; align-items: center; gap: 0.375rem; }
@@ -169,6 +181,7 @@
   .ui-toolbar .ui-viewmenu > summary.ui-list__btn { display: inline-flex; list-style: none; }
   .ui-viewmenu__body { display: grid; gap: var(--ui-list-gap); margin-block-start: var(--ui-list-gap); }
   .ui-toolbar__group { flex: 1 1 100%; }
+  .ui-toolbar__display .ui-toolbar__group { flex: 1 1 100%; }
 }
 /* Phone (keep the width in step with PHONE in UiListView.vue): the toolbar folds to search, Filters (n) and More;
    the filters panel is a bottom sheet over a backdrop (the open <details> itself); no animation, nothing wider
@@ -187,7 +200,10 @@
 @media (max-width: 599.98px) {
   .ui-toolbar__more, .ui-filters__close { display: inline-flex; align-items: center; justify-content: center; }
   .ui-toolbar[data-more="closed"] .ui-toolbar__extra, .ui-toolbar[data-more="closed"] .ui-list__chips { display: none; }
-  .ui-toolbar__find input[type="search"] { flex: 1 1 10rem; min-width: 0; }
+  .ui-toolbar__find input[type="search"] { flex: 1 1 8rem; min-width: 0; }
+  /* Folded, Find is one row of search and two buttons: its box and caption would only push the rows down. */
+  .ui-toolbar[data-more="closed"] .ui-toolbar__find { padding: 0; border: 0; background: none; }
+  .ui-toolbar[data-more="closed"] .ui-toolbar__find > .ui-toolbar__title { display: none; }
   .ui-filters__pop[open]::after { content: ""; position: fixed; inset: 0; z-index: 20; background: color-mix(in srgb, CanvasText 40%, transparent); }
   .ui-filters__pop > .ui-filters__panel { position: fixed; inset: auto 0 0; z-index: 21; min-width: 0; max-width: none; max-height: 80vh; overflow: auto; overscroll-behavior: contain;
     margin: 0; border-radius: 12px 12px 0 0; padding: 1rem; padding-block-end: max(1rem, env(safe-area-inset-bottom)); }

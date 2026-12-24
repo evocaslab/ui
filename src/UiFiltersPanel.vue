@@ -20,11 +20,13 @@ import type { List } from "./lists/useList";
  * A filter with `help` gets an info button (`UiHelpHint`) by its label that shows the description.
  * `chips: false` leaves the chips to the caller. Escape closes the panel and focuses the Filters button; on a phone
  * (under 600 px) the panel opens as a bottom sheet with a Close button, and a tap beside it closes it.
- * Slots, each empty or native by default: `button-icon` (before "Filters"), `clear-icon` (before "Clear all filters") and
+ * Slots, each empty or native by default: `after-button` (controls that sit right after the Filters button, before the
+ * chips), `button-icon` (before "Filters"), `clear-icon` (before "Clear all filters") and
  * `date-field` `{ label, value, set }` for each custom From/To field (`value` is the ISO day or "", `set` takes the typed value).
  */
 const props = withDefaults(defineProps<{ list: List<R>; chips?: boolean }>(), { chips: true });
 defineSlots<{
+  "after-button"?: () => unknown;
   "button-icon"?: () => unknown;
   "clear-icon"?: () => unknown;
   "date-field"?: (props: { label: string; value: string; set: (value: string) => void }) => unknown;
@@ -275,6 +277,8 @@ function chipText(chip: ActiveFilter): string {
         <button type="button" class="ui-list__btn ui-filters__close" data-testid="filters-close" @click="close()">{{ text.close }}</button>
       </div>
     </details>
+
+    <slot name="after-button" />
 
     <ul v-if="chips && list.active.value.length > 0" class="ui-list__chips" :aria-label="text.filters">
       <li v-for="chip in list.active.value" :key="chip.key + (chip.not === true ? '!' : '')" class="ui-list__chip" :class="{ 'ui-list__chip--not': chip.not === true }">

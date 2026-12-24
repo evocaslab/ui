@@ -6,6 +6,17 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Changed
+
+- `UiListToolbar` groups its controls in two levels: Find and Views are tinted, and Order, Layout and Layout options
+  share one card with captions instead of three boxes. "Shown filters" sits beside "Filters", before the filter chips.
+  The "view changed", dropped filters and refresh messages are one strip with their buttons apart. On a phone the folded
+  toolbar drops the Find box and caption. No API, saved view or text changes.
+
+### Added
+
+- `UiFiltersPanel`: the `after-button` slot, for controls right after the Filters button and before the chips.
+
 ## [0.76.0] - 2026-12-24
 
 ### Added
