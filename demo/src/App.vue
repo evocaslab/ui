@@ -3,7 +3,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 import { useRoute } from "vue-router";
 import { useDisplay, useTheme as useVuetifyTheme } from "vuetify";
 
-import { RouteAnnouncer, UiCollapsible, UiExternalLink, UiThemeSwitch, UiTooltip, useTheme } from "@evocaslab/ui";
+import { RouteAnnouncer, UiBrand, UiCollapsible, UiExternalLink, UiThemeSwitch, UiTooltip, useTheme } from "@evocaslab/ui";
+import mark from "../../brand/generated/favicon.svg?url";
 import { pages } from "../registry";
 import { filterPages, groupPages } from "../search";
 import { guides, REPO_URL, THEME_KEY } from "../site";
@@ -52,7 +53,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
     <a class="skip-link" href="#main-content" @click.prevent="skipToContent">Skip to content</a>
     <RouteAnnouncer :path="route.path" :title="title" />
     <v-navigation-drawer :model-value="mdAndUp || drawer" :permanent="mdAndUp" @update:model-value="drawer = $event">
-      <v-list-item title="@evocaslab/ui" subtitle="Component demo" />
+      <RouterLink to="/" class="drawer-brand px-4 py-2">
+        <UiBrand name="@evocaslab/ui" tagline="Component demo" stacked><template #logo><img :src="mark" alt="" /></template></UiBrand>
+      </RouterLink>
       <v-text-field
         ref="filterField"
         v-model="filter"
@@ -202,6 +205,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 .site-bar,
 .site-bar .v-toolbar__content {
   overflow: visible;
+}
+.drawer-brand {
+  display: flex;
+  color: inherit;
+  text-decoration: none;
 }
 .drawer-group {
   margin-bottom: 4px;

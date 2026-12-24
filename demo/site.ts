@@ -28,6 +28,11 @@ export const guides = [
     summary: "Install the package, add the focus ring CSS, use a first component, set up AI agents and upgrade.",
   },
   {
+    slug: "use-your-brand",
+    title: "Use your brand",
+    summary: "Put a Brandforge brand kit on every block, switch between two kits live, and customize step by step.",
+  },
+  {
     slug: "changelog",
     title: "Changelog",
     summary: "What changed in each version, with a link per version and the migration line of a breaking change.",
