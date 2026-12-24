@@ -113,6 +113,12 @@ describe("UiDateTimeField hour cycle", () => {
     expect(w.attributes("disabled")).toBeUndefined();
   });
 
+  it("makes both parts read-only when `readonly` is set", () => {
+    const w = mountAttached(UiDateTimeField, { props: { label: "Starts", modelValue: "" }, attrs: { readonly: true } });
+    expect(w.find<HTMLInputElement>('input[type="date"]').element.readOnly).toBe(true);
+    expect(w.find<HTMLInputElement>('input[type="text"]').element.readOnly).toBe(true);
+  });
+
   it("takes the time label and the invalid-time text from the shell texts", async () => {
     const global = {
       provide: { [uiShellConfigKey as symbol]: { text: { dateTimeTimePart: "{label} — час", timeInvalid: "Не час" } } },

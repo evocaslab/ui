@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- `UiDateTimeField` in split mode passes `readonly` to both the date and the time input; an explicit `readonly`
+  left them editable.
+
 ### Changed
 
 - `UiListToolbar` groups its controls in two levels: Find and Views are tinted, and Order, Layout and Layout options

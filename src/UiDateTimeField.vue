@@ -53,7 +53,7 @@ const split = computed(() => props.hourCycle !== "native");
 const rootAttrs = computed(() => ({ class: attrs["class"], style: attrs["style"] }));
 const flagAttrs = computed(() => {
   const flags: Record<string, unknown> = {};
-  for (const key of ["disabled", "required"] as const) if (attrs[key] !== undefined && attrs[key] !== false) flags[key] = true;
+  for (const key of ["disabled", "required", "readonly"] as const) if (attrs[key] !== undefined && attrs[key] !== false) flags[key] = true;
   return flags;
 });
 
