@@ -101,13 +101,17 @@ test(`keys: ${idOf("file-input:0")}`, async ({ page }) => {
   await open(page, "file-input");
   const files = example(page, "FileInputExample").locator(".ui-files").first();
   const choose = files.getByRole("button", { name: "Choose files" });
+  // One listener for both keys, added before the walk: chooser interception is not switched on next to a key press.
+  let choosers = 0;
+  page.on("filechooser", () => {
+    choosers += 1;
+  });
   await choose.focus();
   await page.keyboard.press("Shift+Tab");
   await tabTo(page, choose);
-  for (const key of ["Enter", "Space"]) {
-    const chooser = page.waitForEvent("filechooser");
+  for (const [index, key] of ["Enter", "Space"].entries()) {
     await page.keyboard.press(key);
-    await chooser;
+    await expect.poll(() => choosers, { message: `${key} opens the file picker` }).toBe(index + 1);
   }
   // The pretend upload runs on a timer: stop the clock so it stays "uploading".
   await page.clock.pauseAt(Date.now() + 60_000);
