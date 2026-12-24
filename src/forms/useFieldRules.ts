@@ -222,8 +222,7 @@ export function useFieldRules<T>(
   const when = computed(() => validateWhen(toValue(options.validateOn) ?? form?.validateOn?.value ?? "input"));
   const { isValid, messages, error, invalid, check, checkRules, forget } = ruleState(value, rules, {
     lazy: () => when.value.lazy,
-    external: () => options.external?.() ?? [],
-    blocking: () => options.blocking?.() ?? [],
+    external: () => options.external?.() ?? [], blocking: () => options.blocking?.() ?? [],
   });
   const validate = (): Promise<string[]> => check(false);
   let resetting = false; // while `reset` empties the value: that change is not the user's
