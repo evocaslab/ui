@@ -3380,7 +3380,7 @@ One keyboard registry: bind shortcuts with useShortcuts, search them and any oth
 
 ### UiCommandPalette
 
-A command palette: a dialog (`v-model` is open) with a search field and the matching `commands` (a combobox over a listbox: type to filter by every word, Arrow Up/Down, Home/End move, Enter runs, Esc closes). The palette closes first, then runs the command, so a command may open another dialog. A match is exact, by label, group and `keywords`, or fuzzy (letters in order); a command whose `when` returns false is hidden. With an empty search the recent commands come first under a heading, then the rest under their `group` headings; a search shows one ranked list. The count of matches is announced. Bind it to Ctrl/Cmd+K with `useShortcuts`; pass the registry's `shortcuts` as `commands` to make every shortcut searchable. Texts come from `uiShellConfigKey`, the title and placeholder from the props. The `footer` slot sits under the list (key hints, a link).
+A command palette: a dialog (`v-model` is open) with a search field and the matching `commands` (a combobox over a listbox: type to filter by every word, Arrow Up/Down, Home/End move, Enter runs, Esc closes). The palette closes first, then runs the command, so a command may open another dialog. A match is exact, by label, group and `keywords`, or fuzzy (letters in order); a command whose `when` returns false is hidden. With an empty search the recent commands come first under a heading, then the rest under their `group` headings; a search shows one ranked list. The count of matches is announced. Bind it to Ctrl/Cmd+K with `useShortcuts`; pass the registry's `shortcuts` as `commands` to make every shortcut searchable. Texts come from `uiShellConfigKey`, the title and placeholder from the props. The `footer` slot sits under the list (key hints, a link). For matches the app has to fetch (records, a server search), listen to `query` (on open and on every change) and pass them as `results`: they are not filtered again, come after the local matches and only while there is a query; a result with the id of a local match is left out. Debouncing and dropping a stale answer are the app's job; while it fetches, `searching` makes the status say so instead of the count.
 
 Usage: `<UiCommandPalette>` (demo page: [UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts](examples.md#uicommandpalette-uishortcutshelp-usecommands-useshortcuts)).
 
@@ -3407,9 +3407,11 @@ Accessibility: WAI-ARIA APG combobox with listbox popup, inside a modal dialog; 
 | `title` | `string \| undefined` |  |  |
 | `placeholder` | `string \| undefined` |  |  |
 | `recents` | `CommandRecents \| undefined` |  |  |
+| `results` | `readonly Command[] \| undefined` |  |  |
+| `searching` | `boolean \| undefined` | `false` |  |
 | `model-value` | `boolean` | `false` | yes |
 
-Events: `update:modelValue`
+Events: `query`, `update:modelValue`
 
 Slots: `footer`
 

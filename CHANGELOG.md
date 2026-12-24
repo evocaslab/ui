@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `UiCommandPalette` takes asynchronous results: it emits `query`, shows the app's `results` after its own matches
+  without filtering them again, and says it is busy while `searching`.
+
 ### Fixed
 
 - A danger `UiActionButton` or `UiIconButton` without `--ui-danger` is readable in the dark theme.
