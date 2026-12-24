@@ -684,6 +684,7 @@ const list = useClientList(
     rowId: (site) => site.id,
     pageSizes: [2, 10],
     pageSize: 2,
+    rowActions: [{ key: "archive", label: "Archive", run: (site) => (opened.value = `Archived ${site.name}`) }],
   }),
   sites,
   { refresh: () => undefined },
@@ -691,9 +692,7 @@ const list = useClientList(
 </script>
 
 <template>
-  <UiPageList title="Sites" :list="list" add-label="New site" @row-click="opened = `Opened ${$event.name}`" @add="opened = 'New site'">
-    <template #row-actions="{ row }"><button type="button" :aria-label="`Archive ${row.name}`">Archive</button></template>
-  </UiPageList>
+  <UiPageList title="Sites" :list="list" add-label="New site" @row-click="opened = `Opened ${$event.name}`" @add="opened = 'New site'" />
   <p role="status">{{ opened }}</p>
 </template>
 ```

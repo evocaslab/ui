@@ -14,7 +14,7 @@ defineEmits<{ open: [row: Report]; retry: []; add: [] }>();
 
 const rows = computed(() => props.rows ?? []);
 const list = useList(
-  defineList<Report>({ id: "reports", columns: [{ key: "name", label: "Name", pinned: true }], rowId: (row) => row.id, pageSize: 2 }),
+  defineList<Report>({ id: "reports", columns: [{ key: "name", label: "Name", pinned: true }], rowId: (row) => row.id, pageSize: 2, rowActions: [{ key: "open", label: "Open", run: () => undefined }] }),
   { rows, total: computed(() => rows.value.length), loading: computed(() => props.loading === true), error: computed(() => props.error ?? null) },
   props.refreshes === undefined ? {} : { refresh: props.refreshes },
 );

@@ -20,8 +20,8 @@ import UiRefreshButton from "./UiRefreshButton.vue";
  * them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button
  * stays). A replacement slot that renders nothing shows the default again, so switch a part off with these props.
  * Replace a part with its slot: `header`, `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all
- * the rows and states), `paging` ({ list }); or one piece of the rows: `cell`, `card`, `row-actions` ({ row }, the
- * buttons of one row), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`. `actions`
+ * the rows and states), `paging` ({ list }); or one piece of the rows: `cell`, `card`, `row-actions` ({ row }, replaces
+ * the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`. `actions`
  * holds the page's own buttons beside the title; `link` and `footer` work as on the other templates.
  * Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a
  * skeleton, `empty` says nothing is there yet (`name` makes it "Start by adding {name}."; the toolbar stays so filters
