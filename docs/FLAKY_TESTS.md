@@ -16,6 +16,7 @@ The rule is the HQ practice "testing" (time, concurrency and flaky tests).
 
 | Test | Cause | Fix |
 | --- | --- | --- |
+| `a11y-keys-forms.spec.ts` file-input:0 | suspected, not reproduced: chooser interception switched on next to each key press, so no `filechooser` event arrived | one listener for both keys (B-261224-file-input-keys-filechooser-flaky) |
 | `visual.spec.ts` dark user menu | icon font still loading | wait for `document.fonts.ready` (B-261126-visual-dark-user-menu-flaky) |
 | `visual.spec.ts` phone width | unstyled root | stylesheet settled first (B-261126-phone-width-unstyled-root-flaky) |
 
