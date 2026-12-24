@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `brandPlugin` of `@evocaslab/ui/vite`: `import brand from "virtual:ui-brand"; app.use(brand)` gives an app its
+  Brandforge kit's colours, fonts and logo at once. Types: `@evocaslab/ui/vite/client`.
+
 ## [0.77.0] - 2026-12-24
 
 ### Added

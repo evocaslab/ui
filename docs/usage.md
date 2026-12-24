@@ -197,17 +197,28 @@ Such an app keeps its own sign-in and register forms. `UiChangePasswordForm` wor
 An app with a [Brandforge](https://github.com/evocaslab/brandforge) kit imports the kit's tokens, then one file of this
 library. The components take the kit's colours and fonts, light and dark, following the kit's own theme rules.
 
+With Vite, the plugin gives colours, fonts and logo in one import:
+
+```ts
+// vite.config.ts
+import { brandPlugin } from "@evocaslab/ui/vite";
+plugins: [vue(), brandPlugin()], // or brandPlugin({ dir: "../brand/generated" }), from the Vite root
+
+// main.ts, after the app's imports of tokens.css or base.css of this library
+import brand from "virtual:ui-brand";
+app.use(brand);
+```
+
+For TypeScript add `"@evocaslab/ui/vite/client"` to `compilerOptions.types`.
+
+Without Vite, import the two files, and give `UiBrand` the pictures so it draws the mark without a `logo` slot:
+
 ```ts
 import "../brand/generated/tokens.css";
 import "@evocaslab/ui/brand.css"; // after it, and after tokens.css or base.css if the app imports them
-```
-
-For `UiBrand` to draw the mark without a `logo` slot, provide the kit's pictures once:
-
-```ts
 import { brandKit, uiBrandKitKey } from "@evocaslab/ui";
 
-app.provide(uiBrandKitKey, brandKit(import.meta.glob("../brand/generated/*.svg", { eager: true, query: "?url", import: "default" })));
+app.provide(uiBrandKitKey, brandKit({ "mark.svg": markUrl }));
 ```
 
 - **Roles the kit needs**: `paper`, `ink`, `primary`. Without `on-primary` the paper colour is the text on the primary. `surface`, `surface-sunken`, `muted` (or
