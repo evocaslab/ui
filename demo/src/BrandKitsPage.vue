@@ -283,11 +283,12 @@ const logoSnippet = `<UiBrand name="Fjord Teal" tagline="Operations">
   font: inherit;
   cursor: pointer;
 }
-/* The controls sit outside the preview, where no kit sets --ui-*: the demo theme's own colours stand in. */
+/* The controls sit outside the preview, where no kit sets --ui-*: the demo theme's text and surface colours, swapped,
+   keep the contrast in both themes (its primary with white text is 3:1 in dark). */
 .kit-btn[aria-pressed="true"] {
-  border-color: var(--ui-primary, rgb(var(--v-theme-primary)));
-  background: var(--ui-primary, rgb(var(--v-theme-primary)));
-  color: var(--ui-on-primary, rgb(var(--v-theme-on-primary)));
+  border-color: rgb(var(--v-theme-on-surface));
+  background: rgb(var(--v-theme-on-surface));
+  color: rgb(var(--v-theme-surface));
   font-weight: 600;
 }
 @media (forced-colors: active) {

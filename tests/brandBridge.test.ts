@@ -40,7 +40,8 @@ function applyBrandBridge(source: Record<string, string>, bridgeCss: string): Re
 const AMBER_KIT: KitTokens = {
   name: "Amber Studio (brand/generated/tokens.css)",
   light: extractBlock(brandforgeTokens, ":root {"),
-  dark: extractBlock(brandforgeTokens, ':root[data-theme="dark"] {'),
+  // Fonts are declared once in :root; the dark block overrides colours only, as the cascade applies it.
+  dark: { ...extractBlock(brandforgeTokens, ":root {"), ...extractBlock(brandforgeTokens, ':root[data-theme="dark"] {') },
 };
 
 const FJORD_KIT: KitTokens = {

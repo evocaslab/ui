@@ -20,7 +20,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Changed
 
 - Dialog icons (`DialogTitle`, `DiscardDialog`, `UiConfirmDialog`, `UiFormDialog`, `UiDetailsDialog`, `UiImportDialog`,
-  `UiAboutDialog`, `UiStepUpDialog`, `UiTotpReplaceDialog`, `UiManageViewsDialog`) now default to inline 24×24 SVG
+  `UiAboutDialog`, `UiStepUpDialog`, `UiTotpReplaceDialog`, `UiManageViewsDialog`), the `UiPageHelp` button, the
+  `UiAuthCard` submit button and the `UiProblemReport` title now default to inline 24×24 SVG
   paths instead of `mdi-*` font class names, so dialogs show their icons with no icon font or Vuetify icon mapping.
   Overriding with an `mdi-*` name via prop or `uiDialogConfigKey` keeps working.
 - `UiListToolbar` groups its controls in two levels: Find and Views are tinted, and Order, Layout and Layout options

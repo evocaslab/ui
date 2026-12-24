@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
+import DialogIcon from "./dialogs/DialogIcon.vue";
 import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
 import "./shell/shell.css";
@@ -18,6 +19,9 @@ import { useShellText } from "./shell/shellText";
  * the app wants to control it. The button is named by shell text `pageHelp` and points to its key with `aria-keyshortcuts`.
  * F1 is a single key, so (like every one) it does not fire while typing in a field and the single-key switch turns it off.
  */
+// Material Design Icons help-circle-outline (Apache-2.0), inlined so the button needs no icon font.
+const HELP_ICON =
+  "M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z";
 const props = withDefaults(defineProps<{ help?: PageHelpDefinition | undefined; keys?: string; registry?: ShortcutRegistry }>(), {
   help: undefined,
   keys: "f1",
@@ -35,7 +39,9 @@ const keyshortcuts = computed(() => ariaKeyshortcuts(props.keys));
 
 <template>
   <template v-if="help !== undefined">
-    <v-btn icon="mdi-help-circle-outline" variant="text" :aria-label="text.pageHelp" :title="text.pageHelp" :aria-keyshortcuts="keyshortcuts" data-testid="page-help-button" @click="open = true" />
+    <v-btn icon variant="text" :aria-label="text.pageHelp" :title="text.pageHelp" :aria-keyshortcuts="keyshortcuts" data-testid="page-help-button" @click="open = true">
+      <DialogIcon :icon="HELP_ICON" />
+    </v-btn>
     <MovableDialog v-model="open" name="page-help" :expandable="false" max-width="560">
       <v-card data-testid="page-help">
         <DialogTitle :on-close="() => (open = false)">{{ help.title }}</DialogTitle>
