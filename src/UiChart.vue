@@ -306,10 +306,8 @@ const selection = computed(() => (drag.value === null ? null : { x: Math.min(dra
           @pointercancel="onUp"
           @blur="active = hovered ? active : null"
         >
-          <!-- reason: the markup comes from renderChart, which escapes every title, label and cell. -->
-          <!-- eslint-disable-next-line vue/no-v-html -->
           <!-- omma:ignore vue-v-html the markup comes from renderChart, which escapes every title, label and cell -->
-          <div v-html="result.svg"></div>
+          <div v-html="result.svg"></div> <!-- eslint-disable-line vue/no-v-html -- renderChart escapes every title, label and cell -->
           <svg class="ui-chart-overlay" :width="width" :height="plotHeight" aria-hidden="true" focusable="false">
             <circle v-if="activePoint !== undefined" :cx="activePoint.px" :cy="activePoint.py" r="9" fill="none" stroke="currentColor" stroke-width="2" data-testid="chart-focus" />
             <rect
@@ -332,10 +330,8 @@ const selection = computed(() => (drag.value === null ? null : { x: Math.min(dra
     <p :id="`${uid}-readout`" class="ui-chart-readout" role="status" aria-live="polite" data-testid="chart-readout">{{ readout }}</p>
     <details v-if="result !== null" class="ui-chart-data">
       <summary>{{ tableLabel }}</summary>
-      <!-- reason: the table comes from renderChart, which escapes every cell. -->
-      <!-- eslint-disable-next-line vue/no-v-html -->
       <!-- omma:ignore vue-v-html the table comes from renderChart, which escapes every cell -->
-      <div v-html="result.table"></div>
+      <div v-html="result.table"></div> <!-- eslint-disable-line vue/no-v-html -- renderChart escapes every cell -->
     </details>
   </div>
 </template>
