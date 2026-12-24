@@ -9,7 +9,10 @@ page or a doc is stale).
 `just demo` runs a visual demo (Vite + Vuetify, `demo/`). It is not part of the package. The same build is the public
 docs site, <https://docs.evocaslab.com/ui/> (for example `https://docs.evocaslab.com/ui/#/collapsible`).
 
-- Home page (`#/`): a search box and a card per page.
+- Home page (`#/`): the install line, live ready blocks, what the kit gives an app, then a search box and a card per
+  page, listed by group.
+- Use your brand (`#/use-your-brand`): a live switch between two brand kits, what to import and the customizing steps
+  (`demo/brandKits.ts`, `demo/src/BrandKitPage.vue`).
 - Getting started (`#/getting-started`): the install line of this build, setup, first component, AI agents, upgrading.
 - Changelog (`#/changelog`): `CHANGELOG.md` read at build time, an id per version (`#/changelog#0.63.0`).
 - One page per export: live examples, a usage snippet (highlighted at build time by Shiki, a dev dependency; the Copy
