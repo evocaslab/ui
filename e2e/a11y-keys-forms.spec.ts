@@ -312,3 +312,14 @@ test(`keys: ${idOf("totp-setup:0")}`, async ({ page }) => {
   await next(page, code);
   await next(page, confirm);
 });
+
+test(`keys: ${idOf("checkbox-field:0")}`, async ({ page }) => {
+  await open(page, "checkbox-field");
+  const digest = example(page, "CheckboxFieldExample").getByRole("switch", { name: "Weekly digest" });
+  await expect(digest).toBeChecked();
+  await digest.focus();
+  await page.keyboard.press("Space");
+  await expect(digest).not.toBeChecked();
+  await page.keyboard.press("Tab");
+  await expect(example(page, "CheckboxFieldExample").getByRole("button", { name: "About Weekly digest" })).toBeFocused();
+});

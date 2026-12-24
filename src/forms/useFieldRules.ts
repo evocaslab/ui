@@ -19,6 +19,8 @@ export interface UseFieldRulesOptions {
   id?: string | undefined;
   /** Messages from outside (a server error): they win over the rules' messages and make the field invalid. */
   external?: (() => readonly string[]) | undefined;
+  /** What the field itself finds wrong (text it cannot read): unlike `external` it holds back a `UiPageForm` submit. */
+  blocking?: (() => readonly string[]) | undefined;
   /** Empty the value; `form.reset()` calls it. Without it a reset only forgets the messages. */
   reset?: (() => void | Promise<void>) | undefined;
   /** Vuetify's `validate-on` words (`input`, `blur`, `submit`, `lazy`, `eager`, `invalid-input`); default: the form's, else `input`. */
@@ -48,6 +50,8 @@ interface FormContext {
     id: string;
     vm: ComponentInternalInstance | null;
     validate: () => Promise<string[]>;
+    /** Ours, not Vuetify's: the failed rules and the field's own problems, without outside (server) messages. */
+    validateRules: () => Promise<string[]>;
     reset: () => Promise<void>;
     resetValidation: () => Promise<void>;
   }) => void;
@@ -145,7 +149,7 @@ function ruleRuns<T>(
 function ruleState<T>(
   value: MaybeRefOrGetter<T>,
   rules: MaybeRefOrGetter<readonly UiFieldRule<T>[] | undefined>,
-  state: { lazy: () => boolean; external: () => readonly string[] },
+  state: { lazy: () => boolean; external: () => readonly string[]; blocking: () => readonly string[] },
 ) {
   /** `null` until the rules ran; a silent run (on mount) keeps the messages hidden. */
   const failures = shallowRef<string[]>([]);
@@ -176,7 +180,12 @@ function ruleState<T>(
     failures.value = [];
   }
 
-  return { isValid, messages, error, invalid, check: runs.check, forget };
+  async function checkRules(): Promise<string[]> {
+    await runs.check(false);
+    return [...state.blocking(), ...failures.value];
+  }
+
+  return { isValid, messages, error, invalid, check: runs.check, checkRules, forget };
 }
 
 export interface UiFieldState {
@@ -211,9 +220,9 @@ export function useFieldRules<T>(
   const id = options.id ?? `ui-rules-${generated}`;
   const form = options.register === false ? null : inject<FormContext | null>(Symbol.for("vuetify:form"), null);
   const when = computed(() => validateWhen(toValue(options.validateOn) ?? form?.validateOn?.value ?? "input"));
-  const { isValid, messages, error, invalid, check, forget } = ruleState(value, rules, {
+  const { isValid, messages, error, invalid, check, checkRules, forget } = ruleState(value, rules, {
     lazy: () => when.value.lazy,
-    external: () => options.external?.() ?? [],
+    external: () => options.external?.() ?? [], blocking: () => options.blocking?.() ?? [],
   });
   const validate = (): Promise<string[]> => check(false);
   let resetting = false; // while `reset` empties the value: that change is not the user's
@@ -244,7 +253,7 @@ export function useFieldRules<T>(
   }
 
   const update = (): void => form?.update(id, isValid.value, messages.value);
-  if (form !== null) joinForm(form, { id, validate, reset, resetValidation }, { changed: () => [isValid.value, messages.value], update });
+  if (form !== null) joinForm(form, { id, validate, validateRules: checkRules, reset, resetValidation }, { changed: () => [isValid.value, messages.value], update });
   onMounted(async () => {
     if (!when.value.lazy) await check(!when.value.eager);
     update();

@@ -48,6 +48,7 @@ const id = typeof attrs.id === "string" ? attrs.id : generated;
 const checked = useFieldRules<number | null>(model, () => props.rules, {
   id,
   external: () => (given.value.length > 0 ? given.value : problem.value === undefined ? [] : [problem.value]),
+  blocking: () => (problem.value === undefined ? [] : [problem.value]),
   reset: () => {
     shown.value = "";
     model.value = null;

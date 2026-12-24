@@ -210,6 +210,9 @@ import { DiscardDialog, MovableDialog, DialogTitle, RouteAnnouncer, useUnsavedGu
 app.provide(uiDialogConfigKey, { text: { close: "Закрити" }, icons: { close: mdiClose }, storagePrefix: "app.dialog." });
 ```
 
+- `UiPageList :list` (a `useList` or `useClientList` list, so the app needs `vue-router`) is a whole list page;
+  `UiPageForm` is a form page with Save, Cancel and, with `model`, the unsaved-changes question (`DiscardDialog`, which
+  needs Vuetify, or the `discard` slot). See the `page-templates` demo page.
 - `RouteAnnouncer :path="route.path" :title="formattedTitle"` (empty title = not loaded yet).
 - `useUrlState(fromQuery, toQuery, resetKeys)` and `pageOffset` / `pageCount` for paged lists.
 - `MovableDialog name="…"` with `DialogTitle` inside; `useUnsavedGuard(open, () => form)` with `DiscardDialog :guard`.

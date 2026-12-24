@@ -24,4 +24,5 @@ export const PAGE_TEXT_UK: PageText = {
   undo: "Відмінити",
   unsaved: "Незбережені зміни",
   discard: "Відкинути",
+  cancel: "Скасувати",
 };

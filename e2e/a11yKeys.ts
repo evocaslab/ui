@@ -67,6 +67,7 @@ export const COVERED: Readonly<Record<string, Cover>> = {
   "tab-bar:0": { e2e: "tab-bar:0 does what its note says" },
   "page-header:0": { e2e: "page-header:0 does what its note says" },
   "page-header:1": { e2e: "page-header:1 does what its note says" },
+  "checkbox-field:0": { e2e: "checkbox-field:0 does what its note says" },
   "page-templates:0": { e2e: "page-templates:0 does what its note says" },
   "theme:0": { e2e: "theme:0 does what its note says" },
   "theme:1": { e2e: "theme:1 does what its note says" },

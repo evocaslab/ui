@@ -172,7 +172,7 @@
     "UiSession": "{ id: string; label: string; detail?: string | undefined; lastActive?: Date | string | number | null; current?: boolean; }",
     "UiTabItem": "{ id: string; label: string; icon?: string; badge?: string; badgeLabel?: string; title?: string; }",
     "UnsavedGuard": "{ dirty: ComputedRef<boolean>; confirming: Ref<boolean>; update: (value: boolean) => void; requestClose: () => void; discard: () => void; keepEditing: () => void; rebase: () => void; restoreDraft: <T = unknown>() => T | undefined; clearDraft: () => void; }",
-    "UseFieldRulesOptions": "{ id?: string | undefined; external?: (() => readonly string[]) | undefined; reset?: (() => void | Promise<void>) | undefined; validateOn?: MaybeRefOrGetter<string | undefined>; register?: boolean | undefined; }",
+    "UseFieldRulesOptions": "{ id?: string | undefined; external?: (() => readonly string[]) | undefined; blocking?: (() => readonly string[]) | undefined; reset?: (() => void | Promise<void>) | undefined; validateOn?: MaybeRefOrGetter<string | undefined>; register?: boolean | undefined; }",
     "UserAccess": "{ groups?: readonly string[] | undefined; permissions?: readonly string[] | undefined; }",
     "VersionDetail": "{ version: string; build?: string | undefined; date?: string | undefined; }",
     "ViewChange": "\"search\" | \"sort\" | \"filters\" | \"layout\" | \"refresh\"",
@@ -770,7 +770,7 @@
     },
     {
       "name": "UiPageList",
-      "purpose": "A list page: `UiPageHeader`, a `toolbar` slot (search, filters, saved views: `UiListToolbar` fits) and the list in the default slot, which shows only when `status` is `ready`. `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it \"Start by adding {name}.\"; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry (`retry` event). Replace a state with the slot of the same name. Layout and states only: the list engine (`useList`, `UiListView`) and the data stay in the app. Slots: `actions`, `footer`, `link`, `toolbar`, `loading`, `empty`, `error`.",
+      "purpose": "A list page. Give it the `list` of `useList` and it renders the whole page: `UiPageHeader`, `UiListToolbar`, a `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `add-label` puts that button into the empty state (`add`), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button stays). A replacement slot that renders nothing shows the default again, so switch a part off with these props. Replace a part with its slot: `header`, `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all the rows and states), `paging` ({ list }); or one piece of the rows: `cell`, `card`, `row-actions` ({ row }, replaces the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`. `actions` holds the page's own buttons beside the title; `link` and `footer` work as on the other templates. Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it \"Start by adding {name}.\"; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry. A `status` given together with `list` wins over the list's own states until it is `ready` (a page that first waits for something else).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -805,10 +805,16 @@
           "required": false
         },
         {
-          "name": "status",
-          "type": "Exclude<PageDetailStatus, \"gone\">",
+          "name": "list",
+          "type": "List<R> | undefined",
           "default": "",
-          "required": true
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "Exclude<PageDetailStatus, \"gone\"> | undefined",
+          "default": "",
+          "required": false
         },
         {
           "name": "error",
@@ -821,15 +827,58 @@
           "type": "string | undefined",
           "default": "",
           "required": false
+        },
+        {
+          "name": "add-label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "confirm",
+          "type": "Confirm | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "no-toolbar",
+          "type": "boolean | undefined",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "no-paging",
+          "type": "boolean | undefined",
+          "default": "false",
+          "required": false
         }
       ],
       "emits": [
         "navigate",
-        "retry"
+        "retry",
+        "add",
+        "rowClick",
+        "open"
       ],
       "slots": [
-        "slot",
-        "default"
+        "header",
+        "actions",
+        "footer",
+        "link",
+        "loading",
+        "empty",
+        "error",
+        "toolbar",
+        "refresh",
+        "default",
+        "cell",
+        "card",
+        "expand",
+        "map",
+        "calendar",
+        "no-results",
+        "row-actions",
+        "paging"
       ]
     },
     {
@@ -892,14 +941,13 @@
         "retry"
       ],
       "slots": [
-        "slot",
         "default",
         "aside"
       ]
     },
     {
       "name": "UiPageForm",
-      "purpose": "A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar (`actions-bar` slot, scoped `busy`) that stays in view on a long form. Enter in a field emits `submit` (the form is not sent to the server). While `busy` the fields are disabled and the form is `aria-busy`; the bar's buttons are yours to disable from the slot's `busy`. The header's own `actions` slot is separate. Pair it with `useUnsavedGuard`. Layout and states only. Slots: `actions`, `footer`, `link`, `actions-bar`, `loading`, `empty`, `error`, `gone`.",
+      "purpose": "A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar with Save and Cancel (labels from `uiPageConfigKey`, or `save-label` and `cancel-label` for a form that says something else, such as \"Create account\"; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules` of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets the focus; else `submit` (the form is not sent to the server). A field's `error` from the server does not hold the next submit back. While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving. `save-error` (when not empty) is shown as an alert over the bar. Unsaved changes: pass `model` (the values the form edits; passing the prop switches the guard on, so it may still be `undefined` while a query loads) and the page asks before a route change, a tab close or Cancel while they differ, in every `status`. The clean state is taken when the model first arrives, when `status` turns `ready` (unless the page left `ready` with unsaved edits), after `cancel` is handled and when a save ends (`busy` back to false with no `save-error` and no invalid field), so a page may leave right after that. A save without `busy` calls `saved()` (exposed). The question is `DiscardDialog`, which needs Vuetify: without it fill the `discard` slot ({ guard }). Replace the buttons with `save` ({ busy }), `cancel` ({ busy, cancel }) or the whole bar with `actions-bar` ({ busy }). The header's own `actions` slot is separate. Other slots: `footer`, `link`, `loading`, `empty`, `error`, `gone`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -941,7 +989,7 @@
         },
         {
           "name": "busy",
-          "type": "boolean",
+          "type": "boolean | undefined",
           "default": "false",
           "required": false
         },
@@ -956,17 +1004,50 @@
           "type": "string | undefined",
           "default": "",
           "required": false
+        },
+        {
+          "name": "save-error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "model",
+          "type": "unknown",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "no-cancel",
+          "type": "boolean | undefined",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "save-label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "cancel-label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
         }
       ],
       "emits": [
         "navigate",
         "retry",
-        "submit"
+        "submit",
+        "cancel"
       ],
       "slots": [
-        "slot",
         "default",
-        "actions-bar"
+        "actions-bar",
+        "cancel",
+        "save",
+        "discard"
       ]
     },
     {
@@ -1029,7 +1110,6 @@
         "retry"
       ],
       "slots": [
-        "slot",
         "default"
       ]
     },
@@ -1111,7 +1191,6 @@
         "discard"
       ],
       "slots": [
-        "slot",
         "`section-${section.id}`"
       ]
     },
@@ -1505,7 +1584,6 @@
       ],
       "slots": [
         "end",
-        "tab.id",
         "default"
       ]
     },
@@ -2255,6 +2333,98 @@
         "update:modelValue"
       ],
       "slots": []
+    },
+    {
+      "name": "UiCheckboxField",
+      "purpose": "A yes/no choice as a native checkbox, or as a switch (`variant=\"switch\"`, the same input with `role=\"switch\"`: use it for a setting that applies at once, a checkbox for a choice that is sent with a form). The label is always there and is part of the 44 px target; `hideLabel` hides it from sight only, and the `label` slot takes rich text (a link to the terms). `v-model` is a boolean, or, with `value`, a list that the value joins and leaves (several ticks, one model). `indeterminate` shows the mixed state of a \"select all\" box (checkbox only). `hint`, `error`/`errors`, `invalid`, `help`, `rules` and `validateOn` work as on the text fields: inside a `<v-form>` the field registers with it, so `validate()`, `reset()` and `focusFirstError` work; without Vuetify it needs nothing. Other attributes (`name`, `required`, `disabled`, `readonly`, `aria-label`, `data-testid`) go to the `<input>`; `class` and `style` to the root. A `readonly` box stays focusable and ignores presses. The box shows the model: a parent that refuses a change (a save that failed) sees the box go back. Look: `--ui-check-color` (then `--ui-primary`), `--ui-field-height`, `--ui-field-error`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "variant",
+          "type": "\"checkbox\" | \"switch\"",
+          "default": "\"checkbox\"",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string | number | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "indeterminate",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "hint",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "help",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "errors",
+          "type": "string[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "rules",
+          "type": "readonly UiFieldRule<boolean | readonly (string | number)[]>[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "validate-on",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "hide-label",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "any",
+          "default": "",
+          "required": true
+        }
+      ],
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": [
+        "label"
+      ]
     },
     {
       "name": "UiQuantityField",
@@ -6176,7 +6346,6 @@
         "add"
       ],
       "slots": [
-        "slotName",
         "`view-${view}`",
         "cell",
         "actions",

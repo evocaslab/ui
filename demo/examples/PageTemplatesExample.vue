@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { UiPageDashboard, UiPageDetail, UiPageForm, UiPageList, UiPageSettings } from "@evocaslab/ui";
+import { UiPageDashboard, UiPageDetail, UiPageForm, UiPageList, UiPageSettings, UiTextField } from "@evocaslab/ui";
 import type { PageDetailStatus } from "@evocaslab/ui";
 
 const kinds = ["list", "detail", "form", "dashboard", "settings"] as const;
@@ -9,6 +9,7 @@ const states: readonly PageDetailStatus[] = ["ready", "loading", "empty", "error
 const kind = ref<(typeof kinds)[number]>("list");
 const status = ref<PageDetailStatus>("ready");
 const busy = ref(false);
+const report = ref({ name: "Weekly" });
 const crumbs = [{ label: "Home", to: "/" }, { label: "Reports" }];
 const sections = [
   { id: "profile", label: "Profile", description: "Shown to your team." },
@@ -40,12 +41,8 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
     <template #gone><p>Report 7 was deleted. <a href="/reports">Back to reports</a></p></template>
   </UiPageDetail>
 
-  <UiPageForm v-else-if="kind === 'form'" title="Edit report" :crumbs="crumbs" :status="status" :busy="busy" @submit="busy = true" @retry="status = 'ready'">
-    <label>Name <input class="demo-input" name="name" /></label>
-    <template #actions-bar="{ busy: working }">
-      <button type="button" :disabled="working">Cancel</button>
-      <button type="submit" :disabled="working">{{ working ? "Saving" : "Save" }}</button>
-    </template>
+  <UiPageForm v-else-if="kind === 'form'" title="Edit report" :crumbs="crumbs" :status="status" :busy="busy" :model="report" @submit="busy = true" @cancel="report.name = 'Weekly'" @retry="status = 'ready'">
+    <UiTextField v-model="report.name" label="Name" name="name" :rules="[(value) => value !== '' || 'Name the report']" />
   </UiPageForm>
 
   <UiPageDashboard v-else-if="kind === 'dashboard'" title="Overview" :status="noGone()" @retry="status = 'ready'">

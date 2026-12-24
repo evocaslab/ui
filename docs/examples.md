@@ -16,7 +16,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiAppShell, UiNavFooter](#uiappshell-uinavfooter) | One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens. | `UiAppShell`, `UiNavFooter` |
 | [UiTabBar](#uitabbar) | The bottom tab bar of a phone app: links with the current one marked, an optional raised centre action with its own name, 44 px targets and safe-area padding. UiAppShell shows it in its tabbar slot below its breakpoint. | `UiTabBar` |
 | [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle`, `PAGE_TEXT_UK` |
-| [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard` |
+| [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard` |
 | [UiThemeSwitch, useTheme](#uithemeswitch-usetheme) | Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script. | `UiThemeSwitch`, `useTheme`, `themeInitScript` |
 | [UiAppearancePanel](#uiappearancepanel) | The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts. | `UiAppearancePanel` |
 | [UiThemePanel](#uithemepanel) | The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage. | `UiThemePanel` |
@@ -31,6 +31,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiUserMenu](#uiusermenu) | The account button of the app bar (or the menu foot): avatar or initials, an update dot, and a panel with the account, an access summary, theme, language, Help rows, build versions, the update prompt and Sign out. | `UiUserMenu` |
 | [uiShellConfigKey, useShellText](#uishellconfigkey-useshelltext) | Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults; a Ukrainian set ships opt-in. | `uiShellConfigKey`, `useShellText`, `DEFAULT_SHELL_TEXT`, `SHELL_TEXT_UK` |
 | [UiTextField, UiPasswordField](#uitextfield-uipasswordfield) | Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button. | `UiTextField`, `UiPasswordField` |
+| [UiCheckboxField](#uicheckboxfield) | A yes/no choice as a native checkbox or, with variant="switch", a switch: label, hint, errors and the same rules as the text fields; a boolean or a list model, and a mixed state for select all. | `UiCheckboxField` |
 | [UiQuantityField](#uiquantityfield) | A quantity input: a comma or a dot, empty for "by eye", integer thousandths as the model, and − / + buttons stepped by unit (50 for g and ml, 1 for pieces). | `UiQuantityField` |
 | [UiNumberField](#uinumberfield) | A plain number: whole or decimal, a comma or a dot, min, max and step, − / + buttons; the model is a number or null. | `UiNumberField` |
 | [UiMultiSelectField](#uimultiselectfield) | Several choices from a short list as chips in the text field's box; the panel is a list of native checkboxes and the model is an array of values. | `UiMultiSelectField` |
@@ -629,7 +630,7 @@ usePageTitle(title, { suffix: "Demo app" });
 
 ## UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard
 
-Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
+Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
 
 Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard`
 
@@ -638,12 +639,63 @@ Keyboard:
 - Enter in a form field emits submit; the sticky action bar stays reachable on a long form.
 - The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.
 - A settings section-list link moves focus to its section; the error state's Try again button is a normal button.
+- A list page has the keys of UiListToolbar, UiListView and UiListPager (see their pages).
+- A form page with a failed rule holds the submit and focuses the first invalid field; the discard question starts on Keep editing.
 
 Accessibility:
 
 - Loading is role=status with aria-busy and a hidden Loading text over an aria-hidden skeleton; error is role=alert with a retry button.
 - A busy form is aria-busy and its fields are disabled through a fieldset; the 'gone' state says the record was not found.
+- With a list the toolbar stays in every state, so the search keeps focus while rows load; the rows states are status or alert regions.
+- Customize UiPageList with the slots header, toolbar, refresh, the default slot and paging, or one piece of the rows: cell, card, row-actions, expand, loading, empty, no-results, error.
+- The form says Unsaved changes in a status region and a failed save in an alert. Customize UiPageForm with the slots save, cancel, actions-bar and discard; labels come from uiPageConfigKey.
 - Each settings section is a <section> labelled by its h2, with an 'On this page' <nav>. Texts come from uiPageConfigKey.
+
+`demo/examples/PageListExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { defineList, UiPageList, useClientList } from "@evocaslab/ui";
+
+interface Site {
+  id: string;
+  name: string;
+  owner: string;
+}
+
+const sites = ref<Site[]>([
+  { id: "1", name: "North yard", owner: "Alex" },
+  { id: "2", name: "Harbour", owner: "Sam" },
+  { id: "3", name: "Old mill", owner: "Kim" },
+]);
+const opened = ref("Pick a row.");
+
+// The rows are all here, so `useClientList` searches, sorts and pages them. For a server-side list use `useList` and give
+// it the query's `loading` and `error` refs: the page shows those states by itself.
+const list = useClientList(
+  defineList<Site>({
+    id: "page-list-demo",
+    columns: [
+      { key: "name", label: "Name", pinned: true },
+      { key: "owner", label: "Owner" },
+    ],
+    rowId: (site) => site.id,
+    pageSizes: [2, 10],
+    pageSize: 2,
+    rowActions: [{ key: "archive", label: "Archive", run: (site) => (opened.value = `Archived ${site.name}`) }],
+  }),
+  sites,
+  { refresh: () => undefined },
+);
+</script>
+
+<template>
+  <UiPageList title="Sites" :list="list" add-label="New site" @row-click="opened = `Opened ${$event.name}`" @add="opened = 'New site'" />
+  <p role="status">{{ opened }}</p>
+</template>
+```
 
 `demo/examples/PageTemplatesExample.vue`
 
@@ -651,7 +703,7 @@ Accessibility:
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { UiPageDashboard, UiPageDetail, UiPageForm, UiPageList, UiPageSettings } from "@evocaslab/ui";
+import { UiPageDashboard, UiPageDetail, UiPageForm, UiPageList, UiPageSettings, UiTextField } from "@evocaslab/ui";
 import type { PageDetailStatus } from "@evocaslab/ui";
 
 const kinds = ["list", "detail", "form", "dashboard", "settings"] as const;
@@ -659,6 +711,7 @@ const states: readonly PageDetailStatus[] = ["ready", "loading", "empty", "error
 const kind = ref<(typeof kinds)[number]>("list");
 const status = ref<PageDetailStatus>("ready");
 const busy = ref(false);
+const report = ref({ name: "Weekly" });
 const crumbs = [{ label: "Home", to: "/" }, { label: "Reports" }];
 const sections = [
   { id: "profile", label: "Profile", description: "Shown to your team." },
@@ -690,12 +743,8 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
     <template #gone><p>Report 7 was deleted. <a href="/reports">Back to reports</a></p></template>
   </UiPageDetail>
 
-  <UiPageForm v-else-if="kind === 'form'" title="Edit report" :crumbs="crumbs" :status="status" :busy="busy" @submit="busy = true" @retry="status = 'ready'">
-    <label>Name <input class="demo-input" name="name" /></label>
-    <template #actions-bar="{ busy: working }">
-      <button type="button" :disabled="working">Cancel</button>
-      <button type="submit" :disabled="working">{{ working ? "Saving" : "Save" }}</button>
-    </template>
+  <UiPageForm v-else-if="kind === 'form'" title="Edit report" :crumbs="crumbs" :status="status" :busy="busy" :model="report" @submit="busy = true" @cancel="report.name = 'Weekly'" @retry="status = 'ready'">
+    <UiTextField v-model="report.name" label="Name" name="name" :rules="[(value) => value !== '' || 'Name the report']" />
   </UiPageForm>
 
   <UiPageDashboard v-else-if="kind === 'dashboard'" title="Overview" :status="noGone()" @retry="status = 'ready'">
@@ -1599,6 +1648,63 @@ const referenceError = computed(() => (reference.value.length > 0 && reference.v
     <UiTextField v-model="notes" label="Notes" multiline auto-grow :max-rows="8" :rows="2" icon="none" clearable />
     <UiTextField v-model="reference" label="Reference" :error="referenceError" />
     <button type="button" class="ui-btn">A button that must not move when the message appears</button>
+  </form>
+</template>
+```
+
+## UiCheckboxField
+
+A yes/no choice as a native checkbox or, with variant="switch", a switch: label, hint, errors and the same rules as the text fields; a boolean or a list model, and a mixed state for select all.
+
+Exports: `UiCheckboxField`
+
+Keyboard:
+
+- Tab reaches the box (and then the help button when there is one); Space toggles it.
+
+Accessibility:
+
+- A native input type="checkbox"; variant="switch" adds role="switch", so it is read as on or off. indeterminate is the input's own mixed state.
+- A readonly box keeps focus but cannot be changed.
+- The label is part of the 44 px target; hideLabel hides it from sight only. hint and error are linked with aria-describedby, an error sets aria-invalid and is written as text.
+- The state is never colour alone: a tick, or a knob that moves; forced colours keep both.
+- Use a switch for a setting that applies at once, a checkbox for a choice sent with a form.
+- Customize: the label slot, props (variant, value, indeterminate, hint, help, error, rules, hideLabel), any input attribute, --ui-check-color (then --ui-primary), --ui-field-height, --ui-field-error.
+
+`demo/examples/CheckboxFieldExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+import { UiCheckboxField } from "@evocaslab/ui";
+
+const terms = ref(false);
+const sent = ref(false);
+const digest = ref(true);
+const days = ["Monday", "Wednesday", "Friday"];
+const picked = ref<string[]>(["Monday"]);
+const all = computed(() => picked.value.length === days.length);
+const some = computed(() => picked.value.length > 0 && !all.value);
+function pickAll(on: boolean): void {
+  picked.value = on ? [...days] : [];
+}
+</script>
+
+<template>
+  <form style="display: grid; gap: 0.5rem; max-width: 28rem" data-demo-state="checkbox-form" novalidate @submit.prevent="sent = true">
+    <UiCheckboxField v-model="terms" label="I accept the terms" required :error="sent && !terms ? 'Accept the terms to continue' : undefined">
+      <template #label>I accept the <a href="#/checkbox-field">terms</a></template>
+    </UiCheckboxField>
+    <UiCheckboxField v-model="digest" variant="switch" label="Weekly digest" hint="Applies at once." help="One summary on Monday with what changed." />
+    <fieldset style="border: 0; margin: 0; padding: 0">
+      <legend>Days</legend>
+      <UiCheckboxField :model-value="all" :indeterminate="some" label="Every day listed" @update:model-value="pickAll" />
+      <UiCheckboxField v-for="day in days" :key="day" v-model="picked" :value="day" :label="day" />
+    </fieldset>
+    <UiCheckboxField :model-value="true" variant="switch" label="Managed by your organisation" disabled />
+    <div><button type="submit">Continue</button></div>
+    <p role="status">{{ picked.join(", ") || "No day" }}</p>
   </form>
 </template>
 ```
