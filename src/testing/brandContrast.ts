@@ -23,12 +23,19 @@ function clean(css: string): string {
   return head + rest.map((part) => part.slice(part.indexOf("*/") === -1 ? part.length : part.indexOf("*/") + 2)).join("");
 }
 
-/** The declarations of every rule whose whole selector is `selector`, at any nesting depth. */
+/** The custom properties of every rule whose whole selector is `selector`, at any nesting depth. */
 function declarations(css: string, selector: string): [string, string][] {
   const found: [string, string][] = [];
-  for (const [, at = "", body = ""] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (at.trim() !== selector) continue;
-    for (const [, name = "", value = ""] of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+)/g)) found.push([name, value.trim()]);
+  // Split, not a regular expression: the text is the consumer's file, and this stays linear.
+  for (const chunk of css.split("}")) {
+    const open = chunk.lastIndexOf("{");
+    const head = chunk.slice(0, Math.max(open, 0));
+    if (open === -1 || head.slice(head.lastIndexOf("{") + 1).trim() !== selector) continue;
+    for (const line of chunk.slice(open + 1).split(";")) {
+      const colon = line.indexOf(":");
+      const name = line.slice(0, Math.max(colon, 0)).trim();
+      if (name.startsWith("--")) found.push([name, line.slice(colon + 1).trim()]);
+    }
   }
   return found;
 }
@@ -69,11 +76,11 @@ function painter(tokens: Tokens, theme: Theme): (value: string) => Rgb | undefin
     const next = (part: string): Rgb | undefined => paint(part, depth + 1);
     if (call[1] === "var") return next(tokens.get(first) ?? parts.slice(1).join(", "));
     if (call[1] === "light-dark") return next(theme === "light" ? first : second);
-    const mixed = /^([\s\S]+?)\s+([\d.]+)%$/.exec(second);
-    const one = next(mixed?.[1] ?? "");
+    const gap = second.lastIndexOf(" ");
+    const share = second.endsWith("%") ? Number(second.slice(gap + 1, -1)) / 100 : Number.NaN;
+    const one = next(second.slice(0, Math.max(gap, 0)).trim());
     const two = next(third);
-    if (mixed === null || one === undefined || two === undefined) return undefined;
-    const share = Number(mixed[2]) / 100;
+    if (Number.isNaN(share) || one === undefined || two === undefined) return undefined;
     return [0, 1, 2].map((at) => Math.round((one[at] ?? 0) * share + (two[at] ?? 0) * (1 - share))) as Rgb;
   };
   return paint;
