@@ -1,6 +1,6 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import fc from "fast-check";
-import { defineComponent, h, ref } from "vue";
+import { computed, defineComponent, h, ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { describe, expect, it } from "vitest";
 
@@ -112,6 +112,42 @@ describe("useList paging properties", () => {
       }),
       RUNS,
     );
+  });
+
+  it("does not read total during setup, so a total derived from list.query works and still clamps the page", async () => {
+    localStorage.clear();
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: { render: () => null } }] });
+    await router.push("/?page=5");
+    const all = ref(rowsOf(30));
+    let list!: List<Row>;
+    const Host = defineComponent({
+      setup() {
+        const rows = computed(() => {
+          const needle = list.query.q;
+          return needle === "" ? all.value : all.value.filter((row) => row.id.includes(needle));
+        });
+        const total = computed(() => rows.value.length);
+        list = useList(pagingList, { rows, total });
+        return () => h("div");
+      },
+    });
+    const wrapper = mount(Host, { global: { plugins: [router] } });
+    await flushPromises();
+    expect(list.query.page).toBe(2);
+    all.value = rowsOf(10);
+    await flushPromises();
+    expect(list.query.page).toBe(1);
+    wrapper.unmount();
+  });
+
+  it("does not clamp a page change against a total that has not changed: it may be the previous query's", async () => {
+    const { list, total, unmount } = await mountList(pagingList);
+    total.value = 10;
+    await flushPromises();
+    list.query.page = 5;
+    await flushPromises();
+    expect(list.query.page).toBe(5);
+    unmount();
   });
 });
 

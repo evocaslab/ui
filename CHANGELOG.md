@@ -30,6 +30,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiPageForm`: sticky action bar uses `--ui-page-actionbar-bg` / `--ui-surface` and `--ui-page-actionbar-color` /
   `--ui-ink` before falling back to `Canvas` / `CanvasText`.
 
+### Fixed
+
+- `useList` no longer reads `source.total` or `source.loading` synchronously during setup when clamping the page; a
+  consumer whose `total` is derived from `list.query` no longer throws `ReferenceError` on initialization, and the page
+  is still clamped once the total is known.
+
 ## [0.77.0] - 2026-12-24
 
 ### Added
