@@ -2,7 +2,7 @@ import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { h, nextTick, ref } from "vue";
 
-import { UiBanner } from "../src";
+import { UI_ICONS, UiBanner } from "../src";
 import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
 
 afterEach(cleanup);
@@ -50,6 +50,34 @@ describe("UiBanner", () => {
     expect(wrapper.get("[role=alert]").element).toBe(region.element);
     expect(region.get(".ui-banner").classes()).toContain("extra");
     expect(region.text()).toContain("Maintenance on Sunday.");
+  });
+
+  it.each(["info", "success", "warning", "error"] as const)("draws the decorative icon of the %s tone", (tone) => {
+    const icon = mount({ tone }).get(".ui-banner__icon");
+    expect(icon.attributes("aria-hidden")).toBe("true");
+    expect(icon.get("path").attributes("d")).toBe(UI_ICONS[tone]);
+  });
+
+  it("announces success politely, like info", () => {
+    expect(mount({ tone: "success" }).get(".ui-banner-region").attributes("role")).toBe("status");
+  });
+
+  it("swaps the icon by a meaning or a path, and drops it with none", () => {
+    expect(mount({ icon: "security" }).get(".ui-banner__icon path").attributes("d")).toBe(UI_ICONS.security);
+    cleanup();
+    expect(mount({ icon: "M1 1h2" }).get(".ui-banner__icon path").attributes("d")).toBe("M1 1h2");
+    cleanup();
+    expect(mount({ icon: "none" }).find(".ui-banner__icon").exists()).toBe(false);
+  });
+
+  it("has a retry button only when asked, which emits retry and leaves the banner", async () => {
+    expect(mount().find("button").exists()).toBe(false);
+    cleanup();
+    const wrapper = mount({ tone: "error", retry: true });
+    expect(wrapper.get("button").text()).toBe("Try again");
+    await wrapper.get("button").trigger("click");
+    expect(wrapper.emitted("retry")).toHaveLength(1);
+    expect(wrapper.find(".ui-banner").exists()).toBe(true);
   });
 
   it("has no Dismiss button unless dismissible", () => {

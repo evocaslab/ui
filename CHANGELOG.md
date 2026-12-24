@@ -22,6 +22,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   mapped the old `mdi-...` defaults to another icon set now overrides them with `uiIconsKey`. Names an app passes in
   `icon` props still work. __Migration__: none needed for apps using the Material Design Icons font.
 - `UiRefreshButton` shows a refresh icon before its label, and only the icon when `compact` (no `icon` slot needed).
+- `UiBanner` shows the icon of its tone (`icon="none"` drops it) and takes a `success` tone and `retry`.
 
 ### Added
 

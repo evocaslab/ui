@@ -4385,11 +4385,11 @@ Accessibility:
 
 ## UiBanner
 
-A notice with a tone, a title, an action and an optional dismissal that is remembered between visits.
+A notice with a tone and its icon, a title, an action, retry and an optional dismissal that is remembered between visits.
 
 ### UiBanner
 
-A notice with a tone (info, warning, error), an optional title, text in the default slot and an action in the `action` slot. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info is `role="status"`, warning and error are `role="alert"`. The Dismiss text comes from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a banner that appears later is announced (some screen readers skip a region inserted with its text).
+A notice with a tone (info, success, warning, error), the icon of that tone, an optional title, text in the default slot and an action in the `action` slot. `icon` swaps the icon (a meaning or an SVG path), `icon="none"` drops it. `retry` adds a "Try again" button that emits `retry`; the banner stays. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info and success are `role="status"`, warning and error are `role="alert"`. The button texts come from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a banner that appears later is announced (some screen readers skip a region inserted with its text).
 
 Usage: `<UiBanner>` (demo page: [UiBanner](examples.md#uibanner)).
 
@@ -4402,6 +4402,8 @@ confirm an action the person just took (that is a toast, UiToastHost) or for an 
 
 Requirements (each proved by a test):
 
+- R7: Each tone draws its decorative icon, which `icon` swaps and `none` drops (`tests/banner.test.ts`)
+- R8: With retry it has a button that emits retry (`tests/banner.test.ts`)
 - R1: It shows the text, an optional title and the action slot (`tests/banner.test.ts`)
 - R2: Info is a status and warning and error are alerts (`tests/banner.test.ts`)
 - R3: The live region stays in the page while the banner is hidden, and the banner appears inside it (`tests/banner.test.ts`)
@@ -4417,7 +4419,9 @@ Rejected alternatives:
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
-| `tone` | `"info" \| "warning" \| "error"` | `"info"` |  |
+| `tone` | `"info" \| "success" \| "warning" \| "error"` | `"info"` |  |
+| `icon` | `string \| undefined` |  |  |
+| `retry` | `boolean` | `false` |  |
 | `title` | `string \| undefined` |  |  |
 | `dismissible` | `boolean` | `false` |  |
 | `persist-key` | `string \| undefined` |  |  |
@@ -4425,17 +4429,18 @@ Rejected alternatives:
 | `storage` | `KeyValueStorage \| undefined` |  |  |
 | `now` | `Date \| undefined` |  |  |
 
-Events: `dismiss`
+Events: `dismiss`, `retry`
 
 Slots: `default`, `action`
 
 Keyboard:
 
-- Tab reaches the action and the Dismiss button; Enter or Space dismisses.
+- Tab reaches the action, Try again and the Dismiss button; Enter or Space presses them.
 
 Accessibility:
 
-- Info is role=status, warning and error are role=alert, so the text is announced when it appears.
+- Info and success are role=status, warning and error are role=alert, so the text is announced when it appears.
+- The tone icon is decorative and differs in shape, so the tone does not rest on colour alone.
 - Dismiss is a real button of at least 44 px; its text is the shell text bannerDismiss. A remembered dismissal needs persistKey; a new key shows the banner again.
 
 ## UiStaleTabNotice

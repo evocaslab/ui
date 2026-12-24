@@ -5655,14 +5655,26 @@
     },
     {
       "name": "UiBanner",
-      "purpose": "A notice with a tone (info, warning, error), an optional title, text in the default slot and an action in the `action` slot. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info is `role=\"status\"`, warning and error are `role=\"alert\"`. The Dismiss text comes from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a banner that appears later is announced (some screen readers skip a region inserted with its text).",
+      "purpose": "A notice with a tone (info, success, warning, error), the icon of that tone, an optional title, text in the default slot and an action in the `action` slot. `icon` swaps the icon (a meaning or an SVG path), `icon=\"none\"` drops it. `retry` adds a \"Try again\" button that emits `retry`; the banner stays. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info and success are `role=\"status\"`, warning and error are `role=\"alert\"`. The button texts come from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a banner that appears later is announced (some screen readers skip a region inserted with its text).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
         {
           "name": "tone",
-          "type": "\"info\" | \"warning\" | \"error\"",
+          "type": "\"info\" | \"success\" | \"warning\" | \"error\"",
           "default": "\"info\"",
+          "required": false
+        },
+        {
+          "name": "icon",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "retry",
+          "type": "boolean",
+          "default": "false",
           "required": false
         },
         {
@@ -5703,7 +5715,8 @@
         }
       ],
       "emits": [
-        "dismiss"
+        "dismiss",
+        "retry"
       ],
       "slots": [
         "default",
