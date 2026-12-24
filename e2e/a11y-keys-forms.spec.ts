@@ -104,10 +104,15 @@ test(`keys: ${idOf("file-input:0")}`, async ({ page }) => {
   await choose.focus();
   await page.keyboard.press("Shift+Tab");
   await tabTo(page, choose);
-  for (const key of ["Enter", "Space"]) {
-    const chooser = page.waitForEvent("filechooser");
+  // One subscription for both keys: a `waitForEvent` per key turns the picker interception off and on again in
+  // between, the suspected cause of a picker that never arrived in the nightly run (2026-12-24).
+  let opened = 0;
+  page.on("filechooser", () => {
+    opened += 1;
+  });
+  for (const [index, key] of ["Enter", "Space"].entries()) {
     await page.keyboard.press(key);
-    await chooser;
+    await expect.poll(() => opened, { message: `${key} opens the file picker` }).toBe(index + 1);
   }
   // The pretend upload runs on a timer: stop the clock so it stays "uploading".
   await page.clock.pauseAt(Date.now() + 60_000);
