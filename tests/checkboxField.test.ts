@@ -71,7 +71,8 @@ describe("UiCheckboxField", () => {
   });
 
   it("follows a parent that does not take the change", async () => {
-    const wrapper = mountAttached(UiCheckboxField, { props: { label: "Saved on the server", modelValue: false } });
+    // The parent listens and keeps its value (a save that the server refused).
+    const wrapper = mountAttached(UiCheckboxField, { props: { label: "Saved on the server", modelValue: false, "onUpdate:modelValue": () => undefined } });
     const input = wrapper.get<HTMLInputElement>("input");
     input.element.click();
     await flushPromises();

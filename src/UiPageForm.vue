@@ -144,6 +144,9 @@ defineExpose({ saved: () => guard?.rebase(), focusInvalid });
         </slot>
       </div>
     </form>
-    <slot v-if="asking !== undefined" name="discard" :guard="asking"><DiscardDialog :guard="asking" /></slot>
+    <template v-if="asking !== undefined">
+      <slot v-if="$slots.discard" name="discard" :guard="asking" />
+      <DiscardDialog v-else :guard="asking" />
+    </template>
   </PageFrame>
 </template>

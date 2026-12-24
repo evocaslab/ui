@@ -636,11 +636,11 @@ Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageS
 
 Keyboard:
 
-- A list page keeps the toolbar, row and pager keys of UiListToolbar, UiListView and UiListPager (/ to search, j and k between rows, Enter to open).
-- A form page: Enter or Save submits; a failed rule keeps the submit and focuses the first invalid field; the discard question starts on Keep editing.
 - Enter in a form field emits submit; the sticky action bar stays reachable on a long form.
 - The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.
 - A settings section-list link moves focus to its section; the error state's Try again button is a normal button.
+- A list page has the keys of UiListToolbar, UiListView and UiListPager (see their pages).
+- A form page with a failed rule holds the submit and focuses the first invalid field; the discard question starts on Keep editing.
 
 Accessibility:
 
@@ -655,10 +655,9 @@ Accessibility:
 
 ```vue
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { ref } from "vue";
 
-import { defineList, UiPageList, useList } from "@evocaslab/ui";
-import type { List } from "@evocaslab/ui";
+import { defineList, UiPageList, useClientList } from "@evocaslab/ui";
 
 interface Site {
   id: string;
@@ -673,7 +672,9 @@ const sites = ref<Site[]>([
 ]);
 const opened = ref("Pick a row.");
 
-const list: List<Site> = useList(
+// The rows are all here, so `useClientList` searches, sorts and pages them. For a server-side list use `useList` and give
+// it the query's `loading` and `error` refs: the page shows those states by itself.
+const list = useClientList(
   defineList<Site>({
     id: "page-list-demo",
     columns: [
@@ -684,11 +685,7 @@ const list: List<Site> = useList(
     pageSizes: [2, 10],
     pageSize: 2,
   }),
-  // A real page gives the query's loading and error refs too: the page then shows those states by itself.
-  {
-    rows: computed(() => sites.value.filter((site) => site.name.toLowerCase().includes(list.query.q.toLowerCase())).slice(list.range.value.offset, list.range.value.offset + list.range.value.limit)),
-    total: computed(() => sites.value.filter((site) => site.name.toLowerCase().includes(list.query.q.toLowerCase())).length),
-  },
+  sites,
   { refresh: () => undefined },
 );
 </script>
@@ -1665,11 +1662,11 @@ Exports: `UiCheckboxField`
 Keyboard:
 
 - Tab reaches the box (and then the help button when there is one); Space toggles it.
-- A readonly box keeps focus and ignores Space.
 
 Accessibility:
 
 - A native input type="checkbox"; variant="switch" adds role="switch", so it is read as on or off. indeterminate is the input's own mixed state.
+- A readonly box keeps focus but cannot be changed.
 - The label is part of the 44 px target; hideLabel hides it from sight only. hint and error are linked with aria-describedby, an error sets aria-invalid and is written as text.
 - The state is never colour alone: a tick, or a knob that moves; forced colours keep both.
 - Use a switch for a setting that applies at once, a checkbox for a choice sent with a form.

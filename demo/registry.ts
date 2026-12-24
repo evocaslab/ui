@@ -499,11 +499,11 @@ const entries: readonly DemoPage[] = [
     exports: ["UiPageList", "UiPageDetail", "UiPageForm", "UiPageDashboard", "UiPageSettings", "UiSettingsCard"],
     examples: ["PageListExample.vue", "PageTemplatesExample.vue", "AccountSettingsExample.vue"],
     keyboard: [
-      "A list page keeps the toolbar, row and pager keys of UiListToolbar, UiListView and UiListPager (/ to search, j and k between rows, Enter to open).",
-      "A form page: Enter or Save submits; a failed rule keeps the submit and focuses the first invalid field; the discard question starts on Keep editing.",
       "Enter in a form field emits submit; the sticky action bar stays reachable on a long form.",
       "The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.",
       "A settings section-list link moves focus to its section; the error state's Try again button is a normal button.",
+      "A list page has the keys of UiListToolbar, UiListView and UiListPager (see their pages).",
+      "A form page with a failed rule holds the submit and focuses the first invalid field; the discard question starts on Keep editing.",
     ],
     a11y: [
       "Loading is role=status with aria-busy and a hidden Loading text over an aria-hidden skeleton; error is role=alert with a retry button.",
@@ -879,10 +879,10 @@ const entries: readonly DemoPage[] = [
     states: ["checkbox-form"],
     keyboard: [
       "Tab reaches the box (and then the help button when there is one); Space toggles it.",
-      "A readonly box keeps focus and ignores Space.",
     ],
     a11y: [
       "A native input type=\"checkbox\"; variant=\"switch\" adds role=\"switch\", so it is read as on or off. indeterminate is the input's own mixed state.",
+      "A readonly box keeps focus but cannot be changed.",
       "The label is part of the 44 px target; hideLabel hides it from sight only. hint and error are linked with aria-describedby, an error sets aria-invalid and is written as text.",
       "The state is never colour alone: a tick, or a knob that moves; forced colours keep both.",
       "Use a switch for a setting that applies at once, a checkbox for a choice sent with a form.",

@@ -24,7 +24,7 @@
 }
 .ui-check--switch .ui-check__label input.ui-check__input::before {
   content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; width: 0.875rem; height: 0.875rem; border-radius: 50%;
-  background: currentColor; transition: transform var(--ui-motion-fast, 120ms) ease;
+  background: currentColor; transition: transform var(--ui-motion-quick) ease;
 }
 .ui-check--switch .ui-check__label input.ui-check__input:checked {
   border-color: var(--ui-check-color, var(--ui-primary, currentColor)); background: var(--ui-check-color, var(--ui-primary, currentColor));

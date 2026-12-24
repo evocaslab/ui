@@ -1,14 +1,18 @@
 import { flushPromises } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { createMemoryHistory, createRouter } from "vue-router";
 
 import { axeOptions, cleanup, mountAttached } from "./helpers";
 import PageListFixture from "./fixtures/PageListFixture.vue";
 
 afterEach(cleanup);
-beforeEach(() => {
+// `useList` keeps its query in the route, so the fixture needs a router.
+let router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: { render: () => null } }] });
+beforeEach(async () => {
   localStorage.clear();
-  window.history.replaceState(null, "", "/");
+  router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: { render: () => null } }] });
+  await router.push("/");
 });
 
 const clean = async (): Promise<unknown[]> => (await axe.run(document.body, axeOptions)).violations;
@@ -17,7 +21,7 @@ const rows = [
   { id: "2", name: "South" },
   { id: "3", name: "East" },
 ];
-const mount = (props: Record<string, unknown> = {}) => mountAttached(PageListFixture, { props });
+const mount = (props: Record<string, unknown> = {}) => mountAttached(PageListFixture, { props, global: { plugins: [router] } });
 
 describe("UiPageList with a list", () => {
   it("renders title, toolbar, rows, paging and refresh by itself", async () => {
@@ -67,7 +71,7 @@ describe("UiPageList with a list", () => {
   });
 
   it("shows no results for a search that matches nothing, and the toolbar stays", async () => {
-    window.history.replaceState(null, "", "/?q=zzz");
+    await router.push("/?q=zzz");
     const page = mount({ rows: [] });
     await flushPromises();
     expect(page.text()).toContain("zzz");
@@ -125,7 +129,7 @@ describe("UiPageList with a list", () => {
   });
 
   it("replaces no-results by its slot", async () => {
-    window.history.replaceState(null, "", "/?q=zzz");
+    await router.push("/?q=zzz");
     const page = mount({ rows: [], slots: ["no-results"] });
     await flushPromises();
     expect(page.find(".my-none").exists()).toBe(true);

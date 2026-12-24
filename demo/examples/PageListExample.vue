@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { ref } from "vue";
 
-import { defineList, UiPageList, useList } from "@evocaslab/ui";
-import type { List } from "@evocaslab/ui";
+import { defineList, UiPageList, useClientList } from "@evocaslab/ui";
 
 interface Site {
   id: string;
@@ -17,7 +16,9 @@ const sites = ref<Site[]>([
 ]);
 const opened = ref("Pick a row.");
 
-const list: List<Site> = useList(
+// The rows are all here, so `useClientList` searches, sorts and pages them. For a server-side list use `useList` and give
+// it the query's `loading` and `error` refs: the page shows those states by itself.
+const list = useClientList(
   defineList<Site>({
     id: "page-list-demo",
     columns: [
@@ -28,11 +29,7 @@ const list: List<Site> = useList(
     pageSizes: [2, 10],
     pageSize: 2,
   }),
-  // A real page gives the query's loading and error refs too: the page then shows those states by itself.
-  {
-    rows: computed(() => sites.value.filter((site) => site.name.toLowerCase().includes(list.query.q.toLowerCase())).slice(list.range.value.offset, list.range.value.offset + list.range.value.limit)),
-    total: computed(() => sites.value.filter((site) => site.name.toLowerCase().includes(list.query.q.toLowerCase())).length),
-  },
+  sites,
   { refresh: () => undefined },
 );
 </script>
