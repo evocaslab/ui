@@ -3,6 +3,7 @@ import "./dialogActions.css";
 import "./lists/lists.css";
 import { nextTick, ref, watch } from "vue";
 
+import { useDialogConfig } from "./dialogs/dialogText";
 import DialogTitle from "./DialogTitle.vue";
 import { fmt, useListText } from "./lists/listText";
 import type { RestoreView, SavedView, ViewShareTarget } from "./lists/savedViews";
@@ -22,6 +23,7 @@ import { viewPinLocation } from "./shell/viewPins";
 const props = defineProps<{ list: List<R>; pins?: Pins | undefined; shareTargets?: readonly ViewShareTarget[] | undefined }>();
 const open = defineModel<boolean>({ required: true });
 const text = useListText();
+const { icons } = useDialogConfig();
 
 interface Removal {
   id: number;

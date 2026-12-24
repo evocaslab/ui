@@ -3,6 +3,7 @@ import { computed, ref, useId, watch } from "vue";
 
 import "./shell/shell.css";
 import "./credentials/credentials.css";
+import { useDialogConfig } from "./dialogs/dialogText";
 import { passkeyProblem, passkeyProblemText } from "./credentials/credentials";
 import type { PasskeyEnvironment, PasskeyProblem, StepUpMethod } from "./credentials/credentials";
 import { useShellText } from "./shell/shellText";
@@ -36,6 +37,7 @@ const props = withDefaults(
 const open = defineModel<boolean>({ required: true });
 const emit = defineEmits<{ password: [password: string]; totp: [code: string]; passkey: [] }>();
 const text = useShellText();
+const { icons } = useDialogConfig();
 const uid = useId();
 const secret = ref("");
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref } from "vue";
 
+import { useDialogConfig } from "./dialogs/dialogText";
 import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
 import UiAboutPanel from "./UiAboutPanel.vue";
@@ -41,6 +42,7 @@ defineProps<{
 const emit = defineEmits<{ report: [] }>();
 const open = defineModel<boolean>({ required: true });
 const text = useShellText();
+const { icons } = useDialogConfig();
 const close = ref<{ $el: HTMLElement } | null>(null);
 
 // The HTML `autofocus` attribute is ignored for an element added after page load: focus Close once the dialog is in.

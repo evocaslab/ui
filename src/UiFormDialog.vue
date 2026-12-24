@@ -2,6 +2,7 @@
 import { ref } from "vue";
 
 import "./dialogActions.css";
+import { useDialogConfig } from "./dialogs/dialogText";
 import DialogTitle from "./DialogTitle.vue";
 import DiscardDialog from "./DiscardDialog.vue";
 import MovableDialog from "./MovableDialog.vue";
@@ -39,6 +40,7 @@ const props = withDefaults(
 const open = defineModel<boolean>({ required: true });
 const emit = defineEmits<{ submit: [] }>();
 const text = useShellText();
+const { icons } = useDialogConfig();
 const resolve = useUiIcons();
 const draw = (icon: string) => vuetifyIcon(resolve(icon));
 const formEl = ref<(ValidatingForm & { $el: HTMLElement }) | null>(null);

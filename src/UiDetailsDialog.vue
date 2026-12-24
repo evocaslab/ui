@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import "./dialogActions.css";
 import "./shell/shell.css";
+import { useDialogConfig } from "./dialogs/dialogText";
 import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
 import type { DetailSection } from "./dialogs/details";
@@ -19,6 +20,7 @@ withDefaults(defineProps<{ title: string; subtitle?: string | undefined; icon?: 
 });
 const open = defineModel<boolean>({ required: true });
 const text = useShellText();
+const { icons } = useDialogConfig();
 const resolve = useUiIcons();
 const draw = (icon: string) => vuetifyIcon(resolve(icon));
 const SAFE_SCHEME = /^(?:https?|mailto|tel):/iu;

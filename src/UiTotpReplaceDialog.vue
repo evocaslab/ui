@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from "vue";
 
+import { useDialogConfig } from "./dialogs/dialogText";
 import { useShellText } from "./shell/shellText";
 import UiFormDialog from "./UiFormDialog.vue";
 import UiTotpSetup from "./UiTotpSetup.vue";
@@ -26,6 +27,7 @@ const open = defineModel<boolean>({ required: true });
 const code = defineModel<string>("code", { default: "" });
 const emit = defineEmits<{ submit: [code: string]; cancel: [] }>();
 const text = useShellText();
+const { icons } = useDialogConfig();
 const valid = computed(() => /^\d{6}$/u.test(code.value.trim()));
 
 watch(open, (now) => {

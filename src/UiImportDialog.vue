@@ -3,6 +3,7 @@ import { computed, ref, watch } from "vue";
 
 import "./dialogActions.css";
 import "./shell/shell.css";
+import { useDialogConfig } from "./dialogs/dialogText";
 import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
 import UiFileInput from "./UiFileInput.vue";
@@ -39,6 +40,7 @@ const emit = defineEmits<{ imported: [file: File] }>();
 defineSlots<{ help?: () => unknown }>();
 
 const text = useShellText();
+const { icons } = useDialogConfig();
 const resolve = useUiIcons();
 const draw = (icon: string) => vuetifyIcon(resolve(icon));
 const file = ref<File | null>(null);
