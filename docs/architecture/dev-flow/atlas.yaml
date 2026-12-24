@@ -1,6 +1,7 @@
 # Checked against the hooks on 2026-12-21 (a T0 hook `release-version` added; no tier or step changed).
 # 2026-12-23: the docs deploy and the release build wait for the commit's green full e2e (`record` jobs).
 # 2026-12-23: check.yml browser image moved to Playwright 1.66.0; no tier or step changed.
+# 2026-12-24: check.yml restored after temporary diagnostics landed by mistake (d7042f4); no tier or step changed.
 format: atlas/0
 workspace: ui-dev-flow
 title: "ui dev flow: commit to release"
