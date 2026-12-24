@@ -2,13 +2,13 @@
 import { ref } from "vue";
 
 import "./dialogActions.css";
+import { useDialogConfig } from "./dialogs/dialogText";
 import DialogTitle from "./DialogTitle.vue";
 import DiscardDialog from "./DiscardDialog.vue";
 import MovableDialog from "./MovableDialog.vue";
-import DialogIcon from "./dialogs/DialogIcon.vue";
-import { useDialogConfig } from "./dialogs/dialogText";
 import { type ValidatingForm, focusFirstError, focusFirstField, isSubmitShortcut } from "./dialogs/formKeys";
 import type { UnsavedGuard } from "./forms/useUnsavedGuard";
+import { useUiIcons, vuetifyIcon } from "./icons";
 import { fmt } from "./lists/listText";
 import { useShellText } from "./shell/shellText";
 
@@ -41,6 +41,8 @@ const open = defineModel<boolean>({ required: true });
 const emit = defineEmits<{ submit: [] }>();
 const text = useShellText();
 const { icons } = useDialogConfig();
+const resolve = useUiIcons();
+const draw = (icon: string) => vuetifyIcon(resolve(icon));
 const formEl = ref<(ValidatingForm & { $el: HTMLElement }) | null>(null);
 
 function close(): void {
@@ -70,17 +72,14 @@ function onKeydown(event: KeyboardEvent): void {
         <v-card-text>
           <p v-if="intro" class="mb-3">{{ intro }}</p>
           <slot />
-          <v-alert v-if="error" type="error" variant="tonal" density="compact" class="mt-4" role="alert" data-testid="form-error">{{ error }}</v-alert>
+          <v-alert v-if="error" type="error" :icon="draw('error')" variant="tonal" density="compact" class="mt-4" role="alert" data-testid="form-error">{{ error }}</v-alert>
         </v-card-text>
         <v-card-actions class="ui-dialog-actions ui-dialog-actions--compact">
           <span class="ui-dialog-actions__hint text-medium-emphasis ms-2">{{ fmt(text.submitHint, { n: submitLabel.toLowerCase() }) }}</span>
           <v-spacer />
           <slot name="alt" />
           <v-btn :disabled="busy" data-testid="form-cancel" @click="close()">{{ text.cancel }}</v-btn>
-          <v-btn type="submit" color="primary" variant="flat" :disabled="!valid" :loading="busy" data-testid="form-submit">
-            <template #prepend><DialogIcon :icon="submitIcon ?? icons.confirm" /></template>
-            {{ submitLabel }}
-          </v-btn>
+          <v-btn type="submit" color="primary" variant="flat" :prepend-icon="draw(submitIcon ?? icons.confirm)" :disabled="!valid" :loading="busy" data-testid="form-submit">{{ submitLabel }}</v-btn>
         </v-card-actions>
         <DiscardDialog v-if="guard !== undefined" :guard="guard" />
       </v-card>

@@ -30,7 +30,7 @@ export const guides = [
   {
     slug: "brand-kits",
     title: "Use your brand",
-    summary: "Connect a Brandforge kit or Vuetify theme in one import, and pick the right layer on the customizing ladder.",
+    summary: "Put a Brandforge brand kit on every block, switch between two kits live, and customize step by step.",
   },
   {
     slug: "changelog",
@@ -91,11 +91,11 @@ export const features = [
   },
   {
     title: "Theme, language and accessibility",
-    summary: "Light, dark and forced-colour themes, Brandforge kits, a language picker, and keyboard and screen-reader notes on every page.",
+    summary: "Light, dark and forced-colour themes, a language picker, and keyboard and screen-reader notes on every page.",
     links: [
-      { slug: "brand-kits", label: "Use your brand" },
       { slug: "theme", label: "Theme" },
       { slug: "locale", label: "Language" },
+      { slug: "getting-started", label: "Getting started" },
     ],
   },
 ] as const;

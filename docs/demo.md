@@ -9,7 +9,10 @@ page or a doc is stale).
 `just demo` runs a visual demo (Vite + Vuetify, `demo/`). It is not part of the package. The same build is the public
 docs site, <https://docs.evocaslab.com/ui/> (for example `https://docs.evocaslab.com/ui/#/collapsible`).
 
-- Home page (`#/`): a search box and a card per page.
+- Home page (`#/`): the install line, live ready blocks, what the kit gives an app, then a search box and a card per
+  page, listed by group.
+- Use your brand (`#/brand-kits`): a live switch between two brand kits, what to import and the customizing steps
+  (`demo/brandKits.ts`, `demo/src/BrandKitsPage.vue`).
 - Getting started (`#/getting-started`): the install line of this build, setup, first component, AI agents, upgrading.
 - Changelog (`#/changelog`): `CHANGELOG.md` read at build time, an id per version (`#/changelog#0.63.0`).
 - One page per export: live examples, a usage snippet (highlighted at build time by Shiki, a dev dependency; the Copy
@@ -18,6 +21,8 @@ docs site, <https://docs.evocaslab.com/ui/> (for example `https://docs.evocaslab
 - Header: the theme menu (light, dark or the system's, remembered per browser as `ui-demo.theme.v1`) and a link to the
   repository. Drawer: the component filter (`/` jumps to it), the guides, the source link and the build stamp. A skip
   link is the first Tab stop.
+- The site wears this library's own brand kit (`demo/src/main.ts`: `brand/generated/tokens.css`, then
+  `src/brand.css`; `brandVuetifyThemes` gives Vuetify's theme the same roles).
 - Sections have ids for deep links (`#/collapsible#keyboard`; also `example-N`, `api`, `accessibility`). The site links
   in one place are `demo/site.ts`.
 

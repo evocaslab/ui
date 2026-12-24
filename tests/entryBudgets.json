@@ -2,6 +2,8 @@
   "tokens.css": 4600,
   "tokens.json": 17000,
   "base.css": 7800,
+  "brand.css": 3200,
+  "vuetify.css": 2900,
   "chart/core": 26700,
   "static/ui.js": 7600,
   "static/ui.css": 5400,
@@ -18,5 +20,5 @@
   "static/diagram.css": 4500,
   "chart": 84200,
   "map": 72000,
-  "root": 1825000
+  "root": 1832000
 }

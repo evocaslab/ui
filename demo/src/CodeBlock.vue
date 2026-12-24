@@ -16,9 +16,15 @@ defineProps<{ code: string; label: string; html?: string | undefined }>();
 </template>
 
 <style scoped>
+/* The button has its own column, so it covers no code, also while a long line scrolls. */
 .code-block {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
   margin-bottom: 12px;
+  border-radius: 4px;
+  background: rgba(var(--v-theme-on-surface), 0.06);
 }
 .snippet {
   /* Token colours (Shiki's css-variables theme): each is at least 4.5:1 on the tinted block, light and dark
@@ -34,10 +40,8 @@ defineProps<{ code: string; label: string; html?: string | undefined }>();
   --sh-token-punctuation: #3d444d;
   --sh-token-link: #0550ae;
   overflow: auto;
-  /* Room on the right for the copy button, so it never covers the first line's end. */
-  padding: 12px 56px 12px 12px;
-  border-radius: 4px;
-  background: rgba(var(--v-theme-on-surface), 0.06);
+  margin: 0;
+  padding: 12px;
   color: var(--sh-foreground);
   font-size: 0.85rem;
 }
@@ -69,8 +73,6 @@ defineProps<{ code: string; label: string; html?: string | undefined }>();
   }
 }
 .code-block__copy {
-  position: absolute;
-  top: 2px;
-  right: 2px;
+  margin: 2px;
 }
 </style>

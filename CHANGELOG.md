@@ -10,27 +10,20 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - `UiCommandPalette` takes asynchronous results: it emits `query`, shows the app's `results` after its own matches
   without filtering them again, and says it is busy while `searching`.
-
-### Fixed
-
-- `UiDateTimeField` in split mode passes `readonly` to both the date and the time input; an explicit `readonly`
-  left them editable.
-- The installed package carries `docs/usage.md` and `docs/entry-points.md`, which the README links to.
-
-### Changed
-
-- Dialog icons (`DialogTitle`, `DiscardDialog`, `UiConfirmDialog`, `UiFormDialog`, `UiDetailsDialog`, `UiImportDialog`,
-  `UiAboutDialog`, `UiStepUpDialog`, `UiTotpReplaceDialog`, `UiManageViewsDialog`), the `UiPageHelp` button, the
-  `UiAuthCard` submit button and the `UiProblemReport` title now default to inline 24×24 SVG
-  paths instead of `mdi-*` font class names, so dialogs show their icons with no icon font or Vuetify icon mapping.
-  Overriding with an `mdi-*` name via prop or `uiDialogConfigKey` keeps working.
-- `UiListToolbar` groups its controls in two levels: Find and Views are tinted, and Order, Layout and Layout options
-  share one card with captions instead of three boxes. "Shown filters" sits beside "Filters", before the filter chips.
-  The "view changed", dropped filters and refresh messages are one strip with their buttons apart. On a phone the folded
-  toolbar drops the Find box and caption. No API, saved view or text changes.
-
-### Added
-
+- Brandforge kits from the box: import the kit's `tokens.css`, then `@evocaslab/ui/brand.css`, for its colours and
+  fonts in light and dark. It needs the roles paper, ink and primary. `UiBrand` draws the kit's mark once the app
+  provides `uiBrandKitKey` (`brandKit`). `brandContrastProblems` (`@evocaslab/ui/testing`) names every pair of a kit
+  that fails WCAG AA.
+- `brandVuetifyThemes(tokens)`: the Vuetify light and dark theme colours of a kit, for the parts Vuetify draws.
+- `@evocaslab/ui/vuetify.css`: an opt-in bridge from the Vuetify theme to the `--ui-*` variables, so an app drops its own
+  mapping.
+- Icons by meaning: `UI_ICONS`, `uiIconsKey` (override single icons app-wide, `""` hides one where the control keeps
+  words) and `useUiIcons`. `icon` props of buttons and dialogs take a meaning such as `"save"`. `DialogIcons` has
+  `edit`, `confirm`, `info`, `upload`, `shieldKey` and `bookmarks`, so `uiDialogConfigKey` re-icons every dialog.
+- `UiBanner`: the `success` tone, an icon per tone (`icon` prop, `icon="none"` or the `icon` slot replace or drop it) and
+  an optional `retry` button (`retry` event).
+- Docs site: a home page with ready blocks and pages listed by group, and a "Use your brand" page (`#/brand-kits`) with
+  a live switch between two kits and the customizing steps.
 - `UiFiltersPanel`: the `after-button` slot, for controls right after the Filters button and before the chips.
 - `UiPageList`: give it the `list` of `useList` and it renders the whole list page (toolbar, refresh, rows, paging and
   every state), each part replaceable by a slot (`noToolbar`, `noPaging` drop the default); `status` is now optional. All page templates: a `header` slot is new on
@@ -42,13 +35,28 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `error` does not.
 - `UiCheckboxField`: a native checkbox or, with `variant="switch"`, a switch, with label, hint, errors and `rules` like
   the text fields, a boolean or list `v-model`, `indeterminate` and a 44 px target. Look: `--ui-check-color`.
-- Brandforge and Vuetify CSS bridges (`@evocaslab/ui/brand.css` and `@evocaslab/ui/vuetify.css`): map a Brandforge
-  kit's `--color-*` and `--font-*` tokens or Vuetify's `--v-theme-*` channels to `--ui-*` variables with one import,
-  light and dark.
-- `UiBanner`: adds the `success` tone, default decorative inline SVG icons per tone (replaceable with the `icon` slot)
-  and an optional `retry` button (`retry` event).
-- Docs site: new "Use your brand" guide (`#/brand-kits`) explaining Brandforge kits, the Vuetify bridge and the
-  customizing ladder with a live kit switch.
+
+### Fixed
+
+- A danger `UiActionButton` or `UiIconButton` without `--ui-danger` is readable in the dark theme.
+- Docs site: it wears the library's own brand kit, card borders are quiet in the dark theme, and the copy button no
+  longer covers code.
+- `UiDateTimeField` in split mode passes `readonly` to both the date and the time input; an explicit `readonly`
+  left them editable.
+- The installed package carries `docs/usage.md` and `docs/entry-points.md`, which the README links to.
+
+### Changed
+
+- The kit's dialogs, buttons, `UiPageHelp`, `UiAuthCard` and `UiProblemReport` draw their own icons as inline SVG, so no
+  icon font or Vuetify icon mapping is needed. An app that mapped the old `mdi-...` defaults to another icon set now
+  overrides them with `uiIconsKey`. Names an app passes in `icon` props or `uiDialogConfigKey` still work.
+  __Migration__: none needed for apps using the Material Design Icons font.
+- `UiRefreshButton` shows a refresh icon before its label, and only the icon when `compact` (no `icon` slot needed).
+- `UiBanner` shows the icon of its tone.
+- `UiListToolbar` groups its controls in two levels: Find and Views are tinted, and Order, Layout and Layout options
+  share one card with captions instead of three boxes. "Shown filters" sits beside "Filters", before the filter chips.
+  The "view changed", dropped filters and refresh messages are one strip with their buttons apart. On a phone the folded
+  toolbar drops the Find box and caption. No API, saved view or text changes.
 
 ## [0.76.0] - 2026-12-24
 

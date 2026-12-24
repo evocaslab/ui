@@ -29,7 +29,8 @@ function applyBrandBridge(source: Record<string, string>, bridgeCss: string): Re
   const bridge = declarations(bridgeCss);
   const out: Record<string, string> = {};
   for (const [uiVar, expr] of bridge) {
-    const match = /^var\((--[\w-]+)\)$/u.exec(expr);
+    // The first variable a value reads is the kit's own role; what follows is the fallback.
+    const match = /^var\((--[\w-]+)[,)]/u.exec(expr);
     if (match !== null && match[1] !== undefined && source[match[1]] !== undefined) {
       out[uiVar] = source[match[1]] ?? "";
     }
@@ -82,7 +83,8 @@ describe("Brandforge and Vuetify CSS bridges", () => {
     const sourceVars = Object.keys(AMBER_KIT.light).filter((name) => name.startsWith("--color-") || name.startsWith("--font-"));
     expect(sourceVars.length).toBeGreaterThanOrEqual(12);
     for (const name of sourceVars) {
-      expect([...bridge.values()], name).toContain(`var(${name})`);
+      // A role may carry a fallback (`var(--color-surface, ...)`), so look for the read, not the whole value.
+      expect([...bridge.values()].join("\n"), name).toMatch(new RegExp(`var\\(${name}[,)]`, "u"));
     }
   });
 

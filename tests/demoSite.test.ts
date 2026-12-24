@@ -223,10 +223,10 @@ describe("docs site shell", () => {
     const { router, wrapper } = await open("/brand-kits");
     expect(router.currentRoute.value.meta.title).toBe("Use your brand");
     expect(wrapper.get("main h1").text()).toBe("Use your brand");
-    await wrapper.get("[data-testid=kit-fjord]").trigger("click");
-    expect(wrapper.get("section[data-kit=fjord]").attributes("data-theme")).toBe("light");
-    await wrapper.get("[data-testid=preview-dark]").trigger("click");
-    expect(wrapper.get("section[data-kit=fjord]").attributes("data-theme")).toBe("dark");
+    // The page follows the header's theme switch, so it has no light/dark buttons of its own.
+    await wrapper.get("[data-testid=kit-fjord]").setValue(true);
+    await flushPromises();
+    expect(wrapper.find("[data-kit=fjord]").exists()).toBe(true);
     expect((await axe.run(wrapper.get("main").element, axeOptions)).violations).toEqual([]);
   });
 

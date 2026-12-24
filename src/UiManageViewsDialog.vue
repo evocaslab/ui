@@ -3,8 +3,8 @@ import "./dialogActions.css";
 import "./lists/lists.css";
 import { nextTick, ref, watch } from "vue";
 
-import DialogTitle from "./DialogTitle.vue";
 import { useDialogConfig } from "./dialogs/dialogText";
+import DialogTitle from "./DialogTitle.vue";
 import { fmt, useListText } from "./lists/listText";
 import type { RestoreView, SavedView, ViewShareTarget } from "./lists/savedViews";
 import type { List } from "./lists/useList";

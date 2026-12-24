@@ -6,8 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
-import { defineList, UiConfirmDialog, type List } from "../src";
-import { DEFAULT_ICONS } from "../src/dialogs/dialogText";
+import { defineList, UI_ICONS, UiConfirmDialog, type List } from "../src";
 import ClientListFixture from "./fixtures/ClientListFixture.vue";
 import { axeOptions, cleanup, dialogAxeContext, mountAttached, vuetify } from "./helpers";
 
@@ -125,7 +124,7 @@ describe("confirm dialog warning tone", () => {
     await open({ warning: true });
     expect(document.querySelector("[data-testid=confirm-cancel]")?.hasAttribute("data-autofocus")).toBe(true);
     expect(document.querySelector("[data-testid=confirm-ok]")?.className).toContain("bg-warning");
-    expect(document.querySelector("[data-testid=confirm-dialog] [data-testid=dialog-icon] path")?.getAttribute("d")).toBe(DEFAULT_ICONS.discardWarning);
+    expect(document.querySelector("[data-testid=dialog-icon] path")?.getAttribute("d")).toBe(UI_ICONS.warning);
     expect(document.querySelector(".ui-dialog-actions")?.classList.contains("ui-dialog-actions--destructive")).toBe(true);
     expect(await axe.run(document.body, { ...axeOptions, ...dialogAxeContext })).toHaveProperty("violations", []);
   });

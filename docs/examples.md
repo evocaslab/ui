@@ -68,7 +68,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiToastHost, useToasts](#uitoasthost-usetoasts) | A queue of short notices: info, success and warning disappear, errors stay until closed; identical ones are counted, at most five show. | `UiToastHost`, `UiToastHistory`, `useToasts` |
 | [UiStatusBar, UiActivityLog](#uistatusbar-uiactivitylog) | Tell the user what the app is doing: a status bar of "label: value" items with tone icons and two live regions, and a log of what happened with a level filter, details and Copy log. No Vuetify: also at @evocaslab/ui/activity. | `UiStatusBar`, `UiActivityLog`, `createActivityLog` |
 | [UiErrorPage, UiOfflineBanner, useOnline](#uierrorpage-uiofflinebanner-useonline) | Full-page states for not found, offline, error and forbidden with plain words and retry/home actions, a banner while offline, and the online/offline state as a composable. | `UiErrorPage`, `UiOfflineBanner`, `useOnline` |
-| [UiBanner](#uibanner) | A notice with a tone (info, success, warning, error), a default decorative icon per tone, a title, an action, an optional retry button and a dismissal remembered between visits. | `UiBanner` |
+| [UiBanner](#uibanner) | A notice with a tone and its icon, a title, an action, retry and an optional dismissal that is remembered between visits. | `UiBanner` |
 | [UiStaleTabNotice](#uistaletabnotice) | A polite notice that this tab's data is older than the server's, with Refresh and Dismiss; it never fetches, and a new stale cycle shows it again. | `UiStaleTabNotice` |
 | [UiRefreshButton, useAutoRefresh](#uirefreshbutton-useautorefresh) | A Refresh button with an auto-refresh choice (off, minute, 10 minutes, hour) remembered per screen; it never stacks requests. | `UiRefreshButton` |
 | [UiErrorSnack](#uierrorsnack) | One error message at the bottom of the screen that stays until the user closes it. | `UiErrorSnack` |
@@ -105,6 +105,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiLinkChip](#uilinkchip) | A link as a chip: a brand icon (or your own), an optional name and the address as visible text; opens in a new tab like UiExternalLink. | `UiLinkChip`, `brandIcons` |
 | [UiChipFilter](#uichipfilter) | Chips filtered by a row of tabs, with a line of detail for the chip that was tapped. | `UiChipFilter` |
 | [UiExternalLink](#uiexternallink) | A link to another site that opens in a new tab with noopener noreferrer, shows a ↗ indicator and says "(opens in a new tab)" to a screen reader. | `UiExternalLink` |
+| [UI_ICONS, uiIconsKey, useUiIcons](#ui_icons-uiiconskey-useuiicons) | One icon per meaning as inline SVG, so no icon font is needed; override single icons once for the whole app. | `UI_ICONS`, `useUiIcons` |
 | [uiPlural, pluralFormProblems, parseQuantity](#uiplural-pluralformproblems-parsequantity) | Pure helpers: the word for a count from two or three forms by the locale's rules, a test helper that fails when locales give a count message a different number of forms, and decimals typed with a comma or a dot kept as integer thousandths. | `uiPlural`, `parseQuantity`, `fromMilli`, `quantityStep` |
 | [UiActionButton, UiIconButton, UiDragHandle, useReorder](#uiactionbutton-uiiconbutton-uidraghandle-usereorder) | The buttons of a dense tool page: a labelled action button that is busy while its promise runs, an icon-only button with a tooltip for row actions, and a drag handle that reorders by pointer (useReorder) or by key (Up, Down, Home, End), on a shared spacing scale (spacing.css, --ui-space-1 to 8). | `UiActionButton`, `UiIconButton`, `UiDragHandle` |
 
@@ -1197,7 +1198,7 @@ const isAccessible = (location: string): PinAccess => (location === "archive" ? 
 
 The app's mark for the header or menu: logo, name and an environment badge in words; collapses to the logo; the logo loader shows busy.
 
-Exports: `UiBrand`
+Exports: `UiBrand`, `brandKit`, `uiBrandKitKey`, `brandVuetifyThemes`
 
 Keyboard:
 
@@ -4208,19 +4209,19 @@ const log = ref("");
 
 ## UiBanner
 
-A notice with a tone (info, success, warning, error), a default decorative icon per tone, a title, an action, an optional retry button and a dismissal remembered between visits.
+A notice with a tone and its icon, a title, an action, retry and an optional dismissal that is remembered between visits.
 
 Exports: `UiBanner`
 
 Keyboard:
 
-- Tab reaches the action, Retry and Dismiss buttons; Enter or Space activates the focused button.
+- Tab reaches the action, Try again and the Dismiss button; Enter or Space presses them.
 
 Accessibility:
 
 - Info and success are role=status, warning and error are role=alert, so the text is announced when it appears.
-- Each tone shows a decorative inline SVG icon (aria-hidden), replaceable with the icon slot; no icon font is needed.
-- Dismiss and Retry are real buttons of at least 44 px; their texts come from uiShellConfigKey (bannerDismiss, retry). A remembered dismissal needs persistKey; a new key shows the banner again.
+- The tone icon is decorative and differs in shape, so the tone does not rest on colour alone; the icon prop or slot replaces it.
+- Dismiss is a real button of at least 44 px; its text is the shell text bannerDismiss. A remembered dismissal needs persistKey; a new key shows the banner again.
 
 `demo/examples/BannerExample.vue`
 
@@ -4238,17 +4239,16 @@ const retries = ref(0);
     <UiBanner data-demo-state="info" title="Planned maintenance" dismissible persist-key="demo-maintenance">
       The service is read-only on Sunday from 02:00 to 03:00.
     </UiBanner>
-    <UiBanner data-demo-state="success" tone="success" title="Saved" dismissible>
-      All changes are synced with the server.
-    </UiBanner>
     <UiBanner data-demo-state="warning" tone="warning" title="Old browser">
       Some pages may look wrong.
       <template #action><a href="https://example.com/browsers">Update</a></template>
     </UiBanner>
+    <UiBanner data-demo-state="success" tone="success" title="Saved" dismissible>All changes are synced with the server.</UiBanner>
     <UiBanner data-demo-state="error" tone="error" dismissible>The last save failed. Your changes are kept on this page.</UiBanner>
     <UiBanner data-demo-state="retry" tone="error" retry @retry="retries += 1">
       Could not load recent activity.{{ retries > 0 ? ` Retried ${retries} time${retries === 1 ? "" : "s"}.` : "" }}
     </UiBanner>
+    <UiBanner icon="none">A plain notice with no icon.</UiBanner>
     <UiBanner data-demo-state="dismissible" persist-key="demo-dismissible" dismissible>
       Dismiss this notice; it stays dismissed on the next visit.
     </UiBanner>
@@ -7016,6 +7016,51 @@ import { UiExternalLink } from "@evocaslab/ui";
 
 <template>
   <p>Source on <UiExternalLink href="https://github.com/evocaslab/ui">GitHub</UiExternalLink>.</p>
+</template>
+```
+
+## UI_ICONS, uiIconsKey, useUiIcons
+
+One icon per meaning as inline SVG, so no icon font is needed; override single icons once for the whole app.
+
+Exports: `UI_ICONS`, `uiIconsKey`, `useUiIcons`
+
+Keyboard:
+
+- No interaction of their own: the button that carries an icon is the control.
+
+Accessibility:
+
+- Every icon is decorative (aria-hidden); the button's text or aria-label names the action.
+- Icons are drawn with currentColor, so they follow the text colour in both themes and in forced colours.
+
+`demo/examples/IconsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UI_ICONS, type UiIconName, UiActionButton, UiIconButton, useUiIcons } from "@evocaslab/ui";
+
+const names = Object.keys(UI_ICONS) as UiIconName[];
+// The same lookup the kit's components use: it honours what `app.provide(uiIconsKey, …)` overrides.
+const icon = useUiIcons();
+</script>
+
+<template>
+  <div style="display: grid; gap: 1rem">
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+      <UiActionButton icon="save" variant="primary">Save</UiActionButton>
+      <UiActionButton icon="add">Add</UiActionButton>
+      <UiActionButton icon="delete" variant="danger">Delete</UiActionButton>
+      <UiIconButton icon="edit" name="Edit entry 1" tip="Edit" />
+      <UiIconButton icon="download" name="Download entry 1" tip="Download" />
+    </div>
+    <ul style="display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none">
+      <li v-for="name in names" :key="name" style="display: flex; align-items: center; gap: 0.5rem; min-width: 0">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path :d="icon(name)" /></svg>
+        <code>{{ name }}</code>
+      </li>
+    </ul>
+  </div>
 </template>
 ```
 

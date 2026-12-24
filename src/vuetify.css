@@ -1,16 +1,47 @@
-/* Bridge from Vuetify theme channels (`--v-theme-*`) to `@evocaslab/ui` variables.
-   Import once after Vuetify styles: `@evocaslab/ui/vuetify.css`. */
-:root .v-theme--light,
-:root .v-theme--dark {
+/*
+ * The bridge from a Vuetify theme to the --ui-* variables: the components take the theme's colours, light and dark, so
+ * an app needs no mapping of its own. Import it after tokens.css, base.css or brandforge.css if the app has them.
+ *
+ * The rules sit on the elements that carry the theme variables (`:root` and every `v-theme--*`), so a themed subtree and
+ * a teleported overlay take their own theme. An app changes one variable on `.v-application`, not only on `:root`.
+ */
+:root,
+[class*="v-theme--"] {
   --ui-paper: rgb(var(--v-theme-background));
   --ui-surface: rgb(var(--v-theme-surface));
+  --ui-surface-sunken: rgba(var(--v-theme-on-surface), 0.05);
   --ui-ink: rgb(var(--v-theme-on-surface));
+  --ui-on-surface: rgb(var(--v-theme-on-surface));
+  --ui-muted: color-mix(in srgb, rgb(var(--v-theme-on-surface)) 72%, rgb(var(--v-theme-surface)));
+  --ui-border-strong: color-mix(in srgb, rgb(var(--v-theme-on-surface)) 55%, rgb(var(--v-theme-surface)));
   --ui-primary: rgb(var(--v-theme-primary));
   --ui-on-primary: rgb(var(--v-theme-on-primary));
+  --ui-primary-text: rgb(var(--v-theme-primary));
+  --ui-focus: rgb(var(--v-theme-primary));
   --ui-danger: rgb(var(--v-theme-error));
+  --ui-error: rgb(var(--v-theme-error));
+  --ui-list-danger: rgb(var(--v-theme-error));
+  --ui-list-row-hover: rgba(var(--v-theme-on-surface), var(--v-hover-opacity, 0.04));
   --ui-field-bg: rgb(var(--v-theme-surface));
   --ui-field-fg: rgb(var(--v-theme-on-surface));
-  --ui-field-error: rgb(var(--v-theme-error));
-  --ui-field-border: color-mix(in srgb, rgb(var(--v-theme-on-surface)) 42%, transparent);
+  --ui-field-border: color-mix(in srgb, rgb(var(--v-theme-on-surface)) 55%, rgb(var(--v-theme-surface)));
   --ui-field-focus: rgb(var(--v-theme-primary));
+  --ui-field-error: rgb(var(--v-theme-error));
+  --ui-card-bg: rgb(var(--v-theme-surface));
+  --ui-card-border: rgba(var(--v-border-color), var(--v-border-opacity));
+  --ui-shell-bg: rgb(var(--v-theme-surface));
+  --ui-shell-rail-bg: rgb(var(--v-theme-surface));
+  --ui-shell-border-color: rgba(var(--v-border-color), var(--v-border-opacity));
+  --ui-panel-bg: rgb(var(--v-theme-surface));
+  --ui-panel-fg: rgb(var(--v-theme-on-surface));
+  --ui-tooltip-bg: rgb(var(--v-theme-surface));
+  --ui-tooltip-fg: rgb(var(--v-theme-on-surface));
+  --ui-confirm-primary-bg: rgb(var(--v-theme-primary));
+  --ui-confirm-primary-fg: rgb(var(--v-theme-on-primary));
+  --ui-stat-accent: rgb(var(--v-theme-primary));
+  --ui-stat-attention-accent: rgb(var(--v-theme-warning));
+  --ui-stat-error-accent: rgb(var(--v-theme-error));
+  --ui-banner-success: rgb(var(--v-theme-success));
+  --ui-banner-warning: rgb(var(--v-theme-warning));
+  --ui-banner-error: rgb(var(--v-theme-error));
 }

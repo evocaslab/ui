@@ -3,9 +3,9 @@ import { computed, ref, useId, watch } from "vue";
 
 import "./shell/shell.css";
 import "./credentials/credentials.css";
+import { useDialogConfig } from "./dialogs/dialogText";
 import { passkeyProblem, passkeyProblemText } from "./credentials/credentials";
 import type { PasskeyEnvironment, PasskeyProblem, StepUpMethod } from "./credentials/credentials";
-import { useDialogConfig } from "./dialogs/dialogText";
 import { useShellText } from "./shell/shellText";
 import UiFormDialog from "./UiFormDialog.vue";
 import UiPasswordField from "./UiPasswordField.vue";

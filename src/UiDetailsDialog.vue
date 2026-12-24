@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import "./dialogActions.css";
 import "./shell/shell.css";
+import { useDialogConfig } from "./dialogs/dialogText";
 import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
-import DialogIcon from "./dialogs/DialogIcon.vue";
-import { useDialogConfig } from "./dialogs/dialogText";
 import type { DetailSection } from "./dialogs/details";
+import { useUiIcons, vuetifyIcon } from "./icons";
 import { useShellText } from "./shell/shellText";
 
 /**
@@ -21,6 +21,8 @@ withDefaults(defineProps<{ title: string; subtitle?: string | undefined; icon?: 
 const open = defineModel<boolean>({ required: true });
 const text = useShellText();
 const { icons } = useDialogConfig();
+const resolve = useUiIcons();
+const draw = (icon: string) => vuetifyIcon(resolve(icon));
 const SAFE_SCHEME = /^(?:https?|mailto|tel):/iu;
 const external = (href: string): boolean => /^[a-z][a-z0-9+.-]*:/iu.test(href);
 /** A value links only to a relative address or a safe scheme; `javascript:` and `data:` render as plain text. */
@@ -35,7 +37,7 @@ const linkable = (href: string): boolean => !external(href) || SAFE_SCHEME.test(
         <slot name="extra" />
         <section v-for="section in sections" :key="section.key" class="ui-details__section" :aria-labelledby="`ui-details-${section.key}`" :data-testid="`details-${section.key}`">
           <h3 :id="`ui-details-${section.key}`" class="ui-details__title">
-            <DialogIcon v-if="section.icon" :icon="section.icon" size="small" />
+            <v-icon v-if="section.icon" :icon="draw(section.icon)" size="small" aria-hidden="true" />
             {{ section.title }}
           </h3>
           <dl class="ui-details__rows">

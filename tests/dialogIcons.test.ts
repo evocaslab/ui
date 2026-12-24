@@ -16,7 +16,8 @@ import {
   UiTotpReplaceDialog,
   uiDialogConfigKey,
 } from "../src";
-import { DEFAULT_ICONS, isSvgPath } from "../src/dialogs/dialogText";
+import { DEFAULT_ICONS } from "../src/dialogs/dialogText";
+import { UI_ICONS } from "../src/icons";
 import { cleanup, mountAttached, vuetify } from "./helpers";
 
 afterEach(cleanup);
@@ -36,9 +37,9 @@ describe("dialog icons without a font or mapping", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("gives every default dialog icon a 24x24 SVG path", () => {
+  it("names every default dialog icon by a meaning the kit draws as an SVG path", () => {
     for (const [name, value] of Object.entries(DEFAULT_ICONS)) {
-      expect(isSvgPath(value), name).toBe(true);
+      expect(Object.hasOwn(UI_ICONS, value), name).toBe(true);
     }
   });
 
@@ -49,7 +50,7 @@ describe("dialog icons without a font or mapping", () => {
         return () =>
           h(MovableDialog, { name: "svg-title", modelValue: open.value, "onUpdate:modelValue": (v: boolean) => (open.value = v) }, () =>
             h("div", { class: "v-card" }, [
-              h(DialogTitle, { icon: DEFAULT_ICONS.info, onClose: () => (open.value = false) }, () => "Info"),
+              h(DialogTitle, { icon: "info", onClose: () => (open.value = false) }, () => "Info"),
               h("p", "Body"),
             ]),
           );
@@ -57,9 +58,9 @@ describe("dialog icons without a font or mapping", () => {
     });
     mountAttached(Host, { global: { plugins: [vuetify()] } });
     await flushPromises();
-    expect(document.querySelector("[data-testid=dialog-icon] svg path")?.getAttribute("d")).toBe(DEFAULT_ICONS.info);
-    expect(document.querySelector("[data-testid=dialog-fullscreen] svg path")?.getAttribute("d")).toBe(DEFAULT_ICONS.fullscreen);
-    expect(document.querySelector("[data-testid=dialog-close] svg path")?.getAttribute("d")).toBe(DEFAULT_ICONS.close);
+    expect(document.querySelector("[data-testid=dialog-icon] svg path")?.getAttribute("d")).toBe(UI_ICONS.info);
+    expect(document.querySelector("[data-testid=dialog-fullscreen] svg path")?.getAttribute("d")).toBe(UI_ICONS.fullscreen);
+    expect(document.querySelector("[data-testid=dialog-close] svg path")?.getAttribute("d")).toBe(UI_ICONS.close);
     expect(document.querySelector("[role=dialog] .mdi")).toBeNull();
   });
 

@@ -1299,7 +1299,7 @@ The app's mark for the header or menu: logo, name and an environment badge in wo
 
 ### UiBrand
 
-The app's brand mark for the header or the menu: the `logo` slot (an SVG or image, decorative), the `name`, and an optional `tagline` (a short line after the name, hidden visually when collapsed) and an optional `env` badge ("staging", "dev") that is text, not colour alone. `collapsed` shows the logo only (icon rail); the name and the environment stay for assistive tech. The `name` slot draws the name itself (a wordmark in the brand font); it keeps the same place and hiding. `busy` wraps the logo in `UiLogoLoader`, so the mark itself tells the app is working. An app whose own mark already shows that sets `loader` to false: `busy` then only sets `aria-busy` on the lockup, and nothing is announced. `wordmark` is for a wide logo that already spells the name (a white-label mark): only the logo shows, `logoSize` high and never wider than `--ui-brand-wordmark-max` (12rem); the name and tagline stay as the text alternative for assistive tech, the environment badge stays visible. A collapsed wordmark is scaled into the 2rem square of the icon rail. While busy a wordmark pulses instead of getting the loader's ring, and the busy text is announced. Wrap it in your own link to the home page. The logo is decorative unless `logoLabel` names what it shows (a status mark): then it is an image with that name. `stacked` puts the tagline under the name. An app whose mark animates on its own sets `loader` to false.
+The app's brand mark for the header or the menu: the `logo` slot (an SVG or image, decorative), the `name`, and an optional `tagline` (a short line after the name, hidden visually when collapsed) and an optional `env` badge ("staging", "dev") that is text, not colour alone. `collapsed` shows the logo only (icon rail); the name and the environment stay for assistive tech. The `name` slot draws the name itself (a wordmark in the brand font); it keeps the same place and hiding. `busy` wraps the logo in `UiLogoLoader`, so the mark itself tells the app is working. An app whose own mark already shows that sets `loader` to false: `busy` then only sets `aria-busy` on the lockup, and nothing is announced. `wordmark` is for a wide logo that already spells the name (a white-label mark): only the logo shows, `logoSize` high and never wider than `--ui-brand-wordmark-max` (12rem); the name and tagline stay as the text alternative for assistive tech, the environment badge stays visible. A collapsed wordmark is scaled into the 2rem square of the icon rail. While busy a wordmark pulses instead of getting the loader's ring, and the busy text is announced. Wrap it in your own link to the home page. Without a `logo` slot it draws the app's Brandforge mark (the lockup for `wordmark`), provided once with `uiBrandKitKey`; a dark file, where the kit has one, is shown in the dark theme (`data-theme` on `<html>`, else the system's). A lockup without a dark file gives way to the mark there. The logo is decorative unless `logoLabel` names what it shows (a status mark): then it is an image with that name. `stacked` puts the tagline under the name. An app whose mark animates on its own sets `loader` to false.
 
 Usage: `<UiBrand>` (demo page: [UiBrand](examples.md#uibrand)).
 
@@ -1320,6 +1320,7 @@ Requirements (each proved by a test):
 - R6: The name slot draws the name in the same place, hidden visually when collapsed (`tests/shell.test.ts`)
 - R7: With the loader off, busy keeps the app's mark and only sets aria-busy (`tests/shell.test.ts`)
 - R8: A wordmark shows the logo only, keeps the name as its text alternative and stays within a phone's width (`tests/shell.test.ts`)
+- R9: Without a logo slot it draws the app's Brandforge mark or lockup, with its dark twin (`tests/brandforge.test.ts`)
 
 Accessibility: Text name beside a decorative logo; the environment is text, not only colour; keyboard: Not focusable; wrap it in your own home link.
 
@@ -3751,7 +3752,7 @@ Slots: `default`
 
 ### DialogTitle
 
-The title bar of a `MovableDialog`: drag it to move the dialog, double-click it or use the button to expand it to full screen. `icon` shows a decorative icon before the text (`iconColor` tints it); the text labels the dialog (`aria-labelledby`). `subtitle` shows a second line; `unsaved` shows the "Unsaved changes" badge; `onClose` adds the close button (a dialog with its own Cancel can leave it out). Outside a `MovableDialog` it is a plain title. Texts and icons come from `uiDialogConfigKey` (English and inline SVG paths by default).
+The title bar of a `MovableDialog`: drag it to move the dialog, double-click it or use the button to expand it to full screen. `icon` shows a decorative icon before the text (`iconColor` tints it); the text labels the dialog (`aria-labelledby`). `subtitle` shows a second line; `unsaved` shows the "Unsaved changes" badge; `onClose` adds the close button (a dialog with its own Cancel can leave it out). Outside a `MovableDialog` it is a plain title. Texts and icons come from `uiDialogConfigKey`. `icon` is a meaning (`"save"`, see `UI_ICONS`), an SVG path or a name of the app's Vuetify icon set; the kit's own icons need no icon font.
 
 Usage: `<DialogTitle>` (demo page: [MovableDialog, DialogTitle](examples.md#movabledialog-dialogtitle)).
 
@@ -4478,11 +4479,11 @@ Accessibility:
 
 ## UiBanner
 
-A notice with a tone (info, success, warning, error), a default decorative icon per tone, a title, an action, an optional retry button and a dismissal remembered between visits.
+A notice with a tone and its icon, a title, an action, retry and an optional dismissal that is remembered between visits.
 
 ### UiBanner
 
-A notice with a tone (`info`, `success`, `warning`, `error`), a default decorative icon per tone (replaceable with the `icon` slot), an optional title, text in the default slot and an action in the `action` slot. With `retry` it shows a Retry button (`retry` event). With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info and success are `role="status"`, warning and error are `role="alert"`. The Dismiss and Retry texts come from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a banner that appears later is announced (some screen readers skip a region inserted with its text).
+A notice with a tone (info, success, warning, error), the icon of that tone, an optional title, text in the default slot and an action in the `action` slot. `icon` swaps the icon (a meaning or an SVG path), `icon="none"` drops it, the `icon` slot draws your own. `retry` adds a "Try again" button that emits `retry`; the banner stays. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info and success are `role="status"`, warning and error are `role="alert"`. The button texts come from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a banner that appears later is announced (some screen readers skip a region inserted with its text).
 
 Usage: `<UiBanner>` (demo page: [UiBanner](examples.md#uibanner)).
 
@@ -4495,6 +4496,8 @@ confirm an action the person just took (that is a toast, UiToastHost) or for an 
 
 Requirements (each proved by a test):
 
+- R7: Each tone draws its decorative icon, which `icon` swaps and `none` drops (`tests/banner.test.ts`)
+- R8: With retry it has a button that emits retry (`tests/banner.test.ts`)
 - R1: It shows the text, an optional title and the action slot (`tests/banner.test.ts`)
 - R2: Info is a status and warning and error are alerts (`tests/banner.test.ts`)
 - R3: The live region stays in the page while the banner is hidden, and the banner appears inside it (`tests/banner.test.ts`)
@@ -4511,9 +4514,10 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `tone` | `"info" \| "success" \| "warning" \| "error"` | `"info"` |  |
+| `icon` | `string \| undefined` |  |  |
+| `retry` | `boolean` | `false` |  |
 | `title` | `string \| undefined` |  |  |
 | `dismissible` | `boolean` | `false` |  |
-| `retry` | `boolean` | `false` |  |
 | `persist-key` | `string \| undefined` |  |  |
 | `expires` | `string \| undefined` |  |  |
 | `storage` | `KeyValueStorage \| undefined` |  |  |
@@ -4525,13 +4529,13 @@ Slots: `icon`, `default`, `action`
 
 Keyboard:
 
-- Tab reaches the action, Retry and Dismiss buttons; Enter or Space activates the focused button.
+- Tab reaches the action, Try again and the Dismiss button; Enter or Space presses them.
 
 Accessibility:
 
 - Info and success are role=status, warning and error are role=alert, so the text is announced when it appears.
-- Each tone shows a decorative inline SVG icon (aria-hidden), replaceable with the icon slot; no icon font is needed.
-- Dismiss and Retry are real buttons of at least 44 px; their texts come from uiShellConfigKey (bannerDismiss, retry). A remembered dismissal needs persistKey; a new key shows the banner again.
+- The tone icon is decorative and differs in shape, so the tone does not rest on colour alone; the icon prop or slot replaces it.
+- Dismiss is a real button of at least 44 px; its text is the shell text bannerDismiss. A remembered dismissal needs persistKey; a new key shows the banner again.
 
 ## UiStaleTabNotice
 
@@ -4583,7 +4587,7 @@ A Refresh button with an auto-refresh choice (off, minute, 10 minutes, hour) rem
 
 ### UiRefreshButton
 
-A screen's "Refresh" button with an auto-refresh choice beside it (off, every minute, 10 minutes, hour). `storageKey` names the screen: the choice is remembered per screen in this browser. `loading` sets `aria-busy`, disables the button and pauses the timer, so requests never stack. The select is a native one: keyboard and phone pickers for free. `updatedAt` (a date, timestamp or ISO string) adds "Updated 5 minutes ago" in a `<time>` whose `title` is the full date and time; it ages by itself. `refreshOnVisible` refreshes once when a hidden tab is shown again; `storageName` is the whole localStorage key of the choice. `v-model` is the interval in seconds (0 is off): with it the component only shows and changes the value, and the app does the polling (`useList`'s `autoRefresh` ref, which is part of a saved view, or `useAutoRefresh`); without it the component polls itself and remembers the choice. A refresh the user starts is announced politely as "Updated 12:41" (never on a timer tick). The `icon` slot puts an icon before the label; with `compact` the label becomes the button's `aria-label` and `title` and only the icon shows (the icon slot is then needed, and the 44 px target stays).
+A screen's "Refresh" button with an auto-refresh choice beside it (off, every minute, 10 minutes, hour). `storageKey` names the screen: the choice is remembered per screen in this browser. `loading` sets `aria-busy`, disables the button and pauses the timer, so requests never stack. The select is a native one: keyboard and phone pickers for free. `updatedAt` (a date, timestamp or ISO string) adds "Updated 5 minutes ago" in a `<time>` whose `title` is the full date and time; it ages by itself. `refreshOnVisible` refreshes once when a hidden tab is shown again; `storageName` is the whole localStorage key of the choice. `v-model` is the interval in seconds (0 is off): with it the component only shows and changes the value, and the app does the polling (`useList`'s `autoRefresh` ref, which is part of a saved view, or `useAutoRefresh`); without it the component polls itself and remembers the choice. A refresh the user starts is announced politely as "Updated 12:41" (never on a timer tick). The refresh icon stands before the label (the `icon` slot replaces it); with `compact` the label becomes the button's `aria-label` and `title` and only the icon shows (the 44 px target stays).
 
 Usage: `<UiRefreshButton>` (demo page: [UiRefreshButton, useAutoRefresh](examples.md#uirefreshbutton-useautorefresh)).
 
@@ -5676,7 +5680,7 @@ Events: `update:modelValue`
 
 ### UiRowActions
 
-One action on a list row. `tooltip` names the target ("Edit profile X"); it is the accessible name of the inline button. With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is an SVG path (24x24 viewBox) shown before the label.
+One action on a list row. `tooltip` names the target ("Edit profile X"); it is the accessible name of the inline button. With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is a meaning (`"edit"`) or an SVG path (24x24 viewBox) shown before the label.
 
 Usage: `<UiRowActions>` (demo page: [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](examples.md#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection)).
 
@@ -6458,7 +6462,7 @@ The buttons of a dense tool page: a labelled action button that is busy while it
 
 ### UiActionButton
 
-A button with an optional icon (an MDI path) and a text label (the default slot). It is busy, shows a spinner and cannot be clicked again while the promise that `onClick` returns is pending, or while `busy` says so (a form's submit button): a double click never starts the work twice. `variant` is `primary` (the theme accent fill) or `danger`. `hint` names the key that does the same (`Esc`) and sets `aria-keyshortcuts`. `focus()` is exposed. Other attributes go to the button.
+A button with an optional icon (a meaning such as `"save"`, or an SVG path) and a text label (the default slot). It is busy, shows a spinner and cannot be clicked again while the promise that `onClick` returns is pending, or while `busy` says so (a form's submit button): a double click never starts the work twice. `variant` is `primary` (the theme accent fill) or `danger`. `hint` names the key that does the same (`Esc`) and sets `aria-keyshortcuts`. `focus()` is exposed. Other attributes go to the button.
 
 Usage: `<UiActionButton>` (demo page: [UiActionButton, UiIconButton, UiDragHandle, useReorder](examples.md#uiactionbutton-uiiconbutton-uidraghandle-usereorder)).
 
@@ -6493,7 +6497,7 @@ Slots: `default`
 
 ### UiIconButton
 
-A button that shows only its icon, for an action repeated on every row of a list. `icon` is an MDI path (24 px viewBox). `name` is the accessible name (say which row: "Delete pattern 3"), `tip` the short words shown on hover and focus in a `UiTooltip` (its description, so the name is not read twice); `placement` is the tooltip's, `end` by default so in a stacked list the bubble never covers the next row's button. `variant="danger"` marks a destructive action. The target is 44 px. Other attributes and listeners (`onClick`, `data-*`) go to the button itself.
+A button that shows only its icon, for an action repeated on every row of a list. `icon` is a meaning (`"delete"`) or an SVG path (24 px viewBox). `name` is the accessible name (say which row: "Delete pattern 3"), `tip` the short words shown on hover and focus in a `UiTooltip` (its description, so the name is not read twice); `placement` is the tooltip's, `end` by default so in a stacked list the bubble never covers the next row's button. `variant="danger"` marks a destructive action. The target is 44 px. Other attributes and listeners (`onClick`, `data-*`) go to the button itself.
 
 Usage: `<UiIconButton>` (demo page: [UiActionButton, UiIconButton, UiDragHandle, useReorder](examples.md#uiactionbutton-uiiconbutton-uidraghandle-usereorder)).
 

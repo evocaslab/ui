@@ -192,6 +192,90 @@ app.provide(uiListConfigKey, { text: LIST_TEXT_UK });
 the second step to take a pending token; an API that wants the same login sent again with the code does not fit it.
 Such an app keeps its own sign-in and register forms. `UiChangePasswordForm` works without Vuetify.
 
+## Your brand: a Brandforge kit
+
+An app with a [Brandforge](https://github.com/evocaslab/brandforge) kit imports the kit's tokens, then one file of this
+library. The components take the kit's colours and fonts, light and dark, following the kit's own theme rules.
+
+```ts
+import "../brand/generated/tokens.css";
+import "@evocaslab/ui/brand.css"; // after it, and after tokens.css or base.css if the app imports them
+```
+
+For `UiBrand` to draw the mark without a `logo` slot, provide the kit's pictures once:
+
+```ts
+import { brandKit, uiBrandKitKey } from "@evocaslab/ui";
+
+app.provide(uiBrandKitKey, brandKit(import.meta.glob("../brand/generated/*.svg", { eager: true, query: "?url", import: "default" })));
+```
+
+- **Roles the kit needs**: `paper`, `ink`, `primary`. Without `on-primary` the paper colour is the text on the primary. `surface`, `surface-sunken`, `muted` (or
+  `secondary`), `border-strong`, `primary-text`, `focus`, `danger`, `success` and `warning` are used when the kit has
+  them and derived otherwise (`error` stands in for `danger`). Fonts: running text takes `--font-body`, else the system's;
+  headings take `--font-display`, else `--font-sans`, which may ship one heavy weight only.
+- **Contrast**: a colour that reads well in a logo can fail as a button border or as text. Check the kit in a test; the
+  list names each failing pair with its ratio, and a colour it cannot read is a failure too:
+
+  ```ts
+  import { brandContrastProblems } from "@evocaslab/ui/testing";
+
+  expect(brandContrastProblems(read("brand/generated/tokens.css"), read("node_modules/@evocaslab/ui/src/brand.css"))).toEqual([]);
+  ```
+
+- **Change one thing**: set any `--ui-*` variable in the app's own CSS after the import (`:root:root` for the colour and
+  font roles, `:root` for the rest).
+- **With Vuetify**: this file colours the library's own components. Vuetify's (dialogs, buttons, auth cards, fields, bars)
+  read the Vuetify theme, so give it the kit too, and keep `data-theme` with Vuetify's theme: the kit's CSS and `UiBrand`
+  follow that attribute (else the system's), not Vuetify. Do not import `vuetify.css` as well.
+
+  ```ts
+  import { brandVuetifyThemes } from "@evocaslab/ui";
+  import tokens from "../brand/generated/tokens.json";
+
+  createVuetify({ theme: { themes: brandVuetifyThemes(tokens) } });
+
+  // In the root component:
+  const theme = useTheme();
+  watch(() => theme.global.current.value.dark, (dark) => (document.documentElement.dataset.theme = dark ? "dark" : "light"), { immediate: true });
+  ```
+
+- An app without a kit imports nothing new and looks as before.
+
+Why the mapping is a CSS file here and not a Brandforge export: the `--ui-*` names belong to this library and change
+with it, in one commit; `--color-<role>` and `--font-<family>` are Brandforge's documented output. An export would copy
+this library's names into the generator, where a rename breaks them silently until each app rebuilds its kit.
+
+## Under Vuetify: one import
+
+A Vuetify app imports one file and drops its own `--ui-field-*`, `--ui-shell-*` and similar mappings:
+
+```ts
+import "@evocaslab/ui/vuetify.css";
+```
+
+The components then take the theme's colours, light and dark, themed subtrees and overlays included. To change one
+variable, set it on `.v-application` (a rule on `:root` alone does not reach elements that carry a theme). Fonts and
+radii stay as they were. An app uses this or `brand.css`: with both, the Vuetify theme wins for the colours, so put
+the kit's colours into the theme.
+
+## Icons by meaning
+
+The kit draws one icon per meaning as inline SVG (Material Design Icons paths), with no icon font or package: `save`,
+`delete`, `edit`, `add`, `refresh`, `search`, `settings`, `copy`, `close`, `back`, `download`, `upload`, `confirm`,
+`warning`, `info`, `success`, `error`, `help`, `fullscreen`, `fullscreenExit`, `security`, `report`, `bookmark`.
+
+```ts
+import { uiIconsKey } from "@evocaslab/ui";
+import { mdiTrashCanOutline } from "@mdi/js";
+
+app.provide(uiIconsKey, { delete: mdiTrashCanOutline, refresh: "" }); // swap one icon, hide another
+```
+
+An `icon` prop of a button or dialog takes a meaning (`icon="save"`), an SVG path or, on the Vuetify-based dialogs, a
+name of your icon set (`mdi-bell`). An explicit prop wins over the override. `uiDialogConfigKey`'s `icons` wins over
+`uiIconsKey` for the dialog title bar.
+
 ## Look: `--ui-*` variables
 
 No Vuetify dependency; fields, stat cards and load-section errors follow variables: `--ui-field-border`,

@@ -2,9 +2,8 @@
 import { nextTick, onMounted, ref, useId } from "vue";
 
 import "./shell/shell.css";
-import DialogIcon from "./dialogs/DialogIcon.vue";
-import { DEFAULT_ICONS } from "./dialogs/dialogText";
 import { type ValidatingForm, focusFirstError, focusFirstField, isSubmitShortcut } from "./dialogs/formKeys";
+import { useUiIcons, vuetifyIcon } from "./icons";
 import { fmt } from "./lists/listText";
 import { useShellText } from "./shell/shellText";
 
@@ -22,6 +21,8 @@ const props = withDefaults(
 );
 const emit = defineEmits<{ submit: [] }>();
 const text = useShellText();
+const resolve = useUiIcons();
+const draw = (icon: string) => vuetifyIcon(resolve(icon));
 const titleId = useId();
 const formEl = ref<(ValidatingForm & { $el: HTMLElement }) | null>(null);
 
@@ -47,21 +48,18 @@ onMounted(() => {
     <v-card max-width="460" class="mx-auto" role="group" :aria-labelledby="titleId" data-testid="auth-card">
       <v-form ref="formEl" @submit.prevent="submit" @keydown="onKeydown">
         <v-card-title class="d-flex align-center ga-2 text-wrap">
-          <v-icon v-if="icon" :icon="icon" color="primary" aria-hidden="true" />
+          <v-icon v-if="icon && draw(icon)" :icon="draw(icon)" color="primary" aria-hidden="true" />
           <h1 :id="titleId" class="ui-auth__title">{{ title }}</h1>
         </v-card-title>
         <v-card-text>
-          <v-alert v-if="error" type="error" variant="tonal" density="comfortable" class="mb-4" role="alert" data-testid="auth-error">{{ error }}</v-alert>
+          <v-alert v-if="error" type="error" :icon="draw('error')" variant="tonal" density="comfortable" class="mb-4" role="alert" data-testid="auth-error">{{ error }}</v-alert>
           <slot />
         </v-card-text>
         <v-card-actions class="flex-wrap">
           <span class="ui-auth__hint text-medium-emphasis ms-2">{{ fmt(text.submitHint, { n: submitLabel.toLowerCase() }) }}</span>
           <v-spacer />
           <slot name="actions" />
-          <v-btn type="submit" color="primary" variant="flat" :disabled="!valid" :loading="busy" data-testid="auth-submit">
-            <template #prepend><DialogIcon :icon="submitIcon ?? DEFAULT_ICONS.confirm" /></template>
-            {{ submitLabel }}
-          </v-btn>
+          <v-btn type="submit" color="primary" variant="flat" :prepend-icon="draw(submitIcon ?? 'confirm')" :disabled="!valid" :loading="busy" data-testid="auth-submit">{{ submitLabel }}</v-btn>
         </v-card-actions>
       </v-form>
     </v-card>

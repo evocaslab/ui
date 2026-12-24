@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { nextTick, ref } from "vue";
 
+import { useDialogConfig } from "./dialogs/dialogText";
 import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
 import UiAboutPanel from "./UiAboutPanel.vue";
 import UiVersionInfo from "./UiVersionInfo.vue";
-import { useDialogConfig } from "./dialogs/dialogText";
 import type { ChangelogEntry } from "./shell/changelog";
 import type { AboutRow } from "./shell/aboutDiagnostics";
 import type { ProblemReportSource } from "./shell/problemReport";

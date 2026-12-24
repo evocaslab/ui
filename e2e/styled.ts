@@ -45,8 +45,8 @@ export async function shellSettled(page: Page): Promise<void> {
   });
 }
 
-/** Vuetify's default dark `background` (#121212), which the demo does not override. */
-const DARK_BACKGROUND = "rgb(18, 18, 18)";
+/** The demo's dark `background`: the paper of the library's own brand kit (brand/generated/tokens.css, #111219). */
+const DARK_BACKGROUND = "rgb(17, 18, 25)";
 
 /** Turn on the demo's dark theme and wait until it is painted: the root has the dark class and the dark background
  * (a class alone can be in place before the theme's stylesheet is; B-261126-visual-dark-user-menu-flaky). */
