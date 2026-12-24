@@ -21,6 +21,7 @@ export interface PageText {
   undo: string;
   unsaved: string;
   discard: string;
+  cancel: string;
 }
 
 export const DEFAULT_PAGE_TEXT: PageText = {
@@ -43,6 +44,7 @@ export const DEFAULT_PAGE_TEXT: PageText = {
   undo: "Undo",
   unsaved: "Unsaved changes",
   discard: "Discard",
+  cancel: "Cancel",
 };
 
 export interface PageConfig {

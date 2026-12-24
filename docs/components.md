@@ -507,20 +507,25 @@ Accessibility:
 
 ## UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard
 
-Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
+Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
 
 ### UiPageList
 
-A list page: `UiPageHeader`, a `toolbar` slot (search, filters, saved views: `UiListToolbar` fits) and the list in the default slot, which shows only when `status` is `ready`. `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it "Start by adding {name}."; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry (`retry` event). Replace a state with the slot of the same name. Layout and states only: the list engine (`useList`, `UiListView`) and the data stay in the app. Slots: `actions`, `footer`, `link`, `toolbar`, `loading`, `empty`, `error`.
+A list page. Give it the `list` of `useList` and it renders the whole page: `UiPageHeader`, `UiListToolbar`, a `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `add-label` puts that button into the empty state (`add`), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button stays). A replacement slot that renders nothing shows the default again, so switch a part off with these props. Replace a part with its slot: `header`, `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all the rows and states), `paging` ({ list }); or one piece of the rows: `cell`, `card`, `row-actions` ({ row }, replaces the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`. `actions` holds the page's own buttons beside the title; `link` and `footer` work as on the other templates. Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it "Start by adding {name}."; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry. A `status` given together with `list` wins over the list's own states until it is `ready` (a page that first waits for something else).
 
 Usage: `<UiPageList>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
 **Why**
 
-A list page needs the same header, toolbar place and loading, empty and error states each time, driven by one status prop, while the list engine and the data stay in the app.
+A list page needs the same header, toolbar, rows, paging, refresh and loading, empty, no-results and error states each time, so one component renders them from a `useList` list, while the data stays in the app.
 
-Use it for a page whose main content is a list or table, with `UiListToolbar` in the toolbar slot. Do not use it for
-one record (that is `UiPageDetail`) or a grid of widgets (`UiPageDashboard`).
+Use it for a page whose main content is a list or table: pass `list`. Do not use it for one record (that is
+`UiPageDetail`) or a grid of widgets (`UiPageDashboard`).
+
+Before `list`, no app used it. It gave only a header and page-wide states from one `status`, so a page still had to wire
+the toolbar, rows, pager and refresh, map the query's loading and error to a status and draw "no results" itself; list
+pages therefore composed `UiListToolbar`, `UiListView` or `UiListState` directly, or built their own rows. Without
+`list` it still works as that layout, for a page with its own rows.
 
 Requirements (each proved by a test):
 
@@ -529,12 +534,15 @@ Requirements (each proved by a test):
 - R3: Empty names the entity, and error shows the given text with a Try again button that emits retry. (`tests/pages.test.ts`)
 - R4: A slot named after a state replaces that state's default. (`tests/pages.test.ts`)
 - R5: The toolbar stays when the list is empty, so filters can be changed, and is hidden while loading. (`tests/pages.test.ts`)
+- R6: Given a list it renders title, toolbar, rows, paging, refresh and the loading, empty, no-results and error states by itself. (`tests/pageList.test.ts`)
+- R7: Every part can be replaced by a slot. (`tests/pageList.test.ts`)
 
 Accessibility: Page heading with a status region while loading and an alert on error; keyboard: Native controls in reading order; Enter or Space presses Try again.
 
 Rejected alternatives:
 
-- the template fetching or filtering the data: templates are layout and states only; the list engine and the data stay in the app
+- the template fetching or filtering the data: the data and its query stay in the app; the template only draws what useList reports
+- a second list page component: one name to learn: the same component with or without list
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -543,13 +551,18 @@ Rejected alternatives:
 | `crumbs` | `readonly PageCrumb[] \| undefined` |  |  |
 | `help` | `PageHelp \| undefined` |  |  |
 | `help-key` | `string \| undefined` |  |  |
-| `status` | `Exclude<PageDetailStatus, "gone">` |  | yes |
+| `list` | `List<R> \| undefined` |  |  |
+| `status` | `Exclude<PageDetailStatus, "gone"> \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `name` | `string \| undefined` |  |  |
+| `add-label` | `string \| undefined` |  |  |
+| `confirm` | `Confirm \| undefined` |  |  |
+| `no-toolbar` | `boolean \| undefined` | `false` |  |
+| `no-paging` | `boolean \| undefined` | `false` |  |
 
-Events: `navigate`, `retry`
+Events: `navigate`, `retry`, `add`, `rowClick`, `open`
 
-Slots: `slot`, `default`
+Slots: `header`, `actions`, `footer`, `link`, `loading`, `empty`, `error`, `toolbar`, `refresh`, `default`, `cell`, `card`, `expand`, `map`, `calendar`, `no-results`, `row-actions`, `paging`
 
 ### UiPageDetail
 
@@ -590,22 +603,21 @@ Rejected alternatives:
 
 Events: `navigate`, `retry`
 
-Slots: `slot`, `default`, `aside`
+Slots: `default`, `aside`
 
 ### UiPageForm
 
-A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar (`actions-bar` slot, scoped `busy`) that stays in view on a long form. Enter in a field emits `submit` (the form is not sent to the server). While `busy` the fields are disabled and the form is `aria-busy`; the bar's buttons are yours to disable from the slot's `busy`. The header's own `actions` slot is separate. Pair it with `useUnsavedGuard`. Layout and states only. Slots: `actions`, `footer`, `link`, `actions-bar`, `loading`, `empty`, `error`, `gone`.
+A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar with Save and Cancel (labels from `uiPageConfigKey`, or `save-label` and `cancel-label` for a form that says something else, such as "Create account"; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules` of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets the focus; else `submit` (the form is not sent to the server). A field's `error` from the server does not hold the next submit back. While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving. `save-error` (when not empty) is shown as an alert over the bar. Unsaved changes: pass `model` (the values the form edits; passing the prop switches the guard on, so it may still be `undefined` while a query loads) and the page asks before a route change, a tab close or Cancel while they differ, in every `status`. The clean state is taken when the model first arrives, when `status` turns `ready` (unless the page left `ready` with unsaved edits), after `cancel` is handled and when a save ends (`busy` back to false with no `save-error` and no invalid field), so a page may leave right after that. A save without `busy` calls `saved()` (exposed). The question is `DiscardDialog`, which needs Vuetify: without it fill the `discard` slot ({ guard }). Replace the buttons with `save` ({ busy }), `cancel` ({ busy, cancel }) or the whole bar with `actions-bar` ({ busy }). The header's own `actions` slot is separate. Other slots: `footer`, `link`, `loading`, `empty`, `error`, `gone`.
 
 Usage: `<UiPageForm>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
 
 **Why**
 
-A long form needs its Save buttons to stay in view and its fields locked while saving, on top of the header and states every page shares.
+A form page needs Save and Cancel that stay in view, locked fields while saving, a failed save that says so, a question before unsaved edits are lost and focus on the field to fix, on top of the header and states every page shares.
 
-Use it to create or edit a record that is saved as a whole, and pair it with `useUnsavedGuard`. Do not use it for
-settings that save one by one: `UiPageSettings` with `UiSettingsCard` does that.
-
-The buttons in the bar are the app's: disable them from the slot's `busy`.
+Use it to create or edit a record that is saved as a whole. Pass `model` for the unsaved-changes question, `busy` and
+`save-error` from the save. Do not use it for settings that save one by one: `UiPageSettings` with `UiSettingsCard` does
+that. A page that already calls `useFormGuard` passes no `model`, so it is not asked twice.
 
 Requirements (each proved by a test):
 
@@ -613,12 +625,16 @@ Requirements (each proved by a test):
 - R2: While busy the form is aria-busy, its fields are disabled and the action bar is told. (`tests/pages.test.ts`)
 - R3: Shows content only when ready, with loading, empty and error states otherwise. (`tests/pages.test.ts`)
 - R4: The gone status shows a not-found state instead of the form. (`tests/pages.test.ts`)
+- R5: Save and Cancel show by default, each replaceable by a slot, and a failed save is an alert. (`tests/pageForm.test.ts`)
+- R6: A failed rule holds back the submit and focuses the first invalid field, also inside a Vuetify app. (`tests/pageForm.test.ts`)
+- R7: With model, unsaved edits guard Cancel, a tab close and a route change until a save ends without an error. (`tests/pageForm.test.ts`)
 
-Accessibility: Native form with a fieldset that disables the fields while busy; keyboard: Tab through the fields; Enter in a field submits.
+Accessibility: Native form with a fieldset that disables the fields while busy, a status for unsaved changes and an alert for a failed save; keyboard: Tab through the fields; Enter in a field submits; the discard question starts on Keep editing.
 
 Rejected alternatives:
 
 - sending the form to the server natively: the app saves through its own API, so the submit is turned into an event
+- the page saving by itself from a promise prop: apps save through their query layer, which already has busy and error to pass
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -628,13 +644,18 @@ Rejected alternatives:
 | `help` | `PageHelp \| undefined` |  |  |
 | `help-key` | `string \| undefined` |  |  |
 | `status` | `PageDetailStatus` |  | yes |
-| `busy` | `boolean` | `false` |  |
+| `busy` | `boolean \| undefined` | `false` |  |
 | `error` | `string \| undefined` |  |  |
 | `name` | `string \| undefined` |  |  |
+| `save-error` | `string \| undefined` |  |  |
+| `model` | `unknown` |  |  |
+| `no-cancel` | `boolean \| undefined` | `false` |  |
+| `save-label` | `string \| undefined` |  |  |
+| `cancel-label` | `string \| undefined` |  |  |
 
-Events: `navigate`, `retry`, `submit`
+Events: `navigate`, `retry`, `submit`, `cancel`
 
-Slots: `slot`, `default`, `actions-bar`
+Slots: `default`, `actions-bar`, `cancel`, `save`, `discard`
 
 ### UiPageDashboard
 
@@ -673,7 +694,7 @@ Rejected alternatives:
 
 Events: `navigate`, `retry`
 
-Slots: `slot`, `default`
+Slots: `default`
 
 ### UiPageSettings
 
@@ -721,7 +742,7 @@ Rejected alternatives:
 
 Events: `navigate`, `retry`, `save`, `discard`
 
-Slots: `slot`, ``section-${section.id}``
+Slots: ``section-${section.id}``
 
 ### UiSettingsCard
 
@@ -771,11 +792,16 @@ Keyboard:
 - Enter in a form field emits submit; the sticky action bar stays reachable on a long form.
 - The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.
 - A settings section-list link moves focus to its section; the error state's Try again button is a normal button.
+- A list page has the keys of UiListToolbar, UiListView and UiListPager (see their pages).
+- A form page with a failed rule holds the submit and focuses the first invalid field; the discard question starts on Keep editing.
 
 Accessibility:
 
 - Loading is role=status with aria-busy and a hidden Loading text over an aria-hidden skeleton; error is role=alert with a retry button.
 - A busy form is aria-busy and its fields are disabled through a fieldset; the 'gone' state says the record was not found.
+- With a list the toolbar stays in every state, so the search keeps focus while rows load; the rows states are status or alert regions.
+- Customize UiPageList with the slots header, toolbar, refresh, the default slot and paging, or one piece of the rows: cell, card, row-actions, expand, loading, empty, no-results, error.
+- The form says Unsaved changes in a status region and a failed save in an alert. Customize UiPageForm with the slots save, cancel, actions-bar and discard; labels come from uiPageConfigKey.
 - Each settings section is a <section> labelled by its h2, with an 'On this page' <nav>. Texts come from uiPageConfigKey.
 
 ## UiThemeSwitch, useTheme
@@ -1070,7 +1096,7 @@ Rejected alternatives:
 
 Events: `update:modelValue`
 
-Slots: `end`, `tab.id`, `default`
+Slots: `end`, `default`
 
 Keyboard:
 
@@ -1629,6 +1655,71 @@ Accessibility:
 - counter is read with the field (aria-describedby), not announced on each key; the class ui-reserve-errors on a form keeps a line free so a message never moves the control below.
 - Customize: props (label, kind, icon, hint, error, counter, clearable, autoGrow, maxRows), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, and texts through uiShellConfigKey (showPassword, hidePassword).
 - kind sets the defaults: username, email, password, code (numeric, one-time-code), search, tel, url, text (no icon); pass autocomplete="new-password" when the user creates a password.
+
+## UiCheckboxField
+
+A yes/no choice as a native checkbox or, with variant="switch", a switch: label, hint, errors and the same rules as the text fields; a boolean or a list model, and a mixed state for select all.
+
+### UiCheckboxField
+
+A yes/no choice as a native checkbox, or as a switch (`variant="switch"`, the same input with `role="switch"`: use it for a setting that applies at once, a checkbox for a choice that is sent with a form). The label is always there and is part of the 44 px target; `hideLabel` hides it from sight only, and the `label` slot takes rich text (a link to the terms). `v-model` is a boolean, or, with `value`, a list that the value joins and leaves (several ticks, one model). `indeterminate` shows the mixed state of a "select all" box (checkbox only). `hint`, `error`/`errors`, `invalid`, `help`, `rules` and `validateOn` work as on the text fields: inside a `<v-form>` the field registers with it, so `validate()`, `reset()` and `focusFirstError` work; without Vuetify it needs nothing. Other attributes (`name`, `required`, `disabled`, `readonly`, `aria-label`, `data-testid`) go to the `<input>`; `class` and `style` to the root. A `readonly` box stays focusable and ignores presses. The box shows the model: a parent that refuses a change (a save that failed) sees the box go back. Look: `--ui-check-color` (then `--ui-primary`), `--ui-field-height`, `--ui-field-error`.
+
+Usage: `<UiCheckboxField>` (demo page: [UiCheckboxField](examples.md#uicheckboxfield)).
+
+**Why**
+
+Apps built checkboxes and switches by hand or from another library, so labels, hints, errors and target sizes differed and none of them took part in the kit's form rules.
+
+Use it for one yes/no choice or a short list of ticks. Do not use it to choose one of several exclusive options, and do
+not use a switch for a choice that only takes effect on Save.
+
+Requirements (each proved by a test):
+
+- R1: A native checkbox named by its visible label, with a switch variant that has role switch. (`tests/checkboxField.test.ts`)
+- R2: The model is a boolean, or a list that the value joins and leaves, and the box follows a parent that refuses a change. (`tests/checkboxField.test.ts`)
+- R3: Hint, error and rules work as on the text fields, inside a Vuetify form and without Vuetify. (`tests/checkboxField.test.ts`)
+- R4: Disabled and readonly boxes cannot be changed, and indeterminate is the native mixed state. (`tests/checkboxField.test.ts`)
+- R5: The target is at least 44 px and Space toggles the focused box. (`e2e/checkbox-field.spec.ts`)
+
+Accessibility: Native checkbox; WAI-ARIA switch role for the switch variant; keyboard: Tab to the box, Space toggles.
+
+Rejected alternatives:
+
+- a button with aria-pressed or a drawn box: a native input gives forms, keyboard, forced colours and screen readers for free
+- two components for checkbox and switch: they differ only in the role and the drawing
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `variant` | `"checkbox" \| "switch"` | `"checkbox"` |  |
+| `value` | `string \| number \| undefined` |  |  |
+| `indeterminate` | `boolean` | `false` |  |
+| `hint` | `string \| undefined` |  |  |
+| `help` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<boolean \| readonly (string \| number)[]>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `hide-label` | `boolean` | `false` |  |
+| `model-value` | `any` |  | yes |
+
+Events: `update:modelValue`
+
+Slots: `label`
+
+Keyboard:
+
+- Tab reaches the box (and then the help button when there is one); Space toggles it.
+
+Accessibility:
+
+- A native input type="checkbox"; variant="switch" adds role="switch", so it is read as on or off. indeterminate is the input's own mixed state.
+- A readonly box keeps focus but cannot be changed.
+- The label is part of the 44 px target; hideLabel hides it from sight only. hint and error are linked with aria-describedby, an error sets aria-invalid and is written as text.
+- The state is never colour alone: a tick, or a knob that moves; forced colours keep both.
+- Use a switch for a setting that applies at once, a checkbox for a choice sent with a form.
+- Customize: the label slot, props (variant, value, indeterminate, hint, help, error, rules, hideLabel), any input attribute, --ui-check-color (then --ui-primary), --ui-field-height, --ui-field-error.
 
 ## UiQuantityField
 
@@ -4988,7 +5079,7 @@ Accessibility: A focusable named group around a native table with aria-sort, car
 
 Events: `open`, `rowClick`, `retry`, `add`
 
-Slots: `slotName`, ``view-${view}``, `cell`, `actions`, `expand`, `card`, `map`, `calendar`
+Slots: ``view-${view}``, `cell`, `actions`, `expand`, `card`, `map`, `calendar`
 
 ### UiSavedViewsMenu
 

@@ -19,6 +19,9 @@
 .ui-page__help-panel p { margin: 0 0 0.5rem; }
 .ui-page__help-panel :last-child { margin-block-end: 0; }
 .ui-page__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+/* The list page's toolbar and its refresh button: side by side, the button under it on a narrow screen. */
+.ui-page__listbar { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem; }
+.ui-page__listbar > :first-child { flex: 1 1 20rem; min-width: 0; }
 .ui-page__body { display: block; min-width: 0; }
 .ui-page__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 @media (min-width: 768px) { .ui-page__layout--aside { grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem); } }
@@ -29,6 +32,8 @@
   padding: 0.75rem 0; margin-block-start: 1rem; background: Canvas; color: CanvasText;
   border-block-start: 1px solid color-mix(in srgb, currentColor 20%, transparent);
 }
+.ui-page__unsaved { margin-inline-end: auto; }
+.ui-page__save-error { margin: 0.75rem 0 0; color: var(--ui-field-error, var(--ui-danger, #b3261e)); overflow-wrap: anywhere; }
 .ui-page__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.75rem; }
 .ui-page__settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 @media (min-width: 768px) { .ui-page__settings { grid-template-columns: 16rem minmax(0, 1fr); align-items: start; } }

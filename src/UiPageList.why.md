@@ -3,8 +3,8 @@ component: UiPageList
 status: stable
 since: "0.56.0"
 why: >-
-  A list page needs the same header, toolbar place and loading, empty and error states each time, driven by one status
-  prop, while the list engine and the data stay in the app.
+  A list page needs the same header, toolbar, rows, paging, refresh and loading, empty, no-results and error states
+  each time, so one component renders them from a `useList` list, while the data stays in the app.
 requirements:
   - id: R1
     text: Shows the content only when the status is ready.
@@ -21,16 +21,29 @@ requirements:
   - id: R5
     text: The toolbar stays when the list is empty, so filters can be changed, and is hidden while loading.
     test: tests/pages.test.ts
+  - id: R6
+    text: Given a list it renders title, toolbar, rows, paging, refresh and the loading, empty, no-results and error states by itself.
+    test: tests/pageList.test.ts
+  - id: R7
+    text: Every part can be replaced by a slot.
+    test: tests/pageList.test.ts
 a11y:
   pattern: Page heading with a status region while loading and an alert on error
   keyboard: Native controls in reading order; Enter or Space presses Try again
 consumers:
+  - demo/examples/PageListExample.vue
   - demo/examples/PageTemplatesExample.vue
 static_twin: none
 alternatives_rejected:
-  - { option: the template fetching or filtering the data, reason: "templates are layout and states only; the list engine and the data stay in the app" }
+  - { option: the template fetching or filtering the data, reason: "the data and its query stay in the app; the template only draws what useList reports" }
+  - { option: a second list page component, reason: "one name to learn: the same component with or without list" }
 sources: []
 ---
 
-Use it for a page whose main content is a list or table, with `UiListToolbar` in the toolbar slot. Do not use it for
-one record (that is `UiPageDetail`) or a grid of widgets (`UiPageDashboard`).
+Use it for a page whose main content is a list or table: pass `list`. Do not use it for one record (that is
+`UiPageDetail`) or a grid of widgets (`UiPageDashboard`).
+
+Before `list`, no app used it. It gave only a header and page-wide states from one `status`, so a page still had to wire
+the toolbar, rows, pager and refresh, map the query's loading and error to a status and draw "no results" itself; list
+pages therefore composed `UiListToolbar`, `UiListView` or `UiListState` directly, or built their own rows. Without
+`list` it still works as that layout, for a page with its own rows.

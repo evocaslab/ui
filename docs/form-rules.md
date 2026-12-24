@@ -4,8 +4,10 @@ The shared fields take the `rules` array of a Vuetify input, join a surrounding 
 one. Demo page: `field-rules`.
 
 Fields with `rules`: `UiTextField`, `UiSelectField`, `UiMultiSelectField`, `UiNumberField`, `UiDateField`,
-`UiPasswordField`, `UiQuantityField`, `UiTimeField`, `UiDateTimeField`. A quantity or time field whose own text is no
+`UiPasswordField`, `UiQuantityField`, `UiTimeField`, `UiDateTimeField`, `UiCheckboxField`. A quantity or time field whose own text is no
 quantity or time fails the form too.
+
+`UiPageForm` is such a form by itself: a submit runs the rules inside it and focuses the first invalid field.
 
 ## A rule
 

@@ -162,6 +162,7 @@ export { default as UiVersionInfo } from "./UiVersionInfo.vue";
 export { default as UiUserMenu } from "./UiUserMenu.vue";
 export type { UserAccess } from "./shell/userAccess";
 export { default as UiTextField } from "./UiTextField.vue";
+export { default as UiCheckboxField } from "./UiCheckboxField.vue";
 export { default as UiQuantityField } from "./UiQuantityField.vue";
 export { default as UiNumberField } from "./UiNumberField.vue";
 export { default as UiPasswordField } from "./UiPasswordField.vue";
