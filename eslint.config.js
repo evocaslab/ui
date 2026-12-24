@@ -12,6 +12,8 @@ export default [
   {
     files: ["**/*.vue"],
     rules: {
+      // Raw markup is an XSS path (HQ practices/web-app-security.md, rule 3); a line that needs it says why it is safe.
+      "vue/no-v-html": "error",
       // A label that wraps its control is valid HTML (the accessible name comes from nesting); `for` + id is the other
       // way. The default demands both at once, which fails every correct wrapping label.
       "vuejs-accessibility/label-has-for": ["error", { required: { some: ["nesting", "id"] } }],
