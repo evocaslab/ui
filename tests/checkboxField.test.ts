@@ -118,14 +118,16 @@ describe("UiCheckboxField", () => {
   });
 
   it("indeterminate is the input's own mixed state and survives a press the parent ignores", async () => {
-    const wrapper = mountAttached(UiCheckboxField, { props: { label: "All", modelValue: false, indeterminate: true } });
+    const state = ref({ modelValue: false, indeterminate: true });
+    const wrapper = mountAttached(defineComponent(() => () => h(UiCheckboxField, { label: "All", ...state.value })));
     const input = wrapper.get<HTMLInputElement>("input");
     await nextTick();
     expect(input.element.indeterminate).toBe(true);
     input.element.click();
     await flushPromises();
     expect(input.element.indeterminate).toBe(true);
-    await wrapper.setProps({ indeterminate: false, modelValue: true });
+    state.value = { modelValue: true, indeterminate: false };
+    await nextTick();
     expect(input.element.indeterminate).toBe(false);
     expect(input.element.checked).toBe(true);
     expect(await clean()).toEqual([]);

@@ -1,4 +1,4 @@
-import { flushPromises } from "@vue/test-utils";
+import { enableAutoUnmount, flushPromises, mount as mountVue } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
@@ -6,10 +6,12 @@ import { nextTick } from "vue";
 import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
 import PageFormFixture from "./fixtures/PageFormFixture.vue";
 
+enableAutoUnmount(afterEach);
 afterEach(cleanup);
 
 const clean = async (): Promise<unknown[]> => (await axe.run(document.body, axeOptions)).violations;
-const mount = (props: Record<string, unknown> = {}) => mountAttached(PageFormFixture, { props: { slots: ["discard"], ...props } });
+// Mounted here, not with `mountAttached`, so `setProps` knows the fixture's props.
+const mount = (props: Record<string, unknown> = {}) => mountVue(PageFormFixture, { attachTo: document.body, props: { slots: ["discard"], ...props } });
 const button = (page: ReturnType<typeof mount>, text: string) => page.findAll("button").find((found) => found.text() === text);
 const nameInput = (page: ReturnType<typeof mount>) => page.get<HTMLInputElement>("input[name=name]");
 async function send(page: ReturnType<typeof mount>): Promise<void> {

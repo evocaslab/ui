@@ -658,6 +658,7 @@ Accessibility:
 import { computed, ref } from "vue";
 
 import { defineList, UiPageList, useList } from "@evocaslab/ui";
+import type { List } from "@evocaslab/ui";
 
 interface Site {
   id: string;
@@ -672,7 +673,7 @@ const sites = ref<Site[]>([
 ]);
 const opened = ref("Pick a row.");
 
-const list = useList(
+const list: List<Site> = useList(
   defineList<Site>({
     id: "page-list-demo",
     columns: [
