@@ -198,7 +198,7 @@
 @media (max-width: 599.98px) {
   .ui-toolbar__more, .ui-filters__close { display: inline-flex; align-items: center; justify-content: center; }
   .ui-toolbar[data-more="closed"] .ui-toolbar__extra, .ui-toolbar[data-more="closed"] .ui-list__chips { display: none; }
-  .ui-toolbar__find input[type="search"] { flex: 1 1 10rem; min-width: 0; }
+  .ui-toolbar__find input[type="search"] { flex: 1 1 8rem; min-width: 0; }
   /* Folded, Find is one row of search and two buttons: its box and caption would only push the rows down. */
   .ui-toolbar[data-more="closed"] .ui-toolbar__find { padding: 0; border: 0; background: none; }
   .ui-toolbar[data-more="closed"] .ui-toolbar__find > .ui-toolbar__title { display: none; }
