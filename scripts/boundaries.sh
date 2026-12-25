@@ -25,7 +25,7 @@ report() {
 # stand alone: `getAttribute("data-from") || x.getAttribute("y")` is not an import.
 specs="$(grep -rnoE --include='*.ts' --include='*.js' --include='*.vue' \
     "(^|[^-_.[:alnum:]])(from|import)[[:space:]]*\(?[[:space:]]*['\"][^'\"]+['\"]" src |
-    sed -E"s/^([^:]+:[0-9]+):.*['\"]([^'\"]+)['\"]$/\1:\2/" || true)"
+    sed -E "s/^([^:]+:[0-9]+):.*['\"]([^'\"]+)['\"]$/\1:\2/" || true)"
 
 while IFS= read -r row; do
     [[ -n "${row}" ]] || continue
