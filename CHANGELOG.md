@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.78.0] - 2026-12-25
+
 ### Added
 
 - `plainElementProblems` (`@evocaslab/ui/testing/plain-elements`): a report for an app's Playwright test that names
