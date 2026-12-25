@@ -497,7 +497,8 @@ const entries: readonly DemoPage[] = [
     title: "UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard",
     summary: "Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.",
     exports: ["UiPageList", "UiPageDetail", "UiPageForm", "UiPageDashboard", "UiPageReading", "UiPageBlock", "UiPageSettings", "UiSettingsCard"],
-    examples: ["PageHomeExample.vue", "PageListExample.vue", "PageDetailExample.vue", "PageFormExample.vue", "PageReadingExample.vue", "PageTemplatesExample.vue", "AccountSettingsExample.vue"],
+    examples: ["PageHomeExample.vue", "PageListExample.vue", "PageDetailExample.vue", "PageFormExample.vue", "PageReadingExample.vue", "PageTemplatesExample.vue", "AccountSettingsExample.vue", "SettingsStatesExample.vue"],
+    states: ["settings-error"],
     keyboard: [
       "Enter in a form field emits submit; the sticky action bar stays reachable on a long form.",
       "The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.",
@@ -1378,7 +1379,8 @@ const entries: readonly DemoPage[] = [
     summary: "A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options.",
     exports: ["UiCredentialList", "UiPasskeyEnrolButton", "UiPasskeySignInButton", "UiPasskeyReason", "UiStepUpDialog", "UiReadinessNotice", "browserPasskeyEnvironment", "canRemoveCredential", "createPasskey", "formatCredentialDate", "getPasskey", "hostFitsRpId", "passkeyProblem", "passkeyProblemText", "passkeyPromptCancelled"],
     advanced: ["browserPasskeyEnvironment", "canRemoveCredential", "createPasskey", "formatCredentialDate", "getPasskey", "hostFitsRpId", "passkeyProblem", "passkeyProblemText", "passkeyPromptCancelled"],
-    examples: ["CredentialsExample.vue"],
+    examples: ["CredentialsExample.vue", "CredentialStatesExample.vue"],
+    states: ["credentials-error"],
     keyboard: [
       "Tab reaches Rename and Remove of each passkey; in the rename field Enter saves and Esc cancels, and the focus returns to Rename.",
       "In the step-up dialog Enter or Ctrl+Enter confirms, Esc closes, the arrow keys switch between the methods; the focus starts in the field.",
@@ -1855,7 +1857,8 @@ const entries: readonly DemoPage[] = [
       "Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport.",
     exports: ["UiDataTable", "UiColumnsMenu", "UiLayoutToggle", "UiSortChips", "UiRowActions", "UiLazySection"],
     advanced: ["ColumnsMenuColumn", "SortLevel", "RowActionItem", "DataTableColumn"],
-    examples: ["ListHelpersExample.vue"],
+    examples: ["ListHelpersExample.vue", "RowStatesExample.vue"],
+    states: ["row-action-disabled"],
     keyboard: [
       "A clickable table row is a tab stop: Enter or Space opens it; keys on a button or link inside the row do not.",
       "Sort headers, chips, the layout switch and row actions are buttons: Tab, then Enter or Space. In the actions menu Esc closes it and returns focus to the trigger.",
