@@ -466,6 +466,9 @@ describe("UiUserMenu", () => {
             id: "unsafe",
             items: [
               { id: "js", label: "JS link", href: "javascript:alert(1)" },
+              { id: "js-nl", label: "JS newline link", href: "java\nscript:alert(1)" },
+              { id: "js-tab", label: "JS tab link", href: "java\tscript:alert(1)" },
+              { id: "js-ctrl", label: "JS control link", href: "\u0001javascript:alert(1)" },
               { id: "data", label: "Data link", href: "data:text/html,<script>alert(1)</script>" },
               { id: "ok", label: "Safe link", href: "https://example.com/help" },
             ],
@@ -473,7 +476,7 @@ describe("UiUserMenu", () => {
         ],
       });
       const hrefs = wrapper.findAll("[data-testid=usermenu-group] a").map((link) => link.attributes("href"));
-      expect(hrefs).toEqual(["#", "#", "https://example.com/help"]);
+      expect(hrefs).toEqual(["#", "#", "#", "#", "#", "https://example.com/help"]);
     });
   });
 });
