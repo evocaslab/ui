@@ -90,6 +90,7 @@ describe("UiPageReading", () => {
 
   it("moves the focus to the heading a contents link names", async () => {
     const page = mountAttached(UiPageReading, { props: { title: "Brakes", status: "ready", sections }, slots: text });
+    expect(page.get("nav.ui-page__toc").attributes("aria-label")).toBe("On this page: Brakes");
     await page.get('nav.ui-page__toc a[href="#roll"]').trigger("click");
     expect(document.activeElement?.id).toBe("roll");
     await page.get('details a[href="#look"]').trigger("click");

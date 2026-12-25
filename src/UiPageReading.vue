@@ -65,7 +65,7 @@ function leave(event: MouseEvent, crumb: PageCrumb): void {
           <li v-for="section in sections" :key="section.id"><a :href="`#${section.id}`" @click="go($event, section.id)">{{ section.label }}</a></li>
         </ul>
       </details>
-      <nav v-if="listed" class="ui-page__toc" :aria-label="text.sections">
+      <nav v-if="listed" class="ui-page__toc" :aria-label="`${text.sections}: ${title}`">
         <p class="ui-page__toc-title" aria-hidden="true">{{ text.sections }}</p>
         <ul>
           <li v-for="section in sections" :key="section.id"><a class="ui-page__toc-link" :href="`#${section.id}`" @click="go($event, section.id)">{{ section.label }}</a></li>
