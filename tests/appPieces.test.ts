@@ -82,6 +82,14 @@ describe("createBackendCall", () => {
     await expect(decode("save")).rejects.toMatchObject({ kind: "decode", detail: "<html>" });
   });
 
+  it("types a body that fails to arrive", async () => {
+    const broken = (status: number): Response => new Response(new ReadableStream({ start: (c) => { c.error(new TypeError("terminated")); } }), { status });
+    const cut = createBackendCall({ fetch: async () => Promise.resolve(broken(200)) });
+    await expect(cut("save")).rejects.toMatchObject({ name: "BackendError", kind: "network" });
+    const refused = createBackendCall({ fetch: async () => Promise.resolve(broken(500)) });
+    await expect(refused("save")).rejects.toMatchObject({ name: "BackendError", kind: "http", status: 500 });
+  });
+
   it("skips the shell when invoke is null", async () => {
     const invoke = vi.fn();
     Object.defineProperty(globalThis, "__TAURI_INTERNALS__", { value: { invoke }, configurable: true });

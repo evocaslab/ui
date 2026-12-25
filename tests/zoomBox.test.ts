@@ -232,6 +232,21 @@ describe("UiZoomBox", () => {
     expect(clicks).toBe(1);
   });
 
+  it("a drag that ended without a click does not swallow a later click", async () => {
+    let clicks = 0;
+    const w = box({ title: "Steps" }, { slots: { default: () => h("svg", { role: "img", "aria-label": "x", onClick: () => (clicks += 1) }) } });
+    const group = w.get("[data-testid=zoom-box]");
+    await group.trigger("dblclick");
+    await group.trigger("pointerdown", { pointerId: 1, pointerType: "mouse", button: 0, clientX: 50, clientY: 50 });
+    await group.trigger("pointermove", { pointerId: 1, clientX: 30, clientY: 40 });
+    await group.trigger("pointercancel", { pointerId: 1 });
+    await w.get("[data-testid=zoom-reset]").trigger("click");
+    await group.trigger("pointerdown", { pointerId: 2, pointerType: "mouse", button: 0, clientX: 10, clientY: 10 });
+    await group.trigger("pointerup", { pointerId: 2 });
+    await w.get("svg").trigger("click");
+    expect(clicks).toBe(1);
+  });
+
   it("a two-finger pinch zooms by the change of distance", async () => {
     const w = box();
     const group = w.get("[data-testid=zoom-box]");

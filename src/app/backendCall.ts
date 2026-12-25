@@ -128,7 +128,10 @@ export function createBackendCall<Commands extends BackendCommands = BackendComm
     } catch (error) {
       throw new BackendError("network", command, { cause: error });
     }
-    const body = await readBody(response);
+    // The connection can still drop, or the call be aborted, while the body arrives.
+    const body = await readBody(response).catch((error: unknown) => {
+      throw new BackendError(response.ok ? "network" : "http", command, { status: response.status, cause: error });
+    });
     if (!response.ok) throw new BackendError("http", command, { status: response.status, detail: body.parsed ? body.json : body.text });
     if (!body.parsed) throw new BackendError("decode", command, { detail: body.text });
     return body.json as Commands[K]["result"];

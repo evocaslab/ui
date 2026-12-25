@@ -28,6 +28,11 @@ describe("formatTime and parseTime", () => {
     for (const [text, expected] of table) expect(parseTime(text), text).toBe(expected);
   });
 
+  it("takes an m or a dot only as part of an AM/PM marker", () => {
+    for (const text of ["10m", "9:30m", "12.", "9 m"]) expect(parseTime(text), text).toBeNull();
+    for (const text of ["9a", "9a.", "9 am", "9 a.m."]) expect(parseTime(text), text).toBe("09:00");
+  });
+
   it("ignores surrounding space and does not stall on a long run of it", () => {
     expect(parseTime("  9:30 pm  ")).toBe("21:30");
     expect(parseTime(`9${" ".repeat(100_000)}pm`)).toBe("21:00");
