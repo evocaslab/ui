@@ -22,6 +22,7 @@ const isAccessible = (location: string): PinAccess => (location === "archive" ? 
 
 <template>
   <UiPinnedLinks
+    data-demo-state="pin-gone"
     :pins="pins"
     :resolve="(location) => `#${location}`"
     :label-of="labelOf"

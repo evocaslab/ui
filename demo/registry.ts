@@ -744,6 +744,7 @@ const entries: readonly DemoPage[] = [
     exports: ["UiPinToggle", "UiPinnedLinks", "usePins", "browserPinsStore", "viewPinLocation", "parseViewPin", "viewPinAccess", "applyViewPin"],
     advanced: ["browserPinsStore", "viewPinLocation", "parseViewPin", "viewPinAccess", "applyViewPin"],
     examples: ["PinsExample.vue"],
+    states: ["pin-gone"],
     keyboard: [
       "UiPinToggle is one native button: Tab reaches it, Enter or Space pins or unpins. When the pins are full it stays in the Tab order and its tooltip says why.",
       "UiPinnedLinks: Tab goes link, menu button, next link. The menu opens with Enter or Space; Escape closes it and returns focus to its button. After a move focus stays on the moved pin's move button; after unpin it goes to the next pin's menu. Rename: Enter saves, Escape cancels.",
@@ -1296,6 +1297,7 @@ const entries: readonly DemoPage[] = [
     summary: "An address or place search field over the app's async search: a result list with loading, empty and error states and a slot for the geocoder's credit.",
     exports: ["UiAddressSearch"],
     examples: ["AddressSearchExample.vue"],
+    states: ["address-error"],
     keyboard: [
       "Type at least three characters; Up and Down move through the results, Enter takes the marked one.",
       "Escape closes the list, a second Escape clears the field; after a failed search Enter (or the Retry button) searches again.",
@@ -1345,6 +1347,7 @@ const entries: readonly DemoPage[] = [
     summary: "A polite notice that this tab's data is older than the server's, with Refresh and Dismiss; it never fetches, and a new stale cycle shows it again.",
     exports: ["UiStaleTabNotice"],
     examples: ["StaleTabNoticeExample.vue"],
+    states: ["stale-shown"],
     keyboard: ["Tab reaches Refresh and Dismiss; Enter or Space activates the focused button."],
     a11y: [
       "A role=status region stays in the page while the notice is hidden, so the text is announced politely when stale turns true.",
