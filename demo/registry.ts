@@ -1906,7 +1906,7 @@ const entries: readonly DemoPage[] = [
     exports: ["UiActionButton", "UiIconButton", "UiDragHandle", "useReorder", "moveItem", "moveTarget"],
     advanced: ["useReorder", "moveItem", "moveTarget"],
     examples: ["ActionButtonsExample.vue"],
-    states: ["button-busy", "button-disabled", "icon-button-disabled"],
+    states: ["button-disabled", "icon-button-disabled"],
     keyboard: [
       "All three are native buttons: Tab reaches them, Enter or Space acts. A busy action button is disabled until its promise settles.",
       "UiDragHandle: Up and Down move the row one place, Home and End to the first or last; focus stays on the handle after the list is redrawn.",
