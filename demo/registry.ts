@@ -1459,7 +1459,8 @@ const entries: readonly DemoPage[] = [
     title: "UiStatCard, UiSummaryChips, UiBusyOverlay",
     summary: "A figure with its label, counts that also filter, and a cover for a region that is working.",
     exports: ["UiStatCard", "UiSummaryChips", "UiBusyOverlay"],
-    examples: ["DashboardPartsExample.vue"],
+    examples: ["DashboardPartsExample.vue", "StatStatesExample.vue"],
+    states: ["stat-loading", "stat-error"],
     keyboard: [
       "Chips are in the tab order; Enter or Space toggles one. While busy the covered content takes no focus.",
       "A stat card with `pressed` or `@click` is a native button (Enter or Space); with `href` it is a link (Enter).",
@@ -1724,7 +1725,8 @@ const entries: readonly DemoPage[] = [
     title: "UiLoadSection, UiListPager",
     summary: "A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.",
     exports: ["UiLoadSection", "UiListPager"],
-    examples: ["LoadPagerExample.vue"],
+    examples: ["LoadPagerExample.vue", "LoadStatesExample.vue"],
+    states: ["section-error", "pager-disabled"],
     keyboard: ["Tab: Retry, then the previous / next buttons and the rows-per-page select, then Load more."],
     a11y: [
       "A pending section is aria-busy and announces its label as a status; the spinner appears after 200 ms and stops with reduced motion.",
@@ -1873,6 +1875,7 @@ const entries: readonly DemoPage[] = [
     exports: ["UiContextActions", "UiContextMenu", "useContextActions", "UiClusterBadge"],
     advanced: ["UiContextMenu", "useContextActions", "ContextActionsHandlers", "ContextActionsOptions", "ContextPoint"],
     examples: ["ContextActionsExample.vue"],
+    states: ["context-disabled", "cluster-disabled"],
     keyboard: [
       "On a focused wrapper the context-menu key or Shift+F10 opens the menu under it; the \"more\" button opens the same menu with Enter or Space.",
       "In the menu: Arrow Down and Up move (wrapping), Home and End jump, Enter or Space runs the item, Escape closes and returns focus, Tab closes (focus never leaves into the page behind it).",

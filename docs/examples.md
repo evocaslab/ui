@@ -4011,7 +4011,7 @@ const items: RowActionItem[] = [
 
   <!-- A disabled wrapper: no menu and no browser-menu suppression -->
   <UiContextActions :items="items" disabled>
-    <p style="margin: 0; padding: 0.75rem; border: 1px dashed currentColor">Disabled: the browser menu stays.</p>
+    <p data-demo-state="context-disabled" style="margin: 0; padding: 0.75rem; border: 1px dashed currentColor">Disabled: the browser menu stays.</p>
   </UiContextActions>
 
   <!-- Cluster badges: the number only, the sentence is the tooltip and the name -->
@@ -4019,7 +4019,7 @@ const items: RowActionItem[] = [
     <UiClusterBadge :count="1" />
     <UiClusterBadge :count="7" locale="en" />
     <UiClusterBadge :count="250" />
-    <UiClusterBadge :count="12" disabled />
+    <UiClusterBadge :count="12" disabled data-demo-state="cluster-disabled" />
   </p>
 </template>
 ```
@@ -6436,6 +6436,33 @@ const shown = ref(3);
 </template>
 ```
 
+`demo/examples/LoadStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provide } from "vue";
+
+import { UiListPager, UiLoadSection, uiShellConfigKey } from "@evocaslab/ui";
+
+// The page has a second pager, and two navigation landmarks must not share a name.
+provide(uiShellConfigKey, { text: { pagerNav: "Pages of the report" } });
+</script>
+
+<template>
+  <!-- A section with no answer and an error, and a pager that waits while its list is read again -->
+  <div style="display: grid; gap: 1rem">
+    <div data-demo-state="section-error">
+      <UiLoadSection :pending="false" error="The server is not reachable." label="Load charts">
+        <p>The section's content.</p>
+      </UiLoadSection>
+    </div>
+    <div data-demo-state="pager-disabled">
+      <UiListPager :page="2" :size="10" :total="95" :sizes="[10, 25, 50]" disabled />
+    </div>
+  </div>
+</template>
+```
+
 ## UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection
 
 Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport.
@@ -6704,6 +6731,22 @@ function save(): void {
       <p>A region that works.</p>
       <button type="button" class="ui-btn" @click="save">Save</button>
     </UiBusyOverlay>
+  </div>
+</template>
+```
+
+`demo/examples/StatStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiStatCard } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- A card waiting for its figure, and one whose figure could not be read -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; max-width: 32rem">
+    <div data-demo-state="stat-loading"><UiStatCard label="Open orders" loading /></div>
+    <div data-demo-state="stat-error"><UiStatCard label="Revenue" error="The server is not reachable." /></div>
   </div>
 </template>
 ```
