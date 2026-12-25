@@ -69,7 +69,18 @@ function runProvider(value: string): void {
   const controller = new AbortController();
   providerController = controller;
   providerBusy.value = true;
-  fn(value, controller.signal)
+  let pending: Promise<readonly Command[]>;
+  try {
+    pending = fn(value, controller.signal);
+  } catch {
+    if (seq === providerSeq) {
+      providerResults.value = [];
+      providerBusy.value = false;
+      providerController = null;
+    }
+    return;
+  }
+  pending
     .then(
       (items) => {
         if (seq !== providerSeq || controller.signal.aborted) return;

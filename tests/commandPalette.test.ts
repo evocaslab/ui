@@ -248,6 +248,40 @@ describe("UiCommandPalette registry features", () => {
     expect(signals[signals.length - 1]?.aborted).toBe(true);
   });
 
+  it("clears busy state and stale results when provider throws synchronously", async () => {
+    const provider = (query: string): Promise<readonly Command[]> => {
+      if (query === "sync") throw new Error("sync boom");
+      return Promise.resolve([{ id: "p1", label: "Order 42", kind: "Item", run: noop }]);
+    };
+    const open = ref(false);
+    mountAttached(
+      defineComponent({
+        setup: () => () =>
+          h(UiCommandPalette, {
+            modelValue: open.value,
+            commands: sample(),
+            provider,
+            "onUpdate:modelValue": (v: boolean) => (open.value = v),
+          }),
+      }),
+      { global: { plugins: [vuetify()] } },
+    );
+    open.value = true;
+    await flushPromises();
+    const status = (): string | undefined => document.querySelector(".ui-palette__status")?.textContent?.trim();
+    await type("ok");
+    await flushPromises();
+    expect(options()).toContain("Order 42");
+    await type("sync");
+    await flushPromises();
+    expect(options()).not.toContain("Order 42");
+    expect(status()).toBe(DEFAULT_SHELL_TEXT.paletteEmpty);
+    await type("ok");
+    await flushPromises();
+    expect(options()).toContain("Order 42");
+    expect(status()).toContain("1");
+  });
+
   it("hides a command whose `when` is false and shows it when the state changes", async () => {
     const shown = ref(false);
     mountPalette([...sample(), { id: "e", label: "Clear all", when: () => shown.value, run: noop }]);
