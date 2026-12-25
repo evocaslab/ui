@@ -6,16 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
-## [0.80.0] - 2026-12-25
-
-### Changed
-
-- `plainElementProblems`: a second `h1` outside a dialog is named (`many-headings`), and a subtitle away from the
-  first heading no longer counts as its description.
-
 ### Fixed
 
-- Page header and templates: a language switch in a reactive `uiPageConfigKey` config now reaches mounted pages.
 - `usePins`: after a failed first read, `toggle` returns false and writes nothing, so the stored pins are not replaced.
 - List export: ticked rows on a list that cannot page no longer start a server job for every match; the dialog reports
   a failed export instead.
@@ -35,6 +27,17 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `useAuditLog`).
 - Ports of the chart renderer: blank cells and the bar positions on number and time axes changed; check the port
   against `src/chart/fixtures/`, the new `time-bars` one included.
+
+## [0.80.0] - 2026-12-25
+
+### Changed
+
+- `plainElementProblems`: a second `h1` outside a dialog is named (`many-headings`), and a subtitle away from the
+  first heading no longer counts as its description.
+
+### Fixed
+
+- Page header and templates: a language switch in a reactive `uiPageConfigKey` config now reaches mounted pages.
 
 ## [0.79.0] - 2026-12-25
 
