@@ -10,6 +10,25 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - `UiRowActions`: a tooltip that does not contain the button's label no longer replaces it as the accessible name; it
   is the hover text and description.
+- `usePins`: after a failed first read, `toggle` returns false and writes nothing, so the stored pins are not replaced.
+- List export: ticked rows on a list that cannot page no longer start a server job for every match; the dialog reports
+  a failed export instead.
+- `UiCommandPalette`: Enter and the arrow keys follow the order on screen when Recent or groups reorder the commands.
+- `useAuditLog`: no older page is asked for with the old cursor while a new query loads, and a dropped older page no
+  longer blocks the next one.
+- Saved views: applying one restores its "Search in" field.
+- Charts: a blank cell is no value (not zero); bars on a number or time x axis stand at their values, inside the plot.
+- `exportPanelValue`: `variables` holds both the light and the dark colours whatever the chosen mode.
+- `UiDateTimeField`: clearing the value from outside also clears the two parts.
+- `fromMilli`: a value between -1 and 0 keeps its minus sign.
+- `usePins`: a `toggle` after a failed first read reads the pins again; once a read succeeds, pinning works.
+- Charts: panning a zoomed bar chart at its edge no longer widens the range.
+- Saved views: a changed "Search in" field counts as away from the default, so "Reset to default" is offered.
+- List export: when a retry cannot succeed the dialog offers only Close.
+- `UiAuditLog`: "Load older entries" is marked busy and disabled while the list loads again (`reloading` in
+  `useAuditLog`).
+- Ports of the chart renderer: blank cells and the bar positions on number and time axes changed; check the port
+  against `src/chart/fixtures/`, the new `time-bars` one included.
 
 ## [0.80.0] - 2026-12-25
 

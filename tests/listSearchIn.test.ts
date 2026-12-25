@@ -68,6 +68,24 @@ describe("search in a field", () => {
     expect(activeFilters(definition, query)[0]).toMatchObject({ key: "q", label: "Search (Email)", text: "ann" });
   });
 
+  it("comes back when a saved view is applied", async () => {
+    const { list } = await setup("/?q=ann&qin=email");
+    list.views.save("mine", list.query);
+    list.query.qIn = undefined;
+    await flushPromises();
+    list.applyView("mine");
+    await flushPromises();
+    expect(list.query.qIn).toBe("email");
+  });
+
+  it("counts as away from the default, so Reset is offered", async () => {
+    const sorted = defineList<Row>({ ...definition, id: "test.searchin.sorted", defaultSort: { key: "name", direction: "asc" } });
+    const { list } = await setup("/", {}, sorted);
+    expect(list.canResetToDefault.value).toBe(false);
+    list.query.qIn = "email";
+    expect(list.canResetToDefault.value).toBe(true);
+  });
+
   it("the select sets the field and the URL, without axe violations", async () => {
     const { wrapper, list, router } = await setup("/?q=ann");
     const select = wrapper.get("select[data-search-in]");

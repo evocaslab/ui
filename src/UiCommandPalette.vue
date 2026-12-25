@@ -145,7 +145,9 @@ const sections = computed<Section[]>(() => {
   let index = 0;
   return groups.map((group) => ({ ...group, rows: group.items.map((command) => ({ command, index: index++ })) }));
 });
-const activeId = computed(() => (matches.value[active.value] === undefined ? undefined : `${base}-${active.value}`));
+// The commands in the order on screen (Recent and groups reorder `matches`): the keyboard moves over this list.
+const shown = computed(() => sections.value.flatMap((section) => section.rows.map((row) => row.command)));
+const activeId = computed(() => (shown.value[active.value] === undefined ? undefined : `${base}-${active.value}`));
 
 watch(query, (value) => {
   active.value = 0;
@@ -194,7 +196,7 @@ function onKey(event: KeyboardEvent): void {
   else if (event.key === "ArrowUp") active.value = active.value <= 0 ? Math.max(last, 0) : active.value - 1;
   else if (event.key === "Home") active.value = 0;
   else if (event.key === "End") active.value = Math.max(last, 0);
-  else if (event.key === "Enter") run(matches.value[active.value]);
+  else if (event.key === "Enter") run(shown.value[active.value]);
   else return;
   event.preventDefault();
 }

@@ -1085,6 +1085,23 @@ const options = [
 </template>
 ```
 
+`demo/examples/SettingsStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiSettingsCard } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- An autosave that failed: the card keeps the value and says why -->
+  <div data-demo-state="settings-error">
+    <UiSettingsCard title="Time zone" status="error" error="The server did not save the change.">
+      <p>Europe/Kyiv</p>
+    </UiSettingsCard>
+  </div>
+</template>
+```
+
 ## UiThemeSwitch, useTheme
 
 Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script.
@@ -3086,6 +3103,29 @@ function remove(id: string): void {
     </form>
   </div>
   <UiStepUpDialog v-model="stepUp" :methods="['password', 'totp', 'passkey']" @password="proved" @totp="proved" @passkey="proved" />
+</template>
+```
+
+`demo/examples/CredentialStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provide } from "vue";
+
+import { UiCredentialList, uiShellConfigKey } from "@evocaslab/ui";
+import type { UiCredential } from "@evocaslab/ui";
+
+// The page has a second list, and two regions must not share a name.
+provide(uiShellConfigKey, { text: { credList: "Passkeys of the old account" } });
+
+const keys: UiCredential[] = [{ id: "a", label: "Old laptop", created: "2026-10-01T10:00:00Z", lastUsed: null }];
+</script>
+
+<template>
+  <!-- A call that failed: the list stays and the reason is an alert -->
+  <div data-demo-state="credentials-error">
+    <UiCredentialList :credentials="keys" :other-methods="1" error="The passkey could not be removed." />
+  </div>
 </template>
 ```
 
@@ -6568,6 +6608,27 @@ function actionsOf(person: Person) {
   </ul>
   <p role="status">{{ opened === "" ? "" : `Opened ${opened}` }}</p>
   <UiLazySection :height="80"><p>Rendered when the section nears the viewport.</p></UiLazySection>
+</template>
+```
+
+`demo/examples/RowStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiRowActions } from "@evocaslab/ui";
+import type { RowActionItem } from "@evocaslab/ui";
+
+const actions: RowActionItem[] = [
+  { key: "open", label: "Open the invoice" },
+  { key: "send", label: "Send again", disabled: true },
+];
+</script>
+
+<template>
+  <!-- One action that does not apply to this row stays in place, switched off -->
+  <div data-demo-state="row-action-disabled">
+    <UiRowActions :actions="actions" menu-label="Invoice actions" />
+  </div>
 </template>
 ```
 
