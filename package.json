@@ -44,6 +44,10 @@
       "types": "./src/activity/index.ts",
       "default": "./src/activity/index.ts"
     },
+    "./pages": {
+      "types": "./src/pages/index.ts",
+      "default": "./src/pages/index.ts"
+    },
     "./testing": {
       "types": "./src/testing/index.ts",
       "default": "./src/testing/index.ts"

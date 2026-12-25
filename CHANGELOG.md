@@ -6,6 +6,16 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `@evocaslab/ui/pages`: `UiPageHeader`, `UiPageBlock`, `UiPageReading`, `UiPageDashboard` and `UiPageDetail` for an
+  app without Vuetify or vue-router, which the main entry needs.
+
+### Fixed
+
+- `plainElementProblems`: an unrelated paragraph elsewhere in the `header` no longer counts as the page's description;
+  it must stand beside or right after the main heading.
+
 ## [0.78.0] - 2026-12-25
 
 ### Added

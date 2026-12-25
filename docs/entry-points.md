@@ -10,6 +10,7 @@ One package, separate `exports` entries; each is imported alone and pulls nothin
 | Entry | Holds | Depends on |
 | --- | --- | --- |
 | `@evocaslab/ui` | the Vue components and composables | `vue` (peer), `vuetify` and `vue-router` (optional peers) |
+| `@evocaslab/ui/pages` | `UiPageHeader`, `UiPageBlock`, `UiPageReading`, `UiPageDashboard`, `UiPageDetail` and their texts, for an app without Vuetify or vue-router | `vue` (peer) |
 | `@evocaslab/ui/chart` | `UiChart.vue` (inside `UiChartFrame`) | the root's peers, chart core |
 | `@evocaslab/ui/map` | `UiMap` and `UiPointPicker` over the app's own raster tiles ([choice of library](design/map-picker.md)) | the root's peers, `leaflet` (optional peer; `@types/leaflet` to type-check) |
 | `@evocaslab/ui/testing`, `/testing/plain-elements` | helpers for an app's tests: locale parity, brand contrast, dialog stand-ins; the plain-element report for Playwright (plain JavaScript) | the root's locale helpers; `plain-elements` nothing |

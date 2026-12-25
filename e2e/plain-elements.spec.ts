@@ -39,6 +39,11 @@ test("a heading with no text under it, and two main actions", async ({ page }) =
   expect(await rules(page)).toEqual(["many-primary", "no-description"]);
 });
 
+test("a paragraph elsewhere in the bar does not describe the page", async ({ page }) => {
+  await page.setContent(html(`<header><div><h1>Orders</h1></div><div><p>Connected</p></div></header>`));
+  expect(await rules(page)).toEqual(["no-description"]);
+});
+
 test("a hand-made table and tab list are named, the kit's are not", async ({ page }) => {
   const table = "<table><tr><td>1</td></tr></table>";
   await page.setContent(html(`${HEADING}<div class="ui-page"><section><div>${table}</div></section></div><div role="tablist">tabs</div>
