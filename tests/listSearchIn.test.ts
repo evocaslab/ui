@@ -79,7 +79,7 @@ describe("search in a field", () => {
   });
 
   it("counts as away from the default, so Reset is offered", async () => {
-    const sorted = defineList<Row>({ ...definition, id: "test.searchin.sorted", defaultSort: { key: "name", dir: "asc" } });
+    const sorted = defineList<Row>({ ...definition, id: "test.searchin.sorted", defaultSort: { key: "name", direction: "asc" } });
     const { list } = await setup("/", {}, sorted);
     expect(list.canResetToDefault.value).toBe(false);
     list.query.qIn = "email";
