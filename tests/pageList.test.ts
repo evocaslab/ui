@@ -127,6 +127,15 @@ describe("UiPageList with a list", () => {
     expect(await clean()).toEqual([]);
   });
 
+  it("keeps the page's action reachable when the app draws the empty state itself", async () => {
+    const page = mount({ rows: [], action: { label: "New" }, slots: ["empty"] });
+    await flushPromises();
+    expect(page.get(".ui-page__actions .ui-action--primary").text()).toBe("New");
+    const own = mount({ rows: [], action: { label: "New" } });
+    await flushPromises();
+    expect(own.find(".ui-page__actions .ui-action--primary").exists()).toBe(false);
+  });
+
   it.each([
     ["empty", ".my-empty", { rows: [] }],
     ["error", ".my-error", { rows: [], error: new Error("x") }],

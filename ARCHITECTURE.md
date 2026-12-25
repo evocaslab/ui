@@ -81,7 +81,7 @@ flowchart TB
   `UiOfflineBanner`, `UiCopyButton`, `UiRelativeTime`, `UiRecoveryCodes`, `UiRefreshButton`, `UiStatCard`, `UiQuadrantBoard`, `UiSummaryChips`, `UiBusyOverlay`, `UiNewPasswordField`, `UiErrorSnack`, `UiTotpSetup`, `UiServerOlderNotice`, `UiCredentialList`, `UiPasskeyEnrolButton`, `UiPasskeySignInButton`, `UiReadinessNotice`, `UiSelectionBar`, `UiAvatar`, `UiLoadSection`, `UiListPager`, the date/colour fields, the form/details/about dialogs, `UiAuthCard` and the standalone list parts) sit in `src/`; the confirm dialog and `UiStepUpDialog` (via `UiFormDialog`) sit on `MovableDialog` (Vuetify).
 - `src/pages/`: the app-shell page logic (`pageHeader.ts`: header types, versioned `localStorage` memory of a closed
   help panel under `ui.pagehelp.v1.*`, `usePageTitle`; `pageText.ts`: texts over English defaults, `uiPageConfigKey`),
-  `pages.css`, and the private `PageFrame` (header, toolbar, ready content) and `PageStates` (loading skeleton from the
+  `pages.css` (over `src/static/pages.css`), `settingsCard.css`, and the private `PageFrame` (header, toolbar, ready content) and `PageStates` (loading skeleton from the
   list components, empty, error, gone) that `UiPageHeader` and the five `UiPage*` templates are built on.
 - `src/credentials/` (`credentials.ts`: sign-in method types and the last-way-in rule behind `UiCredentialList`, plus
   `credentials.css`) and `src/files/` (`fileRules.ts`: size and type checks behind `UiFileInput`, plus `fileInput.css`).

@@ -16,7 +16,7 @@ import UiRefreshButton from "./UiRefreshButton.vue";
  * A list page. Give it the `list` of `useList` and it renders the whole page: `UiPageHeader`, `UiListToolbar`, a
  * `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the
  * paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `add-label` puts that
- * button into the empty state (`add`), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from
+ * button into the empty state (`add`; the header's `action` then steps back, so there is one main action), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from
  * them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button
  * stays); `compact` folds the toolbar's views and layout groups into one "View" menu, and `search-submit` switches the
  * search box to Enter/button submit instead of debounced typing. A replacement slot that renders nothing shows the default again, so switch a part off with these props.
@@ -43,13 +43,14 @@ const props = defineProps<
     searchSubmit?: boolean | undefined;
   }
 >();
-const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: []; add: []; rowClick: [row: R]; open: [row: R] }>();
+const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: []; action: []; add: []; rowClick: [row: R]; open: [row: R] }>();
 defineSlots<
   {
     default?: (props: { list: List<R> | undefined }) => unknown;
     header?: () => unknown;
     "before-toolbar"?: () => unknown;
     actions?: () => unknown;
+    meta?: () => unknown;
     footer?: () => unknown;
     link?: (props: { crumb: PageCrumb; href: string }) => unknown;
     toolbar?: (props: { list: List<R> | undefined }) => unknown;
@@ -86,6 +87,7 @@ const frame = computed(() => ({
   title: props.title,
   subtitle: props.subtitle,
   crumbs: props.crumbs,
+  action: props.action,
   help: props.help,
   helpKey: props.helpKey,
   status: props.status ?? "ready",
@@ -95,9 +97,11 @@ const frame = computed(() => ({
 </script>
 
 <template>
-  <PageFrame v-bind="frame" @navigate="emit('navigate', $event)" @retry="emit('retry')">
+  <!-- The rows' own empty state already offers the button of `add-label`; the app's own `empty` slot replaces that button. -->
+  <PageFrame v-bind="frame" :empty-action="list?.status.value === 'empty' && addLabel !== undefined && $slots.empty === undefined" @navigate="emit('navigate', $event)" @retry="emit('retry')" @action="emit('action')">
     <template v-if="$slots.header" #header><slot name="header" /></template>
     <template v-if="$slots['before-toolbar']" #before-toolbar><slot name="before-toolbar" /></template>
+    <template v-if="$slots.meta" #meta><slot name="meta" /></template>
     <template v-if="$slots.actions" #actions><slot name="actions" /></template>
     <template v-if="$slots.footer" #footer><slot name="footer" /></template>
     <template v-if="$slots.link" #link="{ crumb, href }"><slot name="link" :crumb="crumb" :href="href" /></template>

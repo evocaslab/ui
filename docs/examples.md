@@ -16,7 +16,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiAppShell, UiNavFooter](#uiappshell-uinavfooter) | One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens. | `UiAppShell`, `UiNavFooter` |
 | [UiTabBar](#uitabbar) | The bottom tab bar of a phone app: links with the current one marked, an optional raised centre action with its own name, 44 px targets and safe-area padding. UiAppShell shows it in its tabbar slot below its breakpoint. | `UiTabBar` |
 | [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle`, `PAGE_TEXT_UK` |
-| [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard` |
+| [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard) | Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageReading`, `UiPageBlock`, `UiPageSettings`, `UiSettingsCard` |
 | [UiThemeSwitch, useTheme](#uithemeswitch-usetheme) | Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script. | `UiThemeSwitch`, `useTheme`, `themeInitScript` |
 | [UiAppearancePanel](#uiappearancepanel) | The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts. | `UiAppearancePanel` |
 | [UiThemePanel](#uithemepanel) | The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage. | `UiThemePanel` |
@@ -643,11 +643,11 @@ usePageTitle(title, { suffix: "Demo app" });
 </template>
 ```
 
-## UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard
+## UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard
 
-Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
+Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
 
-Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard`
+Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageReading`, `UiPageBlock`, `UiPageSettings`, `UiSettingsCard`
 
 Keyboard:
 
@@ -664,7 +664,89 @@ Accessibility:
 - With a list the toolbar stays in every state, so the search keeps focus while rows load; the rows states are status or alert regions.
 - Customize UiPageList with the slots header, toolbar, refresh, the default slot and paging, or one piece of the rows: cell, card, row-actions, expand, loading, empty, no-results, error.
 - The form says Unsaved changes in a status region and a failed save in an alert. Customize UiPageForm with the slots save, cancel, actions-bar and discard; labels come from uiPageConfigKey.
+- One main action at a time: action is the primary button of the header; an empty page shows it in the empty state, a failed page offers the retry instead.
+- UiPageBlock is a <section> labelled by its h2; the contents list of UiPageReading is a labelled <nav> beside the text and a <details> above it on a narrow screen, and a click moves the focus to the heading.
 - Each settings section is a <section> labelled by its h2, with an 'On this page' <nav>. Texts come from uiPageConfigKey.
+
+`demo/examples/PageHomeExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageBlock, UiPageDashboard, UiStatCard } from "@evocaslab/ui";
+import type { PageStatus } from "@evocaslab/ui";
+
+interface Job {
+  id: string;
+  bike: string;
+  work: string;
+  due: string;
+}
+
+const status = ref<PageStatus>("ready");
+const said = ref("");
+const today: Job[] = [
+  { id: "214", bike: "Blue city bike", work: "Front brake and a new cable", due: "11:30" },
+  { id: "215", bike: "Child trailer", work: "Left wheel is loose", due: "14:00" },
+  { id: "217", bike: "Grey touring bike", work: "Yearly service", due: "17:30" },
+];
+const parts = [
+  { name: "Brake pads, V-brake", left: "2 left" },
+  { name: "Inner tube, 28 inch", left: "4 left" },
+];
+</script>
+
+<template>
+  <!-- One main action. While the page is empty it moves into the empty state. -->
+  <UiPageDashboard
+    title="Three repairs to finish today"
+    subtitle="The first bike is picked up at 11:30. Two parts are running low."
+    :hero="status === 'ready'"
+    :status="status"
+    name="repairs"
+    :action="{ label: 'New repair', icon: 'add' }"
+    @action="said = 'New repair'"
+    @navigate="said = `Opened ${$event.label}`"
+    @retry="status = 'ready'"
+  >
+    <template #highlight>
+      <UiPageBlock title="Next pickup">
+        <dl class="ui-page__facts">
+          <div><dt>Bike</dt><dd>Blue city bike</dd></div>
+          <div><dt>Owner</dt><dd>Olena</dd></div>
+          <div><dt>Ready by</dt><dd>11:30</dd></div>
+        </dl>
+      </UiPageBlock>
+    </template>
+
+    <UiStatCard label="In the workshop" :value="9" note="3 due today" />
+    <UiStatCard label="Waiting for parts" :value="2" note="Next delivery on Friday" />
+    <UiStatCard label="Finished this week" :value="14" note="2 more than last week" />
+
+    <UiPageBlock title="Due today" :span="2" :more="{ label: 'All repairs', to: '/repairs' }" @navigate="said = `Opened ${$event.label}`">
+      <ul class="ui-page__rows">
+        <li v-for="job in today" :key="job.id">
+          <a class="ui-page__row" :href="`/repairs/${job.id}`" @click.prevent="said = `Opened ${job.bike}`">
+            <span class="ui-page__row-text">
+              <span class="ui-page__row-title">{{ job.bike }}</span>
+              <span class="ui-page__row-note">{{ job.work }}</span>
+            </span>
+            <span class="ui-page__row-end">{{ job.due }}</span>
+          </a>
+        </li>
+      </ul>
+    </UiPageBlock>
+
+    <UiPageBlock title="Order soon" description="Below the amount you want on the shelf.">
+      <dl class="ui-page__facts">
+        <div v-for="part in parts" :key="part.name"><dt>{{ part.name }}</dt><dd>{{ part.left }}</dd></div>
+      </dl>
+    </UiPageBlock>
+  </UiPageDashboard>
+  <p role="status">{{ said }}</p>
+</template>
+```
 
 `demo/examples/PageListExample.vue`
 
@@ -702,13 +784,197 @@ const list = useClientList(
     rowActions: [{ key: "archive", label: "Archive", run: (site) => (opened.value = `Archived ${site.name}`) }],
   }),
   sites,
-  { refresh: () => undefined },
 );
 </script>
 
 <template>
-  <UiPageList title="Sites" :list="list" add-label="New site" @row-click="opened = `Opened ${$event.name}`" @add="opened = 'New site'" />
+  <!-- `action` is the page's main button; `add-label` offers the same in the list's empty state, and the header's then steps back. -->
+  <UiPageList
+    title="Sites"
+    subtitle="The places your team looks after."
+    :list="list"
+    :action="{ label: 'New site', icon: 'add' }"
+    add-label="New site"
+    compact
+    @action="opened = 'New site'"
+    @add="opened = 'New site'"
+    @row-click="opened = `Opened ${$event.name}`"
+  />
   <p role="status">{{ opened }}</p>
+</template>
+```
+
+`demo/examples/PageDetailExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiActionButton, UiPageBlock, UiPageDetail } from "@evocaslab/ui";
+
+const done = ref(false);
+const said = ref("");
+const log = [
+  { what: "Old pads removed, rim cleaned", who: "Marko", when: "09:40" },
+  { what: "Olena agreed to a new cable", who: "Iryna", when: "09:15" },
+  { what: "Bike checked in", who: "Iryna", when: "08:50" },
+];
+</script>
+
+<template>
+  <UiPageDetail
+    title="Blue city bike"
+    subtitle="The front brake rubs and the lever goes down to the bar."
+    :crumbs="[{ label: 'Workshop', to: '/' }, { label: 'Repairs', to: '/repairs' }, { label: 'Blue city bike' }]"
+    status="ready"
+    name="repair"
+    :action="done ? undefined : { label: 'Mark as ready', icon: 'success' }"
+    @action="done = true"
+    @navigate="said = `Opened ${$event.label}`"
+  >
+    <template #meta>
+      <span class="ui-badge">{{ done ? "Ready for pickup" : "In progress" }}</span>
+      <span>Repair 214</span>
+      <span>Ready by 11:30 today</span>
+    </template>
+    <template #actions><UiActionButton icon="edit" @click="said = 'Edit'">Edit</UiActionButton></template>
+
+    <UiPageBlock title="Work to do">
+      <dl class="ui-page__facts">
+        <div><dt>Replace the front brake pads</dt><dd>180 UAH</dd></div>
+        <div><dt>Replace the brake cable</dt><dd>120 UAH</dd></div>
+        <div><dt>Adjust and test ride</dt><dd>150 UAH</dd></div>
+        <div><dt><strong>Total</strong></dt><dd><strong>450 UAH</strong></dd></div>
+      </dl>
+    </UiPageBlock>
+    <UiPageBlock title="What happened">
+      <ul class="ui-page__rows">
+        <li v-for="entry in log" :key="entry.when" class="ui-page__row">
+          <span class="ui-page__row-text">
+            <span class="ui-page__row-title">{{ entry.what }}</span>
+            <span class="ui-page__row-note">{{ entry.who }}</span>
+          </span>
+          <span class="ui-page__row-end">{{ entry.when }}</span>
+        </li>
+      </ul>
+    </UiPageBlock>
+
+    <template #aside>
+      <UiPageBlock title="Owner">
+        <dl class="ui-page__facts">
+          <div><dt>Name</dt><dd>Olena</dd></div>
+          <div><dt>Phone</dt><dd>+380 00 000 00 00</dd></div>
+          <div><dt>Visits</dt><dd>3 since 2025</dd></div>
+        </dl>
+      </UiPageBlock>
+    </template>
+  </UiPageDetail>
+  <p role="status">{{ said }}</p>
+</template>
+```
+
+`demo/examples/PageFormExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageBlock, UiPageForm, UiSelectField, UiTextField } from "@evocaslab/ui";
+
+const empty = { bike: "", problem: "", owner: "", phone: "", day: "today" };
+const repair = ref({ ...empty });
+const said = ref("");
+const days = [
+  { value: "today", title: "Today" },
+  { value: "tomorrow", title: "Tomorrow" },
+  { value: "week", title: "This week" },
+];
+const needed = (message: string) => (value: string) => value.trim() !== "" || message;
+</script>
+
+<template>
+  <!-- Save is the one main action, in the bar that stays in view. -->
+  <UiPageForm
+    title="New repair"
+    subtitle="Write down the bike and the problem. You can add prices later."
+    status="ready"
+    save-label="Save repair"
+    :model="repair"
+    @submit="said = `Saved ${repair.bike}`"
+    @cancel="repair = { ...empty }"
+  >
+    <UiPageBlock title="The bike">
+      <UiTextField v-model="repair.bike" label="Bike" name="bike" hint="Colour and type, so anyone can find it on the rack" :rules="[needed('Name the bike')]" />
+      <UiTextField v-model="repair.problem" label="What is wrong" name="problem" multiline :rules="[needed('Describe the problem')]" />
+      <UiSelectField v-model="repair.day" label="Ready by" name="day" :options="days" />
+    </UiPageBlock>
+    <UiPageBlock title="The owner" description="We call when the bike is ready.">
+      <div class="ui-page__pair">
+        <UiTextField v-model="repair.owner" label="Name" name="owner" autocomplete="off" />
+        <UiTextField v-model="repair.phone" label="Phone" name="phone" kind="tel" autocomplete="off" />
+      </div>
+    </UiPageBlock>
+  </UiPageForm>
+  <p role="status">{{ said }}</p>
+</template>
+```
+
+`demo/examples/PageReadingExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageReading } from "@evocaslab/ui";
+
+const said = ref("");
+const sections = [
+  { id: "brake-look", label: "Look at the pads" },
+  { id: "brake-squeeze", label: "Squeeze the lever" },
+  { id: "brake-roll", label: "Roll and stop" },
+];
+</script>
+
+<template>
+  <UiPageReading
+    title="Check your brakes before a ride"
+    subtitle="Three checks that take two minutes and need no tools."
+    status="ready"
+    :sections="sections"
+    :previous="{ label: 'Pump up a tyre', to: '/guides/tyre' }"
+    :next="{ label: 'Change the brake pads', to: '/guides/pads' }"
+    @navigate="said = `Opened ${$event.label}`"
+  >
+    <template #meta><span>2 minutes to read</span><span>Rim brakes</span></template>
+
+    <p>Brakes wear slowly, so it is easy to miss the day they stop working well. Do these checks once a week, and always after the bike has stood in the rain.</p>
+
+    <h2 id="brake-look">Look at the pads</h2>
+    <p>Each pad has grooves cut across it. When the grooves are gone, the pad is worn out.</p>
+    <ul>
+      <li>The pad touches the rim, never the tyre.</li>
+      <li>Both sides sit at the same distance from the rim.</li>
+      <li>There is no metal showing.</li>
+    </ul>
+
+    <h2 id="brake-squeeze">Squeeze the lever</h2>
+    <p>Pull it firmly. It should stop about halfway to the bar and spring back by itself.</p>
+    <div class="ui-prose__note">
+      <p><strong>The lever reaches the bar?</strong></p>
+      <p>Do not ride. The cable is loose or the pads are worn out.</p>
+    </div>
+
+    <h2 id="brake-roll">Roll and stop</h2>
+    <p>Walk beside the bike, pull one brake at a time and push forward. The braked wheel must hold.</p>
+    <table>
+      <thead><tr><th scope="col">What you notice</th><th scope="col">What to do</th></tr></thead>
+      <tbody>
+        <tr><td>A squeal</td><td>Clean the rim with a dry cloth</td></tr>
+        <tr><td>The wheel still turns</td><td>Tighten the cable</td></tr>
+      </tbody>
+    </table>
+  </UiPageReading>
+  <p role="status">{{ said }}</p>
 </template>
 ```
 
@@ -727,7 +993,6 @@ const kind = ref<(typeof kinds)[number]>("list");
 const status = ref<PageDetailStatus>("ready");
 const busy = ref(false);
 const report = ref({ name: "Weekly" });
-const crumbs = [{ label: "Home", to: "/" }, { label: "Reports" }];
 const sections = [
   { id: "profile", label: "Profile", description: "Shown to your team." },
   { id: "alerts", label: "Alerts" },
@@ -745,20 +1010,20 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   </div>
   <label><input v-model="busy" type="checkbox" /> form is busy</label>
 
-  <UiPageList v-if="kind === 'list'" title="Reports" :crumbs="crumbs" :status="noGone()" name="reports" error="The server did not answer." @retry="status = 'ready'">
+  <UiPageList v-if="kind === 'list'" title="Reports" :status="noGone()" name="reports" error="The server did not answer." @retry="status = 'ready'">
     <template #toolbar><input class="demo-input" aria-label="Search" placeholder="Search" /></template>
     <ul><li>Report 1</li><li>Report 2</li></ul>
     <template #footer>Showing 2 of 2 reports</template>
   </UiPageList>
 
-  <UiPageDetail v-else-if="kind === 'detail'" title="Report 7" :crumbs="crumbs" :status="status" name="report" @retry="status = 'ready'">
+  <UiPageDetail v-else-if="kind === 'detail'" title="Report 7" :status="status" name="report" @retry="status = 'ready'">
     <template #actions><button type="button">Edit</button></template>
     <p>The record.</p>
     <template #aside><p>Created by Alex, 3 days ago.</p></template>
     <template #gone><p>Report 7 was deleted. <a href="/reports">Back to reports</a></p></template>
   </UiPageDetail>
 
-  <UiPageForm v-else-if="kind === 'form'" title="Edit report" :crumbs="crumbs" :status="status" :busy="busy" :model="report" @submit="busy = true" @cancel="report.name = 'Weekly'" @retry="status = 'ready'">
+  <UiPageForm v-else-if="kind === 'form'" title="Edit report" :status="status" :busy="busy" :model="report" @submit="busy = true" @cancel="report.name = 'Weekly'" @retry="status = 'ready'">
     <UiTextField v-model="report.name" label="Name" name="name" :rules="[(value) => value !== '' || 'Name the report']" />
   </UiPageForm>
 
