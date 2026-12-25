@@ -77,6 +77,8 @@
     "./static/chart.css": "./src/static/chart.css",
     "./static/parts.js": "./src/static/parts.js",
     "./static/parts.css": "./src/static/parts.css",
+    "./static/pages.css": "./src/static/pages.css",
+    "./static/site.css": "./src/static/site.css",
     "./static/tokens.css": "./src/static/tokens.css",
     "./static/layout.css": "./src/static/layout.css",
     "./static/code.css": "./src/static/code.css",

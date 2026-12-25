@@ -31,6 +31,7 @@ a11y:
   pattern: Native form with a fieldset that disables the fields while busy, a status for unsaved changes and an alert for a failed save
   keyboard: Tab through the fields; Enter in a field submits; the discard question starts on Keep editing
 consumers:
+  - demo/examples/PageFormExample.vue
   - demo/examples/PageTemplatesExample.vue
 static_twin: none
 alternatives_rejected:

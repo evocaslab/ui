@@ -226,12 +226,14 @@ export { DEFAULT_PAGE_TEXT, uiPageConfigKey, usePageText } from "./pages/pageTex
 export type { PageConfig, PageText } from "./pages/pageText";
 export { PAGE_TEXT_UK } from "./pages/pageTextUk";
 export { currentPageTitle, formatPageTitle, isHelpClosed, rememberHelpClosed, usePageTitle } from "./pages/pageHeader";
-export type { PageCrumb, PageDetailStatus, PageHeaderProps, PageHelp, PageSection, PageStatus, PageTitleExtras, PageTitleOptions, PageTitlePart } from "./pages/pageHeader";
+export type { PageAction, PageCrumb, PageDetailStatus, PageHeaderProps, PageHelp, PageSection, PageStatus, PageTitleExtras, PageTitleOptions, PageTitlePart } from "./pages/pageHeader";
 export { default as UiPageHeader } from "./UiPageHeader.vue";
 export { default as UiPageList } from "./UiPageList.vue";
 export { default as UiPageDetail } from "./UiPageDetail.vue";
 export { default as UiPageForm } from "./UiPageForm.vue";
 export { default as UiPageDashboard } from "./UiPageDashboard.vue";
+export { default as UiPageReading } from "./UiPageReading.vue";
+export { default as UiPageBlock } from "./UiPageBlock.vue";
 export { default as UiPageSettings } from "./UiPageSettings.vue";
 export { default as UiSettingsCard } from "./UiSettingsCard.vue";
 export {

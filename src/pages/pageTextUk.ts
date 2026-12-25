@@ -20,6 +20,8 @@ export const PAGE_TEXT_UK: PageText = {
   goneBody: "Можливо, це видалено чи перенесено або посилання неправильне.",
   busy: "Виконується",
   sections: "На цій сторінці",
+  previous: "Назад",
+  next: "Далі",
   save: "Зберегти",
   saving: "Зберігаємо",
   saved: "Збережено",

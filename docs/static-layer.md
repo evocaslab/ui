@@ -213,6 +213,60 @@ the system or `data-theme="dark"`), `parts.css` and `parts.js`.
   `style-src 'self'`, no inline script or style, no third-party request); `e2e/static-parts.spec.ts` checks it in a
   browser (axe light and dark, 320 px, touch, keyboard, reduced motion, CSP).
 
+## `pages.css` and `site.css`
+
+The page templates without Vue: a home page and a reading page (a lesson, a guide), with the same classes the Vue
+templates (`UiPageDashboard`, `UiPageBlock`, `UiPageReading`) draw. No script. Copy
+`demo/static-home.html` (English) or `demo/static-reading.html` (Ukrainian) and change the words; both run under a
+strict CSP. A brand kit's `tokens.css` and `@evocaslab/ui/brand.css` go after these four files.
+`site.css` holds what a Vue app already has from its components (the button, the loading bars) and the frame of a site
+without an app shell: link it only on a page without Vue.
+
+```html
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/tokens.css" />
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/parts.css" />
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/pages.css" />
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/site.css" />
+
+<body class="ui-site">
+  <a class="ui-site__skip" href="#main">Skip to the content</a>
+  <header class="ui-site__bar">
+    <a class="ui-site__brand" href="/">Bike care</a>
+    <nav class="ui-site__nav" aria-label="Main"><a href="/" aria-current="page">Lessons</a></nav>
+  </header>
+  <main id="main" class="ui-site__main">
+    <div class="ui-page">
+      <div class="ui-page__hero">
+        <header class="ui-page__header">
+          <div class="ui-page__titlebar">
+            <div class="ui-page__heading">
+              <h1 class="ui-page__title">Look after your own bike</h1>
+              <p class="ui-page__subtitle">Three short lessons.</p>
+            </div>
+            <div class="ui-page__actions">
+              <a class="ui-action ui-action--primary ui-page__mainaction" href="/brakes">Start with the brakes</a>
+            </div>
+          </div>
+        </header>
+      </div>
+    </div>
+  </main>
+</body>
+```
+
+| Class | What it is |
+| --- | --- |
+| `ui-site`, `__skip`, `__bar`, `__brand`, `__nav`, `__main`, `__foot` | the frame of a site without an app shell; `--ui-site-width` sets its width |
+| `ui-page__hero` (`--split` with a block beside it) | the first screen of a home page: title, one sentence, one main action |
+| `ui-card ui-page__block` | a titled section; `ui-page__rows` (links) and `ui-page__facts` (a `<dl>`) go inside |
+| `ui-page__reading` (`--toc`), `__toc`, `__toc-fold`, `__article` | the text with its contents list: beside it from 1000 px, folded above it below |
+| `ui-prose`, `ui-prose__note` | headings, lists, quotes, code and tables of running text; a tip or a warning |
+| `ui-page__pager`, `__pager-next` | the way on at the end: one main link, one quiet one |
+| `ui-page__state`, `__state-icon`, `__state-title` | nothing here yet, or a part that failed (`role="alert"`): an icon, a line, one action |
+
+For a part a script fills, put `<div class="ui-page__state ui-page__state--loading" role="status" aria-busy="true">`
+with `ui-list__bone` bars in its place until the data is there.
+
 ## `layout.css`
 
 The shared layout of the documentation sites: no colours and no script.
@@ -267,7 +321,7 @@ classes). A site with its own palette sets the `--code-*` variables on `.code` (
 ## Pin and check a vendored copy
 
 `@evocaslab/ui/static/manifest.json` lists the sha256 and byte size of `ui.js`, `ui.css`, `language-picker.js`,
-`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css`, `tokens.css`, `layout.css`, `code.css`,
+`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css`, `pages.css`, `site.css`, `tokens.css`, `layout.css`, `code.css`,
 `appearance.js` and `appearance.css` at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
 `just release-static-manifest` regenerates it (`check` fails when stale); `tests/staticManifest.test.ts` fails in the
 gate when a static file changed without it. Before the element is defined, `ui-copy:not(:defined)` stays hidden (a copy

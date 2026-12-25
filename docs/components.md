@@ -455,7 +455,7 @@ The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help t
 
 ### UiPageHeader
 
-The top of a page: breadcrumbs, the `h1` title, a subtitle, an `actions` slot and per-route help. `crumbs` render as an ordered list in a labelled `<nav>`; the last one is the current page (`aria-current="page"`, never a link). Router-agnostic: a plain link emits `navigate` for a normal click, or the `link` slot (scoped `crumb`, `href`) swaps in the router's own link. `help` adds a button (`aria-expanded`, `aria-controls`) that toggles a panel with a summary and an optional docs link; with `helpKey` a closed panel stays closed on the next visit. The title is the page's only `h1`; set the tab title with `usePageTitle`. The `icon` slot puts a decorative icon (hidden from assistive tech) before the title.
+The top of a page: breadcrumbs, the `h1` title, a subtitle, an `actions` slot and per-route help. `crumbs` render as an ordered list in a labelled `<nav>`; the last one is the current page (`aria-current="page"`, never a link). Router-agnostic: a plain link emits `navigate` for a normal click, or the `link` slot (scoped `crumb`, `href`) swaps in the router's own link. `help` adds a button (`aria-expanded`, `aria-controls`) that toggles a panel with a summary and an optional docs link; with `helpKey` a closed panel stays closed on the next visit. The title is the page's only `h1`; set the tab title with `usePageTitle`. The `icon` slot puts a decorative icon (hidden from assistive tech) before the title and the `meta` slot a quiet line under the subtitle (a state badge, a date). `action` is the page's one main action, drawn as the primary button before the `actions` slot: with `to` a link that emits `navigate`, else a button that emits `action`.
 
 Usage: `<UiPageHeader>` (demo page: [UiPageHeader, usePageTitle](examples.md#uipageheader-usepagetitle)).
 
@@ -486,12 +486,13 @@ Rejected alternatives:
 | `title` | `string` |  | yes |
 | `subtitle` | `string \| undefined` |  |  |
 | `crumbs` | `readonly PageCrumb[] \| undefined` |  |  |
+| `action` | `PageAction \| undefined` |  |  |
 | `help` | `PageHelp \| undefined` |  |  |
 | `help-key` | `string \| undefined` |  |  |
 
-Events: `navigate`
+Events: `navigate`, `action`
 
-Slots: `link`, `icon`, `actions`
+Slots: `link`, `icon`, `meta`, `actions`
 
 Keyboard:
 
@@ -505,15 +506,15 @@ Accessibility:
 - usePageTitle sets document.title (parts joined by the separator, empty ones left out, "(2) " in front for a count); currentPageTitle().announce is empty while loading, so pass it to RouteAnnouncer.
 - The help choice is kept in versioned localStorage (ui.pagehelp.v1.<helpKey>) behind try/catch: blocked storage just means it opens each time.
 
-## UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard
+## UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard
 
-Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
+Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
 
 ### UiPageList
 
-A list page. Give it the `list` of `useList` and it renders the whole page: `UiPageHeader`, `UiListToolbar`, a `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `add-label` puts that button into the empty state (`add`), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button stays); `compact` folds the toolbar's views and layout groups into one "View" menu, and `search-submit` switches the search box to Enter/button submit instead of debounced typing. A replacement slot that renders nothing shows the default again, so switch a part off with these props. Replace a part with its slot: `header`, `before-toolbar` (between header and toolbar), `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all the rows and states), `paging` ({ list }), `after-list` (under the list in every state); or one piece of the rows: `cell`, `cell-<key>`, `card`, `row-actions` ({ row }, replaces the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`, `forbidden`. `actions` holds the page's own buttons beside the title; `link` and `footer` work as on the other templates. Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it "Start by adding {name}."; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry. A `status` given together with `list` wins over the list's own states until it is `ready` (a page that first waits for something else).
+A list page. Give it the `list` of `useList` and it renders the whole page: `UiPageHeader`, `UiListToolbar`, a `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `add-label` puts that button into the empty state (`add`; the header's `action` then steps back, so there is one main action), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button stays); `compact` folds the toolbar's views and layout groups into one "View" menu, and `search-submit` switches the search box to Enter/button submit instead of debounced typing. A replacement slot that renders nothing shows the default again, so switch a part off with these props. Replace a part with its slot: `header`, `before-toolbar` (between header and toolbar), `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all the rows and states), `paging` ({ list }), `after-list` (under the list in every state); or one piece of the rows: `cell`, `cell-<key>`, `card`, `row-actions` ({ row }, replaces the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`, `forbidden`. `actions` holds the page's own buttons beside the title; `link` and `footer` work as on the other templates. Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it "Start by adding {name}."; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry. A `status` given together with `list` wins over the list's own states until it is `ready` (a page that first waits for something else).
 
-Usage: `<UiPageList>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
+Usage: `<UiPageList>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard)).
 
 **Why**
 
@@ -549,6 +550,7 @@ Rejected alternatives:
 | `title` | `string` |  | yes |
 | `subtitle` | `string \| undefined` |  |  |
 | `crumbs` | `readonly PageCrumb[] \| undefined` |  |  |
+| `action` | `PageAction \| undefined` |  |  |
 | `help` | `PageHelp \| undefined` |  |  |
 | `help-key` | `string \| undefined` |  |  |
 | `list` | `List<R> \| undefined` |  |  |
@@ -562,15 +564,15 @@ Rejected alternatives:
 | `compact` | `boolean \| undefined` | `false` |  |
 | `search-submit` | `boolean \| undefined` | `false` |  |
 
-Events: `navigate`, `retry`, `add`, `rowClick`, `open`
+Events: `navigate`, `retry`, `action`, `add`, `rowClick`, `open`
 
-Slots: `header`, `before-toolbar`, `actions`, `footer`, `link`, `loading`, `empty`, `error`, `forbidden`, `after-list`, `toolbar`, `refresh`, `default`, `cell`, `card`, `expand`, `map`, `calendar`, `no-results`, `row-actions`, `paging`
+Slots: `header`, `before-toolbar`, `meta`, `actions`, `footer`, `link`, `loading`, `empty`, `error`, `forbidden`, `after-list`, `toolbar`, `refresh`, `default`, `cell`, `card`, `expand`, `map`, `calendar`, `no-results`, `row-actions`, `paging`
 
 ### UiPageDetail
 
-A detail page: `UiPageHeader`, the record in the default slot and an optional `aside` slot beside it (below on a phone). Besides loading, empty and error it has `gone`: the record does not exist or was deleted ("This {name} was not found."); replace it with the `gone` slot, e.g. a link back to the list. Layout and states only. Slots: `actions`, `footer`, `link`, `aside`, `loading`, `empty`, `error`, `gone`.
+A detail page: `UiPageHeader`, the record in the default slot and an optional `aside` slot beside it (below on a phone; build both from `UiPageBlock`, facts as a `<dl class="ui-page__facts">`). Besides loading, empty and error it has `gone`: the record does not exist or was deleted ("This {name} was not found."); replace it with the `gone` slot, e.g. a link back to the list. Layout and states only. Slots: `actions`, `meta`, `footer`, `link`, `aside`, `loading`, `empty`, `error`, `gone`.
 
-Usage: `<UiPageDetail>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
+Usage: `<UiPageDetail>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard)).
 
 **Why**
 
@@ -597,21 +599,22 @@ Rejected alternatives:
 | `title` | `string` |  | yes |
 | `subtitle` | `string \| undefined` |  |  |
 | `crumbs` | `readonly PageCrumb[] \| undefined` |  |  |
+| `action` | `PageAction \| undefined` |  |  |
 | `help` | `PageHelp \| undefined` |  |  |
 | `help-key` | `string \| undefined` |  |  |
 | `status` | `PageDetailStatus` |  | yes |
 | `error` | `string \| undefined` |  |  |
 | `name` | `string \| undefined` |  |  |
 
-Events: `navigate`, `retry`
+Events: `navigate`, `retry`, `action`
 
 Slots: `default`, `aside`
 
 ### UiPageForm
 
-A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar with Save and Cancel (labels from `uiPageConfigKey`, or `save-label` and `cancel-label` for a form that says something else, such as "Create account"; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules` of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets the focus; else `submit` (the form is not sent to the server). A field's `error` from the server does not hold the next submit back. While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving (or `saving-label`). Ctrl+Enter / Cmd+Enter submits from any field inside the form. `novalidate` disables native HTML validation and `form-label` sets the form's accessible name. `save-error` (when not empty) is shown as an alert over the bar. Unsaved changes: pass `model` (the values the form edits; passing the prop switches the guard on, so it may still be `undefined` while a query loads) and the page asks before a route change, a tab close or Cancel while they differ, in every `status`. The clean state is taken when the model first arrives, when `status` turns `ready` (unless the page left `ready` with unsaved edits), after `cancel` is handled and when a save ends (`busy` back to false with no `save-error` and no invalid field), so a page may leave right after that. A save without `busy` calls `saved()` (exposed). The question is `DiscardDialog`, which needs Vuetify: without it fill the `discard` slot ({ guard }). Replace the buttons with `save` ({ busy }), `cancel` ({ busy, cancel }) or the whole bar with `actions-bar` ({ busy }). The header's own `actions` slot is separate. Other slots: `footer`, `link`, `loading`, `empty`, `error`, `forbidden`, `gone`.
+A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar with Save and Cancel (labels from `uiPageConfigKey`, or `save-label` and `cancel-label` for a form that says something else, such as "Create account"; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules` of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets the focus; else `submit` (the form is not sent to the server). A field's `error` from the server does not hold the next submit back. While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving (or `saving-label`). Ctrl+Enter / Cmd+Enter submits from any field inside the form. `novalidate` disables native HTML validation and `form-label` sets the form's accessible name. `save-error` (when not empty) is shown as an alert over the bar. Group the fields in `UiPageBlock`; a `<div class="ui-page__pair">` puts two short ones side by side. The form is at most `--ui-page-form-width` (48rem) wide. Unsaved changes: pass `model` (the values the form edits; passing the prop switches the guard on, so it may still be `undefined` while a query loads) and the page asks before a route change, a tab close or Cancel while they differ, in every `status`. The clean state is taken when the model first arrives, when `status` turns `ready` (unless the page left `ready` with unsaved edits), after `cancel` is handled and when a save ends (`busy` back to false with no `save-error` and no invalid field), so a page may leave right after that. A save without `busy` calls `saved()` (exposed). The question is `DiscardDialog`, which needs Vuetify: without it fill the `discard` slot ({ guard }). Replace the buttons with `save` ({ busy }), `cancel` ({ busy, cancel }) or the whole bar with `actions-bar` ({ busy }). The header's own `actions` slot is separate. Other slots: `footer`, `link`, `loading`, `empty`, `error`, `forbidden`, `gone`.
 
-Usage: `<UiPageForm>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
+Usage: `<UiPageForm>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard)).
 
 **Why**
 
@@ -643,6 +646,7 @@ Rejected alternatives:
 | `title` | `string` |  | yes |
 | `subtitle` | `string \| undefined` |  |  |
 | `crumbs` | `readonly PageCrumb[] \| undefined` |  |  |
+| `action` | `PageAction \| undefined` |  |  |
 | `help` | `PageHelp \| undefined` |  |  |
 | `help-key` | `string \| undefined` |  |  |
 | `status` | `PageDetailStatus` |  | yes |
@@ -658,15 +662,15 @@ Rejected alternatives:
 | `novalidate` | `boolean \| undefined` | `false` |  |
 | `form-label` | `string \| undefined` |  |  |
 
-Events: `navigate`, `retry`, `submit`, `cancel`
+Events: `navigate`, `retry`, `action`, `submit`, `cancel`
 
 Slots: `default`, `actions-bar`, `cancel`, `save`, `discard`
 
 ### UiPageDashboard
 
-A dashboard page: `UiPageHeader` and a responsive grid for the widgets in the default slot (one column on a phone, as many 16 rem columns as fit above it; `UiListWidget` or any card fits). With no widgets `status="empty"` says so. Layout and states only. Slots: `actions`, `footer`, `link`, `loading`, `empty`, `error`.
+A home or overview page: `UiPageHeader` and a responsive grid for the widgets in the default slot (one column on a phone, as many 16 rem columns as fit above it; `UiStatCard`, `UiPageBlock`, `UiListWidget` or any card fits). `hero` makes it a home page: the header becomes a tinted first screen with a large title, the main `action` under it and the `highlight` slot beside it (what to carry on with). With no widgets `status="empty"` says so. Layout and states only. Slots: `actions`, `meta`, `highlight`, `footer`, `link`, `loading`, `empty`, `error`.
 
-Usage: `<UiPageDashboard>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
+Usage: `<UiPageDashboard>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard)).
 
 **Why**
 
@@ -679,8 +683,11 @@ Requirements (each proved by a test):
 - R1: Puts the widgets of the default slot in the grid. (`tests/pages.test.ts`)
 - R2: Shows the widgets only when ready, with loading, empty and error states otherwise. (`tests/pages.test.ts`)
 - R3: Forwards the header slots and the navigate event. (`tests/pages.test.ts`)
+- R4: The hero shape makes the header a home page's first screen, with the highlight slot beside it when ready. (`tests/pages.test.ts`)
 
 Accessibility: Page heading with status and alert regions for the states; keyboard: Native controls in reading order.
+
+Static twin: `src/static/pages.css`.
 
 Rejected alternatives:
 
@@ -691,15 +698,109 @@ Rejected alternatives:
 | `title` | `string` |  | yes |
 | `subtitle` | `string \| undefined` |  |  |
 | `crumbs` | `readonly PageCrumb[] \| undefined` |  |  |
+| `action` | `PageAction \| undefined` |  |  |
 | `help` | `PageHelp \| undefined` |  |  |
 | `help-key` | `string \| undefined` |  |  |
 | `status` | `Exclude<PageDetailStatus, "gone">` |  | yes |
 | `error` | `string \| undefined` |  |  |
 | `name` | `string \| undefined` |  |  |
+| `hero` | `boolean \| undefined` | `false` |  |
 
-Events: `navigate`, `retry`
+Events: `navigate`, `retry`, `action`
 
 Slots: `default`
+
+### UiPageReading
+
+A reading page (a lesson, a guide, an article): `UiPageHeader`, the text of the default slot at a readable measure (class `ui-prose` styles its headings, lists, quotes, code and tables; `<div class="ui-prose__note">` is a tip), the list of its `sections` and the way on. `sections` names the headings by their `id`: the list stays beside the text on a wide screen and folds into "On this page" above it on a narrow one; a click moves the focus to the heading. `next` is the page's main action at the end of the text and `previous` the quiet one; both emit `navigate`, as the crumbs do. The same look without Vue: `static/pages.css`. Layout and states only. Slots: `actions`, `meta` (reading time, date), `after` (between the text and the links), `footer`, `link`, `loading`, `empty`, `error`, `forbidden`, `gone`.
+
+Use instead of: a hand-built article page with its own measure, contents list and previous/next links.
+
+Never combine with: the header's `action` and `next` on the same page: one main action.
+
+Usage: `<UiPageReading>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard)).
+
+**Why**
+
+Lessons, guides and articles need a readable measure, a contents list and a clear way on. Apps and course sites each wrote their own, so the same text looked different everywhere and the contents list was often unusable on a phone.
+
+Use it for a page people read from top to bottom. Do not use it for a record (`UiPageDetail`) or for settings
+(`UiPageSettings`).
+
+Requirements (each proved by a test):
+
+- R1: Shows the text only when the status is ready, with the shared states otherwise. (`tests/pageBlocks.test.ts`)
+- R2: A click in the contents list moves the focus to the heading it names. (`tests/pageBlocks.test.ts`)
+- R3: Previous and next emit navigate on a plain click, and are left out when not given. (`tests/pageBlocks.test.ts`)
+
+Accessibility: An article with a labelled contents navigation and a labelled previous and next navigation; keyboard: Native links and a native details element; the focus follows a contents link to its heading.
+
+Static twin: `src/static/pages.css`.
+
+Rejected alternatives:
+
+- reading the headings from the slot: a static page and the server would need a script; the app knows its sections
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `title` | `string` |  | yes |
+| `subtitle` | `any` |  |  |
+| `crumbs` | `any` |  |  |
+| `action` | `any` |  |  |
+| `help` | `any` |  |  |
+| `help-key` | `any` |  |  |
+| `status` | `PageDetailStatus` |  | yes |
+| `error` | `string \| undefined` |  |  |
+| `name` | `string \| undefined` |  |  |
+| `sections` | `readonly PageSection[] \| undefined` |  |  |
+| `previous` | `PageCrumb \| undefined` |  |  |
+| `next` | `PageCrumb \| undefined` |  |  |
+
+Events: `navigate`, `retry`, `action`
+
+Slots: `default`, `after`
+
+### UiPageBlock
+
+One titled card of a page template: a heading, an optional `description`, an optional `more` link ("All jobs", emits `navigate`) and the content. In the grid of `UiPageDashboard`, `:span="2"` takes two columns on a wide screen and `span="row"` the whole row. Two layouts for its content come with it as classes: `<ul class="ui-page__rows">` with `ui-page__row` links (`-row-text`, `-row-title`, `-row-note`, `-row-end`) runs edge to edge, and `<dl class="ui-page__facts">` lists a record's facts, each pair in a `<div>`. The heading is an `h2` that labels the section. Slots: default and `head` (beside the title: a badge, a small button).
+
+Use instead of: a hand-built card with its own padding, border and heading size.
+
+Never combine with: another card inside it; for a setting that saves itself use `UiSettingsCard`, for one figure `UiStatCard`.
+
+Usage: `<UiPageBlock>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard)).
+
+**Why**
+
+Pages built from the templates still looked unfinished, because each app wrote its own cards with other paddings, borders and heading sizes. One titled block with two layouts for its content covers most of what a page shows.
+
+Use it for a titled part of a page: a short list, the facts of a record, a group of form fields. Do not put a card
+inside it, and use `UiStatCard` for a single figure.
+
+Requirements (each proved by a test):
+
+- R1: Is a section labelled by its own second-level heading. (`tests/pageBlocks.test.ts`)
+- R2: The more link emits navigate on a plain click and stays a normal link for a click with a modifier key. (`tests/pageBlocks.test.ts`)
+- R3: Takes two columns or the whole row of a dashboard on request. (`tests/pageBlocks.test.ts`)
+
+Accessibility: A region labelled by its heading; keyboard: Native links in reading order.
+
+Static twin: `src/static/pages.css`.
+
+Rejected alternatives:
+
+- a component for every row and fact: a list and a definition list with classes are the same markup in Vue and in a static page
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `title` | `string` |  | yes |
+| `description` | `string \| undefined` |  |  |
+| `more` | `PageCrumb \| undefined` |  |  |
+| `span` | `2 \| "row" \| undefined` |  |  |
+
+Events: `navigate`
+
+Slots: `head`, `default`
 
 ### UiPageSettings
 
@@ -709,7 +810,7 @@ Use instead of: a hand-built settings page with its own section list and heading
 
 Never combine with: `dirty` and `UiSettingsCard` saving on the same page: one saving rule per page (cards that save themselves, or the `dirty` bar for the whole page).
 
-Usage: `<UiPageSettings>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
+Usage: `<UiPageSettings>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard)).
 
 **Why**
 
@@ -737,6 +838,7 @@ Rejected alternatives:
 | `title` | `string` |  | yes |
 | `subtitle` | `string \| undefined` |  |  |
 | `crumbs` | `readonly PageCrumb[] \| undefined` |  |  |
+| `action` | `PageAction \| undefined` |  |  |
 | `help` | `PageHelp \| undefined` |  |  |
 | `help-key` | `string \| undefined` |  |  |
 | `status` | `Exclude<PageDetailStatus, "gone">` |  | yes |
@@ -745,7 +847,7 @@ Rejected alternatives:
 | `name` | `string \| undefined` |  |  |
 | `dirty` | `boolean` | `false` |  |
 
-Events: `navigate`, `retry`, `save`, `discard`
+Events: `navigate`, `retry`, `action`, `save`, `discard`
 
 Slots: ``section-${section.id}``
 
@@ -757,7 +859,7 @@ Use instead of: a hand-built card with its own Save button and "Saved" line on a
 
 Never combine with: the `dirty` bar of `UiPageSettings` on the same page (one saving rule per page), or `mode="auto"` with a Save button of your own.
 
-Usage: `<UiSettingsCard>` (demo page: [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](examples.md#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard)).
+Usage: `<UiSettingsCard>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard)).
 
 **Why**
 
@@ -807,6 +909,8 @@ Accessibility:
 - With a list the toolbar stays in every state, so the search keeps focus while rows load; the rows states are status or alert regions.
 - Customize UiPageList with the slots header, toolbar, refresh, the default slot and paging, or one piece of the rows: cell, card, row-actions, expand, loading, empty, no-results, error.
 - The form says Unsaved changes in a status region and a failed save in an alert. Customize UiPageForm with the slots save, cancel, actions-bar and discard; labels come from uiPageConfigKey.
+- One main action at a time: action is the primary button of the header; an empty page shows it in the empty state, a failed page offers the retry instead.
+- UiPageBlock is a <section> labelled by its h2; the contents list of UiPageReading is a labelled <nav> beside the text and a <details> above it on a narrow screen, and a click moves the focus to the heading.
 - Each settings section is a <section> labelled by its h2, with an 'On this page' <nav>. Texts come from uiPageConfigKey.
 
 ## UiThemeSwitch, useTheme

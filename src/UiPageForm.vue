@@ -19,6 +19,8 @@ import UiActionButton from "./UiActionButton.vue";
  * next submit back. While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving (or `saving-label`). Ctrl+Enter /
  * Cmd+Enter submits from any field inside the form. `novalidate` disables native HTML validation and `form-label` sets
  * the form's accessible name. `save-error` (when not empty) is shown as an alert over the bar.
+ * Group the fields in `UiPageBlock`; a `<div class="ui-page__pair">` puts two short ones side by side. The form is at most
+ * `--ui-page-form-width` (48rem) wide.
  * Unsaved changes: pass `model` (the values the form edits; passing the prop switches the guard on, so it may still be
  * `undefined` while a query loads) and the page asks before a route change, a tab close or Cancel while they differ, in
  * every `status`. The clean state is taken when the model first arrives, when `status` turns `ready` (unless the page
@@ -45,20 +47,21 @@ const props = defineProps<
     formLabel?: string | undefined;
   }
 >();
-const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: []; submit: []; cancel: [] }>();
+const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: []; action: []; submit: []; cancel: [] }>();
 const slots = useSlots();
 const text = usePageText();
 const frame = computed(() => ({
   title: props.title,
   subtitle: props.subtitle,
   crumbs: props.crumbs,
+  action: props.action,
   help: props.help,
   helpKey: props.helpKey,
   status: props.status,
   error: props.error,
   name: props.name,
 }));
-const passed = computed(() => Object.keys(slots).filter((slot) => ["actions", "footer", "link", "loading", "empty", "error", "forbidden", "gone"].includes(slot)));
+const passed = computed(() => Object.keys(slots).filter((slot) => ["actions", "meta", "footer", "link", "loading", "empty", "error", "forbidden", "gone"].includes(slot)));
 
 const fields = providePageForm(() => props.busy === true);
 const form = useTemplateRef<HTMLFormElement>("form");
@@ -163,7 +166,7 @@ defineExpose({ saved: clean, focusInvalid });
 </script>
 
 <template>
-  <PageFrame v-bind="frame" @navigate="emit('navigate', $event)" @retry="emit('retry')">
+  <PageFrame v-bind="frame" :skeleton="{ view: 'table', rows: 5, columns: 1 }" @navigate="emit('navigate', $event)" @retry="emit('retry')" @action="emit('action')">
     <template v-for="slot in passed" :key="slot" #[slot]="scope"><slot :name="slot" v-bind="scope ?? {}" /></template>
     <form ref="form" class="ui-page__form" :aria-busy="busy ? 'true' : undefined" :aria-label="formLabel" :novalidate="novalidate" @submit.prevent="submit" @keydown="onFormKeydown">
       <fieldset class="ui-page__fields" :disabled="busy">

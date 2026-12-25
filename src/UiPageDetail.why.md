@@ -22,6 +22,7 @@ a11y:
   pattern: Page heading with a complementary aside and status and alert regions for the states
   keyboard: Native controls in reading order
 consumers:
+  - demo/examples/PageDetailExample.vue
   - demo/examples/PageTemplatesExample.vue
 static_twin: none
 alternatives_rejected:

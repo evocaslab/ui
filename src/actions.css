@@ -13,6 +13,7 @@
 .ui-action--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--ui-primary, ButtonFace) 85%, currentColor); }
 .ui-action--danger { color: var(--ui-danger, light-dark(#b3261e, #ffb4ab)); }
 .ui-action--icon, .ui-action--handle { padding: 0; }
+a.ui-action { text-decoration: none; }
 .ui-action__icon { width: 1.25rem; height: 1.25rem; flex: none; fill: currentColor; }
 .ui-action__spinner {
   width: 1.25rem; height: 1.25rem; flex: none; box-sizing: border-box; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%;
