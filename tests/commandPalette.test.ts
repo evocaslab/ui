@@ -237,6 +237,10 @@ describe("UiCommandPalette registry features", () => {
     expect(options()).toEqual(["Open reports", "Open settings", "Order 42"]);
     expect([...document.querySelectorAll(".ui-palette__kind")].map((el) => el.textContent?.trim())).toEqual(["Item"]);
     expect((await axe.run(dialogAxeContext, axeOptions)).violations).toEqual([]);
+    // Changing to another non-empty query clears the previous provider results immediately.
+    await type("pending");
+    expect(status()).toBe(DEFAULT_SHELL_TEXT.busy);
+    expect(options()).not.toContain("Order 42");
     // Rejections clear busy state without throwing.
     await type("fail");
     await flushPromises();

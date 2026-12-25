@@ -60,9 +60,9 @@ function cancelProvider(): void {
 
 function runProvider(value: string): void {
   cancelProvider();
+  providerResults.value = [];
   const fn = props.provider;
   if (fn === undefined || !open.value || value.trim() === "") {
-    providerResults.value = [];
     return;
   }
   const seq = providerSeq;
