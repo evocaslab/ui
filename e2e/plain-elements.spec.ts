@@ -44,6 +44,11 @@ test("a paragraph elsewhere in the bar does not describe the page", async ({ pag
   expect(await rules(page)).toEqual(["no-description"]);
 });
 
+test("a second main heading is named, and a subtitle far from the first does not describe it", async ({ page }) => {
+  await page.setContent(html(`<header><h1>Orders</h1></header><main><h1>Again</h1><p class="ui-page__subtitle">Text.</p></main>`));
+  expect(await rules(page)).toEqual(["many-headings", "no-description"]);
+});
+
 test("a hand-made table and tab list are named, the kit's are not", async ({ page }) => {
   const table = "<table><tr><td>1</td></tr></table>";
   await page.setContent(html(`${HEADING}<div class="ui-page"><section><div>${table}</div></section></div><div role="tablist">tabs</div>

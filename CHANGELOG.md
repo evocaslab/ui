@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Changed
+
+- `plainElementProblems`: a second `h1` outside a dialog is named (`many-headings`), and a subtitle away from the
+  first heading no longer counts as its description.
+
 ## [0.79.0] - 2026-12-25
 
 ### Added
