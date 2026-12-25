@@ -1275,6 +1275,7 @@ const entries: readonly DemoPage[] = [
     summary: "One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty.",
     exports: ["UiComboboxField"],
     examples: ["ComboboxFieldExample.vue"],
+    states: ["combobox-error", "combobox-disabled"],
     keyboard: [
       "Type to filter; Down and Up move through the matches, Alt+Down only opens the list, Enter takes the marked option.",
       "Escape closes the list and restores the chosen title; a second Escape clears the choice. Tab leaves the field.",
