@@ -46,6 +46,12 @@ describe("the main action", () => {
   });
 });
 
+it("stays in the header when the app draws the empty state itself", async () => {
+  const page = mountAttached(UiPageDetail, { props: { title: "Job", status: "empty", action: { label: "New job" } }, slots: { empty: () => h("p", "Nothing here") } });
+  await page.get(".ui-page__actions .ui-action--primary").trigger("click");
+  expect(page.emitted("action")).toHaveLength(1);
+});
+
 describe("UiPageDashboard as a home page", () => {
   it("shows the highlight beside the header only when ready", () => {
     const page = mountAttached(UiPageDashboard, { props: { title: "Home", status: "ready", hero: true }, slots: { highlight: "Next pickup" } });
@@ -107,10 +113,10 @@ describe("UiPageReading", () => {
   });
 });
 
-describe("static/pages.css", () => {
+describe("static/pages.css and site.css", () => {
   const flat = (part: string): string => part.replace(/\/\*[\s\S]*?\*\//gu, "").replace(/\s+/gu, " ").trim();
   const region = (name: string): string => {
-    const [, body = ""] = new RegExp(`/\\* BEGIN ${name}[^]*?\\*/([^]*?)/\\* END ${name} \\*/`, "u").exec(css("src/static/pages.css")) ?? [];
+    const [, body = ""] = new RegExp(`/\\* BEGIN ${name}[^]*?\\*/([^]*?)/\\* END ${name} \\*/`, "u").exec(css("src/static/site.css")) ?? [];
     return body;
   };
 
@@ -125,12 +131,16 @@ describe("static/pages.css", () => {
   });
 
   it("is what the Vue templates import", () => {
-    expect(css("src/pages/pages.css")).toContain('@import "../static/pages.css";');
+    const vue = css("src/pages/pages.css");
+    expect(vue).toContain('@import "../static/pages.css";');
+    // A second copy of the base button or bone rules would win over the variants when it loads last.
+    expect(vue).not.toMatch(/@import[^;]*site\.css/u);
+    expect(css("src/static/pages.css")).not.toMatch(/^(a)?\.ui-(action|list__)/mu);
   });
 
   it.each(["static-home", "static-reading"])("%s.html uses only classes the static files define", (page) => {
     const html = css(`demo/${page}.html`);
-    const styles = css("src/static/pages.css") + css("src/static/parts.css");
+    const styles = css("src/static/pages.css") + css("src/static/site.css") + css("src/static/parts.css");
     const used = new Set([...html.matchAll(/class="([^"]+)"/gu)].flatMap((match) => (match[1] ?? "").split(" ")));
     for (const name of used) expect(styles, name).toContain(`.${name}`);
     expect(html).not.toMatch(/<script|style="/u);

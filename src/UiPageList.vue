@@ -88,8 +88,6 @@ const frame = computed(() => ({
   subtitle: props.subtitle,
   crumbs: props.crumbs,
   action: props.action,
-  // The rows' own empty state already offers the button of `add-label`.
-  emptyAction: props.list?.status.value === "empty" && props.addLabel !== undefined,
   help: props.help,
   helpKey: props.helpKey,
   status: props.status ?? "ready",
@@ -99,7 +97,8 @@ const frame = computed(() => ({
 </script>
 
 <template>
-  <PageFrame v-bind="frame" @navigate="emit('navigate', $event)" @retry="emit('retry')" @action="emit('action')">
+  <!-- The rows' own empty state already offers the button of `add-label`; the app's own `empty` slot replaces that button. -->
+  <PageFrame v-bind="frame" :empty-action="list?.status.value === 'empty' && addLabel !== undefined && $slots.empty === undefined" @navigate="emit('navigate', $event)" @retry="emit('retry')" @action="emit('action')">
     <template v-if="$slots.header" #header><slot name="header" /></template>
     <template v-if="$slots['before-toolbar']" #before-toolbar><slot name="before-toolbar" /></template>
     <template v-if="$slots.meta" #meta><slot name="meta" /></template>

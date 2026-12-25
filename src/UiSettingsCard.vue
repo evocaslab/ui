@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from "vue";
 
-import "./pages/pages.css";
+import "./pages/settingsCard.css";
 import { usePageText } from "./pages/pageText";
 
 /**

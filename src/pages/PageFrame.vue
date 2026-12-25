@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import "./pages.css";
-import { computed } from "vue";
+import { useSlots } from "vue";
 
 import UiPageHeader from "../UiPageHeader.vue";
 import type { PageCrumb, PageDetailStatus, PageHeaderProps } from "./pageHeader";
@@ -12,15 +12,19 @@ import PageStates, { type PageSkeleton } from "./PageStates.vue";
  */
 const props = defineProps<PageHeaderProps & { status: PageDetailStatus; error?: string | undefined; name?: string | undefined; hero?: boolean | undefined; skeleton?: PageSkeleton | undefined; emptyAction?: boolean | undefined }>();
 const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: []; action: [] }>();
-/** One main action at a time: an empty page shows it in the empty state, a failed one offers the retry. */
-const headerAction = computed(() => ((props.status === "ready" || props.status === "loading") && props.emptyAction !== true ? props.action : undefined));
+const slots = useSlots();
+/** One main action at a time: an empty page shows it in the empty state (in the header when the app draws that state itself), a failed one offers the retry. */
+function headerAction(): PageHeaderProps["action"] {
+  const shown = props.status === "ready" || props.status === "loading" || (props.status === "empty" && slots.empty !== undefined);
+  return shown && props.emptyAction !== true ? props.action : undefined;
+}
 </script>
 
 <template>
   <div class="ui-page" :aria-busy="status === 'loading' ? 'true' : undefined">
     <div :class="{ 'ui-page__hero': hero, 'ui-page__hero--split': hero && $slots.highlight && status === 'ready' }">
       <slot name="header">
-        <UiPageHeader :title="title" :subtitle="subtitle" :crumbs="crumbs" :action="headerAction" :help="help" :help-key="helpKey" @navigate="emit('navigate', $event)" @action="emit('action')">
+        <UiPageHeader :title="title" :subtitle="subtitle" :crumbs="crumbs" :action="headerAction()" :help="help" :help-key="helpKey" @navigate="emit('navigate', $event)" @action="emit('action')">
           <template #actions><slot name="actions" /></template>
           <template v-if="$slots.meta" #meta><slot name="meta" /></template>
           <template v-if="$slots.link" #link="scope"><slot name="link" v-bind="scope" /></template>

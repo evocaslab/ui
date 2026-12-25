@@ -3,7 +3,7 @@
 // violation and no request off the origin. The built demo does not serve them, so they are fulfilled from disk.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
@@ -80,6 +80,24 @@ test("the contents list folds on a phone and stands beside the text on a wide sc
   const text = await page.locator(".ui-prose").boundingBox();
   const list = await page.locator("nav.ui-page__toc").boundingBox();
   expect(list?.x ?? 0).toBeGreaterThan((text?.x ?? 0) + (text?.width ?? 0));
+});
+
+/** A stylesheet with its `@import`s in place, as a bundler emits it. */
+function bundled(file: string): string {
+  return readFileSync(file, "utf8").replace(/@import "([^"]+)";/gu, (_, target: string) => bundled(resolve(dirname(file), target)));
+}
+
+test("the templates' CSS loaded after the buttons' keeps the button variants, and a block works outside a page", async ({ page }) => {
+  const sheet = (name: string): string => `<style>${bundled(resolve(root, name))}</style>`;
+  await page.setContent(`${sheet("src/spacing.css")}${sheet("src/actions.css")}${sheet("src/pages/pages.css")}
+    <body style="color: rgb(0, 0, 0); --ui-danger: rgb(200, 0, 0)">
+      <button class="ui-action ui-action--icon">i</button><button class="ui-action ui-action--danger">d</button><button class="ui-action ui-action--handle">h</button>
+      <section class="ui-card ui-page__block"><ul class="ui-page__rows"><li>Row</li></ul></section>
+    </body>`);
+  await expect(page.locator(".ui-action--icon")).toHaveCSS("padding-left", "0px");
+  await expect(page.locator(".ui-action--danger")).toHaveCSS("color", "rgb(200, 0, 0)");
+  await expect(page.locator(".ui-action--handle")).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
+  await expect(page.locator(".ui-page__rows > li")).toHaveCSS("border-top-width", "1px");
 });
 
 test("the skip link is the first stop and shows itself", async ({ page }) => {

@@ -9,7 +9,7 @@ interface Report {
 }
 
 /** A `UiPageList` over `useList`, with the source in the test's hands; `slots` names the parts it replaces. */
-const props = defineProps<{ rows?: Report[]; loading?: boolean; error?: unknown; refreshes?: (() => unknown) | undefined; slots?: string[]; bare?: boolean; compact?: boolean; searchSubmit?: boolean }>();
+const props = defineProps<{ rows?: Report[]; loading?: boolean; error?: unknown; refreshes?: (() => unknown) | undefined; slots?: string[]; bare?: boolean; compact?: boolean; searchSubmit?: boolean; action?: { label: string } }>();
 defineEmits<{ open: [row: Report]; retry: []; add: [] }>();
 
 const rows = computed(() => props.rows ?? []);
@@ -24,7 +24,7 @@ defineExpose({ list });
 </script>
 
 <template>
-  <UiPageList title="Reports" :list="list" add-label="New report" :no-toolbar="bare" :no-paging="bare" :compact="compact" :search-submit="searchSubmit" @row-click="opened = $event.name; $emit('open', $event)" @retry="$emit('retry')" @add="$emit('add')">
+  <UiPageList title="Reports" :list="list" :action="action" add-label="New report" :no-toolbar="bare" :no-paging="bare" :compact="compact" :search-submit="searchSubmit" @row-click="opened = $event.name; $emit('open', $event)" @retry="$emit('retry')" @add="$emit('add')">
     <template v-if="has('toolbar')" #toolbar="{ list: own }"><p class="my-toolbar">{{ own?.definition.id }}</p></template>
     <template v-if="has('default')" #default="{ list: own }"><p class="my-rows">{{ own?.rows.value.length }} rows</p></template>
     <template v-if="has('paging')" #paging><p class="my-paging">Paging</p></template>

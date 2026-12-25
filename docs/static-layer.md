@@ -213,17 +213,20 @@ the system or `data-theme="dark"`), `parts.css` and `parts.js`.
   `style-src 'self'`, no inline script or style, no third-party request); `e2e/static-parts.spec.ts` checks it in a
   browser (axe light and dark, 320 px, touch, keyboard, reduced motion, CSP).
 
-## `pages.css`
+## `pages.css` and `site.css`
 
 The page templates without Vue: a home page and a reading page (a lesson, a guide), with the same classes the Vue
 templates (`UiPageDashboard`, `UiPageBlock`, `UiPageReading`) draw. No script. Copy
 `demo/static-home.html` (English) or `demo/static-reading.html` (Ukrainian) and change the words; both run under a
-strict CSP. A brand kit's `tokens.css` and `@evocaslab/ui/brand.css` go after these three files.
+strict CSP. A brand kit's `tokens.css` and `@evocaslab/ui/brand.css` go after these four files.
+`site.css` holds what a Vue app already has from its components (the button, the loading bars) and the frame of a site
+without an app shell: link it only on a page without Vue.
 
 ```html
 <link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/tokens.css" />
 <link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/parts.css" />
 <link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/pages.css" />
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/site.css" />
 
 <body class="ui-site">
   <a class="ui-site__skip" href="#main">Skip to the content</a>
@@ -318,7 +321,7 @@ classes). A site with its own palette sets the `--code-*` variables on `.code` (
 ## Pin and check a vendored copy
 
 `@evocaslab/ui/static/manifest.json` lists the sha256 and byte size of `ui.js`, `ui.css`, `language-picker.js`,
-`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css`, `tokens.css`, `layout.css`, `code.css`,
+`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css`, `pages.css`, `site.css`, `tokens.css`, `layout.css`, `code.css`,
 `appearance.js` and `appearance.css` at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
 `just release-static-manifest` regenerates it (`check` fails when stale); `tests/staticManifest.test.ts` fails in the
 gate when a static file changed without it. Before the element is defined, `ui-copy:not(:defined)` stays hidden (a copy

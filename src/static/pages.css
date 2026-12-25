@@ -1,19 +1,12 @@
-/* The look of the page templates (docs/static-layer.md#pagescss): page header, home hero, blocks, rows, facts, states,
-   reading text and the site frame. The Vue templates (UiPageDashboard, UiPageReading, ...) import this same file, so
-   a static page and an app page cannot differ. No script. Link it after tokens.css and parts.css (.ui-card, .ui-badge);
-   a brand kit's brand.css goes last. */
-:where(:root) {
-  --ui-space-1: 0.25rem;
-  --ui-space-2: 0.5rem;
-  --ui-space-3: 0.75rem;
-  --ui-space-4: 1rem;
-  --ui-space-5: 1.5rem;
-  --ui-space-6: 2rem;
-  --ui-space-8: 3rem;
-}
+/* The look of the page templates (docs/static-layer.md#pagescss-and-sitecss): page header, home hero, blocks, rows, facts, states
+   and reading text. The Vue templates (UiPageDashboard, UiPageReading, ...) import this same file, so
+   a static page and an app page cannot differ. No script. Link it after tokens.css and parts.css (.ui-card, .ui-badge)
+   and before site.css (frame, buttons); a brand kit's brand.css goes last. */
+/* The hairline of blocks, rows and states; a block has it outside a page too. */
+:where(.ui-page, .ui-page__block) { --ui-page-line: var(--ui-card-border, color-mix(in srgb, var(--ui-ink, CanvasText) 18%, transparent)); }
 
 /* Page header */
-.ui-page { display: flex; flex-direction: column; gap: var(--ui-page-gap, 1.5rem); min-width: 0; --ui-page-line: var(--ui-card-border, color-mix(in srgb, var(--ui-ink, CanvasText) 18%, transparent)); }
+.ui-page { display: flex; flex-direction: column; gap: var(--ui-page-gap, 1.5rem); min-width: 0; }
 .ui-page__header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
 .ui-page__crumbs { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0 0.5rem; font-size: 0.875rem; color: var(--ui-muted, inherit); }
 .ui-page__crumbs li { display: inline-flex; align-items: center; min-height: 1.75rem; }
@@ -29,7 +22,7 @@
 .ui-page__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1.25rem; margin: 0; color: var(--ui-muted, inherit); font-size: 0.875rem; }
 .ui-page__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .ui-page__actions:empty { display: none; }
-.ui-page a:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+:is(.ui-page, .ui-page__block) a:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 @media (max-width: 599px) {
   /* The one main action is as wide as the thumb's reach; the others wrap under it. */
   .ui-page__actions:has(> .ui-page__mainaction) { flex: 1 1 100%; }
@@ -72,7 +65,7 @@
 .ui-page__row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; min-height: 3.5rem; box-sizing: border-box; padding: 0.75rem var(--ui-card-padding); color: inherit; text-decoration: none; }
 a.ui-page__row:hover { background: color-mix(in srgb, var(--ui-ink, CanvasText) 5%, transparent); }
 a.ui-page__row:hover .ui-page__row-title { text-decoration: underline; text-underline-offset: 0.2em; }
-.ui-page a.ui-page__row:focus-visible { outline-offset: -3px; }
+:is(.ui-page, .ui-page__block) a.ui-page__row:focus-visible { outline-offset: -3px; }
 .ui-page__rows:last-child > li:last-child > .ui-page__row { border-end-start-radius: var(--ui-card-radius, 8px); border-end-end-radius: var(--ui-card-radius, 8px); }
 .ui-page__row-text { display: grid; gap: 0.125rem; flex: 1 1 12rem; min-width: 0; }
 .ui-page__row-title { font-weight: 700; overflow-wrap: anywhere; }
@@ -157,54 +150,10 @@ a.ui-page__row:hover .ui-page__row-title { text-decoration: underline; text-unde
 .ui-prose__note > :where(p) { margin: 0; }
 .ui-prose__note > :where(p + p) { margin-block-start: 0.35rem; }
 
-/* The frame of a site without an app shell: body.ui-site, a bar, the page, a foot. */
-.ui-site { display: flex; flex-direction: column; min-height: 100vh; margin: 0; --ui-page-line: var(--ui-card-border, color-mix(in srgb, var(--ui-ink, CanvasText) 18%, transparent)); --ui-site-gutter: max(1rem, (100% - var(--ui-site-width, 70rem)) / 2); background: var(--ui-paper, Canvas); color: var(--ui-ink, CanvasText); font-family: var(--ui-font-body, system-ui, sans-serif); font-size: 1rem; line-height: 1.5; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-.ui-site__skip { position: absolute; inset-block-start: 0.5rem; inset-inline-start: 0.5rem; z-index: 10; padding: 0.625rem 1rem; border-radius: var(--ui-control-radius, 0.5rem); background: var(--ui-surface, Canvas); color: var(--ui-ink, CanvasText); }
-.ui-site__skip:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-.ui-site__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; min-height: 4rem; padding: 0.5rem var(--ui-site-gutter); box-sizing: border-box; border-block-end: 1px solid var(--ui-page-line); background: var(--ui-surface, Canvas); }
-.ui-site__brand { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 44px; margin-inline-end: auto; color: inherit; font-family: var(--ui-font-display, inherit); font-weight: 700; text-decoration: none; }
-.ui-site__brand :where(img, svg) { width: 1.75rem; height: 1.75rem; }
-.ui-site__nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
-.ui-site__nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ui-muted, inherit); text-decoration: none; }
-.ui-site__nav a:hover { color: var(--ui-ink, inherit); text-decoration: underline; text-underline-offset: 0.2em; }
-.ui-site__nav a[aria-current="page"] { color: var(--ui-ink, inherit); font-weight: 700; box-shadow: inset 0 -3px 0 var(--ui-primary, currentColor); }
-.ui-site__main { flex: 1; min-width: 0; padding: clamp(1.25rem, 0.75rem + 2vw, 2.5rem) var(--ui-site-gutter) 3rem; }
-.ui-site__foot { padding: 1.25rem var(--ui-site-gutter); border-block-start: 1px solid var(--ui-page-line); color: var(--ui-muted, inherit); font-size: 0.875rem; }
-.ui-site__foot a { color: inherit; }
-.ui-site__skip:focus-visible, .ui-site__bar a:focus-visible, .ui-site__foot a:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
-
 @media (forced-colors: active) {
   .ui-page__hero, .ui-prose__note, .ui-page__state-icon { border: 1px solid CanvasText; }
-  .ui-site__nav a[aria-current="page"] { text-decoration: underline; }
 }
 @media print {
-  .ui-site__bar, .ui-site__foot, .ui-page__toc, .ui-page__toc-fold, .ui-page__pager, .ui-page__actions { display: none; }
+  .ui-page__toc, .ui-page__toc-fold, .ui-page__pager, .ui-page__actions { display: none; }
   .ui-page__article { max-width: none; }
 }
-
-/* BEGIN actions: the same rules as src/actions.css (tests/staticPages.test.ts keeps them equal). */
-.ui-action {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--ui-space-2); box-sizing: border-box; min-height: 44px; min-width: 44px;
-  padding: 0 var(--ui-space-4); border: 1px solid currentColor; border-radius: var(--ui-button-radius, 6px); background: transparent; color: inherit;
-  font: inherit; cursor: pointer;
-}
-.ui-action:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
-.ui-action:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
-.ui-action--primary { border-color: var(--ui-primary, ButtonBorder); background: var(--ui-primary, ButtonFace); color: var(--ui-on-primary, ButtonText); }
-.ui-action--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--ui-primary, ButtonFace) 85%, currentColor); }
-a.ui-action { text-decoration: none; }
-.ui-action__icon { width: 1.25rem; height: 1.25rem; flex: none; fill: currentColor; }
-/* END actions */
-/* BEGIN skeleton: the same rules as src/lists/lists.css. */
-.ui-list__skeleton { display: grid; gap: 0.5rem; }
-.ui-list__skeleton--cards { grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
-.ui-list__bone {
-  height: 1rem; border-radius: 4px;
-  background: linear-gradient(90deg, color-mix(in srgb, currentColor 10%, transparent) 25%, color-mix(in srgb, currentColor 20%, transparent) 50%, color-mix(in srgb, currentColor 10%, transparent) 75%);
-  background-size: 200% 100%; animation: ui-list-shimmer var(--ui-motion-loop-shimmer) linear infinite;
-}
-.ui-list__bone--block { height: 5rem; }
-@keyframes ui-list-shimmer { to { background-position: -200% 0; } }
-@media (prefers-reduced-motion: reduce) { .ui-list__bone { animation: none; } }
-.ui-list__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* END skeleton */
