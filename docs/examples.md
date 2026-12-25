@@ -1470,6 +1470,7 @@ const isAccessible = (location: string): PinAccess => (location === "archive" ? 
 
 <template>
   <UiPinnedLinks
+    data-demo-state="pin-gone"
     :pins="pins"
     :resolve="(location) => `#${location}`"
     :label-of="labelOf"
@@ -2451,7 +2452,7 @@ const chosen = ref<Place | null>(null);
 </script>
 
 <template>
-  <div style="display: grid; gap: 0.75rem; max-width: 28rem">
+  <div style="display: grid; gap: 0.75rem; max-width: 28rem" data-demo-state="address-error">
     <UiAddressSearch v-model="query" label="Address" :search="search" hint="Try “station”; “fail” shows the error." @select="(place) => (chosen = place)">
       <template #credit>Addresses: the demo's own list</template>
     </UiAddressSearch>
@@ -4614,7 +4615,7 @@ function refresh(): void {
 
 <template>
   <div style="display: grid; gap: 0.75rem">
-    <UiStaleTabNotice :stale="stale" @refresh="refresh" />
+    <UiStaleTabNotice data-demo-state="stale-shown":stale="stale" @refresh="refresh" />
     <p>Refreshed {{ refreshed }} times.</p>
     <button type="button" class="ui-btn" :disabled="stale" @click="stale = true">Simulate a newer version on the server</button>
   </div>
