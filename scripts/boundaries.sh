@@ -38,7 +38,8 @@ while IFS= read -r row; do
         report "layers: ${row}"
         ;;
     .* | vue | vue-router | vuetify | vuetify/*) ;;
-    vite | node:* | @evocaslab/ui/vite)
+    # @evocaslab/ui and its brand.css are only text here: the virtual module brandPlugin writes for the consumer.
+    vite | node:* | @evocaslab/ui | @evocaslab/ui/brand.css | @evocaslab/ui/vite)
         case "${file}" in
         src/vite/*) ;;
         *) report "peers: ${row} (vite and node:* only in src/vite/)" ;;
@@ -51,7 +52,11 @@ while IFS= read -r row; do
         esac
         ;;
     *)
-        report "peers: ${row} (not a peer: vue, vue-router, vuetify)"
+        # A comment line that shows how to import something is documentation, not an import.
+        line="${row#*:}"
+        if ! sed -n "${line%%:*}p" "${file}" | grep -qE '^[[:space:]]*(//|\*|/\*)'; then
+            report "peers: ${row} (not a peer: vue, vue-router, vuetify)"
+        fi
         ;;
     esac
 done <<<"${specs}"
