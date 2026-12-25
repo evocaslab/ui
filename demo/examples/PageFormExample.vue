@@ -19,13 +19,11 @@ const needed = (message: string) => (value: string) => value.trim() !== "" || me
   <UiPageForm
     title="New repair"
     subtitle="Write down the bike and the problem. You can add prices later."
-    :crumbs="[{ label: 'Workshop', to: '/' }, { label: 'Repairs', to: '/repairs' }, { label: 'New repair' }]"
     status="ready"
     save-label="Save repair"
     :model="repair"
     @submit="said = `Saved ${repair.bike}`"
     @cancel="repair = { ...empty }"
-    @navigate="said = `Opened ${$event.label}`"
   >
     <UiPageBlock title="The bike">
       <UiTextField v-model="repair.bike" label="Bike" name="bike" hint="Colour and type, so anyone can find it on the rack" :rules="[needed('Name the bike')]" />

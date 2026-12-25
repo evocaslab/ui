@@ -15,7 +15,6 @@ const sections = [
   <UiPageReading
     title="Check your brakes before a ride"
     subtitle="Three checks that take two minutes and need no tools."
-    :crumbs="[{ label: 'Guides', to: '/guides' }, { label: 'Brakes' }]"
     status="ready"
     :sections="sections"
     :previous="{ label: 'Pump up a tyre', to: '/guides/tyre' }"
