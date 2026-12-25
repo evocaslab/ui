@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- `UiRowActions`: a tooltip that does not contain the button's label no longer replaces it as the accessible name; it
+  is the hover text and description.
+
 ## [0.80.0] - 2026-12-25
 
 ### Changed
