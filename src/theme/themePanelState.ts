@@ -475,8 +475,10 @@ export interface ExportedTheme {
 export function exportPanelValue(value: ThemePanelValue, defaults: ThemePanelDefaults): string {
   // The export must not depend on this machine's contrast setting: only an explicit `strong` exports strong colours.
   const contrast = resolveContrast(value.contrast, false);
-  const light = panelPaint(value, defaults, { prefersDark: false, contrast });
-  const dark = panelPaint(value, defaults, { prefersDark: true, contrast });
+  // Both schemes whatever the mode: with `light` or `dark` the paint ignores `prefersDark`.
+  const both: ThemePanelValue = { ...value, mode: "system" };
+  const light = panelPaint(both, defaults, { prefersDark: false, contrast });
+  const dark = panelPaint(both, defaults, { prefersDark: true, contrast });
   const out: ExportedTheme = { format: "evocaslab-theme", version: 1, value, variables: { light: light.v, dark: dark.v } };
   return `${JSON.stringify(out, null, 2)}\n`;
 }

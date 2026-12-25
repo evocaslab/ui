@@ -48,7 +48,7 @@ export interface Pins {
   /** The most pins a user may keep (`options.max`), or undefined without a limit. */
   max: number | undefined;
   isPinned: (location: string) => boolean;
-  /** Pin the location at the end, or unpin it when it is pinned. False when nothing changed (full, or not ready). */
+  /** Pin the location at the end, or unpin it when it is pinned. False when nothing changed (full, not ready, or the first read failed). */
   toggle: (location: string, label?: string) => boolean;
   /** Set the user's own label; an empty label goes back to the page's. */
   rename: (location: string, label: string) => void;
@@ -166,6 +166,8 @@ function openPins(store: PinsStore) {
   const pins = shallowRef<readonly Pin[]>([]);
   const ready = ref(false);
   const error = shallowRef<unknown>(null);
+  // After a failed first read the stored pins are unknown: a write would replace them with this empty list.
+  const unread = ref(false);
   const writer = pinWriter(store, pins, error);
   loadPins(
     store,
@@ -175,10 +177,11 @@ function openPins(store: PinsStore) {
     },
     (reason) => {
       error.value = reason;
+      unread.value = true;
       ready.value = true;
     },
   );
-  return { pins, ready, error, writer };
+  return { pins, ready, error, unread, writer };
 }
 
 /**
@@ -186,7 +189,7 @@ function openPins(store: PinsStore) {
  * a failed write puts back the last list the store accepted and sets `error`.
  */
 export function usePins(store: PinsStore = browserPinsStore(), options: PinsOptions = {}): Pins {
-  const { pins, ready, error, writer } = openPins(store);
+  const { pins, ready, error, unread, writer } = openPins(store);
 
   const indexOf = (location: string): number => (ready.value ? pins.value.findIndex((pin) => pin.location === location) : -1);
   const canPinMore = computed(() => options.max === undefined || pins.value.length < options.max);
@@ -201,7 +204,7 @@ export function usePins(store: PinsStore = browserPinsStore(), options: PinsOpti
     max: options.max,
     isPinned: (location) => indexOf(location) !== -1,
     toggle(location, label) {
-      if (!ready.value) return false;
+      if (!ready.value || unread.value) return false;
       const at = indexOf(location);
       if (at === -1 && !canPinMore.value) return false;
       writer.set(at === -1 ? [...pins.value, withLabel(location, label)] : without(at));

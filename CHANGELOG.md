@@ -14,6 +14,17 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Fixed
 
 - Page header and templates: a language switch in a reactive `uiPageConfigKey` config now reaches mounted pages.
+- `usePins`: after a failed first read, `toggle` returns false and writes nothing, so the stored pins are not replaced.
+- List export: ticked rows on a list that cannot page no longer start a server job for every match; the dialog reports
+  a failed export instead.
+- `UiCommandPalette`: Enter and the arrow keys follow the order on screen when Recent or groups reorder the commands.
+- `useAuditLog`: no older page is asked for with the old cursor while a new query loads, and a dropped older page no
+  longer blocks the next one.
+- Saved views: applying one restores its "Search in" field.
+- Charts: a blank cell is no value (not zero); bars on a number or time x axis stand at their values, inside the plot.
+- `exportPanelValue`: `variables` holds both the light and the dark colours whatever the chosen mode.
+- `UiDateTimeField`: clearing the value from outside also clears the two parts.
+- `fromMilli`: a value between -1 and 0 keeps its minus sign.
 
 ## [0.79.0] - 2026-12-25
 

@@ -126,7 +126,7 @@ are hidden, so the information is still on the page. Give the dialog `aria-label
 ## `ui-chart`
 
 A chart drawn on the server, made interactive. It is a separate opt-in file pair, so a page without charts does not
-pay for it: `chart.js` (about 36 KB raw, under the 37 KB number in `tests/staticChart.test.ts`; most of it is the chart
+pay for it: `chart.js` (about 37.5 KB raw, under the 38 KB number in `tests/staticChart.test.ts`; most of it is the chart
 core, compiled from `src/chart/core.ts` by `just release-chart-build`) and `chart.css`.
 
 ```html
@@ -156,7 +156,7 @@ More on `<ui-chart>` (all optional, all by attribute or markup, no script of you
 
 - Time-range switch: put `<button data-range="30">` (days back from the last point) and `<button data-range="all">` in
   the `<ui-chart>`; the pressed one gets `aria-pressed="true"`. They are hidden without script and on a chart with no
-  time axis (a bar chart is a category axis).
+  time axis (a bar chart is a category axis unless `x.type` says otherwise).
 - `data-table="sr"`: the data table is moved out of the `<details>` into a visually hidden block (`.ui-chart-sr`), so a
   screen reader reads the table and sighted users see no fold.
 - Tap, click, Enter or Space on a point or bar shows its value and selects it (the same again clears). With
@@ -168,8 +168,8 @@ More on `<ui-chart>` (all optional, all by attribute or markup, no script of you
   passes a strict CSP (`style-src 'self'`, no `style-src-attr`); `<ui-chart>` itself redraws in class mode, and
   `demo/static-parts.html` has no inline style at all. The default stays `colours: "style"` (inline
   `style="fill:var(--ui-chart-N, …)"`), which needs `style-src-attr 'unsafe-inline'`; `UiChart` (Vue) keeps it.
-- `chart.js` is now about 36 KB raw (37 KB number in `tests/staticChart.test.ts` and `tests/entryBudgets.json`; the
-  last raise paid for the direct series labels at the end of a line).
+- `chart.js` is now about 37.5 KB raw (38 KB number in `tests/staticChart.test.ts` and `tests/entryBudgets.json`; the
+  last raise paid for bars on a number or time axis and for blank cells).
 
 ## Tokens, card, badge with tooltip and filter chips
 

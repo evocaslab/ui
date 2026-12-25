@@ -264,7 +264,10 @@ async function routeStep<R>(engine: Engine<R>, step: Step<R>, limit: number | un
     run.value = { kind: "over-limit", count: wanted, limit };
   } else if (engine.canPage && (context.adapter === undefined || byIds || wanted <= engine.inlineLimit)) {
     await inlineStep(engine, step);
-  } else if (context.adapter === undefined || (target?.mode === "matching" && target.excluded.length > 0)) {
+  } else if (byIds && context.adapter !== undefined) {
+    // A server job takes a query, not ids: it would export every match instead of the ticked rows.
+    run.value = { kind: "failed", error: "" };
+  } else if (context.adapter === undefined ||(target?.mode === "matching" && target.excluded.length > 0)) {
     // A server job takes a query, not "all but these ids": such a selection is limited to what the browser builds.
     run.value = { kind: "over-limit", count: wanted, limit: engine.inlineLimit };
   } else {

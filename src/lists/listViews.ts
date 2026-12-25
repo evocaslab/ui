@@ -147,6 +147,7 @@ function applyQuery<R>(definition: ListDefinition<R>, query: ListQuery, entry: {
   const { next, keepSort } = entry;
   const { query: cleaned, dropped: lost } = cleanQuery(definition, { ...next, filters: withoutUnsaveable(definition, next.filters) });
   query.q = cleaned.q;
+  query.qIn = cleaned.qIn;
   if (!keepSort && definition.savedView?.sort !== false) {
     query.sort = cleaned.sort;
     query.then = next.then?.filter((level) => definition.columns.some((column) => column.key === level.key && column.sortable === true));
