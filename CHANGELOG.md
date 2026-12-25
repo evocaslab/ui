@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.80.0] - 2026-12-25
+
 ### Changed
 
 - `plainElementProblems`: a second `h1` outside a dialog is named (`many-headings`), and a subtitle away from the
