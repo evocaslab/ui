@@ -7159,6 +7159,11 @@ const wait = (): Promise<void> => new Promise((done) => setTimeout(done, 1200));
   <p>
     <UiActionButton variant="primary" :icon="SAVE" :on-click="wait">Save (takes a moment)</UiActionButton>
   </p>
+  <p style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2)">
+    <UiActionButton data-demo-state="button-busy" variant="primary" busy>Saving</UiActionButton>
+    <UiActionButton data-demo-state="button-disabled" :icon="SAVE" disabled>Save draft</UiActionButton>
+    <UiIconButton data-demo-state="icon-button-disabled" :icon="TRASH" name="Delete the cover page" tip="Delete" variant="danger" disabled />
+  </p>
   <ul style="list-style: none; padding: 0; max-width: 28rem; display: grid; gap: 0.5rem">
     <li
       v-for="(item, index) in items"
