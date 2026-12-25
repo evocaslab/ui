@@ -1,6 +1,7 @@
 # Brand source of truth for the shared Vue component package @evocaslab/ui.
 # The name lives in brand.config.json; texts below repeat it only where a sentence needs it.
 schema: 1
+profile: library
 
 languages:
   - {code: uk, label: Укр, name: Українська}
