@@ -5792,7 +5792,7 @@ Events: `update:modelValue`
 
 ### UiRowActions
 
-One action on a list row. `tooltip` names the target ("Edit profile X"); it is the accessible name of the inline button. With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is a meaning (`"edit"`) or an SVG path (24x24 viewBox) shown before the label.
+One action on a list row. `tooltip` is the hover text. One that contains the label and names the target ("Edit profile X") is also the accessible name; any other ("No e-mail address") only describes, and the label stays the name. With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is a meaning (`"edit"`) or an SVG path (24x24 viewBox) shown before the label.
 
 Usage: `<UiRowActions>` (demo page: [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](examples.md#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection)).
 
