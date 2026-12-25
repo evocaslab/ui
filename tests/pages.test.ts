@@ -1,6 +1,6 @@
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { defineComponent, h, nextTick, ref } from "vue";
+import { defineComponent, h, nextTick, reactive, ref } from "vue";
 
 import {
   formatPageTitle,
@@ -206,6 +206,17 @@ describe("UiPageHeader", () => {
     });
     expect(translated.get("nav").attributes("aria-label")).toBe("Шлях");
     expect(translated.get(".ui-page__help-btn").text()).toBe("Довідка");
+  });
+
+  it("follows a language switch while mounted", async () => {
+    const config = reactive({ text: { help: "Довідка" } });
+    const page = mountAttached(UiPageHeader, {
+      props: { title: "T", help },
+      global: { provide: { [uiPageConfigKey as symbol]: config } },
+    });
+    config.text = { help: "Hilfe" };
+    await nextTick();
+    expect(page.get(".ui-page__help-btn").text()).toBe("Hilfe");
   });
 });
 
