@@ -5,4 +5,5 @@ export interface PlainElementProblem {
 }
 
 /** See plainElements.js; in Playwright: `await page.evaluate(plainElementProblems)`. */
-export function plainElementProblems(root?: Document): PlainElementProblem[];
+// `void` so that `page.evaluate(plainElementProblems)`, with no argument, type-checks.
+export function plainElementProblems(root?: Document | void): PlainElementProblem[];

@@ -17,14 +17,14 @@ test("names a bare page: no heading and browser-default controls", async ({ page
 });
 
 test("a dark colour scheme does not hide a default control", async ({ page }) => {
-  await page.setContent(html(`${HEADING}<button>Go</button><input type="checkbox" aria-label="x">`, ":root { color-scheme: dark; }"));
+  await page.setContent(html(`${HEADING}<button>Go</button><input aria-label="x">`, ":root { color-scheme: dark; }"));
   expect(await rules(page)).toEqual(["plain-control", "plain-control"]);
 });
 
 test("styled controls, a hidden one and an excused one pass", async ({ page }) => {
-  const body = `${HEADING}<button class="a">Go</button><input type="checkbox" class="b" aria-label="x"><button hidden>No</button>
+  const body = `${HEADING}<button class="a">Go</button><input type="checkbox" aria-label="x"><button hidden>No</button>
     <div data-ui-plain="a third-party widget"><button>Theirs</button></div>`;
-  await page.setContent(html(body, ".a { border: 0; border-radius: 6px; } .b { accent-color: rgb(200 100 0); }"));
+  await page.setContent(html(body, ".a { border: 0; border-radius: 6px; }"));
   expect(await rules(page)).toEqual([]);
 });
 

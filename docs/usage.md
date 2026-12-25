@@ -267,7 +267,7 @@ console.log(`plain elements on ${page.url()}: ${String(problems.length)}`, probl
 
 | Rule | Named when |
 | --- | --- |
-| `plain-control` | a button, field, select or text area looks exactly like the browser's default |
+| `plain-control` | a button, field, select or text area looks exactly like the browser's default (checkboxes and radio buttons are not looked at) |
 | `no-heading` | no visible `h1` |
 | `no-description` | no text under the `h1` that says what the page is for |
 | `many-primary` | more than one main action on the page or in one dialog |

@@ -70,7 +70,8 @@ export function plainElementProblems(root = document) {
     return LOOK.every((name, index) => own.getPropertyValue(name) === base[index]);
   };
   if (blank !== null) {
-    for (const control of shown("button, input:not([type='hidden']), select, textarea")) {
+    // A native checkbox or radio button is a finished control: the kit's own tables and panels use them as they are.
+    for (const control of shown("button, input:not([type='hidden'], [type='checkbox'], [type='radio']), select, textarea")) {
       if (isPlain(control)) report("plain-control", control);
     }
   }
