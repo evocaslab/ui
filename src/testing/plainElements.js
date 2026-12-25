@@ -9,6 +9,7 @@
  * - `plain-control`: a button, field, select or text area that looks exactly like the browser's default.
  * - `no-heading`: no visible main heading (`h1`).
  * - `no-description`: a main heading with no text under it that says what the page is for.
+ * - `many-headings`: a second main heading outside a dialog.
  * - `many-primary`: more than one main action on the page (or inside one dialog).
  * - `hand-made`: a dialog, table, tab list, menu, tooltip, switch or alert that neither the kit nor Vuetify drew.
  *
@@ -86,8 +87,12 @@ export function plainElementProblems(root = document) {
       (heading.getAttribute("aria-describedby") ?? "") !== "" ||
       heading.nextElementSibling?.localName === "p" ||
       (heading.parentElement !== root.body && (heading.parentElement?.querySelector(":scope > p") ?? null) !== null) ||
-      root.querySelector(".ui-page__subtitle, [data-ui-description]") !== null;
+      [...((heading.closest("header") ?? heading.parentElement)?.querySelectorAll(".ui-page__subtitle, [data-ui-description]") ?? [])].some(visible);
     if (!described) report("no-description", heading);
+  }
+  // A page template brings its own `h1`; a shell title that stays one too gives the page two.
+  for (const extra of headings.slice(1)) {
+    if (extra.closest("dialog, [role='dialog'], [role='alertdialog']") === null) report("many-headings", extra);
   }
 
   const seen = new Set();
