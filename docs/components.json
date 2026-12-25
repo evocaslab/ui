@@ -7263,7 +7263,7 @@
     },
     {
       "name": "UiRowActions",
-      "purpose": "One action on a list row. `tooltip` names the target (\"Edit profile X\"); it is the accessible name of the inline button. With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is a meaning (`\"edit\"`) or an SVG path (24x24 viewBox) shown before the label.",
+      "purpose": "One action on a list row. `tooltip` is the hover text, and the accessible name only if it contains the label (WCAG 2.5.3). With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is a meaning (`\"edit\"`) or an SVG path (24x24 viewBox) shown before the label.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [

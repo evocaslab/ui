@@ -8,6 +8,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiRowActions`: a tooltip that does not contain the button's label no longer replaces it as the accessible name; it
+  is the hover text and description.
 - `usePins`: after a failed first read, `toggle` returns false and writes nothing, so the stored pins are not replaced.
 - List export: ticked rows on a list that cannot page no longer start a server job for every match; the dialog reports
   a failed export instead.

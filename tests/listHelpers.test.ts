@@ -321,6 +321,17 @@ describe("UiRowActions", () => {
     expect(busy.find("button").attributes("disabled")).toBeDefined();
   });
 
+  it("keeps the label as the name when the tooltip does not contain it, and describes by the tooltip", async () => {
+    const send = { key: "send", label: "Send again", tooltip: "No e-mail address", run };
+    const help = { key: "help", label: "Help", tooltip: "Read the guide", href: "/help" };
+    const w = mountAttached(UiRowActions, { props: { actions: [send, help] }, global });
+    for (const [selector, action] of [["button", send], ["a", help]] as const) {
+      expect(w.find(selector).attributes("aria-label")).toBe(action.label);
+      expect(w.find(selector).attributes("title")).toBe(action.tooltip);
+    }
+    expect((await axe.run(w.element, axeOptions)).violations).toEqual([]);
+  });
+
   it("shows a destructive action, a link too, in the danger colour inline", () => {
     const w = mountAttached(
       UiRowActions,
