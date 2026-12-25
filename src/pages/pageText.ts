@@ -62,6 +62,10 @@ export interface PageConfig {
 /** `app.provide(uiPageConfigKey, { text: { retry: "Спробувати ще" } })` translates the page header and templates. */
 export const uiPageConfigKey: InjectionKey<PageConfig> = Symbol("uiPageConfig");
 
+/** Each string is read when used, so a reactive config or `text` changes the language of mounted pages. */
 export function usePageText(): PageText {
-  return { ...DEFAULT_PAGE_TEXT, ...inject(uiPageConfigKey, {}).text };
+  const config = inject(uiPageConfigKey, {});
+  return new Proxy(DEFAULT_PAGE_TEXT, {
+    get: (defaults, key: keyof PageText) => config.text?.[key] ?? defaults[key],
+  });
 }
