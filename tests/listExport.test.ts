@@ -185,6 +185,7 @@ describe("inline export (path 1)", () => {
   });
 
   it("never turns ticked rows into a server job for everything when the list cannot page", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { adapter } = fakeAdapter(50_000);
     const { wrapper, list } = await setup({ options: { exportAdapter: adapter, exportStore: memoryStore() } });
     list.selection.toggle("2");
@@ -192,6 +193,10 @@ describe("inline export (path 1)", () => {
     await flushPromises();
     expect(adapter.start).not.toHaveBeenCalled();
     expect(wrapper.find("[data-export-error]").text()).toBe("The export failed.");
+    expect(wrapper.find('[data-export-action="retry"]').exists()).toBe(false);
+    expect(wrapper.find('[data-export-action="close"]').exists()).toBe(true);
+    expect(logged).toHaveBeenCalledWith("[ui] list export failed:", expect.any(Error));
+    logged.mockRestore();
   });
 
   it("reports a failed page with Retry, keeping a technical message off the screen", async () => {

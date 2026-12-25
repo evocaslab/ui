@@ -29,7 +29,7 @@ export type ExportRun =
   | { kind: "downloaded"; rows: number }
   | { kind: "job"; jobId: string }
   | { kind: "cancelled" }
-  | { kind: "failed"; error: string };
+  | { kind: "failed"; error: string; final?: boolean };
 
 export interface ListExport {
   /** The export of the open dialog; null before the first click and after `close`. */
@@ -266,7 +266,8 @@ async function routeStep<R>(engine: Engine<R>, step: Step<R>, limit: number | un
     await inlineStep(engine, step);
   } else if (byIds && context.adapter !== undefined) {
     // A server job takes a query, not ids: it would export every match instead of the ticked rows.
-    run.value = { kind: "failed", error: "" };
+    logTechnical(new Error("ticked rows need a list that can page"), "list export failed");
+    run.value = { kind: "failed", error: "", final: true };
   } else if (context.adapter === undefined ||(target?.mode === "matching" && target.excluded.length > 0)) {
     // A server job takes a query, not "all but these ids": such a selection is limited to what the browser builds.
     run.value = { kind: "over-limit", count: wanted, limit: engine.inlineLimit };

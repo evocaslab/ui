@@ -115,6 +115,8 @@ export interface AuditLog {
   hasMore: ComputedRef<boolean>;
   /** True while `loadMore` runs. */
   loadingMore: Ref<boolean>;
+  /** True while the newest page loads again; `loadMore` does nothing then. */
+  reloading: Ref<boolean>;
   /** Load from the newest entry again, keeping the filters. */
   reload: () => Promise<void>;
   /** Set when the last fetch was refused (see `classifyError`); the rows are empty then. */
@@ -328,6 +330,7 @@ export function useAuditLog(adapter: AuditLogAdapter, options: AuditLogOptions =
     loadMore: pages.loadMore,
     hasMore: computed(() => pages.next.value !== null),
     loadingMore: pages.loadingMore,
+    reloading: pages.loading,
     reload: pages.reload,
     ...labels,
     href: (entry) => adapter.itemHref?.(entry.entity.type, entry.entity.id),

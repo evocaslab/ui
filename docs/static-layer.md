@@ -149,7 +149,8 @@ on the plot (Left and Right along a series, Up and Down between series, Home, En
 and on a time axis drag-to-zoom, `+` and `-`, Shift + arrows to pan, and Zoom in and out buttons. Attributes of
 `<ui-chart>`: `data-height` (default 320), `data-zoom-in`, `data-zoom-out` and `data-plot-label` for translated texts.
 `spec` and `rows` follow `src/chart/chartSpec.schema.json`; the server draws with the same core (`chart/core`, or a
-port tested against `src/chart/fixtures/`), so the first paint equals the enhanced one. `demo/static-layer.html` holds a
+port tested against `src/chart/fixtures/`), so the first paint equals the enhanced one. Bars on a time axis are as wide
+as the smallest step between two x values, so round the times to the period (day, month) before drawing them. `demo/static-layer.html` holds a
 working page.
 
 More on `<ui-chart>` (all optional, all by attribute or markup, no script of your own):

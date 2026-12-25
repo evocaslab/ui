@@ -25,6 +25,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `exportPanelValue`: `variables` holds both the light and the dark colours whatever the chosen mode.
 - `UiDateTimeField`: clearing the value from outside also clears the two parts.
 - `fromMilli`: a value between -1 and 0 keeps its minus sign.
+- `usePins`: a `toggle` after a failed first read reads the pins again; once a read succeeds, pinning works.
+- Charts: panning a zoomed bar chart at its edge no longer widens the range.
+- Saved views: a changed "Search in" field counts as away from the default, so "Reset to default" is offered.
+- List export: when a retry cannot succeed the dialog offers only Close.
+- `UiAuditLog`: "Load older entries" is marked busy and disabled while the list loads again (`reloading` in
+  `useAuditLog`).
+- Ports of the chart renderer: blank cells and the bar positions on number and time axes changed; check the port
+  against `src/chart/fixtures/`, the new `time-bars` one included.
 
 ## [0.79.0] - 2026-12-25
 

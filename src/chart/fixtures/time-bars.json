@@ -1,0 +1,15 @@
+{
+  "spec": {
+    "kind": "bar",
+    "title": "Builds per day",
+    "summary": "Builds per day; one day has no count.",
+    "x": { "field": "day", "label": "Day", "type": "time" },
+    "y": { "field": "builds", "label": "Builds" }
+  },
+  "rows": [
+    { "day": "2026-11-02", "builds": 4 },
+    { "day": "2026-11-03", "builds": 9 },
+    { "day": "2026-11-04", "builds": "" },
+    { "day": "2026-11-05", "builds": 7 }
+  ]
+}

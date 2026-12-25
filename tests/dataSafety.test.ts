@@ -20,6 +20,19 @@ describe("pins after a failed first read", () => {
     expect(write).not.toHaveBeenCalled();
     expect(pins.error.value).not.toBeNull();
   });
+
+  it("reads again on the next toggle, and pins once a read succeeds", async () => {
+    const read = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue([{ location: "users" }]);
+    const write = vi.fn();
+    const pins = usePins({ read, write });
+    await flushPromises();
+    expect(pins.toggle("orders")).toBe(false);
+    await flushPromises();
+    expect(pins.error.value).toBeNull();
+    expect(pins.toggle("orders")).toBe(true);
+    await flushPromises();
+    expect(write).toHaveBeenCalledWith([{ location: "users" }, { location: "orders" }], undefined);
+  });
 });
 
 describe("fromMilli", () => {

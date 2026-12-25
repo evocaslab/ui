@@ -78,6 +78,14 @@ describe("search in a field", () => {
     expect(list.query.qIn).toBe("email");
   });
 
+  it("counts as away from the default, so Reset is offered", async () => {
+    const sorted = defineList<Row>({ ...definition, id: "test.searchin.sorted", defaultSort: { key: "name", dir: "asc" } });
+    const { list } = await setup("/", {}, sorted);
+    expect(list.canResetToDefault.value).toBe(false);
+    list.query.qIn = "email";
+    expect(list.canResetToDefault.value).toBe(true);
+  });
+
   it("the select sets the field and the URL, without axe violations", async () => {
     const { wrapper, list, router } = await setup("/?q=ann");
     const select = wrapper.get("select[data-search-in]");

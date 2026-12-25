@@ -107,8 +107,8 @@ function sharedViewFrom<R>(url: Record<string, unknown>, context: SharedContext<
 }
 
 function sameView(a: ListQuery, b: ListQuery): boolean {
-  return JSON.stringify([a.q, a.sort, a.then ?? [], a.filters, a.exclude ?? {}]) ===
-    JSON.stringify([b.q, b.sort, b.then ?? [], b.filters, b.exclude ?? {}]);
+  return JSON.stringify([a.q, a.qIn ?? null, a.sort, a.then ?? [], a.filters, a.exclude ?? {}]) ===
+    JSON.stringify([b.q, b.qIn ?? null, b.sort, b.then ?? [], b.filters, b.exclude ?? {}]);
 }
 
 /** Filters a view never holds keep their current value when a view is applied. */

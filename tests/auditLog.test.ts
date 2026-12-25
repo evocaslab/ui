@@ -256,6 +256,22 @@ describe("UiAuditLog paging", () => {
     expect(requests.map((request) => request.cursor)).toEqual([null, null]);
   });
 
+  it("marks Load more busy and disabled while the list loads again", async () => {
+    const pending: ((page: AuditLogPage) => void)[] = [];
+    const fetch: Fetch = () =>
+      new Promise((resolve) => {
+        pending.push(resolve);
+      });
+    const { wrapper, log } = await setup(fetch);
+    pending.shift()?.(pageOf(entries.slice(0, 1), "old"));
+    await flushPromises();
+    expect(wrapper.get(".ui-audit__loadmore").attributes("aria-disabled")).toBeUndefined();
+    log.list.setFilter("actor", ["u2"]);
+    await flushPromises();
+    expect(wrapper.get(".ui-audit__loadmore").attributes("aria-disabled")).toBe("true");
+    expect(wrapper.get(".ui-audit__loadmore").attributes("aria-busy")).toBe("true");
+  });
+
   it("can load older entries of a new query while an older page is still on its way", async () => {
     const pending: ((page: AuditLogPage) => void)[] = [];
     const fetch: Fetch = () =>

@@ -733,10 +733,9 @@
     }
 
     function pan(direction) {
-      var shown = result.xShown;
-      if (!shown || !xRange) return;
-      var move = (shown[1] - shown[0]) * 0.25 * direction;
-      setRange(shown[0] + move, shown[1] + move);
+      if (!xRange) return;
+      var move = (xRange[1] - xRange[0]) * 0.25 * direction;
+      setRange(xRange[0] + move, xRange[1] + move);
     }
 
     function step(dx, dy) {
