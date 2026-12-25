@@ -17,7 +17,7 @@ import {
   useCommandPaletteKeys,
   useCommands,
 } from "../src";
-import type { Command, CommandRecents } from "../src";
+import type { Command, CommandProvider, CommandRecents } from "../src";
 import { axeOptions, cleanup, dialogAxeContext, mountAttached, vuetify } from "./helpers";
 
 afterEach(() => {
@@ -284,6 +284,69 @@ describe("UiCommandPalette registry features", () => {
     await flushPromises();
     expect(options()).toContain("Order 42");
     expect(status()).toContain("1");
+  });
+
+  it("aborts the old provider and runs the new one when provider changes while open", async () => {
+    const firstSignals: AbortSignal[] = [];
+    const firstResolvers: ((items: Command[]) => void)[] = [];
+    const firstProvider: CommandProvider = (_query, signal) => {
+      firstSignals.push(signal);
+      return new Promise((resolve) => {
+        firstResolvers.push(resolve);
+      });
+    };
+    const secondSignals: AbortSignal[] = [];
+    const secondResolvers: ((items: Command[]) => void)[] = [];
+    const secondProvider: CommandProvider = (_query, signal) => {
+      secondSignals.push(signal);
+      return new Promise((resolve) => {
+        secondResolvers.push(resolve);
+      });
+    };
+    const open = ref(false);
+    const provider = ref<CommandProvider | undefined>(firstProvider);
+    mountAttached(
+      defineComponent({
+        setup: () => () =>
+          h(UiCommandPalette, {
+            modelValue: open.value,
+            commands: sample(),
+            provider: provider.value,
+            "onUpdate:modelValue": (v: boolean) => (open.value = v),
+          }),
+      }),
+      { global: { plugins: [vuetify()] } },
+    );
+    open.value = true;
+    await flushPromises();
+    const status = (): string | undefined => document.querySelector(".ui-palette__status")?.textContent?.trim();
+    await type("open");
+    expect(firstSignals).toHaveLength(1);
+    expect(firstSignals[0]?.aborted).toBe(false);
+    expect(status()).toBe(DEFAULT_SHELL_TEXT.busy);
+
+    provider.value = secondProvider;
+    await nextTick();
+    expect(firstSignals[0]?.aborted).toBe(true);
+    expect(secondSignals).toHaveLength(1);
+    expect(secondSignals[0]?.aborted).toBe(false);
+    expect(status()).toBe(DEFAULT_SHELL_TEXT.busy);
+
+    // Late answer from the replaced provider is ignored.
+    firstResolvers[0]?.([{ id: "old", label: "Old provider item", run: noop }]);
+    await flushPromises();
+    expect(options()).not.toContain("Old provider item");
+
+    // New provider answer appears.
+    secondResolvers[0]?.([{ id: "new", label: "New provider item", run: noop }]);
+    await flushPromises();
+    expect(options()).toContain("New provider item");
+
+    // Clearing provider removes its results immediately.
+    provider.value = undefined;
+    await nextTick();
+    expect(options()).toEqual(["Open reports", "Open settings"]);
+    expect(status()).toContain("2");
   });
 
   it("hides a command whose `when` is false and shows it when the state changes", async () => {

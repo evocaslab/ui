@@ -155,6 +155,12 @@ watch(query, (value) => {
   }
 });
 watch(
+  () => props.provider,
+  () => {
+    runProvider(query.value);
+  },
+);
+watch(
   open,
   (isOpen) => {
     if (!isOpen) {
