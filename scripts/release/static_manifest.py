@@ -29,6 +29,7 @@ FILES = (
     "chart.css",
     "parts.js",
     "parts.css",
+    "pages.css",
     "tokens.css",
     "layout.css",
     "code.css",

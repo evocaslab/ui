@@ -8,6 +8,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Page templates that look ready: `UiPageReading` (a lesson or guide: text at a readable measure, contents list, previous
+  and next) and `UiPageBlock` (a titled card with rows or facts); `hero` and the `highlight` slot make
+  `UiPageDashboard` a home page. Copyable examples for home, list, detail, form and reading.
+- `UiPageHeader` and every page template: `action`, the page's one main action (a button that emits `action`, or a link
+  with `to`), and the `meta` slot under the subtitle. An empty page shows the action in its empty state.
+- `static/pages.css`: the home and reading pages as plain HTML and CSS, without Vue or script (docs/static-layer.md).
+- Icons `forward` and `empty`; `PageText` has `previous` and `next`.
 - `brandPlugin` of `@evocaslab/ui/vite`: `import brand from "virtual:ui-brand"; app.use(brand)` gives an app its
   Brandforge kit's colours, fonts and logo at once. Types: `@evocaslab/ui/vite/client`.
 - `useList` / `UiListPaging`: cursor paging without `total` via optional `ListSource.total` and `hasMore` (always
@@ -22,6 +29,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - Page templates (`PageStatus`, `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`): `"forbidden"` status
   with `#forbidden` slot and `forbidden` / `forbiddenBody` in `PageText` and `PAGE_TEXT_UK`.
 - `UiPageForm`: `savingLabel`, `novalidate` and `formLabel` props, and Ctrl+Enter / Cmd+Enter submit from any field.
+
+### Changed
+
+- Page templates: larger title, a muted subtitle, states with an icon and a primary retry, a loading placeholder in the
+  shape of the page, and a quiet one-row toolbar for `UiPageList` with `compact`.
+  __Migration__: a form page is now at most 48rem wide with 1rem between fields; set `--ui-page-form-width: none` for the
+  old width. An app that fills all of `PageText` itself adds `previous` and `next`.
 
 ### Fixed
 

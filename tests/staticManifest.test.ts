@@ -14,7 +14,7 @@ interface Manifest {
 const manifest = JSON.parse(readFileSync(resolve(dir, "manifest.json"), "utf8")) as Manifest;
 
 describe("static manifest", () => {
-  it("names the fifteen static files", () => {
+  it("names the sixteen static files", () => {
     expect(Object.keys(manifest.files).sort()).toEqual([
       "appearance.css",
       "appearance.js",
@@ -26,6 +26,7 @@ describe("static manifest", () => {
       "language-picker.css",
       "language-picker.js",
       "layout.css",
+      "pages.css",
       "parts.css",
       "parts.js",
       "tokens.css",

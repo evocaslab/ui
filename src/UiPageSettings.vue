@@ -19,7 +19,7 @@ import { usePageText } from "./pages/pageText";
  * Never combine with: `dirty` and `UiSettingsCard` saving on the same page: one saving rule per page (cards that save themselves, or the `dirty` bar for the whole page).
  */
 const props = defineProps<PageHeaderProps & { status: Exclude<PageDetailStatus, "gone">; sections: readonly PageSection[]; error?: string | undefined; name?: string | undefined; dirty?: boolean }>();
-const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: []; save: []; discard: [] }>();
+const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: []; action: []; save: []; discard: [] }>();
 const text = usePageText();
 const base = useId();
 const slots = useSlots();
@@ -39,7 +39,7 @@ function go(event: MouseEvent, id: string): void {
 </script>
 
 <template>
-  <PageFrame v-bind="frame" @navigate="emit('navigate', $event)" @retry="emit('retry')">
+  <PageFrame v-bind="frame" @navigate="emit('navigate', $event)" @retry="emit('retry')" @action="emit('action')">
     <template v-for="slot in passed" :key="slot" #[slot]="scope"><slot :name="slot" v-bind="scope ?? {}" /></template>
     <div class="ui-page__settings">
       <nav class="ui-page__sections" :aria-label="text.sections">

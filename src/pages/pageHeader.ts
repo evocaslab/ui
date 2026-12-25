@@ -16,11 +16,22 @@ export interface PageHelp {
   label?: string;
 }
 
+/**
+ * The page's one main action, drawn as the primary button. With `to` it is a link that emits `navigate` (like a crumb),
+ * without it a button that emits `action`.
+ */
+export interface PageAction extends PageCrumb {
+  /** A meaning such as `"add"` or an SVG path. */
+  icon?: string;
+}
+
 /** The props the header and every page template share. */
 export interface PageHeaderProps {
   title: string;
   subtitle?: string | undefined;
   crumbs?: readonly PageCrumb[] | undefined;
+  /** The one main action, beside the title (under it on a phone); an empty page shows it in the empty state instead. */
+  action?: PageAction | undefined;
   help?: PageHelp | undefined;
   /** Remembers that the user closed this page's help (versioned `localStorage` key `ui.pagehelp.v1.<helpKey>`). */
   helpKey?: string | undefined;
@@ -29,6 +40,11 @@ export interface PageHeaderProps {
 /** What a template shows instead of its content. `gone` is for a detail page whose record does not exist; `forbidden` means access is denied. */
 export type PageStatus = "loading" | "ready" | "empty" | "error" | "forbidden";
 export type PageDetailStatus = PageStatus | "gone";
+
+/** A click the page handles itself: the main button with no modifier key, not already handled. */
+export function isPlainClick(event: MouseEvent): boolean {
+  return !(event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+}
 
 const PREFIX = "ui.pagehelp.v1.";
 

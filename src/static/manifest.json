@@ -37,8 +37,12 @@
       "bytes": 5615
     },
     "parts.css": {
-      "sha256": "6b17977586adff71b222be397e556abaf2d5df0367d05e79fecc37194e12919c",
-      "bytes": 4349
+      "sha256": "0811670fc365254ba47283bb94d164e3ecf6c4bfd84706d8f0fe10343e4576a7",
+      "bytes": 4372
+    },
+    "pages.css": {
+      "sha256": "782e3e1fe0831e650ab11cbb859f98e6ddb0ba1cef945b1160ba53f7c611ee8d",
+      "bytes": 19610
     },
     "tokens.css": {
       "sha256": "fec8d0af4aa9b0e1c79cc3d11f46a7770eb692199b8d544c125dac12f5ae5b4f",

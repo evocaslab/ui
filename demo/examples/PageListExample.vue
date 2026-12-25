@@ -31,11 +31,21 @@ const list = useClientList(
     rowActions: [{ key: "archive", label: "Archive", run: (site) => (opened.value = `Archived ${site.name}`) }],
   }),
   sites,
-  { refresh: () => undefined },
 );
 </script>
 
 <template>
-  <UiPageList title="Sites" :list="list" add-label="New site" @row-click="opened = `Opened ${$event.name}`" @add="opened = 'New site'" />
+  <!-- `action` is the page's main button; `add-label` offers the same in the list's empty state, and the header's then steps back. -->
+  <UiPageList
+    title="Sites"
+    subtitle="The places your team looks after."
+    :list="list"
+    :action="{ label: 'New site', icon: 'add' }"
+    add-label="New site"
+    compact
+    @action="opened = 'New site'"
+    @add="opened = 'New site'"
+    @row-click="opened = `Opened ${$event.name}`"
+  />
   <p role="status">{{ opened }}</p>
 </template>

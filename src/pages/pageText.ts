@@ -17,6 +17,8 @@ export interface PageText {
   goneBody: string;
   busy: string;
   sections: string;
+  previous: string;
+  next: string;
   save: string;
   saving: string;
   saved: string;
@@ -42,6 +44,8 @@ export const DEFAULT_PAGE_TEXT: PageText = {
   goneBody: "It may have been deleted or moved, or the link is wrong.",
   busy: "Working",
   sections: "On this page",
+  previous: "Previous",
+  next: "Next",
   save: "Save",
   saving: "Saving",
   saved: "Saved",

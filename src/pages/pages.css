@@ -1,44 +1,46 @@
-.ui-page { display: flex; flex-direction: column; gap: 1rem; }
-.ui-page__header { display: flex; flex-direction: column; gap: 0.5rem; }
-.ui-page__crumbs { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem; font-size: 0.875rem; }
-.ui-page__crumbs li + li::before { content: "/"; margin-inline-end: 0.25rem; opacity: 0.6; }
-.ui-page__crumbs a { color: inherit; display: inline-flex; align-items: center; min-height: 24px; }
-.ui-page__crumbs a:focus-visible, .ui-page__help-btn:focus-visible, .ui-page__sections a:focus-visible, .ui-page__help-panel a:focus-visible {
-  outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px);
-}
-.ui-page__titlebar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
-.ui-page__icon { display: inline-flex; align-items: center; font-size: 1.5rem; }
-.ui-page__title { margin: 0; font-size: 1.5rem; line-height: 1.3; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.ui-page__subtitle { margin: 0; opacity: 0.8; }
-.ui-page__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+/* The page templates. Their look is src/static/pages.css (cards and badges: src/static/parts.css), which pages without
+   Vue link too; this file adds what only the Vue templates have: help, list toolbar, form and settings. */
+@import "../static/parts.css";
+@import "../static/pages.css";
+.ui-page__help-btn:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-page__help-btn {
   min-height: 44px; padding: 0 0.75rem; font: inherit; color: inherit; cursor: pointer; background: transparent;
-  border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 4px;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--ui-button-radius, 6px);
 }
-.ui-page__help-panel { padding: 0.75rem; border-radius: 6px; background: color-mix(in srgb, currentColor 7%, transparent); }
+.ui-page__help-panel { padding: 0.75rem 1rem; border-radius: var(--ui-card-radius, 8px); background: color-mix(in srgb, currentColor 7%, transparent); }
 .ui-page__help-panel p { margin: 0 0 0.5rem; }
 .ui-page__help-panel :last-child { margin-block-end: 0; }
 .ui-page__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 /* The list page's toolbar and its refresh button: side by side, the button under it on a narrow screen. */
 .ui-page__listbar { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem; }
 .ui-page__listbar > :first-child { flex: 1 1 20rem; min-width: 0; }
-.ui-page__body { display: block; min-width: 0; }
-.ui-page__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-@media (min-width: 768px) { .ui-page__layout--aside { grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem); } }
-.ui-page__form { display: block; }
-.ui-page__fields { margin: 0; padding: 0; border: 0; min-width: 0; }
+/* The compact toolbar of a list page is one quiet row (search, View, export) without the group boxes; the table sits on
+   the same surface as the other blocks. */
+.ui-page__listbar .ui-toolbar:has(.ui-toolbar__compact) { align-items: center; }
+.ui-page__listbar .ui-toolbar:has(.ui-toolbar__compact) .ui-toolbar__group { padding: 0; border: 0; background: none; }
+.ui-page__listbar .ui-toolbar:has(.ui-toolbar__compact) .ui-toolbar__title { display: none; }
+.ui-page__body > .ui-list :is(.ui-list__scroll, .ui-list__hscroll) { border: 1px solid var(--ui-page-line); border-radius: var(--ui-card-radius, 8px); background: var(--ui-surface, transparent); }
+.ui-page__body > .ui-list :is(.ui-list__scroll, .ui-list__hscroll) :is(th, td):first-child { padding-inline-start: 1rem; }
+.ui-page__body > .ui-list :is(.ui-list__scroll, .ui-list__hscroll) :is(th, td):last-child { padding-inline-end: 1rem; }
+.ui-page__body > .ui-list :is(.ui-list__scroll, .ui-list__hscroll) td:last-child:has(> .ui-rowactions, > .ui-list__btn) { text-align: end; }
+.ui-page__body > .ui-list .ui-list__scroll :is(thead th, [data-stick]) { background: var(--ui-surface, Canvas); }
+.ui-page__body > .ui-list :is(.ui-list__scroll, .ui-list__hscroll) tbody > tr:last-child > td { border-block-end: 0; }
+.ui-page__body > .ui-list .ui-list__card { background: var(--ui-surface, transparent); }
+.ui-page__form { display: block; max-width: var(--ui-page-form-width, 48rem); }
+.ui-page__fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+/* Two short fields side by side, one under the other on a phone. */
+.ui-page__pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 1rem; align-items: start; }
 .ui-page__actionbar {
-  position: sticky; inset-block-end: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem;
-  padding: 0.75rem 0; margin-block-start: 1rem; background: var(--ui-page-actionbar-bg, var(--ui-surface, Canvas)); color: var(--ui-page-actionbar-color, var(--ui-ink, CanvasText));
-  border-block-start: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  position: sticky; inset-block-end: 0.5rem; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem;
+  padding: 0.75rem 1rem; margin-block-start: 1rem; background: var(--ui-page-actionbar-bg, var(--ui-surface, Canvas)); color: var(--ui-page-actionbar-color, var(--ui-ink, CanvasText));
+  border: 1px solid var(--ui-page-line); border-radius: var(--ui-card-radius, 8px);
 }
-.ui-page__unsaved { margin-inline-end: auto; }
+.ui-page__unsaved { margin-inline-end: auto; color: var(--ui-muted, inherit); font-size: 0.875rem; }
 .ui-page__save-error { margin: 0.75rem 0 0; color: var(--ui-field-error, var(--ui-danger, #b3261e)); overflow-wrap: anywhere; }
-.ui-page__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.75rem; }
 .ui-page__settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 @media (min-width: 768px) { .ui-page__settings { grid-template-columns: 16rem minmax(0, 1fr); align-items: start; } }
 .ui-page__sections ul { margin: 0; padding: 0; list-style: none; }
-.ui-page__sections a { display: flex; align-items: center; min-height: 44px; padding: 0.5rem 0.75rem; box-sizing: border-box; overflow-wrap: anywhere; color: inherit; text-decoration: none; border-radius: 6px; }
+.ui-page__sections a { display: flex; align-items: center; min-height: 44px; padding: 0.5rem 0.75rem; box-sizing: border-box; overflow-wrap: anywhere; color: inherit; text-decoration: none; border-radius: var(--ui-control-radius, 6px); }
 .ui-page__cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 @media (min-width: 1000px) { .ui-page__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ui-settings-card { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; box-sizing: border-box; --ui-card-padding: 1rem; padding: var(--ui-card-padding); border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: var(--ui-card-radius, 8px); }
@@ -57,6 +59,3 @@
 .ui-page__section:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-page__section-title { margin: 0 0 0.25rem; font-size: 1.15rem; }
 .ui-page__section-note { margin: 0 0 0.75rem; font-size: 0.875rem; color: var(--ui-muted, color-mix(in srgb, currentColor 80%, Canvas)); }
-.ui-page__state { padding: 1.5rem; text-align: center; }
-.ui-page__state-title { margin: 0 0 0.5rem; font-weight: 600; }
-.ui-page__footer { margin-block-start: auto; padding-block: 0.75rem; font-size: 0.875rem; border-block-start: 1px solid color-mix(in srgb, currentColor 20%, transparent); }

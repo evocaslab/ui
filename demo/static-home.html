@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Bike care for beginners</title>
+    <link rel="stylesheet" href="../src/static/tokens.css" />
+    <link rel="stylesheet" href="../src/static/parts.css" />
+    <link rel="stylesheet" href="../src/static/pages.css" />
+    <!-- A brand kit: its tokens.css, then @evocaslab/ui/brand.css, last. -->
+  </head>
+  <body class="ui-site">
+    <a class="ui-site__skip" href="#main">Skip to the content</a>
+    <header class="ui-site__bar">
+      <a class="ui-site__brand" href="static-home.html">Bike care</a>
+      <nav class="ui-site__nav" aria-label="Main">
+        <a href="static-home.html" aria-current="page">Lessons</a>
+        <a href="static-reading.html">Brakes</a>
+      </nav>
+    </header>
+    <main id="main" class="ui-site__main">
+      <div class="ui-page">
+        <div class="ui-page__hero ui-page__hero--split">
+          <header class="ui-page__header">
+            <div class="ui-page__titlebar">
+              <div class="ui-page__heading">
+                <h1 class="ui-page__title">Look after your own bike</h1>
+                <p class="ui-page__subtitle">Three short lessons for people who have never held a spanner. Each one ends with a bike that rides better.</p>
+              </div>
+              <div class="ui-page__actions">
+                <a class="ui-action ui-action--primary ui-page__mainaction" href="static-reading.html">Start with the brakes</a>
+              </div>
+            </div>
+          </header>
+          <section class="ui-card ui-page__block" aria-labelledby="need">
+            <div class="ui-page__block-head"><h2 id="need" class="ui-page__block-title">What you need</h2></div>
+            <dl class="ui-page__facts">
+              <div><dt>Time</dt><dd>15 minutes a lesson</dd></div>
+              <div><dt>Tools</dt><dd>A pump and two hex keys</dd></div>
+              <div><dt>Bike</dt><dd>Any with rim brakes</dd></div>
+            </dl>
+          </section>
+        </div>
+        <section class="ui-card ui-page__block" aria-labelledby="lessons">
+          <div class="ui-page__block-head">
+            <h2 id="lessons" class="ui-page__block-title">Lessons</h2>
+            <p class="ui-page__block-note">Take them in order, or open the one your bike needs today.</p>
+          </div>
+          <ol class="ui-page__rows">
+            <li>
+              <a class="ui-page__row" href="static-reading.html">
+                <span class="ui-page__row-text"><span class="ui-page__row-title">Check your brakes before a ride</span><span class="ui-page__row-note">Three checks without tools</span></span>
+                <span class="ui-page__row-end">2 min</span>
+              </a>
+            </li>
+            <li>
+              <a class="ui-page__row" href="static-reading.html">
+                <span class="ui-page__row-text"><span class="ui-page__row-title">Change the brake pads</span><span class="ui-page__row-note">One hex key, both wheels</span></span>
+                <span class="ui-page__row-end">15 min</span>
+              </a>
+            </li>
+            <li>
+              <a class="ui-page__row" href="static-reading.html">
+                <span class="ui-page__row-text"><span class="ui-page__row-title">Clean and oil the chain</span><span class="ui-page__row-note">A rag, chain oil and old clothes</span></span>
+                <span class="ui-page__row-end">10 min</span>
+              </a>
+            </li>
+          </ol>
+        </section>
+      </div>
+    </main>
+    <footer class="ui-site__foot">Bike care, a sample site of the page templates</footer>
+  </body>
+</html>

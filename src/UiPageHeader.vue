@@ -2,8 +2,9 @@
 import { ref, useId } from "vue";
 
 import "./pages/pages.css";
-import { isHelpClosed, rememberHelpClosed } from "./pages/pageHeader";
+import { isHelpClosed, isPlainClick, rememberHelpClosed } from "./pages/pageHeader";
 import type { PageCrumb, PageHeaderProps } from "./pages/pageHeader";
+import PageMainAction from "./pages/PageMainAction.vue";
 import { usePageText } from "./pages/pageText";
 
 /**
@@ -13,10 +14,12 @@ import { usePageText } from "./pages/pageText";
  * swaps in the router's own link. `help` adds a button (`aria-expanded`, `aria-controls`) that toggles a panel with a
  * summary and an optional docs link; with `helpKey` a closed panel stays closed on the next visit. The title is the
  * page's only `h1`; set the tab title with `usePageTitle`. The `icon` slot puts a decorative icon (hidden from
- * assistive tech) before the title.
+ * assistive tech) before the title and the `meta` slot a quiet line under the subtitle (a state badge, a date).
+ * `action` is the page's one main action, drawn as the primary button before the `actions` slot: with `to` a link
+ * that emits `navigate`, else a button that emits `action`.
  */
 const props = defineProps<PageHeaderProps>();
-const emit = defineEmits<{ navigate: [crumb: PageCrumb] }>();
+const emit = defineEmits<{ navigate: [crumb: PageCrumb]; action: [] }>();
 const text = usePageText();
 const panelId = useId();
 const open = ref(props.help !== undefined && (props.helpKey === undefined || !isHelpClosed(props.helpKey)));
@@ -27,7 +30,7 @@ function toggle(): void {
 }
 
 function onClick(event: MouseEvent, crumb: PageCrumb): void {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (!isPlainClick(event)) return;
   event.preventDefault();
   emit("navigate", crumb);
 }
@@ -46,9 +49,16 @@ function onClick(event: MouseEvent, crumb: PageCrumb): void {
       </ol>
     </nav>
     <div class="ui-page__titlebar">
-      <span v-if="$slots.icon !== undefined" class="ui-page__icon" aria-hidden="true"><slot name="icon" /></span>
-      <h1 class="ui-page__title">{{ title }}</h1>
+      <div class="ui-page__heading">
+        <div class="ui-page__titleline">
+          <span v-if="$slots.icon !== undefined" class="ui-page__icon" aria-hidden="true"><slot name="icon" /></span>
+          <h1 class="ui-page__title">{{ title }}</h1>
+        </div>
+        <p v-if="subtitle !== undefined" class="ui-page__subtitle">{{ subtitle }}</p>
+        <div v-if="$slots.meta !== undefined" class="ui-page__meta"><slot name="meta" /></div>
+      </div>
       <div class="ui-page__actions">
+        <PageMainAction v-if="action !== undefined" :action="action" @navigate="emit('navigate', $event)" @action="emit('action')" />
         <slot name="actions" />
         <button
           v-if="help !== undefined"
@@ -62,7 +72,6 @@ function onClick(event: MouseEvent, crumb: PageCrumb): void {
         </button>
       </div>
     </div>
-    <p v-if="subtitle !== undefined" class="ui-page__subtitle">{{ subtitle }}</p>
     <div v-if="help !== undefined" :id="panelId" class="ui-page__help-panel" :hidden="!open">
       <p>{{ help.summary }}</p>
       <p v-if="help.href !== undefined"><a :href="help.href">{{ help.label ?? text.helpDocs }}</a></p>
