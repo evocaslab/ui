@@ -401,8 +401,49 @@ describe("UiUserMenu", () => {
       expect(ext?.text()).toContain("(opens in a new tab)");
       expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
       const action = groups[0]?.find("button.ui-usermenu__link");
+      (action?.element as HTMLElement | undefined)?.focus();
       await action?.trigger("click");
+      await nextTick();
       expect(clicked).toHaveBeenCalledTimes(1);
+      expect(panel(wrapper).isVisible()).toBe(false);
+      expect(document.activeElement).toBe(button.element);
+    });
+
+    it("prevents default navigation for internal links with onClick unless modified, and leaves external links alone", async () => {
+      const clicked = vi.fn();
+      const wrapper = await open({
+        groups: [
+          {
+            id: "links",
+            items: [
+              { id: "profile", label: "Profile", href: "/profile", onClick: clicked },
+              { id: "guide", label: "Guide", href: "https://example.com/guide", external: true, onClick: clicked },
+            ],
+          },
+        ],
+      });
+      const [profileLink, guideLink] = wrapper.findAll("[data-testid=usermenu-group] a");
+      const plain = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+      profileLink?.element.dispatchEvent(plain);
+      await nextTick();
+      expect(plain.defaultPrevented).toBe(true);
+      expect(clicked).toHaveBeenCalledTimes(1);
+      expect(panel(wrapper).isVisible()).toBe(false);
+
+      await wrapper.find("button.ui-usermenu__button").trigger("click");
+      const modified = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ctrlKey: true });
+      profileLink?.element.dispatchEvent(modified);
+      await nextTick();
+      expect(modified.defaultPrevented).toBe(false);
+      expect(clicked).toHaveBeenCalledTimes(1);
+      expect(panel(wrapper).isVisible()).toBe(false);
+
+      await wrapper.find("button.ui-usermenu__button").trigger("click");
+      const externalClick = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+      guideLink?.element.dispatchEvent(externalClick);
+      await nextTick();
+      expect(externalClick.defaultPrevented).toBe(false);
+      expect(clicked).toHaveBeenCalledTimes(2);
       expect(panel(wrapper).isVisible()).toBe(false);
     });
 

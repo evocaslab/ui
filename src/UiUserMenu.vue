@@ -129,8 +129,15 @@ function help(event: "shortcuts" | "about" | "report"): void {
   else if (event === "about") emit("about");
   else emit("report");
 }
-function onLink(item: UserMenuLink): void {
-  close(false);
+function onLink(item: UserMenuLink, event?: MouseEvent): void {
+  if (item.href !== undefined && item.onClick !== undefined && !item.external) {
+    if (event !== undefined && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)) {
+      close(false);
+      return;
+    }
+    event?.preventDefault();
+  }
+  close(item.href === undefined);
   item.onClick?.();
 }
 function signOut(): void {
@@ -201,7 +208,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointer));
               :href="item.href"
               :target="item.external ? '_blank' : undefined"
               :rel="item.external ? 'noopener noreferrer' : undefined"
-              @click="onLink(item)"
+              @click="onLink(item, $event)"
             >
               {{ item.label }}<span v-if="item.external" class="ui-sr"> {{ text.opensInNewTab }}</span>
             </a>
