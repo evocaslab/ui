@@ -101,6 +101,17 @@ describe("UiChart", () => {
     expect(w.find('[data-testid="chart-reset"]').exists()).toBe(true);
   });
 
+  it("panning on at the left edge keeps the zoom range of a bar chart", async () => {
+    const w = await mountChart({ spec: { ...spec, kind: "bar" } });
+    const area = w.get('[data-testid="chart-area"]');
+    await area.trigger("keydown", { key: "+" });
+    for (let i = 0; i < 6; i += 1) await area.trigger("keydown", { key: "ArrowLeft", shiftKey: true });
+    const atEdge = w.get("svg.ui-chart-svg").html();
+    await area.trigger("keydown", { key: "ArrowLeft", shiftKey: true });
+    await area.trigger("keydown", { key: "ArrowLeft", shiftKey: true });
+    expect(w.get("svg.ui-chart-svg").html()).toBe(atEdge);
+  });
+
   it("a category chart has no zoom buttons", async () => {
     const w = await mountChart({
       spec: { kind: "bar", title: "B", x: { field: "k", label: "K" }, y: { field: "v", label: "V" } },

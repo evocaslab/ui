@@ -115,6 +115,8 @@ export interface AuditLog {
   hasMore: ComputedRef<boolean>;
   /** True while `loadMore` runs. */
   loadingMore: Ref<boolean>;
+  /** True while the newest page loads again; `loadMore` does nothing then. */
+  reloading: Ref<boolean>;
   /** Load from the newest entry again, keeping the filters. */
   reload: () => Promise<void>;
   /** Set when the last fetch was refused (see `classifyError`); the rows are empty then. */
@@ -266,6 +268,8 @@ function pager(fetchPage: (cursor: string | null) => Promise<AuditLogPage>, reme
     generation += 1;
     const mine = generation;
     loading.value = true;
+    // An older page still on its way belongs to the old query: it is dropped, and must not hold the new one back.
+    loadingMore.value = false;
     error.value = null;
     await take(null, (page) => (rows.value = page.rows), (failure) => {
       error.value = failure;
@@ -275,10 +279,12 @@ function pager(fetchPage: (cursor: string | null) => Promise<AuditLogPage>, reme
     if (mine === generation) loading.value = false;
   };
   const loadMore = async (): Promise<void> => {
-    if (next.value === null || loadingMore.value) return;
+    // While a new query loads, `next` is still the cursor of the old one.
+    if (next.value === null || loading.value || loadingMore.value) return;
+    const mine = generation;
     loadingMore.value = true;
     await take(next.value, (page) => (rows.value = [...rows.value, ...page.rows]), (failure) => (error.value = failure));
-    loadingMore.value = false;
+    if (mine === generation) loadingMore.value = false;
   };
   return { rows, loading, loadingMore, error, next, reload, loadMore };
 }
@@ -324,6 +330,7 @@ export function useAuditLog(adapter: AuditLogAdapter, options: AuditLogOptions =
     loadMore: pages.loadMore,
     hasMore: computed(() => pages.next.value !== null),
     loadingMore: pages.loadingMore,
+    reloading: pages.loading,
     reload: pages.reload,
     ...labels,
     href: (entry) => adapter.itemHref?.(entry.entity.type, entry.entity.id),

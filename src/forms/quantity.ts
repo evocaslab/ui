@@ -32,9 +32,11 @@ export function toMilli(text: string): number | null {
 
 /** Text for integer thousandths without trailing zeros: `1500` → `1.5`; `separator` `","` gives `1,5`. */
 export function fromMilli(milli: number, separator: "." | "," = "."): string {
-  const whole = Math.trunc(milli / 1000);
+  // The sign is written apart: the whole part of -0.5 is 0, which has none.
+  const sign = milli < 0 ? "-" : "";
+  const whole = Math.trunc(Math.abs(milli) / 1000);
   const fraction = (Math.abs(milli) % 1000).toString().padStart(3, "0").replace(/0+$/u, "");
-  return fraction === "" ? whole.toString() : `${whole.toString()}${separator}${fraction}`;
+  return fraction === "" ? `${sign}${whole.toString()}` : `${sign}${whole.toString()}${separator}${fraction}`;
 }
 
 const COARSE_UNITS: ReadonlySet<string> = new Set(["g", "ml", "г", "мл"]);

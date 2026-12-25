@@ -93,7 +93,7 @@ function bodyOf(run: ExportRun | null): Body {
   if (run.kind === "over-limit") return { message: fmt(text.exportOverLimit, { n: run.count, limit: run.limit }), actions: ["close"] };
   if (run.kind === "downloaded") return { message: fmt(text.exportDownloaded, { n: run.rows }), actions: ["close"] };
   if (run.kind === "cancelled") return { message: text.exportCancelled, actions: ["retry", "close"] };
-  if (run.kind === "failed") return { message: "", error: run.error === "" ? text.exportFailedGeneric : fmt(text.exportFailed, { error: run.error }), actions: ["retry", "close"] };
+  if (run.kind === "failed") return { message: "", error: run.error === "" ? text.exportFailedGeneric : fmt(text.exportFailed, { error: run.error }), actions: run.final === true ? ["close"] : ["retry", "close"] };
   const job = jobOf(run);
   return job === undefined ? { message: text.exportCounting, actions: ["close"] } : jobBody(job);
 }
