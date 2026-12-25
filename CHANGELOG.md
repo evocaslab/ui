@@ -29,6 +29,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - Page templates (`PageStatus`, `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`): `"forbidden"` status
   with `#forbidden` slot and `forbidden` / `forbiddenBody` in `PageText` and `PAGE_TEXT_UK`.
 - `UiPageForm`: `savingLabel`, `novalidate` and `formLabel` props, and Ctrl+Enter / Cmd+Enter submit from any field.
+- `UiUserMenu`: `groups` prop (`UserMenuGroup`, `UserMenuLink`) renders divided link/action groups inside the disclosure
+  panel (empty groups are skipped).
+- `UiCommandPalette`: optional `kind` label per `Command` result row and async `provider(query, signal)` prop with
+  automatic cancellation of stale requests (`CommandProvider`).
 
 ### Changed
 

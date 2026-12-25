@@ -17,7 +17,7 @@ import {
   useCommandPaletteKeys,
   useCommands,
 } from "../src";
-import type { Command, CommandRecents } from "../src";
+import type { Command, CommandProvider, CommandRecents } from "../src";
 import { axeOptions, cleanup, dialogAxeContext, mountAttached, vuetify } from "./helpers";
 
 afterEach(() => {
@@ -78,6 +78,15 @@ describe("recent commands", () => {
     memory.remember("x");
     expect(localStorage.getItem("x")).toBeNull();
     expect(createRecents({ storageKey: "bad" }).ids.value).toEqual([]);
+  });
+
+  it("stores a capped JSON string array per app key", () => {
+    const appA = createRecents({ storageKey: "app-a:recents" });
+    for (const id of ["1", "2", "3", "4", "5", "6"]) appA.remember(id);
+    const appB = createRecents({ storageKey: "app-b:recents" });
+    appB.remember("other");
+    expect(JSON.parse(localStorage.getItem("app-a:recents") ?? "null")).toEqual(["6", "5", "4", "3", "2"]);
+    expect(JSON.parse(localStorage.getItem("app-b:recents") ?? "null")).toEqual(["other"]);
   });
 });
 
@@ -169,6 +178,175 @@ describe("UiCommandPalette registry features", () => {
     key({ key: "Enter" }, input());
     expect(run).toHaveBeenCalledOnce();
     expect(open.value).toBe(false);
+  });
+
+  it("renders kind labels per result row", async () => {
+    mountPalette([
+      { id: "a", label: "Open reports", group: "Go to", kind: "Page", run: noop },
+      { id: "b", label: "Export CSV", group: "Items", kind: "Action", run: noop },
+    ]);
+    await flushPromises();
+    const kinds = (): (string | undefined)[] => [...document.querySelectorAll(".ui-palette__kind")].map((el) => el.textContent?.trim());
+    expect(kinds()).toEqual(["Page", "Action"]);
+    await type("export");
+    expect(kinds()).toEqual(["Action"]);
+  });
+
+  it("fetches from an async provider, aborts stale queries, drops errors and passes axe", async () => {
+    const signals: AbortSignal[] = [];
+    const resolvers: ((items: Command[]) => void)[] = [];
+    const run = vi.fn();
+    const provider = (query: string, signal: AbortSignal): Promise<readonly Command[]> => {
+      signals.push(signal);
+      if (query === "fail") return Promise.reject(new Error("boom"));
+      return new Promise((resolve) => {
+        resolvers.push(resolve);
+      });
+    };
+    const open = ref(false);
+    mountAttached(
+      defineComponent({
+        setup: () => () =>
+          h(UiCommandPalette, {
+            modelValue: open.value,
+            commands: sample(),
+            provider,
+            "onUpdate:modelValue": (v: boolean) => (open.value = v),
+          }),
+      }),
+      { global: { plugins: [vuetify()] } },
+    );
+    open.value = true;
+    await flushPromises();
+    await type("o");
+    const status = (): string | undefined => document.querySelector(".ui-palette__status")?.textContent?.trim();
+    expect(status()).toBe(DEFAULT_SHELL_TEXT.busy);
+    await type("open");
+    expect(signals[0]?.aborted).toBe(true);
+    expect(signals[1]?.aborted).toBe(false);
+    // Stale answer from the first query is ignored.
+    resolvers[0]?.([{ id: "stale", label: "Stale item", kind: "Item", run: noop }]);
+    await flushPromises();
+    expect(options()).not.toContain("Stale item");
+    // Second answer appears unfiltered after local matches, with duplicate ids dropped.
+    resolvers[1]?.([
+      { id: "a", label: "Open reports", run: noop },
+      { id: "p1", label: "Order 42", kind: "Item", run },
+    ]);
+    await flushPromises();
+    expect(options()).toEqual(["Open reports", "Open settings", "Order 42"]);
+    expect([...document.querySelectorAll(".ui-palette__kind")].map((el) => el.textContent?.trim())).toEqual(["Item"]);
+    expect((await axe.run(dialogAxeContext, axeOptions)).violations).toEqual([]);
+    // Changing to another non-empty query clears the previous provider results immediately.
+    await type("pending");
+    expect(status()).toBe(DEFAULT_SHELL_TEXT.busy);
+    expect(options()).not.toContain("Order 42");
+    // Rejections clear busy state without throwing.
+    await type("fail");
+    await flushPromises();
+    expect(status()).toBe(DEFAULT_SHELL_TEXT.paletteEmpty);
+    // Closing clears provider results and aborts pending requests.
+    await type("open");
+    open.value = false;
+    await nextTick();
+    expect(signals[signals.length - 1]?.aborted).toBe(true);
+  });
+
+  it("clears busy state and stale results when provider throws synchronously", async () => {
+    const provider = (query: string): Promise<readonly Command[]> => {
+      if (query === "sync") throw new Error("sync boom");
+      return Promise.resolve([{ id: "p1", label: "Order 42", kind: "Item", run: noop }]);
+    };
+    const open = ref(false);
+    mountAttached(
+      defineComponent({
+        setup: () => () =>
+          h(UiCommandPalette, {
+            modelValue: open.value,
+            commands: sample(),
+            provider,
+            "onUpdate:modelValue": (v: boolean) => (open.value = v),
+          }),
+      }),
+      { global: { plugins: [vuetify()] } },
+    );
+    open.value = true;
+    await flushPromises();
+    const status = (): string | undefined => document.querySelector(".ui-palette__status")?.textContent?.trim();
+    await type("ok");
+    await flushPromises();
+    expect(options()).toContain("Order 42");
+    await type("sync");
+    await flushPromises();
+    expect(options()).not.toContain("Order 42");
+    expect(status()).toBe(DEFAULT_SHELL_TEXT.paletteEmpty);
+    await type("ok");
+    await flushPromises();
+    expect(options()).toContain("Order 42");
+    expect(status()).toContain("1");
+  });
+
+  it("aborts the old provider and runs the new one when provider changes while open", async () => {
+    const firstSignals: AbortSignal[] = [];
+    const firstResolvers: ((items: Command[]) => void)[] = [];
+    const firstProvider: CommandProvider = (_query, signal) => {
+      firstSignals.push(signal);
+      return new Promise((resolve) => {
+        firstResolvers.push(resolve);
+      });
+    };
+    const secondSignals: AbortSignal[] = [];
+    const secondResolvers: ((items: Command[]) => void)[] = [];
+    const secondProvider: CommandProvider = (_query, signal) => {
+      secondSignals.push(signal);
+      return new Promise((resolve) => {
+        secondResolvers.push(resolve);
+      });
+    };
+    const open = ref(false);
+    const provider = ref<CommandProvider | undefined>(firstProvider);
+    mountAttached(
+      defineComponent({
+        setup: () => () =>
+          h(UiCommandPalette, {
+            modelValue: open.value,
+            commands: sample(),
+            provider: provider.value,
+            "onUpdate:modelValue": (v: boolean) => (open.value = v),
+          }),
+      }),
+      { global: { plugins: [vuetify()] } },
+    );
+    open.value = true;
+    await flushPromises();
+    const status = (): string | undefined => document.querySelector(".ui-palette__status")?.textContent?.trim();
+    await type("open");
+    expect(firstSignals).toHaveLength(1);
+    expect(firstSignals[0]?.aborted).toBe(false);
+    expect(status()).toBe(DEFAULT_SHELL_TEXT.busy);
+
+    provider.value = secondProvider;
+    await nextTick();
+    expect(firstSignals[0]?.aborted).toBe(true);
+    expect(secondSignals).toHaveLength(1);
+    expect(secondSignals[0]?.aborted).toBe(false);
+    expect(status()).toBe(DEFAULT_SHELL_TEXT.busy);
+
+    // Late answer from the replaced provider is ignored.
+    firstResolvers[0]?.([{ id: "old", label: "Old provider item", run: noop }]);
+    await flushPromises();
+    expect(options()).not.toContain("Old provider item");
+
+    // New provider answer appears.
+    secondResolvers[0]?.([{ id: "new", label: "New provider item", run: noop }]);
+    await flushPromises();
+    expect(options()).toContain("New provider item");
+
+    // Clearing provider removes its results immediately.
+    provider.value = undefined;
+    await nextTick();
+    expect(options()).toEqual(["Open reports", "Open settings"]);
+    expect(status()).toContain("2");
   });
 
   it("hides a command whose `when` is false and shows it when the state changes", async () => {

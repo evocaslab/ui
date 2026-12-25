@@ -33,7 +33,8 @@
     "ColorSwatch": "{ color: string; name: string; }",
     "ColumnPin": "\"start\" | \"end\" | \"none\"",
     "ColumnsMenuColumn": "{ key: string; label: string; locked?: boolean; }",
-    "Command": "{ id: string; label: string; group?: string | undefined; keys?: string | undefined; keywords?: readonly string[] | undefined; when?: (() => boolean) | undefined; run: () => void; }",
+    "Command": "{ id: string; label: string; group?: string | undefined; kind?: string | undefined; keys?: string | undefined; keywords?: readonly string[] | undefined; when?: (() => boolean) | undefined; run: () => void; }",
+    "CommandProvider": "(query: string, signal: AbortSignal) => Promise<readonly Command[]>",
     "CommandRecents": "{ ids: Readonly<ShallowRef<readonly string[]>>; remember: (id: string) => void; }",
     "Confirm": "{ state: ConfirmState; confirm: (request?: ConfirmRequest) => Promise<boolean>; answer: (value: boolean) => void; }",
     "ConfirmRequest": "{ title?: string; message?: string; target?: string; confirmLabel?: string; cancelLabel?: string; destructive?: boolean; warning?: boolean; subtitle?: string; icon?: string; iconColor?: string; confirmIcon?: string; }",
@@ -175,6 +176,8 @@
     "UnsavedGuard": "{ dirty: ComputedRef<boolean>; confirming: Ref<boolean>; update: (value: boolean) => void; requestClose: () => void; discard: () => void; keepEditing: () => void; rebase: () => void; restoreDraft: <T = unknown>() => T | undefined; clearDraft: () => void; }",
     "UseFieldRulesOptions": "{ id?: string | undefined; external?: (() => readonly string[]) | undefined; blocking?: (() => readonly string[]) | undefined; reset?: (() => void | Promise<void>) | undefined; validateOn?: MaybeRefOrGetter<string | undefined>; register?: boolean | undefined; }",
     "UserAccess": "{ groups?: readonly string[] | undefined; permissions?: readonly string[] | undefined; }",
+    "UserMenuGroup": "{ id?: string | undefined; label?: string | undefined; items: readonly UserMenuLink[]; }",
+    "UserMenuLink": "{ id?: string | undefined; label: string; href?: string | undefined; external?: boolean | undefined; onClick?: (() => void) | undefined; }",
     "VersionDetail": "{ version: string; build?: string | undefined; date?: string | undefined; }",
     "ViewChange": "\"search\" | \"sort\" | \"filters\" | \"layout\" | \"refresh\"",
     "ViewMode": "BuiltinViewMode | (string & {})",
@@ -2215,7 +2218,7 @@
     },
     {
       "name": "UiUserMenu",
-      "purpose": "The account menu of the app bar: an avatar button (the image `avatarUrl`, else the initials of `name`) that opens a panel with the account (`name`, `role`, `email`, the `account` slot for links), the theme (`v-model:theme`, hide it with `:theme-switch=\"false\"`), the language (`v-model:locale`, shown when `locales` is given), the build versions (`page`, `server`, `api`: any given), the update prompt and Sign out (emits `sign-out`; the app signs out). A dot on the avatar and the words \"Update available\" in the button's name show `updateAvailable`; Reload emits `reload`. The panel is a disclosure (aria-expanded, a labelled dialog region), not an ARIA menu: it holds form controls. Esc and a click outside close it and Esc returns focus to the button. On a phone it spans the width; it never goes off-screen. Style it with `--ui-usermenu-width` (panel width), `--ui-usermenu-avatar` (button size) and `--ui-usermenu-dot` (dot colour). Slots: `account` (above the settings), `footer` (below Sign out). Panel order: identity (avatar, name, role, email), the access summary (`access`: group chips and an \"N permissions\" disclosure), the `account` slot, preferences (theme, language), Help (Keyboard shortcuts, About and version, Report a problem: a row shows only when its event has a handler, `@shortcuts`, `@about`, `@report`; `shortcutsKeys` is the hint next to the first), the build versions, the update prompt and Sign out. `showSignOut=\"false\"` leaves Sign out out (an app with no session). `showName` also shows the name next to the avatar in the bar (a long name is cut with an ellipsis; the button's accessible name is the same). `placement=\"menu\"` is for the foot of the menu (`UiAppShell` `userPlacement=\"menu\"`): the button also shows the name (not when `compact`) and the panel opens upward. Texts come from `uiShellConfigKey`.",
+      "purpose": "The account menu of the app bar: an avatar button (the image `avatarUrl`, else the initials of `name`) that opens a panel with the account (`name`, `role`, `email`, the `account` slot for links), the theme (`v-model:theme`, hide it with `:theme-switch=\"false\"`), the language (`v-model:locale`, shown when `locales` is given), the build versions (`page`, `server`, `api`: any given), the update prompt and Sign out (emits `sign-out`; the app signs out). A dot on the avatar and the words \"Update available\" in the button's name show `updateAvailable`; Reload emits `reload`. The panel is a disclosure (aria-expanded, a labelled dialog region), not an ARIA menu: it holds form controls. Esc and a click outside close it and Esc returns focus to the button. On a phone it spans the width; it never goes off-screen. Style it with `--ui-usermenu-width` (panel width), `--ui-usermenu-avatar` (button size) and `--ui-usermenu-dot` (dot colour). Slots: `account` (above the settings), `footer` (below Sign out). Panel order: identity (avatar, name, role, email), the access summary (`access`: group chips and an \"N permissions\" disclosure), the `account` slot, divided link groups (`groups`: each non-empty group sits behind a divider and stays inside the disclosure, never an ARIA menu), preferences (theme, language), Help (Keyboard shortcuts, About and version, Report a problem: a row shows only when its event has a handler, `@shortcuts`, `@about`, `@report`; `shortcutsKeys` is the hint next to the first), the build versions, the update prompt and Sign out. `showSignOut=\"false\"` leaves Sign out out (an app with no session). `showName` also shows the name next to the avatar in the bar (a long name is cut with an ellipsis; the button's accessible name is the same). `placement=\"menu\"` is for the foot of the menu (`UiAppShell` `userPlacement=\"menu\"`): the button also shows the name (not when `compact`) and the panel opens upward. Texts come from `uiShellConfigKey`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -2300,6 +2303,12 @@
         {
           "name": "access",
           "type": "UserAccess | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "groups",
+          "type": "readonly UserMenuGroup[] | undefined",
           "default": "",
           "required": false
         },
@@ -4780,7 +4789,7 @@
     },
     {
       "name": "UiCommandPalette",
-      "purpose": "A command palette: a dialog (`v-model` is open) with a search field and the matching `commands` (a combobox over a listbox: type to filter by every word, Arrow Up/Down, Home/End move, Enter runs, Esc closes). The palette closes first, then runs the command, so a command may open another dialog. A match is exact, by label, group and `keywords`, or fuzzy (letters in order); a command whose `when` returns false is hidden. With an empty search the recent commands come first under a heading, then the rest under their `group` headings; a search shows one ranked list. The count of matches is announced. Bind it to Ctrl/Cmd+K with `useShortcuts`; pass the registry's `shortcuts` as `commands` to make every shortcut searchable. Texts come from `uiShellConfigKey`, the title and placeholder from the props. The `footer` slot sits under the list (key hints, a link). For matches the app has to fetch (records, a server search), listen to `query` (on open and on every change) and pass them as `results`: they are not filtered again, come after the local matches and only while there is a query; a result with the id of a local match is left out. Debouncing and dropping a stale answer are the app's job; while it fetches, `searching` makes the status say so instead of the count.",
+      "purpose": "A command palette: a dialog (`v-model` is open) with a search field and the matching `commands` (a combobox over a listbox: type to filter by every word, Arrow Up/Down, Home/End move, Enter runs, Esc closes). The palette closes first, then runs the command, so a command may open another dialog. A match is exact, by label, group and `keywords`, or fuzzy (letters in order); a command whose `when` returns false is hidden. With an empty search the recent commands come first under a heading, then the rest under their `group` headings; a search shows one ranked list. The count of matches is announced. Bind it to Ctrl/Cmd+K with `useShortcuts`; pass the registry's `shortcuts` as `commands` to make every shortcut searchable. Texts come from `uiShellConfigKey`, the title and placeholder from the props. The `footer` slot sits under the list (key hints, a link). For matches the app has to fetch (records, a server search), either pass an async `provider(query, signal)` (aborted when superseded or closed; stale answers are dropped and `text.busy` is announced while pending) or listen to `query` (on open and on every change) and pass them as `results` with `searching`. Both are shown unfiltered after the local matches and only while there is a query; duplicate ids are left out. Commands with `kind` show a short kind label.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -4805,6 +4814,12 @@
         {
           "name": "recents",
           "type": "CommandRecents | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "provider",
+          "type": "CommandProvider | undefined",
           "default": "",
           "required": false
         },

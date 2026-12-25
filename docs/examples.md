@@ -445,7 +445,7 @@ Accessibility:
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { defineNav, navTabs, UiAboutDialog, UiAppShell, UiBrand, UiNav, UiNavFooter, UiUserMenu } from "@evocaslab/ui";
+import { builtinCommands, createRecents, defineNav, navTabs, UiAboutDialog, UiAppShell, UiBrand, UiCommandPalette, UiNav, UiNavFooter, UiUserMenu, useCommandPaletteKeys, useShellText } from "@evocaslab/ui";
 import type { MenuMode, ThemePreference } from "@evocaslab/ui";
 
 const groups = defineNav([
@@ -471,9 +471,22 @@ const url = ref("/lists");
 const titles: Record<string, string> = { "/": "Home", "/lists": "Lists", "/reports": "Reports" };
 const theme = ref<ThemePreference>("system");
 const about = ref(false);
+const palette = ref(false);
+const text = useShellText();
+useCommandPaletteKeys(palette);
+const recents = createRecents({ storageKey: "ui-demo-shell-palette-recents" });
 const log = ref("Nothing happened.");
 const version = { version: "0.1.0", build: "37fcda006f39", date: "2026-11-22" };
 const inMenu = ref(false);
+const commands = builtinCommands({
+  text,
+  nav: groups,
+  go: (to) => {
+    url.value = to;
+    log.value = `go to ${to}`;
+  },
+  openAbout: () => (about.value = true),
+});
 </script>
 
 <template>
@@ -499,7 +512,7 @@ const inMenu = ref(false);
   </div>
   <!-- The frame is the shell at a fixed height; an app lets it fill the window. -->
   <div class="shell-frame" style="--ui-shell-h: 30rem; height: 30rem; overflow: auto; border: 1px solid currentColor">
-    <UiAppShell :menu="mode === '' ? undefined : mode" :side="side" :sides="side === 'start' ? ['start', 'end'] : undefined" :tabs="tabs" :tab-active="url === '/' ? 'home' : url.slice(1)" :user-placement="inMenu ? 'menu' : 'bar'" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'" @navigate="(item) => (url = item.to)">
+    <UiAppShell :menu="mode === '' ? undefined : mode" :side="side" :sides="side === 'start' ? ['start', 'end'] : undefined" :tabs="tabs" :tab-active="url === '/' ? 'home' : url.slice(1)" :user-placement="inMenu ? 'menu' : 'bar'" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="palette = true" @navigate="(item) => (url = item.to)">
       <template #brand="{ variant }">
         <UiBrand name="Demo app" :collapsed="variant === 'mark'">
           <template #logo><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8" fill="currentColor" /></svg></template>
@@ -523,6 +536,7 @@ const inMenu = ref(false);
     <div style="width: 14.5rem; border: 1px solid currentColor"><UiNavFooter :version="version" @about="about = true" /></div>
     <div style="width: 4.25rem; border: 1px solid currentColor"><UiNavFooter :version="version" collapsed @about="about = true" /></div>
   </div>
+  <UiCommandPalette v-model="palette" :commands="commands" :recents="recents" />
   <UiAboutDialog v-model="about" :page="version" />
 </template>
 ```
