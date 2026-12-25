@@ -4,7 +4,7 @@ import type { RowActionItem } from "@evocaslab/ui";
 
 const actions: RowActionItem[] = [
   { key: "open", label: "Open the invoice" },
-  { key: "send", label: "Send again", disabled: true, tooltip: "No e-mail address" },
+  { key: "send", label: "Send again", disabled: true },
 ];
 </script>
 
