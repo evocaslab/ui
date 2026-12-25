@@ -7,9 +7,8 @@ import { useUiIcons } from "./icons";
 import { useListText } from "./lists/listText";
 
 /**
- * One action on a list row. `tooltip` is the hover text. One that contains the label and names the target ("Edit
- * profile X") is also the accessible name; any other ("No e-mail address") only describes, and the label stays the
- * name. With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is a meaning (`"edit"`) or an SVG path
+ * One action on a list row. `tooltip` is the hover text, and the accessible name only if it contains the label
+ * (WCAG 2.5.3). With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is a meaning (`"edit"`) or an SVG path
  * (24x24 viewBox) shown before the label.
  */
 export interface RowActionItem {
@@ -55,7 +54,6 @@ function newTab(href: string): boolean {
     return false;
   }
 }
-/** The name must contain what the button shows (WCAG 2.5.3), so voice control can press it. */
 function name(action: RowActionItem): string {
   const tooltip = action.tooltip;
   return tooltip !== undefined && tooltip.toLowerCase().includes(action.label.toLowerCase()) ? tooltip : action.label;
