@@ -253,6 +253,29 @@ app.provide(uiBrandKitKey, brandKit({ "mark.svg": markUrl }));
 
 - An app without a kit imports nothing new and looks as before.
 
+## Find unfinished pages
+
+`plainElementProblems` reads a page in a real browser and returns what still looks unfinished. Call it on each route of
+the app's Playwright smoke test and log the count first; fail on the list once it is empty.
+
+```ts
+import { plainElementProblems } from "@evocaslab/ui/testing/plain-elements";
+
+const problems = await page.evaluate(plainElementProblems);
+console.log(`plain elements on ${page.url()}: ${String(problems.length)}`, problems);
+```
+
+| Rule | Named when |
+| --- | --- |
+| `plain-control` | a button, field, select or text area looks exactly like the browser's default (checkboxes and radio buttons are not looked at) |
+| `no-heading` | no visible `h1` |
+| `no-description` | no text under the `h1` that says what the page is for |
+| `many-primary` | more than one main action on the page or in one dialog |
+| `hand-made` | a dialog, table, tab list, menu, tooltip, switch or alert that neither the kit nor Vuetify drew |
+
+A case that is meant to be so gets `data-ui-plain="why"` on the element or a box around it; an empty reason does not
+count.
+
 Why the mapping is a CSS file here and not a Brandforge export: the `--ui-*` names belong to this library and change
 with it, in one commit; `--color-<role>` and `--font-<family>` are Brandforge's documented output. An export would copy
 this library's names into the generator, where a rename breaks them silently until each app rebuilds its kit.
