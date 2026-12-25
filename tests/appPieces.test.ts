@@ -83,7 +83,11 @@ describe("createBackendCall", () => {
   });
 
   it("types a body that fails to arrive", async () => {
-    const broken = (status: number): Response => new Response(new ReadableStream({ start: (c) => { c.error(new TypeError("terminated")); } }), { status });
+    const broken = (status: number): Response => {
+      const response = new Response("{}", { status });
+      vi.spyOn(response, "text").mockRejectedValue(new TypeError("terminated"));
+      return response;
+    };
     const cut = createBackendCall({ fetch: async () => Promise.resolve(broken(200)) });
     await expect(cut("save")).rejects.toMatchObject({ name: "BackendError", kind: "network" });
     const refused = createBackendCall({ fetch: async () => Promise.resolve(broken(500)) });
