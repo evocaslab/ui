@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `plainElementProblems` (`@evocaslab/ui/testing/plain-elements`): a report for an app's Playwright test that names
+  browser-default controls, a page without a main heading or description, two main actions, and dialogs, tables, menus
+  and the like that the kit did not draw.
+
 - Page templates that look ready: `UiPageReading` (a lesson or guide: text at a readable measure, contents list, previous
   and next) and `UiPageBlock` (a titled card with rows or facts); `hero` and the `highlight` slot make
   `UiPageDashboard` a home page. Copyable examples for home, list, detail, form and reading.

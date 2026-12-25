@@ -48,6 +48,10 @@
       "types": "./src/testing/index.ts",
       "default": "./src/testing/index.ts"
     },
+    "./testing/plain-elements": {
+      "types": "./src/testing/plainElements.d.ts",
+      "default": "./src/testing/plainElements.js"
+    },
     "./chart/core": {
       "types": "./src/chart/core.ts",
       "default": "./src/chart/core.ts"

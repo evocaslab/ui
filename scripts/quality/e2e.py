@@ -67,6 +67,10 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/(diagram/|UiDiagram)|^src/static/diagram|^demo/static-diagram|^demo/data/diagram-", ("static-diagram",)),
     (r"^src/(chart/|UiChart)", ("chart",)),
     (
+        r"^src/testing/plainElements|^src/static/(tokens|parts|pages|site)\.css$|^demo/static-(home|reading)",
+        ("plain-elements",),
+    ),
+    (
         r"^src/(lists/|UiList|UiDataTable|UiFiltersPanel|UiSavedViewsMenu|UiManageViewsDialog|UiColumnsMenu|UiViewMenu)",
         (
             "list-bulk-bar",
