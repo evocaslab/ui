@@ -240,6 +240,41 @@ describe("UiAuditLog paging", () => {
     await flushPromises();
     expect(log.list.rows.value.map((row) => row.id)).toEqual(["e2"]);
   });
+
+  it("asks for no older page with the old cursor while a new query loads", async () => {
+    const pending: ((page: AuditLogPage) => void)[] = [];
+    const fetch: Fetch = () =>
+      new Promise((resolve) => {
+        pending.push(resolve);
+      });
+    const { log, requests } = await setup(fetch);
+    pending.shift()?.(pageOf(entries.slice(0, 1), "old"));
+    await flushPromises();
+    log.list.setFilter("actor", ["u2"]);
+    await flushPromises();
+    void log.loadMore();
+    expect(requests.map((request) => request.cursor)).toEqual([null, null]);
+  });
+
+  it("can load older entries of a new query while an older page is still on its way", async () => {
+    const pending: ((page: AuditLogPage) => void)[] = [];
+    const fetch: Fetch = () =>
+      new Promise((resolve) => {
+        pending.push(resolve);
+      });
+    const { log, requests } = await setup(fetch);
+    pending.shift()?.(pageOf(entries.slice(0, 1), "old"));
+    await flushPromises();
+    void log.loadMore();
+    log.list.setFilter("actor", ["u2"]);
+    await flushPromises();
+    // pending: the older page of the old query, then the first page of the new one.
+    pending[1]?.(pageOf(entries.slice(1, 2), "new"));
+    await flushPromises();
+    expect(log.loadingMore.value).toBe(false);
+    void log.loadMore();
+    expect(requests.at(-1)?.cursor).toBe("new");
+  });
 });
 
 describe("UiAuditLog states", () => {
