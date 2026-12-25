@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.79.0] - 2026-12-25
+
 ### Added
 
 - `@evocaslab/ui/pages`: `UiPageHeader`, `UiPageBlock`, `UiPageReading`, `UiPageDashboard` and `UiPageDetail` for an
