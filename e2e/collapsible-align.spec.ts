@@ -33,6 +33,8 @@ for (const width of [1280, 360]) {
   });
 }
 
+// Focus or a click can still scroll a box with "overflow: hidden". While the section grows the browser takes that scroll
+// back, a button moves away between press and release, and the click is lost.
 test("the box of a section cannot be scrolled, so a button stays under the pointer while it opens", async ({ page }) => {
   await openStyled(page, "/#/collapsible");
   const scrolled = await page.locator(".ui-collapsible__clip").evaluateAll((boxes) =>
