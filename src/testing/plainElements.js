@@ -85,7 +85,7 @@ export function plainElementProblems(root = document) {
     const described =
       (heading.getAttribute("aria-describedby") ?? "") !== "" ||
       heading.nextElementSibling?.localName === "p" ||
-      (heading.closest("header")?.querySelector("p") ?? null) !== null ||
+      (heading.parentElement !== root.body && (heading.parentElement?.querySelector(":scope > p") ?? null) !== null) ||
       root.querySelector(".ui-page__subtitle, [data-ui-description]") !== null;
     if (!described) report("no-description", heading);
   }

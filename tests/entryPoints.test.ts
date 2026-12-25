@@ -86,6 +86,8 @@ const ENTRIES: Entry[] = [
   { name: "static/appearance.css", file: "src/static/appearance.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "chart", file: "src/UiChart.vue", packages: ["vue", "vuetify"], forbidden: ["src/static/"] },
   { name: "map", file: "src/map/index.ts", packages: ["vue", "leaflet"], forbidden: ["src/static/", "src/index.ts", "src/chart/"] },
+  // The page templates for an app without Vuetify or vue-router.
+  { name: "pages", file: "src/pages/index.ts", packages: ["vue"], forbidden: ["src/index.ts", "src/chart/", "src/dialogs/", "src/static/ui."] },
   // Leaflet is an optional peer: the root entry imports neither it nor the map files.
   { name: "root", file: "src/index.ts", packages: ["vue", "vue-router", "vuetify"], forbidden: ["src/static/ui.", "src/static/chart", "src/static/language-picker", "src/static/site.css", "src/map/", "src/UiMap", "src/UiPointPicker"] },
 ];
