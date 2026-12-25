@@ -10,7 +10,7 @@ import type { LocaleOption } from "./locale/locale";
 import { fmt } from "./lists/listText";
 import { uiPlural } from "./locale/plural";
 import { useShellText } from "./shell/shellText";
-import type { UserAccess } from "./shell/userAccess";
+import type { UserAccess, UserMenuGroup, UserMenuLink } from "./shell/userAccess";
 import type { VersionDetail } from "./shell/version";
 import type { ThemePreference } from "./theme/theme";
 
@@ -25,8 +25,9 @@ import type { ThemePreference } from "./theme/theme";
  * off-screen. Style it with `--ui-usermenu-width` (panel width), `--ui-usermenu-avatar` (button size) and
  * `--ui-usermenu-dot` (dot colour). Slots: `account` (above the settings), `footer` (below Sign out).
  * Panel order: identity (avatar, name, role, email), the access summary (`access`: group chips and an "N permissions"
- * disclosure), the `account` slot, preferences (theme, language), Help (Keyboard shortcuts, About and version, Report a
- * problem: a row shows only when its event has a handler, `@shortcuts`, `@about`, `@report`; `shortcutsKeys` is the
+ * disclosure), the `account` slot, divided link groups (`groups`: each non-empty group sits behind a divider and stays
+ * inside the disclosure, never an ARIA menu), preferences (theme, language), Help (Keyboard shortcuts, About and version,
+ * Report a problem: a row shows only when its event has a handler, `@shortcuts`, `@about`, `@report`; `shortcutsKeys` is the
  * hint next to the first), the build versions, the update prompt and Sign out. `showSignOut="false"` leaves Sign out out (an app with no session). `showName` also shows the name next to the avatar in the bar (a
  * long name is cut with an ellipsis; the button's accessible name is the same). `placement="menu"` is for the foot of the
  * menu (`UiAppShell` `userPlacement="menu"`): the button also shows the name (not when `compact`) and the panel opens
@@ -48,13 +49,14 @@ const props = withDefaults(
     beforeReload?: (() => void | Promise<void>) | undefined;
     signOutLabel?: string | undefined;
     access?: UserAccess | undefined;
+    groups?: readonly UserMenuGroup[] | undefined;
     placement?: "bar" | "menu";
     compact?: boolean;
     shortcutsKeys?: string | undefined;
     showSignOut?: boolean;
     showName?: boolean;
   }>(),
-  { email: undefined, role: undefined, avatarUrl: undefined, locales: undefined, themeSwitch: true, page: undefined, server: undefined, api: undefined, updateAvailable: false, updateVersion: undefined, beforeReload: undefined, signOutLabel: undefined, access: undefined, placement: "bar", compact: false, shortcutsKeys: undefined, showSignOut: true, showName: false },
+  { email: undefined, role: undefined, avatarUrl: undefined, locales: undefined, themeSwitch: true, page: undefined, server: undefined, api: undefined, updateAvailable: false, updateVersion: undefined, beforeReload: undefined, signOutLabel: undefined, access: undefined, groups: undefined, placement: "bar", compact: false, shortcutsKeys: undefined, showSignOut: true, showName: false },
 );
 const theme = defineModel<ThemePreference>("theme", { default: "system" });
 const locale = defineModel<string>("locale", { default: "" });
@@ -102,6 +104,7 @@ const permissionsLabel = computed(() => {
   return fmt(uiPlural(count, forms, lang), { n: count });
 });
 const hasAccess = computed(() => (props.access?.groups?.length ?? 0) > 0 || (props.access?.permissions?.length ?? 0) > 0);
+const visibleGroups = computed(() => (props.groups ?? []).filter((group) => group.items.length > 0));
 const hasVersions = computed(() => props.page !== undefined || props.server !== undefined || props.api !== undefined);
 
 function close(returnFocus: boolean): void {
@@ -125,6 +128,10 @@ function help(event: "shortcuts" | "about" | "report"): void {
   if (event === "shortcuts") emit("shortcuts");
   else if (event === "about") emit("about");
   else emit("report");
+}
+function onLink(item: UserMenuLink): void {
+  close(false);
+  item.onClick?.();
 }
 function signOut(): void {
   close(false);
@@ -177,6 +184,33 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointer));
         </template>
       </div>
       <div v-if="$slots['account']" class="ui-usermenu__section"><slot name="account" /></div>
+      <div
+        v-for="(group, groupIndex) in visibleGroups"
+        :key="group.id ?? group.label ?? groupIndex"
+        class="ui-usermenu__section ui-usermenu__group"
+        :role="group.label === undefined ? undefined : 'group'"
+        :aria-labelledby="group.label === undefined ? undefined : `${panelId}-g-${groupIndex}`"
+        data-testid="usermenu-group"
+      >
+        <span v-if="group.label !== undefined" :id="`${panelId}-g-${groupIndex}`" class="ui-usermenu__heading">{{ group.label }}</span>
+        <ul class="ui-usermenu__links">
+          <li v-for="(item, itemIndex) in group.items" :key="item.id ?? item.label ?? itemIndex">
+            <a
+              v-if="item.href !== undefined"
+              class="ui-usermenu__row ui-usermenu__link"
+              :href="item.href"
+              :target="item.external ? '_blank' : undefined"
+              :rel="item.external ? 'noopener noreferrer' : undefined"
+              @click="onLink(item)"
+            >
+              {{ item.label }}<span v-if="item.external" class="ui-sr"> {{ text.opensInNewTab }}</span>
+            </a>
+            <button v-else type="button" class="ui-usermenu__row ui-usermenu__link" @click="onLink(item)">
+              {{ item.label }}
+            </button>
+          </li>
+        </ul>
+      </div>
       <div v-if="themeSwitch || locales !== undefined" class="ui-usermenu__section ui-usermenu__prefs">
         <UiThemeSwitch v-if="themeSwitch" v-model="theme" />
         <UiLanguageSwitch v-if="locales !== undefined" v-model="locale" :locales="locales" />

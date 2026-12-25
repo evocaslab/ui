@@ -366,6 +366,57 @@ describe("UiUserMenu", () => {
       expect(panel(wrapper).isVisible()).toBe(false);
       expect(document.activeElement).toBe(wrapper.find("button.ui-usermenu__button").element);
     });
+
+    it("renders divided link groups inside the disclosure, skips empty groups, supports external links and actions, and passes axe", async () => {
+      const clicked = vi.fn();
+      const wrapper = await open({
+        groups: [
+          {
+            id: "account-links",
+            label: "Account",
+            items: [
+              { id: "profile", label: "Profile", href: "#profile", onClick: clicked },
+              { id: "action", label: "Switch workspace", onClick: clicked },
+            ],
+          },
+          { id: "empty", label: "Empty", items: [] },
+          {
+            id: "docs",
+            items: [{ id: "guide", label: "User guide", href: "https://example.com/guide", external: true }],
+          },
+        ],
+      });
+      const button = wrapper.find("button.ui-usermenu__button");
+      expect(button.attributes("aria-haspopup")).toBeUndefined();
+      expect(panel(wrapper).attributes("role")).toBe("group");
+      const groups = wrapper.findAll("[data-testid=usermenu-group]");
+      expect(groups).toHaveLength(2);
+      expect(groups[0]?.attributes("role")).toBe("group");
+      expect(groups[0]?.find(".ui-usermenu__heading").text()).toBe("Account");
+      expect(groups[0]?.attributes("aria-labelledby")).toBe(groups[0]?.find(".ui-usermenu__heading").attributes("id"));
+      expect(groups[1]?.attributes("role")).toBeUndefined();
+      const ext = groups[1]?.find("a");
+      expect(ext?.attributes("target")).toBe("_blank");
+      expect(ext?.attributes("rel")).toBe("noopener noreferrer");
+      expect(ext?.text()).toContain("(opens in a new tab)");
+      expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
+      const action = groups[0]?.find("button.ui-usermenu__link");
+      await action?.trigger("click");
+      expect(clicked).toHaveBeenCalledTimes(1);
+      expect(panel(wrapper).isVisible()).toBe(false);
+    });
+
+    it("closes on Esc from inside a link group and returns focus to the button", async () => {
+      const wrapper = await open({
+        groups: [{ id: "links", label: "Links", items: [{ id: "a", label: "Settings", href: "#settings" }] }],
+      });
+      const link = wrapper.find("[data-testid=usermenu-group] a");
+      (link.element as HTMLElement).focus();
+      await link.trigger("keydown", { key: "Escape" });
+      await nextTick();
+      expect(panel(wrapper).isVisible()).toBe(false);
+      expect(document.activeElement).toBe(wrapper.find("button.ui-usermenu__button").element);
+    });
   });
 });
 

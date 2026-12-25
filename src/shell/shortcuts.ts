@@ -6,6 +6,8 @@ export interface Command {
   label: string;
   /** Heading in the palette and the shortcuts help, e.g. "Navigation". */
   group?: string | undefined;
+  /** Short kind badge shown on each result row in the palette (e.g. "Page", "Action", "Item"). */
+  kind?: string | undefined;
   /** Shown beside the label; for a registered shortcut it is also the binding. */
   keys?: string | undefined;
   /** Extra words the search matches besides the label and the group (synonyms: "logout" for "Sign out"). */
