@@ -78,8 +78,10 @@
   grid-template-rows: 1fr;
 }
 
+/* Not "hidden": focus or a click can still scroll such a box while it opens. As it grows the browser takes that scroll
+   back, a button moves away between press and release, and the click is lost. "clip" cannot be scrolled. */
 .ui-collapsible__clip {
-  overflow: hidden;
+  overflow: clip;
   min-height: 0;
 }
 
