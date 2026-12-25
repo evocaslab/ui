@@ -1277,6 +1277,7 @@ const entries: readonly DemoPage[] = [
     summary: "One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty.",
     exports: ["UiComboboxField"],
     examples: ["ComboboxFieldExample.vue"],
+    states: ["combobox-error", "combobox-disabled"],
     keyboard: [
       "Type to filter; Down and Up move through the matches, Alt+Down only opens the list, Enter takes the marked option.",
       "Escape closes the list and restores the chosen title; a second Escape clears the choice. Tab leaves the field.",
@@ -1689,6 +1690,7 @@ const entries: readonly DemoPage[] = [
     summary: "A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting.",
     exports: ["UiDateField", "UiTimeField", "UiDateTimeField", "UiColorField", "formatTime", "formatDate", "formatDateTime", "parseTime"],
     examples: ["DateColorFieldsExample.vue"],
+    states: ["time-error", "date-disabled", "datetime-disabled"],
     keyboard: [
       "Date: Tab between the segments, arrows change them, the browser offers its own picker.",
       "Date with calendar: Enter or Space on the calendar button opens the month grid on the chosen day (or today); arrows move by day, PageUp/PageDown by month (Shift: year), Home/End to the week's start and end, Enter or Space picks, Escape closes and returns focus to the button; Tab cycles the previous/next month buttons, the grid and Close.",

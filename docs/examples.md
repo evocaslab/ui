@@ -2380,6 +2380,8 @@ const second = ref("ua");
   <form style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent>
     <UiComboboxField v-model="country" class="ui-reserve-errors" label="Country" :options="countries" placeholder="Type to search" name="country" hint="Where the order goes." />
     <UiComboboxField v-model="second" label="Country (filled variant)" variant="filled" :options="countries" />
+    <UiComboboxField data-demo-state="combobox-error" model-value="" label="Billing country" :options="countries" error="Pick a country." />
+    <UiComboboxField data-demo-state="combobox-disabled" model-value="ua" label="Country of the company" :options="countries" disabled />
     <p role="status">{{ country || "no country" }}, {{ second || "no country" }}</p>
   </form>
 </template>
@@ -2763,6 +2765,9 @@ const dayDialog = useNativeDialog(useTemplateRef<HTMLDialogElement>("day-dialog"
     <UiTimeField v-model="time" label="Time" />
     <UiTimeField v-model="time" label="Time, 12-hour" hour-cycle="h12" />
     <UiDateTimeField v-model="moment" label="Starts at" />
+    <UiTimeField data-demo-state="time-error" model-value="" label="Opening hour" error="Type a time, such as 9:30." />
+    <UiDateField data-demo-state="date-disabled" model-value="2026-09-28" label="Contract signed on" disabled />
+    <UiDateTimeField data-demo-state="datetime-disabled" model-value="2026-09-28T09:30" label="Archived at" disabled />
     <UiColorField v-model="color" :palette="palette" label="Label colour" />
     <p role="status">{{ day || "no day" }} {{ time }} {{ moment || "no moment" }} {{ color || "no colour" }}</p>
     <p>
