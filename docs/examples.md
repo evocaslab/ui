@@ -2500,6 +2500,9 @@ const dayDialog = useNativeDialog(useTemplateRef<HTMLDialogElement>("day-dialog"
     <UiTimeField v-model="time" label="Time" />
     <UiTimeField v-model="time" label="Time, 12-hour" hour-cycle="h12" />
     <UiDateTimeField v-model="moment" label="Starts at" />
+    <UiTimeField data-demo-state="time-error" model-value="" label="Opening hour" error="Type a time, such as 9:30." />
+    <UiDateField data-demo-state="date-disabled" model-value="2026-09-28" label="Contract signed on" disabled />
+    <UiDateTimeField data-demo-state="datetime-disabled" model-value="2026-09-28T09:30" label="Archived at" disabled />
     <UiColorField v-model="color" :palette="palette" label="Label colour" />
     <p role="status">{{ day || "no day" }} {{ time }} {{ moment || "no moment" }} {{ color || "no colour" }}</p>
     <p>

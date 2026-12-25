@@ -1688,6 +1688,7 @@ const entries: readonly DemoPage[] = [
     summary: "A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting.",
     exports: ["UiDateField", "UiTimeField", "UiDateTimeField", "UiColorField", "formatTime", "formatDate", "formatDateTime", "parseTime"],
     examples: ["DateColorFieldsExample.vue"],
+    states: ["time-error", "date-disabled", "datetime-disabled"],
     keyboard: [
       "Date: Tab between the segments, arrows change them, the browser offers its own picker.",
       "Date with calendar: Enter or Space on the calendar button opens the month grid on the chosen day (or today); arrows move by day, PageUp/PageDown by month (Shift: year), Home/End to the week's start and end, Enter or Space picks, Escape closes and returns focus to the button; Tab cycles the previous/next month buttons, the grid and Close.",
