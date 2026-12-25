@@ -62,11 +62,28 @@ import { UiAccordion, UiCollapsible } from "@evocaslab/ui";
   desktop apps, Ukrainian texts, the `--ui-*` look variables, upgrading.
 - [Entry points and where it runs](docs/entry-points.md): the `exports` map and the supported places.
 - [Demo and examples](docs/demo.md): `just demo`, the docs site and what the browser suite checks.
-- For AI agents: [skills/ui/SKILL.md](skills/ui/SKILL.md) and [DESIGN.md](DESIGN.md) (`npx skills add evocaslab/ui`).
 - Review a screen against the [UX checklist](docs/ux-checklist.md); form `rules` are in [form-rules](docs/form-rules.md).
 - How it is built: [ARCHITECTURE.md](ARCHITECTURE.md). Why it is so: [decision records](docs/decisions/) and
   [what the library owns, what apps own](docs/boundaries.md).
 - [Development](docs/development.md): `just setup-all`, `just q-check`, releases. All docs: [docs/README.md](docs/README.md).
+
+## Use with AI agents
+
+A coding agent that builds screens with this package can load its skill,
+[skills/ui/SKILL.md](skills/ui/SKILL.md). The skill points to the component catalog and to [DESIGN.md](DESIGN.md).
+
+```bash
+npx skills add evocaslab/ui
+```
+
+The skill needs the package at 0.38 or newer. There is no command-line tool to call: the catalog is also data, in
+[docs/components.json](docs/components.json).
+
+## How this is built
+
+Most of this code and documentation is written by AI coding agents (Claude Code and others) under the maintainer's
+direction. Changes pass the repository's automated checks before they land: tests, lints, type checks, secret and
+dependency scans. Not every line is reviewed by a person. The working rules are in [AGENTS.md](AGENTS.md).
 
 ## License
 
