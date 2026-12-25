@@ -8,6 +8,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiCollapsible`: a click on a button in a section that is still opening is no longer lost.
 - `UiRowActions`: a tooltip that does not contain the button's label no longer replaces it as the accessible name; it
   is the hover text and description.
 - `usePins`: after a failed first read, `toggle` returns false and writes nothing, so the stored pins are not replaced.

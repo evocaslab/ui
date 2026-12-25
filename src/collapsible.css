@@ -78,8 +78,9 @@
   grid-template-rows: 1fr;
 }
 
+/* "hidden" could scroll */
 .ui-collapsible__clip {
-  overflow: hidden;
+  overflow: clip;
   min-height: 0;
 }
 
