@@ -1,12 +1,12 @@
 // Edge cases where a wrong result is easy to miss: a failed first read, negative and blank values, an export that
 // must not depend on this machine, a cleared field. Synthetic data only.
-import { flushPromises } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { renderChart, type ChartSpec } from "../src/chart/core";
 import { exportPanelValue, fromMilli, themePanelDefaultValue, UiDateTimeField, usePins } from "../src";
 import type { ExportedTheme } from "../src/theme/themePanelState";
-import { cleanup, mountAttached } from "./helpers";
+import { cleanup } from "./helpers";
 
 afterEach(cleanup);
 
@@ -82,11 +82,12 @@ describe("exported theme", () => {
 
 describe("UiDateTimeField cleared from outside", () => {
   it("does not bring the old date back with the next edit", async () => {
-    const wrapper = mountAttached(UiDateTimeField, { props: { label: "When", modelValue: "2026-09-28T09:30" } });
+    const wrapper = mount(UiDateTimeField, { attachTo: document.body, props: { label: "When", modelValue: "2026-09-28T09:30" } });
     await wrapper.setProps({ modelValue: "" });
     await flushPromises();
     await wrapper.find('input[type="date"]').setValue("2026-10-01");
     await flushPromises();
     expect(wrapper.emitted("update:modelValue")?.at(-1) ?? [""]).toEqual([""]);
+    wrapper.unmount();
   });
 });
