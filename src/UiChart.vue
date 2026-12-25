@@ -138,10 +138,10 @@ function zoomBy(factor: number): void {
 }
 
 function pan(direction: number): void {
-  const shown = result.value?.xShown;
-  if (shown === undefined || !zoomed.value) return;
-  const step = (shown[1] - shown[0]) * 0.25 * direction;
-  setRange(shown[0] + step, shown[1] + step);
+  const range = xRange.value;
+  if (range === null) return;
+  const step = (range[1] - range[0]) * 0.25 * direction;
+  setRange(range[0] + step, range[1] + step);
 }
 
 /** The x value (ms for a time axis) under a pixel column of the plot. */

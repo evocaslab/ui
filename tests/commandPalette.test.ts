@@ -375,6 +375,18 @@ describe("UiCommandPalette registry features", () => {
     expect(recents.ids.value).toEqual(["d", "c"]);
   });
 
+  it("runs on Enter the row it shows as active, also when Recent reorders the list", async () => {
+    const recents = createRecents();
+    recents.remember("c");
+    const run = vi.fn();
+    mountPalette([...sample().slice(0, 2), { id: "c", label: "Export CSV", group: "Items", run }], recents);
+    await flushPromises();
+    expect(options()[0]).toBe("Export CSV");
+    input().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    await flushPromises();
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
   it("puts focus in the search field once it has opened", async () => {
     const wrapper = mountAttached(UiCommandPalette, { props: { modelValue: true, commands: sample() }, global: { plugins: [vuetify()] } });
     await flushPromises();

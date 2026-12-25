@@ -24,7 +24,7 @@ function load(name: string): Fixture {
 
 describe("fixtures", () => {
   it("cover bar, grouped bar, line, scatter and time series", () => {
-    expect(names).toEqual(["bar", "grouped-bar", "labels-fit", "labels-skip", "line", "scatter", "time-series"]);
+    expect(names).toEqual(["bar", "grouped-bar", "labels-fit", "labels-skip", "line", "scatter", "time-bars", "time-series"]);
   });
 
   for (const name of names) {
