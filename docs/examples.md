@@ -883,13 +883,11 @@ const needed = (message: string) => (value: string) => value.trim() !== "" || me
   <UiPageForm
     title="New repair"
     subtitle="Write down the bike and the problem. You can add prices later."
-    :crumbs="[{ label: 'Workshop', to: '/' }, { label: 'Repairs', to: '/repairs' }, { label: 'New repair' }]"
     status="ready"
     save-label="Save repair"
     :model="repair"
     @submit="said = `Saved ${repair.bike}`"
     @cancel="repair = { ...empty }"
-    @navigate="said = `Opened ${$event.label}`"
   >
     <UiPageBlock title="The bike">
       <UiTextField v-model="repair.bike" label="Bike" name="bike" hint="Colour and type, so anyone can find it on the rack" :rules="[needed('Name the bike')]" />
@@ -927,7 +925,6 @@ const sections = [
   <UiPageReading
     title="Check your brakes before a ride"
     subtitle="Three checks that take two minutes and need no tools."
-    :crumbs="[{ label: 'Guides', to: '/guides' }, { label: 'Brakes' }]"
     status="ready"
     :sections="sections"
     :previous="{ label: 'Pump up a tyre', to: '/guides/tyre' }"
@@ -982,7 +979,6 @@ const kind = ref<(typeof kinds)[number]>("list");
 const status = ref<PageDetailStatus>("ready");
 const busy = ref(false);
 const report = ref({ name: "Weekly" });
-const crumbs = [{ label: "Home", to: "/" }, { label: "Reports" }];
 const sections = [
   { id: "profile", label: "Profile", description: "Shown to your team." },
   { id: "alerts", label: "Alerts" },
@@ -1000,20 +996,20 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   </div>
   <label><input v-model="busy" type="checkbox" /> form is busy</label>
 
-  <UiPageList v-if="kind === 'list'" title="Reports" :crumbs="crumbs" :status="noGone()" name="reports" error="The server did not answer." @retry="status = 'ready'">
+  <UiPageList v-if="kind === 'list'" title="Reports" :status="noGone()" name="reports" error="The server did not answer." @retry="status = 'ready'">
     <template #toolbar><input class="demo-input" aria-label="Search" placeholder="Search" /></template>
     <ul><li>Report 1</li><li>Report 2</li></ul>
     <template #footer>Showing 2 of 2 reports</template>
   </UiPageList>
 
-  <UiPageDetail v-else-if="kind === 'detail'" title="Report 7" :crumbs="crumbs" :status="status" name="report" @retry="status = 'ready'">
+  <UiPageDetail v-else-if="kind === 'detail'" title="Report 7" :status="status" name="report" @retry="status = 'ready'">
     <template #actions><button type="button">Edit</button></template>
     <p>The record.</p>
     <template #aside><p>Created by Alex, 3 days ago.</p></template>
     <template #gone><p>Report 7 was deleted. <a href="/reports">Back to reports</a></p></template>
   </UiPageDetail>
 
-  <UiPageForm v-else-if="kind === 'form'" title="Edit report" :crumbs="crumbs" :status="status" :busy="busy" :model="report" @submit="busy = true" @cancel="report.name = 'Weekly'" @retry="status = 'ready'">
+  <UiPageForm v-else-if="kind === 'form'" title="Edit report" :status="status" :busy="busy" :model="report" @submit="busy = true" @cancel="report.name = 'Weekly'" @retry="status = 'ready'">
     <UiTextField v-model="report.name" label="Name" name="name" :rules="[(value) => value !== '' || 'Name the report']" />
   </UiPageForm>
 
