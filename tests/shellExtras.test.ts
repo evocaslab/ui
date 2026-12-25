@@ -458,6 +458,23 @@ describe("UiUserMenu", () => {
       expect(panel(wrapper).isVisible()).toBe(false);
       expect(document.activeElement).toBe(wrapper.find("button.ui-usermenu__button").element);
     });
+
+    it("neutralizes unsafe href schemes in link groups using safeHref", async () => {
+      const wrapper = await open({
+        groups: [
+          {
+            id: "unsafe",
+            items: [
+              { id: "js", label: "JS link", href: "javascript:alert(1)" },
+              { id: "data", label: "Data link", href: "data:text/html,<script>alert(1)</script>" },
+              { id: "ok", label: "Safe link", href: "https://example.com/help" },
+            ],
+          },
+        ],
+      });
+      const hrefs = wrapper.findAll("[data-testid=usermenu-group] a").map((link) => link.attributes("href"));
+      expect(hrefs).toEqual(["#", "#", "https://example.com/help"]);
+    });
   });
 });
 

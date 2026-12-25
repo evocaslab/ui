@@ -9,6 +9,7 @@ import UiVersionInfo from "./UiVersionInfo.vue";
 import type { LocaleOption } from "./locale/locale";
 import { fmt } from "./lists/listText";
 import { uiPlural } from "./locale/plural";
+import { safeHref } from "./safeHref";
 import { useShellText } from "./shell/shellText";
 import type { UserAccess, UserMenuGroup, UserMenuLink } from "./shell/userAccess";
 import type { VersionDetail } from "./shell/version";
@@ -205,7 +206,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointer));
             <a
               v-if="item.href !== undefined"
               class="ui-usermenu__row ui-usermenu__link"
-              :href="item.href"
+              :href="safeHref(item.href)"
               :target="item.external ? '_blank' : undefined"
               :rel="item.external ? 'noopener noreferrer' : undefined"
               @click="onLink(item, $event)"
