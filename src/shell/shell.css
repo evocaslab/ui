@@ -142,6 +142,10 @@
 @media (max-width: 480px) { .ui-palette__option { flex-direction: column; align-items: flex-start; gap: 0.125rem; } .ui-palette__label { flex-basis: auto; } }
 @media (prefers-reduced-motion: reduce) { .ui-palette__list { scroll-behavior: auto; } .ui-palette__option { transition: none; } }
 .ui-palette__label { flex: 1 1 8rem; overflow-wrap: anywhere; }
+.ui-palette__kind {
+  padding: 0 0.375rem; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: var(--ui-chip-radius, 4px);
+  font-size: 0.75rem; opacity: 0.85;
+}
 .ui-palette__group { font-size: 0.8125rem; opacity: 0.8; }
 .ui-palette__keys { white-space: nowrap; }
 .ui-palette__status { margin: 0; font-size: 0.875rem; }
@@ -166,6 +170,9 @@
 .ui-usermenu__who { display: flex; flex-direction: column; padding: 0.5rem 1rem; overflow-wrap: anywhere; }
 .ui-usermenu__email { font-size: 0.875rem; opacity: 0.8; }
 .ui-usermenu__section { padding: 0.5rem 1rem; border-block-start: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+.ui-usermenu__heading { display: block; padding-block: 0.25rem; font-size: 0.8125rem; font-weight: 600; opacity: 0.8; }
+.ui-usermenu__links { margin: 0; padding: 0; list-style: none; }
+.ui-usermenu__link { text-decoration: none; }
 .ui-usermenu__prefs { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; }
 .ui-usermenu__signout { width: 100%; }
 .ui-usermenu__chips { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0 0 0.25rem; padding: 0; list-style: none; }
