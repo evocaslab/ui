@@ -42,7 +42,8 @@ describe("a busy control keeps the focus", () => {
   for (const { name, component, props, slots } of cases) {
     it(name, async () => {
       const wrapper = mountAttached(component, { props: { ...props, busy: false }, slots });
-      const button = wrapper.element.querySelector<HTMLButtonElement>("button") ?? (wrapper.element as HTMLButtonElement);
+      const button = document.querySelector("button");
+      if (button === null) throw new Error("no button");
       button.focus();
       await setProps(wrapper, { busy: true });
       // jsdom leaves the focus on a disabled button; a browser drops it to the page.
@@ -173,7 +174,7 @@ describe("an error that arrives while the user is in the field", () => {
 });
 
 describe("UiFileInput", () => {
-  const entry = (name: string, state: UiFileEntry["state"]): UiFileEntry => ({ id: name, file: new File(["x"], name), state });
+  const entry = (name: string, state: NonNullable<UiFileEntry["state"]>): UiFileEntry => ({ id: name, file: new File(["x"], name), state });
 
   it("says when an upload is done", async () => {
     const wrapper = mountAttached(UiFileInput, { props: { label: "Files", items: [entry("a.txt", "uploading"), entry("b.txt", "uploading"), entry("old.txt", "done")] } });
