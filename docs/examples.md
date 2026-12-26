@@ -1102,6 +1102,36 @@ import { UiSettingsCard } from "@evocaslab/ui";
 </template>
 ```
 
+`demo/examples/PageStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageDetail, UiPageList } from "@evocaslab/ui";
+
+const loaded = ref(false);
+</script>
+
+<template>
+  <!-- The same templates while there is nothing to show yet: only `status` differs -->
+  <div data-demo-state="page-loading">
+    <UiPageDetail title="Invoice 12" status="loading" name="invoice" />
+  </div>
+  <div data-demo-state="page-empty">
+    <UiPageList title="Invoices" status="empty" name="invoices" />
+  </div>
+  <div data-demo-state="page-error">
+    <UiPageList title="Payments" :status="loaded ? 'ready' : 'error'" name="payments" error="The payment service did not answer." @retry="loaded = true">
+      <ul><li>Payment 1</li></ul>
+    </UiPageList>
+  </div>
+  <div data-demo-state="page-gone">
+    <UiPageDetail title="Invoice 9" status="gone" name="invoice" />
+  </div>
+</template>
+```
+
 ## UiThemeSwitch, useTheme
 
 Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script.
@@ -3883,8 +3913,8 @@ provide(uiDialogConfigKey, { storagePrefix: "demo.dialog." });
 
 <template>
   <button type="button" @click="basic = true">Basic</button>
-  <button type="button" @click="rich = true">Subtitle, icon, unsaved badge</button>
-  <button type="button" @click="small = true">Not expandable</button>
+  <button type="button" data-demo-state="dialog-unsaved" @click="rich = true">Subtitle, icon, unsaved badge</button>
+  <button type="button" data-demo-state="dialog-not-expandable" @click="small = true">Not expandable</button>
 
   <MovableDialog v-model="basic" name="demo-basic" max-width="520">
     <v-card>
@@ -4289,6 +4319,50 @@ const signedIn = ref("");
     <template #actions><a href="#reset">Forgot password?</a></template>
   </UiAuthCard>
   <p aria-live="polite">{{ signedIn }}</p>
+</template>
+```
+
+`demo/examples/FormDialogStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { onBeforeUnmount, ref } from "vue";
+
+import { UiFormDialog } from "@evocaslab/ui";
+
+const open = ref(false);
+const busy = ref(false);
+const error = ref("");
+const email = ref("ada@example.com");
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+function show(): void {
+  error.value = "";
+  open.value = true;
+}
+function save(): void {
+  busy.value = true;
+  error.value = "";
+  // Pretend the server takes a moment and then refuses: the dialog stays open with the typed values.
+  timer = setTimeout(() => {
+    busy.value = false;
+    error.value = "Another account already uses this email.";
+  }, 2000);
+}
+onBeforeUnmount(() => clearTimeout(timer));
+</script>
+
+<template>
+  <!-- Save: the dialog is busy (no closing, no second submit), then shows why it was refused -->
+  <div data-demo-state="form-dialog-busy">
+    <div data-demo-state="form-dialog-error">
+      <button type="button" @click="show">A save that is refused</button>
+    </div>
+  </div>
+
+  <UiFormDialog v-model="open" name="demo-form-refused" title="Change email" submit-label="Save" :busy="busy" :error="error" @submit="save">
+    <v-text-field v-model="email" label="New email" type="email" />
+  </UiFormDialog>
 </template>
 ```
 
@@ -6744,12 +6818,22 @@ const actions: RowActionItem[] = [
   { key: "open", label: "Open the invoice" },
   { key: "send", label: "Send again", disabled: true },
 ];
+const risky: RowActionItem[] = [{ key: "delete", label: "Delete the invoice", destructive: true }];
+const saving: RowActionItem[] = [{ key: "archive", label: "Archive the receipt" }];
 </script>
 
 <template>
   <!-- One action that does not apply to this row stays in place, switched off -->
   <div data-demo-state="row-action-disabled">
     <UiRowActions :actions="actions" menu-label="Invoice actions" />
+  </div>
+  <!-- A destructive action is in the danger colour; its `run` is where the page asks first -->
+  <div data-demo-state="row-action-destructive">
+    <UiRowActions :actions="risky" menu-label="Delete actions" />
+  </div>
+  <!-- While the row is being saved, `busy` switches every action off -->
+  <div data-demo-state="row-actions-busy">
+    <UiRowActions :actions="saving" menu-label="Receipt actions" busy />
   </div>
 </template>
 ```

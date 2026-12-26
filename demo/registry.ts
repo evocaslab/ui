@@ -497,8 +497,8 @@ const entries: readonly DemoPage[] = [
     title: "UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard",
     summary: "Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.",
     exports: ["UiPageList", "UiPageDetail", "UiPageForm", "UiPageDashboard", "UiPageReading", "UiPageBlock", "UiPageSettings", "UiSettingsCard"],
-    examples: ["PageHomeExample.vue", "PageListExample.vue", "PageDetailExample.vue", "PageFormExample.vue", "PageReadingExample.vue", "PageTemplatesExample.vue", "AccountSettingsExample.vue", "SettingsStatesExample.vue"],
-    states: ["settings-error"],
+    examples: ["PageHomeExample.vue", "PageListExample.vue", "PageDetailExample.vue", "PageFormExample.vue", "PageReadingExample.vue", "PageTemplatesExample.vue", "AccountSettingsExample.vue", "SettingsStatesExample.vue", "PageStatesExample.vue"],
+    states: ["settings-error", "page-loading", "page-empty", "page-error", "page-gone"],
     keyboard: [
       "Enter in a form field emits submit; the sticky action bar stays reachable on a long form.",
       "The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.",
@@ -1784,6 +1784,7 @@ const entries: readonly DemoPage[] = [
     ],
     advanced: ["dialogFrameKey", "useDialogFrame", "clampOffset"],
     examples: ["DialogExample.vue", "TranslatedDialogExample.vue", "LongLabelDialogsExample.vue"],
+    states: ["dialog-unsaved", "dialog-not-expandable"],
     keyboard: [
       "Focus moves into the dialog on open and returns to the opener on close; Esc closes it.",
       "The full-screen and close buttons are reachable with Tab; double-click on the title also expands.",
@@ -1866,7 +1867,7 @@ const entries: readonly DemoPage[] = [
     exports: ["UiDataTable", "UiColumnsMenu", "UiLayoutToggle", "UiSortChips", "UiRowActions", "UiLazySection"],
     advanced: ["ColumnsMenuColumn", "SortLevel", "RowActionItem", "DataTableColumn"],
     examples: ["ListHelpersExample.vue", "RowStatesExample.vue", "SortDisabledExample.vue"],
-    states: ["row-action-disabled", "sort-disabled"],
+    states: ["row-action-disabled", "row-action-destructive", "row-actions-busy", "sort-disabled"],
     keyboard: [
       "A clickable table row is a tab stop: Enter or Space opens it; keys on a button or link inside the row do not.",
       "Sort headers, chips, the layout switch and row actions are buttons: Tab, then Enter or Space. In the actions menu Esc closes it and returns focus to the trigger.",
@@ -1940,8 +1941,8 @@ const entries: readonly DemoPage[] = [
       "The ready dialogs and card of an app: a form dialog with Cancel, one primary action and an unsaved-changes guard; a read-only details view in sections; an About dialog with the build rows, or with a `brand` the branded UiAboutPanel (logo, tagline, mission, basic or full rows, Copy diagnostic info); the card of a sign-in page.",
     exports: ["UiFormDialog", "UiDetailsDialog", "UiAboutDialog", "UiAboutPanel", "buildAboutDiagnostics", "UiAuthCard"],
     advanced: ["buildAboutDiagnostics"],
-    examples: ["FormDialogsExample.vue"],
-    states: ["about-mismatch", "about-no-changelog", "about-long-changelog"],
+    examples: ["FormDialogsExample.vue", "FormDialogStatesExample.vue"],
+    states: ["about-mismatch", "about-no-changelog", "about-long-changelog", "form-dialog-busy", "form-dialog-error"],
     keyboard: [
       "Enter in a single-line field and Ctrl/Cmd+Enter anywhere submit; a submit while busy or invalid is dropped.",
       "Esc and Cancel close; with a guard and edits they ask first, and Keep editing is focused.",
