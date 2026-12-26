@@ -2855,7 +2855,7 @@ const dayDialog = useNativeDialog(useTemplateRef<HTMLDialogElement>("day-dialog"
 <script setup lang="ts">
 import { UiColorField } from "@evocaslab/ui";
 
-const palette = [{ value: "#3D5A80", name: "Slate blue" }];
+const palette = [{ color: "#3D5A80", name: "Slate blue" }];
 </script>
 
 <template>
