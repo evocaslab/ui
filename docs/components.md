@@ -1642,7 +1642,7 @@ Accessibility:
 
 - A difference between page and server is said in words (Differs from the server), not by colour.
 - The update prompt is a role=status region present from the start, so its text is announced when it fills.
-- Nothing reloads by itself: the user finishes first. Drafts survive a reload through the app's own useUnsavedGuard or draft storage.
+- No notice reloads by itself: the user finishes first. Drafts survive a reload through the app's own useUnsavedGuard or draft storage. reloadOnStaleRoute reloads only a navigation whose page files a deploy removed (docs/stale-page.md).
 
 ## UiUserMenu
 

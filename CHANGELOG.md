@@ -12,6 +12,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   work from a file: clock (24 h by default), density and motion stored under `ui.display.v1`, `<time datetime>` shown
   day-month-year in Europe/Kyiv (`data-time-zone` on `<html>` changes it), and a `<ui-display>` popover that also holds
   the theme switch and the language picker.
+- `reloadOnStaleRoute(router)` and `isStaleChunkError`: a tab left open across a deploy loads the asked page from the
+  server when its lazy files are gone, once per page and not while offline (`docs/stale-page.md`).
 - `UiUpdatePrompt`: optional `dismissible` prop shows a "Later" button (`laterLabel` prop or shell text `updateLater`)
   that emits `dismiss`; off by default, so existing behaviour is unchanged.
 
