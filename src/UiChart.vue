@@ -290,7 +290,7 @@ const selection = computed(() => (drag.value === null ? null : { x: Math.min(dra
         <ChartSizeSink :width="width" :height="plotHeight" @size="onSize" />
         <!-- A focusable plot: the keys of the chart (arrows, Home, End, Escape, +, -) belong to it. -->
         <div
-          v-if="result !== null"
+          v-if="result !== null && rows.length > 0"
           ref="area"
           class="ui-chart-area"
           role="application"
@@ -328,7 +328,7 @@ const selection = computed(() => (drag.value === null ? null : { x: Math.min(dra
       </template>
     </UiChartFrame>
     <p :id="`${uid}-readout`" class="ui-chart-readout" role="status" aria-live="polite" data-testid="chart-readout">{{ readout }}</p>
-    <details v-if="result !== null" class="ui-chart-data">
+    <details v-if="result !== null && rows.length > 0" class="ui-chart-data">
       <summary>{{ tableLabel }}</summary>
       <!-- omma:ignore vue-v-html the table comes from renderChart, which escapes every cell -->
       <div v-html="result.table"></div> <!-- eslint-disable-line vue/no-v-html -- renderChart escapes every cell -->
