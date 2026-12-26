@@ -24,6 +24,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiNativeConfirmDialog`: a busy dialog shows a spinner on its confirm button, and after a failed try the focus is on
   that button again, so Enter tries once more. A slot field with `autofocus` or `data-autofocus` has the focus when the
   dialog opens, as in `UiConfirmDialog`; the answer button used to take it.
+- `UiSelectionBar`: after Clear, "Select all matching" or a bulk action by keyboard the focus moves to the checkbox,
+  instead of falling to the top of the page.
 - `UiUserMenu`: a dialog opened from the menu (shortcuts, About, a report, a link without `href`) returns the focus to the
   account button when it closes; it was lost with the closed menu.
 - `UiTabs`: with a selected id that no tab has (an old link, a tab that is gone), the keyboard can still enter the tab list.

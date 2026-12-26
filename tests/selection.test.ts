@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
+import { nextTick } from "vue";
 
 import { UiAvatar, UiSelectionBar } from "../src";
 import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
@@ -25,6 +26,14 @@ describe("UiSelectionBar", () => {
     expect(bar({ hint: "Select several", page: "some", count: 2 }).find(".ui-selbar__hint").exists()).toBe(false);
   });
 
+
+  it("moves the focus to the checkbox when Clear goes away with the selection", async () => {
+    const w = bar({ page: "some", count: 2 });
+    w.find<HTMLElement>(".ui-selbar__btn").element.focus();
+    await w.setProps({ page: "none", count: 0 });
+    await nextTick();
+    expect(document.activeElement).toBe(box(w));
+  });
 
   it("names the checkbox by its action, is indeterminate for some, and emits select / deselect", async () => {
     const none = bar({});
