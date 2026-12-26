@@ -91,7 +91,8 @@ for (const theme of ["light", "dark"] as const) {
         const names = await buttonNames(page);
         for (const name of names) {
           await open(page, entry.slug, theme);
-          const trigger = page.locator(".v-main").getByRole("button", { name, exact: true }).first();
+          // Enabled only: a disabled example may carry the same name and can never take the focus back.
+          const trigger = page.locator(".v-main").getByRole("button", { name, exact: true, disabled: false }).first();
           if ((await trigger.count()) === 0) continue;
           await trigger.focus();
           await trigger.press("Enter");
