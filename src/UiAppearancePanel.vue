@@ -18,7 +18,7 @@ import UiThemePanel from "./UiThemePanel.vue";
  * and a collapsed "Advanced settings" section with the Accessibility toggles (reduce motion, the app's right-click menus,
  * simpler views for screen readers) and the `advanced` slot for an app's own controls. The theme choice is `v-model`,
  * the rest `v-model:appearance`, remembered under `ui.appearance.v1` and painted on `<html>` (or `root`); Reset returns
- * both. `fonts` limits the fonts offered. The other props are `UiThemePanel`'s; `asyncStorage` and `extensionStorage`
+ * both. `fonts` limits the fonts offered. The other props are `UiThemePanel`'s (`compact` too); `asyncStorage` and `extensionStorage`
  * keep the theme only. Without the panel, `watchStoredAppearance` keeps a page on the choice.
  */
 const props = withDefaults(
@@ -34,6 +34,7 @@ const props = withDefaults(
     asyncStorage?: AsyncThemeStorage | undefined;
     extensionStorage?: ExtensionStorageArea | undefined;
     exportable?: boolean;
+    compact?: boolean;
   }>(),
   {
     storageName: DEFAULT_THEME_PANEL_KEY,
@@ -46,6 +47,7 @@ const props = withDefaults(
     asyncStorage: undefined,
     extensionStorage: undefined,
     exportable: false,
+    compact: false,
   },
 );
 const theme = defineModel<ThemePanelValue | undefined>({ default: undefined });
@@ -110,6 +112,7 @@ watch([value, () => props.root], paint);
       :async-storage="asyncStorage"
       :extension-storage="extensionStorage"
       :exportable="exportable"
+      :compact="compact"
       @reset="reset"
       @export="emit('export', $event)"
     >

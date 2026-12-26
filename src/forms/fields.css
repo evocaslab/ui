@@ -13,7 +13,14 @@
   display: flex; align-items: center; gap: 0.5rem; box-sizing: border-box; min-height: var(--ui-field-height, 44px); padding-inline: 0.75rem;
   border: var(--ui-field-border-width, 1px) solid var(--ui-field-border, currentColor); border-radius: var(--ui-field-radius, 6px); background: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText);
 }
-.ui-field__box:focus-within { outline: 2px solid var(--ui-field-focus, currentColor); outline-offset: 2px; border-color: var(--ui-field-focus, var(--ui-field-border, currentColor)); }
+/* One ring, on the box. The input never draws its own, whatever a host's `input:focus-visible` rule says (!important);
+   a button at the end of the box rings by itself, and the box then does not. */
+.ui-field__box:focus-within { border-color: var(--ui-field-focus, var(--ui-field-border, currentColor)); }
+.ui-field__box:focus-within:not(:has(.ui-field__end :focus-visible)) { outline: var(--focus-ring, 2px solid var(--ui-field-focus, currentColor)); outline-offset: var(--focus-offset, 2px); }
+.ui-field__box .ui-field__input:focus { outline: 0 !important; box-shadow: none; }
+@media (forced-colors: active) {
+  .ui-field__box:focus-within:not(:has(.ui-field__end :focus-visible)) { outline-color: Highlight; }
+}
 .ui-field--invalid .ui-field__box { border-color: var(--ui-field-error, var(--ui-danger, #b3261e)); border-width: 2px; }
 .ui-field__icon { flex: none; width: 1.25rem; height: 1.25rem; fill: currentColor; opacity: 0.75; }
 .ui-field__input { flex: 1 1 0; width: 0; min-width: 0; padding: 0.5rem 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }

@@ -72,7 +72,8 @@ async function buttonNames(page: Page): Promise<string[]> {
     if (!scope) return [];
     return [...scope.querySelectorAll<HTMLElement>("button, [role=button]")]
       // `:disabled`, not the property: a control inside a disabled fieldset is disabled too.
-      .filter((node) => node.offsetParent !== null && !node.matches(":disabled") && node.getAttribute("aria-expanded") !== "true")
+      // Inert: a control inside a closed section cannot be reached until the section is opened.
+      .filter((node) => node.offsetParent !== null && node.closest("[inert]") === null && !node.matches(":disabled") && node.getAttribute("aria-expanded") !== "true")
       .map((node) => (node.getAttribute("aria-label") ?? node.textContent ?? "").trim().replace(/\s+/g, " "))
       .filter((name) => name.length > 0);
   });

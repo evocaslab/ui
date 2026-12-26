@@ -1,5 +1,7 @@
 // UiThemePanel: per-scheme Light/Dark sections, mode & contrast, custom colour contrast refusal (AA & AAA 7:1),
 // preview slot, v1->v2 migration, asyncStorage sync, Reset, keyboard use, remembering and texts.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
@@ -241,6 +243,53 @@ describe("UiThemePanel reset", () => {
     expect(radio(schemeSection(wrapper, "Light theme"), "Theme presets", "Brand light").element.checked).toBe(true);
     expect(html.getAttribute("data-theme")).toBe("light");
     expect(html.style.getPropertyValue("--ui-primary-text")).toBe("#1D4ED8");
+  });
+});
+
+describe("UiThemePanel compact", () => {
+  const compact = (props: Record<string, unknown> = {}) => panel({ compact: true, ...props });
+  const triggers = (wrapper: Wrapper) => wrapper.findAll(".ui-theme-panel__fold > .ui-collapsible__head > button");
+  const words = (wrapper: Wrapper) => triggers(wrapper).map((button) => button.text().replace(/\s+/g, " "));
+
+  it("keeps mode and contrast in view and closes the rest, each closed row naming its current choice", () => {
+    const wrapper = compact();
+    const open = wrapper.findAll("fieldset").filter((fieldset) => fieldset.element.closest("[inert]") === null);
+    expect(open.map((fieldset) => fieldset.find("legend").text())).toEqual(["Mode", "Contrast"]);
+    expect(words(wrapper)).toEqual(["Light theme Brand light, Blue", "Custom colors None", "Dark theme Brand dark", "Custom colors None", "Preview Light theme"]);
+    for (const trigger of triggers(wrapper)) expect(trigger.attributes("aria-expanded")).toBe("false");
+  });
+
+  it("names a chosen accent and custom colours in the closed rows", async () => {
+    const wrapper = compact();
+    await radio(wrapper, "Accent color", "Green").setValue(true);
+    expect(words(wrapper).slice(0, 2)).toEqual(["Light theme Brand light, Green", "Custom colors None"]);
+    await hex(wrapper, "Custom accent").setValue("#0B5FA5");
+    await hex(wrapper, "Custom background").setValue("#FFFFFF");
+    expect(words(wrapper).slice(0, 2)).toEqual(["Light theme Brand light, Custom colors", "Custom colors #0B5FA5, #FFFFFF"]);
+  });
+
+  it("puts the scheme in use first and keeps an open section open when the order changes", async () => {
+    const wrapper = compact();
+    await triggers(wrapper)[0]?.trigger("click");
+    await radio(wrapper, "Mode", "Dark").setValue(true);
+    expect(words(wrapper)[0]).toBe("Dark theme Brand dark");
+    expect(words(wrapper)[4]).toBe("Preview Dark theme");
+    expect(triggers(wrapper).map((trigger) => trigger.attributes("aria-expanded"))).toEqual(["false", "false", "true", "false", "false"]);
+  });
+
+  it("has no axe violations, closed and open", async () => {
+    const wrapper = compact();
+    expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+    for (const trigger of triggers(wrapper)) await trigger.trigger("click");
+    expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+  });
+});
+
+describe("UiThemePanel ground", () => {
+  it("sits on its container's ground and takes one of its own only from --ui-theme-panel-bg", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/theme/themePanel.css"), "utf8");
+    expect(css).toContain("--_bg: var(--ui-theme-panel-bg, transparent);");
+    expect(css).toContain("--_fg: var(--ui-panel-fg, currentColor);");
   });
 });
 

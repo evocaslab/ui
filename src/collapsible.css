@@ -11,7 +11,8 @@
   min-height: 44px;
   padding: 0.5rem 0.75rem;
   border: 0;
-  border-radius: var(--ui-chip-radius, 0);
+  /* A chip's radius may be a pill (tokens.css): on a full-width row the text and the chevron would meet its round ends. */
+  border-radius: min(var(--ui-chip-radius, 0px), var(--ui-control-radius, 0.5rem));
   background: var(--ui-chip-bg, none);
   color: inherit;
   font: inherit;

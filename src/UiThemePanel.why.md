@@ -39,19 +39,27 @@ requirements:
   - id: R11
     text: With exportable the theme is exported as JSON that imports back
     test: tests/themePanelExtension.test.ts
+  - id: R12
+    text: With compact only mode and contrast are open; both schemes (the one in use first), custom colours and the preview are closed sections that name the current choice
+    test: tests/themePanel.test.ts
+  - id: R13
+    text: The panel sits on its container's ground and in its text colour unless it is given a ground
+    test: tests/themePanel.test.ts
 a11y:
   pattern: Named region of native radio groups, per-scheme sections and colour inputs with a polite warning
   keyboard: Tab reaches each radio group once, arrows choose; Tab moves between the other controls
 consumers:
   - demo/examples/ThemePanelExample.vue
+  - demo/examples/ThemePanelCompactExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: applying any custom colour as typed, reason: "text could become unreadable, so it is applied only when it reads at WCAG AA (or AAA in strong contrast)" }
+  - { option: a modal for the compact form, reason: "the panel usually sits in a settings dialog already, and a dialog over a dialog hides the page being coloured" }
 sources:
   - https://www.w3.org/WAI/ARIA/apg/patterns/radio/
 ---
 
 Use it on a settings page when the app lets users personalise colours for Light and Dark schemes and contrast. If light, dark or system is all that is needed,
-use `UiThemeSwitch`.
+use `UiThemeSwitch`. In a settings dialog or a narrow side panel pass `compact`.
 
 Add `themePanelInitScript` or `@evocaslab/ui/static/theme-init.js` to the page head to avoid a flash of the default colours.

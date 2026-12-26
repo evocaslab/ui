@@ -21,6 +21,11 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
+it("rounds the trigger no more than a control, so its text and chevron never meet a pill's ends", () => {
+  const trigger = /\.ui-collapsible \.ui-collapsible__trigger \{[^}]*\}/u.exec(css)?.[0] ?? "";
+  expect(trigger).toContain("border-radius: min(var(--ui-chip-radius, 0px), var(--ui-control-radius, 0.5rem));");
+});
+
 function mountIn(component: object, options: Record<string, unknown> = {}) {
   const host = document.createElement("div");
   document.body.append(host);
