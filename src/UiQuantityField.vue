@@ -35,7 +35,7 @@ const props = withDefaults(
     separator?: "." | ",";
     variant?: "outlined" | "filled";
   }>(),
-  { unit: "", hint: undefined, error: undefined, errors: undefined, rules: undefined, validateOn: undefined, separator: ".", variant: "outlined" },
+  { unit: "", separator: ".", variant: "outlined" },
 );
 const model = defineModel<number | null>({ default: null });
 const text = useShellText();

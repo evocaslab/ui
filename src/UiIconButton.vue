@@ -24,7 +24,7 @@ const props = withDefaults(
     placement?: "bottom" | "top" | "end";
     type?: "button" | "submit";
   }>(),
-  { variant: undefined, disabled: false, placement: "end", type: "button" },
+  { placement: "end", type: "button" },
 );
 
 /** In the capture phase, so the app's own listener on the button does not run. */

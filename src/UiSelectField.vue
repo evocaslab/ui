@@ -42,7 +42,7 @@ const props = withDefaults(
     hideLabel?: boolean;
     variant?: "outlined" | "filled";
   }>(),
-  { placeholder: undefined, missingLabel: undefined, icon: undefined, hint: undefined, help: undefined, error: undefined, errors: undefined, invalid: false, rules: undefined, validateOn: undefined, density: "default", variant: "outlined" },
+  { density: "default", variant: "outlined" },
 );
 const model = defineModel<V | "">({ default: "" });
 const attrs = useAttrs();
