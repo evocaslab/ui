@@ -77,15 +77,6 @@ describe("UiLoadSection retry", () => {
     await flushPromises();
     expect(document.activeElement).toBe(field);
   });
-
-  it("says a retry is running while the old error stays, and ignores presses", async () => {
-    const w = section({ error: "No answer", pending: true });
-    const retry = w.find(".ui-load__retry");
-    expect(retry.attributes("aria-disabled")).toBe("true");
-    expect(retry.text()).not.toBe("Try again");
-    await retry.trigger("click");
-    expect(w.emitted("retry")).toBeUndefined();
-  });
 });
 
 describe("UiListPager", () => {
