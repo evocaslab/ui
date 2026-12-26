@@ -18,6 +18,7 @@ export const SHELL_TEXT_UK: ShellText = {
   updateAvailable: "Доступна нова версія.",
   updateVersion: "Версія {n}",
   reload: "Перезавантажити",
+  updateLater: "Пізніше",
   whatsNew: "Що нового",
   whatsNewVersion: "Версія {n}",
   whatsNewDone: "Зрозуміло",

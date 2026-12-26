@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `UiUpdatePrompt`: optional `dismissible` prop shows a "Later" button (`laterLabel` prop or shell text `updateLater`)
+  that emits `dismiss`; off by default, so existing behaviour is unchanged.
+
 ## [0.81.0] - 2026-12-26
 
 ### Added
