@@ -127,6 +127,14 @@ describe("UiChart", () => {
     expect(w.emitted("warnings")?.at(-1)?.[0]).toHaveLength(1);
   });
 
+  it("says there is no data instead of drawing an empty plot and table", async () => {
+    const w = await mountChart({ rows: [] });
+    expect(w.text()).toContain("No data to show.");
+    expect(w.find('[data-testid="chart-area"]').exists()).toBe(false);
+    expect(w.find(".ui-chart-data").exists()).toBe(false);
+    expect((await axe.run(w.element as Element, axeOptions)).violations).toEqual([]);
+  });
+
   it("has no axe violations", async () => {
     const w = await mountChart();
     await w.get('[data-testid="chart-area"]').trigger("keydown", { key: "Home" });
