@@ -49,7 +49,7 @@ export function formatDateTime(value: Date | string, settings: TimeSettings = {}
  */
 export function parseTime(text: string): string | null {
   // Trimmed first: ReDoS.
-  const match = /^(\d{1,2})(?:[:.]?(\d{2}))?\s*([ap])?\.?m?\.?$/i.exec(text.trim());
+  const match = /^(\d{1,2})(?:[:.]?(\d{2}))?(?:\s*([ap])\.?(?:m\.?)?)?$/i.exec(text.trim());
   if (match === null) return null;
   let hours = Number(match[1]);
   const minutes = match[2] === undefined ? 0 : Number(match[2]);

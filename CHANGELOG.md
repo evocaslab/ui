@@ -8,6 +8,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `useDiagramZoom`: after a drag that ended without a click, the next click is no longer lost.
+- Shortcuts: a symbol binding that names `shift` (`mod+shift+.`) no longer runs without Shift. Write a symbol that
+  needs Shift as the character itself (`?`).
+- `createBackendCall`: a response body that fails to arrive is a `BackendError`, not a raw `TypeError`.
+- `parseTime`: `10m`, `9:30m` and `12.` are no longer read as times.
+- Saved views: a changed second sort level is reported as "sort", not "filters".
 - `UiCollapsible`: a click on a button in a section that is still opening is no longer lost.
 - `UiRowActions`: a tooltip that does not contain the button's label no longer replaces it as the accessible name; it
   is the hover text and description.

@@ -17,7 +17,10 @@ export interface Command {
   run: () => void;
 }
 
-/** A command that is bound to `keys`: `mod+k`, `shift+/`, `?`, `alt+n`. `mod` is Cmd on macOS and Ctrl elsewhere. */
+/**
+ * A command that is bound to `keys`: `mod+k`, `?`, `alt+n`. `mod` is Cmd on macOS and Ctrl elsewhere. Write a symbol
+ * as the character the key types (`?`, not `shift+/`); `shift` in a binding means Shift must be held.
+ */
 export interface Shortcut extends Command {
   keys: string;
 }
@@ -102,9 +105,9 @@ export function formatKeys(keys: string, mac: boolean = isMac()): string[] {
 export function matches(keys: string, event: KeyboardEvent, mac: boolean): boolean {
   const parsed = parse(keys, mac);
   if (event.ctrlKey !== parsed.ctrl || event.metaKey !== parsed.meta || event.altKey !== parsed.alt) return false;
-  // Shift is part of a printable symbol such as "?", so it only has to match for a letter or a named key.
+  // Shift is part of typing a printable symbol such as "?", so a symbol binding without `shift` takes either state.
   const symbol = parsed.key.length === 1 && !/[a-z0-9]/.test(parsed.key);
-  if (!symbol && event.shiftKey !== parsed.shift) return false;
+  if (event.shiftKey !== parsed.shift && (parsed.shift || !symbol)) return false;
   return event.key.toLowerCase() === parsed.key;
 }
 
