@@ -1357,6 +1357,31 @@ const tab = useTabQuery(["data", "history", "files"] as const);
 </template>
 ```
 
+`demo/examples/TabsBusyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiTabs } from "@evocaslab/ui";
+import type { UiTabItem } from "@evocaslab/ui";
+
+const tabs: UiTabItem[] = [
+  { id: "summary", label: "Summary" },
+  { id: "log", label: "Log" },
+];
+const tab = ref("summary");
+</script>
+
+<template>
+  <!-- `busy` marks the selected panel aria-busy while the app loads its content. -->
+  <div data-demo-state="tabs-busy">
+    <UiTabs v-model="tab" :tabs="tabs" label="Sections still loading" prefix="demo-tabs-busy" busy>
+      <p>Loading this section. The panel is marked busy until the content arrives.</p>
+    </UiTabs>
+  </div>
+</template>
+```
+
 ## UiStartPageSetting, UiSetAsStartPage, startPageTarget
 
 The personal 'Start page' setting: a card with a radio group of the pages the app opens after login, a 'Make this my start page' button for any page (it can keep allow-listed filters), plus the routing contract that applies the saved value only at the app root.
@@ -2633,6 +2658,7 @@ const errorText = (error: unknown): string => (error instanceof Error ? error.me
 </script>
 
 <template>
+  <p data-demo-state="password-refused">Enter "wrong" as the current password to see the app's refusal.</p>
   <UiChangePasswordForm style="max-width: 32rem" :change="change" :error-text="errorText" username="ann@example.org" meter />
 </template>
 ```
@@ -2686,7 +2712,7 @@ const accept = () => Promise.resolve();
 </script>
 
 <template>
-  <p>Try any email and password, or an email that starts with "new" for the first enrolment.</p>
+  <p data-demo-state="sign-in-refused">Try any email and password, or an email that starts with "new" for the first enrolment. The password "wrong" is refused.</p>
   <UiSignInFlow :api="api" :error-text="errorText" @done="(session) => (out = `Signed in: ${session}.`)" />
   <p role="status">{{ out }}</p>
 
@@ -6422,6 +6448,25 @@ const star = "M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9
     <UiAvatar label="Alex Kim" initials="AK" color="#1d4ed8" :badge="star" badge-label="starred" />
     <UiAvatar label="Sam Lee" initials="SL" color="#7c2d12" icon-url="/missing.png" />
   </p>
+</template>
+```
+
+`demo/examples/SelectionStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiSelectionBar } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- All matching rows were selected and the filters changed since: the bar says so. -->
+  <div data-demo-state="selection-stale">
+    <UiSelectionBar page="all" :count="42" :total="42" :page-size="10" matching stale />
+  </div>
+  <!-- While a bulk action runs, the app disables the page checkbox. -->
+  <div data-demo-state="selection-disabled" style="margin-top: 1rem">
+    <UiSelectionBar page="none" :count="0" :total="42" :page-size="10" :matching="false" disabled hint="Selecting is off while a bulk action runs" />
+  </div>
 </template>
 ```
 

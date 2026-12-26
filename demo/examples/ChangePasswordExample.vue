@@ -9,5 +9,6 @@ const errorText = (error: unknown): string => (error instanceof Error ? error.me
 </script>
 
 <template>
+  <p data-demo-state="password-refused">Enter "wrong" as the current password to see the app's refusal.</p>
   <UiChangePasswordForm style="max-width: 32rem" :change="change" :error-text="errorText" username="ann@example.org" meter />
 </template>
