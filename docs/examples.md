@@ -1789,7 +1789,7 @@ const env = ref(true);
 
 Page build, server build and API revision kept apart, a poll that notices a new server version without reloading, a Reload prompt, and the changelog entries since the version this browser last saw.
 
-Exports: `UiVersionInfo`, `UiUpdatePrompt`, `UiWhatsNew`, `useUpdateCheck`, `useWhatsNew`, `parseChangelog`, `compareVersions`, `versionsDiffer`, `versionsSince`
+Exports: `UiVersionInfo`, `UiUpdatePrompt`, `UiWhatsNew`, `useUpdateCheck`, `useWhatsNew`, `parseChangelog`, `compareVersions`, `versionsDiffer`, `versionsSince`, `reloadOnStaleRoute`, `isStaleChunkError`
 
 Keyboard:
 
@@ -1799,7 +1799,7 @@ Accessibility:
 
 - A difference between page and server is said in words (Differs from the server), not by colour.
 - The update prompt is a role=status region present from the start, so its text is announced when it fills.
-- Nothing reloads by itself: the user finishes first. Drafts survive a reload through the app's own useUnsavedGuard or draft storage.
+- No notice reloads by itself: the user finishes first. Drafts survive a reload through the app's own useUnsavedGuard or draft storage. reloadOnStaleRoute reloads only a navigation whose page files a deploy removed (docs/stale-page.md).
 
 `demo/examples/VersionExample.vue`
 

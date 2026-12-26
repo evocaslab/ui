@@ -192,6 +192,8 @@ export { default as UiWhatsNew } from "./UiWhatsNew.vue";
 export { default as UiBanner } from "./UiBanner.vue";
 export { default as UiStaleTabNotice } from "./UiStaleTabNotice.vue";
 export { compareVersions, parseChangelog, useUpdateCheck, useWhatsNew, versionsDiffer, versionsSince } from "./shell/version";
+export { isStaleChunkError, reloadOnStaleRoute } from "./shell/reloadStaleRoute";
+export type { ReloadStaleRouteOptions, StaleRouteRouter } from "./shell/reloadStaleRoute";
 export { focusFirstError, focusFirstField, isSubmitShortcut } from "./dialogs/formKeys";
 export type { ValidatingForm } from "./dialogs/formKeys";
 export type {
