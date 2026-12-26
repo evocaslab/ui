@@ -34,6 +34,7 @@ Requirements (each proved by a test):
 - R3: Reveal opens the section and a later false never closes what the person opened (`tests/collapsible.test.ts`)
 - R4: Actions in the header sit outside the trigger and the heading and never toggle the section (`tests/collapsible.test.ts`)
 - R5: The person's toggle is remembered under the persist key and restored after a remount (`tests/gaps.test.ts`)
+- R6: The trigger has the corners of a control, so its text and chevron stay clear of them (`tests/collapsible.test.ts`)
 
 Accessibility: WAI-ARIA disclosure, with the button inside the heading when there is one; keyboard: Tab reaches the trigger, Enter or Space opens or closes, focus stays on the button.
 
@@ -973,7 +974,7 @@ The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel)
 
 ### UiAppearancePanel
 
-The "Appearance" panel: `UiThemePanel` (mode, contrast, per-scheme colours) with Font and Font size after the contrast, and a collapsed "Advanced settings" section with the Accessibility toggles (reduce motion, the app's right-click menus, simpler views for screen readers) and the `advanced` slot for an app's own controls. The theme choice is `v-model`, the rest `v-model:appearance`, remembered under `ui.appearance.v1` and painted on `<html>` (or `root`); Reset returns both. `fonts` limits the fonts offered. The other props are `UiThemePanel`'s; `asyncStorage` and `extensionStorage` keep the theme only. Without the panel, `watchStoredAppearance` keeps a page on the choice.
+The "Appearance" panel: `UiThemePanel` (mode, contrast, per-scheme colours) with Font and Font size after the contrast, and a collapsed "Advanced settings" section with the Accessibility toggles (reduce motion, the app's right-click menus, simpler views for screen readers) and the `advanced` slot for an app's own controls. The theme choice is `v-model`, the rest `v-model:appearance`, remembered under `ui.appearance.v1` and painted on `<html>` (or `root`); Reset returns both. `fonts` limits the fonts offered. The other props are `UiThemePanel`'s (`compact` too); `asyncStorage` and `extensionStorage` keep the theme only. Without the panel, `watchStoredAppearance` keeps a page on the choice.
 
 Usage: `<UiAppearancePanel>` (demo page: [UiAppearancePanel](examples.md#uiappearancepanel)).
 
@@ -1010,6 +1011,7 @@ Rejected alternatives:
 | `async-storage` | `AsyncThemeStorage \| undefined` |  |  |
 | `extension-storage` | `ExtensionStorageArea \| undefined` |  |  |
 | `exportable` | `boolean` | `false` |  |
+| `compact` | `boolean` | `false` |  |
 | `model-value` | `any` |  |  |
 | `appearance` | `any` |  |  |
 
@@ -1035,7 +1037,7 @@ The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7
 
 ### UiThemePanel
 
-The "Theme and colors" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional `basics` slot after the contrast (`UiAppearancePanel` puts the font there); an optional `preview` slot; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings. In a browser extension pass `extensionStorage` (`chrome.storage.local`): the choice is then also kept there, read from it when the panel opens and followed when another window changes it. `exportable` adds an "Export theme" button that saves the choice and its colour variables as a JSON file and emits `export` with the text. Without the panel, `watchStoredPanelValue` keeps a page on the choice, and `static/theme-init.js` paints it first under a strict CSP.
+The "Theme and colors" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional `basics` slot after the contrast (`UiAppearancePanel` puts the font there); an optional `preview` slot; Reset to the brand default. `compact` is the short form for a dialog or a settings tab: mode and contrast stay in view, the scheme in use comes first, and both schemes, their custom colours and the preview are closed sections that name the current choice. The panel has no ground of its own: it sits on its container's, unless `--ui-theme-panel-bg` gives it one. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings. In a browser extension pass `extensionStorage` (`chrome.storage.local`): the choice is then also kept there, read from it when the panel opens and followed when another window changes it. `exportable` adds an "Export theme" button that saves the choice and its colour variables as a JSON file and emits `export` with the text. Without the panel, `watchStoredPanelValue` keeps a page on the choice, and `static/theme-init.js` paints it first under a strict CSP.
 
 Usage: `<UiThemePanel>` (demo page: [UiThemePanel](examples.md#uithemepanel)).
 
@@ -1044,7 +1046,7 @@ Usage: `<UiThemePanel>` (demo page: [UiThemePanel](examples.md#uithemepanel)).
 Users want more than light or dark (per-scheme named presets, an accent, their own background and foreground colours, and strong contrast), and a free colour choice must never leave the page unreadable.
 
 Use it on a settings page when the app lets users personalise colours for Light and Dark schemes and contrast. If light, dark or system is all that is needed,
-use `UiThemeSwitch`.
+use `UiThemeSwitch`. In a settings dialog or a narrow side panel pass `compact`.
 
 Add `themePanelInitScript` or `@evocaslab/ui/static/theme-init.js` to the page head to avoid a flash of the default colours.
 
@@ -1061,12 +1063,15 @@ Requirements (each proved by a test):
 - R9: Without the panel, watchStoredPanelValue keeps the page on the choice, the system scheme and other windows' changes (`tests/themePanelExtension.test.ts`)
 - R10: With extensionStorage the choice is also kept in the extension's storage, read from it and followed; Reset forgets it (`tests/themePanelExtension.test.ts`)
 - R11: With exportable the theme is exported as JSON that imports back (`tests/themePanelExtension.test.ts`)
+- R12: With compact only mode and contrast are open; both schemes (the one in use first), custom colours and the preview are closed sections that name the current choice (`tests/themePanel.test.ts`)
+- R13: The panel sits on its container's ground and in its text colour unless it is given a ground (`tests/themePanel.test.ts`)
 
 Accessibility: Named region of native radio groups, per-scheme sections and colour inputs with a polite warning; keyboard: Tab reaches each radio group once, arrows choose; Tab moves between the other controls.
 
 Rejected alternatives:
 
 - applying any custom colour as typed: text could become unreadable, so it is applied only when it reads at WCAG AA (or AAA in strong contrast)
+- a modal for the compact form: the panel usually sits in a settings dialog already, and a dialog over a dialog hides the page being coloured
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1079,6 +1084,7 @@ Rejected alternatives:
 | `async-storage` | `AsyncThemeStorage \| undefined` |  |  |
 | `extension-storage` | `ExtensionStorageArea \| undefined` |  |  |
 | `exportable` | `boolean` | `false` |  |
+| `compact` | `boolean` | `false` |  |
 | `model-value` | `any` |  |  |
 
 Events: `reset`, `export`, `update:modelValue`
@@ -1095,6 +1101,7 @@ Accessibility:
 - Mode, contrast, presets and accents are native radio groups in fieldsets with legends; every option shows its name as text, and the chosen one has a thicker border, bold text and a check mark, so state is never only a colour.
 - A custom accent or foreground must reach 4.5:1 on the page background (7:1 in strong contrast), a custom background 4.5:1 (7:1 in strong) with the text and the accent; a failing colour is refused, the reason is a polite status, and the field is aria-invalid.
 - Targets are at least 44 px, focus is visible, the chosen option takes the system selection colours in forced-colors mode, motion respects prefers-reduced-motion, and prefers-contrast: more / prefers-reduced-transparency are respected.
+- compact keeps mode and contrast open and folds the rest into UiCollapsible sections, the scheme in use first; each closed row names the current choice in words, and closed content is inert.
 - Texts: locale picks the built-in English, Ukrainian or Russian set; text and uiThemeConfigKey.panelText override single strings.
 
 ## UiLanguageSwitch, useLocale
@@ -4848,7 +4855,7 @@ A short description of a control in a small bubble: opens on hover and keyboard 
 
 ### UiTooltip
 
-A short description of the control it wraps, in a small bubble (WCAG 1.4.13: dismissable, hoverable, persistent). It opens on hover and on focus (Tab), stays open while the pointer is on the bubble, and closes on Escape, on blur and when the pointer leaves. Escape is taken only while the bubble is open, so a closed tooltip never steals it from a parent dialog. The bubble is `role="tooltip"` and its id goes into the `aria-describedby` of the trigger: the first focusable element in the default slot (the wrapper itself with `focusable`), so an icon-only button keeps its `aria-label` as the name and the tooltip is its description. The slot also gets `describedby` to bind by hand. Never put information only here: the bubble explains, the control carries the meaning. The text is the `text` prop or the `content` slot; `placement` is `bottom` (default), `top` or `end` (beside the trigger, so in a stacked list of icon buttons the bubble never covers the row above or below). The bubble is positioned over the page, so showing it never moves the layout; the fade is off under `prefers-reduced-motion`.
+A short description of the control it wraps, in a small bubble (WCAG 1.4.13: dismissable, hoverable, persistent). It opens on hover and on focus (Tab), stays open while the pointer is on the bubble, and closes on Escape, on blur and when the pointer leaves. Escape is taken only while the bubble is open, so a closed tooltip never steals it from a parent dialog. The bubble is `role="tooltip"` and its id goes into the `aria-describedby` of the trigger: the first focusable element in the default slot (the wrapper itself with `focusable`), so an icon-only button keeps its `aria-label` as the name and the tooltip is its description. The slot also gets `describedby` to bind by hand. Never put information only here: the bubble explains, the control carries the meaning. The text is the `text` prop or the `content` slot; `placement` is `bottom` (default), `top` or `end` (beside the trigger, so in a stacked list of icon buttons the bubble never covers the row above or below). The bubble is positioned over the page, so showing it never moves the layout; where it would run past the side of the window it opens towards the other side; the fade is off under `prefers-reduced-motion`.
 
 Usage: `<UiTooltip>` (demo page: [UiTooltip](examples.md#uitooltip)).
 
@@ -4867,6 +4874,7 @@ Requirements (each proved by a test):
 - R4: Escape closes an open bubble and goes no further, and is left alone while the bubble is closed (`tests/tooltip.test.ts`)
 - R5: With focusable the wrapper of plain content becomes a described tab stop (`tests/tooltip.test.ts`)
 - R6: The bubble floats without shifting the layout and its fade is off under reduced motion (`tests/tooltip.test.ts`)
+- R7: A bubble that would run past the side of the window opens towards the other side when it fits there (`tests/tooltip.test.ts`)
 
 Accessibility: Tooltip with aria-describedby on the trigger; keyboard: Focus opens, Escape dismisses, moving focus away closes.
 

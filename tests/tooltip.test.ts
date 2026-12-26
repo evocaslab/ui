@@ -62,6 +62,30 @@ describe("UiTooltip", () => {
     expect(button.getAttribute("aria-describedby")).toBe("hint");
   });
 
+  // jsdom has no layout: the window, the trigger and the bubble get their places here.
+  async function openAt(placement: "bottom" | "end", window: number, anchor: [number, number], box: [number, number], dir = "ltr") {
+    const wrapper = iconButton({ placement });
+    const element = wrapper.element as HTMLElement;
+    element.style.direction = dir;
+    element.getBoundingClientRect = () => new DOMRect(anchor[0], 0, anchor[1], 44);
+    (bubble(wrapper).element as HTMLElement).getBoundingClientRect = () => new DOMRect(box[0], 50, box[1], 30);
+    Object.defineProperty(document.documentElement, "clientWidth", { value: window, configurable: true });
+    await wrapper.trigger("mouseenter");
+    await nextTick();
+    await nextTick();
+    Reflect.deleteProperty(document.documentElement, "clientWidth");
+    return wrapper.classes().includes("ui-tooltip--flip");
+  }
+
+  it("opens towards the other side where it would run past the window, and only when it fits there", async () => {
+    expect(await openAt("bottom", 400, [20, 44], [20, 200])).toBe(false);
+    expect(await openAt("bottom", 400, [340, 44], [340, 200])).toBe(true);
+    expect(await openAt("bottom", 200, [100, 44], [100, 190])).toBe(false);
+    expect(await openAt("end", 400, [340, 44], [390, 200])).toBe(true);
+    expect(await openAt("bottom", 400, [20, 44], [-136, 200], "rtl")).toBe(true);
+    expect(css).toMatch(/\.ui-tooltip--flip > \.ui-tooltip__bubble \{\s*inset-inline: auto 0;/u);
+  });
+
   it("opens on hover and closes when the pointer leaves", async () => {
     const wrapper = iconButton();
     await wrapper.trigger("mouseenter");

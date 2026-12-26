@@ -11,7 +11,7 @@
   min-height: 44px;
   padding: 0.5rem 0.75rem;
   border: 0;
-  border-radius: var(--ui-chip-radius, 0);
+  border-radius: var(--ui-control-radius, 0);
   background: var(--ui-chip-bg, none);
   color: inherit;
   font: inherit;

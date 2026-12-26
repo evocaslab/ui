@@ -20,6 +20,9 @@ export interface ThemePanelText {
   customAccent: string;
   customBackground: string;
   customForeground: string;
+  /** The compact form's section of the three custom colours, and its state while none is set. */
+  customColors: string;
+  customNone: string;
   hexLabel: string;
   clear: string;
   invalidHex: string;
@@ -65,6 +68,8 @@ const EN: ThemePanelText = {
   customAccent: "Custom accent",
   customBackground: "Custom background",
   customForeground: "Custom foreground",
+  customColors: "Custom colors",
+  customNone: "None",
   hexLabel: "Hex code",
   clear: "Clear",
   invalidHex: "Enter six hex digits, like #3D5A80.",
@@ -112,6 +117,8 @@ const UK: ThemePanelText = {
   customAccent: "Свій акцент",
   customBackground: "Власне тло",
   customForeground: "Власний текст",
+  customColors: "Власні кольори",
+  customNone: "Немає",
   hexLabel: "Код кольору",
   clear: "Очистити",
   invalidHex: "Введіть шість шістнадцяткових цифр, наприклад #3D5A80.",
@@ -159,6 +166,8 @@ const RU: ThemePanelText = {
   customAccent: "Свой акцент",
   customBackground: "Свой фон",
   customForeground: "Свой текст",
+  customColors: "Свои цвета",
+  customNone: "Нет",
   hexLabel: "Код цвета",
   clear: "Очистить",
   invalidHex: "Введите шесть шестнадцатеричных цифр, например #3D5A80.",

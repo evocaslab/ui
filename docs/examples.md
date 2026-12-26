@@ -1310,6 +1310,7 @@ Accessibility:
 - Mode, contrast, presets and accents are native radio groups in fieldsets with legends; every option shows its name as text, and the chosen one has a thicker border, bold text and a check mark, so state is never only a colour.
 - A custom accent or foreground must reach 4.5:1 on the page background (7:1 in strong contrast), a custom background 4.5:1 (7:1 in strong) with the text and the accent; a failing colour is refused, the reason is a polite status, and the field is aria-invalid.
 - Targets are at least 44 px, focus is visible, the chosen option takes the system selection colours in forced-colors mode, motion respects prefers-reduced-motion, and prefers-contrast: more / prefers-reduced-transparency are respected.
+- compact keeps mode and contrast open and folds the rest into UiCollapsible sections, the scheme in use first; each closed row names the current choice in words, and closed content is inert.
 - Texts: locale picks the built-in English, Ukrainian or Russian set; text and uiThemeConfigKey.panelText override single strings.
 
 `demo/examples/ThemePanelExample.vue`
@@ -1332,6 +1333,23 @@ const summary = computed(() => (choice.value === undefined ? "nothing chosen yet
 <template>
   <UiThemePanel v-model="choice" :defaults="defaults" storage-name="demo.theme-panel" :root="stage" style="max-width: 40rem" />
   <p role="status">Chosen: {{ summary }}</p>
+</template>
+```
+
+`demo/examples/ThemePanelCompactExample.vue`
+
+```vue
+<script setup lang="ts">
+import { THEME_PRESETS, UiThemePanel } from "@evocaslab/ui";
+import type { ThemePanelDefaults } from "@evocaslab/ui";
+
+// Demo-only: a detached element, so the demo page itself keeps its look. An app omits `root` (it defaults to <html>).
+const stage = document.createElement("div");
+const defaults: ThemePanelDefaults = { preset: "light", accent: "#1D4ED8", allowedPresets: THEME_PRESETS.map((preset) => preset.id) };
+</script>
+
+<template>
+  <UiThemePanel compact :defaults="defaults" storage-name="demo.theme-panel-compact" :root="stage" style="max-width: 24rem" />
 </template>
 ```
 
