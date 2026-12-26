@@ -18,7 +18,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Fixed
 
 - `UiActionButton`: keyboard focus is on the button again when its work ends; it used to fall to the top of the page. A
-  long label wraps inside the button instead of running past a narrow screen.
+  long label wraps inside the button instead of running past a narrow screen (`static/site.css` too).
 - `UiSelectField`: with an `id` of the app's own, the field had no label (a press on the label did nothing and a screen
   reader read no name) and a form could not focus it on an error.
 - `UiNativeConfirmDialog`: a busy dialog shows a spinner on its confirm button, and after a failed try the focus is on
@@ -37,8 +37,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiListState` (and `UiListView`): after "Try again" or "Clear all" by keyboard the focus moves to the skeleton and then
   to the rows, instead of falling to the top of the page.
 - `UiLoadSection`: after "Try again" by keyboard the focus follows to the placeholder and then to the content, instead
-  of falling to the top of the page. While a retry runs with the old error still on screen, the button says so and
-  ignores presses.
+  of falling to the top of the page.
 - `UiListPager`: keyboard focus stays in the pager when Next reaches the last page (or Previous the first) and when the
   pager is `disabled` while rows load; it used to fall to the top of the page.
 - `UiFormDialog`: a new `error` is scrolled into view; under a long form, or on a phone, it could appear out of sight.

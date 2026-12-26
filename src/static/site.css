@@ -32,8 +32,8 @@
 
 /* BEGIN actions: the same rules as src/actions.css (tests/pageBlocks.test.ts keeps them equal). */
 .ui-action {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--ui-space-2); box-sizing: border-box; min-height: 44px; min-width: 44px;
-  padding: 0 var(--ui-space-4); border: 1px solid currentColor; border-radius: var(--ui-button-radius, 6px); background: transparent; color: inherit;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--ui-space-2); box-sizing: border-box; min-height: 44px; min-width: 44px; max-width: 100%;
+  padding: var(--ui-space-1) var(--ui-space-4); border: 1px solid currentColor; border-radius: var(--ui-button-radius, 6px); background: transparent; color: inherit;
   font: inherit; cursor: pointer;
 }
 .ui-action:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
