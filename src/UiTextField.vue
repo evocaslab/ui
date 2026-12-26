@@ -144,7 +144,7 @@ const inputAttrs = computed<Record<string, unknown>>(() => {
     :style="attrs.style as never"
     @focusout="checked.onFocusout"
   >
-    <label :for="id" class="ui-field__label">{{ label }}</label>
+    <label :id="`${id}-label`" :for="id" class="ui-field__label">{{ label }}</label>
     <div class="ui-field__box">
       <svg v-if="path !== ''" class="ui-field__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="path" /></svg>
       <textarea

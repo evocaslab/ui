@@ -12,7 +12,8 @@ import UiTextField from "./UiTextField.vue";
  * A labelled quantity field: type a decimal with a comma or a dot (`1,5`, `0.25`), or step it with the − and +
  * buttons or the Up and Down keys. The model is integer thousandths (`1500` for `1.5`, so `0.1 + 0.2` stays `0.3`) or
  * `null` when the field is empty ("by eye"). The step is `quantityStep(unit)` whole units: 50 for g and ml, 1 for
- * anything else; it never goes below 0. A screen reader hears the new value after − or +. Text that is not a quantity (letters, a sign, more than three decimals) keeps
+ * anything else; it never goes below 0. A screen reader hears the new value after − or +, and the
+ * field's label in the name of each button. Text that is not a quantity (letters, a sign, more than three decimals) keeps
  * the model as it was and shows the invalid-quantity text (shell text `quantityInvalid`) as the field's error; `error` wins
  * over it. `v-model:invalid` is `true` exactly while the typed text is not a quantity (`false` once it parses or is
  * empty, or after a step), so a form can block saving. `separator` sets the decimal mark the step buttons write. Other
@@ -124,10 +125,10 @@ function onKey(event: KeyboardEvent): void {
     @keydown="onKey"
   >
     <template #end>
-      <button type="button" class="ui-field__toggle" :aria-label="text.quantityDecrease" :disabled="disabled" @click="press(-1)">
+      <button type="button" class="ui-field__toggle" :id="`${id}-down`" :aria-label="text.quantityDecrease" :aria-labelledby="`${id}-down ${id}-label`" :disabled="disabled" @click="press(-1)">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 13H5v-2h14z" /></svg>
       </button>
-      <button type="button" class="ui-field__toggle" :aria-label="text.quantityIncrease" :disabled="disabled" @click="press(1)">
+      <button type="button" class="ui-field__toggle" :id="`${id}-up`" :aria-label="text.quantityIncrease" :aria-labelledby="`${id}-up ${id}-label`" :disabled="disabled" @click="press(1)">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z" /></svg>
       </button>
       <span class="ui-sr" role="status">{{ announced }}</span>
