@@ -311,6 +311,7 @@
 .ui-load__error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.75rem; border: 1px solid var(--ui-alert-border, currentColor); border-radius: var(--ui-alert-radius, 6px); background: var(--ui-alert-bg, transparent); color: var(--ui-alert-fg, inherit); }
 .ui-load__error p { margin: 0; }
 .ui-load__retry { min-height: 44px; padding: 0 0.75rem; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.ui-load__retry[aria-disabled="true"] { text-decoration: none; cursor: progress; }
 .ui-load__retry:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 @keyframes ui-load-in { to { opacity: 1; } }
 @keyframes ui-load-spin { to { transform: rotate(360deg); } }

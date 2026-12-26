@@ -56,6 +56,39 @@ describe("UiLoadSection", () => {
   });
 });
 
+describe("UiLoadSection retry", () => {
+  it("moves the focus with the state: the placeholder, then the content", async () => {
+    const w = section({ error: "No answer" });
+    const retry = w.element.parentElement?.querySelector<HTMLElement>(".ui-load__retry");
+    retry?.focus();
+    await w.setProps({ error: "", pending: true });
+    await flushPromises();
+    expect(document.activeElement?.classList.contains("ui-load")).toBe(true);
+    await w.setProps({ pending: false });
+    await flushPromises();
+    expect(document.activeElement?.textContent).toBe("content");
+  });
+
+  it("leaves the focus alone when it is elsewhere", async () => {
+    const field = document.createElement("input");
+    document.body.append(field);
+    const w = section({ error: "No answer" });
+    field.focus();
+    await w.setProps({ error: "", pending: true });
+    await flushPromises();
+    expect(document.activeElement).toBe(field);
+  });
+
+  it("says a retry is running while the old error stays, and ignores presses", async () => {
+    const w = section({ error: "No answer", pending: true });
+    const retry = w.find(".ui-load__retry");
+    expect(retry.attributes("aria-disabled")).toBe("true");
+    expect(retry.text()).not.toBe("Try again");
+    await retry.trigger("click");
+    expect(w.emitted("retry")).toBeUndefined();
+  });
+});
+
 describe("UiListPager", () => {
   const pager = (props: Record<string, unknown>) =>
     mountAttached(UiListPager, { props: { total: 95, sizes: [10, 25, 50], page: 1, size: 10, ...props }, global });

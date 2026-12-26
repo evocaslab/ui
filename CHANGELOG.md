@@ -24,6 +24,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiNativeConfirmDialog`: a busy dialog shows a spinner on its confirm button, and after a failed try the focus is on
   that button again, so Enter tries once more. A slot field with `autofocus` or `data-autofocus` has the focus when the
   dialog opens, as in `UiConfirmDialog`; the answer button used to take it.
+- `UiLoadSection`: after "Try again" by keyboard the focus follows to the placeholder and then to the content, instead
+  of falling to the top of the page. While a retry runs with the old error still on screen, the button says so and
+  ignores presses.
 - `UiListPager`: keyboard focus stays in the pager when Next reaches the last page (or Previous the first) and when the
   pager is `disabled` while rows load; it used to fall to the top of the page.
 - `UiFormDialog`: a new `error` is scrolled into view; under a long form, or on a phone, it could appear out of sight.
