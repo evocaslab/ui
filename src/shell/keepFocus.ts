@@ -57,6 +57,23 @@ export function useFocusAfterChange(source: WatchSource<unknown>, box: () => Ele
 }
 
 /**
+ * For a list whose rows have their own buttons (Remove, Cancel, Dismiss): when a change of `source` takes the focused
+ * button away, the last button of the row now in that place gets the focus, or `fallback` when no row is left.
+ */
+export function useFocusAfterRemoval(source: WatchSource<unknown>, list: () => Element | null | undefined, fallback: () => HTMLElement | null | undefined): void {
+  watch(source, async () => {
+    const active = document.activeElement;
+    const at = [...(list()?.children ?? [])].findIndex((row) => row.contains(active));
+    if (at < 0) return;
+    await nextTick();
+    if (!focusIsLost()) return;
+    const rows = [...(list()?.children ?? [])];
+    const buttons = rows[Math.min(at, rows.length - 1)]?.querySelectorAll<HTMLElement>("button:not(:disabled)") ?? [];
+    ([...buttons].at(-1) ?? fallback())?.focus();
+  });
+}
+
+/**
  * For a box that is swapped for another one (an error for a spinner, a spinner for the content): when the focus was
  * inside the box, what stands in its place gets it, so Tab goes on from there and a screen reader reads the result.
  */
