@@ -19,6 +19,7 @@ beforeEach(() => {
   dark = false;
   moreContrast = false;
   localStorage.clear();
+  sessionStorage.clear();
   document.documentElement.removeAttribute("data-theme");
   document.documentElement.removeAttribute("data-contrast");
   document.documentElement.removeAttribute("style");
@@ -281,6 +282,58 @@ describe("UiThemePanel compact", () => {
     const wrapper = compact();
     expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
     for (const trigger of triggers(wrapper)) await trigger.trigger("click");
+    expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+  });
+});
+
+describe("UiThemePanel collapsible", () => {
+  const collapsible = (props: Record<string, unknown> = {}) => panel({ compact: true, collapsible: true, ...props });
+  const row = (wrapper: Wrapper) => wrapper.find("h2 > button");
+  const said = (wrapper: Wrapper) => row(wrapper).text().replace(/\s+/g, " ");
+
+  it("is one closed row in the named region that says the mode and the preset in use", async () => {
+    dark = true;
+    const wrapper = collapsible({ defaults: { ...defaults, mode: "system" } });
+    expect(said(wrapper)).toBe("Theme and colors System, Brand dark");
+    expect(row(wrapper).attributes("aria-expanded")).toBe("false");
+    expect(wrapper.find("section.ui-theme-panel").attributes("aria-label")).toBe("Theme and colors");
+    for (const control of wrapper.findAll("button, input").slice(1)) expect(control.element.closest("[inert]")).not.toBeNull();
+    await radio(wrapper, "Mode", "Light").setValue(true);
+    expect(said(wrapper)).toBe("Theme and colors Light, Brand light");
+  });
+
+  it("starts with the mode and the contrast once open, and stays as it was left in this tab", async () => {
+    const wrapper = collapsible();
+    await row(wrapper).trigger("click");
+    const open = wrapper.findAll("fieldset").filter((fieldset) => fieldset.element.closest("[inert]") === null);
+    expect(open.map((fieldset) => fieldset.find("legend").text())).toEqual(["Mode", "Contrast"]);
+    wrapper.unmount();
+    const again = collapsible();
+    expect(row(again).attributes("aria-expanded")).toBe("true");
+    await row(again).trigger("click");
+    again.unmount();
+    expect(row(collapsible()).attributes("aria-expanded")).toBe("false");
+  });
+
+  it("shows Reset last and only while something differs, and hands its focus to the mode", async () => {
+    const wrapper = collapsible();
+    const reset = () => wrapper.findAll("button").find((button) => button.text() === "Reset to brand default");
+    await row(wrapper).trigger("click");
+    expect(reset()).toBeUndefined();
+    await radio(wrapper, "Contrast", "Strong").setValue(true);
+    expect(wrapper.findAll("button").at(-1)?.element).toBe(reset()?.element);
+    await reset()?.trigger("click");
+    await nextTick();
+    expect(reset()).toBeUndefined();
+    expect(document.activeElement).toBe(radio(wrapper, "Mode", "Light").element);
+    await wrapper.setProps({ changed: true });
+    expect(reset()).toBeDefined();
+  });
+
+  it("has no axe violations, closed and open", async () => {
+    const wrapper = collapsible();
+    expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+    await row(wrapper).trigger("click");
     expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
   });
 });

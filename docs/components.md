@@ -974,7 +974,7 @@ The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel)
 
 ### UiAppearancePanel
 
-The "Appearance" panel: `UiThemePanel` (mode, contrast, per-scheme colours) with Font and Font size after the contrast, and a collapsed "Advanced settings" section with the Accessibility toggles (reduce motion, the app's right-click menus, simpler views for screen readers) and the `advanced` slot for an app's own controls. The theme choice is `v-model`, the rest `v-model:appearance`, remembered under `ui.appearance.v1` and painted on `<html>` (or `root`); Reset returns both. `fonts` limits the fonts offered. The other props are `UiThemePanel`'s (`compact` too); `asyncStorage` and `extensionStorage` keep the theme only. Without the panel, `watchStoredAppearance` keeps a page on the choice.
+The "Appearance" panel: `UiThemePanel` (mode, contrast, per-scheme colours) with Font and Font size after the contrast, and a collapsed "Advanced settings" section with the Accessibility toggles (reduce motion, the app's right-click menus, simpler views for screen readers) and the `advanced` slot for an app's own controls. The theme choice is `v-model`, the rest `v-model:appearance`, remembered under `ui.appearance.v1` and painted on `<html>` (or `root`); Reset returns both. `fonts` limits the fonts offered. The other props are `UiThemePanel`'s (`compact` and `collapsible` too); `asyncStorage` and `extensionStorage` keep the theme only. Without the panel, `watchStoredAppearance` keeps a page on the choice.
 
 Usage: `<UiAppearancePanel>` (demo page: [UiAppearancePanel](examples.md#uiappearancepanel)).
 
@@ -1012,6 +1012,7 @@ Rejected alternatives:
 | `extension-storage` | `ExtensionStorageArea \| undefined` |  |  |
 | `exportable` | `boolean` | `false` |  |
 | `compact` | `boolean` | `false` |  |
+| `collapsible` | `boolean` | `false` |  |
 | `model-value` | `any` |  |  |
 | `appearance` | `any` |  |  |
 
@@ -1037,7 +1038,7 @@ The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7
 
 ### UiThemePanel
 
-The "Theme and colors" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional `basics` slot after the contrast (`UiAppearancePanel` puts the font there); an optional `preview` slot; Reset to the brand default. `compact` is the short form for a dialog or a settings tab: mode and contrast stay in view, the scheme in use comes first, and both schemes, their custom colours and the preview are closed sections that name the current choice. The panel has no ground of its own: it sits on its container's, unless `--ui-theme-panel-bg` gives it one. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings. In a browser extension pass `extensionStorage` (`chrome.storage.local`): the choice is then also kept there, read from it when the panel opens and followed when another window changes it. `exportable` adds an "Export theme" button that saves the choice and its colour variables as a JSON file and emits `export` with the text. Without the panel, `watchStoredPanelValue` keeps a page on the choice, and `static/theme-init.js` paints it first under a strict CSP.
+The "Theme and colors" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional `basics` slot after the contrast (`UiAppearancePanel` puts the font there); an optional `preview` slot; Reset to the brand default. `compact` is the short form for a dialog or a settings tab: mode and contrast stay in view, the scheme in use comes first, and both schemes, their custom colours and the preview are closed sections that name the current choice. `collapsible` makes the whole panel one closed row that names the mode and the preset in use, open or closed as it was left in this tab. In both forms Reset stands at the end, and only while something differs from the default; `changed` tells it that choices kept beside the panel do. The panel has no ground of its own: it sits on its container's, unless `--ui-theme-panel-bg` gives it one. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings. In a browser extension pass `extensionStorage` (`chrome.storage.local`): the choice is then also kept there, read from it when the panel opens and followed when another window changes it. `exportable` adds an "Export theme" button that saves the choice and its colour variables as a JSON file and emits `export` with the text. Without the panel, `watchStoredPanelValue` keeps a page on the choice, and `static/theme-init.js` paints it first under a strict CSP.
 
 Usage: `<UiThemePanel>` (demo page: [UiThemePanel](examples.md#uithemepanel)).
 
@@ -1046,7 +1047,7 @@ Usage: `<UiThemePanel>` (demo page: [UiThemePanel](examples.md#uithemepanel)).
 Users want more than light or dark (per-scheme named presets, an accent, their own background and foreground colours, and strong contrast), and a free colour choice must never leave the page unreadable.
 
 Use it on a settings page when the app lets users personalise colours for Light and Dark schemes and contrast. If light, dark or system is all that is needed,
-use `UiThemeSwitch`. In a settings dialog or a narrow side panel pass `compact`.
+use `UiThemeSwitch`. In a settings dialog or a narrow side panel pass `compact`; where the panel is one of several sections add `collapsible`.
 
 Add `themePanelInitScript` or `@evocaslab/ui/static/theme-init.js` to the page head to avoid a flash of the default colours.
 
@@ -1065,6 +1066,8 @@ Requirements (each proved by a test):
 - R11: With exportable the theme is exported as JSON that imports back (`tests/themePanelExtension.test.ts`)
 - R12: With compact only mode and contrast are open; both schemes (the one in use first), custom colours and the preview are closed sections that name the current choice (`tests/themePanel.test.ts`)
 - R13: The panel sits on its container's ground and in its text colour unless it is given a ground (`tests/themePanel.test.ts`)
+- R14: With collapsible the whole panel is one closed row that names the mode and the preset in use, and it stays as it was left in this tab (`tests/themePanel.test.ts`)
+- R15: In the short forms Reset stands at the end only while something differs from the default, and leaves the focus on the panel's first control (`tests/themePanel.test.ts`)
 
 Accessibility: Named region of native radio groups, per-scheme sections and colour inputs with a polite warning; keyboard: Tab reaches each radio group once, arrows choose; Tab moves between the other controls.
 
@@ -1072,6 +1075,7 @@ Rejected alternatives:
 
 - applying any custom colour as typed: text could become unreadable, so it is applied only when it reads at WCAG AA (or AAA in strong contrast)
 - a modal for the compact form: the panel usually sits in a settings dialog already, and a dialog over a dialog hides the page being coloured
+- making the one closed row a part of compact: a settings tab that holds nothing else would open on one closed row
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -1085,6 +1089,8 @@ Rejected alternatives:
 | `extension-storage` | `ExtensionStorageArea \| undefined` |  |  |
 | `exportable` | `boolean` | `false` |  |
 | `compact` | `boolean` | `false` |  |
+| `collapsible` | `boolean` | `false` |  |
+| `changed` | `boolean` | `false` |  |
 | `model-value` | `any` |  |  |
 
 Events: `reset`, `export`, `update:modelValue`
@@ -1102,6 +1108,7 @@ Accessibility:
 - A custom accent or foreground must reach 4.5:1 on the page background (7:1 in strong contrast), a custom background 4.5:1 (7:1 in strong) with the text and the accent; a failing colour is refused, the reason is a polite status, and the field is aria-invalid.
 - Targets are at least 44 px, focus is visible, the chosen option takes the system selection colours in forced-colors mode, motion respects prefers-reduced-motion, and prefers-contrast: more / prefers-reduced-transparency are respected.
 - compact keeps mode and contrast open and folds the rest into UiCollapsible sections, the scheme in use first; each closed row names the current choice in words, and closed content is inert.
+- collapsible makes the whole panel one closed row in a level 2 heading, inside the same named region; its name is the title, the mode and the preset in use. In both short forms Reset is the last control, shown while something differs from the default, and it hands the focus to the mode.
 - Texts: locale picks the built-in English, Ukrainian or Russian set; text and uiThemeConfigKey.panelText override single strings.
 
 ## UiLanguageSwitch, useLocale

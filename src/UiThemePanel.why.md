@@ -45,21 +45,29 @@ requirements:
   - id: R13
     text: The panel sits on its container's ground and in its text colour unless it is given a ground
     test: tests/themePanel.test.ts
+  - id: R14
+    text: With collapsible the whole panel is one closed row that names the mode and the preset in use, and it stays as it was left in this tab
+    test: tests/themePanel.test.ts
+  - id: R15
+    text: In the short forms Reset stands at the end only while something differs from the default, and leaves the focus on the panel's first control
+    test: tests/themePanel.test.ts
 a11y:
   pattern: Named region of native radio groups, per-scheme sections and colour inputs with a polite warning
   keyboard: Tab reaches each radio group once, arrows choose; Tab moves between the other controls
 consumers:
   - demo/examples/ThemePanelExample.vue
   - demo/examples/ThemePanelCompactExample.vue
+  - demo/examples/ThemePanelCollapsibleExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: applying any custom colour as typed, reason: "text could become unreadable, so it is applied only when it reads at WCAG AA (or AAA in strong contrast)" }
   - { option: a modal for the compact form, reason: "the panel usually sits in a settings dialog already, and a dialog over a dialog hides the page being coloured" }
+  - { option: making the one closed row a part of compact, reason: "a settings tab that holds nothing else would open on one closed row" }
 sources:
   - https://www.w3.org/WAI/ARIA/apg/patterns/radio/
 ---
 
 Use it on a settings page when the app lets users personalise colours for Light and Dark schemes and contrast. If light, dark or system is all that is needed,
-use `UiThemeSwitch`. In a settings dialog or a narrow side panel pass `compact`.
+use `UiThemeSwitch`. In a settings dialog or a narrow side panel pass `compact`; where the panel is one of several sections add `collapsible`.
 
 Add `themePanelInitScript` or `@evocaslab/ui/static/theme-init.js` to the page head to avoid a flash of the default colours.

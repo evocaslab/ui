@@ -10,7 +10,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - `UiThemePanel` and `UiAppearancePanel`: `compact`, a short form for a settings dialog or a side panel. Mode and
   contrast stay open; the light theme, the dark theme, their custom colours and the preview are closed sections that
-  name the current choice, the scheme in use first.
+  name the current choice, the scheme in use first. "Reset to brand default" stands at the end, and only while something
+  differs from the default.
+- `UiThemePanel` and `UiAppearancePanel`: `collapsible`, the whole panel as one closed row that names the mode and the
+  preset in use ("System, Brand dark"). It stays open or closed as it was left in the tab. `changed` keeps Reset in view
+  for choices an app keeps beside the panel.
 
 ### Changed
 
