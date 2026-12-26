@@ -117,6 +117,17 @@ describe("column widths", () => {
   });
 });
 
+describe("saved view changes", () => {
+  it("reports a changed second sort level as sort, not filters", async () => {
+    const { list } = await setup();
+    list.views.save("sorted", list.query);
+    await flushPromises();
+    list.query.then = [{ key: "b", direction: "desc" }];
+    await flushPromises();
+    expect(list.changes.value).toEqual(["sort"]);
+  });
+});
+
 describe("saved view layout", () => {
   it("keeps the layout, applies it, and shows modified with update view", async () => {
     const { wrapper, list } = await setup();
