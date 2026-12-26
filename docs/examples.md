@@ -3175,6 +3175,29 @@ const keys: UiCredential[] = [{ id: "a", label: "Old laptop", created: "2026-10-
 </template>
 ```
 
+`demo/examples/CredentialBusyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provide } from "vue";
+
+import { UiCredentialList, uiShellConfigKey } from "@evocaslab/ui";
+import type { UiCredential } from "@evocaslab/ui";
+
+// Another list on the page: its region and buttons need their own names.
+provide(uiShellConfigKey, { text: { credList: "Passkeys being changed" } });
+
+const keys: UiCredential[] = [{ id: "b", label: "Work phone", created: "2026-10-01T10:00:00Z", lastUsed: null }];
+</script>
+
+<template>
+  <!-- A call is running: the buttons are off until it ends -->
+  <div data-demo-state="credentials-busy">
+    <UiCredentialList :credentials="keys" :other-methods="1" busy />
+  </div>
+</template>
+```
+
 ## UiSecondFactorBanner, UiSignInMethodSwitch
 
 The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form.
