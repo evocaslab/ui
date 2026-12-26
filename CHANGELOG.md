@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.81.0] - 2026-12-26
+
 ### Added
 
 - `UiThemePanel` and `UiAppearancePanel`: `compact`, a short form for a settings dialog or a side panel. Mode and
