@@ -26,7 +26,7 @@ const accept = () => Promise.resolve();
 </script>
 
 <template>
-  <p>Try any email and password, or an email that starts with "new" for the first enrolment.</p>
+  <p data-demo-state="sign-in-refused">Try any email and password, or an email that starts with "new" for the first enrolment. The password "wrong" is refused.</p>
   <UiSignInFlow :api="api" :error-text="errorText" @done="(session) => (out = `Signed in: ${session}.`)" />
   <p role="status">{{ out }}</p>
 

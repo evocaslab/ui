@@ -705,7 +705,8 @@ const entries: readonly DemoPage[] = [
       "Tabs that switch a view of one page (the WAI-ARIA tabs pattern): icon, label and badge per tab, a panel slot per tab, a vertical list under 560 px, and the selected tab kept in the address as ?tab=.",
     exports: ["UiTabs", "useTabQuery"],
     advanced: ["useTabQuery"],
-    examples: ["TabsExample.vue"],
+    examples: ["TabsExample.vue", "TabsBusyExample.vue"],
+    states: ["tabs-busy"],
     keyboard: [
       "Tab reaches the selected tab once (roving tabindex) and then the panel. Left and Right (also Up and Down) move and select, wrapping at the ends; Home and End select the first and the last.",
     ],
@@ -1599,6 +1600,7 @@ const entries: readonly DemoPage[] = [
     summary: "Change a password: the current one, the new one with its rules and a repeat, and the result of the app's call.",
     exports: ["UiChangePasswordForm"],
     examples: ["ChangePasswordExample.vue"],
+    states: ["password-refused"],
     keyboard: ["Tab moves current password, its reveal button, new password, its reveal button, repeat, its reveal button, Save; Enter submits."],
     a11y: [
       "A success is said in a status region; a failure, the app's own sentence or a broken rule, is an alert.",
@@ -1678,6 +1680,7 @@ const entries: readonly DemoPage[] = [
     summary: "The whole sign-in on one page (password or passkey, second step or first enrolment of a second factor, recovery codes) and the step-up dialog an app's request layer waits for. The app passes the calls and the error sentences; nothing is fetched here.",
     exports: ["UiSignInFlow", "UiTotpEnrol", "UiPasskeyEnrol", "UiRecoveryCodesStep", "UiStepUpHost", "createStepUp"],
     examples: ["SignInFlowExample.vue", "StepUpHostExample.vue"],
+    states: ["sign-in-refused"],
     keyboard: [
       "Each step focuses its first field, or its heading when it has none; Enter or Ctrl+Enter submits.",
       "Second step: Tab to the radio group of methods, the arrow keys pick one, the card's submit proves it; Start again returns to the password.",
@@ -1716,7 +1719,8 @@ const entries: readonly DemoPage[] = [
     title: "UiSelectionBar, UiAvatar",
     summary: "The header of a list with bulk selection (page checkbox, count, select all matching, bulk actions) and a round avatar of an image or initials.",
     exports: ["UiSelectionBar", "UiAvatar"],
-    examples: ["SelectionExample.vue"],
+    examples: ["SelectionExample.vue", "SelectionStatesExample.vue"],
+    states: ["selection-stale", "selection-disabled"],
     keyboard: ["Tab: the page checkbox (Space toggles), the select-all-matching and Clear buttons, then the bulk actions."],
     a11y: [
       "The page checkbox is named by what it will do and is indeterminate when only some rows are selected; the count is a polite status.",
