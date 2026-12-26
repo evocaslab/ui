@@ -23,6 +23,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiCollapsible`: with a pill-shaped chip radius the header row was a pill whose text and chevron met its round ends.
 - `UiTooltip`: a bubble that would run past the side of the window opens towards the other side, so the page no longer
   scrolls sideways.
+- Fields show one focus ring, on the box, also where the page has an `input:focus-visible` rule of its own; a focused
+  button at the end of a field rings alone. The ring follows `--focus-ring` and `--focus-offset` like every other
+  control's (`--ui-field-focus` still colours the border, and the ring where `--focus-ring` is not set).
 
 ## [0.80.1] - 2026-12-26
 

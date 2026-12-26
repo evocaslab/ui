@@ -255,7 +255,7 @@ describe("UiThemePanel compact", () => {
     const wrapper = compact();
     const open = wrapper.findAll("fieldset").filter((fieldset) => fieldset.element.closest("[inert]") === null);
     expect(open.map((fieldset) => fieldset.find("legend").text())).toEqual(["Mode", "Contrast"]);
-    expect(words(wrapper)).toEqual(["Light theme Brand light", "Custom colors None", "Dark theme Brand dark", "Custom colors None", "Preview Light theme"]);
+    expect(words(wrapper)).toEqual(["Light theme Brand light, Blue", "Custom colors None", "Dark theme Brand dark", "Custom colors None", "Preview Light theme"]);
     for (const trigger of triggers(wrapper)) expect(trigger.attributes("aria-expanded")).toBe("false");
   });
 

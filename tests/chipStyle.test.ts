@@ -20,10 +20,10 @@ describe("chip and trigger styles survive a host's global button rule", () => {
     }
   });
 
-  it("keeps the collapsible trigger rule at two classes and reads the chip variables", () => {
+  it("keeps the collapsible trigger rule at two classes and reads the chip ground and the control radius", () => {
     const body = rule(read("src/collapsible.css"), ".ui-collapsible .ui-collapsible__trigger");
-    for (const name of ["radius", "bg"]) {
-      expect(body).toContain(`var(--ui-chip-${name},`);
+    for (const name of ["control-radius", "chip-bg"]) {
+      expect(body).toContain(`var(--ui-${name},`);
     }
   });
 });

@@ -8,5 +8,5 @@ const defaults: ThemePanelDefaults = { preset: "light", accent: "#1D4ED8", allow
 </script>
 
 <template>
-  <UiThemePanel compact :defaults="defaults" storage-name="demo.theme-panel-compact" :root="stage" style="max-width: 24rem" />
+  <UiThemePanel compact :defaults="defaults" :text="{ title: 'Look of this page' }" storage-name="demo.theme-panel-compact" :root="stage" style="max-width: 24rem" />
 </template>
