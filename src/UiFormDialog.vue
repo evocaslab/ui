@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, watch } from "vue";
 
 import "./dialogActions.css";
 import { useDialogConfig } from "./dialogs/dialogText";
@@ -17,7 +17,8 @@ import { useShellText } from "./shell/shellText";
  * Ctrl/Cmd+Enter anywhere submit; Esc and Cancel close (not while `busy`); the first field has the focus when it
  * opens. A submit is dropped while `busy` or `valid` is false, and fields with `rules` show their messages first; a submit with errors focuses the first field in error.
  * With a `guard` (`useUnsavedGuard`) Esc, a click outside, the title and Cancel ask before dropping edits and the
- * title shows the "Unsaved changes" badge. `error` is shown in an alert under the fields. `name` keys the remembered
+ * title shows the "Unsaved changes" badge. `error` is shown in an alert under the fields; a new or changed one is
+ * scrolled into view. `name` keys the remembered
  * full-screen choice, so it is unique per dialog. The action row wraps; under 480 px it stays one compact row (without the keyboard hint) while the labels fit; the `alt` slot holds
  * extra alternative actions before Cancel (the primary action stays last).
  */
@@ -44,6 +45,17 @@ const { icons } = useDialogConfig();
 const resolve = useUiIcons();
 const draw = (icon: string) => vuetifyIcon(resolve(icon));
 const formEl = ref<(ValidatingForm & { $el: HTMLElement }) | null>(null);
+
+// The fields scroll: an error under a long form would be missed.
+watch(
+  () => props.error,
+  (error) => {
+    if (error === undefined || error === "") return;
+    const alert = formEl.value?.$el.querySelector<HTMLElement>("[data-testid=form-error]");
+    if (alert && typeof alert.scrollIntoView === "function") alert.scrollIntoView({ block: "nearest" });
+  },
+  { flush: "post" },
+);
 
 function close(): void {
   if (props.guard === undefined) open.value = false;

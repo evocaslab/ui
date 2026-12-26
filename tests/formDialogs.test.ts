@@ -21,6 +21,22 @@ const global = { plugins: [vuetify()] };
 const q = <T extends HTMLElement>(selector: string): T | null => document.body.querySelector<T>(selector);
 const esc = (): boolean => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
 
+describe("UiFormDialog error", () => {
+  it("scrolls a new error into view, since a long form hides it below the fold", async () => {
+    const seen: (string | null)[] = [];
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+      seen.push(this.textContent);
+    };
+    const wrapper = mountAttached(UiFormDialog, { props: { modelValue: true, name: "t-error", title: "Edit", submitLabel: "Save" }, global });
+    await flushPromises();
+    expect(seen).toEqual([]);
+    await wrapper.setProps({ error: "No connection" });
+    await flushPromises();
+    expect(seen).toEqual([expect.stringContaining("No connection")]);
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+  });
+});
+
 function formHost(props: { busy?: boolean; valid?: boolean; withGuard?: boolean; error?: string } = {}) {
   const submitted = ref(0);
   const open = ref(true);

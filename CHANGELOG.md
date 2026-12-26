@@ -24,6 +24,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiNativeConfirmDialog`: a busy dialog shows a spinner on its confirm button, and after a failed try the focus is on
   that button again, so Enter tries once more. A slot field with `autofocus` or `data-autofocus` has the focus when the
   dialog opens, as in `UiConfirmDialog`; the answer button used to take it.
+- `UiFormDialog`: a new `error` is scrolled into view; under a long form, or on a phone, it could appear out of sight.
 
 ## [0.81.0] - 2026-12-26
 
