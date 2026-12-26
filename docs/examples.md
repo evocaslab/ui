@@ -1173,6 +1173,7 @@ const reloaded = ref(false);
 
   <!-- An explicit card while its secret is being saved: Save is off -->
   <div data-demo-state="settings-saving">
+    <h2>A card while it saves</h2>
     <UiSettingsCard title="Change the recovery address" mode="explicit" status="saving">
       <p>backup@example.com</p>
     </UiSettingsCard>
