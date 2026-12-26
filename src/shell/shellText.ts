@@ -345,6 +345,8 @@ export interface ShellText {
   /** The state of a method that is set up with no date; `credMethodSetUp` is the button. */
   credMethodIsSetUp: string;
   fieldClear: string;
+  /** The visible mark beside the label of a required field; `""` shows none. */
+  fieldRequired: string;
   fieldCount: string;
   fieldCountOf: string;
   comboboxEmpty: string;
@@ -737,6 +739,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   credMethodSetUp: "Set up",
   credMethodIsSetUp: "Set up",
   fieldClear: "Clear {n}",
+  fieldRequired: "required",
   fieldCount: "{n} characters",
   fieldCountOf: "{n} of {max} characters",
   comboboxEmpty: "No matches.",

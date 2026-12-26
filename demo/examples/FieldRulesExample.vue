@@ -30,11 +30,11 @@ const check = useFieldRules(code, [required, (value) => /^\d{4}$/u.test(value) |
 
 <template>
   <v-form ref="form" v-model="valid" data-demo-state="field-rules-form" style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent="submit">
-    <UiTextField v-model="order.name" label="Name" :rules="[required]" />
-    <UiSelectField v-model="order.unit" label="Unit" placeholder="Choose a unit" :options="[{ value: 'g', title: 'Grams' }, { value: 'pcs', title: 'Pieces' }]" :rules="[(value) => value !== '' || 'Pick a unit']" />
-    <UiNumberField v-model="order.guests" label="Guests" :min="0" :decimals="0" :rules="[atLeastOne]" />
-    <UiDateField v-model="order.day" label="Day" :rules="[required]" />
-    <UiMultiSelectField v-model="order.tags" label="Tags" :options="[{ value: 'new', title: 'New' }, { value: 'cold', title: 'Keep cold' }]" :rules="[someTag]" />
+    <UiTextField v-model="order.name" label="Name" required :rules="[required]" />
+    <UiSelectField v-model="order.unit" label="Unit" placeholder="Choose a unit" required :options="[{ value: 'g', title: 'Grams' }, { value: 'pcs', title: 'Pieces' }]" :rules="[(value) => value !== '' || 'Pick a unit']" />
+    <UiNumberField v-model="order.guests" label="Guests" :min="0" :decimals="0" required :rules="[atLeastOne]" />
+    <UiDateField v-model="order.day" label="Day" required :rules="[required]" />
+    <UiMultiSelectField v-model="order.tags" label="Tags" required :options="[{ value: 'new', title: 'New' }, { value: 'cold', title: 'Keep cold' }]" :rules="[someTag]" />
     <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
       <v-btn type="submit" color="primary">Send</v-btn>
       <v-btn variant="text" @click="form?.reset()">Reset</v-btn>

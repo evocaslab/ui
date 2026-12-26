@@ -9,6 +9,7 @@ import { computed, getCurrentInstance, inject, onBeforeMount, onBeforeUnmount, o
 import type { ComponentInternalInstance, ComputedRef, MaybeRefOrGetter, Ref } from "vue";
 
 import { useAnnouncer } from "../shell/announce";
+import { useShellText } from "../shell/shellText";
 
 /**
  * One rule: `true` passes, a string is the message, `false` fails without one. A bare string or boolean works too, and a
@@ -42,7 +43,7 @@ export interface UiFieldRules {
   validate: () => Promise<string[]>;
   /** Forget the messages, as on a fresh form. */
   resetValidation: () => Promise<void>;
-  /** `@focusout` of the field's root: validates when focus leaves it (not into its own popup). */
+  /** `@focusout` of the field's root: validates when focus leaves it (not into its own popup), once the value was changed or an attempt made. */
   onFocusout: (event: FocusEvent) => void;
 }
 
@@ -196,6 +197,10 @@ export interface UiFieldState {
   disabled: ComputedRef<boolean>;
   /** Whether the field only shows its value: its own `readonly` when set, else `<v-form readonly>`. */
   readonly: ComputedRef<boolean>;
+  /** Whether the field has the `required` attribute. */
+  required: ComputedRef<boolean>;
+  /** The word that marks a required field, for `data-required` on its label (CSS draws it); undefined on an optional one. */
+  mark: ComputedRef<string | undefined>;
   /** The attributes for the field's control: `rest` with `disabled`/`readonly` filled in from the form when `rest` has none. */
   apply: (rest: Record<string, unknown>) => Record<string, unknown>;
 }
@@ -203,15 +208,18 @@ export interface UiFieldState {
 /** `disabled` and `readonly` of a field, as Vuetify's inputs take them from a surrounding `<v-form>` unless the field says otherwise. */
 export function useFieldState(attrs: Record<string, unknown>): UiFieldState {
   const form = inject<{ isDisabled?: Ref<boolean | null>; isReadonly?: Ref<boolean | null> } | null>(Symbol.for("vuetify:form"), null);
+  const text = useShellText();
   const flag = (own: unknown, inherited: boolean | null | undefined): boolean => (own === undefined ? inherited === true : own !== false && own !== null);
   const disabled = computed(() => flag(attrs.disabled, form?.isDisabled?.value));
   const readonly = computed(() => flag(attrs.readonly, form?.isReadonly?.value));
+  const required = computed(() => flag(attrs.required, false));
+  const mark = computed(() => (required.value && text.fieldRequired !== "" ? text.fieldRequired : undefined));
   const apply = (rest: Record<string, unknown>): Record<string, unknown> => ({
     ...rest,
     ...(rest.disabled === undefined && disabled.value ? { disabled: true } : {}),
     ...(rest.readonly === undefined && readonly.value ? { readonly: true } : {}),
   });
-  return { disabled, readonly, apply };
+  return { disabled, readonly, required, mark, apply };
 }
 
 /**
@@ -233,29 +241,32 @@ function sayLateErrors(id: string, external: () => readonly string[]): void {
   );
 }
 
-export function useFieldRules<T>(
+/** When the rules run: on a change, on leaving a field that was changed or tried before, on an attempt; and the reset. */
+function ruleTriggers<T>(
   value: MaybeRefOrGetter<T>,
-  rules: MaybeRefOrGetter<readonly UiFieldRule<T>[] | undefined>,
-  options: UseFieldRulesOptions = {},
-): UiFieldRules {
-  const generated = useId();
-  const id = options.id ?? `ui-rules-${generated}`;
-  const form = options.register === false ? null : inject<FormContext | null>(Symbol.for("vuetify:form"), null);
-  const when = computed(() => validateWhen(toValue(options.validateOn) ?? form?.validateOn?.value ?? "input"));
-  const { isValid, messages, error, invalid, check, checkRules, forget } = ruleState(value, rules, {
-    id, lazy: () => when.value.lazy,
-    external: () => options.external?.() ?? [], blocking: () => options.blocking?.() ?? [],
-  });
-  const validate = (): Promise<string[]> => check(false);
+  when: ComputedRef<ReturnType<typeof validateWhen>>,
+  { isValid, check, checkRules, forget, empty }: Pick<ReturnType<typeof ruleState>, "isValid" | "check" | "checkRules" | "forget"> & { empty: () => unknown },
+) {
+  /** The value was changed or an attempt was made: before that, passing by shows no error. */
+  let tried = false;
+  const validate = (): Promise<string[]> => {
+    tried = true;
+    return check(false);
+  };
+  const attempt = (): Promise<string[]> => {
+    tried = true;
+    return checkRules();
+  };
   let resetting = false; // while `reset` empties the value: that change is not the user's
   async function resetValidation(): Promise<void> {
+    tried = false;
     forget();
     if (!when.value.lazy) await check(!when.value.eager);
   }
 
   async function reset(): Promise<void> {
     resetting = true;
-    await options.reset?.();
+    await empty();
     // The model change reaches the watcher before the next tick.
     await Promise.resolve();
     resetting = false;
@@ -265,17 +276,37 @@ export function useFieldRules<T>(
   watch(
     () => toValue(value),
     () => {
-      if (!resetting && (when.value.input || (when.value.invalidInput && isValid.value === false))) void validate();
+      if (resetting) return;
+      tried = true;
+      if (when.value.input || (when.value.invalidInput && isValid.value === false)) void validate();
     },
     { deep: true },
   );
 
   function onFocusout(event: FocusEvent): void {
-    if (when.value.blur && leavesField(event)) void validate();
+    if (tried && when.value.blur && leavesField(event)) void validate();
   }
 
+  return { validate, attempt, reset, resetValidation, onFocusout };
+}
+
+export function useFieldRules<T>(
+  value: MaybeRefOrGetter<T>,
+  rules: MaybeRefOrGetter<readonly UiFieldRule<T>[] | undefined>,
+  options: UseFieldRulesOptions = {},
+): UiFieldRules {
+  const generated = useId();
+  const id = options.id ?? `ui-rules-${generated}`;
+  const form = options.register === false ? null : inject<FormContext | null>(Symbol.for("vuetify:form"), null);
+  const when = computed(() => validateWhen(toValue(options.validateOn) ?? form?.validateOn?.value ?? "input"));
+  const state = ruleState(value, rules, {
+    id, lazy: () => when.value.lazy,
+    external: () => options.external?.() ?? [], blocking: () => options.blocking?.() ?? [],
+  });
+  const { isValid, messages, error, invalid, check } = state;
+  const { validate, attempt, reset, resetValidation, onFocusout } = ruleTriggers(value, when, { ...state, empty: () => options.reset?.() });
   const update = (): void => form?.update(id, isValid.value, messages.value);
-  if (form !== null) joinForm(form, { id, validate, validateRules: checkRules, reset, resetValidation }, { changed: () => [isValid.value, messages.value], update });
+  if (form !== null) joinForm(form, { id, validate, validateRules: attempt, reset, resetValidation }, { changed: () => [isValid.value, messages.value], update });
   onMounted(async () => {
     if (!when.value.lazy) await check(!when.value.eager);
     update();

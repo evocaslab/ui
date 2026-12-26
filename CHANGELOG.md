@@ -23,9 +23,18 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Changed
 
-- `UiActionButton` and the "Choose files" button of `UiFileInput`: a button that has the focus when its work starts stays
-  focused. It is `aria-disabled` and ignores presses, and is no longer `disabled`; without the focus it is `disabled` as
-  before. A test that focuses the button first (`userEvent.click` does) now checks `aria-busy` or `aria-disabled`.
+- `UiActionButton`: a busy button is never `disabled`, with the focus or without it, also when `disabled` is set too. It
+  keeps the focus, is `aria-busy` and `aria-disabled`, ignores presses and is no longer faded. The Save button of
+  `UiPageForm` too. __Migration__: a test or style that looks for `disabled` on a busy button looks for `aria-busy`.
+- The "Choose files" button of `UiFileInput`: when it has the focus as its work starts it stays focused, `aria-disabled`
+  and deaf to presses; without the focus it is `disabled` as before.
+- Fields with `rules`: tabbing through a field that nobody changed shows no error, also with `validate-on="blur"`; a
+  change, `validate()` or a submit does. __Migration__: a test that only focuses and leaves an empty field types and
+  clears it first, or submits; an app that wants the old way calls the field's `validate()` on `focusout`.
+- A field with `required` shows "(required)" beside its label (shell text `fieldRequired`, `""` shows none). It is drawn
+  by CSS, so the label's text and accessible name are unchanged. __Migration__: add `required` to fields that only a rule
+  makes required, drop an asterisk of your own from the label, and add `fieldRequired` to a complete `ShellText` of your
+  own.
 - Filled fields: a label too long for its box wraps and the box grows; it used to be cut with an ellipsis, so at 200 %
   text on a phone its words were lost. Filled `UiMultiSelectField`: the chips sit below the small label, not against it.
 - `UiFileInput` and `formatBytes`: sizes follow the page's language (`<html lang>`): "1,5 кБ" in Ukrainian. English is
@@ -33,6 +42,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- Primary buttons, the confirm answer of `UiNativeConfirmDialog` and the "next page" link: under the pointer the fill moves
+  away from its text, so the contrast grows with any primary. It used to move toward the text: 3.7:1 in the light theme.
+  `--ui-primary-hover` sets the hover fill of the buttons and the link yourself.
+- `UiActionButton` and `UiIconButton`: a screen reader hears that the work runs ("Save: Working…").
+- `UiPageForm`: a submit with natively `required` fields shows every field's own message and focuses the first wrong one;
+  the browser's bubble used to stop it at one field.
 - `UiListState` and an info or success `UiBanner` added with its text: a screen reader hears them. The text goes through
   one live region that is in the page first; many readers skip a region that arrives already filled.
 - Field errors from the app (`error`, `errors`) that arrive while the user is still in the field are said after a short

@@ -187,6 +187,9 @@ describe("rules in a Vuetify form", () => {
 
   it("leaving a date field for its own calendar does not validate", async () => {
     const wrapper = mountAttached(UiDateField, { props: { label: "Day", calendar: true, rules: [required], validateOn: "blur" }, global: { plugins: [vuetify()] } });
+    // Touched first: leaving a field that nobody changed never shows an error.
+    await wrapper.get("input").setValue("2026-05-01");
+    await wrapper.get("input").setValue("");
     await wrapper.get('button[aria-haspopup="dialog"]').trigger("click");
     await flushPromises();
     const day = document.querySelector("[data-ui-field-popup] button");

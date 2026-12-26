@@ -59,11 +59,10 @@ const attrs = useAttrs();
 
 const generated = `ui-multiselect-${useId()}`;
 const id = typeof attrs.id === "string" ? attrs.id : generated;
-const set = (name: string): boolean => attrs[name] !== undefined && attrs[name] !== false && attrs[name] !== null;
 const state = useFieldState(attrs);
 const disabled = state.disabled;
 const readonly = state.readonly;
-const required = computed(() => set("required"));
+const required = state.required;
 const name = computed(() => (typeof attrs.name === "string" ? attrs.name : undefined));
 const buttonAttrs = computed<Record<string, unknown>>(() => {
   const { class: _class, style: _style, name: _name, required: _required, readonly: _readonly, ...rest } = attrs;
@@ -190,7 +189,7 @@ function onFocusout(event: FocusEvent): void {
     :style="attrs.style as never"
     @focusout="onFocusout"
   >
-    <label :for="id" class="ui-field__label">{{ label }}</label>
+    <label :for="id" class="ui-field__label" :data-required="state.mark.value">{{ label }}</label>
     <div class="ui-field__box">
       <svg v-if="path !== ''" class="ui-field__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="path" /></svg>
       <button

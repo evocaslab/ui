@@ -7,19 +7,27 @@ Fields with `rules`: `UiTextField`, `UiSelectField`, `UiMultiSelectField`, `UiNu
 `UiPasswordField`, `UiQuantityField`, `UiTimeField`, `UiDateTimeField`, `UiCheckboxField`. A quantity or time field whose own text is no
 quantity or time fails the form too.
 
-`UiPageForm` is such a form by itself: a submit runs the rules inside it and focuses the first invalid field.
+`UiPageForm` is such a form by itself: a submit runs the rules inside it and focuses the first invalid field, natively
+`required` fields included. The browser's own bubble speaks only for a wrong field that has no message of ours.
+
+## Mark a required field
+
+Set `required` on the field, next to its rule: `<UiTextField label="Name" required :rules="[needed]" />`. The label then
+shows "(required)" and a screen reader hears it with the field. The library cannot see from a rule that a field is
+required. The word is the shell text `fieldRequired`; `""` shows none, for a form that says it once above the fields.
 
 ## A rule
 
 A function of the model that returns `true`, a message, or `false` (marked, no message), or a promise of one. The first
 failing rule wins. A field inside a form registers only when it has `rules` when it is created: pass `[]` if the rules
 come later. `UiNumberField` always registers, because its own text can be wrong. A changed `rules` array does not run by
-itself; the next change of the value, a focus loss or `validate()` does.
+itself; the next change of the value or `validate()` does.
 
 `error` and `errors` (a server answer) win over the rules' message and make the form invalid. `validate()` resolves to them
 while they show, and always answers for the current value.
 
-A field validates when its value changes or it loses focus. `validate-on` of the form, or `validateOn` of the field,
+A field validates when its value changes, and again when it loses focus. One that nobody changed or tried to submit shows
+no error when the focus only passes through it, in any mode. `validate-on` of the form, or `validateOn` of the field,
 changes that (`blur`, `submit`, `lazy`, `eager`, `invalid-input`).
 
 ## Gate a submit

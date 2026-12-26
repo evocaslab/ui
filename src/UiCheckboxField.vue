@@ -139,7 +139,7 @@ const inputAttrs = computed<Record<string, unknown>>(() => {
           @click="onClick"
           @change="onChange"
         />
-        <span class="ui-check__text"><slot name="label">{{ label }}</slot></span>
+        <span class="ui-check__text" :data-required="state.mark.value"><slot name="label">{{ label }}</slot></span>
       </label>
       <span v-if="help" class="ui-check__help"><UiHelpHint :text="help" :about="label" /></span>
     </div>

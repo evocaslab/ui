@@ -1,6 +1,9 @@
 /* min-inline-size: a field in a content-sized flex row used to collapse its input to 0 px (a11y audit, quantity-field). */
 .ui-field { display: flex; flex-direction: column; gap: 0.25rem; min-inline-size: min(8rem, 100%); }
 .ui-field__label { font-weight: 600; }
+/* The word is in the attribute, not in the label's text, and has no alternative text: the control's own `required` says
+   it to a screen reader. The first line is for a browser without the alternative text. */
+:is(.ui-field__label, .ui-check__text)[data-required]::after { font-weight: 400; content: " (" attr(data-required) ")"; content: " (" attr(data-required) ")" / ""; }
 .ui-field__hint { margin: 0; font-size: 0.875rem; color: var(--ui-muted, color-mix(in srgb, currentColor 80%, Canvas)); }
 .ui-field__count { align-self: flex-end; justify-self: end; margin: 0; font-size: 0.875rem; color: var(--ui-muted, color-mix(in srgb, currentColor 80%, Canvas)); }
 .ui-field__sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

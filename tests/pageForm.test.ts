@@ -63,7 +63,7 @@ describe("UiPageForm actions", () => {
     await flushPromises();
     expect(page.get("form").attributes("aria-busy")).toBe("true");
     expect(page.get("fieldset").attributes("disabled")).toBeDefined();
-    expect(button(page, "Saving")?.attributes("disabled")).toBeDefined();
+    expect(button(page, "Saving")?.attributes()).toMatchObject({ "aria-disabled": "true", "aria-busy": "true" });
     await send(page);
     expect(page.emitted("submit")).toBeUndefined();
     expect(await clean()).toEqual([]);
@@ -72,7 +72,7 @@ describe("UiPageForm actions", () => {
   it("supports savingLabel, novalidate, formLabel and Ctrl+Enter submit", async () => {
     const busyPage = mount({ initial: "North", busy: true, savingLabel: "Creating…" });
     await flushPromises();
-    expect(button(busyPage, "Creating…")?.attributes("disabled")).toBeDefined();
+    expect(button(busyPage, "Creating…")?.attributes("aria-disabled")).toBe("true");
     busyPage.unmount();
 
     const page = mount({ initial: "North", novalidate: true, formLabel: "Report editor" });

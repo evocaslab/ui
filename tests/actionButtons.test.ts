@@ -61,7 +61,7 @@ describe("UiActionButton", () => {
     const wrapper = mountAttached(UiActionButton, { props: { icon: ICON, onClick }, slots: { default: "Save" } });
     await wrapper.get("button").trigger("click");
     expect(wrapper.get("button").attributes("aria-busy")).toBe("true");
-    expect(wrapper.get("button").attributes("disabled")).toBeDefined();
+    expect(wrapper.get("button").attributes("aria-disabled")).toBe("true");
     await wrapper.get("button").trigger("click");
     expect(calls).toBe(1);
     release();
@@ -88,6 +88,11 @@ describe("UiActionButton", () => {
     await setProps(wrapper, { busy: false });
     await flushPromises();
     expect(document.activeElement).toBe(other);
+  });
+
+  it("fades what is off, but not what works: its label must stay readable", () => {
+    const css = readFileSync(`${process.cwd()}/src/actions.css`, "utf8");
+    expect(css).toContain('.ui-action:is(:disabled, [aria-disabled="true"]):not([aria-busy="true"]) { opacity: 0.6;');
   });
 
   it("wraps a long label inside its box instead of running past it", () => {
