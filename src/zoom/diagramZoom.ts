@@ -211,10 +211,11 @@ function dragTracker(zoomer: Zoomer, dragging: Ref<boolean>) {
   let moved = false;
   return {
     down(event: PointerEvent): void {
-      const element = zoomer.box.value;
-      if (event.button !== 0 || !zoomer.zoomed.value || element === null) return;
-      drag = { x: event.clientX, y: event.clientY, left: element.scrollLeft, top: element.scrollTop, id: event.pointerId };
+      // A click comes after its own pointerdown: what an earlier drag without a click left behind must not swallow it.
       moved = false;
+      const element = zoomer.box.value;
+      if (event.pointerType === "touch" || event.button !== 0 || !zoomer.zoomed.value || element === null) return;
+      drag = { x: event.clientX, y: event.clientY, left: element.scrollLeft, top: element.scrollTop, id: event.pointerId };
     },
     move(event: PointerEvent): void {
       const element = zoomer.box.value;
@@ -269,7 +270,7 @@ function pointerHandlers(zoomer: Zoomer, dragging: Ref<boolean>): Omit<DiagramZo
     },
     onPointerdown(event) {
       if (event.pointerType === "touch") pinch.down(event);
-      else drag.down(event);
+      drag.down(event);
     },
     onPointermove(event) {
       if (!pinch.move(event)) drag.move(event);
