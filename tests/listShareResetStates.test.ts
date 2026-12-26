@@ -37,6 +37,19 @@ const definition = defineList<Row>({
 const Toolbar: Component = UiListToolbar;
 const View: Component = UiListView;
 
+describe("UiListState focus", () => {
+  it("moves the focus from Try again to the skeleton, then to the rows", async () => {
+    const w = mountAttached(UiListState, { props: { status: "error" }, slots: { default: "<p>rows</p>" } });
+    w.element.querySelector<HTMLElement>("button")?.focus();
+    await w.setProps({ status: "loading" });
+    await flushPromises();
+    expect(document.activeElement?.getAttribute("aria-busy")).toBe("true");
+    await w.setProps({ status: "ready" });
+    await flushPromises();
+    expect(document.activeElement?.textContent).toContain("rows");
+  });
+});
+
 interface SetupOptions {
   def?: typeof definition;
   rows?: Ref<readonly Row[]>;
