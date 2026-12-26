@@ -6,6 +6,24 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `UiThemePanel` and `UiAppearancePanel`: `compact`, a short form for a settings dialog or a side panel. Mode and
+  contrast stay open; the light theme, the dark theme, their custom colours and the preview are closed sections that
+  name the current choice, the scheme in use first.
+
+### Changed
+
+- `UiThemePanel` sits on its container's ground and takes its text colour; it no longer paints `--ui-panel-bg`. Set
+  `--ui-theme-panel-bg` to give it a ground of its own.
+- `UiCollapsible`: the trigger's corners follow `--ui-control-radius`, not `--ui-chip-radius`.
+
+### Fixed
+
+- `UiCollapsible`: with a pill-shaped chip radius the header row was a pill whose text and chevron met its round ends.
+- `UiTooltip`: a bubble that would run past the side of the window opens towards the other side, so the page no longer
+  scrolls sideways.
+
 ## [0.80.1] - 2026-12-26
 
 ### Fixed
