@@ -94,6 +94,8 @@
     "./static/appearance.css": "./src/static/appearance.css",
     "./static/diagram.js": "./src/static/diagram.js",
     "./static/diagram.css": "./src/static/diagram.css",
+    "./static/prefs.js": "./src/static/prefs.js",
+    "./static/prefs.css": "./src/static/prefs.css",
     "./static/ui.js": "./src/static/ui.js",
     "./static/theme-init.js": "./src/static/theme-init.js",
     "./static/ui.css": "./src/static/ui.css",

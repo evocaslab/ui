@@ -20,6 +20,8 @@
   "static/appearance.css": 1700,
   "static/diagram.js": 22500,
   "static/diagram.css": 4500,
+  "static/prefs.js": 3072,
+  "static/prefs.css": 3600,
   "chart": 85400,
   "map": 72000,
   "pages": 172000,

@@ -18,6 +18,7 @@ One package, separate `exports` entries; each is imported alone and pulls nothin
 | `@evocaslab/ui/static/ui.css`, `/static/ui.js`, `/static/manifest.json` | the framework-free static layer | nothing |
 | `@evocaslab/ui/static/chart.js`, `/static/chart.css` | `<ui-chart>`: a server-drawn chart made interactive, no framework; time-range buttons, hidden text table, bar click lists a period | nothing |
 | `@evocaslab/ui/static/tokens.css`, `/static/parts.css`, `/static/parts.js` | framework-free design tokens, `.ui-card`, `<ui-badge>` with tooltip, `<ui-chips>` filter chips | nothing |
+| `@evocaslab/ui/static/prefs.js`, `/static/prefs.css` | `<ui-display>`: clock (24 h by default), density and motion for generated pages, also from `file://` | nothing |
 | `@evocaslab/ui/focus.css` | the shared focus ring | nothing |
 | `@evocaslab/ui/tokens.css`, `/tokens.json` | generated `--ui-*` design tokens (OKLCH colour scales and the roles over them, light and dark, fonts, radii, shadows, focus) and the same as W3C DTCG JSON; one source, `just release-tokens` regenerates both and `static/tokens.css` | nothing |
 | `@evocaslab/ui/brand.css` | the app's Brandforge kit on the `--ui-*` tokens: colours and fonts, light and dark ([Your brand](usage.md#your-brand-a-brandforge-kit)) | the app's `brand/generated/tokens.css` |
