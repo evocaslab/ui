@@ -15,6 +15,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiUpdatePrompt`: optional `dismissible` prop shows a "Later" button (`laterLabel` prop or shell text `updateLater`)
   that emits `dismiss`; off by default, so existing behaviour is unchanged.
 
+### Fixed
+
+- `UiActionButton`: keyboard focus is on the button again when its work ends; it used to fall to the top of the page. A
+  long label wraps inside the button instead of running past a narrow screen.
+
 ## [0.81.0] - 2026-12-26
 
 ### Added

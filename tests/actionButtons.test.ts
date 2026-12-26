@@ -50,6 +50,33 @@ describe("UiActionButton", () => {
     expect(wrapper.get("button").attributes("aria-busy")).toBeUndefined();
   });
 
+  it("has the focus again when the work ends, but never takes it from where the user went", async () => {
+    const wrapper = mountAttached(UiActionButton, { props: { busy: false }, slots: { default: "Save" } });
+    const button = wrapper.get("button").element as HTMLButtonElement; // reason: the selector names the element
+    const other = document.createElement("input");
+    document.body.append(other);
+
+    button.focus();
+    await wrapper.setProps({ busy: true });
+    // A browser drops the focus of a button that becomes disabled; jsdom does not.
+    button.blur();
+    await wrapper.setProps({ busy: false });
+    await flushPromises();
+    expect(document.activeElement).toBe(button);
+
+    await wrapper.setProps({ busy: true });
+    other.focus();
+    await wrapper.setProps({ busy: false });
+    await flushPromises();
+    expect(document.activeElement).toBe(other);
+  });
+
+  it("wraps a long label inside its box instead of running past it", () => {
+    const css = readFileSync(`${process.cwd()}/src/actions.css`, "utf8");
+    expect(/^\.ui-action \{[^}]*\}/mu.exec(css)?.[0]).toContain("max-width: 100%");
+    expect(/^\.ui-action__text \{[^}]*\}/mu.exec(css)?.[0]).toContain("overflow-wrap: break-word");
+  });
+
   it("follows `busy`, names the key hint and passes axe", async () => {
     const wrapper = mountAttached(UiActionButton, { props: { busy: true, hint: "Esc" }, slots: { default: "Cancel" } });
     expect(wrapper.get("button").attributes("aria-busy")).toBe("true");
