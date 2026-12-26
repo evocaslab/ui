@@ -32,7 +32,7 @@ test("desktop: the pager's links are reachable by Tab and follow the page order"
   await expect(pager.getByRole("link")).toHaveCount(3);
   await pager.getByRole("link").last().focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/#\/disclosure$/u);
+  await expect(page).toHaveURL(/#\/collapsible-group$/u);
 });
 
 test("desktop: a search opens every group with a match", async ({ page }) => {

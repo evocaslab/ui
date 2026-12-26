@@ -167,6 +167,8 @@
 .ui-collapsible-group > :last-child { --_last: max(0px, calc(var(--ui-card-radius, 8px) - 1px)); }
 .ui-collapsible-group > * + * { border-block-start: 1px solid var(--_line); }
 .ui-collapsible-group > :not(.ui-collapsible, :has(> .ui-collapsible:only-child)) { padding: 0.75rem; }
+.ui-collapsible-group > :not(.ui-collapsible) > :first-child { margin-block-start: 0; }
+.ui-collapsible-group > :not(.ui-collapsible) > :last-child { margin-block-end: 0; }
 .ui-collapsible-group > .ui-collapsible--card { border-width: 0; border-radius: 0; overflow: visible; }
 .ui-collapsible-group > * + .ui-collapsible--card { border-block-start-width: 1px; }
 :is(.ui-collapsible-group > .ui-collapsible, .ui-collapsible-group > * > .ui-collapsible:only-child) > :is(.ui-collapsible__head, .ui-collapsible__bar > .ui-collapsible__head) > .ui-collapsible__trigger {

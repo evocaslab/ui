@@ -272,7 +272,7 @@ import { UiCollapsible, UiCollapsibleGroup } from "@evocaslab/ui";
     </div>
     <UiCollapsible :heading-level="3" :model-value="true">
       <template #title>Storage</template>
-      <label>Folder <input class="demo-input" name="folder" /></label>
+      <label>Folder <input class="demo-input" name="folder" style="box-sizing: border-box; width: 100%" /></label>
     </UiCollapsible>
     <UiCollapsible :heading-level="3">
       <template #title>A long title that needs two lines on a narrow screen keeps its mark on the middle of the row</template>
