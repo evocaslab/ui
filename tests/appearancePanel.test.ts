@@ -84,6 +84,15 @@ describe("UiAppearancePanel", () => {
     expect(panel.emitted("reset")).toHaveLength(1);
   });
 
+  it("short, offers Reset once a choice beside the theme differs", async () => {
+    wrapper = mount(UiAppearancePanel, { attachTo: document.body, props: { defaults, compact: true, collapsible: true } });
+    expect(wrapper.find(".ui-theme-panel__actions").exists()).toBe(false);
+    await wrapper.findAll("select")[1]?.setValue("1.5");
+    await wrapper.get(".ui-theme-panel__actions button").trigger("click");
+    expect(stored()).toBeNull();
+    expect(wrapper.find(".ui-theme-panel__actions").exists()).toBe(false);
+  });
+
   it("follows a change from another window", async () => {
     const panel = open();
     writeAppearance({ ...DEFAULT_APPEARANCE, fontSize: 1.5 });
