@@ -82,6 +82,29 @@ describe("UiListPager", () => {
     expect(small.find("select").exists()).toBe(false);
   });
 
+  it("hands the focus to the current page's number when Next reaches the last page", async () => {
+    const w = pager({ page: 9 });
+    const next = w.findAll(".ui-pager__btn")[1]?.element as HTMLButtonElement; // reason: the selector names the element
+    next.focus();
+    next.click();
+    await w.setProps({ page: 10 });
+    await flushPromises();
+    expect(next.disabled).toBe(true);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Page 10");
+  });
+
+  it("gives the focus back after it was disabled for a load", async () => {
+    const w = pager({ page: 2 });
+    const next = w.findAll(".ui-pager__btn")[1]?.element as HTMLButtonElement; // reason: the selector names the element
+    next.focus();
+    await w.setProps({ disabled: true });
+    // A browser drops the focus of a button that becomes disabled; jsdom does not.
+    next.blur();
+    await w.setProps({ disabled: false });
+    await flushPromises();
+    expect(document.activeElement).toBe(next);
+  });
+
   it("is axe clean and disables everything when disabled", async () => {
     const w = pager({ disabled: true });
     expect(w.findAll("button").every((b) => b.attributes("disabled") !== undefined)).toBe(true);
