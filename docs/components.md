@@ -10,7 +10,7 @@ A disclosure section: a real button, the region it controls, optional heading, l
 
 ### UiCollapsible
 
-A collapsible section by the org's `collapsibles` practice (WAI-ARIA APG disclosure): a real button with `aria-expanded` and `aria-controls`, and the region it controls. The body stays mounted while collapsed (typed values survive) unless `lazy`; a collapsed region is `inert`. `reveal` opens it when it turns true and never closes it. `headingLevel` wraps the button in an `h<n>` when the title is a heading. Inside a `UiAccordion`, `name` identifies the section and only one is open. `variant`: `plain` (default), `card` (bordered, tinted header) or `link` (a text-style trigger with a small chevron). `storagePrefix` overrides the key prefix of `persistKey`. Slots: `title` (scoped `open`), the default body, and `actions` (scoped `open`): buttons or links shown in the header row beside the trigger, outside the button and the heading, so they never toggle the section or become part of its name; with it, the heading and the actions sit in a `.ui-collapsible__bar` flex row. Without `actions` the markup is unchanged.
+A collapsible section by the org's `collapsibles` practice (WAI-ARIA APG disclosure): a real button with `aria-expanded` and `aria-controls`, and the region it controls. The body stays mounted while collapsed (typed values survive) unless `lazy`; a collapsed region is `inert`. `reveal` opens it when it turns true and never closes it. `headingLevel` wraps the button in an `h<n>` when the title is a heading. Inside a `UiAccordion`, `name` identifies the section and only one is open. `variant`: `plain` (default) for a section of a page or a row of a group, `card` for a section that stands alone among other content (bordered, tinted header), `link` for a small extra inside a text or a form (a text-style trigger). Two or more sections in a row go in a `UiCollapsibleGroup`. `storagePrefix` overrides the key prefix of `persistKey`. Slots: `title` (scoped `open`), the default body, and `actions` (scoped `open`): buttons or links shown in the header row beside the trigger, outside the button and the heading, so they never toggle the section or become part of its name; with it, the heading and the actions sit in a `.ui-collapsible__bar` flex row. Without `actions` the markup is unchanged.
 
 Usage: `<UiCollapsible>` (demo page: [UiCollapsible](examples.md#uicollapsible)).
 
@@ -20,6 +20,10 @@ Sections that open and close need one disclosure that keeps typed values, hides 
 
 Use it for optional or secondary content under a title. Do not use it for switching between views of one page (that is
 UiTabs) or to hide something the person must see to finish the task.
+
+Which look: two or more sections in a row go in a UiCollapsibleGroup, as plain rows. `card` is for one section that stands
+alone among other content, or inside another section. `plain` alone is for a section that is a part of the page and has its
+heading. `link` is for a small extra inside a text or a form ("show more"). Do not mix plain rows and cards side by side.
 
 Which one: pick UiCollapsible for a titled section that opens on its own. Pick UiAccordion when opening one section
 must close the others. Pick the `useDisclosure` composable (the "Disclosure" demo page; UiCollapsible is built on it)
@@ -35,6 +39,8 @@ Requirements (each proved by a test):
 - R4: Actions in the header sit outside the trigger and the heading and never toggle the section (`tests/collapsible.test.ts`)
 - R5: The person's toggle is remembered under the persist key and restored after a remount (`tests/gaps.test.ts`)
 - R6: The trigger is never rounder than a control, so its text and chevron stay clear of them (`tests/collapsible.test.ts`)
+- R7: The mark is centred on the row, also under a title of two lines (`e2e/collapsible-align.spec.ts`)
+- R8: The row shows when it is open, under the pointer and pressed, and an open plain section has a line beside its body (`tests/collapsible.test.ts`)
 
 Accessibility: WAI-ARIA disclosure, with the button inside the heading when there is one; keyboard: Tab reaches the trigger, Enter or Space opens or closes, focus stays on the button.
 
@@ -76,7 +82,7 @@ An exclusive group of collapsibles: opening one closes the others; v-model is th
 
 ### UiAccordion
 
-Exclusive accordion (the org's `collapsibles` practice, "One or many"): at most one `UiCollapsible` with a `name` is open. `v-model` is the open name or `null`. Independent sections do not use it.
+Exclusive accordion (the org's `collapsibles` practice, "One or many"): at most one `UiCollapsible` with a `name` is open. `v-model` is the open name or `null`. Sections that open independently go in `UiCollapsibleGroup`, which looks the same.
 
 Usage: `<UiAccordion>` (demo page: [UiAccordion](examples.md#uiaccordion)).
 
@@ -87,8 +93,8 @@ Some groups of sections should show one at a time, and that rule belongs to the 
 Use it when opening one section should close the others, with UiCollapsible children that have a name. Do not use it for
 sections a person may want to compare side by side.
 
-Which one: pick UiAccordion when opening one section must close the others. Pick a lone UiCollapsible for sections
-that open independently, and the `useDisclosure` composable for a trigger that is not a section header (a table row's
+Which one: pick UiAccordion when opening one section must close the others. Pick UiCollapsibleGroup,
+which looks the same, for sections that open independently, and the `useDisclosure` composable for a trigger that is not a section header (a table row's
 detail toggle). It stays a separate component because the exclusive rule belongs to the group; UiCollapsible alone
 keeps no group state.
 
@@ -119,6 +125,49 @@ Keyboard:
 Accessibility:
 
 - Each section keeps its own button/region pair; there is no extra ARIA on the group.
+
+## UiCollapsibleGroup
+
+Sections as one list: one frame, a line between the rows, any number open.
+
+### UiCollapsibleGroup
+
+Sections shown as one list: one frame, a line between the rows, any number of them open (the org's `collapsibles` practice). Its children are `UiCollapsible` rows, a component that is one (`UiThemePanel` with `collapsible`), or other content, which gets the rows' padding; put a `<fieldset>` in a `<div>`, because its legend would cut the line. It adds no role and no state: each section keeps its own. `UiAccordion` has the same look and keeps one section open.
+
+Usage: `<UiCollapsibleGroup>` (demo page: [UiCollapsibleGroup](examples.md#uicollapsiblegroup)).
+
+**Why**
+
+Sections one under another need to read as one list: without a frame and lines between them, a closed row looks like a heading, and each app draws its own separators.
+
+Use it for two or more sections one under another, such as the parts of a settings dialog. Do not use it for one section,
+or for sections with other content between them that is not a part of the list.
+
+Which one: pick UiCollapsibleGroup when several sections may stay open. Pick UiAccordion when opening one must close the
+others. Both look the same.
+
+Requirements (each proved by a test):
+
+- R1: Several sections may be open at the same time (`tests/collapsible.test.ts`)
+- R2: A line stands between two rows, also where a row is another component around one collapsible (`e2e/collapsible-align.spec.ts`)
+- R3: It adds no role, name or state, so a screen reader hears the same as without it (`tests/collapsible.test.ts`)
+
+Accessibility: Independent WAI-ARIA disclosures; the group itself is a plain box; keyboard: As UiCollapsible; the focus ring stands inside its row, because the rows touch.
+
+Rejected alternatives:
+
+- a multiple prop on UiAccordion: its v-model is one open name, which has no meaning when several are open
+- expand all and collapse all buttons: worth their place only from four sections up, and no app has such a group yet
+
+Slots: `default`
+
+Keyboard:
+
+- Same as UiCollapsible; the focus ring stands inside its row, because the rows touch.
+
+Accessibility:
+
+- The group has no role or name of its own; each section keeps its own button/region pair.
 
 ## UiSlideDeck
 

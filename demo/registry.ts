@@ -69,6 +69,16 @@ const entries: readonly DemoPage[] = [
     a11y: ["Each section keeps its own button/region pair; there is no extra ARIA on the group."],
   },
   {
+    slug: "collapsible-group",
+    group: "Layout",
+    title: "UiCollapsibleGroup",
+    summary: "Sections as one list: one frame, a line between the rows, any number open.",
+    exports: ["UiCollapsibleGroup"],
+    examples: ["CollapsibleGroupExample.vue"],
+    keyboard: ["Same as UiCollapsible; the focus ring stands inside its row, because the rows touch."],
+    a11y: ["The group has no role or name of its own; each section keeps its own button/region pair."],
+  },
+  {
     slug: "disclosure",
     group: "Layout",
     title: "useDisclosure",

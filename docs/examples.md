@@ -10,6 +10,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | --- | --- | --- |
 | [UiCollapsible](#uicollapsible) | A disclosure section: a real button, the region it controls, optional heading, lazy body and memory. | `UiCollapsible` |
 | [UiAccordion](#uiaccordion) | An exclusive group of collapsibles: opening one closes the others; v-model is the open name. | `UiAccordion` |
+| [UiCollapsibleGroup](#uicollapsiblegroup) | Sections as one list: one frame, a line between the rows, any number open. | `UiCollapsibleGroup` |
 | [useDisclosure](#usedisclosure) | The state and ARIA wiring alone, for a custom shell such as a table row that expands. | `useDisclosure` |
 | [UiSlideDeck](#uislidedeck) | Slides one at a time with dots, keys and swipe gestures (drag, flick, tap zones, long press, sideways wheel), as an accessible carousel. | `UiSlideDeck` |
 | [UiNav, UiNavDrawer](#uinav-uinavdrawer) | The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string. | `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId` |
@@ -237,6 +238,47 @@ const current = ref<string | null>("a");
   </UiAccordion>
   <p>Open section: {{ current ?? "none" }}</p>
   <button type="button" @click="current = 'c'">Open C from code</button>
+</template>
+```
+
+## UiCollapsibleGroup
+
+Sections as one list: one frame, a line between the rows, any number open.
+
+Exports: `UiCollapsibleGroup`
+
+Keyboard:
+
+- Same as UiCollapsible; the focus ring stands inside its row, because the rows touch.
+
+Accessibility:
+
+- The group has no role or name of its own; each section keeps its own button/region pair.
+
+`demo/examples/CollapsibleGroupExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiCollapsible, UiCollapsibleGroup } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- One list: one frame, a line between the rows; several may stay open -->
+  <UiCollapsibleGroup>
+    <UiCollapsible :heading-level="3"><template #title>Notifications</template>Choose what you hear about.</UiCollapsible>
+    <!-- Other content is a row too and gets the same padding -->
+    <div>
+      <label><input type="checkbox" /> Open in the side panel</label>
+    </div>
+    <UiCollapsible :heading-level="3" :model-value="true">
+      <template #title>Storage</template>
+      <label>Folder <input class="demo-input" name="folder" style="box-sizing: border-box; width: 100%" /></label>
+    </UiCollapsible>
+    <UiCollapsible :heading-level="3">
+      <template #title>A long title that needs two lines on a narrow screen keeps its mark on the middle of the row</template>
+      The mark is centred on the row, whatever its height.
+    </UiCollapsible>
+  </UiCollapsibleGroup>
 </template>
 ```
 

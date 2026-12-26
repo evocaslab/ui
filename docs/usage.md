@@ -29,6 +29,10 @@ import { UiAccordion, UiCollapsible } from "@evocaslab/ui";
   `persist-key` (remembered per user toggle, never by `reveal`), `name` (inside `UiAccordion`); `v-model` is the
   open state; slots `title` (scoped `open`) and default.
 - `UiAccordion`: `v-model` is the open section's `name` or `null`.
+- `UiCollapsibleGroup`: the same list look (one frame, a line between the rows) for sections that open independently.
+- Which look: two or more sections in a row are plain rows in a `UiCollapsibleGroup`; `card` is one section alone among
+  other content or inside another section; `plain` alone is a part of the page under its heading; `link` is a small extra
+  inside a text or a form. Plain rows and cards do not stand side by side.
 - `useDisclosure`: the state and ARIA wiring alone, for a custom shell (a table row that expands).
 - Styles ship with the component (`collapsible.css`, class prefix `ui-collapsible`): 44 px trigger, visible focus,
   one height transition switched off by `prefers-reduced-motion`. Screen specs in a consumer click
