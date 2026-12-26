@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { nextTick } from "vue";
 
 import { UiAvatar, UiSelectionBar } from "../src";
-import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
+import { axeOptions, cleanup, mountAttached, setProps, vuetify } from "./helpers";
 
 afterEach(cleanup);
 
@@ -30,7 +30,7 @@ describe("UiSelectionBar", () => {
   it("moves the focus to the checkbox when Clear goes away with the selection", async () => {
     const w = bar({ page: "some", count: 2 });
     w.find<HTMLElement>(".ui-selbar__btn").element.focus();
-    await w.setProps({ page: "none", count: 0 });
+    await setProps(w, { page: "none", count: 0 });
     await nextTick();
     expect(document.activeElement).toBe(box(w));
   });

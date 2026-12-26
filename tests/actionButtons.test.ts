@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
 import { moveItem, moveTarget, UiActionButton, UiDragHandle, UiIconButton, useReorder } from "../src";
-import { axeOptions, cleanup, mountAttached } from "./helpers";
+import { axeOptions, cleanup, mountAttached, setProps } from "./helpers";
 
 afterEach(cleanup);
 const ICON = "M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12Z";
@@ -57,16 +57,16 @@ describe("UiActionButton", () => {
     document.body.append(other);
 
     button.focus();
-    await wrapper.setProps({ busy: true });
+    await setProps(wrapper, { busy: true });
     // A browser drops the focus of a button that becomes disabled; jsdom does not.
     button.blur();
-    await wrapper.setProps({ busy: false });
+    await setProps(wrapper, { busy: false });
     await flushPromises();
     expect(document.activeElement).toBe(button);
 
-    await wrapper.setProps({ busy: true });
+    await setProps(wrapper, { busy: true });
     other.focus();
-    await wrapper.setProps({ busy: false });
+    await setProps(wrapper, { busy: false });
     await flushPromises();
     expect(document.activeElement).toBe(other);
   });

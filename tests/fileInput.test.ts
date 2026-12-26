@@ -6,7 +6,7 @@ import axe from "axe-core";
 
 import { UiFileInput, checkFiles, formatBytes, matchesAccept, uiShellConfigKey } from "../src";
 import type { UiFileEntry } from "../src";
-import { axeOptions, cleanup, mountAttached } from "./helpers";
+import { axeOptions, cleanup, mountAttached, setProps } from "./helpers";
 
 afterEach(cleanup);
 
@@ -38,12 +38,12 @@ describe("UiFileInput focus", () => {
 
   it("goes to the next file's button after Remove, and to the chooser after the last one", async () => {
     const w = mountAttached(UiFileInput, { props: { label: "Files", multiple: true, items: entries } });
-    w.element.querySelector<HTMLElement>(".ui-files__item button")?.focus();
+    w.find<HTMLElement>(".ui-files__item button").element.focus();
     expect(focused()).toContain("a.txt");
-    await w.setProps({ items: entries.slice(1) });
+    await setProps(w, { items: entries.slice(1) });
     await nextTick();
     expect(focused()).toContain("b.txt");
-    await w.setProps({ items: [] });
+    await setProps(w, { items: [] });
     await nextTick();
     expect(document.activeElement).toBe(w.element.querySelector(".ui-files__zone button"));
   });
@@ -52,8 +52,8 @@ describe("UiFileInput focus", () => {
     const [first] = entries;
     if (first === undefined) throw new Error("no entry");
     const w = mountAttached(UiFileInput, { props: { label: "Files", items: [{ ...first, state: "uploading" }] } });
-    w.element.querySelector<HTMLElement>(".ui-files__item button")?.focus();
-    await w.setProps({ items: [first] });
+    w.find<HTMLElement>(".ui-files__item button").element.focus();
+    await setProps(w, { items: [first] });
     await nextTick();
     expect(document.activeElement).toBe(w.element.querySelector(".ui-files__item button"));
   });

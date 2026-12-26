@@ -5,7 +5,7 @@ import { VDialog, VTextField } from "vuetify/components";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { UiAboutDialog, UiAuthCard, UiDetailsDialog, UiFormDialog, useUnsavedGuard, type DetailSection, type UnsavedGuard } from "../src";
-import { axeOptions, cleanup, dialogAxeContext, mountAttached, vuetify } from "./helpers";
+import { axeOptions, cleanup, dialogAxeContext, mountAttached, setProps, vuetify } from "./helpers";
 
 afterEach(() => {
   cleanup();
@@ -30,7 +30,7 @@ describe("UiFormDialog error", () => {
     const wrapper = mountAttached(UiFormDialog, { props: { modelValue: true, name: "t-error", title: "Edit", submitLabel: "Save" }, global });
     await flushPromises();
     expect(seen).toEqual([]);
-    await wrapper.setProps({ error: "No connection" });
+    await setProps(wrapper, { error: "No connection" });
     await flushPromises();
     expect(seen).toEqual([expect.stringContaining("No connection")]);
     Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
