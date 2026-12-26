@@ -219,7 +219,8 @@ const entries: readonly DemoPage[] = [
     summary:
       "The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px. The toolbar can drop the views and layout groups, or fold them into one menu (compact).",
     exports: ["UiFiltersPanel", "UiQuickFilters", "UiViewMenu"],
-    examples: ["ListToolbarPartsExample.vue"],
+    examples: ["ListToolbarPartsExample.vue", "FiltersOptionsExample.vue"],
+    states: ["filter-options-loading", "filter-options-failed"],
     keyboard: [
       "In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel; the search box and a select are Tab stops of their own, so Tab goes from them to the Filters button.",
       "The filters panel and the columns list are native disclosures (Enter or Space opens); inside an open panel Tab moves through its fields.",
@@ -288,6 +289,7 @@ const entries: readonly DemoPage[] = [
       "A list over rows the page already holds: search, filters (is, is not, none), multi-level sort and paging applied in the browser, with facet counts and Export. A column can sort by sortValue (an ISO date shown formatted) and filter by filterValue (ids in the URL, names on screen).",
     exports: ["useClientList", "applyListQuery", "listOptionsOf"],
     examples: ["ListClientRowsExample.vue", "ListOverviewExample.vue"],
+    states: ["client-rows-loading", "client-rows-error"],
     keyboard: ["The same as UiListToolbar and UiListView: the list is the engine's, only the rows are filtered here."],
     a11y: [
       "Sorting by sortValue keeps aria-sort honest: the order the header announces is the order of the dates, not of their text.",
@@ -497,8 +499,8 @@ const entries: readonly DemoPage[] = [
     title: "UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard",
     summary: "Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.",
     exports: ["UiPageList", "UiPageDetail", "UiPageForm", "UiPageDashboard", "UiPageReading", "UiPageBlock", "UiPageSettings", "UiSettingsCard"],
-    examples: ["PageHomeExample.vue", "PageListExample.vue", "PageDetailExample.vue", "PageFormExample.vue", "PageReadingExample.vue", "PageTemplatesExample.vue", "AccountSettingsExample.vue", "SettingsStatesExample.vue", "PageStatesExample.vue"],
-    states: ["settings-error", "page-loading", "page-empty", "page-error", "page-gone"],
+    examples: ["PageHomeExample.vue", "PageListExample.vue", "PageDetailExample.vue", "PageFormExample.vue", "PageReadingExample.vue", "PageTemplatesExample.vue", "AccountSettingsExample.vue", "SettingsStatesExample.vue", "PageStatesExample.vue", "PageRefusedStatesExample.vue"],
+    states: ["settings-error", "page-loading", "page-empty", "page-error", "page-gone", "page-save-error", "reading-loading", "reading-empty", "reading-error", "settings-saving"],
     keyboard: [
       "Enter in a form field emits submit; the sticky action bar stays reachable on a long form.",
       "The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.",
@@ -723,7 +725,8 @@ const entries: readonly DemoPage[] = [
       "The personal 'Start page' setting: a card with a radio group of the pages the app opens after login, a 'Make this my start page' button for any page (it can keep allow-listed filters), plus the routing contract that applies the saved value only at the app root.",
     exports: ["UiStartPageSetting", "UiSetAsStartPage", "startPageTarget", "effectiveStartPage", "encodeStartPage", "decodeStartPage", "encodeLocation", "decodeLocation"],
     advanced: ["effectiveStartPage", "encodeStartPage", "decodeStartPage", "encodeLocation", "decodeLocation"],
-    examples: ["StartPageExample.vue"],
+    examples: ["StartPageExample.vue", "StartPageFailedExample.vue"],
+    states: ["start-page-failed"],
     keyboard: [
       "Tab reaches the group once; the arrow keys move and select; Space or Enter selects. A disabled choice is skipped.",
       "UiSetAsStartPage is one button: Enter or Space saves this page, or undoes it when it already is the start page.",
@@ -744,8 +747,8 @@ const entries: readonly DemoPage[] = [
       "Pins: the pages a user keeps one click away. usePins holds the list over a store (this browser by default, the app's server store for every device) and UiPinToggle is the pin button of a page or a saved view.",
     exports: ["UiPinToggle", "UiPinnedLinks", "usePins", "browserPinsStore", "viewPinLocation", "parseViewPin", "viewPinAccess", "applyViewPin"],
     advanced: ["browserPinsStore", "viewPinLocation", "parseViewPin", "viewPinAccess", "applyViewPin"],
-    examples: ["PinsExample.vue"],
-    states: ["pin-gone"],
+    examples: ["PinsExample.vue", "PinsFullExample.vue"],
+    states: ["pin-gone", "pin-full"],
     keyboard: [
       "UiPinToggle is one native button: Tab reaches it, Enter or Space pins or unpins. When the pins are full it stays in the Tab order and its tooltip says why.",
       "UiPinnedLinks: Tab goes link, menu button, next link. The menu opens with Enter or Space; Escape closes it and returns focus to its button. After a move focus stays on the moved pin's move button; after unpin it goes to the next pin's menu. Rename: Enter saves, Escape cancels.",
@@ -837,7 +840,8 @@ const entries: readonly DemoPage[] = [
     summary:
       "The account button of the app bar (or the menu foot): avatar or initials, an update dot, and a panel with the account, an access summary, theme, language, Help rows, build versions, the update prompt and Sign out.",
     exports: ["UiUserMenu"],
-    examples: ["UserMenuExample.vue"],
+    examples: ["UserMenuExample.vue", "UserMenuLongExample.vue"],
+    states: ["usermenu-long"],
     keyboard: [
       "Tab reaches the button; Enter or Space opens the panel, whose controls follow in the tab order.",
       "Esc closes the panel and returns focus to the button; a click or Tab outside closes it too.",
@@ -940,8 +944,8 @@ const entries: readonly DemoPage[] = [
     summary: "A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. UiNativeConfirmDialog is the same question on a native <dialog>, for an app without Vuetify.",
     exports: ["UiConfirmDialog", "UiConfirmHost", "useConfirm", "createConfirm", "sharedConfirm", "UiNativeConfirmDialog"],
     advanced: ["createConfirm", "sharedConfirm"],
-    examples: ["ConfirmExample.vue", "NativeConfirmExample.vue"],
-    states: ["confirm-destructive", "confirm-busy-error"],
+    examples: ["ConfirmExample.vue", "NativeConfirmExample.vue", "NativeConfirmStatesExample.vue"],
+    states: ["confirm-destructive", "confirm-busy-error", "confirm-native-busy", "confirm-native-error"],
     keyboard: [
       "Enter confirms the focused default (Cancel when destructive or warning, so a reflexive Enter changes nothing); Esc and a click outside cancel.",
       "Focus returns to the control that opened the dialog.",
@@ -1151,7 +1155,8 @@ const entries: readonly DemoPage[] = [
     title: "UiImportDialog",
     summary: "Import a file in two steps: the picked file is checked without writing, problems are listed by row, and only a clean file can be imported. The app supplies the check and importer callbacks; a help slot carries the format help.",
     exports: ["UiImportDialog"],
-    examples: ["ImportDialogExample.vue"],
+    examples: ["ImportDialogExample.vue", "ImportFailedExample.vue"],
+    states: ["import-failed"],
     keyboard: [
       "Tab reaches Choose file, Cancel and Import; Import stays disabled until the check is clean.",
       "Esc and Cancel close the dialog, except while a check or the import is running.",
@@ -1383,8 +1388,8 @@ const entries: readonly DemoPage[] = [
     summary: "A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options.",
     exports: ["UiCredentialList", "UiPasskeyEnrolButton", "UiPasskeySignInButton", "UiPasskeyReason", "UiStepUpDialog", "UiReadinessNotice", "browserPasskeyEnvironment", "canRemoveCredential", "createPasskey", "formatCredentialDate", "getPasskey", "hostFitsRpId", "passkeyProblem", "passkeyProblemText", "passkeyPromptCancelled"],
     advanced: ["browserPasskeyEnvironment", "canRemoveCredential", "createPasskey", "formatCredentialDate", "getPasskey", "hostFitsRpId", "passkeyProblem", "passkeyProblemText", "passkeyPromptCancelled"],
-    examples: ["CredentialsExample.vue", "CredentialStatesExample.vue", "CredentialBusyExample.vue"],
-    states: ["credentials-error", "credentials-busy"],
+    examples: ["CredentialsExample.vue", "CredentialStatesExample.vue", "CredentialBusyExample.vue", "CredentialStepUpExample.vue", "CredentialPasskeyStatesExample.vue"],
+    states: ["credentials-error", "credentials-busy", "step-up-error", "passkey-unavailable", "passkey-waiting", "passkey-cancelled"],
     keyboard: [
       "Tab reaches Rename and Remove of each passkey; in the rename field Enter saves and Esc cancels, and the focus returns to Rename.",
       "In the step-up dialog Enter or Ctrl+Enter confirms, Esc closes, the arrow keys switch between the methods; the focus starts in the field.",
@@ -1401,7 +1406,8 @@ const entries: readonly DemoPage[] = [
     title: "UiSecondFactorBanner, UiSignInMethodSwitch",
     summary: "The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form.",
     exports: ["UiSecondFactorBanner", "UiSignInMethodSwitch"],
-    examples: ["SecondFactorExample.vue"],
+    examples: ["SecondFactorExample.vue", "SecondFactorDisabledExample.vue"],
+    states: ["factor-switch-disabled"],
     keyboard: [
       "Tab reaches the banner's Add button; Enter or Space emits enrol.",
       "Tab enters the method switch on the chosen method; the arrow keys move between the methods and choose them (native radios).",
@@ -1433,8 +1439,8 @@ const entries: readonly DemoPage[] = [
     title: "UiSecurityPanel",
     summary: "The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot.",
     exports: ["UiSecurityPanel"],
-    examples: ["SecurityPanelExample.vue", "SecurityPanelStatesExample.vue"],
-    states: ["security-error"],
+    examples: ["SecurityPanelExample.vue", "SecurityPanelStatesExample.vue", "SecurityPanelBusyExample.vue"],
+    states: ["security-error", "security-busy", "security-must-enrol"],
     keyboard: [
       "Tab follows the visual order: the banner's Add button, the passkeys (Rename, Remove), the devices (Sign out), then Copy, Download and Generate new codes.",
       "Everything else is the parts' own keys: Enter saves and Esc cancels a rename.",
@@ -1487,7 +1493,8 @@ const entries: readonly DemoPage[] = [
       "Small accessible charts (bar, grouped bar, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom.",
     exports: ["UiChart", "renderChart", "POINT_BUDGET"],
     advanced: ["renderChart", "POINT_BUDGET"],
-    examples: ["ChartExample.vue"],
+    examples: ["ChartExample.vue", "ChartEmptyExample.vue"],
+    states: ["chart-empty"],
     keyboard: [
       "Tab reaches the legend buttons, the zoom buttons and the plot; Enter or Space toggles a legend button.",
       "In the plot: Left and Right move along a series, Up and Down switch series, Home and End jump to the first and last point, Escape clears. On a time axis + and - zoom and Shift + Left and Right pan.",
@@ -1663,7 +1670,8 @@ const entries: readonly DemoPage[] = [
     title: "UiTotpReplaceDialog",
     summary: "Dialog to replace the active authenticator app in one step without removing the old one first; emits submit (6 digits) and cancel (Cancel, Esc or close) so the app drops the parked secret.",
     exports: ["UiTotpReplaceDialog"],
-    examples: ["TotpReplaceExample.vue"],
+    examples: ["TotpReplaceExample.vue", "TotpReplaceStatesExample.vue"],
+    states: ["totp-replace-error"],
     keyboard: [
       "Opening the dialog focuses the 6-digit code field; Tab reaches the copy button, Cancel and Replace.",
       "Enter in the code field or Ctrl+Enter anywhere submits when the code is six digits; Esc closes and emits cancel unless busy.",
@@ -1735,8 +1743,8 @@ const entries: readonly DemoPage[] = [
     title: "UiLoadSection, UiListPager",
     summary: "A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.",
     exports: ["UiLoadSection", "UiListPager"],
-    examples: ["LoadPagerExample.vue", "LoadStatesExample.vue"],
-    states: ["section-error", "pager-disabled"],
+    examples: ["LoadPagerExample.vue", "LoadStatesExample.vue", "LoadMoreBusyExample.vue"],
+    states: ["section-error", "pager-disabled", "pager-loading-more"],
     keyboard: ["Tab: Retry, then the previous / next buttons and the rows-per-page select, then Load more."],
     a11y: [
       "A pending section is aria-busy and announces its label as a status; the spinner appears after 200 ms and stops with reduced motion.",
@@ -1866,8 +1874,8 @@ const entries: readonly DemoPage[] = [
       "Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport.",
     exports: ["UiDataTable", "UiColumnsMenu", "UiLayoutToggle", "UiSortChips", "UiRowActions", "UiLazySection"],
     advanced: ["ColumnsMenuColumn", "SortLevel", "RowActionItem", "DataTableColumn"],
-    examples: ["ListHelpersExample.vue", "RowStatesExample.vue", "SortDisabledExample.vue"],
-    states: ["row-action-disabled", "row-action-destructive", "row-actions-busy", "sort-disabled"],
+    examples: ["ListHelpersExample.vue", "RowStatesExample.vue", "SortDisabledExample.vue", "TableEmptyExample.vue"],
+    states: ["row-action-disabled", "row-action-destructive", "row-actions-busy", "sort-disabled", "table-empty"],
     keyboard: [
       "A clickable table row is a tab stop: Enter or Space opens it; keys on a button or link inside the row do not.",
       "Sort headers, chips, the layout switch and row actions are buttons: Tab, then Enter or Space. In the actions menu Esc closes it and returns focus to the trigger.",
@@ -1922,8 +1930,8 @@ const entries: readonly DemoPage[] = [
       "The buttons of a dense tool page: a labelled action button that is busy while its promise runs, an icon-only button with a tooltip for row actions, and a drag handle that reorders by pointer (useReorder) or by key (Up, Down, Home, End), on a shared spacing scale (spacing.css, --ui-space-1 to 8).",
     exports: ["UiActionButton", "UiIconButton", "UiDragHandle", "useReorder", "moveItem", "moveTarget"],
     advanced: ["useReorder", "moveItem", "moveTarget"],
-    examples: ["ActionButtonsExample.vue"],
-    states: ["button-disabled", "icon-button-disabled"],
+    examples: ["ActionButtonsExample.vue", "DragHandleDisabledExample.vue"],
+    states: ["button-disabled", "icon-button-disabled", "drag-disabled"],
     keyboard: [
       "All three are native buttons: Tab reaches them, Enter or Space acts. A busy action button is disabled until its promise settles.",
       "UiDragHandle: Up and Down move the row one place, Home and End to the first or last; focus stays on the handle after the list is redrawn.",
@@ -1941,8 +1949,8 @@ const entries: readonly DemoPage[] = [
       "The ready dialogs and card of an app: a form dialog with Cancel, one primary action and an unsaved-changes guard; a read-only details view in sections; an About dialog with the build rows, or with a `brand` the branded UiAboutPanel (logo, tagline, mission, basic or full rows, Copy diagnostic info); the card of a sign-in page.",
     exports: ["UiFormDialog", "UiDetailsDialog", "UiAboutDialog", "UiAboutPanel", "buildAboutDiagnostics", "UiAuthCard"],
     advanced: ["buildAboutDiagnostics"],
-    examples: ["FormDialogsExample.vue", "FormDialogStatesExample.vue"],
-    states: ["about-mismatch", "about-no-changelog", "about-long-changelog", "form-dialog-busy", "form-dialog-error"],
+    examples: ["FormDialogsExample.vue", "FormDialogStatesExample.vue", "AuthCardStatesExample.vue"],
+    states: ["about-mismatch", "about-no-changelog", "about-long-changelog", "form-dialog-busy", "form-dialog-error", "auth-refused", "auth-disabled"],
     keyboard: [
       "Enter in a single-line field and Ctrl/Cmd+Enter anywhere submit; a submit while busy or invalid is dropped.",
       "Esc and Cancel close; with a guard and edits they ask first, and Keep editing is focused.",
@@ -1981,7 +1989,8 @@ const entries: readonly DemoPage[] = [
     summary:
       "The activity log every app shares, fed by a small cursor-based adapter: time in a given zone, who, action and item (a link when the app has a page for it), details on demand, facet filters with counts and a time range, and Load older entries.",
     exports: ["UiAuditLog", "useAuditLog"],
-    examples: ["AuditLogExample.vue"],
+    examples: ["AuditLogExample.vue", "AuditLogForbiddenExample.vue"],
+    states: ["audit-forbidden"],
     keyboard: [
       "Tab reaches the search box, the Filters button, each facet option (Enter or Space cycles is, is not, off), the time range, then each row's details button and item link.",
       "A details button opens the row under it (aria-expanded); Load older entries keeps focus on itself while the next page loads.",
