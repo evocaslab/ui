@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.80.1] - 2026-12-26
+
 ### Fixed
 
 - `UiAppShell`: the menu's mode picker is no longer painted under the page where it is wider than the icon rail, and on
