@@ -35,6 +35,68 @@ the stored choice is checked at start, a change sets `data-theme` and `color-sch
 
 Put `themeInitScript()`'s output in `<head>` to avoid a flash before the script runs.
 
+## `ui-appearance`
+
+Mode, contrast, font size, reduced motion and reset for a static page. It is an opt-in file pair, `appearance.js` (under
+12.5 KB raw) and `appearance.css` (under 1.7 KB), so `ui.js` does not grow; a vendored page adds both. Put
+`theme-init.js` in `<head>` (no `defer`), so the choice is painted before the first paint. Live example:
+`demo/static-appearance.html` (strict CSP).
+
+```html
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/appearance.css" />
+<script src="node_modules/@evocaslab/ui/src/static/theme-init.js"></script>
+<script src="node_modules/@evocaslab/ui/src/static/appearance.js" defer></script>
+
+<ui-appearance>
+  <fieldset>
+    <legend>Theme</legend>
+    <label><input type="radio" name="ui-mode" value="light" />Light</label>
+    <label><input type="radio" name="ui-mode" value="dark" />Dark</label>
+    <label><input type="radio" name="ui-mode" value="system" checked />System</label>
+  </fieldset>
+  <fieldset>
+    <legend>Contrast</legend>
+    <label><input type="radio" name="ui-contrast" value="default" />Default</label>
+    <label><input type="radio" name="ui-contrast" value="strong" />Strong</label>
+    <label><input type="radio" name="ui-contrast" value="system" checked />System</label>
+  </fieldset>
+  <label>Font size
+    <select name="ui-font-size">
+      <option value="0.875">87.5 %</option>
+      <option value="1" selected>100 %</option>
+      <option value="1.25">125 %</option>
+      <option value="1.5">150 %</option>
+    </select>
+  </label>
+  <label><input type="checkbox" name="ui-motion" />Reduce motion</label>
+  <button type="button" data-reset>Reset</button>
+</ui-appearance>
+```
+
+Write only the controls the page needs, in its own language. Without script the element is hidden. `data-key` names the
+panel storage key, as the `storageName` of `UiThemePanel` does (put the same `data-key` on the `theme-init.js` tag).
+A choice sends the `ui-appearance` event on `document`.
+
+| Control | On `<html>` | Stored (`localStorage`) | Read by the Vue side |
+| --- | --- | --- | --- |
+| Mode | `data-theme`, `color-scheme` | `ui.theme.v1`; `mode` in `ui.theme-panel.v2` and `m` in its `.paint` cache | `useTheme`, `UiThemePanel` |
+| Contrast | `data-contrast` | `contrast` in `ui.theme-panel.v2`, `c` in its `.paint` cache | `UiThemePanel` |
+| Font size (0.8 to 2) | `data-font-size`, `--ui-font-scale`, root `font-size` | `fontSize` in `ui.appearance.v1` | `UiAppearancePanel` |
+| Reduced motion | `data-motion="reduce"` | `motion` in `ui.appearance.v1` (absent: the OS decides) | `UiAppearancePanel` |
+| Font (`system`, `sans`, `serif`, `mono`) | `data-font`, `--ui-font-user`, `--ui-font-body`, `--ui-font-display` | `font` in `ui.appearance.v1` | `UiAppearancePanel`; no static control |
+| App context menus off | `data-context-menus="native"` | `customContextMenus` in `ui.appearance.v1` | `UiAppearancePanel`; no static control |
+| Screen reader hint | `data-sr-mode` | `screenReaderMode` in `ui.appearance.v1` | `UiAppearancePanel`; no static control |
+
+- Only `mode` and `contrast` of the panel value are changed; presets and colour overrides stay. A choice still under
+  `ui.theme-panel.v1` is changed there.
+- Reset forgets mode, contrast and everything in `ui.appearance.v1`, so the app's brand mode and contrast apply again.
+- The colours come from the paint cache that the Vue side wrote; the static layer computes none. With no saved panel
+  choice, strong contrast only sets `data-contrast="strong"`, and the page's stylesheet must style it. A cache written by
+  a release before this one holds one scheme when the mode was light or dark: switching the mode then drops the custom
+  colours until the Vue app starts again.
+- Text set in `px` does not follow the font size; use `rem`.
+- A `<ui-theme-switch>` on the same page stays in step. Not here yet: presets and per-scheme colour overrides.
+
 ## `ui-copy`
 
 A `<button>` inside `<ui-copy data-target="#id">` (copies that element's text) or `data-text="..."`. For 2 s the element
@@ -64,7 +126,7 @@ are hidden, so the information is still on the page. Give the dialog `aria-label
 ## `ui-chart`
 
 A chart drawn on the server, made interactive. It is a separate opt-in file pair, so a page without charts does not
-pay for it: `chart.js` (about 35 KB raw, under the 36 KB number in `tests/staticChart.test.ts`; most of it is the chart
+pay for it: `chart.js` (about 37.5 KB raw, under the 38 KB number in `tests/staticChart.test.ts`; most of it is the chart
 core, compiled from `src/chart/core.ts` by `just release-chart-build`) and `chart.css`.
 
 ```html
@@ -87,29 +149,34 @@ on the plot (Left and Right along a series, Up and Down between series, Home, En
 and on a time axis drag-to-zoom, `+` and `-`, Shift + arrows to pan, and Zoom in and out buttons. Attributes of
 `<ui-chart>`: `data-height` (default 320), `data-zoom-in`, `data-zoom-out` and `data-plot-label` for translated texts.
 `spec` and `rows` follow `src/chart/chartSpec.schema.json`; the server draws with the same core (`chart/core`, or a
-port tested against `src/chart/fixtures/`), so the first paint equals the enhanced one. `demo/static-layer.html` holds a
+port tested against `src/chart/fixtures/`), so the first paint equals the enhanced one. Bars on a time axis are as wide
+as the smallest step between two x values, so round the times to the period (day, month) before drawing them. `demo/static-layer.html` holds a
 working page.
 
 More on `<ui-chart>` (all optional, all by attribute or markup, no script of your own):
 
 - Time-range switch: put `<button data-range="30">` (days back from the last point) and `<button data-range="all">` in
   the `<ui-chart>`; the pressed one gets `aria-pressed="true"`. They are hidden without script and on a chart with no
-  time axis (a bar chart is a category axis).
+  time axis (a bar chart is a category axis unless `x.type` says otherwise).
 - `data-table="sr"`: the data table is moved out of the `<details>` into a visually hidden block (`.ui-chart-sr`), so a
   screen reader reads the table and sighted users see no fold.
 - Tap, click, Enter or Space on a point or bar shows its value and selects it (the same again clears). With
   `data-list="#id"` the items of that list whose `data-period` starts with the selected x value stay and the others get
   `hidden`; a bubbling `ui-chart-select` event carries `{ period, row, shown }`.
-- The chart core writes `style="fill:…"` and `style="stroke:…"` attributes into the SVG. A strict CSP therefore needs
-  `style-src-attr 'unsafe-inline'` for a page with a chart (`style-src 'self'` stays for stylesheets); `demo/static-parts.html`
-  sets exactly that.
-- `chart.js` is now about 35 KB raw (36 KB number in `tests/staticChart.test.ts` and `tests/entryBudgets.json`).
+- Series colours: `renderChart(spec, rows, { colours: "class" })` writes `class="ui-chart-fill-N"` / `ui-chart-stroke-N`
+  (N = 1 to 8, cycling) and no `style` attribute; `static/chart.css` defines those classes from the `--ui-chart-N` tokens
+  with the same fallbacks. A server that draws the SVG for `<ui-chart>` passes `colours: "class"`, and the page then
+  passes a strict CSP (`style-src 'self'`, no `style-src-attr`); `<ui-chart>` itself redraws in class mode, and
+  `demo/static-parts.html` has no inline style at all. The default stays `colours: "style"` (inline
+  `style="fill:var(--ui-chart-N, …)"`), which needs `style-src-attr 'unsafe-inline'`; `UiChart` (Vue) keeps it.
+- `chart.js` is now about 37.5 KB raw (38 KB number in `tests/staticChart.test.ts` and `tests/entryBudgets.json`; the
+  last raise paid for bars on a number or time axis and for blank cells).
 
 ## Tokens, card, badge with tooltip and filter chips
 
 Another opt-in pair for HTML-only pages, no Vue: `tokens.css` (the brand colour roles as `--ui-*` custom properties for
-light and dark, from `brand/generated/tokens.css`; a test keeps them equal; dark follows the system or
-`data-theme="dark"`), `parts.css` and `parts.js`.
+light and dark, aliases of 11-step OKLCH scales; generated by `just release-tokens` from the brand file; dark follows
+the system or `data-theme="dark"`), `parts.css` and `parts.js`.
 
 ```html
 <link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/tokens.css" />
@@ -146,6 +213,111 @@ light and dark, from `brand/generated/tokens.css`; a test keeps them equal; dark
 - `demo/static-parts.html` (with `demo/static-parts.css`) is a working page: a strict CSP (`script-src 'self'`,
   `style-src 'self'`, no inline script or style, no third-party request); `e2e/static-parts.spec.ts` checks it in a
   browser (axe light and dark, 320 px, touch, keyboard, reduced motion, CSP).
+
+## `pages.css` and `site.css`
+
+The page templates without Vue: a home page and a reading page (a lesson, a guide), with the same classes the Vue
+templates (`UiPageDashboard`, `UiPageBlock`, `UiPageReading`) draw. No script. Copy
+`demo/static-home.html` (English) or `demo/static-reading.html` (Ukrainian) and change the words; both run under a
+strict CSP. A brand kit's `tokens.css` and `@evocaslab/ui/brand.css` go after these four files.
+`site.css` holds what a Vue app already has from its components (the button, the loading bars) and the frame of a site
+without an app shell: link it only on a page without Vue.
+
+```html
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/tokens.css" />
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/parts.css" />
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/pages.css" />
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/site.css" />
+
+<body class="ui-site">
+  <a class="ui-site__skip" href="#main">Skip to the content</a>
+  <header class="ui-site__bar">
+    <a class="ui-site__brand" href="/">Bike care</a>
+    <nav class="ui-site__nav" aria-label="Main"><a href="/" aria-current="page">Lessons</a></nav>
+  </header>
+  <main id="main" class="ui-site__main">
+    <div class="ui-page">
+      <div class="ui-page__hero">
+        <header class="ui-page__header">
+          <div class="ui-page__titlebar">
+            <div class="ui-page__heading">
+              <h1 class="ui-page__title">Look after your own bike</h1>
+              <p class="ui-page__subtitle">Three short lessons.</p>
+            </div>
+            <div class="ui-page__actions">
+              <a class="ui-action ui-action--primary ui-page__mainaction" href="/brakes">Start with the brakes</a>
+            </div>
+          </div>
+        </header>
+      </div>
+    </div>
+  </main>
+</body>
+```
+
+| Class | What it is |
+| --- | --- |
+| `ui-site`, `__skip`, `__bar`, `__brand`, `__nav`, `__main`, `__foot` | the frame of a site without an app shell; `--ui-site-width` sets its width |
+| `ui-page__hero` (`--split` with a block beside it) | the first screen of a home page: title, one sentence, one main action |
+| `ui-card ui-page__block` | a titled section; `ui-page__rows` (links) and `ui-page__facts` (a `<dl>`) go inside |
+| `ui-page__reading` (`--toc`), `__toc`, `__toc-fold`, `__article` | the text with its contents list: beside it from 1000 px, folded above it below |
+| `ui-prose`, `ui-prose__note` | headings, lists, quotes, code and tables of running text; a tip or a warning |
+| `ui-page__pager`, `__pager-next` | the way on at the end: one main link, one quiet one |
+| `ui-page__state`, `__state-icon`, `__state-title` | nothing here yet, or a part that failed (`role="alert"`): an icon, a line, one action |
+
+For a part a script fills, put `<div class="ui-page__state ui-page__state--loading" role="status" aria-busy="true">`
+with `ui-list__bone` bars in its place until the data is there.
+
+## `layout.css`
+
+The shared layout of the documentation sites: no colours and no script.
+
+```html
+<link rel="stylesheet" href="layout.css" />
+<link rel="stylesheet" href="style.css" />
+```
+
+It gives the root size above 1440 px, `--layout-width` (up to 120rem), the reading measure `--measure` (70ch), the
+`.page` grid with a 14rem `.toc` list from 64rem, `.in-page` hidden once the list shows, and `pre` and `.scroll` boxes
+that scroll on their own. The site's stylesheet, linked after it, sets its container and, when needed, two variables:
+
+```css
+:root {
+  --layout-min: 62rem; /* the narrowest width the page grows from; default 44rem */
+  --toc-offset: 2rem; /* space above the list; default 1.5rem */
+}
+.page {
+  max-width: var(--layout-width);
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+```
+
+A site keeps its own colours and components. It vendors the file with a header naming the source commit and checks
+offline that the copy is unchanged.
+
+## `code.css`
+
+The code blocks of the documentation sites: surface, border, language label and Pygments token colours, light and dark
+(the OS, or `<html data-theme>`). Link it after `ui.css`, and load `ui.js` for the copy button.
+
+```html
+<div class="code">
+  <div class="code-bar">
+    <span>Shell</span>
+    <ui-copy data-target="#code-1">
+      <button type="button" aria-label="Copy the Shell code">
+        <span data-when="idle">Copy</span><span data-when="copied" role="status">Copied</span
+        ><span data-when="failed" role="status">Not copied: select the text</span>
+      </button>
+    </ui-copy>
+  </div>
+  <pre tabindex="0"><code id="code-1">…Pygments HtmlFormatter(nowrap=True) output…</code></pre>
+</div>
+```
+
+The token classes are Pygments' short ones (shell, YAML, TOML, JSON and the common keyword, string, number and comment
+classes). A site with its own palette sets the `--code-*` variables on `.code` (both themes) and checks contrast.
 
 ## Display preferences: `prefs.js` and `prefs.css`
 
@@ -211,7 +383,8 @@ markup, so translate it there; the radio groups are matched by `data-pref`, the 
 ## Pin and check a vendored copy
 
 `@evocaslab/ui/static/manifest.json` lists the sha256 and byte size of `ui.js`, `ui.css`, `language-picker.js`,
-`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css`, `tokens.css`, `prefs.js` and `prefs.css` at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
+`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css`, `pages.css`, `site.css`, `tokens.css`, `layout.css`, `code.css`,
+`appearance.js`, `appearance.css`, `prefs.js` and `prefs.css` at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
 `just release-static-manifest` regenerates it (`check` fails when stale); `tests/staticManifest.test.ts` fails in the
 gate when a static file changed without it. Before the element is defined, `ui-copy:not(:defined)` stays hidden (a copy
 button does nothing without script).

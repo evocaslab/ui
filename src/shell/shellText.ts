@@ -13,10 +13,13 @@ export interface ShellText {
   updateAvailable: string;
   updateVersion: string;
   reload: string;
+  updateLater: string;
   whatsNew: string;
   whatsNewVersion: string;
   whatsNewDone: string;
   bannerDismiss: string;
+  /** `UiStaleTabNotice`: the default message. */
+  staleTabMessage: string;
   quantityIncrease: string;
   quantityDecrease: string;
   quantityInvalid: string;
@@ -42,6 +45,10 @@ export interface ShellText {
   calendarOpen: string;
   calendarPrevMonth: string;
   calendarNextMonth: string;
+  /** `UiDateTimeField` (split mode): the name of its time input, `{label}` is the field label. */
+  dateTimeTimePart: string;
+  /** `UiTimeField`: shown when the typed text is not a time and no `invalidText` is given. */
+  timeInvalid: string;
   confirmTitle: string;
   confirm: string;
   cancel: string;
@@ -195,6 +202,9 @@ export interface ShellText {
   totpSecret: string;
   totpCode: string;
   totpConfirm: string;
+  totpReplaceTitle: string;
+  totpReplaceIntro: string;
+  totpReplaceConfirm: string;
   passwordRuleLength: string;
   passwordRuleDigit: string;
   passwordRuleMet: string;
@@ -266,10 +276,18 @@ export interface ShellText {
   navModeButton: string;
   navModeGroup: string;
   navModeFull: string;
+  navModeFullDesc: string;
   navModeCompact: string;
+  navModeCompactDesc: string;
   navModeHover: string;
+  navModeHoverDesc: string;
   navModeHidden: string;
+  navModeHiddenDesc: string;
   navPin: string;
+  /** The side choice in the same chooser (`sides`): the group's name and the two sides as drawn. */
+  navSideGroup: string;
+  navSideLeft: string;
+  navSideRight: string;
   /** The label of the `[` shortcut in the shortcuts help. */
   navModeShortcut: string;
   skipToContent: string;
@@ -321,6 +339,14 @@ export interface ShellText {
   credLastWay: string;
   credMethodNotSet: string;
   credMethodSetUp: string;
+  /** The state of a method that is set up with no date; `credMethodSetUp` is the button. */
+  credMethodIsSetUp: string;
+  fieldClear: string;
+  fieldCount: string;
+  fieldCountOf: string;
+  comboboxEmpty: string;
+  comboboxResultsOne: string;
+  comboboxResults: string;
   credMethodSetUpFor: string;
   credAddSecond: string;
   credEnrol: string;
@@ -342,6 +368,7 @@ export interface ShellText {
   secRecoveryLeft: string;
   secSessionsRevokeOthers: string;
   secRecoveryGenerate: string;
+  secRecoveryNeedsFactor: string;
   credUnsupported: string;
   credInsecure: string;
   credRpMismatch: string;
@@ -415,10 +442,12 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   updateAvailable: "A new version is available.",
   updateVersion: "Version {n}",
   reload: "Reload",
+  updateLater: "Later",
   whatsNew: "What's new",
   whatsNewVersion: "Version {n}",
   whatsNewDone: "Got it",
   bannerDismiss: "Dismiss",
+  staleTabMessage: "This tab is out of date. Refresh to see the latest data.",
   quantityIncrease: "Increase",
   quantityDecrease: "Decrease",
   quantityInvalid: "Enter a number, for example 1.5",
@@ -440,6 +469,8 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   calendarOpen: "Choose a date",
   calendarPrevMonth: "Previous month",
   calendarNextMonth: "Next month",
+  dateTimeTimePart: "{label} (time)",
+  timeInvalid: "Enter a time such as 21:05",
   confirmTitle: "Are you sure?",
   confirm: "Confirm",
   cancel: "Cancel",
@@ -573,6 +604,9 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   totpSecret: "Secret",
   totpCode: "6-digit code",
   totpConfirm: "Confirm",
+  totpReplaceTitle: "Replace authenticator app",
+  totpReplaceIntro: "Your current authenticator app keeps working until you confirm a code from the new one.",
+  totpReplaceConfirm: "Replace",
   passwordRuleLength: "At least {n} characters",
   passwordRuleDigit: "At least one digit",
   passwordRuleMet: "met",
@@ -636,10 +670,17 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   navModeButton: "Menu: {n}",
   navModeGroup: "Menu mode",
   navModeFull: "Full",
+  navModeFullDesc: "Always visible",
   navModeCompact: "Compact",
+  navModeCompactDesc: "Icons only",
   navModeHover: "Hover",
+  navModeHoverDesc: "Expands on hover",
   navModeHidden: "Hidden",
+  navModeHiddenDesc: "Opens from menu button",
   navPin: "Pin the menu open",
+  navSideGroup: "Menu side",
+  navSideLeft: "Left",
+  navSideRight: "Right",
   navModeShortcut: "Switch between the last two menu modes",
   skipToContent: "Skip to content",
   skipToMenu: "Skip to menu",
@@ -689,6 +730,13 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   credLastWay: "This is your only way to sign in. Add a password or another passkey before you remove it.",
   credMethodNotSet: "Not set up",
   credMethodSetUp: "Set up",
+  credMethodIsSetUp: "Set up",
+  fieldClear: "Clear {n}",
+  fieldCount: "{n} characters",
+  fieldCountOf: "{n} of {max} characters",
+  comboboxEmpty: "No matches.",
+  comboboxResultsOne: "{n} choice",
+  comboboxResults: "{n} choices",
   credMethodSetUpFor: "Set up {n}",
   credAddSecond: "You have one passkey. Add a second one so losing a device does not lock you out.",
   credEnrol: "Add a passkey",
@@ -710,6 +758,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   secRecoveryLeft: "Unused recovery codes: {n}",
   secSessionsRevokeOthers: "Sign out all other devices",
   secRecoveryGenerate: "Generate new codes",
+  secRecoveryNeedsFactor: "Add a way to sign in before you make recovery codes.",
   credUnsupported: "This browser cannot use passkeys. Use a current browser, or sign in another way.",
   credInsecure: "Passkeys work only on a secure (https) address. Open the app through its https address.",
   credRpMismatch: "Passkeys for this app belong to {n}. Open the app at that address to use them.",
@@ -776,6 +825,7 @@ export const uiShellConfigKey: InjectionKey<ShellConfig> = Symbol("uiShellConfig
 const SPLIT_FROM: ReadonlyMap<string | symbol, keyof ShellText> = new Map<keyof ShellText, keyof ShellText>([
   ["signInPassword", "credMethodPassword"],
   ["secondCode", "totpCode"],
+  ["credMethodIsSetUp", "credMethodSetUp"],
 ]);
 
 /** The app's own text for `key`, if any. */

@@ -57,7 +57,7 @@ function when(credential: UiCredential): string {
 function methodWhen(method: UiMethod): string {
   const created = method.created;
   if (created === undefined || created === null) return text.credMethodNotSet;
-  if (created === true) return text.credMethodSetUp;
+  if (created === true) return text.credMethodIsSetUp;
   return fmt(text.credCreated, { n: formatCredentialDate(created, locale.value) });
 }
 

@@ -3,7 +3,7 @@
 // from the window width (phone, tablet, desktop), so the viewport is the band switch. Each shot is the frame only.
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectBaselineFont } from "./baseline-font";
+import { fontPin, snapToWholePixel } from "./pin";
 import { pickDarkTheme } from "./styled";
 
 const NOW = new Date("2026-11-01T10:00:00Z");
@@ -57,11 +57,12 @@ for (const theme of ["light", "dark"] as const) {
             expect(shot.side === "start" ? rail.x < main.x : rail.x > main.x).toBe(true);
           }
         }
-        await expectBaselineFont(page);
+        await snapToWholePixel(frame);
         await expect(frame).toHaveScreenshot(`shell-${name}-${theme}.png`, {
           animations: "disabled",
           caret: "hide",
           maxDiffPixelRatio: 0.01,
+          stylePath: fontPin,
           mask: [page.locator(".build-stamp")],
         });
       });

@@ -24,7 +24,8 @@ requirements:
 a11y:
   pattern: Navigation landmark of links with a disclosure menu per pin
   keyboard: Tab goes link, menu button, next link; arrows, Home and End move between links; Escape closes
-consumers: [a consumer app]
+consumers:
+  - demo/examples/PinsExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: dropping a pin the user cannot open, reason: "a role can come back, and the user should decide what is removed" }

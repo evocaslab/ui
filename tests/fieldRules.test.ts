@@ -2,7 +2,7 @@ import { flushPromises } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent, h, ref } from "vue";
-import { VForm } from "vuetify/components";
+import { VForm, VTextField } from "vuetify/components";
 
 import { UiDateField, UiSelectField, UiTextField, useFieldRules } from "../src";
 import type { UiFieldRule, UiFieldRules } from "../src";
@@ -78,6 +78,26 @@ describe("rules in a Vuetify form", () => {
     expect(state.valid).toBe(true);
     expect((await api().validate()).valid).toBe(true);
     expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+  });
+
+  it("focuses a failing Vuetify field that has a name, which the form reports instead of the input's id", async () => {
+    const element = ref<InstanceType<typeof VForm> | null>(null);
+    const Host = defineComponent(() => () =>
+      h(
+        VForm,
+        { ref: element },
+        {
+          default: () => [
+            h(VTextField, { label: "Company", modelValue: "ok" }),
+            h(VTextField, { label: "Name", name: "full-name", modelValue: "", rules: [(value: string) => value !== "" || "Required"] }),
+          ],
+        },
+      ),
+    );
+    const wrapper = mountAttached(Host, { global: { plugins: [vuetify()] } });
+    await flushPromises();
+    await focusFirstError(element.value);
+    expect(document.activeElement).toBe(wrapper.get('input[name="full-name"]').element);
   });
 
   it("reset() empties the field and forgets the message; resetValidation() keeps the value", async () => {

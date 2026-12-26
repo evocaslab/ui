@@ -8,7 +8,8 @@ const codes = ["k4f9-2hq7", "m8xd-4t6w", "p3zv-7r2n"];
 const out = ref("");
 const part = ref<"totp" | "passkey" | "codes">();
 
-// The calls are the app's; these answer from memory. The password "wrong" is refused, any code is accepted.
+// The calls are the app's; these answer from memory. The password "wrong" and the authenticator code 000000 are
+// refused, any other password or code is accepted.
 const done = (recoveryCodes?: string[]) => Promise.resolve({ session: "demo", recoveryCodes });
 const api: SignInApi<string> = {
   password: ({ identifier, password }) => {
@@ -16,7 +17,7 @@ const api: SignInApi<string> = {
     if (identifier.startsWith("new")) return Promise.resolve({ next: "enrol", pending: "demo" });
     return Promise.resolve({ next: "second", pending: "demo", factors: ["totp", "recovery"] });
   },
-  second: { totp: () => done(), recovery: () => done() },
+  second: { totp: (_pending, code) => (code === "000000" ? Promise.reject(new Error("Wrong code.")) : done()), recovery: () => done() },
   enrol: { totp: { start: () => Promise.resolve({ secret: "JBSWY3DPEHPK3PXP", qrSvg: qr }), confirm: () => done(codes) } },
 };
 const errorText = (error: unknown): string => (error instanceof Error ? error.message : "Something went wrong.");
@@ -26,14 +27,16 @@ const accept = () => Promise.resolve();
 </script>
 
 <template>
-  <p>Try any email and password, or an email that starts with "new" for the first enrolment.</p>
+  <p data-demo-state="sign-in-refused">Try any email and password, or an email that starts with "new" for the first enrolment. The password "wrong" and the authenticator code 000000 are refused.</p>
   <UiSignInFlow :api="api" :error-text="errorText" @done="(session) => (out = `Signed in: ${session}.`)" />
   <p role="status">{{ out }}</p>
 
   <h2>The pieces on their own</h2>
-  <button type="button" class="ui-btn" @click="part = 'totp'">Authenticator</button>
-  <button type="button" class="ui-btn" @click="part = 'passkey'">Passkey</button>
-  <button type="button" class="ui-btn" @click="part = 'codes'">Recovery codes</button>
+  <p style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+    <button type="button" class="ui-btn" @click="part = 'totp'">Authenticator</button>
+    <button type="button" class="ui-btn" @click="part = 'passkey'">Passkey</button>
+    <button type="button" class="ui-btn" @click="part = 'codes'">Recovery codes</button>
+  </p>
   <UiTotpEnrol v-if="part === 'totp'" :start="secret" :confirm="accept" :error-text="errorText" @enrolled="out = 'Enrolled.'" />
   <UiPasskeyEnrol v-else-if="part === 'passkey'" :options="options" :register="accept" :error-text="errorText" />
   <UiRecoveryCodesStep v-else-if="part === 'codes'" :codes="codes" level="h2" @done="part = undefined" />

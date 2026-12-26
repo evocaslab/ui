@@ -194,6 +194,7 @@ export const LIST_TEXT_UK: ListText = {
   pagingPages: "Сторінки",
   loadMore: "Завантажити ще",
   rowsShown: "Показано {n} з {total} рядків",
+  rowsShownNoTotal: "Показано рядків: {n}",
   moreControls: "Більше",
   shortcutsTitle: "Клавіатурні скорочення",
   keySearch: "Пошук",

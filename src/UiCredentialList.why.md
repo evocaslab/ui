@@ -24,7 +24,8 @@ requirements:
 a11y:
   pattern: Labelled section with lists of rows; each button names its row; the blocking reason is linked with aria-describedby
   keyboard: Tab moves over the buttons; Enter saves a rename, Esc cancels it
-consumers: [a consumer app]
+consumers:
+  - UiSecurityPanel
 static_twin: none
 alternatives_rejected:
   - { option: only greying out the last Remove button, reason: "the person cannot tell why, so the reason is written next to it" }

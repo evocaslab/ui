@@ -20,7 +20,8 @@ requirements:
 a11y:
   pattern: A WAI-ARIA status region with two native buttons
   keyboard: Tab reaches Refresh and Dismiss, Enter or Space presses them
-consumers: []
+consumers:
+  - demo/examples/StaleTabNoticeExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

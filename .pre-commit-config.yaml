@@ -11,7 +11,7 @@ default_stages: [pre-commit]
 
 repos:
 -   repo: https://github.com/astral-sh/uv-pre-commit
-    rev: e32018497cb0b7ec9adbd7af761607d0d29ed4c0  # frozen: 0.13.14
+    rev: 476a628139b2651022d163f7f4600debc9d9ad5c  # frozen: 0.13.16
     hooks:
     -   id: uv-lock
 
@@ -118,13 +118,6 @@ repos:
         additional_dependencies: ["evocaslab-needs==0.1.2"]
         files: ^(needs\.yaml|README\.md)$
         pass_filenames: false
-    -   id: backlog
-        # Backlog files: frontmatter, known status, id = file name, a title.
-        name: backlog
-        entry: uv run --script scripts/docs/backlog.py --check
-        language: system
-        files: ^docs/backlog/
-        pass_filenames: false
     -   id: private-names
         # This repo is public: no name from the local, untracked list in files, paths or the branch name.
         name: private names (tracked files)
@@ -144,6 +137,13 @@ repos:
         entry: uv run --script scripts/release/check_changelog_tags.py
         language: system
         files: ^(CHANGELOG\.md|scripts/release/check_changelog_tags\.py)$
+        pass_filenames: false
+    -   id: release-version
+        # README install line, package.json version and the newest vX.Y.Z tag agree (a release in preparation passes).
+        name: release version matches README and tags
+        entry: uv run --script scripts/release/check_release_version.py
+        language: system
+        files: ^(README\.md|package\.json|scripts/release/check_release_version\.py)$
         pass_filenames: false
     -   id: gate-integrity-tests
         # Tests of check_gate_integrity.py (just q-integrity; HQ practices/review-lenses.md, "Gate integrity").

@@ -8,7 +8,7 @@ import { normalizeMode, type MenuMode } from "./nav/rail";
 import "./shell/appShell.css";
 import { useShellText } from "./shell/shellText";
 import { useNavReveal, type RevealSource } from "./shell/navReveal";
-import { browserShellPrefsStore, useShellPrefs, type ShellPrefsStore } from "./shell/shellPrefs";
+import { browserShellPrefsStore, useShellPrefs, type ShellPrefsStore, type ShellSide } from "./shell/shellPrefs";
 import { ariaKeyshortcuts, useShortcuts } from "./shell/shortcuts";
 import { resolveEdges, useBand, type ShellBands } from "./shell/useBand";
 import type { VersionDetail } from "./shell/version";
@@ -57,9 +57,15 @@ import UiTabBar, { type TabBarItem } from "./UiTabBar.vue";
  * Bands: `bands` (`{ tablet: 600, desktop: 1024 }`; `breakpoint` is the older name of `bands.desktop`). Under `tablet` it is a
  * phone (the drawer and the tab bar); from `tablet` to under `desktop` a tablet: the menu is the `hover` icon rail whatever
  * the saved mode (a `hidden` menu stays hidden); from `desktop` the wide layout. `side="end"` puts the menu on the end side
- * (mirrored with logical properties, so right-to-left flips it again); the DOM and focus order do not change. `tabs` (from
+ * (mirrored with logical properties, so right-to-left flips it again); the DOM and focus order do not change. `sides` lists the
+ * sides a user may choose: with both, the foot's mode chooser gets a "Menu side" choice, remembered with the mode (`prefs`)
+ * and applied at every width; `side` is then the side until the user chooses. With one, the menu stays on it. Without
+ * `sides` there is no choice and a stored side is ignored. `tabs` (from
  * `navTabs(groups)`: the entries with `tabbar: true`) builds the phone tab bar from the same definition as the menu,
  * `tabActive` is the current id, `tab-icon` draws an icon, `navigate` is a click; a `tabbar` slot replaces it.
+ * `menuBadge` marks the menu button in the bar for things waiting inside the menu: a number above 0 is a count (capped `99+`),
+ * `true` a dot, `0`, `false` or nothing no mark; `menuBadgeLabel` ("3 unread") is added to the button's accessible name, the mark itself is
+ * `aria-hidden` (without a label a count is read as the number, a dot is silent).
  * Slots: `brand` (scoped `variant`: `auto`, `mark`, `full`), `title`, `actions`, `status`, `tools`, `user`, `nav`
  * (scoped `collapsed`), `rail` (above the foot, scoped `collapsed`), `notice` (a banner under the bar), default
  * (the page), `footer` (under the page), `tabbar` (a `UiTabBar`, shown fixed to the bottom only below `breakpoint`,
@@ -72,6 +78,7 @@ const props = withDefaults(
     breakpoint?: number | undefined;
     bands?: ShellBands | undefined;
     side?: "start" | "end";
+    sides?: readonly ("start" | "end")[] | undefined;
     tabs?: readonly TabBarItem[] | undefined;
     tabActive?: string | undefined;
     collapsed?: boolean | undefined;
@@ -89,6 +96,8 @@ const props = withDefaults(
     embedded?: boolean;
     contentWidth?: "full" | "reading" | "form";
     userPlacement?: "bar" | "menu";
+    menuBadge?: number | boolean | undefined;
+    menuBadgeLabel?: string | undefined;
   }>(),
   {
     title: undefined,
@@ -96,6 +105,7 @@ const props = withDefaults(
     breakpoint: undefined,
     bands: undefined,
     side: "start",
+    sides: undefined,
     tabs: undefined,
     tabActive: undefined,
     collapsed: undefined,
@@ -113,6 +123,8 @@ const props = withDefaults(
     embedded: false,
     contentWidth: "full",
     userPlacement: "bar",
+    menuBadge: undefined,
+    menuBadgeLabel: undefined,
   },
 );
 const emit = defineEmits<{ "update:collapsed": [value: boolean]; "update:menu": [value: MenuMode]; about: []; search: []; navigate: [item: TabBarItem] }>();
@@ -132,11 +144,29 @@ defineSlots<{
   "tab-icon"?: (props: { item: TabBarItem }) => unknown;
 }>();
 const text = useShellText();
+/** The mark on the menu button: `undefined` none, `""` a dot, else the (capped) count. */
+const menuMark = computed<string | undefined>(() => {
+  const badge = props.menuBadge;
+  if (badge === true) return "";
+  if (typeof badge === "number" && badge > 0) return badge > 99 ? "99+" : String(badge);
+  return undefined;
+});
+const menuButtonName = computed(() => {
+  if (menuMark.value === undefined) return text.navOpen;
+  const label = props.menuBadgeLabel ?? (menuMark.value === "" ? undefined : menuMark.value);
+  return label === undefined ? text.navOpen : `${text.navOpen}, ${label}`;
+});
 const band = useBand(resolveEdges(props.bands, props.breakpoint));
 /** A phone: the menu is a modal drawer. */
 const narrow = computed(() => band.value === "phone");
 const tablet = computed(() => band.value === "tablet");
-const prefs = useShellPrefs(props.prefs ?? browserShellPrefsStore(props.persistKey));
+/** The sides the user may choose; undefined when the app gives none (then `side` alone rules). */
+const allowedSides = computed(() => (props.sides === undefined || props.sides.length === 0 ? undefined : [...new Set(props.sides)]));
+/** The side without a choice of the user: `side`, unless `sides` excludes it. */
+const appSide = computed<ShellSide>(() => (allowedSides.value === undefined || allowedSides.value.includes(props.side) ? props.side : (allowedSides.value[0] ?? props.side)));
+const prefs = useShellPrefs(props.prefs ?? browserShellPrefsStore(props.persistKey), { side: appSide.value });
+/** Where the menu is drawn: the user's choice while `sides` allows it. */
+const shownSide = computed(() => (allowedSides.value?.includes(prefs.prefs.value.side) === true ? prefs.prefs.value.side : appSide.value));
 const railId = `ui-shell-rail-${useId()}`;
 const open = ref(false);
 const main = ref<HTMLElement | null>(null);
@@ -162,7 +192,7 @@ const drawer = computed(() => narrow.value || hiddenWide.value);
  */
 function slideDirection(): number {
   const read = panel.value ? Number.parseFloat(getComputedStyle(panel.value).getPropertyValue("--ui-shell-slide")) : Number.NaN;
-  return Number.isNaN(read) ? (props.side === "end" ? 1 : -1) : read;
+  return Number.isNaN(read) ? (shownSide.value === "end" ? 1 : -1) : read;
 }
 const closeSwipe = (): "previous" | "next" => (slideDirection() < 0 ? "next" : "previous");
 const swipe = useSwipe(
@@ -223,10 +253,15 @@ watch(hoverWide, (on) => {
 });
 
 function setMenu(next: MenuMode): void {
+  reveal.cancel();
+  peeker.cancel();
   const value = normalizeMode(next);
   prefs.set({ mode: value });
   emit("update:menu", value);
   if (value !== "hidden") emit("update:collapsed", value !== "full");
+}
+function setSide(next: ShellSide): void {
+  prefs.set({ side: next });
 }
 /** The pin of the widened hover menu: it stays open and pushes the page. */
 function pinMenu(): void {
@@ -282,6 +317,8 @@ watch(
 watch(
   () => props.menu,
   (value) => {
+    reveal.cancel();
+    peeker.cancel();
     if (value !== undefined) prefs.set({ mode: normalizeMode(value) });
   },
 );
@@ -306,7 +343,7 @@ defineExpose({ focusMain, focusMenu, closeDrawer, setMenu });
 <template>
   <div
     class="ui-shell"
-    :class="{ 'ui-shell--narrow': narrow, 'ui-shell--tablet': tablet, 'ui-shell--end': side === 'end','ui-shell--drawer': drawer, 'ui-shell--hidden': hiddenWide, 'ui-shell--bare': bare, 'ui-shell--collapsed': iconColumn, 'ui-shell--hover': hoverWide, 'ui-shell--peek': peek && hoverWide, 'ui-shell--open': open }"
+    :class="{ 'ui-shell--narrow': narrow, 'ui-shell--tablet': tablet, 'ui-shell--end': shownSide === 'end', 'ui-shell--drawer': drawer, 'ui-shell--hidden': hiddenWide, 'ui-shell--bare': bare, 'ui-shell--collapsed': iconColumn, 'ui-shell--hover': hoverWide, 'ui-shell--peek': peek && hoverWide, 'ui-shell--open': open }"
     @keydown="onKey">
     <a class="ui-shell__skip" :href="`#${mainId}`" :inert="outside" @click.prevent="focusMain">{{ text.skipToContent }}</a>
     <a v-if="!bare" class="ui-shell__skip" :href="`#${railId}`" :inert="outside" data-testid="shell-skip-menu" @click.prevent="focusMenu">{{ text.skipToMenu }}</a>
@@ -317,7 +354,7 @@ defineExpose({ focusMain, focusMenu, closeDrawer, setMenu });
         type="button"
         class="ui-shell__button"
         data-testid="shell-menu-open"
-        :aria-label="text.navOpen"
+        :aria-label="menuButtonName"
         :aria-expanded="open"
         :aria-controls="railId"
         @click="onMenuButton"
@@ -328,6 +365,7 @@ defineExpose({ focusMain, focusMenu, closeDrawer, setMenu });
         @focusout="reveal.focusout"
       >
         <ShellIcon name="menu" />
+        <span v-if="menuMark !== undefined" class="ui-shell__mark" :class="{ 'ui-shell__mark--dot': menuMark === '' }" data-testid="shell-menu-mark" aria-hidden="true">{{ menuMark }}</span>
       </button>
       <div v-if="bare || drawer" class="ui-shell__brand"><slot name="brand" :variant="bare ? 'auto' : 'mark'" /></div>
       <div v-if="!bare || $slots['title'] || title !== undefined" class="ui-shell__heading">
@@ -374,9 +412,12 @@ defineExpose({ focusMain, focusMenu, closeDrawer, setMenu });
             :collapsed="railCollapsed"
             :collapsible="false"
             :mode="narrow || tablet ? undefined : mode"
+            :side="shownSide"
+            :sides="allowedSides"
             :update-available="updateAvailable"
             @about="emit('about')"
-            @update:mode="setMenu" />
+            @update:mode="setMenu"
+            @update:side="setSide" />
         </div>
         <!-- Last in the DOM: the first Tab stop of an opened drawer is the menu; CSS places the button at the top. -->
         <button v-if="drawer" type="button" class="ui-shell__button ui-shell__close" data-testid="shell-menu-close" :aria-label="text.navClose" @click="closeDrawer()">

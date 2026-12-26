@@ -15,7 +15,8 @@ requirements:
 a11y:
   pattern: Form with a labelled name field, an alert for failures and a status while waiting
   keyboard: Enter in the name field starts the ceremony
-consumers: [a consumer app]
+consumers:
+  - demo/examples/SignInFlowExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: calls inside UiPasskeyEnrolButton, reason: "the button stays presentational" }

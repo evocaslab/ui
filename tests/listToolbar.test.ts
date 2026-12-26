@@ -93,6 +93,25 @@ describe("list toolbar groups", () => {
     expect(list.query.filters).toEqual({});
   });
 
+  it("keeps the shown-filters chooser beside Filters, before the chips of what is filtered", async () => {
+    const { wrapper } = await setup(Toolbar);
+    await wrapper.get(".ui-filters input[type=checkbox]").setValue(true);
+    const find = wrapper.get('[data-group="find"]').element;
+    const follows = (first: string, second: string): boolean =>
+      ((find.querySelector(first)?.compareDocumentPosition(find.querySelector(second) as Node) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0; // reason: both selectors match, or the expect fails
+    expect(find.querySelector("[data-shown-filters]")).not.toBeNull();
+    expect(find.querySelector(".ui-list__chips")).not.toBeNull();
+    expect(follows('[data-testid="filters-pop"]', "[data-shown-filters]")).toBe(true);
+    expect(follows("[data-shown-filters]", ".ui-list__chips")).toBe(true);
+  });
+
+  it("puts order, layout and layout options in one card", async () => {
+    const { wrapper } = await setup(Toolbar);
+    const display = wrapper.findAll(".ui-toolbar__display");
+    expect(display).toHaveLength(1);
+    expect(display[0]?.findAll("[data-group]").map((group) => group.attributes("data-group"))).toEqual(["order", "layout", "options"]);
+  });
+
   it("names the search input: <list id>-q by default", async () => {
     const { wrapper } = await setup(Toolbar);
     expect(wrapper.get("input[type=search]").attributes("name")).toBe("test.toolbar-q");

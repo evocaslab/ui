@@ -3,7 +3,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 import { useRoute } from "vue-router";
 import { useDisplay, useTheme as useVuetifyTheme } from "vuetify";
 
-import { RouteAnnouncer, UiCollapsible, UiExternalLink, UiThemeSwitch, UiTooltip, useTheme } from "@evocaslab/ui";
+import { RouteAnnouncer, UiBrand, UiCollapsible, UiExternalLink, UiThemeSwitch, UiTooltip, useTheme } from "@evocaslab/ui";
+import mark from "../../brand/generated/favicon.svg?url";
 import { pages } from "../registry";
 import { filterPages, groupPages } from "../search";
 import { guides, REPO_URL, THEME_KEY } from "../site";
@@ -31,7 +32,8 @@ watch(title, (value) => {
 
 /** `/` outside a field jumps to the component filter (HQ practices/keyboard.md), opening the drawer on a phone. */
 function onKey(event: KeyboardEvent): void {
-  if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+  // A component that used the key (a list's "/", the command palette's) has already called preventDefault.
+  if (event.defaultPrevented || event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
   const target = event.target;
   if (target instanceof HTMLElement && (target.isContentEditable || target.closest("input, textarea, select") !== null)) return;
   event.preventDefault();
@@ -51,7 +53,12 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
     <a class="skip-link" href="#main-content" @click.prevent="skipToContent">Skip to content</a>
     <RouteAnnouncer :path="route.path" :title="title" />
     <v-navigation-drawer :model-value="mdAndUp || drawer" :permanent="mdAndUp" @update:model-value="drawer = $event">
-      <v-list-item title="@evocaslab/ui" subtitle="Component demo" />
+      <!-- The padding is outside the link: the drawer's corner stays dead space, not a way home. -->
+      <div class="px-4 py-2">
+        <RouterLink to="/" class="drawer-brand">
+          <UiBrand name="@evocaslab/ui" tagline="Component demo" stacked><template #logo><img :src="mark" alt="" /></template></UiBrand>
+        </RouterLink>
+      </div>
       <v-text-field
         ref="filterField"
         v-model="filter"
@@ -128,14 +135,41 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 </template>
 
 <style>
-/* Plain buttons in the examples stand for the app's own: give them a visible shape in both themes. The library's own
-   buttons (.ui-list__btn) keep their own box: this margin once lifted them 4 px above the menus beside them. The copy
-   button of a code sample (.code-block) is the site's, not an example's. */
-.v-main button:not(.v-btn):not(.ui-collapsible__trigger):not(:where(.ui-choice__button, .ui-choice__item, .ui-nav-footer__row, .ui-shell__button, .ui-shell__search, .ui-list__btn, .ui-stat, .ui-help__btn, .ui-help__play, .ui-pin-toggle, .ui-field-row > button, .ui-collapsible__actions > button, .ui-copy--text, .ui-multiselect__button, .code-block *)) {
+/* The kit's fonts in Vuetify's own type, its link colour on plain links, and one quiet card border. */
+:root {
+  --v-font-body: var(--ui-font-body);
+  --v-font-heading: var(--ui-font-display);
+}
+:where(a) {
+  color: var(--ui-primary-text);
+}
+.v-card--variant-outlined {
+  border-color: var(--ui-card-border);
+}
+/* Plain buttons in the examples stand for the app's own: give them a visible shape in both themes. Every button with a
+   library class (`ui-…`) keeps its own box: naming them one by one left about forty of them with this margin, padding
+   and border. Plain buttons in a library row keep theirs too. The copy button of a code sample (.code-block) is the
+   site's, not an example's. */
+.v-main button:not(.v-btn):not([class^="ui-"]):not(:where([class*=" ui-"], .ui-list__chip > button, .ui-field-row > button, .ui-collapsible__actions > button, .code-block *)) {
   margin: 0 8px 8px 0;
   padding: 6px 12px;
   border: 1px solid currentcolor;
   border-radius: 4px;
+}
+/* The examples' own text inputs, as tall as the plain buttons beside them (24px line + padding + border). A class, not an
+   element selector: many of the library's inputs have no class of their own. */
+.v-main input.demo-input {
+  box-sizing: border-box;
+  height: 38px;
+  margin: 0 8px 8px 0;
+  padding: 6px 12px;
+  border: 1px solid currentcolor;
+  border-radius: 4px;
+}
+/* A long line an example prints (the theme's head script) wraps inside its frame. */
+.example-frame pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 /* Vuetify's default medium emphasis (0.6) puts field labels and hints under 4.5:1; the demo passes axe contrast. */
 :root .v-theme--light,
@@ -185,6 +219,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 .site-bar,
 .site-bar .v-toolbar__content {
   overflow: visible;
+}
+.drawer-brand {
+  display: flex;
+  color: inherit;
+  text-decoration: none;
 }
 .drawer-group {
   margin-bottom: 4px;

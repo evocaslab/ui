@@ -14,7 +14,8 @@ requirements:
 a11y:
   pattern: A WAI-ARIA status with a title and a list
   keyboard: Nothing to focus; it has no controls
-consumers: []
+consumers:
+  - demo/examples/CredentialsExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

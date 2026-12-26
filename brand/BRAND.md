@@ -1,6 +1,6 @@
 # Brand kit: ui (shared Vue components)
 
-Source of truth for colours, fonts and assets: `brand.yaml`. The name lives in `brand.config.json` (`product`).
+Source of truth for colours, fonts and assets: [`brand.yaml`](brand.yaml). The name lives in `brand.config.json` (`product`).
 `ui` is the short name of the package `@evocaslab/ui`; it is a library, so its mark is a family mark and not a
 product logo (see the org's brand rollout plan).
 

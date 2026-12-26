@@ -21,7 +21,9 @@ requirements:
 a11y:
   pattern: WAI-ARIA status live region
   keyboard: none, it is not focusable
-consumers: ["a consumer app"]
+consumers:
+  - UiAppShell
+  - demo/examples/RouteAnnouncerExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

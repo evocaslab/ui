@@ -44,6 +44,6 @@ function done(): void {
         </ul>
       </template>
     </article>
-    <button type="button" class="ui-btn" @click="done">{{ text.whatsNewDone }}</button>
+    <button type="button" class="ui-btn ui-whatsnew__done" @click="done">{{ text.whatsNewDone }}</button>
   </section>
 </template>

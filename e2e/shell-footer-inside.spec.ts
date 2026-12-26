@@ -2,7 +2,7 @@
 // and collapsed, at desktop and phone width. jsdom has no layout, so the boxes are measured in a browser.
 import { expect, test, type Page } from "@playwright/test";
 
-import { openStyled } from "./styled";
+import { openStyled, shellSettled } from "./styled";
 
 async function expectFooterInside(page: Page, label: string): Promise<void> {
   const rail = await page.locator(".shell-frame .ui-shell__rail, .ui-shell__rail").first().boundingBox();
@@ -32,6 +32,7 @@ test.describe("desktop 1280", () => {
     await page.locator(".shell-frame [data-testid=nav-mode]").click();
     await page.locator(".shell-frame [data-testid=nav-mode-compact]").check({ force: true });
     await expect(page.locator(".ui-shell")).toHaveClass(/ui-shell--collapsed/);
+    await shellSettled(page);
     await expectFooterInside(page, "collapsed");
   });
 });

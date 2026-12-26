@@ -38,6 +38,16 @@ const ordered = computed<ColumnsMenuColumn[]>(() => {
   return out;
 });
 
+// The panel opens from the summary's start edge; when that would leave the window it opens from the end edge.
+const alignEnd = ref(false);
+async function onToggle(): Promise<void> {
+  alignEnd.value = false;
+  if (root.value?.hasAttribute("open") !== true) return;
+  await nextTick();
+  const panel = root.value.querySelector(":scope > div");
+  alignEnd.value = panel !== null && panel.getBoundingClientRect().right > window.innerWidth;
+}
+
 function toggle(key: string, on: boolean): void {
   const keys = new Set(visible.value);
   if (on) keys.add(key);
@@ -62,7 +72,7 @@ async function move(key: string, direction: Direction): Promise<void> {
 </script>
 
 <template>
-  <details ref="root" class="ui-list__pop ui-columns">
+  <details ref="root" class="ui-list__pop ui-columns" :data-align="alignEnd ? 'end' : undefined" @toggle="onToggle">
     <summary class="ui-list__btn">{{ title ?? text.columns }}</summary>
     <div>
       <div v-for="column in ordered" :key="column.key" class="ui-columns__row" :data-column="column.key">

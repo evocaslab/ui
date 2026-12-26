@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: Named checkbox with a polite count status and buttons
   keyboard: Space toggles the page checkbox; Tab reaches the buttons and bulk actions
-consumers: ["a consumer app"]
+consumers:
+  - UiDataTable
 static_twin: none
 alternatives_rejected: []
 sources:

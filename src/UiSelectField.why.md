@@ -24,7 +24,9 @@ requirements:
 a11y:
   pattern: "native select with a label"
   keyboard: "the platform's select keys"
-consumers: []
+consumers:
+  - UiMultiSelectField
+  - demo/examples/SelectFieldExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []

@@ -112,15 +112,17 @@ describe("UiBrand", () => {
 
   it("wraps the logo in the loader while busy", async () => {
     const brand = mountAttached(UiBrand, { props: { name: "Lab App", busy: true }, slots: { logo } });
+    await nextTick();
     expect(brand.find("[role=status]").text()).toContain("Loading");
     await clean();
   });
 
-  it("takes its texts from the shell config", () => {
+  it("takes its texts from the shell config", async () => {
     const brand = mountAttached(UiBrand, {
       props: { name: "X", busy: true },
       global: { provide: { [uiShellConfigKey as symbol]: { text: { busy: "Завантаження" } } } },
     });
+    await nextTick();
     expect(brand.text()).toContain("Завантаження");
   });
 });
@@ -248,6 +250,20 @@ describe("UiUpdatePrompt", () => {
     await flushPromises();
     expect(order).toEqual(["before", "reload"]);
     expect(prompt.emitted("reload")).toHaveLength(1);
+  });
+
+  it("shows a Later button only when dismissible, and it emits dismiss without reloading", async () => {
+    const plain = mountAttached(UiUpdatePrompt, { props: { available: true } });
+    expect(plain.findAll("button")).toHaveLength(1);
+    const prompt = mountAttached(UiUpdatePrompt, { props: { available: true, dismissible: true } });
+    const buttons = prompt.findAll("button");
+    expect(buttons).toHaveLength(2);
+    expect(buttons[1]?.text()).toBe("Later");
+    await buttons[1]?.trigger("click");
+    expect(prompt.emitted("dismiss")).toHaveLength(1);
+    expect(prompt.emitted("reload")).toBeUndefined();
+    const custom = mountAttached(UiUpdatePrompt, { props: { available: true, dismissible: true, laterLabel: "Пізніше" } });
+    expect(custom.findAll("button")[1]?.text()).toBe("Пізніше");
   });
 });
 
@@ -629,6 +645,58 @@ describe("toasts", () => {
     expect(toasts.toasts).toHaveLength(1);
     toasts.clear();
     expect(toasts.toasts).toEqual([]);
+  });
+
+  it("an identical push to a paused toast refills its time but does not start the clock", () => {
+    const toasts = createToasts({ durationMs: 1000 });
+    const id = toasts.push({ message: "Hold" });
+    vi.advanceTimersByTime(500);
+    toasts.pause(id);
+    toasts.push({ message: "Hold" });
+    vi.advanceTimersByTime(5000);
+    expect(toasts.toasts).toHaveLength(1);
+    toasts.resume(id);
+    vi.advanceTimersByTime(999);
+    expect(toasts.toasts).toHaveLength(1);
+    vi.advanceTimersByTime(2);
+    expect(toasts.toasts).toEqual([]);
+  });
+
+  it("UiToastHost: the pointer leaving does not resume the clock while focus is on the toast", async () => {
+    const toasts = createToasts({ durationMs: 1000 });
+    const host = mountAttached(UiToastHost, { props: { toasts } });
+    toasts.push({ message: "Saved", kind: "success" });
+    await nextTick();
+    const item = host.find("[role=status] li");
+    await item.trigger("mouseenter");
+    host.get<HTMLButtonElement>("[role=status] li button").element.focus();
+    await item.trigger("focusin");
+    await item.trigger("mouseleave");
+    vi.advanceTimersByTime(5000);
+    await nextTick();
+    expect(host.find("[role=status] li").exists()).toBe(true);
+    (host.find("[role=status] li button").element as HTMLButtonElement).blur();
+    await item.trigger("focusout");
+    vi.advanceTimersByTime(1100);
+    await nextTick();
+    expect(host.find("[role=status] li").exists()).toBe(false);
+  });
+
+  it("UiToastHost: closing a focused toast moves focus to the next control, not to the page body", async () => {
+    const toasts = createToasts({ durationMs: 1000 });
+    const host = mountAttached(UiToastHost, { props: { toasts } });
+    const after = document.createElement("button");
+    after.id = "after-toasts";
+    document.body.append(after);
+    toasts.push({ message: "Saved", kind: "success" });
+    await nextTick();
+    const close = host.find("[role=status] li button").element as HTMLButtonElement;
+    close.focus();
+    close.click();
+    await nextTick();
+    expect(toasts.toasts).toEqual([]);
+    expect(document.activeElement?.id).toBe("after-toasts");
+    after.remove();
   });
 
   it("UiToastHost: errors in the alert region, others in the status region, labelled close buttons, pause on hover", async () => {

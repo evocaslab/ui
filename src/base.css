@@ -1,0 +1,148 @@
+/*
+ * Base styles for a page or app: reset, typography, focus ring, forced colours and print. It reads only the --ui-*
+ * tokens, and pulls them in itself, so this one stylesheet alone is enough.
+ * Every rule sits in :where(), so a component's or an app's own rule wins without a specificity fight.
+ */
+@import "./tokens.css";
+
+/* Reset */
+:where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+:where(html) {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  tab-size: 4;
+}
+
+:where(body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd) {
+  margin: 0;
+}
+
+:where(ul[role="list"], ol[role="list"]) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(img, svg, video, canvas, picture) {
+  display: block;
+  max-width: 100%;
+}
+
+:where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+}
+
+:where(table) {
+  border-collapse: collapse;
+}
+
+:where([hidden]) {
+  display: none !important;
+}
+
+/* Typography */
+:where(body) {
+  min-height: 100vh;
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  font-family: var(--ui-font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--ui-font-display);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+:where(p, li, dd, blockquote) {
+  text-wrap: pretty;
+}
+
+:where(a) {
+  color: var(--ui-primary-text);
+  text-underline-offset: 0.15em;
+}
+
+:where(small, figcaption, caption) {
+  color: var(--ui-muted);
+}
+
+:where(code, kbd, samp, pre) {
+  font-family: var(--ui-font-mono);
+  font-size: 0.9em;
+}
+
+:where(hr) {
+  border: 0;
+  border-top: 1px solid var(--ui-border-strong);
+}
+
+:where(::selection) {
+  background: var(--ui-primary);
+  color: var(--ui-on-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(*, *::before, *::after) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Focus ring: an outline plus a halo in the surface colour, so it shows on any background (same rule as focus.css). */
+:where(:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  box-shadow: 0 0 0 var(--focus-offset) var(--ui-surface);
+}
+
+/* Forced colours: system colours only; the ring is the user's Highlight. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight !important;
+  }
+
+  :where(a) {
+    color: LinkText;
+  }
+}
+
+/* Print: black on white whatever the theme, no halo, links show their address. */
+@media print {
+  :root:root {
+    color-scheme: light;
+  }
+
+  :where(html, body) {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  :where(a[href^="http"])::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6, figure, table, pre) {
+    break-inside: avoid;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) {
+    break-after: avoid;
+  }
+
+  :where(:focus-visible) {
+    outline: 0;
+    box-shadow: none;
+  }
+}

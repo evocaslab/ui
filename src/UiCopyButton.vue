@@ -4,10 +4,8 @@ import { computed, getCurrentScope, onScopeDispose, ref } from "vue";
 import "./shell/shell.css";
 import { copyText } from "./shell/clipboard";
 import { fmt } from "./lists/listText";
+import { useUiIcons } from "./icons";
 import { useShellText } from "./shell/shellText";
-
-const COPY_ICON = "M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z";
-const CHECK_ICON = "M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z";
 
 /**
  * A button that copies `value` (a token, a URL, an id), or what a `value` function returns when clicked (sync or async;
@@ -19,6 +17,7 @@ const CHECK_ICON = "M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z";
 const props = defineProps<{ value: string | (() => string | Promise<string>); label: string; text?: string; showError?: boolean }>();
 const emit = defineEmits<{ copied: []; failed: [] }>();
 const texts = useShellText();
+const resolve = useUiIcons();
 const state = ref<"idle" | "copied" | "failed">("idle");
 let timer: ReturnType<typeof setTimeout> | undefined;
 let busy = false;
@@ -61,7 +60,7 @@ if (getCurrentScope() !== undefined) onScopeDispose(() => clearTimeout(timer));
 <template>
   <span class="ui-copy-wrap">
     <button type="button" :class="['ui-copy', { 'ui-copy--text': text }]" :aria-label="name" :title="name" @click.stop="copy">
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="state === 'copied' ? CHECK_ICON : COPY_ICON" /></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="resolve(state === 'copied' ? 'confirm' : 'copy', !text)" /></svg>
       <span v-if="text">{{ text }}</span>
     </button>
     <span :class="errorShown ? 'ui-copy-error' : 'ui-sr'" role="status">{{ status }}</span>

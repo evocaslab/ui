@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, watch } from "vue";
 
 import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
 import { fmt } from "./lists/listText";
 import "./shell/shell.css";
 import { useShellText } from "./shell/shellText";
-import { createRecents, type CommandRecents } from "./shell/commands";
+import { createRecents, type CommandProvider, type CommandRecents } from "./shell/commands";
 import { filterCommands, formatKeys } from "./shell/shortcuts";
 import type { Command } from "./shell/shortcuts";
 
@@ -17,7 +17,11 @@ import type { Command } from "./shell/shortcuts";
  * (letters in order); a command whose `when` returns false is hidden. With an empty search the recent commands come
  * first under a heading, then the rest under their `group` headings; a search shows one ranked list. The count of matches is announced. Bind it to Ctrl/Cmd+K
  * with `useShortcuts`; pass the registry's `shortcuts` as `commands` to make every shortcut searchable. Texts come from
- * `uiShellConfigKey`, the title and placeholder from the props.
+ * `uiShellConfigKey`, the title and placeholder from the props. The `footer` slot sits under the list (key hints, a link).
+ * For matches the app has to fetch (records, a server search), either pass an async `provider(query, signal)` (aborted
+ * when superseded or closed; stale answers are dropped and `text.busy` is announced while pending) or listen to `query`
+ * (on open and on every change) and pass them as `results` with `searching`. Both are shown unfiltered after the local
+ * matches and only while there is a query; duplicate ids are left out. Commands with `kind` show a short kind label.
  */
 const props = defineProps<{
   commands: readonly Command[];
@@ -25,7 +29,14 @@ const props = defineProps<{
   placeholder?: string | undefined;
   /** Where run commands are remembered (`createRecents({ storageKey })` keeps them across visits); default: in memory. */
   recents?: CommandRecents | undefined;
+  /** Async source of extra matches for a non-empty query; receives an AbortSignal cancelled on change or close. */
+  provider?: CommandProvider | undefined;
+  /** The app's own matches for the last `query`, shown unfiltered after the local ones. */
+  results?: readonly Command[] | undefined;
+  /** The app is still fetching `results`. */
+  searching?: boolean | undefined;
 }>();
+const emit = defineEmits<{ query: [query: string] }>();
 const open = defineModel<boolean>({ required: true });
 const text = useShellText();
 const base = `ui-palette-${useId()}`;
@@ -35,12 +46,75 @@ const input = ref<HTMLInputElement | null>(null);
 
 const ownRecents = createRecents();
 const recentIds = computed(() => (props.recents ?? ownRecents).ids.value);
-const matches = computed(() =>
-  filterCommands(
-    props.commands.filter((command) => command.when?.() !== false),
-    query.value,
-  ),
-);
+const providerResults = shallowRef<readonly Command[]>([]);
+const providerBusy = ref(false);
+let providerController: AbortController | null = null;
+let providerSeq = 0;
+
+function cancelProvider(): void {
+  providerController?.abort();
+  providerController = null;
+  providerSeq += 1;
+  providerBusy.value = false;
+}
+
+function runProvider(value: string): void {
+  cancelProvider();
+  providerResults.value = [];
+  const fn = props.provider;
+  if (fn === undefined || !open.value || value.trim() === "") {
+    return;
+  }
+  const seq = providerSeq;
+  const controller = new AbortController();
+  providerController = controller;
+  providerBusy.value = true;
+  let pending: Promise<readonly Command[]>;
+  try {
+    pending = fn(value, controller.signal);
+  } catch {
+    if (seq === providerSeq) {
+      providerResults.value = [];
+      providerBusy.value = false;
+      providerController = null;
+    }
+    return;
+  }
+  pending
+    .then(
+      (items) => {
+        if (seq !== providerSeq || controller.signal.aborted) return;
+        providerResults.value = items;
+      },
+      () => {
+        if (seq !== providerSeq || controller.signal.aborted) return;
+        providerResults.value = [];
+      },
+    )
+    .finally(() => {
+      if (seq === providerSeq) {
+        providerBusy.value = false;
+        providerController = null;
+      }
+    });
+}
+
+const available = (command: Command): boolean => command.when?.() !== false;
+const matches = computed(() => {
+  const local = filterCommands(props.commands.filter(available), query.value);
+  if (query.value.trim() === "") return local;
+  const known = new Set(local.map((command) => command.id));
+  const extra = [...(props.results ?? []), ...providerResults.value].filter((command) => {
+    if (known.has(command.id) || !available(command)) return false;
+    known.add(command.id);
+    return true;
+  });
+  return [...local, ...extra];
+});
+const status = computed(() => {
+  if (props.searching === true || providerBusy.value) return text.busy;
+  return matches.value.length === 0 ? text.paletteEmpty : fmt(text.paletteResults, { n: matches.value.length });
+});
 
 interface Row {
   command: Command;
@@ -71,15 +145,39 @@ const sections = computed<Section[]>(() => {
   let index = 0;
   return groups.map((group) => ({ ...group, rows: group.items.map((command) => ({ command, index: index++ })) }));
 });
-const activeId = computed(() => (matches.value[active.value] === undefined ? undefined : `${base}-${active.value}`));
+// The commands in the order on screen (Recent and groups reorder `matches`): the keyboard moves over this list.
+const shown = computed(() => sections.value.flatMap((section) => section.rows.map((row) => row.command)));
+const activeId = computed(() => (shown.value[active.value] === undefined ? undefined : `${base}-${active.value}`));
 
-watch(query, () => (active.value = 0));
-watch(open, (isOpen) => {
-  if (isOpen) {
-    query.value = "";
-    active.value = 0;
+watch(query, (value) => {
+  active.value = 0;
+  if (open.value) {
+    emit("query", value);
+    runProvider(value);
   }
 });
+watch(
+  () => props.provider,
+  () => {
+    runProvider(query.value);
+  },
+);
+watch(
+  open,
+  (isOpen) => {
+    if (!isOpen) {
+      cancelProvider();
+      providerResults.value = [];
+      return;
+    }
+    // A query left from last time is reported by the watcher above when it is cleared; an empty one is reported here.
+    if (query.value === "") emit("query", "");
+    else query.value = "";
+    active.value = 0;
+  },
+  { immediate: true },
+);
+onBeforeUnmount(cancelProvider);
 
 function focusInput(): void {
   void nextTick(() => input.value?.focus());
@@ -98,7 +196,7 @@ function onKey(event: KeyboardEvent): void {
   else if (event.key === "ArrowUp") active.value = active.value <= 0 ? Math.max(last, 0) : active.value - 1;
   else if (event.key === "Home") active.value = 0;
   else if (event.key === "End") active.value = Math.max(last, 0);
-  else if (event.key === "Enter") run(matches.value[active.value]);
+  else if (event.key === "Enter") run(shown.value[active.value]);
   else return;
   event.preventDefault();
 }
@@ -141,6 +239,7 @@ function onKey(event: KeyboardEvent): void {
                 @mousemove="active = index"
               >
                 <span class="ui-palette__label">{{ command.label }}</span>
+                <span v-if="command.kind !== undefined" class="ui-palette__kind">{{ command.kind }}</span>
                 <span v-if="section.showGroup && command.group !== undefined" class="ui-palette__group">{{ command.group }}</span>
                 <span v-if="command.keys !== undefined" class="ui-palette__keys"
                   ><template v-for="(cap, i) in formatKeys(command.keys)" :key="i"><kbd class="ui-kbd">{{ cap }}</kbd>{{ " " }}</template></span
@@ -149,7 +248,8 @@ function onKey(event: KeyboardEvent): void {
             </ul>
           </li>
         </ul>
-        <p class="ui-palette__status" role="status">{{ matches.length === 0 ? text.paletteEmpty : fmt(text.paletteResults, { n: matches.length }) }}</p>
+        <p class="ui-palette__status" role="status">{{ status }}</p>
+        <slot name="footer" />
       </v-card-text>
     </v-card>
   </MovableDialog>

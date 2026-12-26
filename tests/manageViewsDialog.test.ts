@@ -222,7 +222,7 @@ describe("UiManageViewsDialog", () => {
     expect(find("[role=dialog]").textContent).toContain("Manage views");
   });
 
-  it("the menu offers no removal of another user's view and refuses to save over it", async () => {
+  it("UiSavedViewsMenu offers no removal of another user's view and refuses to save over it", async () => {
     const { list } = await setup({ component: Toolbar, foreign: true });
     const menu = find<HTMLElement>("details.ui-views");
     expect(menu.querySelector("[aria-label='Remove view Team']")).toBeNull();

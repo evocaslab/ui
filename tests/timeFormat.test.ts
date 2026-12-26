@@ -2,7 +2,7 @@
 import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { formatDate, formatDateTime, formatTime, parseTime, UiDateTimeField, UiTimeField } from "../src";
+import { formatDate, formatDateTime, formatTime, parseTime, uiShellConfigKey, UiDateTimeField, UiTimeField } from "../src";
 import { axeOptions, cleanup, mountAttached } from "./helpers";
 
 afterEach(cleanup);
@@ -26,6 +26,11 @@ describe("formatTime and parseTime", () => {
       ["24:00", null], ["12:60", null], ["13 pm", null], ["", null], ["abc", null],
     ];
     for (const [text, expected] of table) expect(parseTime(text), text).toBe(expected);
+  });
+
+  it("takes an m or a dot only as part of an AM/PM marker", () => {
+    for (const text of ["10m", "9:30m", "12.", "9 m"]) expect(parseTime(text), text).toBeNull();
+    for (const text of ["9a", "9a.", "9 am", "9 a.m."]) expect(parseTime(text), text).toBe("09:00");
   });
 
   it("ignores surrounding space and does not stall on a long run of it", () => {
@@ -103,6 +108,33 @@ describe("UiDateTimeField hour cycle", () => {
     await time.setValue("9:30 pm");
     await time.trigger("change");
     expect(w.emitted("update:modelValue")?.at(-1)).toEqual(["2026-09-28T21:30"]);
+  });
+
+  it("disables both parts when `disabled` is set, and keeps class on the root", () => {
+    const w = mountAttached(UiDateTimeField, { props: { label: "Starts", modelValue: "", disabled: true, class: "mine" } });
+    expect(w.find<HTMLInputElement>('input[type="date"]').element.disabled).toBe(true);
+    expect(w.find<HTMLInputElement>('input[type="text"]').element.disabled).toBe(true);
+    expect(w.classes()).toContain("mine");
+    expect(w.attributes("disabled")).toBeUndefined();
+  });
+
+  it("makes both parts read-only when `readonly` is set", () => {
+    const w = mountAttached(UiDateTimeField, { props: { label: "Starts", modelValue: "" }, attrs: { readonly: true } });
+    expect(w.find<HTMLInputElement>('input[type="date"]').element.readOnly).toBe(true);
+    expect(w.find<HTMLInputElement>('input[type="text"]').element.readOnly).toBe(true);
+  });
+
+  it("takes the time label and the invalid-time text from the shell texts", async () => {
+    const global = {
+      provide: { [uiShellConfigKey as symbol]: { text: { dateTimeTimePart: "{label} — час", timeInvalid: "Не час" } } },
+    };
+    const w = mountAttached(UiDateTimeField, { props: { label: "Старт", modelValue: "" }, global });
+    expect(w.text()).toContain("Старт — час");
+    const time = w.find('input[type="text"]');
+    await time.setValue("nonsense");
+    await time.trigger("change");
+    expect(w.text()).toContain("Не час");
+    expect(w.text()).not.toContain("Enter a time");
   });
 
   it("shows an existing value in the cycle and has no axe violations", async () => {

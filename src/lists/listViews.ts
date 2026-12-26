@@ -2,7 +2,7 @@ import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import type { ListDefinition, ListQuery } from "./listDefinition";
-import { cleanQuery, defaultListQuery, isFilterUrlKey, listUrlKey, savedPart, viewQuery } from "./listQuery";
+import { cleanQuery, defaultListQuery, isFilterUrlKey, listUrlKey, savedPart, searchKeyOf, viewQuery } from "./listQuery";
 import { isAutoRefreshSeconds } from "../shell/autoRefresh";
 import { savedOptionsOf, type SavedLayoutOptions } from "./listLayouts";
 import { CARD_SIZES, cleanFilterKeys, cleanWidths, defaultPrefs, resetPrefs, ROW_HEIGHTS, viewAllowed, type ListPrefs } from "./listPrefs";
@@ -68,7 +68,7 @@ function applyOptions(prefs: ListPrefs, options: SavedLayoutOptions | undefined)
 
 /** The URL keys that make a query the user's own; `page` alone does not. A shared view's name counts too. */
 function hasOwnKeys<R>(definition: ListDefinition<R>, url: Record<string, unknown>): boolean {
-  const own = ["q", "sort", SHARED_VIEW_KEY].map((name) => listUrlKey(definition, name));
+  const own = [searchKeyOf(definition), "sort", SHARED_VIEW_KEY].map((name) => listUrlKey(definition, name));
   return Object.keys(url).some((key) => own.includes(key) || isFilterUrlKey(definition, key));
 }
 
@@ -107,8 +107,8 @@ function sharedViewFrom<R>(url: Record<string, unknown>, context: SharedContext<
 }
 
 function sameView(a: ListQuery, b: ListQuery): boolean {
-  return JSON.stringify([a.q, a.sort, a.then ?? [], a.filters, a.exclude ?? {}]) ===
-    JSON.stringify([b.q, b.sort, b.then ?? [], b.filters, b.exclude ?? {}]);
+  return JSON.stringify([a.q, a.qIn ?? null, a.sort, a.then ?? [], a.filters, a.exclude ?? {}]) ===
+    JSON.stringify([b.q, b.qIn ?? null, b.sort, b.then ?? [], b.filters, b.exclude ?? {}]);
 }
 
 /** Filters a view never holds keep their current value when a view is applied. */
@@ -147,6 +147,7 @@ function applyQuery<R>(definition: ListDefinition<R>, query: ListQuery, entry: {
   const { next, keepSort } = entry;
   const { query: cleaned, dropped: lost } = cleanQuery(definition, { ...next, filters: withoutUnsaveable(definition, next.filters) });
   query.q = cleaned.q;
+  query.qIn = cleaned.qIn;
   if (!keepSort && definition.savedView?.sort !== false) {
     query.sort = cleaned.sort;
     query.then = next.then?.filter((level) => definition.columns.some((column) => column.key === level.key && column.sortable === true));
@@ -233,7 +234,7 @@ function changesFrom<R>(definition: ListDefinition<R>, views: SavedViews, curren
   const differs = (a: unknown, b: unknown): boolean => JSON.stringify(a) !== JSON.stringify(b);
   const changes: ViewChange[] = [];
   if (differs([was.q, was.qIn], [now.q, now.qIn])) changes.push("search");
-  if (differs(was.sort, now.sort)) changes.push("sort");
+  if (differs([was.sort, was.then], [now.sort, now.then])) changes.push("sort");
   if (differs([was.filters, was.exclude], [now.filters, now.exclude])) changes.push("filters");
   const layout = views.layout(name);
   if (layout !== undefined) {

@@ -2,17 +2,30 @@
 .ui-field { display: flex; flex-direction: column; gap: 0.25rem; min-inline-size: min(8rem, 100%); }
 .ui-field__label { font-weight: 600; }
 .ui-field__hint { margin: 0; font-size: 0.875rem; color: var(--ui-muted, color-mix(in srgb, currentColor 80%, Canvas)); }
+.ui-field__count { align-self: flex-end; margin: 0; font-size: 0.875rem; color: var(--ui-muted, color-mix(in srgb, currentColor 80%, Canvas)); }
+.ui-field__sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* `ui-reserve-errors` (on a form, or on one field): a free line where the message will appear, so nothing below moves. */
+.ui-reserve-errors .ui-field:not(:has(> .ui-field__errors))::after,
+.ui-field.ui-reserve-errors:not(:has(> .ui-field__errors))::after { content: "\a0"; font-size: 0.875rem; font-weight: 600; }
 .ui-field__errors { display: flex; flex-direction: column; gap: 0.125rem; }
-.ui-field__error { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--ui-field-error, #b3261e); }
+.ui-field__error { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--ui-field-error, var(--ui-danger, #b3261e)); }
 .ui-field__box {
   display: flex; align-items: center; gap: 0.5rem; box-sizing: border-box; min-height: var(--ui-field-height, 44px); padding-inline: 0.75rem;
   border: var(--ui-field-border-width, 1px) solid var(--ui-field-border, currentColor); border-radius: var(--ui-field-radius, 6px); background: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText);
 }
-.ui-field__box:focus-within { outline: 2px solid var(--ui-field-focus, currentColor); outline-offset: 2px; border-color: var(--ui-field-focus, var(--ui-field-border, currentColor)); }
-.ui-field--invalid .ui-field__box { border-color: var(--ui-field-error, #b3261e); border-width: 2px; }
+/* One ring, on the box. The input never draws its own, whatever a host's `input:focus-visible` rule says (!important);
+   a button at the end of the box rings by itself, and the box then does not. */
+.ui-field__box:focus-within { border-color: var(--ui-field-focus, var(--ui-field-border, currentColor)); }
+.ui-field__box:focus-within:not(:has(.ui-field__end :focus-visible)) { outline: var(--focus-ring, 2px solid var(--ui-field-focus, currentColor)); outline-offset: var(--focus-offset, 2px); }
+.ui-field__box .ui-field__input:focus { outline: 0 !important; box-shadow: none; }
+@media (forced-colors: active) {
+  .ui-field__box:focus-within:not(:has(.ui-field__end :focus-visible)) { outline-color: Highlight; }
+}
+.ui-field--invalid .ui-field__box { border-color: var(--ui-field-error, var(--ui-danger, #b3261e)); border-width: 2px; }
 .ui-field__icon { flex: none; width: 1.25rem; height: 1.25rem; fill: currentColor; opacity: 0.75; }
 .ui-field__input { flex: 1 1 0; width: 0; min-width: 0; padding: 0.5rem 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }
 .ui-field__input--multiline { resize: vertical; min-height: 4.5rem; }
+.ui-field__input--grow { resize: none; box-sizing: border-box; overflow-y: auto; }
 .ui-field__input::-ms-reveal { display: none; }
 .ui-field__end { display: inline-flex; flex: none; margin-inline-end: -0.5rem; }
 /* High specificity on purpose: a host's `.page button:not(.x)` reset (margin, border, padding) must not reshape the control. */
@@ -59,6 +72,8 @@
 }
 /* A field and a button in one row: the button sits on the box line, has the box's height and keeps a gap. Give the
    field no hint or error inside the row (they sit under the box and would lift the button off its line). */
+/* The split UiDateTimeField: its date and time parts are two whole fields and must not touch. */
+.ui-datetime { display: grid; gap: 0.75rem; }
 .ui-field-row { display: flex; align-items: flex-end; gap: 0.75rem; }
 .ui-field-row > .ui-field { flex: 1 1 auto; }
 .ui-field-row > button, .ui-field-row > .ui-btn { flex: none; box-sizing: border-box; height: var(--ui-field-height, 44px); }

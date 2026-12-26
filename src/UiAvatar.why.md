@@ -15,7 +15,8 @@ requirements:
 a11y:
   pattern: One image (role img) with an accessible name, its parts decorative
   keyboard: Not focusable
-consumers: []
+consumers:
+  - UiUserMenu
 static_twin: none
 alternatives_rejected: []
 sources:

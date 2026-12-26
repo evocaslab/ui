@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="R">
 import { nextTick, onBeforeUnmount, ref, useId, useTemplateRef } from "vue";
 
-import type { ListColumn } from "./listDefinition";
+import { columnLabel, type ListColumn } from "./listDefinition";
 import { editError, editValue } from "./listChanges";
 import { fmt, useListText } from "./listText";
 import type { List } from "./useList";
@@ -93,8 +93,8 @@ onBeforeUnmount(() => {
         type="button"
         class="ui-list__btn ui-list__editbtn"
         data-cell-edit
-        :aria-label="fmt(text.editCell, { column: column.label, n: name })"
-        :title="fmt(text.editCell, { column: column.label, n: name })"
+        :aria-label="fmt(text.editCell, { column: columnLabel(column), n: name })"
+        :title="fmt(text.editCell, { column: columnLabel(column), n: name })"
         @click="start"
       >
         <span aria-hidden="true">✎</span>
@@ -107,7 +107,7 @@ onBeforeUnmount(() => {
         type="text"
         :value="draft"
         :disabled="busy"
-        :aria-label="fmt(text.editCell, { column: column.label, n: name })"
+        :aria-label="fmt(text.editCell, { column: columnLabel(column), n: name })"
         :aria-invalid="error !== '' || undefined"
         :aria-describedby="error !== '' ? errorId : undefined"
         @input="onInput"
@@ -117,7 +117,7 @@ onBeforeUnmount(() => {
         ref="field"
         :value="draft"
         :disabled="busy"
-        :aria-label="fmt(text.editCell, { column: column.label, n: name })"
+        :aria-label="fmt(text.editCell, { column: columnLabel(column), n: name })"
         :aria-invalid="error !== '' || undefined"
         :aria-describedby="error !== '' ? errorId : undefined"
         @change="onInput"
@@ -130,7 +130,7 @@ onBeforeUnmount(() => {
         type="checkbox"
         :checked="draft === true"
         :disabled="busy"
-        :aria-label="fmt(text.editCell, { column: column.label, n: name })"
+        :aria-label="fmt(text.editCell, { column: columnLabel(column), n: name })"
         :aria-invalid="error !== '' || undefined"
         :aria-describedby="error !== '' ? errorId : undefined"
         @change="onInput"

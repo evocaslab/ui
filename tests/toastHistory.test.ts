@@ -71,6 +71,16 @@ describe("UiToastHistory", () => {
     useToasts().clear();
   });
 
+  it("with icon shows a bell only and keeps the button's name", async () => {
+    const host = mountAttached(UiToastHistory, { props: { toasts: filled(), icon: true } });
+    const button = host.find("button");
+    expect(button.find("svg").attributes("aria-hidden")).toBe("true");
+    expect(button.text()).toBe("");
+    expect(button.attributes("aria-label")).toBe("Notifications");
+    expect(button.attributes("title")).toBe("Notifications");
+    expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
+  });
+
   it("passes axe closed, open, and empty", async () => {
     vi.useRealTimers();
     const toasts = filled();

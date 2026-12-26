@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { axeOptions } from "./helpers";
+import { channelDistance, declarations, paint, themeTokens } from "./tokenColors";
 
 const read = (path: string): string => readFileSync(resolve(process.cwd(), path), "utf8");
 const script = read("src/static/parts.js");
@@ -91,16 +92,15 @@ describe("static parts: files", () => {
   it("tokens.css equals the colour roles of brand/generated/tokens.css, light and dark", () => {
     const brand = read("brand/generated/tokens.css");
     const roles = ["paper", "surface", "surface-sunken", "ink", "muted", "border-strong", "primary", "on-primary", "primary-text", "focus"];
-    const value = (css: string, prefix: string, role: string, from: number): string => {
-      const at = css.indexOf(`--${prefix}-${role}:`, from);
-      return css.slice(at).split(":")[1]?.split(";")[0]?.trim().toLowerCase() ?? "";
-    };
-    const norm = (v: string): string => (v === "#fff" ? "#ffffff" : v);
-    const lightAt = (css: string): number => css.indexOf(":root {");
-    const darkAt = (css: string): number => css.indexOf(':root[data-theme="dark"]');
-    for (const role of roles) {
-      expect(norm(value(tokensCss, "ui", role, lightAt(tokensCss))), `light ${role}`).toBe(norm(value(brand, "color", role, lightAt(brand))));
-      expect(norm(value(tokensCss, "ui", role, darkAt(tokensCss))), `dark ${role}`).toBe(norm(value(brand, "color", role, darkAt(brand))));
+    for (const theme of ["light", "dark"] as const) {
+      const tokens = themeTokens(tokensCss, theme);
+      const block = brand.slice(brand.indexOf(theme === "light" ? ":root {" : ':root[data-theme="dark"]'));
+      const colors = declarations(block.slice(0, block.indexOf("}")));
+      for (const role of roles) {
+        const want = colors.get(`--color-${role}`)?.toLowerCase() ?? "";
+        // One 8-bit unit: near-equal brand colours share one scale step.
+        expect(channelDistance(paint(`var(--ui-${role})`, tokens, theme), want), `${theme} ${role}`).toBeLessThanOrEqual(1);
+      }
     }
   });
 
@@ -109,6 +109,12 @@ describe("static parts: files", () => {
     expect(withoutJson).not.toMatch(/<style|<script(?![^>]*\bsrc=)|\bstyle=|\bon\w+=|javascript:/i);
     expect(withoutJson.replace(/xmlns="[^"]*"/g, "")).not.toMatch(/(?:src|href)="https?:/i);
     expect(page).toContain("script-src 'self'; style-src 'self'");
+  });
+
+  it("the demo page, charts included, has no inline style at all and its CSP needs no style-src-attr", () => {
+    expect(page.replace(/<script type="application\/json">[\s\S]*?<\/script>/g, "")).not.toMatch(/\sstyle=/i);
+    expect(page).toContain("<svg");
+    expect(page).not.toContain("style-src-attr");
   });
 });
 

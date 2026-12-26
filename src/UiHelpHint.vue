@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from "vue";
 import "./helpHint.css";
 import type { HelpMedia } from "./helpMedia";
 import { fmt } from "./lists/listText";
+import { placeBubble } from "./shell/placeBubble";
 import { useShellText } from "./shell/shellText";
 
 const INFO_ICON =
@@ -55,9 +56,6 @@ const name = computed(() => {
   if (props.label !== "") return props.label;
   return props.about === "" ? shell.help : fmt(shell.helpAbout, { n: props.about });
 });
-
-const GAP = 6;
-const EDGE = 8;
 
 // A clip longer than this loops and gets a pause button (WCAG 2.2.2); a shorter one plays once and stops.
 const SHORT_SECONDS = 5;
@@ -125,21 +123,8 @@ watch(
 );
 
 function place(): void {
-  const trigger = button.value;
-  const tip = bubble.value;
-  if (trigger === null || tip === null) return;
-  const rect = trigger.getBoundingClientRect();
-  const width = tip.offsetWidth;
-  const height = tip.offsetHeight;
-  const below = rect.bottom + GAP;
-  const above = rect.top - GAP - height;
-  let next = props.placement;
-  if (next === "bottom" && below + height > window.innerHeight && above >= 0) next = "top";
-  else if (next === "top" && above < 0) next = "bottom";
-  side.value = next;
-  const left = Math.max(EDGE, Math.min(rect.left, window.innerWidth - width - EDGE));
-  tip.style.left = `${String(left)}px`;
-  tip.style.top = `${String(next === "top" ? above : below)}px`;
+  if (button.value === null || bubble.value === null) return;
+  side.value = placeBubble(button.value, bubble.value, props.placement);
 }
 
 function supportsPopover(el: HTMLElement): boolean {

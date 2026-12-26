@@ -27,6 +27,8 @@ tag="v${version}"
 
 cd "$(git rev-parse --show-toplevel)"
 scripts/release/check.sh "${tag}"
+# README install line = package.json = newest tag (this release's tag does not exist yet, so a bump passes)
+uv run --script scripts/release/check_release_version.py
 just q-gate-cached
 if ! grep -Eq "^## \[${version//./\\.}\]" CHANGELOG.md; then
     echo "release: CHANGELOG.md has no '## [${version}]' section" >&2

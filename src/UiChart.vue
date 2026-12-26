@@ -138,10 +138,10 @@ function zoomBy(factor: number): void {
 }
 
 function pan(direction: number): void {
-  const shown = result.value?.xShown;
-  if (shown === undefined || !zoomed.value) return;
-  const step = (shown[1] - shown[0]) * 0.25 * direction;
-  setRange(shown[0] + step, shown[1] + step);
+  const range = xRange.value;
+  if (range === null) return;
+  const step = (range[1] - range[0]) * 0.25 * direction;
+  setRange(range[0] + step, range[1] + step);
 }
 
 /** The x value (ms for a time axis) under a pixel column of the plot. */
@@ -290,7 +290,7 @@ const selection = computed(() => (drag.value === null ? null : { x: Math.min(dra
         <ChartSizeSink :width="width" :height="plotHeight" @size="onSize" />
         <!-- A focusable plot: the keys of the chart (arrows, Home, End, Escape, +, -) belong to it. -->
         <div
-          v-if="result !== null"
+          v-if="result !== null && rows.length > 0"
           ref="area"
           class="ui-chart-area"
           role="application"
@@ -306,10 +306,8 @@ const selection = computed(() => (drag.value === null ? null : { x: Math.min(dra
           @pointercancel="onUp"
           @blur="active = hovered ? active : null"
         >
-          <!-- reason: the markup comes from renderChart, which escapes every title, label and cell. -->
-          <!-- eslint-disable-next-line vue/no-v-html -->
           <!-- omma:ignore vue-v-html the markup comes from renderChart, which escapes every title, label and cell -->
-          <div v-html="result.svg"></div>
+          <div v-html="result.svg"></div> <!-- eslint-disable-line vue/no-v-html -- renderChart escapes every title, label and cell -->
           <svg class="ui-chart-overlay" :width="width" :height="plotHeight" aria-hidden="true" focusable="false">
             <circle v-if="activePoint !== undefined" :cx="activePoint.px" :cy="activePoint.py" r="9" fill="none" stroke="currentColor" stroke-width="2" data-testid="chart-focus" />
             <rect
@@ -330,12 +328,10 @@ const selection = computed(() => (drag.value === null ? null : { x: Math.min(dra
       </template>
     </UiChartFrame>
     <p :id="`${uid}-readout`" class="ui-chart-readout" role="status" aria-live="polite" data-testid="chart-readout">{{ readout }}</p>
-    <details v-if="result !== null" class="ui-chart-data">
+    <details v-if="result !== null && rows.length > 0" class="ui-chart-data">
       <summary>{{ tableLabel }}</summary>
-      <!-- reason: the table comes from renderChart, which escapes every cell. -->
-      <!-- eslint-disable-next-line vue/no-v-html -->
       <!-- omma:ignore vue-v-html the table comes from renderChart, which escapes every cell -->
-      <div v-html="result.table"></div>
+      <div v-html="result.table"></div> <!-- eslint-disable-line vue/no-v-html -- renderChart escapes every cell -->
     </details>
   </div>
 </template>

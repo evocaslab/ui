@@ -4,7 +4,6 @@ import { computed, getCurrentScope, onScopeDispose, ref } from "vue";
 import "./aboutPanel.css";
 import "./shell/shell.css";
 import { buildAboutDiagnostics, type AboutRow } from "./shell/aboutDiagnostics";
-import { fmt } from "./lists/listText";
 import { itemKind, itemText, readLastSeen, splitChangelog, writeLastSeen, type ChangelogEntry } from "./shell/changelog";
 import { copyText } from "./shell/clipboard";
 import { buildProblemReport, type ProblemReportSource } from "./shell/problemReport";
@@ -24,7 +23,7 @@ import UiVersionInfo from "./UiVersionInfo.vue";
  * opens `UiProblemReport`. With a report `source` "Copy diagnostic info" copies `buildProblemReport(source).text` (the
  * versions, page, browser and the recent errors, secrets redacted) in place of the version rows.
  *
- * The page version is the headline, with the build and date as a smaller line. `changelog` (`{ version, date?, items[] }[]`)
+ * The page version is the headline; its build and date show once, in the version rows below. `changelog` (`{ version, date?, items[] }[]`)
  * adds "What changed": the entries newer than the version this browser last saw (kept in local storage under `appId`) come
  * first, older ones are folded; an empty list shows an empty state, no `changelog` hides the section. Opening the panel
  * records the page version as seen.
@@ -44,6 +43,8 @@ const props = withDefaults(
     source?: ProblemReportSource | undefined;
     changelog?: readonly ChangelogEntry[] | undefined;
     appId?: string | undefined;
+    /** Zone of the version dates; without it the viewer's own. */
+    timeZone?: string | undefined;
   }>(),
   {
     logoSrc: undefined,
@@ -58,6 +59,7 @@ const props = withDefaults(
     source: undefined,
     changelog: undefined,
     appId: undefined,
+    timeZone: undefined,
   },
 );
 const emit = defineEmits<{ report: [] }>();
@@ -80,14 +82,9 @@ const diagnostics = computed(() =>
     api: props.api,
     rows: props.rows,
     detail: props.detail,
+    timeZone: props.timeZone,
     labels: { page: text.versionPage, server: text.versionServer, api: text.versionApi },
   }),
-);
-
-const buildLine = computed(() =>
-  [props.page?.build === undefined ? undefined : fmt(text.versionBuild, { n: props.page.build }), props.page?.date]
-    .filter((part) => part !== undefined)
-    .join(" · "),
 );
 
 // Read what was seen before this visit, then record the current version: "new" holds for the whole visit.
@@ -119,9 +116,8 @@ if (getCurrentScope() !== undefined) onScopeDispose(() => clearTimeout(timer));
     </header>
     <p v-if="page !== undefined" class="ui-about__version" data-testid="about-version">
       <span class="ui-about__number">{{ page.version }}</span>
-      <span v-if="buildLine !== ''" class="ui-about__build">{{ buildLine }}</span>
     </p>
-    <UiVersionInfo v-if="page !== undefined || server !== undefined || api !== undefined" :page="page" :server="server" :api="api" />
+    <UiVersionInfo v-if="page !== undefined || server !== undefined || api !== undefined" :page="page" :server="server" :api="api" :time-zone="timeZone" />
     <section v-if="detail === 'full' && rows !== undefined && rows.length > 0" class="ui-about__staff" :aria-label="text.aboutStaff" data-testid="about-staff">
       <dl class="ui-version">
         <div v-for="row in rows" :key="row.label" class="ui-version__row">

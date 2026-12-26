@@ -12,8 +12,8 @@ provide(uiDialogConfigKey, { storagePrefix: "demo.dialog." });
 
 <template>
   <button type="button" @click="basic = true">Basic</button>
-  <button type="button" @click="rich = true">Subtitle, icon, unsaved badge</button>
-  <button type="button" @click="small = true">Not expandable</button>
+  <button type="button" data-demo-state="dialog-unsaved" @click="rich = true">Subtitle, icon, unsaved badge</button>
+  <button type="button" data-demo-state="dialog-not-expandable" @click="small = true">Not expandable</button>
 
   <MovableDialog v-model="basic" name="demo-basic" max-width="520">
     <v-card>

@@ -62,6 +62,30 @@ describe("UiTooltip", () => {
     expect(button.getAttribute("aria-describedby")).toBe("hint");
   });
 
+  // jsdom has no layout: the window, the trigger and the bubble get their places here.
+  async function openAt(placement: "bottom" | "end", window: number, anchor: [number, number], box: [number, number], dir = "ltr") {
+    const wrapper = iconButton({ placement });
+    const element = wrapper.element as HTMLElement;
+    element.style.direction = dir;
+    element.getBoundingClientRect = () => new DOMRect(anchor[0], 0, anchor[1], 44);
+    (bubble(wrapper).element as HTMLElement).getBoundingClientRect = () => new DOMRect(box[0], 50, box[1], 30);
+    Object.defineProperty(document.documentElement, "clientWidth", { value: window, configurable: true });
+    await wrapper.trigger("mouseenter");
+    await nextTick();
+    await nextTick();
+    Reflect.deleteProperty(document.documentElement, "clientWidth");
+    return wrapper.classes().includes("ui-tooltip--flip");
+  }
+
+  it("opens towards the other side where it would run past the window, and only when it fits there", async () => {
+    expect(await openAt("bottom", 400, [20, 44], [20, 200])).toBe(false);
+    expect(await openAt("bottom", 400, [340, 44], [340, 200])).toBe(true);
+    expect(await openAt("bottom", 200, [100, 44], [100, 190])).toBe(false);
+    expect(await openAt("end", 400, [340, 44], [390, 200])).toBe(true);
+    expect(await openAt("bottom", 400, [20, 44], [-136, 200], "rtl")).toBe(true);
+    expect(css).toMatch(/\.ui-tooltip--flip > \.ui-tooltip__bubble \{\s*inset-inline: auto 0;/u);
+  });
+
   it("opens on hover and closes when the pointer leaves", async () => {
     const wrapper = iconButton();
     await wrapper.trigger("mouseenter");
@@ -136,6 +160,30 @@ describe("UiTooltip", () => {
     const wrapper = iconButton({ placement: "top" });
     expect(wrapper.classes()).toContain("ui-tooltip--top");
     expect(css).toMatch(/\.ui-tooltip--top > \.ui-tooltip__bubble \{[^}]*inset-block-end/);
+  });
+
+  it("places the bubble beside the trigger with placement end, so it covers no adjacent row", () => {
+    const wrapper = iconButton({ placement: "end" });
+    expect(wrapper.classes()).toContain("ui-tooltip--end");
+    const rule = /\.ui-tooltip--end > \.ui-tooltip__bubble \{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(rule).toContain("inset-inline-start: calc(100% + ");
+    expect(rule).not.toMatch(/inset-block-(start|end): calc\(100%/);
+  });
+
+  it("stays hoverable (WCAG 1.4.13): the bubble is inside the hover target and an invisible bridge spans the gap", async () => {
+    const wrapper = iconButton();
+    await wrapper.trigger("mouseenter");
+    // The bubble is a descendant of the element that owns mouseenter/mouseleave, so moving onto it keeps it open.
+    expect(wrapper.get(".ui-tooltip__bubble").element.parentElement).toBe(wrapper.element);
+    await wrapper.get(".ui-tooltip__bubble").trigger("mouseover");
+    expect(isOpen(wrapper)).toBe(true);
+    // The bridge is a pseudo-element on every placement and is at least as big as the gap it covers.
+    const gap = Number(/inset-block-start: calc\(100% \+ ([\d.]+)rem\)/.exec(css)?.[1]);
+    const bridge = Number(/\.ui-tooltip__bubble::before \{[^}]*block-size: ([\d.]+)rem/.exec(css)?.[1]);
+    expect(bridge).toBeGreaterThanOrEqual(gap);
+    expect(css).toMatch(/\.ui-tooltip--bottom > \.ui-tooltip__bubble::before \{[^}]*inset-block-end: 100%/);
+    expect(css).toMatch(/\.ui-tooltip--top > \.ui-tooltip__bubble::before \{[^}]*inset-block-start: 100%/);
+    expect(css).toMatch(/\.ui-tooltip--end > \.ui-tooltip__bubble::before \{[^}]*inset-inline: auto 100%/);
   });
 
   it("floats the bubble (no layout shift) and switches its fade off for reduced motion", () => {

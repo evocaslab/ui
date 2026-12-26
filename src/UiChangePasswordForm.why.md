@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: "one form with labelled password inputs, a status region and an alert"
   keyboard: "native input keys; Enter submits; the buttons are in the Tab order"
-consumers: ["a consumer app"]
+consumers:
+  - demo/examples/ChangePasswordExample.vue
 static_twin: none
 alternatives_rejected:
   - option: "emit a save event and let the app pass status and error"

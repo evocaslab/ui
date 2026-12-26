@@ -2,10 +2,11 @@
 import "./lists/lists.css";
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useId, useSlots, useTemplateRef, watch } from "vue";
 
-import type { ListColumn, RowAction } from "./lists/listDefinition";
+import { columnLabel, type ListColumn, type RowAction } from "./lists/listDefinition";
 import type { List } from "./lists/useList";
 import { type HighlightPart, highlightParts } from "./lists/highlight";
 import { groupRows, type RowGroup } from "./lists/listGroups";
+import { listKeyAction } from "./lists/listKeys";
 import { appViews, isBuiltinView, isPaneView, MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH } from "./lists/listPrefs";
 import { fmt, useListText } from "./lists/listText";
 import { hasSelection } from "./lists/selection";
@@ -44,6 +45,8 @@ import UiRowActions, { type RowActionItem } from "./UiRowActions.vue";
  * `definition.phoneCards` is false.
  * The error state names `list.error` and its "Try again" runs `list.refresh` (when `useList` got `refresh`) and emits
  * `retry`; with `addLabel` the empty state offers that button, which emits `add`.
+ * `row-click` (row) is emitted when the user clicks a row or card (not one of its buttons, links or fields, and not at
+ * the end of a text selection) or presses Enter on the focused row: the event for a page that picks a row.
  * Table features from `definition.table` (all opt-in): `sticky` (own scroll box, sticky header and first column, pinned
  * columns), `resize` (a drag handle per header that is also a focusable separator: arrow keys, Home, End, Delete),
  * `rowHeights` (`prefs.rowHeight`), `actionsMenu` (one "⋮" menu per row, destructive actions confirmed through
@@ -60,7 +63,7 @@ import UiRowActions, { type RowActionItem } from "./UiRowActions.vue";
  * Selection: the rows get checkboxes (and the toolbar a selection bar) with `definition.bulkActions` or with
  * `definition.selectable` alone; `selectedIds(list)` returns the picked ids. */
 const props = defineProps<{ list: List<R>; label: string; addLabel?: string | undefined; confirm?: Confirm | undefined }>();
-const emit = defineEmits<{ open: [row: R]; retry: []; add: [] }>();
+const emit = defineEmits<{ open: [row: R]; rowClick: [row: R]; retry: []; add: [] }>();
 const slots = useSlots();
 function retry(): void {
   if (props.list.refresh !== undefined) void props.list.refresh();
@@ -92,10 +95,8 @@ const showRows = computed(() => props.list.status.value === "ready");
 const cell = (row: R, column: ListColumn<R>): string =>
   column.value ? column.value(row) : String((row as Record<string, unknown>)[column.key] ?? ""); // reason: default cell reads the key off a plain row
 const parts = (row: R, column: ListColumn<R>): HighlightPart[] => highlightParts(cell(row, column), props.list.query.q);
-const name = (row: R): string => {
-  const first = props.list.definition.columns.find((column) => column.pinned === true) ?? props.list.definition.columns[0];
-  return first ? cell(row, first) : id(row);
-};
+const primaryColumn = computed(() => props.list.definition.columns.find((column) => column.pinned === true) ?? props.list.definition.columns[0]);
+const name = (row: R): string => (primaryColumn.value ? cell(row, primaryColumn.value) : id(row));
 
 // Sticky table: the edge each header sits at. The select and expand columns and the first column stick to the start,
 // the actions to the end; the measured offsets land in `--ui-pin-s<n>` / `--ui-pin-e<n>` on the scroll box.
@@ -130,6 +131,12 @@ function cellStyle(key: string, header: boolean): Record<string, string> | undef
 
 const scrollBox = useTemplateRef<HTMLDivElement>("scroll");
 const headRow = useTemplateRef<HTMLTableRowElement>("head");
+/** Row heights measured, by row position; cleared when the rows change. */
+const heights = new Map<string, number>();
+watch(
+  () => props.list.rows.value,
+  () => heights.clear(),
+);
 function measure(): void {
   const head = headRow.value;
   if (head === null) return;
@@ -149,10 +156,12 @@ function measure(): void {
   };
   offsets("start", "s");
   offsets("end", "e");
-  // Rows that wrap differ in height: the window works from the average of the rendered rows.
-  const shown = [...box.querySelectorAll<HTMLElement>("tbody tr.ui-list__row")];
-  const height = shown.reduce((sum, row) => sum + row.offsetHeight, 0);
-  const average = height > 0 ? Math.round(height / shown.length) : rowSize.value;
+  // Rows that wrap differ in height: the window works from the average of every row measured so far. An average of the
+  // rendered rows alone depends on the window it sets, and can flip between two windows forever.
+  for (const [at, row] of [...box.querySelectorAll<HTMLElement>("tbody tr.ui-list__row")].entries()) {
+    if (row.offsetHeight > 0) heights.set(row.getAttribute("aria-rowindex") ?? String(at), row.offsetHeight);
+  }
+  const average = heights.size > 0 ? Math.round([...heights.values()].reduce((sum, height) => sum + height, 0) / heights.size) : rowSize.value;
   // A small change is noise: ignoring it keeps measuring from re-rendering the window over and over.
   if (Math.abs(average - rowSize.value) > 2) rowSize.value = average;
   headSize.value = head.offsetHeight;
@@ -441,6 +450,24 @@ async function undoChange(): Promise<void> {
   noticeBox.value?.querySelector<HTMLElement>("[data-list-notice-dismiss]")?.focus();
 }
 
+/** A click that is the row's own: not on a control inside it, and not the end of selecting its text. */
+function onRowClick(row: R, event: MouseEvent): void {
+  select(id(row));
+  const target = event.target instanceof Element ? event.target : null;
+  const control = target?.closest("a, button, input, select, textarea, label, summary, [role=button], [role=menuitem]");
+  if (control !== null && control !== undefined) return;
+  if ((window.getSelection()?.toString() ?? "") !== "") return;
+  emit("rowClick", row);
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  const opens = props.list.definition.shortcuts !== false && listKeyAction(event) === "open";
+  props.list.onKeydown(event);
+  if (!opens) return;
+  const row = props.list.rows.value.find((candidate) => id(candidate) === props.list.focusedId.value);
+  if (row !== undefined) emit("rowClick", row);
+}
+
 function onSelect(row: R, event: MouseEvent): void {
   if (event.shiftKey) props.list.selection.toggleRange(pageIds.value, id(row));
   else props.list.selection.toggle(id(row));
@@ -459,7 +486,7 @@ function onSelect(row: R, event: MouseEvent): void {
     tabindex="0"
     role="group"
     :aria-label="label"
-    @keydown="list.onKeydown"
+    @keydown="onKeydown"
   >
     <div v-if="split" class="ui-list__panetabs" role="group" :aria-label="text.layout">
       <button type="button" class="ui-list__btn" :aria-pressed="pane === 'list'" @click="pane = 'list'">{{ text.paneList }}</button>
@@ -520,11 +547,11 @@ function onSelect(row: R, event: MouseEvent): void {
               :style="cellStyle(column.key, true)"
             >
               <button v-if="column.sortable" type="button" @click="onSortClick(column.key, $event)">
-                {{ column.label }}
+                {{ columnLabel(column) }}
                 <span aria-hidden="true">{{ thenState(column.key) !== null ? (thenState(column.key) === "ascending" ? "▲" : "▼") + String(levelOf(column.key)) : sortState(column.key) === "ascending" ? "▲" : sortState(column.key) === "descending" ? "▼" : "↕" }}</span>
               </button>
-              <template v-else>{{ column.label }}</template>
-              <UiHelpHint v-if="column.help" :text="column.help" :about="column.label" class="ui-list__th-help" />
+              <template v-else>{{ columnLabel(column) }}</template>
+              <UiHelpHint v-if="column.help" :text="column.help" :about="columnLabel(column)" class="ui-list__th-help" />
               <!-- A focusable separator is the ARIA pattern for a resize handle (a widget with a value). -->
               <span
                 v-if="resizable"
@@ -533,7 +560,7 @@ function onSelect(row: R, event: MouseEvent): void {
                 aria-orientation="vertical"
                 tabindex="0"
                 data-resize
-                :aria-label="fmt(text.resizeColumn, { n: column.label })"
+                :aria-label="fmt(text.resizeColumn, { n: columnLabel(column) })"
                 :title="text.resizeHint"
                 :aria-valuenow="widthNow(column.key)"
                 :aria-valuemin="MIN_COLUMN_WIDTH"
@@ -565,7 +592,7 @@ function onSelect(row: R, event: MouseEvent): void {
             :data-active="activeId === id(row)"
             :data-hovered="hoveredId === id(row)"
             @dblclick="emit('open', row)"
-            @click="select(id(row))"
+            @click="onRowClick(row, $event)"
             @mouseenter="hover(id(row))"
             @mouseleave="hover(null)"
             @focusin="hover(id(row))"
@@ -590,8 +617,10 @@ function onSelect(row: R, event: MouseEvent): void {
             </td>
             <td v-for="column in columns" :key="column.key" :class="{ 'ui-list__end': column.align === 'end' }" :data-stick="stickOf(column.key)" :style="cellStyle(column.key, false)" :title="rowHeight === 'compact' ? cell(row, column) : undefined">
               <ListCellEdit v-if="column.edit" :list="list" :row="row" :column="column" :name="name(row)">
-                <slot name="cell" :row="row" :column="column"><template v-for="(part, n) in parts(row, column)" :key="n"><mark v-if="part.match" class="ui-list__mark">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template></slot>
+                <slot v-if="$slots[`cell-${column.key}`]" :name="`cell-${column.key}`" :row="row" :column="column" />
+                <slot v-else name="cell" :row="row" :column="column"><template v-for="(part, n) in parts(row, column)" :key="n"><mark v-if="part.match" class="ui-list__mark">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template></slot>
               </ListCellEdit>
+              <slot v-else-if="$slots[`cell-${column.key}`]" :name="`cell-${column.key}`" :row="row" :column="column" />
               <slot v-else name="cell" :row="row" :column="column"><template v-for="(part, n) in parts(row, column)" :key="n"><mark v-if="part.match" class="ui-list__mark">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template></slot>
             </td>
             <td v-if="hasActions" :data-stick="stickOf(ACTIONS)" :style="cellStyle(ACTIONS, false)">
@@ -630,7 +659,7 @@ function onSelect(row: R, event: MouseEvent): void {
           :data-selected="list.selection.isSelected(id(row))"
           :data-active="activeId === id(row)"
           :data-hovered="hoveredId === id(row)"
-          @click="select(id(row))"
+          @click="onRowClick(row, $event)"
           @keyup.enter="select(id(row))"
           @mouseenter="hover(id(row))"
           @mouseleave="hover(null)"
@@ -638,11 +667,21 @@ function onSelect(row: R, event: MouseEvent): void {
           @focusout="hover(null)"
         >
           <slot name="card" :row="row">
-            <strong>{{ name(row) }}</strong>
-            <div v-for="column in columns.filter((c) => c.pinned !== true)" :key="column.key">{{ column.label }}: {{ cell(row, column) }}</div>
+            <strong>
+              <template v-if="primaryColumn">
+                <slot v-if="$slots[`cell-${primaryColumn.key}`]" :name="`cell-${primaryColumn.key}`" :row="row" :column="primaryColumn" />
+                <slot v-else name="cell" :row="row" :column="primaryColumn">{{ cell(row, primaryColumn) }}</slot>
+              </template>
+              <template v-else>{{ name(row) }}</template>
+            </strong>
+            <div v-for="column in columns.filter((c) => c.pinned !== true)" :key="column.key">
+              {{ columnLabel(column) }}:
+              <slot v-if="$slots[`cell-${column.key}`]" :name="`cell-${column.key}`" :row="row" :column="column" />
+              <slot v-else name="cell" :row="row" :column="column">{{ cell(row, column) }}</slot>
+            </div>
           </slot>
           <label v-if="bulk"><input type="checkbox" :aria-label="fmt(text.selectRow, { n: name(row) })" :checked="list.selection.isSelected(id(row))" @click="onSelect(row, $event)" /></label>
-          <button v-for="action in list.actionsFor(row)" :key="action.key" type="button" class="ui-list__btn" :aria-label="`${action.label}: ${name(row)}`" @click="runAction(action, row, false)">{{ action.label }}</button>
+          <button v-for="action in list.actionsFor(row)" :key="action.key" type="button" class="ui-list__btn" :class="{ 'ui-list__btn--danger': action.destructive }" :aria-label="`${action.label}: ${name(row)}`" @click="runAction(action, row, false)">{{ action.label }}</button>
         </li>
       </ul>
       </template>

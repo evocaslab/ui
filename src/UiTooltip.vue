@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, onUpdated, ref, useId } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useId } from "vue";
 
 import "./tooltip.css";
 
@@ -11,16 +11,18 @@ import "./tooltip.css";
  * focusable element in the default slot (the wrapper itself with `focusable`), so an icon-only button keeps its
  * `aria-label` as the name and the tooltip is its description. The slot also gets `describedby` to bind by hand. Never
  * put information only here: the bubble explains, the control carries the meaning. The text is the `text` prop or the
- * `content` slot; `placement` is `bottom` (default) or `top`. The bubble is positioned over the page, so showing it
- * never moves the layout; the fade is off under `prefers-reduced-motion`.
+ * `content` slot; `placement` is `bottom` (default), `top` or `end` (beside the trigger, so in a stacked list of icon buttons the bubble never covers the row above or below). The bubble is positioned over the page, so showing it
+ * never moves the layout; where it would run past the side of the window it opens towards the other side; the fade is off under `prefers-reduced-motion`.
  */
 const props = withDefaults(
-  defineProps<{ text?: string; placement?: "bottom" | "top"; focusable?: boolean }>(),
+  defineProps<{ text?: string; placement?: "bottom" | "top" | "end"; focusable?: boolean }>(),
   { text: "", placement: "bottom", focusable: false },
 );
 
 const id = useId();
 const root = ref<HTMLElement | null>(null);
+const bubble = ref<HTMLElement | null>(null);
+const flipped = ref(false);
 const hovered = ref(false);
 const focused = ref(false);
 const open = ref(false);
@@ -56,12 +58,31 @@ function link(): void {
   linked = el;
 }
 
+// A bubble past the window's edge would be cut off and make the page scroll sideways. It turns only where the other side
+// has the room.
+async function keepInside(): Promise<void> {
+  flipped.value = false;
+  await nextTick();
+  if (!open.value || root.value === null || bubble.value === null) return;
+  const box = bubble.value.getBoundingClientRect();
+  const anchor = root.value.getBoundingClientRect();
+  const width = document.documentElement.clientWidth;
+  const beside = props.placement === "end";
+  const gap = beside ? Math.max(box.left - anchor.right, anchor.left - box.right, 0) : 0;
+  flipped.value =
+    getComputedStyle(root.value).direction === "rtl"
+      ? box.left < 0 && (beside ? anchor.right + gap : anchor.left) + box.width <= width
+      : box.right > width && (beside ? anchor.left - gap : anchor.right) - box.width >= 0;
+}
+
 function update(): void {
   const next = hovered.value || focused.value;
   if (next === open.value) return;
   open.value = next;
-  if (next) window.addEventListener("keydown", onEscape, true);
-  else window.removeEventListener("keydown", onEscape, true);
+  if (next) {
+    window.addEventListener("keydown", onEscape, true);
+    void keepInside();
+  } else window.removeEventListener("keydown", onEscape, true);
 }
 
 // Window, capture phase, and only while open: it runs before a dialog's own Escape handler and stops the event, so
@@ -104,7 +125,7 @@ onBeforeUnmount(() => {
   <span
     ref="root"
     class="ui-tooltip"
-    :class="`ui-tooltip--${placement}`"
+    :class="[`ui-tooltip--${placement}`, { 'ui-tooltip--flip': flipped }]"
     :tabindex="focusable ? 0 : undefined"
     @mouseenter="onEnter"
     @mouseleave="onLeave"
@@ -112,6 +133,6 @@ onBeforeUnmount(() => {
     @focusout="onFocusOut"
   >
     <slot :describedby="id" />
-    <span :id="id" class="ui-tooltip__bubble" role="tooltip" :hidden="!open"><slot name="content">{{ text }}</slot></span>
+    <span :id="id" ref="bubble" class="ui-tooltip__bubble" role="tooltip" :hidden="!open"><slot name="content">{{ text }}</slot></span>
   </span>
 </template>

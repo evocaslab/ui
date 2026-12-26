@@ -75,7 +75,7 @@ describe("UiDataTable", () => {
   });
 
   it("opens a clickable row on click, Enter and Space, but not from a button inside it", async () => {
-    const w = table({ clickable: true }, { actions: "<button type='button'>Act</button>" });
+    const w = table({ clickable: true }, { actions: "<button type='button'>Act</button> <a href='#more'>More</a>" });
     const first = w.findAll("tbody tr")[0];
     expect(first?.attributes("tabindex")).toBe("0");
     await first?.trigger("click");
@@ -83,7 +83,9 @@ describe("UiDataTable", () => {
     await first?.trigger("keydown", { key: " " });
     expect(w.emitted("rowClick")).toHaveLength(3);
     await w.find("tbody button").trigger("click");
-    await w.find("tbody button").trigger("keydown", { key: "Enter" });
+    for (const inside of ["tbody button", "tbody a"]) {
+      for (const key of ["Enter", " "]) await w.find(inside).trigger("keydown", { key });
+    }
     expect(w.emitted("rowClick")).toHaveLength(3);
     expect(table().find("tbody tr").attributes("tabindex")).toBeUndefined();
   });
@@ -317,6 +319,26 @@ describe("UiRowActions", () => {
     expect((await axe.run(w.element, axeOptions)).violations).toEqual([]);
     const busy = mountAttached(UiRowActions, { props: { actions, busy: true }, global });
     expect(busy.find("button").attributes("disabled")).toBeDefined();
+  });
+
+  it("keeps the label as the name when the tooltip does not contain it, and describes by the tooltip", async () => {
+    const send = { key: "send", label: "Send again", tooltip: "No e-mail address", run };
+    const help = { key: "help", label: "Help", tooltip: "Read the guide", href: "/help" };
+    const w = mountAttached(UiRowActions, { props: { actions: [send, help] }, global });
+    for (const [selector, action] of [["button", send], ["a", help]] as const) {
+      expect(w.find(selector).attributes("aria-label")).toBe(action.label);
+      expect(w.find(selector).attributes("title")).toBe(action.tooltip);
+    }
+    expect((await axe.run(w.element, axeOptions)).violations).toEqual([]);
+  });
+
+  it("shows a destructive action, a link too, in the danger colour inline", () => {
+    const w = mountAttached(
+      UiRowActions,
+      { props: { actions: [{ key: "del", label: "Delete", run }, { key: "gone", label: "Remove", href: "/remove", destructive: true }] }, global },
+    );
+    expect(w.find("button").classes()).not.toContain("ui-list__btn--danger");
+    expect(w.find("a").classes()).toContain("ui-list__btn--danger");
   });
 
   it("keeps an in-app link in this tab, without the new-tab text", () => {

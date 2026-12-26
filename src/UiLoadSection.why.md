@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: aria-busy region with a polite status; an alert with a Retry button on error
   keyboard: Tab to Retry; Enter or Space activates it
-consumers: []
+consumers:
+  - demo/examples/LoadPagerExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []

@@ -43,7 +43,7 @@ const check = useFieldRules(code, [required, (value) => /^\d{4}$/u.test(value) |
   </v-form>
 
   <p>
-    <label>Door code <input v-model="code" inputmode="numeric" :aria-invalid="check.invalid.value" aria-describedby="door-code-error" @focusout="check.onFocusout" /></label>
+    <label>Door code <input class="demo-input" v-model="code" inputmode="numeric" :aria-invalid="check.invalid.value" aria-describedby="door-code-error" @focusout="check.onFocusout" /></label>
     <span id="door-code-error"> {{ check.error.value }}</span>
     <button type="button" @click="check.validate()">Check</button>
   </p>

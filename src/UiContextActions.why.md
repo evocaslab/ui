@@ -22,7 +22,9 @@ requirements:
 a11y:
   pattern: WAI-ARIA menu opened from a wrapper, with a visible menu button
   keyboard: Context-menu key or Shift+F10 on the focused wrapper; Enter or Space on the "more" button
-consumers: []
+consumers:
+  - UiContextMenu
+  - demo/examples/ContextActionsExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

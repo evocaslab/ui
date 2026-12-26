@@ -15,7 +15,9 @@ requirements:
 a11y:
   pattern: A section named by its title, with a heading
   keyboard: None of its own; Tab reaches the content and the retry button
-consumers: []
+consumers:
+  - UiListDashboard
+  - UiPageDashboard
 static_twin: none
 alternatives_rejected: []
 sources: []

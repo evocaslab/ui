@@ -36,7 +36,10 @@ requirements:
 a11y:
   pattern: Navigation landmark of links with disclosure buttons for groups and child entries, roving focus
   keyboard: One Tab stop; Up, Down, Home, End, Right, Left and typed letters move; Enter follows the link
-consumers: []
+consumers:
+  - UiNavDrawer
+  - UiNavFooter
+  - demo/examples/NavExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: an ARIA menu for child entries, reason: "the parent link has to keep navigating, so its children are disclosure links" }

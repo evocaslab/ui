@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG modal dialog with a native radio group for the method
   keyboard: Enter or Ctrl+Enter submits, Esc closes unless busy
-consumers: [a consumer app]
+consumers:
+  - UiStepUpHost
 static_twin: none
 alternatives_rejected:
   - { option: hiding the passkey method when it cannot work, reason: "the person should see the method and why it is unavailable" }

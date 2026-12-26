@@ -30,7 +30,9 @@ requirements:
 a11y:
   pattern: Disclosure button with a labelled group panel, because it holds form controls
   keyboard: Enter or Space opens; Tab moves through the panel; Escape closes and returns focus
-consumers: []
+consumers:
+  - UiAppShell
+  - demo/examples/UserMenuExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: an ARIA menu, reason: "the panel holds form controls, which a menu may not contain" }

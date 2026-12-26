@@ -14,7 +14,7 @@ function refresh(): void {
 
 <template>
   <div style="display: grid; gap: 0.75rem">
-    <UiStaleTabNotice :stale="stale" @refresh="refresh" />
+    <UiStaleTabNotice data-demo-state="stale-shown":stale="stale" @refresh="refresh" />
     <p>Refreshed {{ refreshed }} times.</p>
     <button type="button" class="ui-btn" :disabled="stale" @click="stale = true">Simulate a newer version on the server</button>
   </div>

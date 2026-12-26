@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG modal dialog with a polite status line and a list of problems
   keyboard: Tab reaches the file button, Cancel and Import; Escape closes unless a check or import is running
-consumers: []
+consumers:
+  - demo/examples/ImportDialogExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: import with a report afterwards, reason: a half-written import is hard to undo }

@@ -25,7 +25,7 @@ const chosen = ref<Place | null>(null);
 </script>
 
 <template>
-  <div style="display: grid; gap: 0.75rem; max-width: 28rem">
+  <div style="display: grid; gap: 0.75rem; max-width: 28rem" data-demo-state="address-error">
     <UiAddressSearch v-model="query" label="Address" :search="search" hint="Try “station”; “fail” shows the error." @select="(place) => (chosen = place)">
       <template #credit>Addresses: the demo's own list</template>
     </UiAddressSearch>

@@ -24,7 +24,8 @@ requirements:
 a11y:
   pattern: In-page navigation to labelled sections
   keyboard: Tab to a section link, Enter moves focus to the section
-consumers: []
+consumers:
+  - UiSettingsCard
 static_twin: none
 alternatives_rejected:
   - { option: mixing saving rules on one page, reason: "use autosave cards, or an explicit Save for a secret, or one page-level bar for a long form" }

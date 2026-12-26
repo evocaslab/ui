@@ -2,7 +2,7 @@ import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 
-import { UiStaleTabNotice } from "../src";
+import { UiStaleTabNotice, uiShellConfigKey } from "../src";
 import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
 
 afterEach(cleanup);
@@ -36,6 +36,30 @@ describe("UiStaleTabNotice", () => {
     const { wrapper } = mountNotice(true, { message: "Old", refreshLabel: "Reload", dismissLabel: "Later" });
     expect(wrapper.text()).toContain("Old");
     expect(wrapper.findAll("button").map((b) => b.text())).toEqual(["Reload", "Later"]);
+  });
+
+  it("takes its default texts from the shell texts", () => {
+    const wrapper = mountAttached(UiStaleTabNotice, {
+      props: { stale: true },
+      global: {
+        plugins: [vuetify()],
+        provide: { [uiShellConfigKey as symbol]: { text: { staleTabMessage: "Стара вкладка", refresh: "Оновити", bannerDismiss: "Пізніше" } } },
+      },
+    });
+    expect(wrapper.text()).toContain("Стара вкладка");
+    expect(wrapper.findAll("button").map((b) => b.text())).toEqual(["Оновити", "Пізніше"]);
+  });
+
+  it("moves focus on to the next control when Dismiss removes the notice", async () => {
+    const host = defineComponent({
+      setup: () => () => h("div", [h(UiStaleTabNotice, { stale: true }), h("button", { id: "after", type: "button" }, "After")]),
+    });
+    const wrapper = mountAttached(host, { global: { plugins: [vuetify()] } });
+    const dismiss = wrapper.findAll("button")[1]!.element as HTMLButtonElement;
+    dismiss.focus();
+    dismiss.click();
+    await nextTick();
+    expect(document.activeElement?.id).toBe("after");
   });
 
   it("emits refresh and dismiss", async () => {

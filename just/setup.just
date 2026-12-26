@@ -4,7 +4,7 @@
 [group('setup')]
 setup-all: setup-just setup-hooks setup-shortcuts setup-check
 
-# Report tools, logins, git setup, hooks and services (read-only; fails when a required item is missing)
+# Report tools, logins, git setup and hooks (read-only; fails when a required item is missing)
 [group('setup')]
 setup-check:
     scripts/setup/setup-check.sh

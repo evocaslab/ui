@@ -101,6 +101,17 @@ describe("UiChart", () => {
     expect(w.find('[data-testid="chart-reset"]').exists()).toBe(true);
   });
 
+  it("panning on at the left edge keeps the zoom range of a bar chart", async () => {
+    const w = await mountChart({ spec: { ...spec, kind: "bar" } });
+    const area = w.get('[data-testid="chart-area"]');
+    await area.trigger("keydown", { key: "+" });
+    for (let i = 0; i < 6; i += 1) await area.trigger("keydown", { key: "ArrowLeft", shiftKey: true });
+    const atEdge = w.get("svg.ui-chart-svg").html();
+    await area.trigger("keydown", { key: "ArrowLeft", shiftKey: true });
+    await area.trigger("keydown", { key: "ArrowLeft", shiftKey: true });
+    expect(w.get("svg.ui-chart-svg").html()).toBe(atEdge);
+  });
+
   it("a category chart has no zoom buttons", async () => {
     const w = await mountChart({
       spec: { kind: "bar", title: "B", x: { field: "k", label: "K" }, y: { field: "v", label: "V" } },
@@ -114,6 +125,14 @@ describe("UiChart", () => {
     const big: ChartRow[] = Array.from({ length: 2500 }, (_, i) => ({ at: i * 1000, queue: "a", jobs: i % 9 }));
     const w = await mountChart({ rows: big });
     expect(w.emitted("warnings")?.at(-1)?.[0]).toHaveLength(1);
+  });
+
+  it("says there is no data instead of drawing an empty plot and table", async () => {
+    const w = await mountChart({ rows: [] });
+    expect(w.text()).toContain("No data to show.");
+    expect(w.find('[data-testid="chart-area"]').exists()).toBe(false);
+    expect(w.find(".ui-chart-data").exists()).toBe(false);
+    expect((await axe.run(w.element as Element, axeOptions)).violations).toEqual([]);
   });
 
   it("has no axe violations", async () => {

@@ -3,7 +3,21 @@
 from pathlib import Path
 from typing import Final
 
-from e2e import PATH_MAP, QUARANTINE, QUARANTINE_CAP, SLOW, SMOKE, Run, ci_verdict, leg_verdict, select, select_shots
+from e2e import (
+    DOCS_ONLY,
+    PATH_MAP,
+    QUARANTINE,
+    QUARANTINE_CAP,
+    SLOW,
+    SMOKE,
+    Ci,
+    Run,
+    awaited,
+    ci_verdict,
+    leg_verdict,
+    select,
+    select_shots,
+)
 
 _ROOT: Final[Path] = Path(__file__).resolve().parent.parent
 _SPECS: Final[frozenset[str]] = frozenset(p.name.removesuffix(".spec.ts") for p in (_ROOT / "e2e").glob("*.spec.ts"))
@@ -73,6 +87,76 @@ def test_newest_run_that_ran_the_suite_decides() -> None:
     jobs = {1: _GREEN, 2: [("e2e (rest-1)", "failure")], 3: [("e2e", "skipped")]}
     assert ci_verdict([Run(1, "completed"), Run(2, "completed")], jobs.__getitem__)[0] is False
     assert ci_verdict([Run(1, "completed"), Run(3, "completed")], jobs.__getitem__)[0] is True
+
+
+def test_demo_frame_styles_run_the_shell_shots() -> None:
+    for path in ("demo/src/App.vue", "src/theme/theme.css", "src/shell/shell.css"):
+        assert "shell-matrix" in select([path])
+    assert {"shell-matrix", "pins-phone"} <= set(select(["demo/src/DemoPage.vue"]))
+
+
+_RUNNING: Final[list[Run]] = [Run(1, "in_progress")]
+_DONE: Final[list[Run]] = [Run(1, "completed")]
+_SKIPPED: Final[list[tuple[str, str]]] = [("e2e", "skipped")]
+
+
+def _ci(
+    seen: dict[str, list[list[Run]]],
+    jobs: list[tuple[str, str]],
+    parents: dict[str, str] | None = None,
+    pauses: list[None] | None = None,
+) -> Ci:
+    """Serve each commit's run lists one poll after another, the last one for good."""
+
+    def runs(sha: str) -> list[Run]:
+        return seen[sha].pop(0) if len(seen[sha]) > 1 else seen[sha][0]
+
+    def jobs_of(run_id: int) -> list[tuple[str, str]]:
+        del run_id
+        return jobs
+
+    return Ci(runs, jobs_of, (parents or {}).get, lambda: None if pauses is None else pauses.append(None))
+
+
+def test_waits_for_a_run_to_appear_and_finish() -> None:
+    pauses: list[None] = []
+    ci = _ci({"a": [[], _RUNNING, _DONE]}, _GREEN, pauses=pauses)
+    assert awaited("a", ci, polls=5, docs_carry=False)[0] is True
+    assert len(pauses) == 2
+
+
+def test_the_wait_ends() -> None:
+    pauses: list[None] = []
+    assert awaited("a", _ci({"a": [_RUNNING]}, _GREEN, pauses=pauses), polls=3, docs_carry=True)[0] is False
+    assert len(pauses) == 3
+
+
+def test_a_finished_red_run_is_not_waited_for() -> None:
+    pauses: list[None] = []
+    ci = _ci({"a": [_DONE]}, [("e2e (rest-1)", "failure")], {"a": "b"}, pauses)
+    assert awaited("a", ci, polls=3, docs_carry=True)[0] is False
+    assert not pauses
+
+
+def test_only_docs_carry_reads_the_parent_of_a_docs_commit() -> None:
+    def jobs(run_id: int) -> list[tuple[str, str]]:
+        return _SKIPPED if run_id == 2 else _GREEN
+
+    ci = _ci({"docs": [[Run(2, "completed")]], "code": [_DONE]}, [], {"docs": "code"})._replace(jobs=jobs)
+    assert awaited("docs", ci, polls=0, docs_carry=True)[0] is True
+    assert awaited("docs", ci, polls=0, docs_carry=False)[0] is False
+
+
+def test_docs_only_means_what_ci_skips() -> None:
+    check = (_ROOT / ".github" / "workflows" / "check.yml").read_text(encoding="utf-8")
+    assert f"grep -v -E '{DOCS_ONLY}'" in check
+
+
+def test_the_deploy_and_the_release_build_ask_for_the_record() -> None:
+    for name, job in (("pages.yml", "needs: [build, record]"), ("release.yml", "needs: record")):
+        workflow = (_ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
+        assert "scripts/quality/e2e.py passed --wait" in workflow
+        assert job in workflow
 
 
 def test_the_release_asks_for_the_record() -> None:

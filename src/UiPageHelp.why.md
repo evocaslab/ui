@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG modal dialog opened by a button with aria-keyshortcuts
   keyboard: F1 or Enter on the button opens it, Tab reaches Close, Escape closes
-consumers: []
+consumers:
+  - demo/examples/PageHelpExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: a help route per page, reason: it leaves the page and loses the user's place }

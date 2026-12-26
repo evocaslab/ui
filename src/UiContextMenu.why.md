@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: WAI-ARIA menu
   keyboard: Arrow keys, Home, End, Enter or Space, Escape, Tab
-consumers: []
+consumers:
+  - UiContextActions
 static_twin: none
 alternatives_rejected: []
 sources:

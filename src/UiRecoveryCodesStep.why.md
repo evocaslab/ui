@@ -15,7 +15,8 @@ requirements:
 a11y:
   pattern: Card with a focused heading, the code list and one confirming button
   keyboard: Focus starts on the heading; Tab reaches copy, download and the button
-consumers: [a consumer app]
+consumers:
+  - UiSignInFlow
 static_twin: none
 alternatives_rejected:
   - { option: a dialog, reason: "a stray Esc would lose codes that cannot be shown again" }

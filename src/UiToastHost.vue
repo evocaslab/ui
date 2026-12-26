@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import "./shell/shell.css";
 import { fmt } from "./lists/listText";
+import { keepFocusAfterRemoval } from "./shell/focusAfterRemove";
 import { useShellText } from "./shell/shellText";
 import { useToasts } from "./shell/toasts";
 import type { Toast, ToastKind, Toasts } from "./shell/toasts";
@@ -22,6 +23,23 @@ const KIND_TEXT: Record<ToastKind, () => string> = {
   warning: () => text.toastWarning,
   error: () => text.toastError,
 };
+// Pointer and focus both hold the clock: leaving with the pointer while focus is still on the toast (or the other
+// way round) must not resume it.
+function onLeave(event: MouseEvent, id: number): void {
+  if (event.currentTarget instanceof Element && event.currentTarget.matches(":focus-within")) return;
+  queue.resume(id);
+}
+function onFocusOut(event: FocusEvent, id: number): void {
+  const box = event.currentTarget;
+  if (!(box instanceof Element)) return;
+  if (event.relatedTarget instanceof Node && box.contains(event.relatedTarget)) return;
+  if (box.matches(":hover")) return;
+  queue.resume(id);
+}
+/** A button that removes its own toast would drop the focus on the page body: hand it to the next control first. */
+function leaving(event: Event): void {
+  keepFocusAfterRemoval(event.currentTarget instanceof Element ? event.currentTarget.closest(".ui-toast") : null);
+}
 const polite = (): Toast[] => queue.toasts.filter((toast) => toast.kind !== "error");
 const alerts = (): Toast[] => queue.toasts.filter((toast) => toast.kind === "error");
 </script>
@@ -37,18 +55,18 @@ const alerts = (): Toast[] => queue.toasts.filter((toast) => toast.kind === "err
           class="ui-toast"
           :class="`ui-toast--${toast.kind}`"
           @mouseenter="queue.pause(toast.id)"
-          @mouseleave="queue.resume(toast.id)"
+          @mouseleave="onLeave($event, toast.id)"
           @focusin="queue.pause(toast.id)"
-          @focusout="queue.resume(toast.id)"
+          @focusout="onFocusOut($event, toast.id)"
         >
           <span class="ui-toast__body">
             <span class="ui-toast__kind">{{ KIND_TEXT[toast.kind]() }}:</span>{{ toast.message }}
             <span v-if="toast.count > 1"> ({{ fmt(text.toastRepeated, { n: toast.count }) }})</span>
           </span>
-          <button v-for="action in toast.actions" :key="action.label" type="button" class="ui-toast__action" @click="queue.act(toast.id, action)">
+          <button v-for="action in toast.actions" :key="action.label" type="button" class="ui-toast__action" @click="leaving($event); queue.act(toast.id, action)">
             {{ action.label }}
           </button>
-          <button type="button" class="ui-toast__close" :aria-label="fmt(text.toastClose, { n: toast.message })" :title="fmt(text.toastClose, { n: toast.message })" @click="queue.dismiss(toast.id)">
+          <button type="button" class="ui-toast__close" :aria-label="fmt(text.toastClose, { n: toast.message })" :title="fmt(text.toastClose, { n: toast.message })" @click="leaving($event); queue.dismiss(toast.id)">
             <span aria-hidden="true">×</span>
           </button>
         </li>

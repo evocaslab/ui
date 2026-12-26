@@ -16,6 +16,6 @@ const done = ref("");
   <!-- `bare`: no form and no button, so it sits inside the host's own form and button. -->
   <form class="ui-totp-bare-host" @submit.prevent="done = `Host form sent ${bareCode}.`">
     <UiTotpSetup v-model:code="bareCode" bare :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" />
-    <button type="submit" class="ui-btn">Verify and continue</button>
+    <button type="submit" class="ui-btn" style="margin-block-start: 0.75rem">Verify and continue</button>
   </form>
 </template>

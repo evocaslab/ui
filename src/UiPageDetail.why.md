@@ -21,7 +21,9 @@ requirements:
 a11y:
   pattern: Page heading with a complementary aside and status and alert regions for the states
   keyboard: Native controls in reading order
-consumers: []
+consumers:
+  - demo/examples/PageDetailExample.vue
+  - demo/examples/PageTemplatesExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: the template loading the record, reason: "templates are layout and states only; the app passes a status" }

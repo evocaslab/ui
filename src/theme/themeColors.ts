@@ -2,6 +2,11 @@ import { normalizeHex } from "../forms/colorField";
 
 /** WCAG 2.x AA contrast for normal text. */
 export const AA_TEXT = 4.5;
+/** WCAG 2.x AAA contrast for normal text (used in strong contrast mode). */
+export const AAA_TEXT = 7;
+/** WCAG 2.x AA contrast for UI boundaries (3:1 default, 4.5:1 strong). */
+export const UI_CONTRAST_DEFAULT = 3;
+export const UI_CONTRAST_STRONG = 4.5;
 
 type Rgb = readonly [number, number, number];
 

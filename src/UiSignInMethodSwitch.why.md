@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG radio group, built from native radios in a fieldset
   keyboard: Tab enters the group, arrow keys move the choice
-consumers: [a consumer app]
+consumers:
+  - demo/examples/SecondFactorExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

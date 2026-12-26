@@ -32,7 +32,8 @@ a11y:
     A named nav of buttons with aria-current on the current page and a polite page announcement; in load more mode a
     polite count and a button that is aria-disabled while loading
   keyboard: Tab moves between the buttons and the size select; Enter or Space presses a button
-consumers: ["a consumer app"]
+consumers:
+  - UiListPaging
 static_twin: none
 alternatives_rejected: []
 sources:

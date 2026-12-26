@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG modal dialog on a native dialog element, error in an alert region
   keyboard: Enter or Ctrl+Enter confirms, Escape cancels
-consumers: ["a consumer app"]
+consumers:
+  - demo/examples/NativeConfirmExample.vue
 static_twin: none
 alternatives_rejected:
   - option: A renderer switch inside UiConfirmDialog

@@ -15,7 +15,8 @@ requirements:
 a11y:
   pattern: Modal dialog of UiStepUpDialog
   keyboard: Enter submits, Esc closes and focus returns to the opener
-consumers: [a consumer app]
+consumers:
+  - demo/examples/StepUpHostExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: a shared module-level state, reason: "tests and several app instances would share one dialog" }

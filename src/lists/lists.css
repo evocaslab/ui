@@ -1,6 +1,7 @@
 /* Shared look of the list components: plain CSS on currentColor and system colours, so any theme fits.
    The one fixed colour (exclude chips, danger buttons, edit errors, failed notices) reads `--ui-list-danger`, then
    `--ui-danger`, then #b3261e: a Vuetify app sets `--ui-list-danger: rgb(var(--v-theme-error))` for its dark theme. */
+@import "../motion.css";
 .ui-list { display: block; }
 .ui-list__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-block-end: 0.5rem; }
 .ui-list__toolbar input, .ui-list__toolbar select, .ui-list__btn {
@@ -9,6 +10,10 @@
 }
 .ui-list__btn { cursor: pointer; }
 .ui-list__btn[aria-pressed="true"] { background: color-mix(in srgb, currentColor 15%, transparent); }
+/* An app's `button:disabled` colour (0,1,1) beat the one-class `color: inherit`: two classes keep the page colour. */
+.ui-list__btn[aria-pressed="true"], .ui-list__btn:disabled:not(.ui-list__btn--danger) { color: inherit; }
+.ui-list__btn:disabled { opacity: var(--ui-list-disabled-opacity, 0.6); }
+.ui-list__btn[aria-pressed="true"]:disabled { opacity: 1; }
 /* Forced colours drop the tint: a pressed button takes the system selection colours. */
 @media (forced-colors: active) {
   .ui-list__btn[aria-pressed="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
@@ -32,9 +37,15 @@
 /* A column row: the checkbox label takes the space, the up/down buttons sit at its end. */
 .ui-columns__row { display: flex; align-items: center; gap: 0.25rem; }
 .ui-columns__row > label { flex: 1; }
+/* The column chooser floats over the page wherever it stands; `data-align="end"` keeps it inside the window. */
+.ui-columns.ui-list__pop > div { position: absolute; inset-inline-start: 0; top: 100%; z-index: 5; width: max-content; max-width: min(20rem, 90vw); max-height: 60vh; overflow: auto;
+  margin-block-start: 0.25rem; background: Canvas; color: CanvasText; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--ui-control-radius, 0.5rem); }
+.ui-columns.ui-list__pop:not([open]) > div { display: none; }
+.ui-columns.ui-list__pop[data-align="end"] > div { inset-inline: auto 0; }
 .ui-rowactions.ui-list__pop > div { width: max-content; max-width: min(20rem, 90vw); }
 .ui-list__bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem;
-  border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 4px; margin-block-end: 0.5rem; }
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; margin-block-end: 0.5rem; }
+.ui-list__bulk .ui-list__btn { min-height: 2.5rem; margin: 0; }
 /* Theme hooks for the table (named in UiListView's doc comment); each fallback is the plain look. */
 .ui-list table { width: 100%; border-collapse: collapse; font: var(--ui-list-font, inherit); }
 .ui-list__row > td { height: var(--ui-list-row-height, auto); }
@@ -59,8 +70,12 @@
 .ui-list__cards { grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
 .ui-list[data-card-size="small"] .ui-list__cards { grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); }
 .ui-list[data-card-size="large"] .ui-list__cards { grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr)); }
-.ui-list__card { padding: 0.75rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 8px; }
-.ui-list[data-density="compact"] .ui-list__card { padding: 0.375rem 0.5rem; }
+.ui-list__card { --ui-card-padding: 0.75rem; padding: var(--ui-card-padding); border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: var(--ui-card-radius, 8px); }
+.ui-list[data-density="compact"] .ui-list__card { --ui-card-padding: 0.375rem; padding: var(--ui-card-padding) 0.5rem; }
+.ui-list__card > .ui-list__btn { margin-block-start: 0.5rem; }
+.ui-list__card > .ui-list__btn + .ui-list__btn { margin-inline-start: 0.5rem; }
+/* Concentric corners (DESIGN.md "Elevation and shapes"): a button inside the card follows its padding. */
+.ui-list__card .ui-list__btn { border-radius: max(var(--ui-inner-radius-min, 0.25rem), calc(var(--ui-card-radius, 8px) - var(--ui-card-padding, 0.75rem) - var(--ui-card-border-width, 1px))); }
 .ui-list__board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(14rem, 1fr); gap: 0.75rem; overflow-x: auto; }
 .ui-list__lane { padding: 0.5rem; border-radius: 8px; background: color-mix(in srgb, currentColor 6%, transparent); }
 .ui-list__lane h3 { margin: 0 0 0.5rem; font-size: 1rem; }
@@ -79,7 +94,7 @@
 .ui-list__bone {
   height: 1rem; border-radius: 4px;
   background: linear-gradient(90deg, color-mix(in srgb, currentColor 10%, transparent) 25%, color-mix(in srgb, currentColor 20%, transparent) 50%, color-mix(in srgb, currentColor 10%, transparent) 75%);
-  background-size: 200% 100%; animation: ui-list-shimmer 1.4s linear infinite;
+  background-size: 200% 100%; animation: ui-list-shimmer var(--ui-motion-loop-shimmer) linear infinite;
 }
 .ui-list__bone--block { height: 5rem; }
 @keyframes ui-list-shimmer { to { background-position: -200% 0; } }
@@ -113,10 +128,25 @@
 
 /* UiListToolbar: five labelled groups, one control height (--ui-list-control-h) and one gap (--ui-list-gap). */
 .ui-toolbar { --ui-list-control-h: 2.5rem; --ui-list-gap: 0.5rem; display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--ui-list-gap); }
-.ui-toolbar__group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-list-gap); padding: 0.25rem var(--ui-list-gap) var(--ui-list-gap);
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; position: relative; }
+/* The fallbacks are for a part used on its own (UiViewMenu in an app's toolbar): there is no `.ui-toolbar` to set the gap. */
+.ui-toolbar__group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-list-gap, 0.5rem); padding: 0.25rem var(--ui-list-gap, 0.5rem) var(--ui-list-gap, 0.5rem);
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; position: relative;
+  /* Stretched to the row's tallest zone, lines stay at the top (stretch spread them: Find's label sat away from its search). */
+  align-content: flex-start; }
 .ui-toolbar__find { flex: 1 1 24rem; }
 .ui-toolbar__views { flex: 0 1 auto; }
+/* Two levels: what is used most (find, views) is tinted; how the rows are shown (order, layout, layout options) shares
+   one plain card, so it reads as one zone with captions instead of three more boxes. */
+.ui-toolbar__find, .ui-toolbar__views { background: color-mix(in srgb, currentColor 4%, transparent); }
+.ui-toolbar__display { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: flex-start; gap: var(--ui-list-gap) calc(var(--ui-list-gap) * 2);
+  box-sizing: border-box; padding: 0.25rem var(--ui-list-gap) var(--ui-list-gap); border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: var(--ui-card-radius, 8px); }
+/* A group is as wide as its controls: the caption, on its own line, must not add to the width that decides the wrap. */
+.ui-toolbar__display .ui-toolbar__title { contain: inline-size; }
+.ui-toolbar__display:not(:has([data-group])) { display: none; }
+.ui-toolbar__display .ui-toolbar__group { flex: 0 1 auto; padding: 0; border: 0; }
+/* A message about the view (changed, filters dropped, refresh state): one strip under Find and Views, its buttons apart. */
+.ui-toolbar > .ui-list__dropped { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: var(--ui-list-gap); box-sizing: border-box; margin: 0;
+  padding: 0.25rem var(--ui-list-gap); border-inline-start: 3px solid currentColor; background: color-mix(in srgb, currentColor 6%, transparent); }
 .ui-toolbar__title { flex: 0 0 100%; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.85; }
 .ui-toolbar input:not([type="checkbox"], [type="radio"]), .ui-toolbar select, .ui-toolbar .ui-list__btn { min-height: var(--ui-list-control-h); box-sizing: border-box; }
 .ui-toolbar summary.ui-list__btn { display: inline-flex; align-items: center; gap: 0.375rem; }
@@ -140,6 +170,9 @@
 .ui-viewmenu__width { width: 5.5rem; min-height: 32px; }
 .ui-viewmenu { display: contents; }
 .ui-viewmenu__body { display: contents; }
+/* Chrome and Firefox wrap a `<details>`' content in a box of its own: Layout and Layout options then stacked inside it
+   with no gap, instead of being two groups of the toolbar. Wide screens only: there the menu is always open. */
+@media (min-width: 820px) { .ui-viewmenu::details-content { display: contents; } }
 /* The folded menu's button shows below 820 px only. `.ui-toolbar summary.ui-list__btn` (0,2,1) sets inline-flex, so the
    hide needs the same weight, or the summary of the `display: contents` menu stays as a stretched toolbar item. */
 .ui-viewmenu > summary,
@@ -150,6 +183,7 @@
   .ui-toolbar .ui-viewmenu > summary.ui-list__btn { display: inline-flex; list-style: none; }
   .ui-viewmenu__body { display: grid; gap: var(--ui-list-gap); margin-block-start: var(--ui-list-gap); }
   .ui-toolbar__group { flex: 1 1 100%; }
+  .ui-toolbar__display .ui-toolbar__group { flex: 1 1 100%; }
 }
 /* Phone (keep the width in step with PHONE in UiListView.vue): the toolbar folds to search, Filters (n) and More;
    the filters panel is a bottom sheet over a backdrop (the open <details> itself); no animation, nothing wider
@@ -168,15 +202,18 @@
 @media (max-width: 599.98px) {
   .ui-toolbar__more, .ui-filters__close { display: inline-flex; align-items: center; justify-content: center; }
   .ui-toolbar[data-more="closed"] .ui-toolbar__extra, .ui-toolbar[data-more="closed"] .ui-list__chips { display: none; }
-  .ui-toolbar__find input[type="search"] { flex: 1 1 10rem; min-width: 0; }
+  .ui-toolbar__find input[type="search"] { flex: 1 1 8rem; min-width: 0; }
+  /* Folded, Find is one row of search and two buttons: its box and caption would only push the rows down. */
+  .ui-toolbar[data-more="closed"] .ui-toolbar__find { padding: 0; border: 0; background: none; }
+  .ui-toolbar[data-more="closed"] .ui-toolbar__find > .ui-toolbar__title { display: none; }
   .ui-filters__pop[open]::after { content: ""; position: fixed; inset: 0; z-index: 20; background: color-mix(in srgb, CanvasText 40%, transparent); }
-  .ui-filters__pop > .ui-filters__panel { position: fixed; inset: auto 0 0; z-index: 21; min-width: 0; max-width: none; max-height: 80vh; overflow: auto;
+  .ui-filters__pop > .ui-filters__panel { position: fixed; inset: auto 0 0; z-index: 21; min-width: 0; max-width: none; max-height: 80vh; overflow: auto; overscroll-behavior: contain;
     margin: 0; border-radius: 12px 12px 0 0; padding: 1rem; padding-block-end: max(1rem, env(safe-area-inset-bottom)); }
   .ui-filters__close { min-height: 44px; }
 }
 /* The shortcut list (`?`): a dialog over the list, on the filters panel's surface. */
 .ui-list__help { position: fixed; inset-block-start: 50%; inset-inline-start: 50%; transform: translate(-50%, -50%); z-index: 30; display: grid; gap: 0.75rem;
-  width: min(28rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; box-sizing: border-box; padding: 1rem;
+  width: min(28rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 1rem;
   background: Canvas; color: CanvasText; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 8px;
   box-shadow: 0 8px 24px color-mix(in srgb, CanvasText 25%, transparent); }
 .ui-list__help-title { margin: 0; font-size: 1.125rem; }

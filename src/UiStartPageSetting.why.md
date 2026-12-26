@@ -24,7 +24,8 @@ requirements:
 a11y:
   pattern: Native radio group in a fieldset with a legend
   keyboard: Tab reaches the group once, arrows move and select, Space or Enter selects
-consumers: []
+consumers:
+  - UiSetAsStartPage
 static_twin: none
 alternatives_rejected:
   - { option: storing a URL as the start page, reason: "a stored choice id and allow-listed query keys cannot redirect off-site" }

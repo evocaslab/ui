@@ -3,11 +3,12 @@ import "./lists/lists.css";
 import "./shell/shell.css";
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
 
+import { useUiIcons } from "./icons";
 import { useListText } from "./lists/listText";
 
 /**
- * One action on a list row. `tooltip` names the target ("Edit profile X"); it is the accessible name of the inline
- * button. With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is an SVG path
+ * One action on a list row. `tooltip` is the hover text, and the accessible name only if it contains the label
+ * (WCAG 2.5.3). With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is a meaning (`"edit"`) or an SVG path
  * (24x24 viewBox) shown before the label.
  */
 export interface RowActionItem {
@@ -28,6 +29,7 @@ export interface RowActionItem {
  */
 const props = defineProps<{ actions: readonly RowActionItem[]; menuLabel?: string; busy?: boolean; menu?: boolean }>();
 const text = useListText();
+const resolve = useUiIcons();
 const safe = computed(() => props.actions.filter((action) => action.destructive !== true));
 const risky = computed(() => props.actions.filter((action) => action.destructive === true));
 const narrow = ref(false);
@@ -51,6 +53,10 @@ function newTab(href: string): boolean {
   } catch {
     return false;
   }
+}
+function name(action: RowActionItem): string {
+  const tooltip = action.tooltip;
+  return tooltip !== undefined && tooltip.toLowerCase().includes(action.label.toLowerCase()) ? tooltip : action.label;
 }
 function off(action: RowActionItem): boolean {
   return action.disabled === true || props.busy === true;
@@ -85,7 +91,8 @@ function escape(event: KeyboardEvent): void {
           :href="action.href"
           :target="newTab(action.href) ? '_blank' : undefined"
           :rel="newTab(action.href) ? 'noopener noreferrer' : undefined"
-          :aria-label="action.tooltip"
+          :aria-label="name(action) === action.label ? undefined : name(action)"
+          :title="action.tooltip"
           @click="close"
         >
           {{ action.label }}<span v-if="newTab(action.href)" class="ui-sr"> {{ text.opensInNewTab }}</span>
@@ -96,7 +103,8 @@ function escape(event: KeyboardEvent): void {
           class="ui-list__btn"
           :class="{ 'ui-list__btn--danger': action.destructive }"
           :disabled="off(action)"
-          :aria-label="action.tooltip"
+          :aria-label="name(action) === action.label ? undefined : name(action)"
+          :title="action.tooltip"
           @click="pick(action)"
         >
           {{ action.label }}
@@ -109,13 +117,14 @@ function escape(event: KeyboardEvent): void {
       <a
         v-if="action.href !== undefined && !off(action)"
         class="ui-list__btn"
+        :class="{ 'ui-list__btn--danger': action.destructive }"
         :href="action.href"
         :target="newTab(action.href) ? '_blank' : undefined"
         :rel="newTab(action.href) ? 'noopener noreferrer' : undefined"
-        :aria-label="action.tooltip ?? action.label"
+        :aria-label="name(action)"
         :title="action.tooltip ?? action.label"
       >
-        <svg v-if="action.icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path :d="action.icon" fill="currentColor" /></svg>
+        <svg v-if="action.icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path :d="resolve(action.icon)" fill="currentColor" /></svg>
         {{ action.label }}<span v-if="newTab(action.href)" class="ui-sr"> {{ text.opensInNewTab }}</span>
       </a>
       <button
@@ -124,11 +133,11 @@ function escape(event: KeyboardEvent): void {
         class="ui-list__btn"
         :class="{ 'ui-list__btn--danger': action.destructive }"
         :disabled="off(action)"
-        :aria-label="action.tooltip ?? action.label"
+        :aria-label="name(action)"
         :title="action.tooltip ?? action.label"
         @click="pick(action)"
       >
-        <svg v-if="action.icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path :d="action.icon" fill="currentColor" /></svg>
+        <svg v-if="action.icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path :d="resolve(action.icon)" fill="currentColor" /></svg>
         {{ action.label }}
       </button>
     </template>

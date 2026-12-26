@@ -1,6 +1,7 @@
 /* UiHelpHint: a 24 px info button (44 px hit area on touch) and a bubble in the top layer at fixed coordinates, so
    opening it never moves the layout and a scrolling ancestor never clips it. Colours come from the system colours
    (Canvas / CanvasText), overridable with --ui-tooltip-bg and --ui-tooltip-fg (shared with UiTooltip). */
+@import "./motion.css";
 .ui-help {
   display: inline-flex;
   vertical-align: middle;
@@ -64,7 +65,7 @@
   text-align: start;
   text-transform: none;
   white-space: normal;
-  animation: ui-help-in 0.12s ease-out;
+  animation: ui-help-in var(--ui-motion-quick) var(--ui-motion-ease-enter);
 }
 
 .ui-help__bubble[hidden] {

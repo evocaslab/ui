@@ -2,7 +2,7 @@ import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { h, nextTick, ref } from "vue";
 
-import { UiBanner } from "../src";
+import { UI_ICONS, UiBanner } from "../src";
 import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
 
 afterEach(cleanup);
@@ -27,12 +27,29 @@ describe("UiBanner", () => {
     expect(wrapper.get("a").text()).toBe("Details");
   });
 
-  it("is a status for info and an alert for warning and error", () => {
+  it("is a status for info and success and an alert for warning and error", () => {
     expect(mount().get(".ui-banner-region").attributes("role")).toBe("status");
+    cleanup();
+    expect(mount({ tone: "success" }).get(".ui-banner-region").attributes("role")).toBe("status");
     cleanup();
     expect(mount({ tone: "warning" }).get(".ui-banner-region").attributes("role")).toBe("alert");
     cleanup();
     expect(mount({ tone: "error" }).get(".ui-banner-region").attributes("role")).toBe("alert");
+  });
+
+  it("shows a default decorative SVG icon per tone, replaceable with the icon slot", () => {
+    const wrapper = mount({ tone: "success" });
+    expect(wrapper.get(".ui-banner__icon").attributes("aria-hidden")).toBe("true");
+    expect(wrapper.find(".ui-banner__icon svg path[d]").exists()).toBe(true);
+    cleanup();
+    const custom = mount({}, { default: "Notice", icon: "<span data-testid='custom-icon'>!</span>" });
+    expect(custom.find("[data-testid=custom-icon]").exists()).toBe(true);
+  });
+
+  it("shows a Retry button when retry is true and emits retry", async () => {
+    const wrapper = mount({ tone: "error", retry: true });
+    await wrapper.get("[data-testid=banner-retry]").trigger("click");
+    expect(wrapper.emitted("retry")).toHaveLength(1);
   });
 
   it("keeps its live region in the page while hidden, and the banner lands inside it", async () => {
@@ -50,6 +67,34 @@ describe("UiBanner", () => {
     expect(wrapper.get("[role=alert]").element).toBe(region.element);
     expect(region.get(".ui-banner").classes()).toContain("extra");
     expect(region.text()).toContain("Maintenance on Sunday.");
+  });
+
+  it.each(["info", "success", "warning", "error"] as const)("draws the decorative icon of the %s tone", (tone) => {
+    const icon = mount({ tone }).get(".ui-banner__icon");
+    expect(icon.attributes("aria-hidden")).toBe("true");
+    expect(icon.get("path").attributes("d")).toBe(UI_ICONS[tone]);
+  });
+
+  it("announces success politely, like info", () => {
+    expect(mount({ tone: "success" }).get(".ui-banner-region").attributes("role")).toBe("status");
+  });
+
+  it("swaps the icon by a meaning or a path, and drops it with none", () => {
+    expect(mount({ icon: "security" }).get(".ui-banner__icon path").attributes("d")).toBe(UI_ICONS.security);
+    cleanup();
+    expect(mount({ icon: "M1 1h2" }).get(".ui-banner__icon path").attributes("d")).toBe("M1 1h2");
+    cleanup();
+    expect(mount({ icon: "none" }).find(".ui-banner__icon").exists()).toBe(false);
+  });
+
+  it("has a retry button only when asked, which emits retry and leaves the banner", async () => {
+    expect(mount().find("button").exists()).toBe(false);
+    cleanup();
+    const wrapper = mount({ tone: "error", retry: true });
+    expect(wrapper.get("button").text()).toBe("Try again");
+    await wrapper.get("button").trigger("click");
+    expect(wrapper.emitted("retry")).toHaveLength(1);
+    expect(wrapper.find(".ui-banner").exists()).toBe(true);
   });
 
   it("has no Dismiss button unless dismissible", () => {
@@ -94,6 +139,20 @@ describe("UiBanner", () => {
     expect(mount({ expires, now: new Date("2026-11-30T23:59:59Z") }).find(".ui-banner").exists()).toBe(true);
     cleanup();
     expect(mount({ expires, now: new Date("2026-12-01T00:00:00Z") }).find(".ui-banner").exists()).toBe(false);
+  });
+
+  it("moves focus to the next control when the focused Dismiss button removes the banner", async () => {
+    const wrapper = mount({ dismissible: true });
+    const after = document.createElement("button");
+    after.id = "after-banner";
+    document.body.append(after);
+    const button = wrapper.get("button").element as HTMLButtonElement;
+    button.focus();
+    button.click();
+    await nextTick();
+    expect(wrapper.find(".ui-banner").exists()).toBe(false);
+    expect(document.activeElement?.id).toBe("after-banner");
+    after.remove();
   });
 
   it("has no axe violations and a keyboard-reachable Dismiss button", async () => {

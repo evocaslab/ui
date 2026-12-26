@@ -227,6 +227,7 @@ export interface ListText {
   pagingPages: string;
   loadMore: string;
   rowsShown: string;
+  rowsShownNoTotal: string;
   /** Phone toolbar: the button that shows the controls folded away beside search and Filters. */
   moreControls: string;
   /** The shortcut list (`?`): its title and one line per shortcut. */
@@ -471,6 +472,7 @@ export const DEFAULT_LIST_TEXT: ListText = {
   pagingPages: "Pages",
   loadMore: "Load more",
   rowsShown: "{n} of {total} rows shown",
+  rowsShownNoTotal: "{n} rows shown",
   moreControls: "More",
   shortcutsTitle: "Keyboard shortcuts",
   keySearch: "Search",
