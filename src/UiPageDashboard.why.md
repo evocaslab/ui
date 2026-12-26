@@ -15,12 +15,16 @@ requirements:
   - id: R3
     text: Forwards the header slots and the navigate event.
     test: tests/pages.test.ts
+  - id: R4
+    text: The hero shape makes the header a home page's first screen, with the highlight slot beside it when ready.
+    test: tests/pages.test.ts
 a11y:
   pattern: Page heading with status and alert regions for the states
   keyboard: Native controls in reading order
 consumers:
+  - demo/examples/PageHomeExample.vue
   - demo/examples/PageTemplatesExample.vue
-static_twin: none
+static_twin: src/static/pages.css
 alternatives_rejected:
   - { option: a widget framework that loads data, reason: "templates are layout and states only; any card fits the grid" }
 sources: []

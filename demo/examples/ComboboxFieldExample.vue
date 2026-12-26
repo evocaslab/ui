@@ -26,6 +26,8 @@ const second = ref("ua");
   <form style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent>
     <UiComboboxField v-model="country" class="ui-reserve-errors" label="Country" :options="countries" placeholder="Type to search" name="country" hint="Where the order goes." />
     <UiComboboxField v-model="second" label="Country (filled variant)" variant="filled" :options="countries" />
+    <UiComboboxField data-demo-state="combobox-error" model-value="" label="Billing country" :options="countries" error="Pick a country." />
+    <UiComboboxField data-demo-state="combobox-disabled" model-value="ua" label="Country of the company" :options="countries" disabled />
     <p role="status">{{ country || "no country" }}, {{ second || "no country" }}</p>
   </form>
 </template>

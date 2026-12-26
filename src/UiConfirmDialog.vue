@@ -5,6 +5,7 @@ import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
 import { useDialogConfig } from "./dialogs/dialogText";
 import { isSubmitShortcut } from "./dialogs/formKeys";
+import { useUiIcons, vuetifyIcon } from "./icons";
 import "./dialogActions.css";
 import "./shell/shell.css";
 import { useShellText } from "./shell/shellText";
@@ -83,6 +84,8 @@ const emit = defineEmits<{ confirm: []; cancel: [] }>();
 const shell = useShellText();
 const { icons, text } = useDialogConfig();
 const typed = ref("");
+const resolve = useUiIcons();
+const draw = (icon: string) => vuetifyIcon(resolve(icon));
 const cautious = computed(() => props.destructive || props.warning);
 // The built-in warning icon and a warning question's own icon are tinted; `iconColor` overrides both.
 const titleIconColor = computed(() => props.iconColor ?? (props.icon === undefined || props.warning ? "warning" : undefined));
@@ -185,7 +188,7 @@ function onKeydown(event: KeyboardEvent): void {
             data-testid="confirm-value"
           />
           <slot />
-          <v-alert v-if="error" type="error" variant="tonal" density="compact" class="mt-4" role="alert" data-testid="confirm-error">{{ error }}</v-alert>
+          <v-alert v-if="error" type="error" :icon="draw('error')" variant="tonal" density="compact" class="mt-4" role="alert" data-testid="confirm-error">{{ error }}</v-alert>
           </div>
         </v-card-text>
         <v-card-actions class="ui-dialog-actions" :class="{ 'ui-dialog-actions--destructive': cautious }">
@@ -199,7 +202,7 @@ function onKeydown(event: KeyboardEvent): void {
             type="submit"
             variant="flat"
             :color="destructive ? 'error' : warning ? 'warning' : 'primary'"
-            v-bind="confirmIcon === undefined ? {} : { prependIcon: confirmIcon }"
+            v-bind="confirmIcon === undefined ? {} : { prependIcon: draw(confirmIcon) }"
             :loading="busy"
             :disabled="!matches"
             :aria-label="target === undefined ? undefined : `${confirmLabel ?? shell.confirm} ${target}`"

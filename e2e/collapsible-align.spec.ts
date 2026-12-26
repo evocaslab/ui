@@ -32,3 +32,49 @@ for (const width of [1280, 360]) {
     expect(centres.some((row) => row.action !== undefined), "a collapsible with an action is on the page").toBe(true);
   });
 }
+
+// Focus or a click can still scroll a box with "overflow: hidden". While the section grows the browser takes that scroll
+// back, a button moves away between press and release, and the click is lost.
+test("the box of a section cannot be scrolled, so a button stays under the pointer while it opens", async ({ page }) => {
+  await openStyled(page, "/#/collapsible");
+  const scrolled = await page.locator(".ui-collapsible__clip").evaluateAll((boxes) =>
+    boxes.map((box) => {
+      box.scrollTop = 1000;
+      return box.scrollTop;
+    }),
+  );
+  expect(scrolled.length).toBeGreaterThan(3);
+  expect(scrolled.filter((top) => top !== 0)).toEqual([]);
+});
+
+// The mark's box can be centred while its ink is not, so this one measures the ink.
+test("the ink of the mark is on the middle of the row, closed and open, also under two lines", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 900 });
+  await openStyled(page, "/#/collapsible-group");
+  const rows = page.locator(".ui-collapsible-group .ui-collapsible__trigger");
+  expect(await rows.count()).toBe(3);
+  for (const row of await rows.all()) {
+    const mark = row.locator(".ui-collapsible__chevron");
+    const middle = await row.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const badge = element.querySelector(".ui-collapsible__chevron")?.getBoundingClientRect();
+      return Math.abs(box.top + box.height / 2 - ((badge?.top ?? 0) + (badge?.height ?? 0) / 2));
+    });
+    expect(middle).toBeLessThanOrEqual(TOLERANCE);
+    // The corner of the turned square and its two ends, from the computed matrix.
+    const off = await mark.evaluate((element) => {
+      const style = getComputedStyle(element, "::before");
+      const matrix = new DOMMatrix(style.transform);
+      const half = Number.parseFloat(style.width) / 2;
+      const ys = [[half, half], [-half, half], [half, -half]].map(([x, y]) => matrix.transformPoint({ x: x ?? 0, y: y ?? 0 }).y);
+      return (Math.max(...ys) + Math.min(...ys)) / 2;
+    });
+    expect(Math.abs(off)).toBeLessThanOrEqual(TOLERANCE);
+  }
+});
+
+test("a group has one line between two rows", async ({ page }) => {
+  await openStyled(page, "/#/collapsible-group");
+  const lines = await page.locator(".ui-collapsible-group > *").evaluateAll((all) => all.map((row) => getComputedStyle(row).borderTopWidth));
+  expect(lines).toEqual(["0px", "1px", "1px", "1px"]);
+});

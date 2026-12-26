@@ -94,7 +94,7 @@
       return k === 1 ? items : items.filter((_, i) => i % k === 0);
   }
   function toNumber(value, time) {
-      if (value === null)
+      if (value === null || (typeof value === "string" && value.trim() === ""))
           return null;
       const n = typeof value === "number" || !time ? Number(value) : Date.parse(value);
       return Number.isFinite(n) ? n : null;
@@ -158,6 +158,12 @@
       });
       return { seriesNames, categories, data };
   }
+  function barStep(data, time) {
+      const xs = [...new Set(data.map((d) => d.x))].sort((a, b) => a - b);
+      const steps = xs.slice(1).map((x, i) => { var _a; return x - ((_a = xs[i]) !== null && _a !== void 0 ? _a : x); });
+      const alone = time ? DAY : 1;
+      return steps.length > 0 ? Math.min(...steps) : alone;
+  }
   function xScaleOf(model, spec, options) {
       var _a, _b, _c, _d;
       const xType = (_a = spec.x.type) !== null && _a !== void 0 ? _a : (spec.kind === "scatter" ? "number" : "category");
@@ -165,10 +171,13 @@
           return {};
       const xs = model.data.map((d) => d.x);
       const domain = [(_b = spec.x.min) !== null && _b !== void 0 ? _b : Math.min(...xs), (_c = spec.x.max) !== null && _c !== void 0 ? _c : Math.max(...xs)];
-      const [lo, hi] = (_d = options.xRange) !== null && _d !== void 0 ? _d : domain;
+      const zoomed = options.xRange !== undefined;
+      const pad = spec.kind === "bar" || spec.kind === "grouped-bar" ? barStep(model.data, xType === "time") / 2 : 0;
+      const [from, to] = (_d = options.xRange) !== null && _d !== void 0 ? _d : domain;
+      const lo = from <= domain[0] ? from - pad : from;
+      const hi = to >= domain[1] ? to + pad : to;
       if (xType === "time")
           return { domain, scale: timeScale(lo, hi) };
-      const zoomed = options.xRange !== undefined;
       return { domain, scale: niceScale(lo, hi, { lo: zoomed || spec.x.min !== undefined, hi: zoomed || spec.x.max !== undefined }) };
   }
   function buildModel(spec, rows, options) {
@@ -327,13 +336,14 @@
       var _a;
       const out = [];
       const points = [];
-      const band = l.plotW / Math.max(m.categories.length, 1);
+      const scale = m.xScale;
+      const band = scale === undefined ? l.plotW / Math.max(m.categories.length, 1) : (barStep(m.data, m.xType === "time") / (scale.hi - scale.lo)) * l.plotW;
       const group = band * 0.8;
       const each = group / m.seriesNames.length;
       const zero = l.py(Math.min(Math.max(0, m.yScale.lo), m.yScale.hi));
       for (const d of m.visible) {
           const name = (_a = m.seriesNames[d.series]) !== null && _a !== void 0 ? _a : "";
-          const x0 = l.left + d.x * band + (band - group) / 2 + d.series * each;
+          const x0 = (scale === undefined ? l.left + d.x * band + (band - group) / 2 : l.px(d.x) - group / 2) + d.series * each;
           const y1 = l.py(d.y);
           const barY = Math.min(y1, zero);
           out.push(`<rect data-series="${esc(name)}" x="${r2(x0)}" y="${r2(barY)}" width="${r2(Math.max(each - 1, 1))}" height="${r2(Math.abs(zero - y1))}"${paint("fill", d.series, m.classes)}/>`);
@@ -723,10 +733,9 @@
     }
 
     function pan(direction) {
-      var shown = result.xShown;
-      if (!shown || !xRange) return;
-      var move = (shown[1] - shown[0]) * 0.25 * direction;
-      setRange(shown[0] + move, shown[1] + move);
+      if (!xRange) return;
+      var move = (xRange[1] - xRange[0]) * 0.25 * direction;
+      setRange(xRange[0] + move, xRange[1] + move);
     }
 
     function step(dx, dy) {

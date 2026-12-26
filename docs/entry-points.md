@@ -10,14 +10,18 @@ One package, separate `exports` entries; each is imported alone and pulls nothin
 | Entry | Holds | Depends on |
 | --- | --- | --- |
 | `@evocaslab/ui` | the Vue components and composables | `vue` (peer), `vuetify` and `vue-router` (optional peers) |
+| `@evocaslab/ui/pages` | `UiPageHeader`, `UiPageBlock`, `UiPageReading`, `UiPageDashboard`, `UiPageDetail` and their texts, for an app without Vuetify or vue-router | `vue` (peer) |
 | `@evocaslab/ui/chart` | `UiChart.vue` (inside `UiChartFrame`) | the root's peers, chart core |
 | `@evocaslab/ui/map` | `UiMap` and `UiPointPicker` over the app's own raster tiles ([choice of library](design/map-picker.md)) | the root's peers, `leaflet` (optional peer; `@types/leaflet` to type-check) |
+| `@evocaslab/ui/testing`, `/testing/plain-elements` | helpers for an app's tests: locale parity, brand contrast, dialog stand-ins; the plain-element report for Playwright (plain JavaScript) | the root's locale helpers; `plain-elements` nothing |
 | `@evocaslab/ui/chart/core` | pure chart renderer: spec and rows in, SVG and table HTML out | nothing (no Vue, no DOM) |
 | `@evocaslab/ui/static/ui.css`, `/static/ui.js`, `/static/manifest.json` | the framework-free static layer | nothing |
 | `@evocaslab/ui/static/chart.js`, `/static/chart.css` | `<ui-chart>`: a server-drawn chart made interactive, no framework; time-range buttons, hidden text table, bar click lists a period | nothing |
 | `@evocaslab/ui/static/tokens.css`, `/static/parts.css`, `/static/parts.js` | framework-free design tokens, `.ui-card`, `<ui-badge>` with tooltip, `<ui-chips>` filter chips | nothing |
 | `@evocaslab/ui/focus.css` | the shared focus ring | nothing |
 | `@evocaslab/ui/tokens.css`, `/tokens.json` | generated `--ui-*` design tokens (OKLCH colour scales and the roles over them, light and dark, fonts, radii, shadows, focus) and the same as W3C DTCG JSON; one source, `just release-tokens` regenerates both and `static/tokens.css` | nothing |
+| `@evocaslab/ui/brand.css` | the app's Brandforge kit on the `--ui-*` tokens: colours and fonts, light and dark ([Your brand](usage.md#your-brand-a-brandforge-kit)) | the app's `brand/generated/tokens.css` |
+| `@evocaslab/ui/vuetify.css` | the Vuetify theme on the `--ui-*` variables, light and dark ([Under Vuetify](usage.md#under-vuetify-one-import)) | a Vuetify app |
 | `@evocaslab/ui/base.css` | reset, typography, focus ring, forced colours and print rules; imports the tokens itself | tokens |
 
 ## Where it runs

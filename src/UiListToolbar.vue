@@ -50,6 +50,7 @@ const props = withDefaults(
   defineProps<{
     list: List<R>;
     searchDelay?: number;
+    searchSubmit?: boolean;
     share?: boolean;
     savedViews?: boolean;
     layout?: boolean;
@@ -57,7 +58,7 @@ const props = withDefaults(
     pins?: Pins | undefined;
     shareTargets?: readonly ViewShareTarget[] | undefined;
   }>(),
-  { searchDelay: 250, share: true, savedViews: true, layout: true },
+  { searchDelay: 250, searchSubmit: false, share: true, savedViews: true, layout: true },
 );
 defineSlots<{ order?: () => unknown }>();
 const text = useListText();
@@ -81,6 +82,7 @@ function flushSearch(): void {
 }
 watch(typed, () => {
   clearTimeout(timer);
+  if (props.searchSubmit) return;
   if (props.searchDelay <= 0) flushSearch();
   else timer = setTimeout(flushSearch, props.searchDelay);
 });
@@ -168,6 +170,7 @@ function closeMenu(event: KeyboardEvent): void {
         :placeholder="text.search"
         @keydown.enter="flushSearch"
       />
+      <button v-if="searchSubmit" type="button" class="ui-list__btn" data-search-submit @click="flushSearch">{{ text.search }}</button>
       <select
         v-if="(list.definition.searchIn ?? []).length > 0"
         class="ui-list__btn ui-toolbar__extra"

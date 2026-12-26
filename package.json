@@ -1,6 +1,6 @@
 {
   "name": "@evocaslab/ui",
-  "version": "0.76.0",
+  "version": "0.81.0",
   "license": "MIT",
   "description": "evocaslab shared Vue components: ui",
   "repository": {
@@ -37,13 +37,24 @@
       "types": "./src/vite/index.d.ts",
       "default": "./src/vite/index.js"
     },
+    "./vite/client": {
+      "types": "./src/vite/client.d.ts"
+    },
     "./activity": {
       "types": "./src/activity/index.ts",
       "default": "./src/activity/index.ts"
     },
+    "./pages": {
+      "types": "./src/pages/index.ts",
+      "default": "./src/pages/index.ts"
+    },
     "./testing": {
       "types": "./src/testing/index.ts",
       "default": "./src/testing/index.ts"
+    },
+    "./testing/plain-elements": {
+      "types": "./src/testing/plainElements.d.ts",
+      "default": "./src/testing/plainElements.js"
     },
     "./chart/core": {
       "types": "./src/chart/core.ts",
@@ -59,6 +70,8 @@
     },
     "./tokens.css": "./src/tokens.css",
     "./tokens.json": "./src/tokens.json",
+    "./brand.css": "./src/brand.css",
+    "./vuetify.css": "./src/vuetify.css",
     "./base.css": "./src/base.css",
     "./motion.css": "./src/motion.css",
     "./focus.css": "./src/focus.css",
@@ -72,6 +85,8 @@
     "./static/chart.css": "./src/static/chart.css",
     "./static/parts.js": "./src/static/parts.js",
     "./static/parts.css": "./src/static/parts.css",
+    "./static/pages.css": "./src/static/pages.css",
+    "./static/site.css": "./src/static/site.css",
     "./static/tokens.css": "./src/static/tokens.css",
     "./static/layout.css": "./src/static/layout.css",
     "./static/code.css": "./src/static/code.css",

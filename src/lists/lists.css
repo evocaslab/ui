@@ -72,6 +72,8 @@
 .ui-list[data-card-size="large"] .ui-list__cards { grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr)); }
 .ui-list__card { --ui-card-padding: 0.75rem; padding: var(--ui-card-padding); border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: var(--ui-card-radius, 8px); }
 .ui-list[data-density="compact"] .ui-list__card { --ui-card-padding: 0.375rem; padding: var(--ui-card-padding) 0.5rem; }
+.ui-list__card > .ui-list__btn { margin-block-start: 0.5rem; }
+.ui-list__card > .ui-list__btn + .ui-list__btn { margin-inline-start: 0.5rem; }
 /* Concentric corners (DESIGN.md "Elevation and shapes"): a button inside the card follows its padding. */
 .ui-list__card .ui-list__btn { border-radius: max(var(--ui-inner-radius-min, 0.25rem), calc(var(--ui-card-radius, 8px) - var(--ui-card-padding, 0.75rem) - var(--ui-card-border-width, 1px))); }
 .ui-list__board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(14rem, 1fr); gap: 0.75rem; overflow-x: auto; }

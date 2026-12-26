@@ -4,8 +4,11 @@ import { readJson, writeJson, type KeyValueStorage } from "../lists/storage";
 import { sharedShortcuts, useShortcuts, type Command, type ShortcutRegistry } from "./shortcuts";
 import { useShellText } from "./shellText";
 
-/** A palette command: the shared `Command` (id, label, group, keywords, keys, when, run). */
+/** A palette command: the shared `Command` (id, label, group, kind, keywords, keys, when, run). */
 export type PaletteCommand = Command;
+
+/** Async source of extra palette matches for a non-empty query; abort `signal` when superseded or closed. */
+export type CommandProvider = (query: string, signal: AbortSignal) => Promise<readonly Command[]>;
 
 export interface CommandRegistry {
   /** The registered commands in registration order; a reactive list the palette takes as `commands`. */

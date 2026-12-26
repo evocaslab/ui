@@ -12,7 +12,7 @@
     "AuditBlocked": "\"forbidden\" | \"step-up\"",
     "AuditEntry": "{ id: string; at: string; actor: { id: string; label: string }; action: string; entity: { type: string; id: string; label: string }; outcome?: string; address?: string; details?: string | Readonly<Record<string, string | number | boolean | null>>; }",
     "AuditFacetKey": "\"actor\" | \"action\" | \"entityType\"",
-    "AuditLog": "{ list: List<AuditEntry>; loadMore: () => Promise<void>; hasMore: ComputedRef<boolean>; loadingMore: Ref<boolean>; reload: () => Promise<void>; blocked: ComputedRef<AuditBlocked | undefined>; filterBy: (key: AuditFacetKey | \"entityId\", value: string) => void; csv: () => string; formatTime: (at: string) => string; actionLabel: (action: string) => string; entityTypeLabel: (type: string) => string; href: (entry: AuditEntry) => string | undefined; }",
+    "AuditLog": "{ list: List<AuditEntry>; loadMore: () => Promise<void>; hasMore: ComputedRef<boolean>; loadingMore: Ref<boolean>; reloading: Ref<boolean>; reload: () => Promise<void>; blocked: ComputedRef<AuditBlocked | undefined>; filterBy: (key: AuditFacetKey | \"entityId\", value: string) => void; csv: () => string; formatTime: (at: string) => string; actionLabel: (action: string) => string; entityTypeLabel: (type: string) => string; href: (entry: AuditEntry) => string | undefined; }",
     "BadgeKind": "\"count\" | \"dot\"",
     "BooleanCellEdit": "{ kind: \"boolean\"; value?: (row: R) => boolean; save: (row: R, value: boolean) => Promise<void>; }",
     "BrandIconName": "keyof typeof brandIcons",
@@ -33,7 +33,8 @@
     "ColorSwatch": "{ color: string; name: string; }",
     "ColumnPin": "\"start\" | \"end\" | \"none\"",
     "ColumnsMenuColumn": "{ key: string; label: string; locked?: boolean; }",
-    "Command": "{ id: string; label: string; group?: string | undefined; keys?: string | undefined; keywords?: readonly string[] | undefined; when?: (() => boolean) | undefined; run: () => void; }",
+    "Command": "{ id: string; label: string; group?: string | undefined; kind?: string | undefined; keys?: string | undefined; keywords?: readonly string[] | undefined; when?: (() => boolean) | undefined; run: () => void; }",
+    "CommandProvider": "(query: string, signal: AbortSignal) => Promise<readonly Command[]>",
     "CommandRecents": "{ ids: Readonly<ShallowRef<readonly string[]>>; remember: (id: string) => void; }",
     "Confirm": "{ state: ConfirmState; confirm: (request?: ConfirmRequest) => Promise<boolean>; answer: (value: boolean) => void; }",
     "ConfirmRequest": "{ title?: string; message?: string; target?: string; confirmLabel?: string; cancelLabel?: string; destructive?: boolean; warning?: boolean; subtitle?: string; icon?: string; iconColor?: string; confirmIcon?: string; }",
@@ -52,7 +53,7 @@
     "ExportJob": "{ jobId: string; createdAt: string; query: ListQuery; columns: string[]; status: ExportJobStatus; }",
     "ExportJobState": "\"queued\" | \"running\" | \"done\" | \"failed\" | \"cancelled\" | \"expired\"",
     "ExportJobStatus": "{ state: ExportJobState; done: number; total: number; error?: string | undefined; url?: string | undefined; expiresAt?: string | undefined; }",
-    "ExportRun": "| { kind: \"counting\" } | { kind: \"over-limit\"; count: number; limit: number } | { kind: \"paging\"; done: number; total: number } | { kind: \"downloaded\"; rows: number } | { kind: \"job\"; jobId: string } | { kind: \"cancelled\" } | { kind: \"failed\"; error: string }",
+    "ExportRun": "| { kind: \"counting\" } | { kind: \"over-limit\"; count: number; limit: number } | { kind: \"paging\"; done: number; total: number } | { kind: \"downloaded\"; rows: number } | { kind: \"job\"; jobId: string } | { kind: \"cancelled\" } | { kind: \"failed\"; error: string; final?: boolean }",
     "ExtensionStorageArea": "{ get(key: string): Promise<Record<string, unknown>>; set(items: Record<string, unknown>): Promise<void>; remove(key: string): Promise<void>; onChanged?: { addListener(listener: (changes: Record<string, { newValue?: unknown }>) => void): void; removeListener(listener: (changes: Record<string, { newValue?: unknown }>) => void): void; }; }",
     "FacetCounts": "Record<string, Record<string, number>>",
     "FieldKind": "\"text\" | \"username\" | \"email\" | \"newEmail\" | \"password\" | \"code\" | \"search\" | \"tel\" | \"url\"",
@@ -66,10 +67,10 @@
     "ImportCheck": "{ rows: number; errors: readonly ImportRowError[]; }",
     "ImportRowError": "{ row: number; message: string; }",
     "KeyValueStorage": "Pick<Storage, \"getItem\" | \"setItem\">",
-    "List": "extends ListChanges<R> { definition: ListDefinition<R>; query: ListQuery; rows: Ref<readonly R[]>; total: Ref<number>; pages: ComputedRef<number>; pageSize: ComputedRef<number>; range: ComputedRef<{ offset: number; limit: number }>; loadMore: () => void; canLoadMore: ComputedRef<boolean>; pinOf: (key: string) => ColumnPin; status: ComputedRef<ListStatus>; error: Ref<unknown>; refresh?: () => Promise<void>; refreshing: ComputedRef<boolean>; stale: Ref<boolean>; paused: Ref<boolean>; editing: Ref<boolean>; updatedAt: Ref<Date | null>; autoRefresh: Ref<number>; sharedView: Ref<string | null>; shareUrl: () => string; active: ComputedRef<ActiveFilter[]>; setFilter: (key: string, values: string[]) => void; setExclude: (key: string, values: string[]) => void; facets: Ref<FacetCounts>; quickCounts: Ref<Record<string, number>>; quickActive: (key: string) => boolean; toggleQuick: (key: string) => void; fetchAll?: (query: ListQuery) => Promise<readonly R[]>; exports?: ListExport; clearFilters: () => void; toggleSort: (key: string) => void; addSort: (key: string) => void; selection: ListSelection; views: SavedViews; applyView: (name: string) => void; resetToDefault: () => void; canResetToDefault: ComputedRef<boolean>; dropped: Ref<DroppedNotice | null>; updateDroppedView: () => void; dismissDropped: () => void; activeView: Ref<string | null>; modified: ComputedRef<boolean>; changes: ComputedRef<ViewChange[]>; revertActiveView: () => void; updateActiveView: () => void; prefs: ListPrefs; view: ComputedRef<ViewMode>; setView: (view: ViewMode) => void; visibleColumns: ComputedRef<ListDefinition<R>[\"columns\"][number][]>; shownFilters: ComputedRef<ListFilter[]>; filterApplies: (key: string) => boolean; actionsFor: (row: R) => RowAction<R>[]; focusIndex: Ref<number>; focusedId: ComputedRef<string | null>; onKeydown: (event: KeyboardEvent) => void; helpOpen: Ref<boolean>; }",
+    "List": "extends ListChanges<R> { definition: ListDefinition<R>; query: ListQuery; rows: Ref<readonly R[]>; total: Ref<number>; hasTotal: boolean; pages: ComputedRef<number>; pageSize: ComputedRef<number>; range: ComputedRef<{ offset: number; limit: number }>; loadMore: () => void; canLoadMore: ComputedRef<boolean>; pinOf: (key: string) => ColumnPin; status: ComputedRef<ListStatus>; error: Ref<unknown>; refresh?: () => Promise<void>; refreshing: ComputedRef<boolean>; stale: Ref<boolean>; paused: Ref<boolean>; editing: Ref<boolean>; updatedAt: Ref<Date | null>; autoRefresh: Ref<number>; sharedView: Ref<string | null>; shareUrl: () => string; active: ComputedRef<ActiveFilter[]>; setFilter: (key: string, values: string[]) => void; setExclude: (key: string, values: string[]) => void; facets: Ref<FacetCounts>; quickCounts: Ref<Record<string, number>>; quickActive: (key: string) => boolean; toggleQuick: (key: string) => void; fetchAll?: (query: ListQuery) => Promise<readonly R[]>; exports?: ListExport; clearFilters: () => void; toggleSort: (key: string) => void; addSort: (key: string) => void; selection: ListSelection; views: SavedViews; applyView: (name: string) => void; resetToDefault: () => void; canResetToDefault: ComputedRef<boolean>; dropped: Ref<DroppedNotice | null>; updateDroppedView: () => void; dismissDropped: () => void; activeView: Ref<string | null>; modified: ComputedRef<boolean>; changes: ComputedRef<ViewChange[]>; revertActiveView: () => void; updateActiveView: () => void; prefs: ListPrefs; view: ComputedRef<ViewMode>; setView: (view: ViewMode) => void; visibleColumns: ComputedRef<ListDefinition<R>[\"columns\"][number][]>; shownFilters: ComputedRef<ListFilter[]>; filterApplies: (key: string) => boolean; actionsFor: (row: R) => RowAction<R>[]; focusIndex: Ref<number>; focusedId: ComputedRef<string | null>; onKeydown: (event: KeyboardEvent) => void; helpOpen: Ref<boolean>; }",
     "ListChanges": "{ notice: Ref<ListNotice | null>; dismissNotice: () => void; changeBusy: Ref<boolean>; runBulk: (action: BulkAction) => Promise<void>; saveCell: (row: R, column: ListColumn<R>, value: string | boolean) => Promise<void>; }",
-    "ListColumn": "{ key: string; label: string; help?: string; value?: (row: R) => string; sortValue?: (row: R) => string | number; filterValue?: (row: R) => string | readonly string[]; sortable?: boolean; align?: \"start\" | \"end\"; visible?: boolean; pinned?: boolean; stick?: ColumnPin; edit?: CellEdit<R>; }",
-    "ListDefinition": "{ id: string; columns: readonly ListColumn<R>[]; filters?: readonly ListFilter[]; searchIn?: readonly { key: string; label: string }[]; urlFilterPrefix?: string; urlPrefix?: string; searchName?: string; weekStart?: 0 | 1; timeZone?: string; quickFilters?: readonly QuickFilter[]; rowId: (row: R) => string; defaultSort?: { key: string; direction: SortDirection }; sorts?: readonly ListNamedSort[]; defaultQuery?: { q?: string; filters?: Record<string, string[]>; exclude?: Record<string, string[]> }; pageSize?: number; pageSizes?: readonly number[]; urlPageSize?: boolean; loadMore?: boolean; table?: ListTableOptions; shortcuts?: boolean; phoneCards?: boolean; rowActions?: readonly RowAction<R>[]; bulkActions?: readonly BulkAction[]; selectable?: boolean; groupBy?: readonly string[]; defaultGroup?: string; groupSummary?: (rows: readonly R[], group: { key: string; value: string }) => string; boardBy?: string; map?: boolean; calendar?: boolean; views?: readonly ListViewOption[]; layouts?: readonly ListLayout[]; urlView?: ListUrlView; schemaVersion?: number; renames?: Readonly<Record<string, string>>; savedView?: { sort?: boolean }; }",
+    "ListColumn": "{ key: string; label: string; labelText?: () => string; help?: string; value?: (row: R) => string; sortValue?: (row: R) => string | number; filterValue?: (row: R) => string | readonly string[]; sortable?: boolean; align?: \"start\" | \"end\"; visible?: boolean; pinned?: boolean; stick?: ColumnPin; edit?: CellEdit<R>; }",
+    "ListDefinition": "{ id: string; columns: readonly ListColumn<R>[]; filters?: readonly ListFilter[]; searchIn?: readonly { key: string; label: string }[]; urlFilterPrefix?: string; urlPrefix?: string; searchName?: string; searchKey?: string; weekStart?: 0 | 1; timeZone?: string; quickFilters?: readonly QuickFilter[]; rowId: (row: R) => string; defaultSort?: { key: string; direction: SortDirection }; sorts?: readonly ListNamedSort[]; defaultQuery?: { q?: string; filters?: Record<string, string[]>; exclude?: Record<string, string[]> }; pageSize?: number; pageSizes?: readonly number[]; urlPageSize?: boolean; loadMore?: boolean; table?: ListTableOptions; shortcuts?: boolean; phoneCards?: boolean; rowActions?: readonly RowAction<R>[]; bulkActions?: readonly BulkAction[]; selectable?: boolean; groupBy?: readonly string[]; defaultGroup?: string; groupSummary?: (rows: readonly R[], group: { key: string; value: string }) => string; boardBy?: string; map?: boolean; calendar?: boolean; views?: readonly ListViewOption[]; layouts?: readonly ListLayout[]; urlView?: ListUrlView; schemaVersion?: number; renames?: Readonly<Record<string, string>>; savedView?: { sort?: boolean }; }",
     "ListExport": "{ run: Ref<ExportRun | null>; busy: ComputedRef<boolean>; jobs: Ref<ExportJob[]>; start: () => Promise<void>; cancel: () => Promise<void>; retry: () => Promise<void>; close: () => void; remove: (jobId: string) => Promise<void>; finishedHidden: Ref<number>; }",
     "ListFilter": "{ key: string; label: string; help?: string; kind: \"text\" | \"select\" | \"multi\" | \"bool\" | \"date-range\"; options?: FilterOptions; facet?: boolean; none?: boolean; saveable?: boolean; modes?: readonly string[]; presets?: readonly string[]; }",
     "ListLayout": "{ id: ViewMode; label?: string; icon?: string; options: readonly ListLayoutOption[]; }",
@@ -90,14 +91,15 @@
     "NavChild": "Omit<NavItem, \"items\">",
     "NavGroup": "{ id: string; label: string; icon?: string; items: readonly NavItem[]; }",
     "NavItem": "{ id: string; label: string; to: string; description?: string; icon?: string; items?: readonly NavChild[]; badgeKind?: BadgeKind; rollUp?: boolean; activeFor?: readonly string[]; exact?: boolean; tabbar?: boolean; badge?: number | string; badgeLabel?: string; permission?: string; }",
+    "PageAction": "extends PageCrumb { icon?: string; }",
     "PageCrumb": "{ label: string; to?: string; }",
     "PageDetailStatus": "PageStatus | \"gone\"",
-    "PageHeaderProps": "{ title: string; subtitle?: string | undefined; crumbs?: readonly PageCrumb[] | undefined; help?: PageHelp | undefined; helpKey?: string | undefined; }",
+    "PageHeaderProps": "{ title: string; subtitle?: string | undefined; crumbs?: readonly PageCrumb[] | undefined; action?: PageAction | undefined; help?: PageHelp | undefined; helpKey?: string | undefined; }",
     "PageHelp": "{ summary: string; href?: string; label?: string; }",
     "PageHelpDefinition": "{ title: string; intro?: string | undefined; sections?: readonly PageHelpSection[] | undefined; }",
     "PageHelpSection": "{ heading: string; items: readonly string[]; }",
     "PageSection": "{ id: string; label: string; description?: string; }",
-    "PageStatus": "\"loading\" | \"ready\" | \"empty\" | \"error\"",
+    "PageStatus": "\"loading\" | \"ready\" | \"empty\" | \"error\" | \"forbidden\"",
     "PagingMode": "\"pages\" | \"more\"",
     "PasskeyCredentialJSON": "Record<string, unknown>",
     "PasskeyEnvironment": "{ isSecureContext: boolean; hostname: string; hasPublicKeyCredential: boolean; hasJsonHelpers: boolean; hasCredentials: boolean; }",
@@ -151,7 +153,7 @@
     "ThemeContrast": "\"default\" | \"strong\" | \"system\"",
     "ThemePanelDefaults": "{ preset: string; accent?: string; brandAccent?: { light: string; dark: string }; allowedPresets?: readonly string[]; mode?: ThemePreference; contrast?: ThemeContrast; }",
     "ThemePanelLocale": "\"en\" | \"uk\" | \"ru\"",
-    "ThemePanelText": "{ title: string; reset: string; exportTheme: string; mode: string; light: string; dark: string; system: string; contrast: string; contrastDefault: string; contrastStrong: string; contrastSystem: string; lightTheme: string; darkTheme: string; presets: string; accent: string; accentOwn: string; customAccent: string; customBackground: string; customForeground: string; hexLabel: string; clear: string; invalidHex: string; againstPage: string; againstText: string; againstBackground: string; refused: string; nearest: string; noNearest: string; use: string; preview: string; previewSample: string; previewButton: string; presetNames: Record<string, string>; accentNames: Record<string, string>; }",
+    "ThemePanelText": "{ title: string; reset: string; exportTheme: string; mode: string; light: string; dark: string; system: string; contrast: string; contrastDefault: string; contrastStrong: string; contrastSystem: string; lightTheme: string; darkTheme: string; presets: string; accent: string; accentOwn: string; customAccent: string; customBackground: string; customForeground: string; customColors: string; customNone: string; hexLabel: string; clear: string; invalidHex: string; againstPage: string; againstText: string; againstBackground: string; refused: string; nearest: string; noNearest: string; use: string; preview: string; previewSample: string; previewButton: string; presetNames: Record<string, string>; accentNames: Record<string, string>; }",
     "ThemePreference": "\"light\" | \"dark\" | \"system\"",
     "ThemeText": "{ label: string; light: string; dark: string; system: string; }",
     "Toast": "{ id: number; kind: ToastKind; message: string; count: number; actions: readonly ToastAction[]; }",
@@ -172,8 +174,10 @@
     "UiSession": "{ id: string; label: string; detail?: string | undefined; lastActive?: Date | string | number | null; current?: boolean; }",
     "UiTabItem": "{ id: string; label: string; icon?: string; badge?: string; badgeLabel?: string; title?: string; }",
     "UnsavedGuard": "{ dirty: ComputedRef<boolean>; confirming: Ref<boolean>; update: (value: boolean) => void; requestClose: () => void; discard: () => void; keepEditing: () => void; rebase: () => void; restoreDraft: <T = unknown>() => T | undefined; clearDraft: () => void; }",
-    "UseFieldRulesOptions": "{ id?: string | undefined; external?: (() => readonly string[]) | undefined; reset?: (() => void | Promise<void>) | undefined; validateOn?: MaybeRefOrGetter<string | undefined>; register?: boolean | undefined; }",
+    "UseFieldRulesOptions": "{ id?: string | undefined; external?: (() => readonly string[]) | undefined; blocking?: (() => readonly string[]) | undefined; reset?: (() => void | Promise<void>) | undefined; validateOn?: MaybeRefOrGetter<string | undefined>; register?: boolean | undefined; }",
     "UserAccess": "{ groups?: readonly string[] | undefined; permissions?: readonly string[] | undefined; }",
+    "UserMenuGroup": "{ id?: string | undefined; label?: string | undefined; items: readonly UserMenuLink[]; }",
+    "UserMenuLink": "{ id?: string | undefined; label: string; href?: string | undefined; external?: boolean | undefined; onClick?: (() => void) | undefined; }",
     "VersionDetail": "{ version: string; build?: string | undefined; date?: string | undefined; }",
     "ViewChange": "\"search\" | \"sort\" | \"filters\" | \"layout\" | \"refresh\"",
     "ViewMode": "BuiltinViewMode | (string & {})",
@@ -182,7 +186,7 @@
   "components": [
     {
       "name": "UiCollapsible",
-      "purpose": "A collapsible section by the org's `collapsibles` practice (WAI-ARIA APG disclosure): a real button with `aria-expanded` and `aria-controls`, and the region it controls. The body stays mounted while collapsed (typed values survive) unless `lazy`; a collapsed region is `inert`. `reveal` opens it when it turns true and never closes it. `headingLevel` wraps the button in an `h<n>` when the title is a heading. Inside a `UiAccordion`, `name` identifies the section and only one is open. `variant`: `plain` (default), `card` (bordered, tinted header) or `link` (a text-style trigger with a small chevron). `storagePrefix` overrides the key prefix of `persistKey`. Slots: `title` (scoped `open`), the default body, and `actions` (scoped `open`): buttons or links shown in the header row beside the trigger, outside the button and the heading, so they never toggle the section or become part of its name; with it, the heading and the actions sit in a `.ui-collapsible__bar` flex row. Without `actions` the markup is unchanged.",
+      "purpose": "A collapsible section by the org's `collapsibles` practice (WAI-ARIA APG disclosure): a real button with `aria-expanded` and `aria-controls`, and the region it controls. The body stays mounted while collapsed (typed values survive) unless `lazy`; a collapsed region is `inert`. `reveal` opens it when it turns true and never closes it. `headingLevel` wraps the button in an `h<n>` when the title is a heading. Inside a `UiAccordion`, `name` identifies the section and only one is open. `variant`: `plain` (default) for a section of a page or a row of a group, `card` for a section that stands alone among other content (bordered, tinted header), `link` for a small extra inside a text or a form (a text-style trigger). Two or more sections in a row go in a `UiCollapsibleGroup`. `storagePrefix` overrides the key prefix of `persistKey`. Slots: `title` (scoped `open`), the default body, and `actions` (scoped `open`): buttons or links shown in the header row beside the trigger, outside the button and the heading, so they never toggle the section or become part of its name; with it, the heading and the actions sit in a `.ui-collapsible__bar` flex row. Without `actions` the markup is unchanged.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -246,7 +250,7 @@
     },
     {
       "name": "UiAccordion",
-      "purpose": "Exclusive accordion (the org's `collapsibles` practice, \"One or many\"): at most one `UiCollapsible` with a `name` is open. `v-model` is the open name or `null`. Independent sections do not use it.",
+      "purpose": "Exclusive accordion (the org's `collapsibles` practice, \"One or many\"): at most one `UiCollapsible` with a `name` is open. `v-model` is the open name or `null`. Sections that open independently go in `UiCollapsibleGroup`, which looks the same.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -260,6 +264,17 @@
       "emits": [
         "update:modelValue"
       ],
+      "slots": [
+        "default"
+      ]
+    },
+    {
+      "name": "UiCollapsibleGroup",
+      "purpose": "Sections shown as one list: one frame, a line between the rows, any number of them open (the org's `collapsibles` practice). Its children are `UiCollapsible` rows, a component that is one (`UiThemePanel` with `collapsible`), or other content, which gets the rows' padding; put a `<fieldset>` in a `<div>`, because its legend would cut the line. It adds no role and no state: each section keeps its own. `UiAccordion` has the same look and keeps one section open.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [],
+      "emits": [],
       "slots": [
         "default"
       ]
@@ -724,7 +739,7 @@
     },
     {
       "name": "UiPageHeader",
-      "purpose": "The top of a page: breadcrumbs, the `h1` title, a subtitle, an `actions` slot and per-route help. `crumbs` render as an ordered list in a labelled `<nav>`; the last one is the current page (`aria-current=\"page\"`, never a link). Router-agnostic: a plain link emits `navigate` for a normal click, or the `link` slot (scoped `crumb`, `href`) swaps in the router's own link. `help` adds a button (`aria-expanded`, `aria-controls`) that toggles a panel with a summary and an optional docs link; with `helpKey` a closed panel stays closed on the next visit. The title is the page's only `h1`; set the tab title with `usePageTitle`. The `icon` slot puts a decorative icon (hidden from assistive tech) before the title.",
+      "purpose": "The top of a page: breadcrumbs, the `h1` title, a subtitle, an `actions` slot and per-route help. `crumbs` render as an ordered list in a labelled `<nav>`; the last one is the current page (`aria-current=\"page\"`, never a link). Router-agnostic: a plain link emits `navigate` for a normal click, or the `link` slot (scoped `crumb`, `href`) swaps in the router's own link. `help` adds a button (`aria-expanded`, `aria-controls`) that toggles a panel with a summary and an optional docs link; with `helpKey` a closed panel stays closed on the next visit. The title is the page's only `h1`; set the tab title with `usePageTitle`. The `icon` slot puts a decorative icon (hidden from assistive tech) before the title and the `meta` slot a quiet line under the subtitle (a state badge, a date). `action` is the page's one main action, drawn as the primary button before the `actions` slot: with `to` a link that emits `navigate`, else a button that emits `action`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -743,6 +758,12 @@
         {
           "name": "crumbs",
           "type": "readonly PageCrumb[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "action",
+          "type": "PageAction | undefined",
           "default": "",
           "required": false
         },
@@ -760,17 +781,19 @@
         }
       ],
       "emits": [
-        "navigate"
+        "navigate",
+        "action"
       ],
       "slots": [
         "link",
         "icon",
+        "meta",
         "actions"
       ]
     },
     {
       "name": "UiPageList",
-      "purpose": "A list page: `UiPageHeader`, a `toolbar` slot (search, filters, saved views: `UiListToolbar` fits) and the list in the default slot, which shows only when `status` is `ready`. `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it \"Start by adding {name}.\"; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry (`retry` event). Replace a state with the slot of the same name. Layout and states only: the list engine (`useList`, `UiListView`) and the data stay in the app. Slots: `actions`, `footer`, `link`, `toolbar`, `loading`, `empty`, `error`.",
+      "purpose": "A list page. Give it the `list` of `useList` and it renders the whole page: `UiPageHeader`, `UiListToolbar`, a `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `add-label` puts that button into the empty state (`add`; the header's `action` then steps back, so there is one main action), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button stays); `compact` folds the toolbar's views and layout groups into one \"View\" menu, and `search-submit` switches the search box to Enter/button submit instead of debounced typing. A replacement slot that renders nothing shows the default again, so switch a part off with these props. Replace a part with its slot: `header`, `before-toolbar` (between header and toolbar), `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all the rows and states), `paging` ({ list }), `after-list` (under the list in every state); or one piece of the rows: `cell`, `cell-<key>`, `card`, `row-actions` ({ row }, replaces the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`, `forbidden`. `actions` holds the page's own buttons beside the title; `link` and `footer` work as on the other templates. Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it \"Start by adding {name}.\"; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry. A `status` given together with `list` wins over the list's own states until it is `ready` (a page that first waits for something else).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -793,6 +816,12 @@
           "required": false
         },
         {
+          "name": "action",
+          "type": "PageAction | undefined",
+          "default": "",
+          "required": false
+        },
+        {
           "name": "help",
           "type": "PageHelp | undefined",
           "default": "",
@@ -805,10 +834,16 @@
           "required": false
         },
         {
-          "name": "status",
-          "type": "Exclude<PageDetailStatus, \"gone\">",
+          "name": "list",
+          "type": "List<R> | undefined",
           "default": "",
-          "required": true
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "Exclude<PageDetailStatus, \"gone\"> | undefined",
+          "default": "",
+          "required": false
         },
         {
           "name": "error",
@@ -821,20 +856,80 @@
           "type": "string | undefined",
           "default": "",
           "required": false
+        },
+        {
+          "name": "add-label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "confirm",
+          "type": "Confirm | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "no-toolbar",
+          "type": "boolean | undefined",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "no-paging",
+          "type": "boolean | undefined",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "compact",
+          "type": "boolean | undefined",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "search-submit",
+          "type": "boolean | undefined",
+          "default": "false",
+          "required": false
         }
       ],
       "emits": [
         "navigate",
-        "retry"
+        "retry",
+        "action",
+        "add",
+        "rowClick",
+        "open"
       ],
       "slots": [
-        "slot",
-        "default"
+        "header",
+        "before-toolbar",
+        "meta",
+        "actions",
+        "footer",
+        "link",
+        "loading",
+        "empty",
+        "error",
+        "forbidden",
+        "after-list",
+        "toolbar",
+        "refresh",
+        "default",
+        "cell",
+        "card",
+        "expand",
+        "map",
+        "calendar",
+        "no-results",
+        "row-actions",
+        "paging"
       ]
     },
     {
       "name": "UiPageDetail",
-      "purpose": "A detail page: `UiPageHeader`, the record in the default slot and an optional `aside` slot beside it (below on a phone). Besides loading, empty and error it has `gone`: the record does not exist or was deleted (\"This {name} was not found.\"); replace it with the `gone` slot, e.g. a link back to the list. Layout and states only. Slots: `actions`, `footer`, `link`, `aside`, `loading`, `empty`, `error`, `gone`.",
+      "purpose": "A detail page: `UiPageHeader`, the record in the default slot and an optional `aside` slot beside it (below on a phone; build both from `UiPageBlock`, facts as a `<dl class=\"ui-page__facts\">`). Besides loading, empty and error it has `gone`: the record does not exist or was deleted (\"This {name} was not found.\"); replace it with the `gone` slot, e.g. a link back to the list. Layout and states only. Slots: `actions`, `meta`, `footer`, `link`, `aside`, `loading`, `empty`, `error`, `gone`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -853,6 +948,12 @@
         {
           "name": "crumbs",
           "type": "readonly PageCrumb[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "action",
+          "type": "PageAction | undefined",
           "default": "",
           "required": false
         },
@@ -889,17 +990,17 @@
       ],
       "emits": [
         "navigate",
-        "retry"
+        "retry",
+        "action"
       ],
       "slots": [
-        "slot",
         "default",
         "aside"
       ]
     },
     {
       "name": "UiPageForm",
-      "purpose": "A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar (`actions-bar` slot, scoped `busy`) that stays in view on a long form. Enter in a field emits `submit` (the form is not sent to the server). While `busy` the fields are disabled and the form is `aria-busy`; the bar's buttons are yours to disable from the slot's `busy`. The header's own `actions` slot is separate. Pair it with `useUnsavedGuard`. Layout and states only. Slots: `actions`, `footer`, `link`, `actions-bar`, `loading`, `empty`, `error`, `gone`.",
+      "purpose": "A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar with Save and Cancel (labels from `uiPageConfigKey`, or `save-label` and `cancel-label` for a form that says something else, such as \"Create account\"; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules` of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets the focus; else `submit` (the form is not sent to the server). A field's `error` from the server does not hold the next submit back. While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving (or `saving-label`). Ctrl+Enter / Cmd+Enter submits from any field inside the form. `novalidate` disables native HTML validation and `form-label` sets the form's accessible name. `save-error` (when not empty) is shown as an alert over the bar. Group the fields in `UiPageBlock`; a `<div class=\"ui-page__pair\">` puts two short ones side by side. The form is at most `--ui-page-form-width` (48rem) wide. Unsaved changes: pass `model` (the values the form edits; passing the prop switches the guard on, so it may still be `undefined` while a query loads) and the page asks before a route change, a tab close or Cancel while they differ, in every `status`. The clean state is taken when the model first arrives, when `status` turns `ready` (unless the page left `ready` with unsaved edits), after `cancel` is handled and when a save ends (`busy` back to false with no `save-error` and no invalid field), so a page may leave right after that. A save without `busy` calls `saved()` (exposed). The question is `DiscardDialog`, which needs Vuetify: without it fill the `discard` slot ({ guard }). Replace the buttons with `save` ({ busy }), `cancel` ({ busy, cancel }) or the whole bar with `actions-bar` ({ busy }). The header's own `actions` slot is separate. Other slots: `footer`, `link`, `loading`, `empty`, `error`, `forbidden`, `gone`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -918,6 +1019,12 @@
         {
           "name": "crumbs",
           "type": "readonly PageCrumb[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "action",
+          "type": "PageAction | undefined",
           "default": "",
           "required": false
         },
@@ -941,7 +1048,7 @@
         },
         {
           "name": "busy",
-          "type": "boolean",
+          "type": "boolean | undefined",
           "default": "false",
           "required": false
         },
@@ -956,22 +1063,74 @@
           "type": "string | undefined",
           "default": "",
           "required": false
+        },
+        {
+          "name": "save-error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "model",
+          "type": "unknown",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "no-cancel",
+          "type": "boolean | undefined",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "save-label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "saving-label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "cancel-label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "novalidate",
+          "type": "boolean | undefined",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "form-label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
         }
       ],
       "emits": [
         "navigate",
         "retry",
-        "submit"
+        "action",
+        "submit",
+        "cancel"
       ],
       "slots": [
-        "slot",
         "default",
-        "actions-bar"
+        "actions-bar",
+        "cancel",
+        "save",
+        "discard"
       ]
     },
     {
       "name": "UiPageDashboard",
-      "purpose": "A dashboard page: `UiPageHeader` and a responsive grid for the widgets in the default slot (one column on a phone, as many 16 rem columns as fit above it; `UiListWidget` or any card fits). With no widgets `status=\"empty\"` says so. Layout and states only. Slots: `actions`, `footer`, `link`, `loading`, `empty`, `error`.",
+      "purpose": "A home or overview page: `UiPageHeader` and a responsive grid for the widgets in the default slot (one column on a phone, as many 16 rem columns as fit above it; `UiStatCard`, `UiPageBlock`, `UiListWidget` or any card fits). `hero` makes it a home page: the header becomes a tinted first screen with a large title, the main `action` under it and the `highlight` slot beside it (what to carry on with). With no widgets `status=\"empty\"` says so. Layout and states only. Slots: `actions`, `meta`, `highlight`, `footer`, `link`, `loading`, `empty`, `error`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -990,6 +1149,12 @@
         {
           "name": "crumbs",
           "type": "readonly PageCrumb[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "action",
+          "type": "PageAction | undefined",
           "default": "",
           "required": false
         },
@@ -1022,14 +1187,156 @@
           "type": "string | undefined",
           "default": "",
           "required": false
+        },
+        {
+          "name": "hero",
+          "type": "boolean | undefined",
+          "default": "false",
+          "required": false
         }
       ],
       "emits": [
         "navigate",
-        "retry"
+        "retry",
+        "action"
       ],
       "slots": [
-        "slot",
+        "default"
+      ]
+    },
+    {
+      "name": "UiPageReading",
+      "purpose": "A reading page (a lesson, a guide, an article): `UiPageHeader`, the text of the default slot at a readable measure (class `ui-prose` styles its headings, lists, quotes, code and tables; `<div class=\"ui-prose__note\">` is a tip), the list of its `sections` and the way on. `sections` names the headings by their `id`: the list stays beside the text on a wide screen and folds into \"On this page\" above it on a narrow one; a click moves the focus to the heading. `next` is the page's main action at the end of the text and `previous` the quiet one; both emit `navigate`, as the crumbs do. The same look without Vue: `static/pages.css`. Layout and states only. Slots: `actions`, `meta` (reading time, date), `after` (between the text and the links), `footer`, `link`, `loading`, `empty`, `error`, `forbidden`, `gone`.",
+      "useInsteadOf": [
+        "a hand-built article page with its own measure, contents list and previous/next links."
+      ],
+      "neverCombineWith": [
+        "the header's `action` and `next` on the same page: one main action."
+      ],
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "subtitle",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "crumbs",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "action",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "help",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "help-key",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "PageDetailStatus",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "sections",
+          "type": "readonly PageSection[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "previous",
+          "type": "PageCrumb | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "next",
+          "type": "PageCrumb | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "navigate",
+        "retry",
+        "action"
+      ],
+      "slots": [
+        "default",
+        "after"
+      ]
+    },
+    {
+      "name": "UiPageBlock",
+      "purpose": "One titled card of a page template: a heading, an optional `description`, an optional `more` link (\"All jobs\", emits `navigate`) and the content. In the grid of `UiPageDashboard`, `:span=\"2\"` takes two columns on a wide screen and `span=\"row\"` the whole row. Two layouts for its content come with it as classes: `<ul class=\"ui-page__rows\">` with `ui-page__row` links (`-row-text`, `-row-title`, `-row-note`, `-row-end`) runs edge to edge, and `<dl class=\"ui-page__facts\">` lists a record's facts, each pair in a `<div>`. The heading is an `h2` that labels the section. Slots: default and `head` (beside the title: a badge, a small button).",
+      "useInsteadOf": [
+        "a hand-built card with its own padding, border and heading size."
+      ],
+      "neverCombineWith": [
+        "another card inside it; for a setting that saves itself use `UiSettingsCard`, for one figure `UiStatCard`."
+      ],
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "more",
+          "type": "PageCrumb | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "span",
+          "type": "2 | \"row\" | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "navigate"
+      ],
+      "slots": [
+        "head",
         "default"
       ]
     },
@@ -1058,6 +1365,12 @@
         {
           "name": "crumbs",
           "type": "readonly PageCrumb[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "action",
+          "type": "PageAction | undefined",
           "default": "",
           "required": false
         },
@@ -1107,11 +1420,11 @@
       "emits": [
         "navigate",
         "retry",
+        "action",
         "save",
         "discard"
       ],
       "slots": [
-        "slot",
         "`section-${section.id}`"
       ]
     },
@@ -1208,7 +1521,7 @@
     },
     {
       "name": "UiAppearancePanel",
-      "purpose": "The \"Appearance\" panel: `UiThemePanel` (mode, contrast, per-scheme colours) with Font and Font size after the contrast, and a collapsed \"Advanced settings\" section with the Accessibility toggles (reduce motion, the app's right-click menus, simpler views for screen readers) and the `advanced` slot for an app's own controls. The theme choice is `v-model`, the rest `v-model:appearance`, remembered under `ui.appearance.v1` and painted on `<html>` (or `root`); Reset returns both. `fonts` limits the fonts offered. The other props are `UiThemePanel`'s; `asyncStorage` and `extensionStorage` keep the theme only. Without the panel, `watchStoredAppearance` keeps a page on the choice.",
+      "purpose": "The \"Appearance\" panel: `UiThemePanel` (mode, contrast, per-scheme colours) with Font and Font size after the contrast, and a collapsed \"Advanced settings\" section with the Accessibility toggles (reduce motion, the app's right-click menus, simpler views for screen readers) and the `advanced` slot for an app's own controls. The theme choice is `v-model`, the rest `v-model:appearance`, remembered under `ui.appearance.v1` and painted on `<html>` (or `root`); Reset returns both. `fonts` limits the fonts offered. The other props are `UiThemePanel`'s (`compact` and `collapsible` too); `asyncStorage` and `extensionStorage` keep the theme only. Without the panel, `watchStoredAppearance` keeps a page on the choice.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1279,6 +1592,18 @@
           "required": false
         },
         {
+          "name": "compact",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
           "name": "model-value",
           "type": "any",
           "default": "",
@@ -1304,7 +1629,7 @@
     },
     {
       "name": "UiThemePanel",
-      "purpose": "The \"Theme and colors\" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional `basics` slot after the contrast (`UiAppearancePanel` puts the font there); an optional `preview` slot; Reset to the brand default. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings. In a browser extension pass `extensionStorage` (`chrome.storage.local`): the choice is then also kept there, read from it when the panel opens and followed when another window changes it. `exportable` adds an \"Export theme\" button that saves the choice and its colour variables as a JSON file and emits `export` with the text. Without the panel, `watchStoredPanelValue` keeps a page on the choice, and `static/theme-init.js` paints it first under a strict CSP.",
+      "purpose": "The \"Theme and colors\" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional `basics` slot after the contrast (`UiAppearancePanel` puts the font there); an optional `preview` slot; Reset to the brand default. `compact` is the short form for a dialog or a settings tab: mode and contrast stay in view, the scheme in use comes first, and both schemes, their custom colours and the preview are closed sections that name the current choice. `collapsible` makes the whole panel one closed row that names the mode and the preset in use, open or closed as it was left in this tab. In both forms Reset stands at the end, and only while something differs from the default; `changed` tells it that choices kept beside the panel do. The panel has no ground of its own: it sits on its container's, unless `--ui-theme-panel-bg` gives it one. `defaults` is a plain object an app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*` variables on `<html>`, or on `root`) as it changes. `apply` off leaves the page alone and shows only the preview. Texts: `locale` picks the built-in English, Ukrainian or Russian set; `text` or `uiThemeConfigKey.panelText` override single strings. In a browser extension pass `extensionStorage` (`chrome.storage.local`): the choice is then also kept there, read from it when the panel opens and followed when another window changes it. `exportable` adds an \"Export theme\" button that saves the choice and its colour variables as a JSON file and emits `export` with the text. Without the panel, `watchStoredPanelValue` keeps a page on the choice, and `static/theme-init.js` paints it first under a strict CSP.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1358,6 +1683,24 @@
         },
         {
           "name": "exportable",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "compact",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "changed",
           "type": "boolean",
           "default": "false",
           "required": false
@@ -1505,7 +1848,6 @@
       ],
       "slots": [
         "end",
-        "tab.id",
         "default"
       ]
     },
@@ -1726,7 +2068,7 @@
     },
     {
       "name": "UiBrand",
-      "purpose": "The app's brand mark for the header or the menu: the `logo` slot (an SVG or image, decorative), the `name`, and an optional `tagline` (a short line after the name, hidden visually when collapsed) and an optional `env` badge (\"staging\", \"dev\") that is text, not colour alone. `collapsed` shows the logo only (icon rail); the name and the environment stay for assistive tech. The `name` slot draws the name itself (a wordmark in the brand font); it keeps the same place and hiding. `busy` wraps the logo in `UiLogoLoader`, so the mark itself tells the app is working. An app whose own mark already shows that sets `loader` to false: `busy` then only sets `aria-busy` on the lockup, and nothing is announced. `wordmark` is for a wide logo that already spells the name (a white-label mark): only the logo shows, `logoSize` high and never wider than `--ui-brand-wordmark-max` (12rem); the name and tagline stay as the text alternative for assistive tech, the environment badge stays visible. A collapsed wordmark is scaled into the 2rem square of the icon rail. While busy a wordmark pulses instead of getting the loader's ring, and the busy text is announced. Wrap it in your own link to the home page. The logo is decorative unless `logoLabel` names what it shows (a status mark): then it is an image with that name. `stacked` puts the tagline under the name. An app whose mark animates on its own sets `loader` to false.",
+      "purpose": "The app's brand mark for the header or the menu: the `logo` slot (an SVG or image, decorative), the `name`, and an optional `tagline` (a short line after the name, hidden visually when collapsed) and an optional `env` badge (\"staging\", \"dev\") that is text, not colour alone. `collapsed` shows the logo only (icon rail); the name and the environment stay for assistive tech. The `name` slot draws the name itself (a wordmark in the brand font); it keeps the same place and hiding. `busy` wraps the logo in `UiLogoLoader`, so the mark itself tells the app is working. An app whose own mark already shows that sets `loader` to false: `busy` then only sets `aria-busy` on the lockup, and nothing is announced. `wordmark` is for a wide logo that already spells the name (a white-label mark): only the logo shows, `logoSize` high and never wider than `--ui-brand-wordmark-max` (12rem); the name and tagline stay as the text alternative for assistive tech, the environment badge stays visible. A collapsed wordmark is scaled into the 2rem square of the icon rail. While busy a wordmark pulses instead of getting the loader's ring, and the busy text is announced. Wrap it in your own link to the home page. Without a `logo` slot it draws the app's Brandforge mark (the lockup for `wordmark`), provided once with `uiBrandKitKey`; a dark file, where the kit has one, is shown in the dark theme (`data-theme` on `<html>`, else the system's). A lockup without a dark file gives way to the mark there. The logo is decorative unless `logoLabel` names what it shows (a status mark): then it is an image with that name. `stacked` puts the tagline under the name. An app whose mark animates on its own sets `loader` to false.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1917,7 +2259,7 @@
     },
     {
       "name": "UiUserMenu",
-      "purpose": "The account menu of the app bar: an avatar button (the image `avatarUrl`, else the initials of `name`) that opens a panel with the account (`name`, `role`, `email`, the `account` slot for links), the theme (`v-model:theme`, hide it with `:theme-switch=\"false\"`), the language (`v-model:locale`, shown when `locales` is given), the build versions (`page`, `server`, `api`: any given), the update prompt and Sign out (emits `sign-out`; the app signs out). A dot on the avatar and the words \"Update available\" in the button's name show `updateAvailable`; Reload emits `reload`. The panel is a disclosure (aria-expanded, a labelled dialog region), not an ARIA menu: it holds form controls. Esc and a click outside close it and Esc returns focus to the button. On a phone it spans the width; it never goes off-screen. Style it with `--ui-usermenu-width` (panel width), `--ui-usermenu-avatar` (button size) and `--ui-usermenu-dot` (dot colour). Slots: `account` (above the settings), `footer` (below Sign out). Panel order: identity (avatar, name, role, email), the access summary (`access`: group chips and an \"N permissions\" disclosure), the `account` slot, preferences (theme, language), Help (Keyboard shortcuts, About and version, Report a problem: a row shows only when its event has a handler, `@shortcuts`, `@about`, `@report`; `shortcutsKeys` is the hint next to the first), the build versions, the update prompt and Sign out. `showSignOut=\"false\"` leaves Sign out out (an app with no session). `showName` also shows the name next to the avatar in the bar (a long name is cut with an ellipsis; the button's accessible name is the same). `placement=\"menu\"` is for the foot of the menu (`UiAppShell` `userPlacement=\"menu\"`): the button also shows the name (not when `compact`) and the panel opens upward. Texts come from `uiShellConfigKey`.",
+      "purpose": "The account menu of the app bar: an avatar button (the image `avatarUrl`, else the initials of `name`) that opens a panel with the account (`name`, `role`, `email`, the `account` slot for links), the theme (`v-model:theme`, hide it with `:theme-switch=\"false\"`), the language (`v-model:locale`, shown when `locales` is given), the build versions (`page`, `server`, `api`: any given), the update prompt and Sign out (emits `sign-out`; the app signs out). A dot on the avatar and the words \"Update available\" in the button's name show `updateAvailable`; Reload emits `reload`. The panel is a disclosure (aria-expanded, a labelled dialog region), not an ARIA menu: it holds form controls. Esc and a click outside close it and Esc returns focus to the button. On a phone it spans the width; it never goes off-screen. Style it with `--ui-usermenu-width` (panel width), `--ui-usermenu-avatar` (button size) and `--ui-usermenu-dot` (dot colour). Slots: `account` (above the settings), `footer` (below Sign out). Panel order: identity (avatar, name, role, email), the access summary (`access`: group chips and an \"N permissions\" disclosure), the `account` slot, divided link groups (`groups`: each non-empty group sits behind a divider and stays inside the disclosure, never an ARIA menu), preferences (theme, language), Help (Keyboard shortcuts, About and version, Report a problem: a row shows only when its event has a handler, `@shortcuts`, `@about`, `@report`; `shortcutsKeys` is the hint next to the first), the build versions, the update prompt and Sign out. `showSignOut=\"false\"` leaves Sign out out (an app with no session). `showName` also shows the name next to the avatar in the bar (a long name is cut with an ellipsis; the button's accessible name is the same). `placement=\"menu\"` is for the foot of the menu (`UiAppShell` `userPlacement=\"menu\"`): the button also shows the name (not when `compact`) and the panel opens upward. Texts come from `uiShellConfigKey`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -2002,6 +2344,12 @@
         {
           "name": "access",
           "type": "UserAccess | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "groups",
+          "type": "readonly UserMenuGroup[] | undefined",
           "default": "",
           "required": false
         },
@@ -2255,6 +2603,98 @@
         "update:modelValue"
       ],
       "slots": []
+    },
+    {
+      "name": "UiCheckboxField",
+      "purpose": "A yes/no choice as a native checkbox, or as a switch (`variant=\"switch\"`, the same input with `role=\"switch\"`: use it for a setting that applies at once, a checkbox for a choice that is sent with a form). The label is always there and is part of the 44 px target; `hideLabel` hides it from sight only, and the `label` slot takes rich text (a link to the terms). `v-model` is a boolean, or, with `value`, a list that the value joins and leaves (several ticks, one model). `indeterminate` shows the mixed state of a \"select all\" box (checkbox only). `hint`, `error`/`errors`, `invalid`, `help`, `rules` and `validateOn` work as on the text fields: inside a `<v-form>` the field registers with it, so `validate()`, `reset()` and `focusFirstError` work; without Vuetify it needs nothing. Other attributes (`name`, `required`, `disabled`, `readonly`, `aria-label`, `data-testid`) go to the `<input>`; `class` and `style` to the root. A `readonly` box stays focusable and ignores presses. The box shows the model: a parent that refuses a change (a save that failed) sees the box go back. Look: `--ui-check-color` (then `--ui-primary`), `--ui-field-height`, `--ui-field-error`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "variant",
+          "type": "\"checkbox\" | \"switch\"",
+          "default": "\"checkbox\"",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string | number | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "indeterminate",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "hint",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "help",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "errors",
+          "type": "string[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "rules",
+          "type": "readonly UiFieldRule<boolean | readonly (string | number)[]>[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "validate-on",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "hide-label",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "any",
+          "default": "",
+          "required": true
+        }
+      ],
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": [
+        "label"
+      ]
     },
     {
       "name": "UiQuantityField",
@@ -4390,7 +4830,7 @@
     },
     {
       "name": "UiCommandPalette",
-      "purpose": "A command palette: a dialog (`v-model` is open) with a search field and the matching `commands` (a combobox over a listbox: type to filter by every word, Arrow Up/Down, Home/End move, Enter runs, Esc closes). The palette closes first, then runs the command, so a command may open another dialog. A match is exact, by label, group and `keywords`, or fuzzy (letters in order); a command whose `when` returns false is hidden. With an empty search the recent commands come first under a heading, then the rest under their `group` headings; a search shows one ranked list. The count of matches is announced. Bind it to Ctrl/Cmd+K with `useShortcuts`; pass the registry's `shortcuts` as `commands` to make every shortcut searchable. Texts come from `uiShellConfigKey`, the title and placeholder from the props. The `footer` slot sits under the list (key hints, a link).",
+      "purpose": "A command palette: a dialog (`v-model` is open) with a search field and the matching `commands` (a combobox over a listbox: type to filter by every word, Arrow Up/Down, Home/End move, Enter runs, Esc closes). The palette closes first, then runs the command, so a command may open another dialog. A match is exact, by label, group and `keywords`, or fuzzy (letters in order); a command whose `when` returns false is hidden. With an empty search the recent commands come first under a heading, then the rest under their `group` headings; a search shows one ranked list. The count of matches is announced. Bind it to Ctrl/Cmd+K with `useShortcuts`; pass the registry's `shortcuts` as `commands` to make every shortcut searchable. Texts come from `uiShellConfigKey`, the title and placeholder from the props. The `footer` slot sits under the list (key hints, a link). For matches the app has to fetch (records, a server search), either pass an async `provider(query, signal)` (aborted when superseded or closed; stale answers are dropped and `text.busy` is announced while pending) or listen to `query` (on open and on every change) and pass them as `results` with `searching`. Both are shown unfiltered after the local matches and only while there is a query; duplicate ids are left out. Commands with `kind` show a short kind label.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -4419,6 +4859,24 @@
           "required": false
         },
         {
+          "name": "provider",
+          "type": "CommandProvider | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "results",
+          "type": "readonly Command[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "searching",
+          "type": "boolean | undefined",
+          "default": "false",
+          "required": false
+        },
+        {
           "name": "model-value",
           "type": "boolean",
           "default": "false",
@@ -4426,6 +4884,7 @@
         }
       ],
       "emits": [
+        "query",
         "update:modelValue"
       ],
       "slots": [
@@ -4828,7 +5287,7 @@
     },
     {
       "name": "DialogTitle",
-      "purpose": "The title bar of a `MovableDialog`: drag it to move the dialog, double-click it or use the button to expand it to full screen. `icon` shows a decorative icon before the text (`iconColor` tints it); the text labels the dialog (`aria-labelledby`). `subtitle` shows a second line; `unsaved` shows the \"Unsaved changes\" badge; `onClose` adds the close button (a dialog with its own Cancel can leave it out). Outside a `MovableDialog` it is a plain title. Texts and icons come from `uiDialogConfigKey` (English and mdi class names by default).",
+      "purpose": "The title bar of a `MovableDialog`: drag it to move the dialog, double-click it or use the button to expand it to full screen. `icon` shows a decorative icon before the text (`iconColor` tints it); the text labels the dialog (`aria-labelledby`). `subtitle` shows a second line; `unsaved` shows the \"Unsaved changes\" badge; `onClose` adds the close button (a dialog with its own Cancel can leave it out). Outside a `MovableDialog` it is a plain title. Texts and icons come from `uiDialogConfigKey`. `icon` is a meaning (`\"save\"`, see `UI_ICONS`), an SVG path or a name of the app's Vuetify icon set; the kit's own icons need no icon font.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -5655,14 +6114,26 @@
     },
     {
       "name": "UiBanner",
-      "purpose": "A notice with a tone (info, warning, error), an optional title, text in the default slot and an action in the `action` slot. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info is `role=\"status\"`, warning and error are `role=\"alert\"`. The Dismiss text comes from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a banner that appears later is announced (some screen readers skip a region inserted with its text).",
+      "purpose": "A notice with a tone (info, success, warning, error), the icon of that tone, an optional title, text in the default slot and an action in the `action` slot. `icon` swaps the icon (a meaning or an SVG path), `icon=\"none\"` drops it, the `icon` slot draws your own. `retry` adds a \"Try again\" button that emits `retry`; the banner stays. With `dismissible` it shows a Dismiss button; with `persistKey` the dismissal is remembered in localStorage (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again. `expires` (an ISO date) hides it from that moment on. Info and success are `role=\"status\"`, warning and error are `role=\"alert\"`. The button texts come from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a banner that appears later is announced (some screen readers skip a region inserted with its text).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
         {
           "name": "tone",
-          "type": "\"info\" | \"warning\" | \"error\"",
+          "type": "\"info\" | \"success\" | \"warning\" | \"error\"",
           "default": "\"info\"",
+          "required": false
+        },
+        {
+          "name": "icon",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "retry",
+          "type": "boolean",
+          "default": "false",
           "required": false
         },
         {
@@ -5703,9 +6174,11 @@
         }
       ],
       "emits": [
-        "dismiss"
+        "dismiss",
+        "retry"
       ],
       "slots": [
+        "icon",
         "default",
         "action"
       ]
@@ -5749,7 +6222,7 @@
     },
     {
       "name": "UiRefreshButton",
-      "purpose": "A screen's \"Refresh\" button with an auto-refresh choice beside it (off, every minute, 10 minutes, hour). `storageKey` names the screen: the choice is remembered per screen in this browser. `loading` sets `aria-busy`, disables the button and pauses the timer, so requests never stack. The select is a native one: keyboard and phone pickers for free. `updatedAt` (a date, timestamp or ISO string) adds \"Updated 5 minutes ago\" in a `<time>` whose `title` is the full date and time; it ages by itself. `refreshOnVisible` refreshes once when a hidden tab is shown again; `storageName` is the whole localStorage key of the choice. `v-model` is the interval in seconds (0 is off): with it the component only shows and changes the value, and the app does the polling (`useList`'s `autoRefresh` ref, which is part of a saved view, or `useAutoRefresh`); without it the component polls itself and remembers the choice. A refresh the user starts is announced politely as \"Updated 12:41\" (never on a timer tick). The `icon` slot puts an icon before the label; with `compact` the label becomes the button's `aria-label` and `title` and only the icon shows (the icon slot is then needed, and the 44 px target stays).",
+      "purpose": "A screen's \"Refresh\" button with an auto-refresh choice beside it (off, every minute, 10 minutes, hour). `storageKey` names the screen: the choice is remembered per screen in this browser. `loading` sets `aria-busy`, disables the button and pauses the timer, so requests never stack. The select is a native one: keyboard and phone pickers for free. `updatedAt` (a date, timestamp or ISO string) adds \"Updated 5 minutes ago\" in a `<time>` whose `title` is the full date and time; it ages by itself. `refreshOnVisible` refreshes once when a hidden tab is shown again; `storageName` is the whole localStorage key of the choice. `v-model` is the interval in seconds (0 is off): with it the component only shows and changes the value, and the app does the polling (`useList`'s `autoRefresh` ref, which is part of a saved view, or `useAutoRefresh`); without it the component polls itself and remembers the choice. A refresh the user starts is announced politely as \"Updated 12:41\" (never on a timer tick). The refresh icon stands before the label (the `icon` slot replaces it); with `compact` the label becomes the button's `aria-label` and `title` and only the icon shows (the 44 px target stays).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -5880,7 +6353,7 @@
     },
     {
       "name": "UiTooltip",
-      "purpose": "A short description of the control it wraps, in a small bubble (WCAG 1.4.13: dismissable, hoverable, persistent). It opens on hover and on focus (Tab), stays open while the pointer is on the bubble, and closes on Escape, on blur and when the pointer leaves. Escape is taken only while the bubble is open, so a closed tooltip never steals it from a parent dialog. The bubble is `role=\"tooltip\"` and its id goes into the `aria-describedby` of the trigger: the first focusable element in the default slot (the wrapper itself with `focusable`), so an icon-only button keeps its `aria-label` as the name and the tooltip is its description. The slot also gets `describedby` to bind by hand. Never put information only here: the bubble explains, the control carries the meaning. The text is the `text` prop or the `content` slot; `placement` is `bottom` (default), `top` or `end` (beside the trigger, so in a stacked list of icon buttons the bubble never covers the row above or below). The bubble is positioned over the page, so showing it never moves the layout; the fade is off under `prefers-reduced-motion`.",
+      "purpose": "A short description of the control it wraps, in a small bubble (WCAG 1.4.13: dismissable, hoverable, persistent). It opens on hover and on focus (Tab), stays open while the pointer is on the bubble, and closes on Escape, on blur and when the pointer leaves. Escape is taken only while the bubble is open, so a closed tooltip never steals it from a parent dialog. The bubble is `role=\"tooltip\"` and its id goes into the `aria-describedby` of the trigger: the first focusable element in the default slot (the wrapper itself with `focusable`), so an icon-only button keeps its `aria-label` as the name and the tooltip is its description. The slot also gets `describedby` to bind by hand. Never put information only here: the bubble explains, the control carries the meaning. The text is the `text` prop or the `content` slot; `placement` is `bottom` (default), `top` or `end` (beside the trigger, so in a stacked list of icon buttons the bubble never covers the row above or below). The bubble is positioned over the page, so showing it never moves the layout; where it would run past the side of the window it opens towards the other side; the fade is off under `prefers-reduced-motion`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -6097,6 +6570,12 @@
           "required": false
         },
         {
+          "name": "search-submit",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
           "name": "share",
           "type": "boolean",
           "default": "true",
@@ -6176,12 +6655,13 @@
         "add"
       ],
       "slots": [
-        "slotName",
         "`view-${view}`",
+        "`cell-${column.key}`",
         "cell",
         "actions",
         "expand",
         "card",
+        "`cell-${primaryColumn.key}`",
         "map",
         "calendar"
       ]
@@ -6824,7 +7304,7 @@
     },
     {
       "name": "UiRowActions",
-      "purpose": "One action on a list row. `tooltip` names the target (\"Edit profile X\"); it is the accessible name of the inline button. With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is an SVG path (24x24 viewBox) shown before the label.",
+      "purpose": "One action on a list row. `tooltip` is the hover text, and the accessible name only if it contains the label (WCAG 2.5.3). With `href` the action is a link that opens in a new tab when its address is on another origin (`run` is then optional). `icon` is a meaning (`\"edit\"`) or an SVG path (24x24 viewBox) shown before the label.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -7445,7 +7925,7 @@
     },
     {
       "name": "UiActionButton",
-      "purpose": "A button with an optional icon (an MDI path) and a text label (the default slot). It is busy, shows a spinner and cannot be clicked again while the promise that `onClick` returns is pending, or while `busy` says so (a form's submit button): a double click never starts the work twice. `variant` is `primary` (the theme accent fill) or `danger`. `hint` names the key that does the same (`Esc`) and sets `aria-keyshortcuts`. `focus()` is exposed. Other attributes go to the button.",
+      "purpose": "A button with an optional icon (a meaning such as `\"save\"`, or an SVG path) and a text label (the default slot). It is busy, shows a spinner and cannot be clicked again while the promise that `onClick` returns is pending, or while `busy` says so (a form's submit button): a double click never starts the work twice. `variant` is `primary` (the theme accent fill) or `danger`. `hint` names the key that does the same (`Esc`) and sets `aria-keyshortcuts`. `focus()` is exposed. Other attributes go to the button.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -7499,7 +7979,7 @@
     },
     {
       "name": "UiIconButton",
-      "purpose": "A button that shows only its icon, for an action repeated on every row of a list. `icon` is an MDI path (24 px viewBox). `name` is the accessible name (say which row: \"Delete pattern 3\"), `tip` the short words shown on hover and focus in a `UiTooltip` (its description, so the name is not read twice); `placement` is the tooltip's, `end` by default so in a stacked list the bubble never covers the next row's button. `variant=\"danger\"` marks a destructive action. The target is 44 px. Other attributes and listeners (`onClick`, `data-*`) go to the button itself.",
+      "purpose": "A button that shows only its icon, for an action repeated on every row of a list. `icon` is a meaning (`\"delete\"`) or an SVG path (24 px viewBox). `name` is the accessible name (say which row: \"Delete pattern 3\"), `tip` the short words shown on hover and focus in a `UiTooltip` (its description, so the name is not read twice); `placement` is the tooltip's, `end` by default so in a stacked list the bubble never covers the next row's button. `variant=\"danger\"` marks a destructive action. The target is 44 px. Other attributes and listeners (`onClick`, `data-*`) go to the button itself.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [

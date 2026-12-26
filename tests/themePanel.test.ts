@@ -1,5 +1,7 @@
 // UiThemePanel: per-scheme Light/Dark sections, mode & contrast, custom colour contrast refusal (AA & AAA 7:1),
 // preview slot, v1->v2 migration, asyncStorage sync, Reset, keyboard use, remembering and texts.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
@@ -17,6 +19,7 @@ beforeEach(() => {
   dark = false;
   moreContrast = false;
   localStorage.clear();
+  sessionStorage.clear();
   document.documentElement.removeAttribute("data-theme");
   document.documentElement.removeAttribute("data-contrast");
   document.documentElement.removeAttribute("style");
@@ -241,6 +244,105 @@ describe("UiThemePanel reset", () => {
     expect(radio(schemeSection(wrapper, "Light theme"), "Theme presets", "Brand light").element.checked).toBe(true);
     expect(html.getAttribute("data-theme")).toBe("light");
     expect(html.style.getPropertyValue("--ui-primary-text")).toBe("#1D4ED8");
+  });
+});
+
+describe("UiThemePanel compact", () => {
+  const compact = (props: Record<string, unknown> = {}) => panel({ compact: true, ...props });
+  const triggers = (wrapper: Wrapper) => wrapper.findAll(".ui-theme-panel__fold > .ui-collapsible__head > button");
+  const words = (wrapper: Wrapper) => triggers(wrapper).map((button) => button.text().replace(/\s+/g, " "));
+
+  it("keeps mode and contrast in view and closes the rest, each closed row naming its current choice", () => {
+    const wrapper = compact();
+    const open = wrapper.findAll("fieldset").filter((fieldset) => fieldset.element.closest("[inert]") === null);
+    expect(open.map((fieldset) => fieldset.find("legend").text())).toEqual(["Mode", "Contrast"]);
+    expect(words(wrapper)).toEqual(["Light theme Brand light, Blue", "Custom colors None", "Dark theme Brand dark", "Custom colors None", "Preview Light theme"]);
+    for (const trigger of triggers(wrapper)) expect(trigger.attributes("aria-expanded")).toBe("false");
+  });
+
+  it("names a chosen accent and custom colours in the closed rows", async () => {
+    const wrapper = compact();
+    await radio(wrapper, "Accent color", "Green").setValue(true);
+    expect(words(wrapper).slice(0, 2)).toEqual(["Light theme Brand light, Green", "Custom colors None"]);
+    await hex(wrapper, "Custom accent").setValue("#0B5FA5");
+    await hex(wrapper, "Custom background").setValue("#FFFFFF");
+    expect(words(wrapper).slice(0, 2)).toEqual(["Light theme Brand light, Custom colors", "Custom colors #0B5FA5, #FFFFFF"]);
+  });
+
+  it("puts the scheme in use first and keeps an open section open when the order changes", async () => {
+    const wrapper = compact();
+    await triggers(wrapper)[0]?.trigger("click");
+    await radio(wrapper, "Mode", "Dark").setValue(true);
+    expect(words(wrapper)[0]).toBe("Dark theme Brand dark");
+    expect(words(wrapper)[4]).toBe("Preview Dark theme");
+    expect(triggers(wrapper).map((trigger) => trigger.attributes("aria-expanded"))).toEqual(["false", "false", "true", "false", "false"]);
+  });
+
+  it("has no axe violations, closed and open", async () => {
+    const wrapper = compact();
+    expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+    for (const trigger of triggers(wrapper)) await trigger.trigger("click");
+    expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+  });
+});
+
+describe("UiThemePanel collapsible", () => {
+  const collapsible = (props: Record<string, unknown> = {}) => panel({ compact: true, collapsible: true, ...props });
+  const row = (wrapper: Wrapper) => wrapper.find("h2 > button");
+  const said = (wrapper: Wrapper) => row(wrapper).text().replace(/\s+/g, " ");
+
+  it("is one closed row in the named region that says the mode and the preset in use", async () => {
+    dark = true;
+    const wrapper = collapsible({ defaults: { ...defaults, mode: "system" } });
+    expect(said(wrapper)).toBe("Theme and colors System, Brand dark");
+    expect(row(wrapper).attributes("aria-expanded")).toBe("false");
+    expect(wrapper.find("section.ui-theme-panel").attributes("aria-label")).toBe("Theme and colors");
+    for (const control of wrapper.findAll("button, input").slice(1)) expect(control.element.closest("[inert]")).not.toBeNull();
+    await radio(wrapper, "Mode", "Light").setValue(true);
+    expect(said(wrapper)).toBe("Theme and colors Light, Brand light");
+  });
+
+  it("starts with the mode and the contrast once open, and stays as it was left in this tab", async () => {
+    const wrapper = collapsible();
+    await row(wrapper).trigger("click");
+    const open = wrapper.findAll("fieldset").filter((fieldset) => fieldset.element.closest("[inert]") === null);
+    expect(open.map((fieldset) => fieldset.find("legend").text())).toEqual(["Mode", "Contrast"]);
+    wrapper.unmount();
+    const again = collapsible();
+    expect(row(again).attributes("aria-expanded")).toBe("true");
+    await row(again).trigger("click");
+    again.unmount();
+    expect(row(collapsible()).attributes("aria-expanded")).toBe("false");
+  });
+
+  it("shows Reset last and only while something differs, and hands its focus to the mode", async () => {
+    const wrapper = collapsible();
+    const reset = () => wrapper.findAll("button").find((button) => button.text() === "Reset to brand default");
+    await row(wrapper).trigger("click");
+    expect(reset()).toBeUndefined();
+    await radio(wrapper, "Contrast", "Strong").setValue(true);
+    expect(wrapper.findAll("button").at(-1)?.element).toBe(reset()?.element);
+    await reset()?.trigger("click");
+    await nextTick();
+    expect(reset()).toBeUndefined();
+    expect(document.activeElement).toBe(radio(wrapper, "Mode", "Light").element);
+    // A choice the app keeps beside the panel counts too.
+    expect(collapsible({ changed: true }).find(".ui-theme-panel__actions").text()).toBe("Reset to brand default");
+  });
+
+  it("has no axe violations, closed and open", async () => {
+    const wrapper = collapsible();
+    expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+    await row(wrapper).trigger("click");
+    expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+  });
+});
+
+describe("UiThemePanel ground", () => {
+  it("sits on its container's ground and takes one of its own only from --ui-theme-panel-bg", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/theme/themePanel.css"), "utf8");
+    expect(css).toContain("--_bg: var(--ui-theme-panel-bg, transparent);");
+    expect(css).toContain("--_fg: var(--ui-panel-fg, currentColor);");
   });
 });
 

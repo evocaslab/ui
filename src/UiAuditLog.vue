@@ -117,7 +117,8 @@ const columnKey = (column: ListColumn<AuditEntry>): string => column.key;
         v-if="log.hasMore.value"
         type="button"
         class="ui-list__btn ui-audit__loadmore"
-        :aria-busy="log.loadingMore.value ? 'true' : undefined"
+        :aria-busy="log.loadingMore.value || log.reloading.value ? 'true' : undefined"
+        :aria-disabled="log.reloading.value ? 'true' : undefined"
         :disabled="log.loadingMore.value"
         @click="log.loadMore()"
       >

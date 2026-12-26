@@ -29,6 +29,10 @@ import { UiAccordion, UiCollapsible } from "@evocaslab/ui";
   `persist-key` (remembered per user toggle, never by `reveal`), `name` (inside `UiAccordion`); `v-model` is the
   open state; slots `title` (scoped `open`) and default.
 - `UiAccordion`: `v-model` is the open section's `name` or `null`.
+- `UiCollapsibleGroup`: the same list look (one frame, a line between the rows) for sections that open independently.
+- Which look: two or more sections in a row are plain rows in a `UiCollapsibleGroup`; `card` is one section alone among
+  other content or inside another section; `plain` alone is a part of the page under its heading; `link` is a small extra
+  inside a text or a form. Plain rows and cards do not stand side by side.
 - `useDisclosure`: the state and ARIA wiring alone, for a custom shell (a table row that expands).
 - Styles ship with the component (`collapsible.css`, class prefix `ui-collapsible`): 44 px trigger, visible focus,
   one height transition switched off by `prefers-reduced-motion`. Screen specs in a consumer click
@@ -192,12 +196,131 @@ app.provide(uiListConfigKey, { text: LIST_TEXT_UK });
 the second step to take a pending token; an API that wants the same login sent again with the code does not fit it.
 Such an app keeps its own sign-in and register forms. `UiChangePasswordForm` works without Vuetify.
 
+## Your brand: a Brandforge kit
+
+An app with a [Brandforge](https://github.com/evocaslab/brandforge) kit imports the kit's tokens, then one file of this
+library. The components take the kit's colours and fonts, light and dark, following the kit's own theme rules.
+
+With Vite, the plugin gives colours, fonts and logo in one import:
+
+```ts
+// vite.config.ts
+import { brandPlugin } from "@evocaslab/ui/vite";
+plugins: [vue(), brandPlugin()], // or brandPlugin({ dir: "../brand/generated" }), from the Vite root
+
+// main.ts, after the app's imports of tokens.css or base.css of this library
+import brand from "virtual:ui-brand";
+app.use(brand);
+```
+
+For TypeScript add `"@evocaslab/ui/vite/client"` to `compilerOptions.types`.
+
+Without Vite, import the two files, and give `UiBrand` the pictures so it draws the mark without a `logo` slot:
+
+```ts
+import "../brand/generated/tokens.css";
+import "@evocaslab/ui/brand.css"; // after it, and after tokens.css or base.css if the app imports them
+import { brandKit, uiBrandKitKey } from "@evocaslab/ui";
+
+app.provide(uiBrandKitKey, brandKit({ "mark.svg": markUrl }));
+```
+
+- **Roles the kit needs**: `paper`, `ink`, `primary`. Without `on-primary` the paper colour is the text on the primary. `surface`, `surface-sunken`, `muted` (or
+  `secondary`), `border-strong`, `primary-text`, `focus`, `danger`, `success` and `warning` are used when the kit has
+  them and derived otherwise (`error` stands in for `danger`). Fonts: running text takes `--font-body`, else the system's;
+  headings take `--font-display`, else `--font-sans`, which may ship one heavy weight only.
+- **Contrast**: a colour that reads well in a logo can fail as a button border or as text. Check the kit in a test; the
+  list names each failing pair with its ratio, and a colour it cannot read is a failure too:
+
+  ```ts
+  import { brandContrastProblems } from "@evocaslab/ui/testing";
+
+  expect(brandContrastProblems(read("brand/generated/tokens.css"), read("node_modules/@evocaslab/ui/src/brand.css"))).toEqual([]);
+  ```
+
+- **Change one thing**: set any `--ui-*` variable in the app's own CSS after the import (`:root:root` for the colour and
+  font roles, `:root` for the rest).
+- **With Vuetify**: this file colours the library's own components. Vuetify's (dialogs, buttons, auth cards, fields, bars)
+  read the Vuetify theme, so give it the kit too, and keep `data-theme` with Vuetify's theme: the kit's CSS and `UiBrand`
+  follow that attribute (else the system's), not Vuetify. Do not import `vuetify.css` as well.
+
+  ```ts
+  import { brandVuetifyThemes } from "@evocaslab/ui";
+  import tokens from "../brand/generated/tokens.json";
+
+  createVuetify({ theme: { themes: brandVuetifyThemes(tokens) } });
+
+  // In the root component:
+  const theme = useTheme();
+  watch(() => theme.global.current.value.dark, (dark) => (document.documentElement.dataset.theme = dark ? "dark" : "light"), { immediate: true });
+  ```
+
+- An app without a kit imports nothing new and looks as before.
+
+Why the mapping is a CSS file here and not a Brandforge export: the `--ui-*` names belong to this library and change
+with it, in one commit; `--color-<role>` and `--font-<family>` are Brandforge's documented output. An export would copy
+this library's names into the generator, where a rename breaks them silently until each app rebuilds its kit.
+
+## Find unfinished pages
+
+`plainElementProblems` reads a page in a real browser and returns what still looks unfinished. Call it on each route of
+the app's Playwright smoke test and log the count first; fail on the list once it is empty.
+
+```ts
+import { plainElementProblems } from "@evocaslab/ui/testing/plain-elements";
+
+const problems = await page.evaluate(plainElementProblems);
+console.log(`plain elements on ${page.url()}: ${String(problems.length)}`, problems);
+```
+
+| Rule | Named when |
+| --- | --- |
+| `plain-control` | a button, field, select or text area looks exactly like the browser's default (checkboxes and radio buttons are not looked at) |
+| `no-heading` | no visible `h1` |
+| `no-description` | no text under the `h1` that says what the page is for |
+| `many-headings` | a second `h1` outside a dialog; a page template brings its own, so the app's shell title is then not a heading |
+| `many-primary` | more than one main action on the page or in one dialog |
+| `hand-made` | a dialog, table, tab list, menu, tooltip, switch or alert that neither the kit nor Vuetify drew |
+
+A case that is meant to be so gets `data-ui-plain="why"` on the element or a box around it; an empty reason does not
+count.
+
+## Under Vuetify: one import
+
+A Vuetify app imports one file and drops its own `--ui-field-*`, `--ui-shell-*` and similar mappings:
+
+```ts
+import "@evocaslab/ui/vuetify.css";
+```
+
+The components then take the theme's colours, light and dark, themed subtrees and overlays included. To change one
+variable, set it on `.v-application` (a rule on `:root` alone does not reach elements that carry a theme). Fonts and
+radii stay as they were. An app uses this or `brand.css`: with both, the Vuetify theme wins for the colours, so put
+the kit's colours into the theme.
+
+## Icons by meaning
+
+The kit draws one icon per meaning as inline SVG (Material Design Icons paths), with no icon font or package: `save`,
+`delete`, `edit`, `add`, `refresh`, `search`, `settings`, `copy`, `close`, `back`, `download`, `upload`, `confirm`,
+`warning`, `info`, `success`, `error`, `help`, `fullscreen`, `fullscreenExit`, `security`, `report`, `bookmark`.
+
+```ts
+import { uiIconsKey } from "@evocaslab/ui";
+import { mdiTrashCanOutline } from "@mdi/js";
+
+app.provide(uiIconsKey, { delete: mdiTrashCanOutline, refresh: "" }); // swap one icon, hide another
+```
+
+An `icon` prop of a button or dialog takes a meaning (`icon="save"`), an SVG path or, on the Vuetify-based dialogs, a
+name of your icon set (`mdi-bell`). An explicit prop wins over the override. `uiDialogConfigKey`'s `icons` wins over
+`uiIconsKey` for the dialog title bar.
+
 ## Look: `--ui-*` variables
 
 No Vuetify dependency; fields, stat cards and load-section errors follow variables: `--ui-field-border`,
 `--ui-field-border-width`, `--ui-field-focus`, `--ui-field-radius`, `--ui-card-bg`, `--ui-card-border`,
 `--ui-card-shadow`, `--ui-alert-bg`, `--ui-alert-border`, `--ui-alert-fg`, `--ui-alert-radius`. Toggle chips (`UiSummaryChips`) read `--ui-chip-border` (a `border` shorthand),
-`--ui-chip-radius`, `--ui-chip-bg` and `--ui-chip-fg`; the `UiCollapsible` trigger reads `--ui-chip-radius` and `--ui-chip-bg`. Both beat a
+`--ui-chip-radius`, `--ui-chip-bg` and `--ui-chip-fg`; the `UiCollapsible` trigger reads `--ui-chip-radius` (at most `--ui-control-radius`) and `--ui-chip-bg`. Both beat a
 host's global `button` / `button:not(.v-btn)` rule by specificity, so a host sets these variables instead. The
 `UiTooltip` bubble reads `--ui-tooltip-bg` and `--ui-tooltip-fg` (default `Canvas` / `CanvasText`). Class `ui-material` on
 an ancestor sets a Vuetify-like preset (muted outline, blue focus, card shadow, tinted error box).
@@ -210,6 +333,9 @@ import { DiscardDialog, MovableDialog, DialogTitle, RouteAnnouncer, useUnsavedGu
 app.provide(uiDialogConfigKey, { text: { close: "Закрити" }, icons: { close: mdiClose }, storagePrefix: "app.dialog." });
 ```
 
+- `UiPageList :list` (a `useList` or `useClientList` list, so the app needs `vue-router`) is a whole list page;
+  `UiPageForm` is a form page with Save, Cancel and, with `model`, the unsaved-changes question (`DiscardDialog`, which
+  needs Vuetify, or the `discard` slot). See the `page-templates` demo page.
 - `RouteAnnouncer :path="route.path" :title="formattedTitle"` (empty title = not loaded yet).
 - `useUrlState(fromQuery, toQuery, resetKeys)` and `pageOffset` / `pageCount` for paged lists.
 - `MovableDialog name="…"` with `DialogTitle` inside; `useUnsavedGuard(open, () => form)` with `DiscardDialog :guard`.

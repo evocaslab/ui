@@ -10,13 +10,14 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | --- | --- | --- |
 | [UiCollapsible](#uicollapsible) | A disclosure section: a real button, the region it controls, optional heading, lazy body and memory. | `UiCollapsible` |
 | [UiAccordion](#uiaccordion) | An exclusive group of collapsibles: opening one closes the others; v-model is the open name. | `UiAccordion` |
+| [UiCollapsibleGroup](#uicollapsiblegroup) | Sections as one list: one frame, a line between the rows, any number open. | `UiCollapsibleGroup` |
 | [useDisclosure](#usedisclosure) | The state and ARIA wiring alone, for a custom shell such as a table row that expands. | `useDisclosure` |
 | [UiSlideDeck](#uislidedeck) | Slides one at a time with dots, keys and swipe gestures (drag, flick, tap zones, long press, sideways wheel), as an accessible carousel. | `UiSlideDeck` |
 | [UiNav, UiNavDrawer](#uinav-uinavdrawer) | The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string. | `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId` |
 | [UiAppShell, UiNavFooter](#uiappshell-uinavfooter) | One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens. | `UiAppShell`, `UiNavFooter` |
 | [UiTabBar](#uitabbar) | The bottom tab bar of a phone app: links with the current one marked, an optional raised centre action with its own name, 44 px targets and safe-area padding. UiAppShell shows it in its tabbar slot below its breakpoint. | `UiTabBar` |
 | [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle`, `PAGE_TEXT_UK` |
-| [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard` |
+| [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard) | Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageReading`, `UiPageBlock`, `UiPageSettings`, `UiSettingsCard` |
 | [UiThemeSwitch, useTheme](#uithemeswitch-usetheme) | Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script. | `UiThemeSwitch`, `useTheme`, `themeInitScript` |
 | [UiAppearancePanel](#uiappearancepanel) | The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts. | `UiAppearancePanel` |
 | [UiThemePanel](#uithemepanel) | The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage. | `UiThemePanel` |
@@ -31,6 +32,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiUserMenu](#uiusermenu) | The account button of the app bar (or the menu foot): avatar or initials, an update dot, and a panel with the account, an access summary, theme, language, Help rows, build versions, the update prompt and Sign out. | `UiUserMenu` |
 | [uiShellConfigKey, useShellText](#uishellconfigkey-useshelltext) | Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults; a Ukrainian set ships opt-in. | `uiShellConfigKey`, `useShellText`, `DEFAULT_SHELL_TEXT`, `SHELL_TEXT_UK` |
 | [UiTextField, UiPasswordField](#uitextfield-uipasswordfield) | Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button. | `UiTextField`, `UiPasswordField` |
+| [UiCheckboxField](#uicheckboxfield) | A yes/no choice as a native checkbox or, with variant="switch", a switch: label, hint, errors and the same rules as the text fields; a boolean or a list model, and a mixed state for select all. | `UiCheckboxField` |
 | [UiQuantityField](#uiquantityfield) | A quantity input: a comma or a dot, empty for "by eye", integer thousandths as the model, and − / + buttons stepped by unit (50 for g and ml, 1 for pieces). | `UiQuantityField` |
 | [UiNumberField](#uinumberfield) | A plain number: whole or decimal, a comma or a dot, min, max and step, − / + buttons; the model is a number or null. | `UiNumberField` |
 | [UiMultiSelectField](#uimultiselectfield) | Several choices from a short list as chips in the text field's box; the panel is a list of native checkboxes and the model is an array of values. | `UiMultiSelectField` |
@@ -67,7 +69,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiToastHost, useToasts](#uitoasthost-usetoasts) | A queue of short notices: info, success and warning disappear, errors stay until closed; identical ones are counted, at most five show. | `UiToastHost`, `UiToastHistory`, `useToasts` |
 | [UiStatusBar, UiActivityLog](#uistatusbar-uiactivitylog) | Tell the user what the app is doing: a status bar of "label: value" items with tone icons and two live regions, and a log of what happened with a level filter, details and Copy log. No Vuetify: also at @evocaslab/ui/activity. | `UiStatusBar`, `UiActivityLog`, `createActivityLog` |
 | [UiErrorPage, UiOfflineBanner, useOnline](#uierrorpage-uiofflinebanner-useonline) | Full-page states for not found, offline, error and forbidden with plain words and retry/home actions, a banner while offline, and the online/offline state as a composable. | `UiErrorPage`, `UiOfflineBanner`, `useOnline` |
-| [UiBanner](#uibanner) | A notice with a tone, a title, an action and an optional dismissal that is remembered between visits. | `UiBanner` |
+| [UiBanner](#uibanner) | A notice with a tone and its icon, a title, an action, retry and an optional dismissal that is remembered between visits. | `UiBanner` |
 | [UiStaleTabNotice](#uistaletabnotice) | A polite notice that this tab's data is older than the server's, with Refresh and Dismiss; it never fetches, and a new stale cycle shows it again. | `UiStaleTabNotice` |
 | [UiRefreshButton, useAutoRefresh](#uirefreshbutton-useautorefresh) | A Refresh button with an auto-refresh choice (off, minute, 10 minutes, hour) remembered per screen; it never stacks requests. | `UiRefreshButton` |
 | [UiErrorSnack](#uierrorsnack) | One error message at the bottom of the screen that stays until the user closes it. | `UiErrorSnack` |
@@ -104,6 +106,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiLinkChip](#uilinkchip) | A link as a chip: a brand icon (or your own), an optional name and the address as visible text; opens in a new tab like UiExternalLink. | `UiLinkChip`, `brandIcons` |
 | [UiChipFilter](#uichipfilter) | Chips filtered by a row of tabs, with a line of detail for the chip that was tapped. | `UiChipFilter` |
 | [UiExternalLink](#uiexternallink) | A link to another site that opens in a new tab with noopener noreferrer, shows a ↗ indicator and says "(opens in a new tab)" to a screen reader. | `UiExternalLink` |
+| [UI_ICONS, uiIconsKey, useUiIcons](#ui_icons-uiiconskey-useuiicons) | One icon per meaning as inline SVG, so no icon font is needed; override single icons once for the whole app. | `UI_ICONS`, `useUiIcons` |
 | [uiPlural, pluralFormProblems, parseQuantity](#uiplural-pluralformproblems-parsequantity) | Pure helpers: the word for a count from two or three forms by the locale's rules, a test helper that fails when locales give a count message a different number of forms, and decimals typed with a comma or a dot kept as integer thousandths. | `uiPlural`, `parseQuantity`, `fromMilli`, `quantityStep` |
 | [UiActionButton, UiIconButton, UiDragHandle, useReorder](#uiactionbutton-uiiconbutton-uidraghandle-usereorder) | The buttons of a dense tool page: a labelled action button that is busy while its promise runs, an icon-only button with a tooltip for row actions, and a drag handle that reorders by pointer (useReorder) or by key (Up, Down, Home, End), on a shared spacing scale (spacing.css, --ui-space-1 to 8). | `UiActionButton`, `UiIconButton`, `UiDragHandle` |
 
@@ -235,6 +238,47 @@ const current = ref<string | null>("a");
   </UiAccordion>
   <p>Open section: {{ current ?? "none" }}</p>
   <button type="button" @click="current = 'c'">Open C from code</button>
+</template>
+```
+
+## UiCollapsibleGroup
+
+Sections as one list: one frame, a line between the rows, any number open.
+
+Exports: `UiCollapsibleGroup`
+
+Keyboard:
+
+- Same as UiCollapsible; the focus ring stands inside its row, because the rows touch.
+
+Accessibility:
+
+- The group has no role or name of its own; each section keeps its own button/region pair.
+
+`demo/examples/CollapsibleGroupExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiCollapsible, UiCollapsibleGroup } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- One list: one frame, a line between the rows; several may stay open -->
+  <UiCollapsibleGroup>
+    <UiCollapsible :heading-level="3"><template #title>Notifications</template>Choose what you hear about.</UiCollapsible>
+    <!-- Other content is a row too and gets the same padding -->
+    <div>
+      <label><input type="checkbox" /> Open in the side panel</label>
+    </div>
+    <UiCollapsible :heading-level="3" :model-value="true">
+      <template #title>Storage</template>
+      <label>Folder <input class="demo-input" name="folder" style="box-sizing: border-box; width: 100%" /></label>
+    </UiCollapsible>
+    <UiCollapsible :heading-level="3">
+      <template #title>A long title that needs two lines on a narrow screen keeps its mark on the middle of the row</template>
+      The mark is centred on the row, whatever its height.
+    </UiCollapsible>
+  </UiCollapsibleGroup>
 </template>
 ```
 
@@ -443,7 +487,7 @@ Accessibility:
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { defineNav, navTabs, UiAboutDialog, UiAppShell, UiBrand, UiNav, UiNavFooter, UiUserMenu } from "@evocaslab/ui";
+import { builtinCommands, createRecents, defineNav, navTabs, UiAboutDialog, UiAppShell, UiBrand, UiCommandPalette, UiNav, UiNavFooter, UiUserMenu, useCommandPaletteKeys, useShellText } from "@evocaslab/ui";
 import type { MenuMode, ThemePreference } from "@evocaslab/ui";
 
 const groups = defineNav([
@@ -469,9 +513,22 @@ const url = ref("/lists");
 const titles: Record<string, string> = { "/": "Home", "/lists": "Lists", "/reports": "Reports" };
 const theme = ref<ThemePreference>("system");
 const about = ref(false);
+const palette = ref(false);
+const text = useShellText();
+useCommandPaletteKeys(palette);
+const recents = createRecents({ storageKey: "ui-demo-shell-palette-recents" });
 const log = ref("Nothing happened.");
 const version = { version: "0.1.0", build: "37fcda006f39", date: "2026-11-22" };
 const inMenu = ref(false);
+const commands = builtinCommands({
+  text,
+  nav: groups,
+  go: (to) => {
+    url.value = to;
+    log.value = `go to ${to}`;
+  },
+  openAbout: () => (about.value = true),
+});
 </script>
 
 <template>
@@ -497,7 +554,7 @@ const inMenu = ref(false);
   </div>
   <!-- The frame is the shell at a fixed height; an app lets it fill the window. -->
   <div class="shell-frame" style="--ui-shell-h: 30rem; height: 30rem; overflow: auto; border: 1px solid currentColor">
-    <UiAppShell :menu="mode === '' ? undefined : mode" :side="side" :sides="side === 'start' ? ['start', 'end'] : undefined" :tabs="tabs" :tab-active="url === '/' ? 'home' : url.slice(1)" :user-placement="inMenu ? 'menu' : 'bar'" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'" @navigate="(item) => (url = item.to)">
+    <UiAppShell :menu="mode === '' ? undefined : mode" :side="side" :sides="side === 'start' ? ['start', 'end'] : undefined" :tabs="tabs" :tab-active="url === '/' ? 'home' : url.slice(1)" :user-placement="inMenu ? 'menu' : 'bar'" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="palette = true" @navigate="(item) => (url = item.to)">
       <template #brand="{ variant }">
         <UiBrand name="Demo app" :collapsed="variant === 'mark'">
           <template #logo><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8" fill="currentColor" /></svg></template>
@@ -521,6 +578,7 @@ const inMenu = ref(false);
     <div style="width: 14.5rem; border: 1px solid currentColor"><UiNavFooter :version="version" @about="about = true" /></div>
     <div style="width: 4.25rem; border: 1px solid currentColor"><UiNavFooter :version="version" collapsed @about="about = true" /></div>
   </div>
+  <UiCommandPalette v-model="palette" :commands="commands" :recents="recents" />
   <UiAboutDialog v-model="about" :page="version" />
 </template>
 ```
@@ -627,23 +685,340 @@ usePageTitle(title, { suffix: "Demo app" });
 </template>
 ```
 
-## UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard
+## UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard
 
-Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
+Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
 
-Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard`
+Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageReading`, `UiPageBlock`, `UiPageSettings`, `UiSettingsCard`
 
 Keyboard:
 
 - Enter in a form field emits submit; the sticky action bar stays reachable on a long form.
 - The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.
 - A settings section-list link moves focus to its section; the error state's Try again button is a normal button.
+- A list page has the keys of UiListToolbar, UiListView and UiListPager (see their pages).
+- A form page with a failed rule holds the submit and focuses the first invalid field; the discard question starts on Keep editing.
 
 Accessibility:
 
 - Loading is role=status with aria-busy and a hidden Loading text over an aria-hidden skeleton; error is role=alert with a retry button.
 - A busy form is aria-busy and its fields are disabled through a fieldset; the 'gone' state says the record was not found.
+- With a list the toolbar stays in every state, so the search keeps focus while rows load; the rows states are status or alert regions.
+- Customize UiPageList with the slots header, toolbar, refresh, the default slot and paging, or one piece of the rows: cell, card, row-actions, expand, loading, empty, no-results, error.
+- The form says Unsaved changes in a status region and a failed save in an alert. Customize UiPageForm with the slots save, cancel, actions-bar and discard; labels come from uiPageConfigKey.
+- One main action at a time: action is the primary button of the header; an empty page shows it in the empty state, a failed page offers the retry instead.
+- UiPageBlock is a <section> labelled by its h2; the contents list of UiPageReading is a labelled <nav> beside the text and a <details> above it on a narrow screen, and a click moves the focus to the heading.
 - Each settings section is a <section> labelled by its h2, with an 'On this page' <nav>. Texts come from uiPageConfigKey.
+
+`demo/examples/PageHomeExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageBlock, UiPageDashboard, UiStatCard } from "@evocaslab/ui";
+import type { PageStatus } from "@evocaslab/ui";
+
+interface Job {
+  id: string;
+  bike: string;
+  work: string;
+  due: string;
+}
+
+const status = ref<PageStatus>("ready");
+const said = ref("");
+const today: Job[] = [
+  { id: "214", bike: "Blue city bike", work: "Front brake and a new cable", due: "11:30" },
+  { id: "215", bike: "Child trailer", work: "Left wheel is loose", due: "14:00" },
+  { id: "217", bike: "Grey touring bike", work: "Yearly service", due: "17:30" },
+];
+const parts = [
+  { name: "Brake pads, V-brake", left: "2 left" },
+  { name: "Inner tube, 28 inch", left: "4 left" },
+];
+</script>
+
+<template>
+  <!-- One main action. While the page is empty it moves into the empty state. -->
+  <UiPageDashboard
+    title="Three repairs to finish today"
+    subtitle="The first bike is picked up at 11:30. Two parts are running low."
+    :hero="status === 'ready'"
+    :status="status"
+    name="repairs"
+    :action="{ label: 'New repair', icon: 'add' }"
+    @action="said = 'New repair'"
+    @navigate="said = `Opened ${$event.label}`"
+    @retry="status = 'ready'"
+  >
+    <template #highlight>
+      <UiPageBlock title="Next pickup">
+        <dl class="ui-page__facts">
+          <div><dt>Bike</dt><dd>Blue city bike</dd></div>
+          <div><dt>Owner</dt><dd>Olena</dd></div>
+          <div><dt>Ready by</dt><dd>11:30</dd></div>
+        </dl>
+      </UiPageBlock>
+    </template>
+
+    <UiStatCard label="In the workshop" :value="9" note="3 due today" />
+    <UiStatCard label="Waiting for parts" :value="2" note="Next delivery on Friday" />
+    <UiStatCard label="Finished this week" :value="14" note="2 more than last week" />
+
+    <UiPageBlock title="Due today" :span="2" :more="{ label: 'All repairs', to: '/repairs' }" @navigate="said = `Opened ${$event.label}`">
+      <ul class="ui-page__rows">
+        <li v-for="job in today" :key="job.id">
+          <a class="ui-page__row" :href="`/repairs/${job.id}`" @click.prevent="said = `Opened ${job.bike}`">
+            <span class="ui-page__row-text">
+              <span class="ui-page__row-title">{{ job.bike }}</span>
+              <span class="ui-page__row-note">{{ job.work }}</span>
+            </span>
+            <span class="ui-page__row-end">{{ job.due }}</span>
+          </a>
+        </li>
+      </ul>
+    </UiPageBlock>
+
+    <UiPageBlock title="Order soon" description="Below the amount you want on the shelf.">
+      <dl class="ui-page__facts">
+        <div v-for="part in parts" :key="part.name"><dt>{{ part.name }}</dt><dd>{{ part.left }}</dd></div>
+      </dl>
+    </UiPageBlock>
+  </UiPageDashboard>
+  <p role="status">{{ said }}</p>
+</template>
+```
+
+`demo/examples/PageListExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { defineList, UiPageList, useClientList } from "@evocaslab/ui";
+
+interface Site {
+  id: string;
+  name: string;
+  owner: string;
+}
+
+const sites = ref<Site[]>([
+  { id: "1", name: "North yard", owner: "Alex" },
+  { id: "2", name: "Harbour", owner: "Sam" },
+  { id: "3", name: "Old mill", owner: "Kim" },
+]);
+const opened = ref("Pick a row.");
+
+// The rows are all here, so `useClientList` searches, sorts and pages them. For a server-side list use `useList` and give
+// it the query's `loading` and `error` refs: the page shows those states by itself.
+const list = useClientList(
+  defineList<Site>({
+    id: "page-list-demo",
+    columns: [
+      { key: "name", label: "Name", pinned: true },
+      { key: "owner", label: "Owner" },
+    ],
+    rowId: (site) => site.id,
+    pageSizes: [2, 10],
+    pageSize: 2,
+    rowActions: [{ key: "archive", label: "Archive", run: (site) => (opened.value = `Archived ${site.name}`) }],
+  }),
+  sites,
+);
+</script>
+
+<template>
+  <!-- `action` is the page's main button; `add-label` offers the same in the list's empty state, and the header's then steps back. -->
+  <UiPageList
+    title="Sites"
+    subtitle="The places your team looks after."
+    :list="list"
+    :action="{ label: 'New site', icon: 'add' }"
+    add-label="New site"
+    compact
+    @action="opened = 'New site'"
+    @add="opened = 'New site'"
+    @row-click="opened = `Opened ${$event.name}`"
+  />
+  <p role="status">{{ opened }}</p>
+</template>
+```
+
+`demo/examples/PageDetailExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiActionButton, UiPageBlock, UiPageDetail } from "@evocaslab/ui";
+
+const done = ref(false);
+const said = ref("");
+const log = [
+  { what: "Old pads removed, rim cleaned", who: "Marko", when: "09:40" },
+  { what: "Olena agreed to a new cable", who: "Iryna", when: "09:15" },
+  { what: "Bike checked in", who: "Iryna", when: "08:50" },
+];
+</script>
+
+<template>
+  <UiPageDetail
+    title="Blue city bike"
+    subtitle="The front brake rubs and the lever goes down to the bar."
+    :crumbs="[{ label: 'Workshop', to: '/' }, { label: 'Repairs', to: '/repairs' }, { label: 'Blue city bike' }]"
+    status="ready"
+    name="repair"
+    :action="done ? undefined : { label: 'Mark as ready', icon: 'success' }"
+    @action="done = true"
+    @navigate="said = `Opened ${$event.label}`"
+  >
+    <template #meta>
+      <span class="ui-badge">{{ done ? "Ready for pickup" : "In progress" }}</span>
+      <span>Repair 214</span>
+      <span>Ready by 11:30 today</span>
+    </template>
+    <template #actions><UiActionButton icon="edit" @click="said = 'Edit'">Edit</UiActionButton></template>
+
+    <UiPageBlock title="Work to do">
+      <dl class="ui-page__facts">
+        <div><dt>Replace the front brake pads</dt><dd>180 UAH</dd></div>
+        <div><dt>Replace the brake cable</dt><dd>120 UAH</dd></div>
+        <div><dt>Adjust and test ride</dt><dd>150 UAH</dd></div>
+        <div><dt><strong>Total</strong></dt><dd><strong>450 UAH</strong></dd></div>
+      </dl>
+    </UiPageBlock>
+    <UiPageBlock title="What happened">
+      <ul class="ui-page__rows">
+        <li v-for="entry in log" :key="entry.when" class="ui-page__row">
+          <span class="ui-page__row-text">
+            <span class="ui-page__row-title">{{ entry.what }}</span>
+            <span class="ui-page__row-note">{{ entry.who }}</span>
+          </span>
+          <span class="ui-page__row-end">{{ entry.when }}</span>
+        </li>
+      </ul>
+    </UiPageBlock>
+
+    <template #aside>
+      <UiPageBlock title="Owner">
+        <dl class="ui-page__facts">
+          <div><dt>Name</dt><dd>Olena</dd></div>
+          <div><dt>Phone</dt><dd>+380 00 000 00 00</dd></div>
+          <div><dt>Visits</dt><dd>3 since 2025</dd></div>
+        </dl>
+      </UiPageBlock>
+    </template>
+  </UiPageDetail>
+  <p role="status">{{ said }}</p>
+</template>
+```
+
+`demo/examples/PageFormExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageBlock, UiPageForm, UiSelectField, UiTextField } from "@evocaslab/ui";
+
+const empty = { bike: "", problem: "", owner: "", phone: "", day: "today" };
+const repair = ref({ ...empty });
+const said = ref("");
+const days = [
+  { value: "today", title: "Today" },
+  { value: "tomorrow", title: "Tomorrow" },
+  { value: "week", title: "This week" },
+];
+const needed = (message: string) => (value: string) => value.trim() !== "" || message;
+</script>
+
+<template>
+  <!-- Save is the one main action, in the bar that stays in view. -->
+  <UiPageForm
+    title="New repair"
+    subtitle="Write down the bike and the problem. You can add prices later."
+    status="ready"
+    save-label="Save repair"
+    :model="repair"
+    @submit="said = `Saved ${repair.bike}`"
+    @cancel="repair = { ...empty }"
+  >
+    <UiPageBlock title="The bike">
+      <UiTextField v-model="repair.bike" label="Bike" name="bike" hint="Colour and type, so anyone can find it on the rack" :rules="[needed('Name the bike')]" />
+      <UiTextField v-model="repair.problem" label="What is wrong" name="problem" multiline :rules="[needed('Describe the problem')]" />
+      <UiSelectField v-model="repair.day" label="Ready by" name="day" :options="days" />
+    </UiPageBlock>
+    <UiPageBlock title="The owner" description="We call when the bike is ready.">
+      <div class="ui-page__pair">
+        <UiTextField v-model="repair.owner" label="Name" name="owner" autocomplete="off" />
+        <UiTextField v-model="repair.phone" label="Phone" name="phone" kind="tel" autocomplete="off" />
+      </div>
+    </UiPageBlock>
+  </UiPageForm>
+  <p role="status">{{ said }}</p>
+</template>
+```
+
+`demo/examples/PageReadingExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageReading } from "@evocaslab/ui";
+
+const said = ref("");
+const sections = [
+  { id: "brake-look", label: "Look at the pads" },
+  { id: "brake-squeeze", label: "Squeeze the lever" },
+  { id: "brake-roll", label: "Roll and stop" },
+];
+</script>
+
+<template>
+  <UiPageReading
+    title="Check your brakes before a ride"
+    subtitle="Three checks that take two minutes and need no tools."
+    status="ready"
+    :sections="sections"
+    :previous="{ label: 'Pump up a tyre', to: '/guides/tyre' }"
+    :next="{ label: 'Change the brake pads', to: '/guides/pads' }"
+    @navigate="said = `Opened ${$event.label}`"
+  >
+    <template #meta><span>2 minutes to read</span><span>Rim brakes</span></template>
+
+    <p>Brakes wear slowly, so it is easy to miss the day they stop working well. Do these checks once a week, and always after the bike has stood in the rain.</p>
+
+    <h2 id="brake-look">Look at the pads</h2>
+    <p>Each pad has grooves cut across it. When the grooves are gone, the pad is worn out.</p>
+    <ul>
+      <li>The pad touches the rim, never the tyre.</li>
+      <li>Both sides sit at the same distance from the rim.</li>
+      <li>There is no metal showing.</li>
+    </ul>
+
+    <h2 id="brake-squeeze">Squeeze the lever</h2>
+    <p>Pull it firmly. It should stop about halfway to the bar and spring back by itself.</p>
+    <div class="ui-prose__note">
+      <p><strong>The lever reaches the bar?</strong></p>
+      <p>Do not ride. The cable is loose or the pads are worn out.</p>
+    </div>
+
+    <h2 id="brake-roll">Roll and stop</h2>
+    <p>Walk beside the bike, pull one brake at a time and push forward. The braked wheel must hold.</p>
+    <table>
+      <thead><tr><th scope="col">What you notice</th><th scope="col">What to do</th></tr></thead>
+      <tbody>
+        <tr><td>A squeal</td><td>Clean the rim with a dry cloth</td></tr>
+        <tr><td>The wheel still turns</td><td>Tighten the cable</td></tr>
+      </tbody>
+    </table>
+  </UiPageReading>
+  <p role="status">{{ said }}</p>
+</template>
+```
 
 `demo/examples/PageTemplatesExample.vue`
 
@@ -651,7 +1026,7 @@ Accessibility:
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { UiPageDashboard, UiPageDetail, UiPageForm, UiPageList, UiPageSettings } from "@evocaslab/ui";
+import { UiPageDashboard, UiPageDetail, UiPageForm, UiPageList, UiPageSettings, UiTextField } from "@evocaslab/ui";
 import type { PageDetailStatus } from "@evocaslab/ui";
 
 const kinds = ["list", "detail", "form", "dashboard", "settings"] as const;
@@ -659,7 +1034,7 @@ const states: readonly PageDetailStatus[] = ["ready", "loading", "empty", "error
 const kind = ref<(typeof kinds)[number]>("list");
 const status = ref<PageDetailStatus>("ready");
 const busy = ref(false);
-const crumbs = [{ label: "Home", to: "/" }, { label: "Reports" }];
+const report = ref({ name: "Weekly" });
 const sections = [
   { id: "profile", label: "Profile", description: "Shown to your team." },
   { id: "alerts", label: "Alerts" },
@@ -677,25 +1052,21 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   </div>
   <label><input v-model="busy" type="checkbox" /> form is busy</label>
 
-  <UiPageList v-if="kind === 'list'" title="Reports" :crumbs="crumbs" :status="noGone()" name="reports" error="The server did not answer." @retry="status = 'ready'">
+  <UiPageList v-if="kind === 'list'" title="Reports" :status="noGone()" name="reports" error="The server did not answer." @retry="status = 'ready'">
     <template #toolbar><input class="demo-input" aria-label="Search" placeholder="Search" /></template>
     <ul><li>Report 1</li><li>Report 2</li></ul>
     <template #footer>Showing 2 of 2 reports</template>
   </UiPageList>
 
-  <UiPageDetail v-else-if="kind === 'detail'" title="Report 7" :crumbs="crumbs" :status="status" name="report" @retry="status = 'ready'">
+  <UiPageDetail v-else-if="kind === 'detail'" title="Report 7" :status="status" name="report" @retry="status = 'ready'">
     <template #actions><button type="button">Edit</button></template>
     <p>The record.</p>
     <template #aside><p>Created by Alex, 3 days ago.</p></template>
     <template #gone><p>Report 7 was deleted. <a href="/reports">Back to reports</a></p></template>
   </UiPageDetail>
 
-  <UiPageForm v-else-if="kind === 'form'" title="Edit report" :crumbs="crumbs" :status="status" :busy="busy" @submit="busy = true" @retry="status = 'ready'">
-    <label>Name <input class="demo-input" name="name" /></label>
-    <template #actions-bar="{ busy: working }">
-      <button type="button" :disabled="working">Cancel</button>
-      <button type="submit" :disabled="working">{{ working ? "Saving" : "Save" }}</button>
-    </template>
+  <UiPageForm v-else-if="kind === 'form'" title="Edit report" :status="status" :busy="busy" :model="report" @submit="busy = true" @cancel="report.name = 'Weekly'" @retry="status = 'ready'">
+    <UiTextField v-model="report.name" label="Name" name="name" :rules="[(value) => value !== '' || 'Name the report']" />
   </UiPageForm>
 
   <UiPageDashboard v-else-if="kind === 'dashboard'" title="Overview" :status="noGone()" @retry="status = 'ready'">
@@ -753,6 +1124,102 @@ const options = [
       </UiSettingsCard>
     </template>
   </UiPageSettings>
+</template>
+```
+
+`demo/examples/SettingsStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiSettingsCard } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- An autosave that failed: the card keeps the value and says why -->
+  <div data-demo-state="settings-error">
+    <UiSettingsCard title="Time zone" status="error" error="The server did not save the change.">
+      <p>Europe/Kyiv</p>
+    </UiSettingsCard>
+  </div>
+</template>
+```
+
+`demo/examples/PageStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageDetail, UiPageList } from "@evocaslab/ui";
+
+const loaded = ref(false);
+</script>
+
+<template>
+  <!-- The same templates while there is nothing to show yet: only `status` differs -->
+  <div data-demo-state="page-loading">
+    <UiPageDetail title="Invoice 12" status="loading" name="invoice" />
+  </div>
+  <div data-demo-state="page-empty">
+    <UiPageList title="Invoices" status="empty" name="invoices" />
+  </div>
+  <div data-demo-state="page-error">
+    <UiPageList title="Payments" :status="loaded ? 'ready' : 'error'" name="payments" error="The payment service did not answer." @retry="loaded = true">
+      <ul><li>Payment 1</li></ul>
+    </UiPageList>
+  </div>
+  <div data-demo-state="page-gone">
+    <UiPageDetail title="Invoice 9" status="gone" name="invoice" />
+  </div>
+</template>
+```
+
+`demo/examples/PageRefusedStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageForm, UiPageReading, UiSettingsCard, UiTextField } from "@evocaslab/ui";
+
+const workshop = ref("Corner bikes");
+const reloaded = ref(false);
+</script>
+
+<template>
+  <!-- The server refused the save: the typed value stays and `save-error` says why -->
+  <div data-demo-state="page-save-error">
+    <UiPageForm
+      title="Workshop name"
+      status="ready"
+      save-label="Save the name"
+      cancel-label="Keep the old name"
+      save-error="Another workshop already has this name."
+    >
+      <UiTextField v-model="workshop" label="Workshop" />
+    </UiPageForm>
+  </div>
+
+  <!-- A reading page before there is a text to show -->
+  <div data-demo-state="reading-loading">
+    <UiPageReading title="Oil the chain" status="loading" name="guide" />
+  </div>
+  <div data-demo-state="reading-empty">
+    <UiPageReading title="Store a bike for the winter" status="empty" name="guide" />
+  </div>
+  <div data-demo-state="reading-error">
+    <UiPageReading title="Pump a tyre" :status="reloaded ? 'ready' : 'error'" name="guide" error="The guide service did not answer." @retry="reloaded = true">
+      <p>Check the pressure printed on the side of the tyre.</p>
+    </UiPageReading>
+  </div>
+
+  <!-- An explicit card while its secret is being saved: Save is off -->
+  <div data-demo-state="settings-saving">
+    <h2>A card while it saves</h2>
+    <UiSettingsCard title="Change the recovery address" mode="explicit" status="saving">
+      <p>backup@example.com</p>
+    </UiSettingsCard>
+  </div>
 </template>
 ```
 
@@ -885,6 +1352,8 @@ Accessibility:
 - Mode, contrast, presets and accents are native radio groups in fieldsets with legends; every option shows its name as text, and the chosen one has a thicker border, bold text and a check mark, so state is never only a colour.
 - A custom accent or foreground must reach 4.5:1 on the page background (7:1 in strong contrast), a custom background 4.5:1 (7:1 in strong) with the text and the accent; a failing colour is refused, the reason is a polite status, and the field is aria-invalid.
 - Targets are at least 44 px, focus is visible, the chosen option takes the system selection colours in forced-colors mode, motion respects prefers-reduced-motion, and prefers-contrast: more / prefers-reduced-transparency are respected.
+- compact keeps mode and contrast open and folds the rest into UiCollapsible sections, the scheme in use first; each closed row names the current choice in words, and closed content is inert.
+- collapsible makes the whole panel one closed row in a level 2 heading, inside the same named region; its name is the title, the mode and the preset in use. In both short forms Reset is the last control, shown while something differs from the default, and it hands the focus to the mode.
 - Texts: locale picks the built-in English, Ukrainian or Russian set; text and uiThemeConfigKey.panelText override single strings.
 
 `demo/examples/ThemePanelExample.vue`
@@ -907,6 +1376,40 @@ const summary = computed(() => (choice.value === undefined ? "nothing chosen yet
 <template>
   <UiThemePanel v-model="choice" :defaults="defaults" storage-name="demo.theme-panel" :root="stage" style="max-width: 40rem" />
   <p role="status">Chosen: {{ summary }}</p>
+</template>
+```
+
+`demo/examples/ThemePanelCompactExample.vue`
+
+```vue
+<script setup lang="ts">
+import { THEME_PRESETS, UiThemePanel } from "@evocaslab/ui";
+import type { ThemePanelDefaults } from "@evocaslab/ui";
+
+// Demo-only: a detached element, so the demo page itself keeps its look. An app omits `root` (it defaults to <html>).
+const stage = document.createElement("div");
+const defaults: ThemePanelDefaults = { preset: "light", accent: "#1D4ED8", allowedPresets: THEME_PRESETS.map((preset) => preset.id) };
+</script>
+
+<template>
+  <UiThemePanel compact :defaults="defaults" :text="{ title: 'Look of this page' }" storage-name="demo.theme-panel-compact" :root="stage" style="max-width: 24rem" />
+</template>
+```
+
+`demo/examples/ThemePanelCollapsibleExample.vue`
+
+```vue
+<script setup lang="ts">
+import { THEME_PRESETS, UiThemePanel } from "@evocaslab/ui";
+import type { ThemePanelDefaults } from "@evocaslab/ui";
+
+// Demo-only: a detached element, so the demo page itself keeps its look. An app omits `root` (it defaults to <html>).
+const stage = document.createElement("div");
+const defaults: ThemePanelDefaults = { preset: "light", accent: "#1D4ED8", allowedPresets: THEME_PRESETS.map((preset) => preset.id) };
+</script>
+
+<template>
+  <UiThemePanel compact collapsible :defaults="defaults" :text="{ title: 'Look of the reader' }" storage-name="demo.theme-panel-collapsible" :root="stage" style="max-width: 24rem" />
 </template>
 ```
 
@@ -1011,6 +1514,31 @@ const tab = useTabQuery(["data", "history", "files"] as const);
 </template>
 ```
 
+`demo/examples/TabsBusyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiTabs } from "@evocaslab/ui";
+import type { UiTabItem } from "@evocaslab/ui";
+
+const tabs: UiTabItem[] = [
+  { id: "summary", label: "Summary" },
+  { id: "log", label: "Log" },
+];
+const tab = ref("summary");
+</script>
+
+<template>
+  <!-- `busy` marks the selected panel aria-busy while the app loads its content. -->
+  <div data-demo-state="tabs-busy">
+    <UiTabs v-model="tab" :tabs="tabs" label="Sections still loading" prefix="demo-tabs-busy" busy>
+      <p>Loading this section. The panel is marked busy until the content arrives.</p>
+    </UiTabs>
+  </div>
+</template>
+```
+
 ## UiStartPageSetting, UiSetAsStartPage, startPageTarget
 
 The personal 'Start page' setting: a card with a radio group of the pages the app opens after login, a 'Make this my start page' button for any page (it can keep allow-listed filters), plus the routing contract that applies the saved value only at the app root.
@@ -1078,6 +1606,41 @@ const deepLink = () => startPageTarget({ path: "/", query: { redirect: "/records
 </template>
 ```
 
+`demo/examples/StartPageFailedExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiSetAsStartPage, UiStartPageSetting } from "@evocaslab/ui";
+
+const choices = [
+  { id: "inbox", label: "Inbox" },
+  { id: "archive", label: "Archive" },
+];
+const start = ref("inbox");
+// The server refuses every save: the old choice stays and `error-text` is an alert.
+const refuse = (): Promise<void> => Promise.reject(new Error("offline"));
+</script>
+
+<template>
+  <!-- Pick Archive, or press the button, to see the failed save -->
+  <div data-demo-state="start-page-failed">
+    <div style="margin-block-end: 0.75rem">
+      <UiStartPageSetting v-model="start" label="Landing page" :choices="choices" :save="refuse" error-text="The server did not save the landing page." />
+    </div>
+    <UiSetAsStartPage
+      page="archive"
+      :saved="start"
+      label="Open the archive after login"
+      active-label="The archive opens after login"
+      error-text="The server did not save the archive as the start page."
+      :save="refuse"
+    />
+  </div>
+</template>
+```
+
 ## UiPinToggle, UiPinnedLinks, usePins
 
 Pins: the pages a user keeps one click away. usePins holds the list over a store (this browser by default, the app's server store for every device) and UiPinToggle is the pin button of a page or a saved view.
@@ -1124,6 +1687,7 @@ const isAccessible = (location: string): PinAccess => (location === "archive" ? 
 
 <template>
   <UiPinnedLinks
+    data-demo-state="pin-gone"
     :pins="pins"
     :resolve="(location) => `#${location}`"
     :label-of="labelOf"
@@ -1144,11 +1708,27 @@ const isAccessible = (location: string): PinAccess => (location === "archive" ? 
 </template>
 ```
 
+`demo/examples/PinsFullExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiPinToggle } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- No room for another pin: the button stays focusable and its tooltip says why -->
+  <p data-demo-state="pin-full">
+    Invoices: overdue
+    <UiPinToggle label="Pin Invoices: overdue" :pinned="false" full full-text="You can keep up to 4 pins" />
+  </p>
+</template>
+```
+
 ## UiBrand
 
 The app's mark for the header or menu: logo, name and an environment badge in words; collapses to the logo; the logo loader shows busy.
 
-Exports: `UiBrand`
+Exports: `UiBrand`, `brandKit`, `uiBrandKitKey`, `brandVuetifyThemes`
 
 Keyboard:
 
@@ -1471,6 +2051,26 @@ const log = ref("Nothing happened.");
 </template>
 ```
 
+`demo/examples/UserMenuLongExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiUserMenu } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- A long name is cut in the bar; the panel holds the whole name and e-mail -->
+  <div data-demo-state="usermenu-long" style="display: flex; justify-content: flex-end; align-items: flex-start; min-height: 14rem">
+    <UiUserMenu
+      name="Maximiliana-Alexandra Featherstonehaugh-Vandersteen"
+      email="maximiliana-alexandra.featherstonehaugh@accounts.example.com"
+      :theme-switch="false"
+      show-name
+    />
+  </div>
+</template>
+```
+
 ## uiShellConfigKey, useShellText
 
 Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults; a Ukrainian set ships opt-in.
@@ -1599,6 +2199,63 @@ const referenceError = computed(() => (reference.value.length > 0 && reference.v
     <UiTextField v-model="notes" label="Notes" multiline auto-grow :max-rows="8" :rows="2" icon="none" clearable />
     <UiTextField v-model="reference" label="Reference" :error="referenceError" />
     <button type="button" class="ui-btn">A button that must not move when the message appears</button>
+  </form>
+</template>
+```
+
+## UiCheckboxField
+
+A yes/no choice as a native checkbox or, with variant="switch", a switch: label, hint, errors and the same rules as the text fields; a boolean or a list model, and a mixed state for select all.
+
+Exports: `UiCheckboxField`
+
+Keyboard:
+
+- Tab reaches the box (and then the help button when there is one); Space toggles it.
+
+Accessibility:
+
+- A native input type="checkbox"; variant="switch" adds role="switch", so it is read as on or off. indeterminate is the input's own mixed state.
+- A readonly box keeps focus but cannot be changed.
+- The label is part of the 44 px target; hideLabel hides it from sight only. hint and error are linked with aria-describedby, an error sets aria-invalid and is written as text.
+- The state is never colour alone: a tick, or a knob that moves; forced colours keep both.
+- Use a switch for a setting that applies at once, a checkbox for a choice sent with a form.
+- Customize: the label slot, props (variant, value, indeterminate, hint, help, error, rules, hideLabel), any input attribute, --ui-check-color (then --ui-primary), --ui-field-height, --ui-field-error.
+
+`demo/examples/CheckboxFieldExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+import { UiCheckboxField } from "@evocaslab/ui";
+
+const terms = ref(false);
+const sent = ref(false);
+const digest = ref(true);
+const days = ["Monday", "Wednesday", "Friday"];
+const picked = ref<string[]>(["Monday"]);
+const all = computed(() => picked.value.length === days.length);
+const some = computed(() => picked.value.length > 0 && !all.value);
+function pickAll(on: boolean): void {
+  picked.value = on ? [...days] : [];
+}
+</script>
+
+<template>
+  <form style="display: grid; gap: 0.5rem; max-width: 28rem" data-demo-state="checkbox-form" novalidate @submit.prevent="sent = true">
+    <UiCheckboxField v-model="terms" label="I accept the terms" required :error="sent && !terms ? 'Accept the terms to continue' : undefined">
+      <template #label>I accept the <a href="#/checkbox-field">terms</a></template>
+    </UiCheckboxField>
+    <UiCheckboxField v-model="digest" variant="switch" label="Weekly digest" hint="Applies at once." help="One summary on Monday with what changed." />
+    <fieldset style="border: 0; margin: 0; padding: 0">
+      <legend>Days</legend>
+      <UiCheckboxField :model-value="all" :indeterminate="some" label="Every day listed" @update:model-value="pickAll" />
+      <UiCheckboxField v-for="day in days" :key="day" v-model="picked" :value="day" :label="day" />
+    </fieldset>
+    <UiCheckboxField :model-value="true" variant="switch" label="Managed by your organisation" disabled />
+    <div><button type="submit">Continue</button></div>
+    <p role="status">{{ picked.join(", ") || "No day" }}</p>
   </form>
 </template>
 ```
@@ -1994,6 +2651,8 @@ const second = ref("ua");
   <form style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent>
     <UiComboboxField v-model="country" class="ui-reserve-errors" label="Country" :options="countries" placeholder="Type to search" name="country" hint="Where the order goes." />
     <UiComboboxField v-model="second" label="Country (filled variant)" variant="filled" :options="countries" />
+    <UiComboboxField data-demo-state="combobox-error" model-value="" label="Billing country" :options="countries" error="Pick a country." />
+    <UiComboboxField data-demo-state="combobox-disabled" model-value="ua" label="Country of the company" :options="countries" disabled />
     <p role="status">{{ country || "no country" }}, {{ second || "no country" }}</p>
   </form>
 </template>
@@ -2046,7 +2705,7 @@ const chosen = ref<Place | null>(null);
 </script>
 
 <template>
-  <div style="display: grid; gap: 0.75rem; max-width: 28rem">
+  <div style="display: grid; gap: 0.75rem; max-width: 28rem" data-demo-state="address-error">
     <UiAddressSearch v-model="query" label="Address" :search="search" hint="Try “station”; “fail” shows the error." @select="(place) => (chosen = place)">
       <template #credit>Addresses: the demo's own list</template>
     </UiAddressSearch>
@@ -2227,6 +2886,7 @@ const errorText = (error: unknown): string => (error instanceof Error ? error.me
 </script>
 
 <template>
+  <p data-demo-state="password-refused">Enter "wrong" as the current password to see the app's refusal.</p>
   <UiChangePasswordForm style="max-width: 32rem" :change="change" :error-text="errorText" username="ann@example.org" meter />
 </template>
 ```
@@ -2262,7 +2922,8 @@ const codes = ["k4f9-2hq7", "m8xd-4t6w", "p3zv-7r2n"];
 const out = ref("");
 const part = ref<"totp" | "passkey" | "codes">();
 
-// The calls are the app's; these answer from memory. The password "wrong" is refused, any code is accepted.
+// The calls are the app's; these answer from memory. The password "wrong" and the authenticator code 000000 are
+// refused, any other password or code is accepted.
 const done = (recoveryCodes?: string[]) => Promise.resolve({ session: "demo", recoveryCodes });
 const api: SignInApi<string> = {
   password: ({ identifier, password }) => {
@@ -2270,7 +2931,7 @@ const api: SignInApi<string> = {
     if (identifier.startsWith("new")) return Promise.resolve({ next: "enrol", pending: "demo" });
     return Promise.resolve({ next: "second", pending: "demo", factors: ["totp", "recovery"] });
   },
-  second: { totp: () => done(), recovery: () => done() },
+  second: { totp: (_pending, code) => (code === "000000" ? Promise.reject(new Error("Wrong code.")) : done()), recovery: () => done() },
   enrol: { totp: { start: () => Promise.resolve({ secret: "JBSWY3DPEHPK3PXP", qrSvg: qr }), confirm: () => done(codes) } },
 };
 const errorText = (error: unknown): string => (error instanceof Error ? error.message : "Something went wrong.");
@@ -2280,7 +2941,7 @@ const accept = () => Promise.resolve();
 </script>
 
 <template>
-  <p>Try any email and password, or an email that starts with "new" for the first enrolment.</p>
+  <p data-demo-state="sign-in-refused">Try any email and password, or an email that starts with "new" for the first enrolment. The password "wrong" and the authenticator code 000000 are refused.</p>
   <UiSignInFlow :api="api" :error-text="errorText" @done="(session) => (out = `Signed in: ${session}.`)" />
   <p role="status">{{ out }}</p>
 
@@ -2377,6 +3038,9 @@ const dayDialog = useNativeDialog(useTemplateRef<HTMLDialogElement>("day-dialog"
     <UiTimeField v-model="time" label="Time" />
     <UiTimeField v-model="time" label="Time, 12-hour" hour-cycle="h12" />
     <UiDateTimeField v-model="moment" label="Starts at" />
+    <UiTimeField data-demo-state="time-error" model-value="" label="Opening hour" error="Type a time, such as 9:30." />
+    <UiDateField data-demo-state="date-disabled" model-value="2026-09-28" label="Contract signed on" disabled />
+    <UiDateTimeField data-demo-state="datetime-disabled" model-value="2026-09-28T09:30" label="Archived at" disabled />
     <UiColorField v-model="color" :palette="palette" label="Label colour" />
     <p role="status">{{ day || "no day" }} {{ time }} {{ moment || "no moment" }} {{ color || "no colour" }}</p>
     <p>
@@ -2412,6 +3076,25 @@ const dayDialog = useNativeDialog(useTemplateRef<HTMLDialogElement>("day-dialog"
   padding-block: 0.5rem;
 }
 </style>
+```
+
+`demo/examples/ColorStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiColorField } from "@evocaslab/ui";
+
+const palette = [{ color: "#3D5A80", name: "Slate blue" }];
+</script>
+
+<template>
+  <div data-demo-state="color-disabled">
+    <UiColorField model-value="#3D5A80" :palette="palette" label="Colour, disabled" disabled />
+  </div>
+  <div data-demo-state="color-readonly" style="margin-top: 1rem">
+    <UiColorField model-value="#3D5A80" :palette="palette" label="Colour, read only" readonly />
+  </div>
+</template>
 ```
 
 ## DiscardDialog, useUnsavedGuard
@@ -2698,6 +3381,117 @@ function remove(id: string): void {
 </template>
 ```
 
+`demo/examples/CredentialStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provide } from "vue";
+
+import { UiCredentialList, uiShellConfigKey } from "@evocaslab/ui";
+import type { UiCredential } from "@evocaslab/ui";
+
+// The page has a second list, and two regions must not share a name.
+provide(uiShellConfigKey, { text: { credList: "Passkeys of the old account" } });
+
+const keys: UiCredential[] = [{ id: "a", label: "Old laptop", created: "2026-10-01T10:00:00Z", lastUsed: null }];
+</script>
+
+<template>
+  <!-- A call that failed: the list stays and the reason is an alert -->
+  <div data-demo-state="credentials-error">
+    <UiCredentialList :credentials="keys" :other-methods="1" error="The passkey could not be removed." />
+  </div>
+</template>
+```
+
+`demo/examples/CredentialBusyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provide } from "vue";
+
+import { UiCredentialList, uiShellConfigKey } from "@evocaslab/ui";
+import type { UiCredential } from "@evocaslab/ui";
+
+// Another list on the page: its region and buttons need their own names.
+provide(uiShellConfigKey, { text: { credList: "Passkeys being changed" } });
+
+const keys: UiCredential[] = [{ id: "b", label: "Work phone", created: "2026-10-01T10:00:00Z", lastUsed: null }];
+</script>
+
+<template>
+  <!-- A call is running: the buttons are off until it ends -->
+  <div data-demo-state="credentials-busy">
+    <UiCredentialList :credentials="keys" :other-methods="1" busy />
+  </div>
+</template>
+```
+
+`demo/examples/CredentialStepUpExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiStepUpDialog } from "@evocaslab/ui";
+
+const open = ref(false);
+const error = ref<string>();
+const said = ref("");
+
+function show(): void {
+  error.value = undefined;
+  said.value = "";
+  open.value = true;
+}
+// The app proves the code on its server; here the code 000000 is refused and any other is accepted.
+function prove(code: string): void {
+  if (code === "000000") {
+    error.value = "Wrong code.";
+    return;
+  }
+  open.value = false;
+  said.value = "Proved.";
+}
+</script>
+
+<template>
+  <!-- A refused proof: the dialog stays open and `error` says why -->
+  <div data-demo-state="step-up-error">
+    <button type="button" class="ui-btn" @click="show">A change that needs a code</button>
+    <p role="status">{{ said || "Enter 000000 to see a refused code." }}</p>
+  </div>
+  <UiStepUpDialog v-model="open" name="demo-step-up-refused" title="Confirm the export" :methods="['totp']" :error="error" @totp="prove" />
+</template>
+```
+
+`demo/examples/CredentialPasskeyStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiPasskeyEnrolButton, UiPasskeySignInButton } from "@evocaslab/ui";
+</script>
+
+<template>
+  <div style="display: grid; justify-items: start; gap: 0.75rem">
+    <!-- The page is not on the site the keys are bound to: the buttons stay, off, with the reason -->
+    <div data-demo-state="passkey-unavailable">
+      <UiPasskeyEnrolButton rp-id="other.example" :with-name="false" label="Add a passkey for another site" />
+      <UiPasskeySignInButton rp-id="other.example" label="Sign in to another site" />
+    </div>
+    <!-- `status` follows the app's ceremony; `:problem="null"` skips the browser check for this picture -->
+    <div data-demo-state="passkey-waiting">
+      <UiPasskeyEnrolButton :problem="null" :with-name="false" status="waiting" label="Add a passkey (prompt open)" />
+      <UiPasskeySignInButton :problem="null" status="waiting" label="Sign in (prompt open)" />
+    </div>
+    <div data-demo-state="passkey-cancelled">
+      <UiPasskeyEnrolButton :problem="null" :with-name="false" status="cancelled" label="Add a passkey (cancelled)" />
+      <UiPasskeySignInButton :problem="null" status="cancelled" label="Sign in (cancelled)" />
+    </div>
+  </div>
+</template>
+```
+
 ## UiSecondFactorBanner, UiSignInMethodSwitch
 
 The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form.
@@ -2735,6 +3529,26 @@ const said = ref("");
     <UiSignInMethodSwitch v-model="method" :methods="['passkey', 'totp', 'recovery']" />
   </div>
   <p role="status">Chosen: {{ method }}. {{ said }}</p>
+</template>
+```
+
+`demo/examples/SecondFactorDisabledExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiSignInMethodSwitch } from "@evocaslab/ui";
+import type { SignInFactor } from "@evocaslab/ui";
+
+const method = ref<SignInFactor>("totp");
+</script>
+
+<template>
+  <!-- While a code is being checked the choice cannot change -->
+  <div data-demo-state="factor-switch-disabled">
+    <UiSignInMethodSwitch v-model="method" :methods="['totp', 'recovery']" legend="Second step, being checked" disabled />
+  </div>
 </template>
 ```
 
@@ -2834,6 +3648,71 @@ function generate(): void {
     @generate-codes="generate"
     @enrol-passkey="addPasskey"
   />
+</template>
+```
+
+`demo/examples/SecurityPanelStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provide, ref } from "vue";
+
+import { UiSecurityPanel, uiShellConfigKey } from "@evocaslab/ui";
+
+// The page has a second panel, and two regions must not share a name.
+provide(uiShellConfigKey, {
+  text: {
+    secPanel: "Security of the old account",
+    credList: "Passkeys of the old account",
+    secFactorsTitle: "Sign-in ways of the old account",
+    secSessionsTitle: "Devices of the old account",
+    secRecoveryTitle: "Recovery codes of the old account",
+  },
+});
+
+const reason = ref("The server did not answer.");
+</script>
+
+<template>
+  <!-- A failed call is an alert above the cards; devices that could not be loaded get "Try again". -->
+  <div data-demo-state="security-error">
+    <UiSecurityPanel
+      error="The change was not saved."
+      :sessions-error="reason"
+      @retry-sessions="reason = 'The server still does not answer.'"
+    />
+  </div>
+</template>
+```
+
+`demo/examples/SecurityPanelBusyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provide } from "vue";
+
+import { UiSecurityPanel, uiShellConfigKey } from "@evocaslab/ui";
+
+// The page has other panels, and two regions must not share a name.
+provide(uiShellConfigKey, {
+  text: {
+    secPanel: "Security of the new account",
+    secFactorsTitle: "Sign-in ways of the new account",
+    secSessionsTitle: "Devices of the new account",
+    secRecoveryTitle: "Recovery codes of the new account",
+  },
+});
+
+const sessions = [{ id: "t", label: "Tablet", lastActive: "2026-10-30T08:00:00Z" }];
+</script>
+
+<template>
+  <!-- `must-enrol`: the session is limited until a second factor exists. `busy`: a call runs, the buttons are off -->
+  <div data-demo-state="security-must-enrol">
+    <div data-demo-state="security-busy">
+      <UiSecurityPanel must-enrol busy :sessions="sessions" />
+    </div>
+  </div>
 </template>
 ```
 
@@ -2968,6 +3847,39 @@ function onCancel(): void {
     <span role="status">{{ status }}</span>
   </div>
   <UiTotpReplaceDialog v-model="open" v-model:code="code" :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" @submit="onSubmit" @cancel="onCancel" />
+</template>
+```
+
+`demo/examples/TotpReplaceStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiTotpReplaceDialog } from "@evocaslab/ui";
+
+const qr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><rect x="1" y="1" width="3" height="3"/><rect x="6" y="1" width="3" height="3"/><rect x="1" y="6" width="3" height="3"/></svg>';
+const open = ref(false);
+const code = ref("");
+const error = ref<string>();
+
+function show(): void {
+  error.value = undefined;
+  open.value = true;
+}
+// The app checks the code on its server; here 000000 is refused and any other code is accepted.
+function confirm(entered: string): void {
+  if (entered === "000000") error.value = "Wrong code. The old authenticator still works.";
+  else open.value = false;
+}
+</script>
+
+<template>
+  <!-- A refused code: the dialog stays open and `error` says why (enter 000000) -->
+  <div data-demo-state="totp-replace-error">
+    <button type="button" class="ui-btn" @click="show">A new authenticator with a wrong code</button>
+  </div>
+  <UiTotpReplaceDialog v-model="open" v-model:code="code" name="demo-totp-refused" :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" :error="error" @submit="confirm" />
 </template>
 ```
 
@@ -3217,6 +4129,56 @@ function keepBoth(): void {
 </template>
 ```
 
+`demo/examples/NativeConfirmStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { onBeforeUnmount, ref } from "vue";
+
+import { UiNativeConfirmDialog } from "@evocaslab/ui";
+
+const open = ref(false);
+const busy = ref(false);
+const error = ref("");
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+function show(): void {
+  error.value = "";
+  open.value = true;
+}
+function remove(): void {
+  busy.value = true;
+  error.value = "";
+  // Pretend the server takes a moment and then refuses: the app keeps the dialog open and says why.
+  timer = setTimeout(() => {
+    busy.value = false;
+    error.value = "A backup job still uses this template.";
+  }, 2000);
+}
+onBeforeUnmount(() => clearTimeout(timer));
+</script>
+
+<template>
+  <!-- Delete: the dialog is busy (no closing), then shows why it was refused -->
+  <div data-demo-state="confirm-native-busy">
+    <div data-demo-state="confirm-native-error">
+      <button type="button" @click="show">Native: a delete that is refused</button>
+    </div>
+  </div>
+  <UiNativeConfirmDialog
+    v-model="open"
+    title="Delete the backup template?"
+    target="Nightly copy"
+    confirm-label="Delete"
+    destructive
+    :close-on-confirm="false"
+    :busy="busy"
+    :error="error"
+    @confirm="remove"
+  />
+</template>
+```
+
 ## UiImportDialog
 
 Import a file in two steps: the picked file is checked without writing, problems are listed by row, and only a clean file can be imported. The app supplies the check and importer callbacks; a help slot carries the format help.
@@ -3265,6 +4227,30 @@ async function importer(file: File): Promise<void> {
       <p>One person per line: name, email.</p>
     </template>
   </UiImportDialog>
+</template>
+```
+
+`demo/examples/ImportFailedExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiImportDialog } from "@evocaslab/ui";
+import type { ImportCheck } from "@evocaslab/ui";
+
+const open = ref(false);
+const check = (): Promise<ImportCheck> => Promise.resolve({ rows: 2, errors: [] });
+// The write fails: the message of the thrown error is shown and the dialog stays open.
+const importer = (): Promise<void> => Promise.reject(new Error("The server refused the file: the tag limit is reached."));
+</script>
+
+<template>
+  <!-- Pick any file, then press Import -->
+  <div data-demo-state="import-failed">
+    <v-btn @click="open = true">Import tags (the server refuses)</v-btn>
+  </div>
+  <UiImportDialog v-model="open" name="demo-import-refused" title="Import tags" :check="check" :importer="importer" />
 </template>
 ```
 
@@ -3349,8 +4335,8 @@ provide(uiDialogConfigKey, { storagePrefix: "demo.dialog." });
 
 <template>
   <button type="button" @click="basic = true">Basic</button>
-  <button type="button" @click="rich = true">Subtitle, icon, unsaved badge</button>
-  <button type="button" @click="small = true">Not expandable</button>
+  <button type="button" data-demo-state="dialog-unsaved" @click="rich = true">Subtitle, icon, unsaved badge</button>
+  <button type="button" data-demo-state="dialog-not-expandable" @click="small = true">Not expandable</button>
 
   <MovableDialog v-model="basic" name="demo-basic" max-width="520">
     <v-card>
@@ -3620,7 +4606,7 @@ const items: RowActionItem[] = [
 
   <!-- A disabled wrapper: no menu and no browser-menu suppression -->
   <UiContextActions :items="items" disabled>
-    <p style="margin: 0; padding: 0.75rem; border: 1px dashed currentColor">Disabled: the browser menu stays.</p>
+    <p data-demo-state="context-disabled" style="margin: 0; padding: 0.75rem; border: 1px dashed currentColor">Disabled: the browser menu stays.</p>
   </UiContextActions>
 
   <!-- Cluster badges: the number only, the sentence is the tooltip and the name -->
@@ -3628,7 +4614,7 @@ const items: RowActionItem[] = [
     <UiClusterBadge :count="1" />
     <UiClusterBadge :count="7" locale="en" />
     <UiClusterBadge :count="250" />
-    <UiClusterBadge :count="12" disabled />
+    <UiClusterBadge :count="12" disabled data-demo-state="cluster-disabled" />
   </p>
 </template>
 ```
@@ -3755,6 +4741,72 @@ const signedIn = ref("");
     <template #actions><a href="#reset">Forgot password?</a></template>
   </UiAuthCard>
   <p aria-live="polite">{{ signedIn }}</p>
+</template>
+```
+
+`demo/examples/FormDialogStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { onBeforeUnmount, ref } from "vue";
+
+import { UiFormDialog } from "@evocaslab/ui";
+
+const open = ref(false);
+const busy = ref(false);
+const error = ref("");
+const email = ref("ada@example.com");
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+function show(): void {
+  error.value = "";
+  open.value = true;
+}
+function save(): void {
+  busy.value = true;
+  error.value = "";
+  // Pretend the server takes a moment and then refuses: the dialog stays open with the typed values.
+  timer = setTimeout(() => {
+    busy.value = false;
+    error.value = "Another account already uses this email.";
+  }, 2000);
+}
+onBeforeUnmount(() => clearTimeout(timer));
+</script>
+
+<template>
+  <!-- Save: the dialog is busy (no closing, no second submit), then shows why it was refused -->
+  <div data-demo-state="form-dialog-busy">
+    <div data-demo-state="form-dialog-error">
+      <button type="button" @click="show">A save that is refused</button>
+    </div>
+  </div>
+
+  <UiFormDialog v-model="open" name="demo-form-refused" title="Change email" submit-label="Save" :busy="busy" :error="error" @submit="save">
+    <v-text-field v-model="email" label="New email" type="email" />
+  </UiFormDialog>
+</template>
+```
+
+`demo/examples/AuthCardStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiAuthCard } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- `error` is the app's sentence about a refused call; `valid` false keeps the primary button off -->
+  <div data-demo-state="auth-refused">
+    <UiAuthCard title="Sign in again" submit-label="Sign in again" error="Wrong email or password.">
+      <p>The session ended.</p>
+    </UiAuthCard>
+  </div>
+  <div data-demo-state="auth-disabled" style="margin-block-start: 1rem">
+    <UiAuthCard title="Accept the invitation" submit-label="Join the team" :valid="false">
+      <p>The invitation has not been checked yet.</p>
+    </UiAuthCard>
+  </div>
 </template>
 ```
 
@@ -4102,24 +5154,29 @@ const log = ref("");
 
 ## UiBanner
 
-A notice with a tone, a title, an action and an optional dismissal that is remembered between visits.
+A notice with a tone and its icon, a title, an action, retry and an optional dismissal that is remembered between visits.
 
 Exports: `UiBanner`
 
 Keyboard:
 
-- Tab reaches the action and the Dismiss button; Enter or Space dismisses.
+- Tab reaches the action, Try again and the Dismiss button; Enter or Space presses them.
 
 Accessibility:
 
-- Info is role=status, warning and error are role=alert, so the text is announced when it appears.
+- Info and success are role=status, warning and error are role=alert, so the text is announced when it appears.
+- The tone icon is decorative and differs in shape, so the tone does not rest on colour alone; the icon prop or slot replaces it.
 - Dismiss is a real button of at least 44 px; its text is the shell text bannerDismiss. A remembered dismissal needs persistKey; a new key shows the banner again.
 
 `demo/examples/BannerExample.vue`
 
 ```vue
 <script setup lang="ts">
+import { ref } from "vue";
+
 import { UiBanner } from "@evocaslab/ui";
+
+const retries = ref(0);
 </script>
 
 <template>
@@ -4131,7 +5188,12 @@ import { UiBanner } from "@evocaslab/ui";
       Some pages may look wrong.
       <template #action><a href="https://example.com/browsers">Update</a></template>
     </UiBanner>
+    <UiBanner data-demo-state="success" tone="success" title="Saved" dismissible>All changes are synced with the server.</UiBanner>
     <UiBanner data-demo-state="error" tone="error" dismissible>The last save failed. Your changes are kept on this page.</UiBanner>
+    <UiBanner data-demo-state="retry" tone="error" retry @retry="retries += 1">
+      Could not load recent activity.{{ retries > 0 ? ` Retried ${retries} time${retries === 1 ? "" : "s"}.` : "" }}
+    </UiBanner>
+    <UiBanner icon="none">A plain notice with no icon.</UiBanner>
     <UiBanner data-demo-state="dismissible" persist-key="demo-dismissible" dismissible>
       Dismiss this notice; it stays dismissed on the next visit.
     </UiBanner>
@@ -4173,7 +5235,7 @@ function refresh(): void {
 
 <template>
   <div style="display: grid; gap: 0.75rem">
-    <UiStaleTabNotice :stale="stale" @refresh="refresh" />
+    <UiStaleTabNotice data-demo-state="stale-shown":stale="stale" @refresh="refresh" />
     <p>Refreshed {{ refreshed }} times.</p>
     <button type="button" class="ui-btn" :disabled="stale" @click="stale = true">Simulate a newer version on the server</button>
   </div>
@@ -4911,6 +5973,44 @@ const variant = ref<"full" | "plain" | "compact">("full");
 </template>
 ```
 
+`demo/examples/FiltersOptionsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { defineList, UiFiltersPanel, useList } from "@evocaslab/ui";
+
+interface Item {
+  id: string;
+  title: string;
+}
+
+const definition = defineList<Item>({
+  id: "demo.filter-options",
+  rowId: (row) => row.id,
+  urlPrefix: "o.",
+  columns: [{ key: "title", label: "Title", pinned: true }],
+  filters: [
+    // A server that does not answer yet, and one that fails.
+    { key: "team", label: "Team", kind: "select", options: () => new Promise<never>(() => undefined) },
+    { key: "region", label: "Region", kind: "select", options: () => Promise.reject(new Error("503")) },
+  ],
+});
+const list = useList(definition, { rows: ref<readonly Item[]>([]), total: ref(0), error: ref<unknown>(null) });
+</script>
+
+<template>
+  <!-- Open Filters: Team says it is loading, Region says it failed and offers "Try again" -->
+  <div data-demo-state="filter-options-loading">
+    <div data-demo-state="filter-options-failed">
+      <p>Options that are slow or fail:</p>
+      <UiFiltersPanel :list="list" :chips="false" />
+    </div>
+  </div>
+</template>
+```
+
 ## Layout registry
 
 Layouts as data (definition.layouts): each declares the settings it supports, so the layout options group shows only those (table: columns and density; cards: card size), and a saved view keeps the layout with its settings.
@@ -5217,10 +6317,15 @@ const definition = defineList<Shipment>({
 });
 
 // `loading` and `error` are the refs of the page's own fetch: the list shows its skeleton and the error with Retry
-// (`UiListView` emits `retry`). This page holds its rows already, so both stay off.
+// (`UiListView` emits `retry`). This page holds its rows already; the buttons below switch the two on.
 const loading = ref(false);
 const error = ref<unknown>(null);
 const list = useClientList(definition, shipments, { loading, error });
+function fetchState(next: "loaded" | "loading" | "failed"): void {
+  loading.value = next === "loading";
+  // A string is a cause the user may read; any other error shows the generic text.
+  error.value = next === "failed" ? "The shipment service did not answer." : null;
+}
 
 // The same rules without a list, for a summary or a test: the first three Kyiv shipments by due day.
 const nextInKyiv = computed(() =>
@@ -5231,9 +6336,14 @@ const nextInKyiv = computed(() =>
 <template>
   <div>
     <UiListToolbar :list="list" />
-    <UiListView :list="list" label="Shipments" />
+    <UiListView :list="list" label="Shipments" @retry="fetchState('loaded')" />
     <UiListPaging :list="list" />
     <p>Next in Kyiv: {{ nextInKyiv.join(", ") }}</p>
+    <p style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+      <button type="button" class="ui-btn" data-demo-state="client-rows-loading" @click="fetchState('loading')">Fetch is loading</button>
+      <button type="button" class="ui-btn" data-demo-state="client-rows-error" @click="fetchState('failed')">Fetch failed</button>
+      <button type="button" class="ui-btn" @click="fetchState('loaded')">Fetch answered</button>
+    </p>
   </div>
 </template>
 ```
@@ -5983,6 +7093,25 @@ const star = "M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9
 </template>
 ```
 
+`demo/examples/SelectionStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiSelectionBar } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- All matching rows were selected and the filters changed since: the bar says so. -->
+  <div data-demo-state="selection-stale">
+    <UiSelectionBar page="all" :count="42" :total="42" :page-size="10" matching stale />
+  </div>
+  <!-- While a bulk action runs, the app disables the page checkbox. -->
+  <div data-demo-state="selection-disabled" style="margin-top: 1rem">
+    <UiSelectionBar page="none" :count="0" :total="42" :page-size="10" :matching="false" disabled hint="Selecting is off while a bulk action runs" />
+  </div>
+</template>
+```
+
 ## UiLoadSection, UiListPager
 
 A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.
@@ -6032,6 +7161,48 @@ const shown = ref(3);
     <li v-for="(event, i) in events.slice(0, shown)" :key="i">{{ event }}</li>
   </ul>
   <UiListPager mode="more" :shown="Math.min(shown, events.length)" :has-more="shown < events.length" @load-more="shown += 3" />
+</template>
+```
+
+`demo/examples/LoadStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provide } from "vue";
+
+import { UiListPager, UiLoadSection, uiShellConfigKey } from "@evocaslab/ui";
+
+// The page has a second pager, and two navigation landmarks must not share a name.
+provide(uiShellConfigKey, { text: { pagerNav: "Pages of the report" } });
+</script>
+
+<template>
+  <!-- A section with no answer and an error, and a pager that waits while its list is read again -->
+  <div style="display: grid; gap: 1rem">
+    <div data-demo-state="section-error">
+      <UiLoadSection :pending="false" error="The server is not reachable." label="Load charts">
+        <p>The section's content.</p>
+      </UiLoadSection>
+    </div>
+    <div data-demo-state="pager-disabled">
+      <UiListPager :page="2" :size="10" :total="95" :sizes="[10, 25, 50]" disabled />
+    </div>
+  </div>
+</template>
+```
+
+`demo/examples/LoadMoreBusyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiListPager } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- The next rows are on the way: the button keeps the focus, says so and ignores presses -->
+  <div data-demo-state="pager-loading-more">
+    <UiListPager mode="more" :shown="40" has-more loading />
+  </div>
 </template>
 ```
 
@@ -6143,6 +7314,78 @@ function actionsOf(person: Person) {
 </template>
 ```
 
+`demo/examples/RowStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiRowActions } from "@evocaslab/ui";
+import type { RowActionItem } from "@evocaslab/ui";
+
+const actions: RowActionItem[] = [
+  { key: "open", label: "Open the invoice" },
+  { key: "send", label: "Send again", disabled: true },
+];
+const risky: RowActionItem[] = [{ key: "delete", label: "Delete the invoice", destructive: true }];
+const saving: RowActionItem[] = [{ key: "archive", label: "Archive the receipt" }];
+</script>
+
+<template>
+  <!-- One action that does not apply to this row stays in place, switched off -->
+  <div data-demo-state="row-action-disabled">
+    <UiRowActions :actions="actions" menu-label="Invoice actions" />
+  </div>
+  <!-- A destructive action is in the danger colour; its `run` is where the page asks first -->
+  <div data-demo-state="row-action-destructive">
+    <UiRowActions :actions="risky" menu-label="Delete actions" />
+  </div>
+  <!-- While the row is being saved, `busy` switches every action off -->
+  <div data-demo-state="row-actions-busy">
+    <UiRowActions :actions="saving" menu-label="Receipt actions" busy />
+  </div>
+</template>
+```
+
+`demo/examples/SortDisabledExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiSortChips, type SortLevel } from "@evocaslab/ui";
+
+const levels = ref<SortLevel<"name" | "age">[]>([{ field: "name", desc: false }]);
+</script>
+
+<template>
+  <!-- While the rows load, the app disables the chips. -->
+  <div data-demo-state="sort-disabled">
+    <UiSortChips v-model="levels" :fields="['name', 'age']" :label="(field) => field" disabled />
+  </div>
+</template>
+```
+
+`demo/examples/TableEmptyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiDataTable } from "@evocaslab/ui";
+
+interface Person {
+  id: string;
+  name: string;
+}
+const columns = [{ key: "name", label: "Name" }];
+const nobody: Person[] = [];
+</script>
+
+<template>
+  <!-- No rows: the header stays and the empty line says so (the `empty` slot replaces the line) -->
+  <div data-demo-state="table-empty">
+    <UiDataTable caption="Archived people" :columns="columns" :rows="nobody" :row-key="(person) => person.id" />
+  </div>
+</template>
+```
+
 ## UiAuditLog, useAuditLog
 
 The activity log every app shares, fed by a small cursor-based adapter: time in a given zone, who, action and item (a link when the app has a page for it), details on demand, facet filters with counts and a time range, and Load older entries.
@@ -6231,6 +7474,25 @@ const log = useAuditLog(adapter, { timeZone: "Europe/Kyiv", locale: "en-GB", pag
 </template>
 ```
 
+`demo/examples/AuditLogForbiddenExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiAuditLog, useAuditLog, type AuditLogAdapter } from "@evocaslab/ui";
+
+// The server refuses the read; `classifyError` tells a missing right from a plain failure.
+const adapter: AuditLogAdapter = { fetch: () => Promise.reject(new Error("403")) };
+const log = useAuditLog(adapter, { urlPrefix: "p.", classifyError: () => "forbidden" });
+</script>
+
+<template>
+  <!-- No right to read: a message and "Try again" replace the table (the `blocked` slot replaces both) -->
+  <div data-demo-state="audit-forbidden">
+    <UiAuditLog :log="log" label="Activity log of the payroll" />
+  </div>
+</template>
+```
+
 ## UiStatCard, UiSummaryChips, UiBusyOverlay
 
 A figure with its label, counts that also filter, and a cover for a region that is working.
@@ -6307,6 +7569,22 @@ function save(): void {
 </template>
 ```
 
+`demo/examples/StatStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiStatCard } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- A card waiting for its figure, and one whose figure could not be read -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; max-width: 32rem">
+    <div data-demo-state="stat-loading"><UiStatCard label="Open orders" loading /></div>
+    <div data-demo-state="stat-error"><UiStatCard label="Revenue" error="The server is not reachable." /></div>
+  </div>
+</template>
+```
+
 ## UiChart, renderChart
 
 Small accessible charts (bar, grouped bar, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom.
@@ -6373,6 +7651,29 @@ const warned = ref<string[]>([]);
   <UiChart :spec="queueSpec" :rows="queue" @warnings="warned = $event" />
   <p v-if="warned.length > 0">{{ warned[0] }}</p>
   <UiChart :spec="ordersSpec" :rows="orders" :height="240" />
+</template>
+```
+
+`demo/examples/ChartEmptyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiChart, type ChartSpec } from "@evocaslab/ui";
+
+const spec: ChartSpec = {
+  kind: "bar",
+  title: "Refunds per weekday",
+  summary: "No refunds in this period.",
+  x: { field: "day", label: "Weekday" },
+  y: { field: "refunds", label: "Refunds" },
+};
+</script>
+
+<template>
+  <!-- No rows: the frame, the axis and an empty data table; the summary is where the page says why -->
+  <div data-demo-state="chart-empty">
+    <UiChart :spec="spec" :rows="[]" :height="200" />
+  </div>
 </template>
 ```
 
@@ -6902,6 +8203,51 @@ import { UiExternalLink } from "@evocaslab/ui";
 </template>
 ```
 
+## UI_ICONS, uiIconsKey, useUiIcons
+
+One icon per meaning as inline SVG, so no icon font is needed; override single icons once for the whole app.
+
+Exports: `UI_ICONS`, `uiIconsKey`, `useUiIcons`
+
+Keyboard:
+
+- No interaction of their own: the button that carries an icon is the control.
+
+Accessibility:
+
+- Every icon is decorative (aria-hidden); the button's text or aria-label names the action.
+- Icons are drawn with currentColor, so they follow the text colour in both themes and in forced colours.
+
+`demo/examples/IconsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UI_ICONS, type UiIconName, UiActionButton, UiIconButton, useUiIcons } from "@evocaslab/ui";
+
+const names = Object.keys(UI_ICONS) as UiIconName[];
+// The same lookup the kit's components use: it honours what `app.provide(uiIconsKey, …)` overrides.
+const icon = useUiIcons();
+</script>
+
+<template>
+  <div style="display: grid; gap: 1rem">
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+      <UiActionButton icon="save" variant="primary">Save</UiActionButton>
+      <UiActionButton icon="add">Add</UiActionButton>
+      <UiActionButton icon="delete" variant="danger">Delete</UiActionButton>
+      <UiIconButton icon="edit" name="Edit entry 1" tip="Edit" />
+      <UiIconButton icon="download" name="Download entry 1" tip="Download" />
+    </div>
+    <ul style="display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none">
+      <li v-for="name in names" :key="name" style="display: flex; align-items: center; gap: 0.5rem; min-width: 0">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path :d="icon(name)" /></svg>
+        <code>{{ name }}</code>
+      </li>
+    </ul>
+  </div>
+</template>
+```
+
 ## uiPlural, pluralFormProblems, parseQuantity
 
 Pure helpers: the word for a count from two or three forms by the locale's rules, a test helper that fails when locales give a count message a different number of forms, and decimals typed with a comma or a dot kept as integer thousandths.
@@ -6978,6 +8324,10 @@ const wait = (): Promise<void> => new Promise((done) => setTimeout(done, 1200));
   <p>
     <UiActionButton variant="primary" :icon="SAVE" :on-click="wait">Save (takes a moment)</UiActionButton>
   </p>
+  <p style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2)">
+    <UiActionButton data-demo-state="button-disabled" :icon="SAVE" disabled>Save draft</UiActionButton>
+    <UiIconButton data-demo-state="icon-button-disabled" :icon="TRASH" name="Delete the cover page" tip="Delete" variant="danger" disabled />
+  </p>
   <ul style="list-style: none; padding: 0; max-width: 28rem; display: grid; gap: 0.5rem">
     <li
       v-for="(item, index) in items"
@@ -6990,5 +8340,21 @@ const wait = (): Promise<void> => new Promise((done) => setTimeout(done, 1200));
       <UiIconButton :icon="TRASH" :name="`Delete ${item}`" tip="Delete" variant="danger" @click="remove(index)" />
     </li>
   </ul>
+</template>
+```
+
+`demo/examples/DragHandleDisabledExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiDragHandle } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- A row that cannot be moved keeps its grip, off -->
+  <p data-demo-state="drag-disabled" style="display: flex; align-items: center; gap: var(--ui-space-2)">
+    <UiDragHandle label="Move the cover page" disabled />
+    <span>Cover page (always first)</span>
+  </p>
 </template>
 ```

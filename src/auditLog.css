@@ -11,6 +11,7 @@
 .ui-audit__more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .ui-audit__count { margin: 0; }
 .ui-audit .ui-audit__loadmore { min-height: 44px; min-width: 44px; }
+.ui-audit .ui-audit__loadmore[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 .ui-audit__filter { border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; text-decoration: underline dotted; min-height: 24px; }
 .ui-audit__blocked { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; padding: 1rem 0; }
 .ui-audit__blocked p { margin: 0; }

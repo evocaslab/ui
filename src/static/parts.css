@@ -6,7 +6,7 @@
   min-width: 0;
   box-sizing: border-box;
   padding: 1rem;
-  border: 1px solid color-mix(in srgb, var(--ui-border-strong, GrayText) 55%, transparent);
+  border: 1px solid var(--ui-card-border, color-mix(in srgb, var(--ui-border-strong, GrayText) 55%, transparent));
   border-radius: var(--ui-card-radius, 8px);
   background: var(--ui-surface, Canvas);
   color: var(--ui-ink, CanvasText);

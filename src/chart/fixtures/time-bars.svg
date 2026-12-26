@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ui-chart-svg" viewBox="0 0 640 320" width="640" height="320" role="img" font-size="12" font-family="inherit" aria-labelledby="time-bars-title time-bars-desc">
+<title id="time-bars-title">Builds per day</title>
+<desc id="time-bars-desc">Builds per day; one day has no count.</desc>
+<clipPath id="time-bars-clip"><rect x="52" y="12" width="572" height="254"/></clipPath>
+<g class="ui-chart-grid" stroke="currentColor" stroke-opacity="0.2" fill="none">
+<line x1="52" x2="624" y1="266" y2="266"/>
+<line x1="52" x2="624" y1="139" y2="139"/>
+<line x1="52" x2="624" y1="12" y2="12"/>
+</g>
+<g class="ui-chart-axes" stroke="currentColor" stroke-opacity="0.6" fill="none">
+<line x1="52" x2="52" y1="12" y2="266"/>
+<line x1="52" x2="624" y1="266" y2="266"/>
+</g>
+<g class="ui-chart-ticks" fill="currentColor">
+<text x="46" y="270" text-anchor="end">0</text>
+<text x="46" y="143" text-anchor="end">5</text>
+<text x="46" y="16" text-anchor="end">10</text>
+<text x="123.5" y="282" text-anchor="middle">2026-11-02</text>
+<text x="266.5" y="282" text-anchor="middle">2026-11-03</text>
+<text x="409.5" y="282" text-anchor="middle">2026-11-04</text>
+<text x="552.5" y="282" text-anchor="middle">2026-11-05</text>
+</g>
+<g class="ui-chart-titles" fill="currentColor" font-weight="600"><text x="338" y="312" text-anchor="middle">Day</text><text transform="translate(22 139) rotate(-90)" text-anchor="middle">Builds</text></g>
+<g class="ui-chart-marks" clip-path="url(#time-bars-clip)">
+<rect data-series="Builds" x="66.3" y="164.4" width="113.4" height="101.6" style="fill:var(--ui-chart-1, #0072b2)"/>
+<rect data-series="Builds" x="209.3" y="37.4" width="113.4" height="228.6" style="fill:var(--ui-chart-1, #0072b2)"/>
+<rect data-series="Builds" x="495.3" y="88.2" width="113.4" height="177.8" style="fill:var(--ui-chart-1, #0072b2)"/>
+</g></svg>

@@ -70,7 +70,8 @@ test("a plain button in the page header's actions takes no demo margin", async (
 
 test("the two parts of a date and time field do not touch", async ({ page }) => {
   const frame = await open(page, "date-color-fields", 360);
-  const parts = frame.locator(".ui-datetime > *");
+  // The page shows more than one of these fields (a live one and a disabled one): measure the first.
+  const parts = frame.locator(".ui-datetime").first().locator(":scope > *");
   await expect(parts).toHaveCount(2);
   expect(await below(parts.first(), parts.nth(1))).toBeGreaterThanOrEqual(8);
 });

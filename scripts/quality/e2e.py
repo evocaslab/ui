@@ -63,9 +63,13 @@ SLOW: Final[frozenset[str]] = frozenset(
 
 # Changed path (regex) to the specs that look at it.
 PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
-    (r"^src/static/|^demo/static-", ("static-layer", "static-parts")),
+    (r"^src/static/|^demo/static-|^src/(pages/pages|actions)\.css$", ("static-layer", "static-parts", "static-pages")),
     (r"^src/(diagram/|UiDiagram)|^src/static/diagram|^demo/static-diagram|^demo/data/diagram-", ("static-diagram",)),
     (r"^src/(chart/|UiChart)", ("chart",)),
+    (
+        r"^src/testing/plainElements|^src/static/(tokens|parts|pages|site)\.css$|^demo/static-(home|reading)",
+        ("plain-elements",),
+    ),
     (
         r"^src/(lists/|UiList|UiDataTable|UiFiltersPanel|UiSavedViewsMenu|UiManageViewsDialog|UiColumnsMenu|UiViewMenu)",
         (
@@ -84,7 +88,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
         ),
     ),
     (
-        r"^src/(app/|nav/|UiAppShell|UiNav|UiUserMenu)",
+        r"^src/(app/|nav/|shell/appShell\.css$|UiAppShell|UiNav|UiUserMenu)",
         ("app-shell", "shell-footer-inside", "shell-matrix", "user-panel"),
     ),
     (r"^src/(dialogs/|dialog|\w*Dialog)", ("dialog-action-row", "dialog-fit", "form-dialog-actions", "native-dialog")),
@@ -92,11 +96,12 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/UiDate", ("date-calendar",)),
     (
         r"^src/(forms/|UiTextField|UiSelectField|UiComboboxField)",
-        ("field-button-row", "field-error-space", "filled-label-contrast", "select-field"),
+        ("field-button-row", "field-error-space", "field-focus-ring", "filled-label-contrast", "select-field"),
     ),
     (r"^src/(UiMultiSelectField|UiNumberField|forms/(multiSelect|number|useField))", ("form-controls",)),
     (r"^src/forms/useFieldPopover", ("date-calendar",)),
     (r"^src/UiQuantityField", ("quantity-field",)),
+    (r"^src/(UiCheckboxField|forms/checkbox)", ("checkbox-field",)),
     (r"^src/(map/|UiMap|UiPointPicker|UiAddressSearch|forms/addressSearch)|^demo/data/tiles", ("map-picker",)),
     (r"^src/(UiHelpHint|helpHint|helpMedia)", ("help-hint-media",)),
     (r"^src/(UiAuditLog|auditLog)", ("audit-log-phone",)),

@@ -102,6 +102,9 @@
 .ui-shell:not(.ui-shell--drawer) .ui-shell__nav { grid-area: rail; border-inline-end: 1px solid var(--ui-shell-border-color); background: var(--ui-shell-rail-bg, color-mix(in srgb, CanvasText 4%, Canvas)); }
 .ui-shell:not(.ui-shell--drawer) .ui-shell__rail {
   position: sticky; top: 0; width: var(--ui-shell-rail-w, 14.5rem); height: var(--ui-shell-h, 100vh); min-height: 0;
+  /* Sticky makes a stacking context: without a level of its own, a popup wider than the rail (the menu's mode picker)
+     is painted under the page's positioned content. One above the bar. */
+  z-index: 31;
   transition: width var(--ui-motion-base) ease, margin-inline-start var(--ui-motion-base) ease, margin-inline-end var(--ui-motion-base) ease, box-shadow var(--ui-motion-base) ease;
 }
 .ui-shell--collapsed:not(.ui-shell--narrow, .ui-shell--peek, .ui-shell--drawer) .ui-shell__rail { width: var(--ui-shell-rail-w-collapsed, 4.25rem); }

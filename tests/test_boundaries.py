@@ -38,6 +38,22 @@ def test_attribute_name_ending_in_from_is_not_an_import(tmp_path: Path) -> None:
     assert _check(tmp_path, "src/edges.js", code).returncode == 0
 
 
+def test_the_vite_plugin_may_write_the_package_name_into_its_virtual_module(tmp_path: Path) -> None:
+    code = 'return `import "@evocaslab/ui/brand.css";`;\n'
+    assert _check(tmp_path, "src/vite/brand.js", code).returncode == 0
+
+
+def test_an_import_shown_in_a_comment_is_not_an_import(tmp_path: Path) -> None:
+    code = '// Use it: `import brand from "virtual:ui-brand";`\n'
+    assert _check(tmp_path, "src/vite/brand.js", code).returncode == 0
+
+
+def test_the_package_name_is_refused_outside_src_vite(tmp_path: Path) -> None:
+    run = _check(tmp_path, "src/a.ts", 'import { x } from "@evocaslab/ui";\n')
+    assert run.returncode == 1
+    assert "only in src/vite/" in run.stdout
+
+
 def test_a_package_that_is_no_peer_is_refused(tmp_path: Path) -> None:
     run = _check(tmp_path, "src/a.ts", 'export * from"lodash";\n')
     assert run.returncode == 1

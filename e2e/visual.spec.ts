@@ -104,6 +104,27 @@ for (const variant of variants) {
       });
     });
 
+    if (variant.name !== "uk") {
+      // The whole brand kit page, not only its first screen, on a desktop and a phone.
+      for (const screen of [{ name: "desktop", width: 1280, height: 800 }, { name: "phone", width: 390, height: 844 }] as const) {
+        test(`brand-kits whole page, ${screen.name}, matches the baseline`, async ({ page }) => {
+          await page.clock.install({ time: NOW });
+          await page.setViewportSize({ width: screen.width, height: screen.height });
+          await openStyled(page, "/#/brand-kits");
+          if (variant.name === "dark") await switchToDark(page);
+          await page.waitForLoadState("networkidle");
+          await page.evaluate(() => document.fonts.ready);
+          await expect(page).toHaveScreenshot(`brand-kits-${screen.name}-${variant.name}.png`, {
+            fullPage: true,
+            animations: "disabled",
+            caret: "hide",
+            maxDiffPixelRatio: 0.01,
+            stylePath: fontPin,
+          });
+        });
+      }
+    }
+
     if (variant.name === "uk") {
       // Ukrainian labels of about 35 characters on every title and action (`LongLabelDialogsExample.vue`).
       for (const opener of ["Confirm", "Form", "Details"]) {

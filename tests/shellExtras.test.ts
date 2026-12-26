@@ -366,6 +366,118 @@ describe("UiUserMenu", () => {
       expect(panel(wrapper).isVisible()).toBe(false);
       expect(document.activeElement).toBe(wrapper.find("button.ui-usermenu__button").element);
     });
+
+    it("renders divided link groups inside the disclosure, skips empty groups, supports external links and actions, and passes axe", async () => {
+      const clicked = vi.fn();
+      const wrapper = await open({
+        groups: [
+          {
+            id: "account-links",
+            label: "Account",
+            items: [
+              { id: "profile", label: "Profile", href: "#profile", onClick: clicked },
+              { id: "action", label: "Switch workspace", onClick: clicked },
+            ],
+          },
+          { id: "empty", label: "Empty", items: [] },
+          {
+            id: "docs",
+            items: [{ id: "guide", label: "User guide", href: "https://example.com/guide", external: true }],
+          },
+        ],
+      });
+      const button = wrapper.find("button.ui-usermenu__button");
+      expect(button.attributes("aria-haspopup")).toBeUndefined();
+      expect(panel(wrapper).attributes("role")).toBe("group");
+      const groups = wrapper.findAll("[data-testid=usermenu-group]");
+      expect(groups).toHaveLength(2);
+      expect(groups[0]?.attributes("role")).toBe("group");
+      expect(groups[0]?.find(".ui-usermenu__heading").text()).toBe("Account");
+      expect(groups[0]?.attributes("aria-labelledby")).toBe(groups[0]?.find(".ui-usermenu__heading").attributes("id"));
+      expect(groups[1]?.attributes("role")).toBeUndefined();
+      const ext = groups[1]?.find("a");
+      expect(ext?.attributes("target")).toBe("_blank");
+      expect(ext?.attributes("rel")).toBe("noopener noreferrer");
+      expect(ext?.text()).toContain("(opens in a new tab)");
+      expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
+      const action = groups[0]?.find("button.ui-usermenu__link");
+      (action?.element as HTMLElement | undefined)?.focus();
+      await action?.trigger("click");
+      await nextTick();
+      expect(clicked).toHaveBeenCalledTimes(1);
+      expect(panel(wrapper).isVisible()).toBe(false);
+      expect(document.activeElement).toBe(button.element);
+    });
+
+    it("prevents default navigation for internal links with onClick unless modified, and leaves external links alone", async () => {
+      const clicked = vi.fn();
+      const wrapper = await open({
+        groups: [
+          {
+            id: "links",
+            items: [
+              { id: "profile", label: "Profile", href: "/profile", onClick: clicked },
+              { id: "guide", label: "Guide", href: "https://example.com/guide", external: true, onClick: clicked },
+            ],
+          },
+        ],
+      });
+      const [profileLink, guideLink] = wrapper.findAll("[data-testid=usermenu-group] a");
+      const plain = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+      profileLink?.element.dispatchEvent(plain);
+      await nextTick();
+      expect(plain.defaultPrevented).toBe(true);
+      expect(clicked).toHaveBeenCalledTimes(1);
+      expect(panel(wrapper).isVisible()).toBe(false);
+
+      await wrapper.find("button.ui-usermenu__button").trigger("click");
+      const modified = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ctrlKey: true });
+      profileLink?.element.dispatchEvent(modified);
+      await nextTick();
+      expect(modified.defaultPrevented).toBe(false);
+      expect(clicked).toHaveBeenCalledTimes(1);
+      expect(panel(wrapper).isVisible()).toBe(false);
+
+      await wrapper.find("button.ui-usermenu__button").trigger("click");
+      const externalClick = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+      guideLink?.element.dispatchEvent(externalClick);
+      await nextTick();
+      expect(externalClick.defaultPrevented).toBe(false);
+      expect(clicked).toHaveBeenCalledTimes(2);
+      expect(panel(wrapper).isVisible()).toBe(false);
+    });
+
+    it("closes on Esc from inside a link group and returns focus to the button", async () => {
+      const wrapper = await open({
+        groups: [{ id: "links", label: "Links", items: [{ id: "a", label: "Settings", href: "#settings" }] }],
+      });
+      const link = wrapper.find("[data-testid=usermenu-group] a");
+      (link.element as HTMLElement).focus();
+      await link.trigger("keydown", { key: "Escape" });
+      await nextTick();
+      expect(panel(wrapper).isVisible()).toBe(false);
+      expect(document.activeElement).toBe(wrapper.find("button.ui-usermenu__button").element);
+    });
+
+    it("neutralizes unsafe href schemes in link groups using safeHref", async () => {
+      const wrapper = await open({
+        groups: [
+          {
+            id: "unsafe",
+            items: [
+              { id: "js", label: "JS link", href: "javascript:alert(1)" },
+              { id: "js-nl", label: "JS newline link", href: "java\nscript:alert(1)" },
+              { id: "js-tab", label: "JS tab link", href: "java\tscript:alert(1)" },
+              { id: "js-ctrl", label: "JS control link", href: "\u0001javascript:alert(1)" },
+              { id: "data", label: "Data link", href: "data:text/html,<script>alert(1)</script>" },
+              { id: "ok", label: "Safe link", href: "https://example.com/help" },
+            ],
+          },
+        ],
+      });
+      const hrefs = wrapper.findAll("[data-testid=usermenu-group] a").map((link) => link.attributes("href"));
+      expect(hrefs).toEqual(["#", "#", "#", "#", "#", "https://example.com/help"]);
+    });
   });
 });
 

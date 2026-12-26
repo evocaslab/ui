@@ -126,7 +126,7 @@ are hidden, so the information is still on the page. Give the dialog `aria-label
 ## `ui-chart`
 
 A chart drawn on the server, made interactive. It is a separate opt-in file pair, so a page without charts does not
-pay for it: `chart.js` (about 36 KB raw, under the 37 KB number in `tests/staticChart.test.ts`; most of it is the chart
+pay for it: `chart.js` (about 37.5 KB raw, under the 38 KB number in `tests/staticChart.test.ts`; most of it is the chart
 core, compiled from `src/chart/core.ts` by `just release-chart-build`) and `chart.css`.
 
 ```html
@@ -149,14 +149,15 @@ on the plot (Left and Right along a series, Up and Down between series, Home, En
 and on a time axis drag-to-zoom, `+` and `-`, Shift + arrows to pan, and Zoom in and out buttons. Attributes of
 `<ui-chart>`: `data-height` (default 320), `data-zoom-in`, `data-zoom-out` and `data-plot-label` for translated texts.
 `spec` and `rows` follow `src/chart/chartSpec.schema.json`; the server draws with the same core (`chart/core`, or a
-port tested against `src/chart/fixtures/`), so the first paint equals the enhanced one. `demo/static-layer.html` holds a
+port tested against `src/chart/fixtures/`), so the first paint equals the enhanced one. Bars on a time axis are as wide
+as the smallest step between two x values, so round the times to the period (day, month) before drawing them. `demo/static-layer.html` holds a
 working page.
 
 More on `<ui-chart>` (all optional, all by attribute or markup, no script of your own):
 
 - Time-range switch: put `<button data-range="30">` (days back from the last point) and `<button data-range="all">` in
   the `<ui-chart>`; the pressed one gets `aria-pressed="true"`. They are hidden without script and on a chart with no
-  time axis (a bar chart is a category axis).
+  time axis (a bar chart is a category axis unless `x.type` says otherwise).
 - `data-table="sr"`: the data table is moved out of the `<details>` into a visually hidden block (`.ui-chart-sr`), so a
   screen reader reads the table and sighted users see no fold.
 - Tap, click, Enter or Space on a point or bar shows its value and selects it (the same again clears). With
@@ -168,8 +169,8 @@ More on `<ui-chart>` (all optional, all by attribute or markup, no script of you
   passes a strict CSP (`style-src 'self'`, no `style-src-attr`); `<ui-chart>` itself redraws in class mode, and
   `demo/static-parts.html` has no inline style at all. The default stays `colours: "style"` (inline
   `style="fill:var(--ui-chart-N, …)"`), which needs `style-src-attr 'unsafe-inline'`; `UiChart` (Vue) keeps it.
-- `chart.js` is now about 36 KB raw (37 KB number in `tests/staticChart.test.ts` and `tests/entryBudgets.json`; the
-  last raise paid for the direct series labels at the end of a line).
+- `chart.js` is now about 37.5 KB raw (38 KB number in `tests/staticChart.test.ts` and `tests/entryBudgets.json`; the
+  last raise paid for bars on a number or time axis and for blank cells).
 
 ## Tokens, card, badge with tooltip and filter chips
 
@@ -212,6 +213,60 @@ the system or `data-theme="dark"`), `parts.css` and `parts.js`.
 - `demo/static-parts.html` (with `demo/static-parts.css`) is a working page: a strict CSP (`script-src 'self'`,
   `style-src 'self'`, no inline script or style, no third-party request); `e2e/static-parts.spec.ts` checks it in a
   browser (axe light and dark, 320 px, touch, keyboard, reduced motion, CSP).
+
+## `pages.css` and `site.css`
+
+The page templates without Vue: a home page and a reading page (a lesson, a guide), with the same classes the Vue
+templates (`UiPageDashboard`, `UiPageBlock`, `UiPageReading`) draw. No script. Copy
+`demo/static-home.html` (English) or `demo/static-reading.html` (Ukrainian) and change the words; both run under a
+strict CSP. A brand kit's `tokens.css` and `@evocaslab/ui/brand.css` go after these four files.
+`site.css` holds what a Vue app already has from its components (the button, the loading bars) and the frame of a site
+without an app shell: link it only on a page without Vue.
+
+```html
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/tokens.css" />
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/parts.css" />
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/pages.css" />
+<link rel="stylesheet" href="node_modules/@evocaslab/ui/src/static/site.css" />
+
+<body class="ui-site">
+  <a class="ui-site__skip" href="#main">Skip to the content</a>
+  <header class="ui-site__bar">
+    <a class="ui-site__brand" href="/">Bike care</a>
+    <nav class="ui-site__nav" aria-label="Main"><a href="/" aria-current="page">Lessons</a></nav>
+  </header>
+  <main id="main" class="ui-site__main">
+    <div class="ui-page">
+      <div class="ui-page__hero">
+        <header class="ui-page__header">
+          <div class="ui-page__titlebar">
+            <div class="ui-page__heading">
+              <h1 class="ui-page__title">Look after your own bike</h1>
+              <p class="ui-page__subtitle">Three short lessons.</p>
+            </div>
+            <div class="ui-page__actions">
+              <a class="ui-action ui-action--primary ui-page__mainaction" href="/brakes">Start with the brakes</a>
+            </div>
+          </div>
+        </header>
+      </div>
+    </div>
+  </main>
+</body>
+```
+
+| Class | What it is |
+| --- | --- |
+| `ui-site`, `__skip`, `__bar`, `__brand`, `__nav`, `__main`, `__foot` | the frame of a site without an app shell; `--ui-site-width` sets its width |
+| `ui-page__hero` (`--split` with a block beside it) | the first screen of a home page: title, one sentence, one main action |
+| `ui-card ui-page__block` | a titled section; `ui-page__rows` (links) and `ui-page__facts` (a `<dl>`) go inside |
+| `ui-page__reading` (`--toc`), `__toc`, `__toc-fold`, `__article` | the text with its contents list: beside it from 1000 px, folded above it below |
+| `ui-prose`, `ui-prose__note` | headings, lists, quotes, code and tables of running text; a tip or a warning |
+| `ui-page__pager`, `__pager-next` | the way on at the end: one main link, one quiet one |
+| `ui-page__state`, `__state-icon`, `__state-title` | nothing here yet, or a part that failed (`role="alert"`): an icon, a line, one action |
+
+For a part a script fills, put `<div class="ui-page__state ui-page__state--loading" role="status" aria-busy="true">`
+with `ui-list__bone` bars in its place until the data is there.
 
 ## `layout.css`
 
@@ -267,7 +322,7 @@ classes). A site with its own palette sets the `--code-*` variables on `.code` (
 ## Pin and check a vendored copy
 
 `@evocaslab/ui/static/manifest.json` lists the sha256 and byte size of `ui.js`, `ui.css`, `language-picker.js`,
-`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css`, `tokens.css`, `layout.css`, `code.css`,
+`language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css`, `pages.css`, `site.css`, `tokens.css`, `layout.css`, `code.css`,
 `appearance.js` and `appearance.css` at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
 `just release-static-manifest` regenerates it (`check` fails when stale); `tests/staticManifest.test.ts` fails in the
 gate when a static file changed without it. Before the element is defined, `ui-copy:not(:defined)` stays hidden (a copy

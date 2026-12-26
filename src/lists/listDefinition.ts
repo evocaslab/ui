@@ -7,6 +7,8 @@ export type SortDirection = "asc" | "desc";
 export interface ListColumn<R> {
   key: string;
   label: string;
+  /** Reactive label getter (re-evaluated on a language switch); wins over `label` when set. */
+  labelText?: () => string;
   /** A short description of the column (what it holds, how it sorts): an info button by its header and its sort choice. */
   help?: string;
   /** The cell text; defaults to `String(row[key])`. Views may override the cell with a slot. */
@@ -239,6 +241,8 @@ export interface ListDefinition<R> {
   urlPrefix?: string;
   /** The `name` of the toolbar's search input (browser autofill history, form checks); default `<id>-q`. */
   searchName?: string;
+  /** The URL query key for the search text; default `"q"`. Prefixed by `urlPrefix` when set. */
+  searchKey?: string;
   /** First day of the week for the date-range tokens (`this-week`, `week:-1`): 0 = Sunday, 1 = Monday (default). */
   weekStart?: 0 | 1;
   /** IANA time zone ("Europe/Kyiv") that decides what "today" is for the date-range tokens; default the browser's. */
@@ -378,6 +382,11 @@ export interface ListQuery {
 export type SelectionTarget =
   | { mode: "ids"; ids: string[] }
   | { mode: "matching"; query: ListQuery; excluded: string[] };
+
+/** A column's display label: `labelText()` when set (reactive on a language switch), else `label`. */
+export function columnLabel<R>(column: Pick<ListColumn<R>, "label" | "labelText">): string {
+  return column.labelText !== undefined ? column.labelText() : column.label;
+}
 
 /** Identity helper so a definition infers its row type. */
 export function defineList<R>(definition: ListDefinition<R>): ListDefinition<R> {

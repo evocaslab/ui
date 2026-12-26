@@ -6,22 +6,210 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.81.0] - 2026-12-26
+
+### Added
+
+- `UiThemePanel` and `UiAppearancePanel`: `compact`, a short form for a settings dialog or a side panel. Mode and
+  contrast stay open; the light theme, the dark theme, their custom colours and the preview are closed sections that
+  name the current choice, the scheme in use first. "Reset to brand default" stands at the end, and only while something
+  differs from the default.
+- `UiThemePanel` and `UiAppearancePanel`: `collapsible`, the whole panel as one closed row that names the mode and the
+  preset in use ("System, Brand dark"). It stays open or closed as it was left in the tab. `changed` keeps Reset in view
+  for choices an app keeps beside the panel.
+
+- `UiCollapsibleGroup`: sections as one list, with one frame and a line between the rows; any number may stay open.
+
+### Changed
+
+- `UiCollapsible`: the row reads as something to press. The arrow stands in a small round ground, an open row stays tinted,
+  hover and press are stronger, and an open `plain` section has a line down the start of its body, which moves the body in
+  by 0.75rem. `UiNav` keeps its look.
+- `UiAccordion` shows its sections as one list, like `UiCollapsibleGroup`.
+- `UiThemePanel` sits on its container's ground and takes its text colour; it no longer paints `--ui-panel-bg`. Set
+  `--ui-theme-panel-bg` to give it a ground of its own.
+- `UiCollapsible`: the trigger's corners follow `--ui-chip-radius` up to `--ui-control-radius`, never a pill.
+
 ### Fixed
 
+- `UiCollapsible`: the arrow stood below the middle of its row.
+- `UiCollapsible`: with a pill-shaped chip radius the header row was a pill whose text and chevron met its round ends.
+- `UiCollapsible`: an open section no longer cuts the sides off the focus ring of a control as wide as itself.
+- `UiTooltip`: a bubble that would run past the side of the window opens towards the other side, so the page no longer
+  scrolls sideways.
+- Fields show one focus ring, on the box, also where the page has an `input:focus-visible` rule of its own; a focused
+  button at the end of a field rings alone. The ring follows `--focus-ring` and `--focus-offset` like every other
+  control's (`--ui-field-focus` still colours the border, and the ring where `--focus-ring` is not set).
+
+## [0.80.1] - 2026-12-26
+
+### Fixed
+
+- `UiAppShell`: the menu's mode picker is no longer painted under the page where it is wider than the icon rail, and on
+  a short window it scrolls instead of leaving the top.
+- `UiChart`: with no rows it shows "No data to show." instead of an empty plot and an empty data table.
+- `useDiagramZoom`: after a drag that ended without a click, the next click is no longer lost.
+- Shortcuts: a symbol binding that names `shift` (`mod+shift+.`) no longer runs without Shift. Write a symbol that
+  needs Shift as the character itself (`?`).
+- `createBackendCall`: a response body that fails to arrive is a `BackendError`, not a raw `TypeError`.
+- `parseTime`: `10m`, `9:30m` and `12.` are no longer read as times.
+- Saved views: a changed second sort level is reported as "sort", not "filters".
+- `UiCollapsible`: a click on a button in a section that is still opening is no longer lost.
+- `UiRowActions`: a tooltip that does not contain the button's label no longer replaces it as the accessible name; it
+  is the hover text and description.
+- `usePins`: after a failed first read, `toggle` returns false and writes nothing, so the stored pins are not replaced.
+- List export: ticked rows on a list that cannot page no longer start a server job for every match; the dialog reports
+  a failed export instead.
+- `UiCommandPalette`: Enter and the arrow keys follow the order on screen when Recent or groups reorder the commands.
+- `useAuditLog`: no older page is asked for with the old cursor while a new query loads, and a dropped older page no
+  longer blocks the next one.
+- Saved views: applying one restores its "Search in" field.
+- Charts: a blank cell is no value (not zero); bars on a number or time x axis stand at their values, inside the plot.
+- `exportPanelValue`: `variables` holds both the light and the dark colours whatever the chosen mode.
+- `UiDateTimeField`: clearing the value from outside also clears the two parts.
+- `fromMilli`: a value between -1 and 0 keeps its minus sign.
+- `usePins`: a `toggle` after a failed first read reads the pins again; once a read succeeds, pinning works.
+- Charts: panning a zoomed bar chart at its edge no longer widens the range.
+- Saved views: a changed "Search in" field counts as away from the default, so "Reset to default" is offered.
+- List export: when a retry cannot succeed the dialog offers only Close.
+- `UiAuditLog`: "Load older entries" is marked busy and disabled while the list loads again (`reloading` in
+  `useAuditLog`).
+- Ports of the chart renderer: blank cells and the bar positions on number and time axes changed; check the port
+  against `src/chart/fixtures/`, the new `time-bars` one included.
+
+## [0.80.0] - 2026-12-25
+
+### Changed
+
+- `plainElementProblems`: a second `h1` outside a dialog is named (`many-headings`), and a subtitle away from the
+  first heading no longer counts as its description.
+
+### Fixed
+
+- Page header and templates: a language switch in a reactive `uiPageConfigKey` config now reaches mounted pages.
+
+## [0.79.0] - 2026-12-25
+
+### Added
+
+- `@evocaslab/ui/pages`: `UiPageHeader`, `UiPageBlock`, `UiPageReading`, `UiPageDashboard` and `UiPageDetail` for an
+  app without Vuetify or vue-router, which the main entry needs.
+
+### Fixed
+
+- `plainElementProblems`: an unrelated paragraph elsewhere in the `header` no longer counts as the page's description;
+  it must stand beside or right after the main heading.
+
+## [0.78.0] - 2026-12-25
+
+### Added
+
+- `plainElementProblems` (`@evocaslab/ui/testing/plain-elements`): a report for an app's Playwright test that names
+  browser-default controls, a page without a main heading or description, two main actions, and dialogs, tables, menus
+  and the like that the kit did not draw.
+
+- Page templates that look ready: `UiPageReading` (a lesson or guide: text at a readable measure, contents list, previous
+  and next) and `UiPageBlock` (a titled card with rows or facts); `hero` and the `highlight` slot make
+  `UiPageDashboard` a home page. Copyable examples for home, list, detail, form and reading.
+- `UiPageHeader` and every page template: `action`, the page's one main action (a button that emits `action`, or a link
+  with `to`), and the `meta` slot under the subtitle. An empty page shows the action in its empty state.
+- `static/pages.css` and `static/site.css`: the home and reading pages as plain HTML and CSS, without Vue or script
+  (docs/static-layer.md).
+- Icons `forward` and `empty`; `PageText` has `previous` and `next`.
+- `brandPlugin` of `@evocaslab/ui/vite`: `import brand from "virtual:ui-brand"; app.use(brand)` gives an app its
+  Brandforge kit's colours, fonts and logo at once. Types: `@evocaslab/ui/vite/client`.
+- `useList` / `UiListPaging`: cursor paging without `total` via optional `ListSource.total` and `hasMore` (always
+  "Load more" mode, `rowsShownNoTotal` text in `ListText`, `LIST_TEXT_UK` and `LIST_TEXT_RU`). Without `total`, export
+  needs `exportAdapter`.
+- `ListDefinition.searchKey`: custom URL query key for search (default `"q"`).
+- `UiListToolbar` and `UiPageList`: `searchSubmit` prop for Enter/button search submit instead of debounced typing.
+- `UiPageList`: `compact` prop (forwarded to `UiListToolbar`), `#before-toolbar` and `#after-list` (in every state)
+  slots, and per-column `#cell-<key>` slots forwarded to `UiListView`.
+- `ListColumn.labelText`: reactive label getter evaluated on render and export so column labels update on a language
+  switch.
+- Page templates (`PageStatus`, `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`): `"forbidden"` status
+  with `#forbidden` slot and `forbidden` / `forbiddenBody` in `PageText` and `PAGE_TEXT_UK`.
+- `UiPageForm`: `savingLabel`, `novalidate` and `formLabel` props, and Ctrl+Enter / Cmd+Enter submit from any field.
+- `UiUserMenu`: `groups` prop (`UserMenuGroup`, `UserMenuLink`) renders divided link/action groups inside the disclosure
+  panel (empty groups are skipped).
+- `UiCommandPalette`: optional `kind` label per `Command` result row and async `provider(query, signal)` prop with
+  automatic cancellation of stale requests (`CommandProvider`).
+
+### Changed
+
+- Page templates: larger title, a muted subtitle, states with an icon and a primary retry, a loading placeholder in the
+  shape of the page, and a quiet one-row toolbar for `UiPageList` with `compact`.
+  __Migration__: a form page is now at most 48rem wide with 1rem between fields; set `--ui-page-form-width: none` for the
+  old width. An app that fills all of `PageText` itself adds `previous` and `next`. For an app's own CSS or tests: the
+  retry button of a failed page is `.ui-action` (was `.ui-list__btn`); the subtitle sits inside `.ui-page__heading`
+  beside the actions (was under the title bar); the gap between the parts of `.ui-page` is 1.5rem (was 1rem;
+  `--ui-page-gap: 1rem` brings it back); `.ui-card` of `static/parts.css` takes its border from `--ui-card-border` when
+  that is set.
+- `UiListView`: the buttons in a card stand 0.5rem apart from the text and from each other.
+
+### Fixed
+
+- `UiListView`: the `cards` layout (including phone cards) now renders `#cell-<key>` and `#cell` slots instead of
+  always showing plain text.
+- `UiPageForm`: sticky action bar uses `--ui-page-actionbar-bg` / `--ui-surface` and `--ui-page-actionbar-color` /
+  `--ui-ink` before falling back to `Canvas` / `CanvasText`.
+- `useList` no longer reads `source.total` or `source.loading` synchronously during setup when clamping the page; a
+  consumer whose `total` is derived from `list.query` no longer throws `ReferenceError` on initialization, and the page
+  is still clamped once the total is known.
+
+## [0.77.0] - 2026-12-24
+
+### Added
+
+- `UiCommandPalette` takes asynchronous results: it emits `query`, shows the app's `results` after its own matches
+  without filtering them again, and says it is busy while `searching`.
+- Brandforge kits from the box: import the kit's `tokens.css`, then `@evocaslab/ui/brand.css`, for its colours and
+  fonts in light and dark. It needs the roles paper, ink and primary. `UiBrand` draws the kit's mark once the app
+  provides `uiBrandKitKey` (`brandKit`). `brandContrastProblems` (`@evocaslab/ui/testing`) names every pair of a kit
+  that fails WCAG AA.
+- `brandVuetifyThemes(tokens)`: the Vuetify light and dark theme colours of a kit, for the parts Vuetify draws.
+- `@evocaslab/ui/vuetify.css`: an opt-in bridge from the Vuetify theme to the `--ui-*` variables, so an app drops its own
+  mapping.
+- Icons by meaning: `UI_ICONS`, `uiIconsKey` (override single icons app-wide, `""` hides one where the control keeps
+  words) and `useUiIcons`. `icon` props of buttons and dialogs take a meaning such as `"save"`. `DialogIcons` has
+  `edit`, `confirm`, `info`, `upload`, `shieldKey` and `bookmarks`, so `uiDialogConfigKey` re-icons every dialog.
+- `UiBanner`: the `success` tone, an icon per tone (`icon` prop, `icon="none"` or the `icon` slot replace or drop it) and
+  an optional `retry` button (`retry` event).
+- Docs site: a home page with ready blocks and pages listed by group, and a "Use your brand" page (`#/brand-kits`) with
+  a live switch between two kits and the customizing steps.
+- `UiFiltersPanel`: the `after-button` slot, for controls right after the Filters button and before the chips.
+- `UiPageList`: give it the `list` of `useList` and it renders the whole list page (toolbar, refresh, rows, paging and
+  every state), each part replaceable by a slot (`noToolbar`, `noPaging` drop the default); `status` is now optional. All page templates: a `header` slot is new on
+  `UiPageList`.
+- `UiPageForm`: Save and Cancel by default (`cancel` event, `noCancel`, `saveLabel`, `cancelLabel`, slots `save`, `cancel`), `saveError` shown as
+  an alert, an unsaved-changes guard with `model`, and the fields' `rules` run on submit with focus on the first invalid
+  one. `PageText` has a new `cancel`. __Migration__: the action bar now always shows; a form with its own buttons in
+  the default slot moves them to `actions-bar`. A failed rule inside the form now holds back `submit`; a field's server
+  `error` does not.
+- `UiCheckboxField`: a native checkbox or, with `variant="switch"`, a switch, with label, hint, errors and `rules` like
+  the text fields, a boolean or list `v-model`, `indeterminate` and a 44 px target. Look: `--ui-check-color`.
+
+### Fixed
+
+- A danger `UiActionButton` or `UiIconButton` without `--ui-danger` is readable in the dark theme.
+- Docs site: it wears the library's own brand kit, card borders are quiet in the dark theme, and the copy button no
+  longer covers code.
 - `UiDateTimeField` in split mode passes `readonly` to both the date and the time input; an explicit `readonly`
   left them editable.
 - The installed package carries `docs/usage.md` and `docs/entry-points.md`, which the README links to.
 
 ### Changed
 
+- The kit's dialogs, buttons, `UiPageHelp`, `UiAuthCard` and `UiProblemReport` draw their own icons as inline SVG, so no
+  icon font or Vuetify icon mapping is needed. An app that mapped the old `mdi-...` defaults to another icon set now
+  overrides them with `uiIconsKey`. Names an app passes in `icon` props or `uiDialogConfigKey` still work.
+  __Migration__: none needed for apps using the Material Design Icons font.
+- `UiRefreshButton` shows a refresh icon before its label, and only the icon when `compact` (no `icon` slot needed).
+- `UiBanner` shows the icon of its tone.
 - `UiListToolbar` groups its controls in two levels: Find and Views are tinted, and Order, Layout and Layout options
   share one card with captions instead of three boxes. "Shown filters" sits beside "Filters", before the filter chips.
   The "view changed", dropped filters and refresh messages are one strip with their buttons apart. On a phone the folded
   toolbar drops the Find box and caption. No API, saved view or text changes.
-
-### Added
-
-- `UiFiltersPanel`: the `after-button` slot, for controls right after the Filters button and before the chips.
 
 ## [0.76.0] - 2026-12-24
 

@@ -38,7 +38,7 @@ describe("demo home page", () => {
     expect(pages).toHaveLength(3);
     expect(router.currentRoute.value.path).toBe("/");
     expect(wrapper.get("h1").text()).toBe("@evocaslab/ui");
-    expect(wrapper.findAll("ul[aria-label=Pages] > li")).toHaveLength(pages.length);
+    expect(wrapper.findAll("ul[data-testid=pages] > li")).toHaveLength(pages.length);
     expect(wrapper.get("main p[role=status]").text()).toBe(`${pages.length} of ${pages.length} pages`);
     expect(wrapper.findAll("nav a").length).toBeGreaterThanOrEqual(pages.length);
     expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
@@ -48,10 +48,10 @@ describe("demo home page", () => {
     const { wrapper } = await openHome();
     const search = wrapper.get("main input[type=search]");
     await search.setValue("accordion");
-    expect(wrapper.findAll("ul[aria-label=Pages] > li").length).toBeGreaterThan(0);
-    expect(wrapper.findAll("ul[aria-label=Pages] > li").length).toBeLessThan(pages.length);
+    expect(wrapper.findAll("ul[data-testid=pages] > li").length).toBeGreaterThan(0);
+    expect(wrapper.findAll("ul[data-testid=pages] > li").length).toBeLessThan(pages.length);
     await search.setValue("zzz-no-such-thing");
-    expect(wrapper.find("ul[aria-label=Pages]").exists()).toBe(false);
+    expect(wrapper.find("ul[data-testid=pages]").exists()).toBe(false);
     expect(wrapper.text()).toContain("No page matches");
   });
 
@@ -60,7 +60,7 @@ describe("demo home page", () => {
     expect(filterPages(pages, "update:modelValue").length).toBeGreaterThan(0);
     const { wrapper } = await openHome();
     await wrapper.get("main input[type=search]").setValue("headinglevel");
-    const cards = wrapper.findAll("ul[aria-label=Pages] > li a");
+    const cards = wrapper.findAll("ul[data-testid=pages] > li a");
     expect(cards.map((card) => card.attributes("href"))).toContain("/collapsible");
   });
 

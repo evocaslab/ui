@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 
 import "./theme/themePanel.css";
 import { resolveTheme, systemPrefersDark, THEME_PREFERENCES } from "./theme/theme";
@@ -7,15 +7,16 @@ import type { ThemePreference } from "./theme/theme";
 import { AAA_TEXT, AA_TEXT } from "./theme/themeColors";
 import ThemePanelChoice from "./theme/ThemePanelChoice.vue";
 import type { PanelOption } from "./theme/ThemePanelChoice.vue";
-import ThemePanelColor from "./theme/ThemePanelColor.vue";
+import ThemePanelPreview from "./theme/ThemePanelPreview.vue";
+import ThemePanelScheme from "./theme/ThemePanelScheme.vue";
+import ThemePanelShell from "./theme/ThemePanelShell.vue";
+import ThemePanelState from "./theme/ThemePanelState.vue";
 import {
-  accentColor,
   applyPanelValue,
   DEFAULT_THEME_PANEL_KEY,
   defaultValue,
   exportPanelValue,
   presetForScheme,
-  presetsForMode,
   readPanelValue,
   resolveContrast,
   sanitizeValue,
@@ -26,16 +27,21 @@ import {
 import type { ExtensionStorageArea, ThemePanelDefaults, ThemePanelValue, ThemeSchemeValue } from "./theme/themePanelState";
 import { THEME_PANEL_TEXT } from "./theme/themePanelText";
 import type { ThemePanelLocale, ThemePanelText } from "./theme/themePanelText";
-import { THEME_ACCENTS } from "./theme/themePresets";
 import { createThemeSyncStore, extensionThemeStorage } from "./theme/themeStorage";
 import type { AsyncThemeStorage } from "./theme/themeStorage";
 import { uiThemeConfigKey } from "./theme/themeText";
+import UiCollapsible from "./UiCollapsible.vue";
 
 /**
  * The "Theme and colors" panel: light, dark or follow the system; default, strong (AAA 7:1) or system contrast;
  * separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground
  * guarded at WCAG AA / AAA); an optional `basics` slot after the contrast (`UiAppearancePanel` puts the font there); an
- * optional `preview` slot; Reset to the brand default. `defaults` is a plain object an
+ * optional `preview` slot; Reset to the brand default. `compact` is the short form for a dialog or a settings tab: mode
+ * and contrast stay in view, the scheme in use comes first, and both schemes, their custom colours and the preview are
+ * closed sections that name the current choice. `collapsible` makes the whole panel one closed row that names the mode and
+ * the preset in use, open or closed as it was left in this tab. In both forms Reset stands at the end, and only while
+ * something differs from the default; `changed` tells it that choices kept beside the panel do. The panel has no ground of its own: it sits on its container's, unless
+ * `--ui-theme-panel-bg` gives it one. `defaults` is a plain object an
  * app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice
  * is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally
  * synced through `asyncStorage`, and written to the page (`data-theme`, `data-contrast`, `color-scheme` and `--ui-*`
@@ -58,6 +64,9 @@ const props = withDefaults(
     asyncStorage?: AsyncThemeStorage | undefined;
     extensionStorage?: ExtensionStorageArea | undefined;
     exportable?: boolean;
+    compact?: boolean;
+    collapsible?: boolean;
+    changed?: boolean;
   }>(),
   {
     storageName: DEFAULT_THEME_PANEL_KEY,
@@ -68,14 +77,15 @@ const props = withDefaults(
     asyncStorage: undefined,
     extensionStorage: undefined,
     exportable: false,
+    compact: false,
+    collapsible: false,
+    changed: false,
   },
 );
 const model = defineModel<ThemePanelValue | undefined>({ default: undefined });
 const emit = defineEmits<{ reset: []; export: [json: string] }>();
 
-const titleId = useId();
-const lightTitleId = useId();
-const darkTitleId = useId();
+const shell = useTemplateRef<InstanceType<typeof ThemePanelShell>>("shell");
 const prefersDark = ref(systemPrefersDark());
 const prefersMoreContrast = ref(systemPrefersMoreContrast());
 const injected = inject(uiThemeConfigKey, {});
@@ -92,11 +102,22 @@ const resolved = computed(() => resolveTheme(value.value.mode, prefersDark.value
 const resolvedContrast = computed(() => resolveContrast(value.value.contrast, prefersMoreContrast.value));
 const contrastMin = computed(() => (resolvedContrast.value === "strong" ? AAA_TEXT : AA_TEXT));
 
-const lightPreset = computed(() => presetForScheme(value.value.light, props.defaults, "light"));
-const darkPreset = computed(() => presetForScheme(value.value.dark, props.defaults, "dark"));
-const lightColors = computed(() => themeColors(value.value.light, lightPreset.value, resolvedContrast.value));
-const darkColors = computed(() => themeColors(value.value.dark, darkPreset.value, resolvedContrast.value));
-const colors = computed(() => (resolved.value === "dark" ? darkColors.value : lightColors.value));
+const colors = computed(() => {
+  const active = value.value[resolved.value];
+  return themeColors(active, presetForScheme(active, props.defaults, resolved.value), resolvedContrast.value);
+});
+const presetInUse = computed(() => presetForScheme(value.value[resolved.value], props.defaults, resolved.value).id);
+const choice = computed(() => `${t.value[value.value.mode]}, ${t.value.presetNames[presetInUse.value] ?? presetInUse.value}`);
+const short = computed(() => props.compact || props.collapsible);
+const resettable = computed(() => {
+  const base = defaultValue(props.defaults);
+  const { mode, contrast } = value.value;
+  const differs = (scheme: "light" | "dark"): boolean =>
+    (["preset", "accent", "background", "foreground"] as const).some((key) => value.value[scheme][key] !== base[scheme][key]);
+  return props.changed || mode !== base.mode || contrast !== base.contrast || differs("light") || differs("dark");
+});
+// The short form starts with the scheme one looks at.
+const schemes = computed(() => (props.compact && resolved.value === "dark" ? (["dark", "light"] as const) : (["light", "dark"] as const)));
 
 function change(next: ThemePanelValue): void {
   const clean = sanitizeValue(next, props.defaults, prefersDark.value);
@@ -122,8 +143,8 @@ function setContrast(contrast: string): void {
   const next = THEME_CONTRASTS.find((entry) => entry === contrast) ?? "system";
   change({ ...value.value, contrast: next });
 }
-function updateScheme(scheme: "light" | "dark", patch: Partial<ThemeSchemeValue>): void {
-  change({ ...value.value, [scheme]: { ...value.value[scheme], ...patch } });
+function updateScheme(scheme: "light" | "dark", next: ThemeSchemeValue): void {
+  change({ ...value.value, [scheme]: next });
 }
 function reset(): void {
   const base = defaultValue(props.defaults);
@@ -131,6 +152,8 @@ function reset(): void {
   model.value = base;
   syncStore.value.write(props.storageName, undefined, props.defaults);
   emit("reset");
+  // In the short forms the button goes away with the last difference: focus goes to the first control of the panel.
+  if (short.value) void nextTick(() => (shell.value?.$el as HTMLElement | undefined)?.querySelector<HTMLInputElement>("input:checked")?.focus()); // reason: $el is untyped
 }
 
 const modeOptions = computed<PanelOption[]>(() => THEME_PREFERENCES.map((mode: ThemePreference) => ({ value: mode, label: t.value[mode] })));
@@ -139,31 +162,6 @@ const contrastOptions = computed<PanelOption[]>(() => [
   { value: "strong", label: t.value.contrastStrong },
   { value: "system", label: t.value.contrastSystem },
 ]);
-const presetOptionsFor = (scheme: "light" | "dark"): PanelOption[] =>
-  presetsForMode(props.defaults, scheme).map((entry) => ({
-    value: entry.id,
-    label: t.value.presetNames[entry.id] ?? entry.id,
-    dots: [entry.paper, entry.surface, entry.accent],
-  }));
-const lightPresetOptions = computed(() => presetOptionsFor("light"));
-const darkPresetOptions = computed(() => presetOptionsFor("dark"));
-
-const accentOptionsFor = (scheme: "light" | "dark", ownAccent: string): PanelOption[] => [
-  { value: "", label: t.value.accentOwn, dots: [ownAccent] },
-  ...THEME_ACCENTS.map((entry) => ({ value: entry.id, label: t.value.accentNames[entry.id] ?? entry.id, dots: [entry[scheme]] })),
-];
-const lightAccentOptions = computed(() => accentOptionsFor("light", lightPreset.value.accent));
-const darkAccentOptions = computed(() => accentOptionsFor("dark", darkPreset.value.accent));
-
-const accentChoiceFor = (scheme: "light" | "dark", accent: string): string =>
-  THEME_ACCENTS.find((entry) => entry[scheme] === accent)?.id ?? (accent === "" ? "" : "custom");
-const lightAccentChoice = computed(() => accentChoiceFor("light", value.value.light.accent));
-const darkAccentChoice = computed(() => accentChoiceFor("dark", value.value.dark.accent));
-
-function pickAccent(scheme: "light" | "dark", id: string): void {
-  updateScheme(scheme, { accent: accentColor(id, scheme) });
-}
-
 function target(): HTMLElement | undefined {
   return props.root ?? (typeof document === "undefined" ? undefined : document.documentElement);
 }
@@ -220,128 +218,58 @@ onBeforeUnmount(() => {
 });
 
 watch([value, () => props.root], paint);
-const previewStyle = computed(() => ({
-  "--ui-pv-paper": colors.value.paper,
-  "--ui-pv-surface": colors.value.surface,
-  "--ui-pv-ink": colors.value.ink,
-  "--ui-pv-muted": colors.value.muted,
-  "--ui-pv-border": colors.value.border,
-  "--ui-pv-accent": colors.value.accent,
-  "--ui-pv-on-accent": colors.value.onAccent,
-}));
 </script>
 
 <template>
-  <section class="ui-theme-panel" :aria-labelledby="titleId">
-    <header class="ui-theme-panel__head">
-      <h2 :id="titleId" class="ui-theme-panel__title">{{ t.title }}</h2>
+  <ThemePanelShell
+    ref="shell"
+    :title="t.title"
+    :state="choice"
+    :dots="[colors.paper, colors.surface, colors.accent]"
+    :collapsible="collapsible"
+    :storage-name="storageName"
+  >
+    <template v-if="!short" #actions>
       <div class="ui-theme-panel__actions">
         <button v-if="exportable" type="button" class="ui-theme-panel__button" @click="exportTheme">{{ t.exportTheme }}</button>
         <button type="button" class="ui-theme-panel__button" @click="reset">{{ t.reset }}</button>
       </div>
-    </header>
+    </template>
     <ThemePanelChoice :model-value="value.mode" :legend="t.mode" :options="modeOptions" @update:model-value="setMode" />
     <ThemePanelChoice :model-value="value.contrast" :legend="t.contrast" :options="contrastOptions" @update:model-value="setContrast" />
     <slot name="basics" />
 
-    <section class="ui-theme-panel__scheme" :aria-labelledby="lightTitleId">
-      <h3 :id="lightTitleId" class="ui-theme-panel__scheme-title">{{ t.lightTheme }}</h3>
-      <ThemePanelChoice
-        :model-value="lightPreset.id"
-        :legend="t.presets"
-        :options="lightPresetOptions"
-        @update:model-value="updateScheme('light', { preset: $event })"
-      />
-      <ThemePanelChoice
-        :model-value="lightAccentChoice"
-        :legend="t.accent"
-        :options="lightAccentOptions"
-        @update:model-value="pickAccent('light', $event)"
-      />
-      <ThemePanelColor
-        :model-value="value.light.accent"
-        :label="t.customAccent"
-        :against="[lightColors.paper]"
-        :against-name="t.againstPage"
-        :text="t"
-        :fallback="lightPreset.accent"
-        :min="contrastMin"
-        @update:model-value="updateScheme('light', { accent: $event })"
-      />
-      <ThemePanelColor
-        :model-value="value.light.background"
-        :label="t.customBackground"
-        :against="[lightColors.ink, lightColors.accent]"
-        :against-name="t.againstText"
-        :text="t"
-        :fallback="lightPreset.paper"
-        :min="contrastMin"
-        @update:model-value="updateScheme('light', { background: $event })"
-      />
-      <ThemePanelColor
-        :model-value="value.light.foreground"
-        :label="t.customForeground"
-        :against="[lightColors.paper]"
-        :against-name="t.againstBackground"
-        :text="t"
-        :fallback="lightPreset.ink"
-        :min="contrastMin"
-        @update:model-value="updateScheme('light', { foreground: $event })"
-      />
-    </section>
+    <ThemePanelScheme
+      v-for="scheme in schemes"
+      :key="scheme"
+      :model-value="value[scheme]"
+      :scheme="scheme"
+      :defaults="defaults"
+      :contrast="resolvedContrast"
+      :min="contrastMin"
+      :text="t"
+      :compact="compact"
+      @update:model-value="updateScheme(scheme, $event)"
+    />
 
-    <section class="ui-theme-panel__scheme" :aria-labelledby="darkTitleId">
-      <h3 :id="darkTitleId" class="ui-theme-panel__scheme-title">{{ t.darkTheme }}</h3>
-      <ThemePanelChoice
-        :model-value="darkPreset.id"
-        :legend="t.presets"
-        :options="darkPresetOptions"
-        @update:model-value="updateScheme('dark', { preset: $event })"
-      />
-      <ThemePanelChoice
-        :model-value="darkAccentChoice"
-        :legend="t.accent"
-        :options="darkAccentOptions"
-        @update:model-value="pickAccent('dark', $event)"
-      />
-      <ThemePanelColor
-        :model-value="value.dark.accent"
-        :label="t.customAccent"
-        :against="[darkColors.paper]"
-        :against-name="t.againstPage"
-        :text="t"
-        :fallback="darkPreset.accent"
-        :min="contrastMin"
-        @update:model-value="updateScheme('dark', { accent: $event })"
-      />
-      <ThemePanelColor
-        :model-value="value.dark.background"
-        :label="t.customBackground"
-        :against="[darkColors.ink, darkColors.accent]"
-        :against-name="t.againstText"
-        :text="t"
-        :fallback="darkPreset.paper"
-        :min="contrastMin"
-        @update:model-value="updateScheme('dark', { background: $event })"
-      />
-      <ThemePanelColor
-        :model-value="value.dark.foreground"
-        :label="t.customForeground"
-        :against="[darkColors.paper]"
-        :against-name="t.againstBackground"
-        :text="t"
-        :fallback="darkPreset.ink"
-        :min="contrastMin"
-        @update:model-value="updateScheme('dark', { foreground: $event })"
-      />
-    </section>
-
-    <div class="ui-theme-panel__preview" :style="previewStyle" role="group" :aria-label="t.preview">
-      <slot name="preview" :colors="colors" :scheme="resolved" :contrast="resolvedContrast">
-        <p class="ui-theme-panel__sample">{{ t.previewSample }}</p>
-        <p class="ui-theme-panel__muted">{{ t.preview }}</p>
-        <span class="ui-theme-panel__fake">{{ t.previewButton }}</span>
-      </slot>
+    <UiCollapsible v-if="compact" class="ui-theme-panel__fold" variant="card" :heading-level="3">
+      <template #title>
+        <ThemePanelState
+          :title="t.preview"
+          :state="resolved === 'dark' ? t.darkTheme : t.lightTheme"
+          :dots="[colors.paper, colors.surface, colors.accent]"
+        />
+      </template>
+      <ThemePanelPreview :colors="colors" :text="t">
+        <slot name="preview" :colors="colors" :scheme="resolved" :contrast="resolvedContrast" />
+      </ThemePanelPreview>
+    </UiCollapsible>
+    <ThemePanelPreview v-else :colors="colors" :text="t">
+      <slot name="preview" :colors="colors" :scheme="resolved" :contrast="resolvedContrast" />
+    </ThemePanelPreview>
+    <div v-if="short && (exportable || resettable)" class="ui-theme-panel__actions">
+      <button v-if="exportable" type="button" class="ui-theme-panel__button" @click="exportTheme">{{ t.exportTheme }}</button>
+      <button v-if="resettable" type="button" class="ui-theme-panel__button" @click="reset">{{ t.reset }}</button>
     </div>
-  </section>
+  </ThemePanelShell>
 </template>

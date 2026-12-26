@@ -209,7 +209,8 @@ function keepEvery(items: number[], room: number, each: number): number[] {
 }
 
 function toNumber(value: string | number | null, time: boolean): number | null {
-  if (value === null) return null;
+  // A blank cell is no value: `Number("")` would make it a zero.
+  if (value === null || (typeof value === "string" && value.trim() === "")) return null;
   const n = typeof value === "number" || !time ? Number(value) : Date.parse(value);
   return Number.isFinite(n) ? n : null;
 }
@@ -311,14 +312,26 @@ interface Model extends Collected {
   classes: boolean;
 }
 
+/** The smallest step between two x values: the room one bar, or one group, has on a number or time axis. */
+function barStep(data: readonly Datum[], time: boolean): number {
+  const xs = [...new Set(data.map((d) => d.x))].sort((a, b) => a - b);
+  const steps = xs.slice(1).map((x, i) => x - (xs[i] ?? x));
+  const alone = time ? DAY : 1;
+  return steps.length > 0 ? Math.min(...steps) : alone;
+}
+
 function xScaleOf(model: Collected, spec: ChartSpec, options: ChartOptions): { domain?: [number, number]; scale?: NumericScale } {
   const xType = spec.x.type ?? (spec.kind === "scatter" ? "number" : "category");
   if (xType === "category" || model.data.length === 0) return {};
   const xs = model.data.map((d) => d.x);
   const domain: [number, number] = [spec.x.min ?? Math.min(...xs), spec.x.max ?? Math.max(...xs)];
-  const [lo, hi] = options.xRange ?? domain;
-  if (xType === "time") return { domain, scale: timeScale(lo, hi) };
   const zoomed = options.xRange !== undefined;
+  // Bars need half a step of room at each end, or the first and the last are cut off.
+  const pad = spec.kind === "bar" || spec.kind === "grouped-bar" ? barStep(model.data, xType === "time") / 2 : 0;
+  const [from, to] = options.xRange ?? domain;
+  const lo = from <= domain[0] ? from - pad : from;
+  const hi = to >= domain[1] ? to + pad : to;
+  if (xType === "time") return { domain, scale: timeScale(lo, hi) };
   return { domain, scale: niceScale(lo, hi, { lo: zoomed || spec.x.min !== undefined, hi: zoomed || spec.x.max !== undefined }) };
 }
 
@@ -489,13 +502,16 @@ function readout(m: Model, l: Layout, d: Datum): string {
 function drawBars(m: Model, l: Layout): { out: string[]; points: ChartPoint[] } {
   const out: string[] = [];
   const points: ChartPoint[] = [];
-  const band = l.plotW / Math.max(m.categories.length, 1);
+  // A category axis has one band per name; a number or time axis places each bar at its value.
+  const scale = m.xScale;
+  const band =
+    scale === undefined ? l.plotW / Math.max(m.categories.length, 1) : (barStep(m.data, m.xType === "time") / (scale.hi - scale.lo)) * l.plotW;
   const group = band * 0.8;
   const each = group / m.seriesNames.length;
   const zero = l.py(Math.min(Math.max(0, m.yScale.lo), m.yScale.hi));
   for (const d of m.visible) {
     const name = m.seriesNames[d.series] ?? "";
-    const x0 = l.left + d.x * band + (band - group) / 2 + d.series * each;
+    const x0 = (scale === undefined ? l.left + d.x * band + (band - group) / 2 : l.px(d.x) - group / 2) + d.series * each;
     const y1 = l.py(d.y);
     const barY = Math.min(y1, zero);
     out.push(

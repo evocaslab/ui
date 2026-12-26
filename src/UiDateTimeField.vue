@@ -41,7 +41,8 @@ const ICON = "M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 
 const day = ref(model.value.slice(0, 10));
 const time = ref(model.value.slice(11, 16));
 watch(model, (value) => {
-  if (value === "") return; // a half-filled pair keeps what was typed
+  // A half-filled pair reports "" and keeps what was typed; "" over a full pair is a clear from outside.
+  if (value === "" && (day.value === "" || time.value === "")) return;
   day.value = value.slice(0, 10);
   time.value = value.slice(11, 16);
 });

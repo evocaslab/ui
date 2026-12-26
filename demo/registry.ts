@@ -69,6 +69,16 @@ const entries: readonly DemoPage[] = [
     a11y: ["Each section keeps its own button/region pair; there is no extra ARIA on the group."],
   },
   {
+    slug: "collapsible-group",
+    group: "Layout",
+    title: "UiCollapsibleGroup",
+    summary: "Sections as one list: one frame, a line between the rows, any number open.",
+    exports: ["UiCollapsibleGroup"],
+    examples: ["CollapsibleGroupExample.vue"],
+    keyboard: ["Same as UiCollapsible; the focus ring stands inside its row, because the rows touch."],
+    a11y: ["The group has no role or name of its own; each section keeps its own button/region pair."],
+  },
+  {
     slug: "disclosure",
     group: "Layout",
     title: "useDisclosure",
@@ -219,7 +229,8 @@ const entries: readonly DemoPage[] = [
     summary:
       "The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px. The toolbar can drop the views and layout groups, or fold them into one menu (compact).",
     exports: ["UiFiltersPanel", "UiQuickFilters", "UiViewMenu"],
-    examples: ["ListToolbarPartsExample.vue"],
+    examples: ["ListToolbarPartsExample.vue", "FiltersOptionsExample.vue"],
+    states: ["filter-options-loading", "filter-options-failed"],
     keyboard: [
       "In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel; the search box and a select are Tab stops of their own, so Tab goes from them to the Filters button.",
       "The filters panel and the columns list are native disclosures (Enter or Space opens); inside an open panel Tab moves through its fields.",
@@ -288,6 +299,7 @@ const entries: readonly DemoPage[] = [
       "A list over rows the page already holds: search, filters (is, is not, none), multi-level sort and paging applied in the browser, with facet counts and Export. A column can sort by sortValue (an ISO date shown formatted) and filter by filterValue (ids in the URL, names on screen).",
     exports: ["useClientList", "applyListQuery", "listOptionsOf"],
     examples: ["ListClientRowsExample.vue", "ListOverviewExample.vue"],
+    states: ["client-rows-loading", "client-rows-error"],
     keyboard: ["The same as UiListToolbar and UiListView: the list is the engine's, only the rows are filtered here."],
     a11y: [
       "Sorting by sortValue keeps aria-sort honest: the order the header announces is the order of the dates, not of their text.",
@@ -494,18 +506,26 @@ const entries: readonly DemoPage[] = [
   {
     slug: "page-templates",
     group: "App shell",
-    title: "UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard",
-    summary: "Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.",
-    exports: ["UiPageList", "UiPageDetail", "UiPageForm", "UiPageDashboard", "UiPageSettings", "UiSettingsCard"],
-    examples: ["PageTemplatesExample.vue", "AccountSettingsExample.vue"],
+    title: "UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard",
+    summary: "Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.",
+    exports: ["UiPageList", "UiPageDetail", "UiPageForm", "UiPageDashboard", "UiPageReading", "UiPageBlock", "UiPageSettings", "UiSettingsCard"],
+    examples: ["PageHomeExample.vue", "PageListExample.vue", "PageDetailExample.vue", "PageFormExample.vue", "PageReadingExample.vue", "PageTemplatesExample.vue", "AccountSettingsExample.vue", "SettingsStatesExample.vue", "PageStatesExample.vue", "PageRefusedStatesExample.vue"],
+    states: ["settings-error", "page-loading", "page-empty", "page-error", "page-gone", "page-save-error", "reading-loading", "reading-empty", "reading-error", "settings-saving"],
     keyboard: [
       "Enter in a form field emits submit; the sticky action bar stays reachable on a long form.",
       "The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.",
       "A settings section-list link moves focus to its section; the error state's Try again button is a normal button.",
+      "A list page has the keys of UiListToolbar, UiListView and UiListPager (see their pages).",
+      "A form page with a failed rule holds the submit and focuses the first invalid field; the discard question starts on Keep editing.",
     ],
     a11y: [
       "Loading is role=status with aria-busy and a hidden Loading text over an aria-hidden skeleton; error is role=alert with a retry button.",
       "A busy form is aria-busy and its fields are disabled through a fieldset; the 'gone' state says the record was not found.",
+      "With a list the toolbar stays in every state, so the search keeps focus while rows load; the rows states are status or alert regions.",
+      "Customize UiPageList with the slots header, toolbar, refresh, the default slot and paging, or one piece of the rows: cell, card, row-actions, expand, loading, empty, no-results, error.",
+      "The form says Unsaved changes in a status region and a failed save in an alert. Customize UiPageForm with the slots save, cancel, actions-bar and discard; labels come from uiPageConfigKey.",
+      "One main action at a time: action is the primary button of the header; an empty page shows it in the empty state, a failed page offers the retry instead.",
+      "UiPageBlock is a <section> labelled by its h2; the contents list of UiPageReading is a labelled <nav> beside the text and a <details> above it on a narrow screen, and a click moves the focus to the heading.",
       "Each settings section is a <section> labelled by its h2, with an 'On this page' <nav>. Texts come from uiPageConfigKey.",
     ],
   },
@@ -656,7 +676,7 @@ const entries: readonly DemoPage[] = [
       "resolveContrast",
       "systemPrefersMoreContrast",
     ],
-    examples: ["ThemePanelExample.vue"],
+    examples: ["ThemePanelExample.vue", "ThemePanelCompactExample.vue", "ThemePanelCollapsibleExample.vue"],
     keyboard: [
       "Tab: Reset, the mode group, the contrast group, then Light theme and Dark theme sections (presets, accent, custom accent, background, foreground). Each group is one tab stop: arrow keys move inside it and select.",
       "Hex field: type six hex digits; a colour that reads is applied at once, one that does not is refused with a status message and a button that takes the nearest passing colour (Enter or Space).",
@@ -665,6 +685,8 @@ const entries: readonly DemoPage[] = [
       "Mode, contrast, presets and accents are native radio groups in fieldsets with legends; every option shows its name as text, and the chosen one has a thicker border, bold text and a check mark, so state is never only a colour.",
       "A custom accent or foreground must reach 4.5:1 on the page background (7:1 in strong contrast), a custom background 4.5:1 (7:1 in strong) with the text and the accent; a failing colour is refused, the reason is a polite status, and the field is aria-invalid.",
       "Targets are at least 44 px, focus is visible, the chosen option takes the system selection colours in forced-colors mode, motion respects prefers-reduced-motion, and prefers-contrast: more / prefers-reduced-transparency are respected.",
+      "compact keeps mode and contrast open and folds the rest into UiCollapsible sections, the scheme in use first; each closed row names the current choice in words, and closed content is inert.",
+      "collapsible makes the whole panel one closed row in a level 2 heading, inside the same named region; its name is the title, the mode and the preset in use. In both short forms Reset is the last control, shown while something differs from the default, and it hands the focus to the mode.",
       "Texts: locale picks the built-in English, Ukrainian or Russian set; text and uiThemeConfigKey.panelText override single strings.",
     ],
   },
@@ -697,7 +719,8 @@ const entries: readonly DemoPage[] = [
       "Tabs that switch a view of one page (the WAI-ARIA tabs pattern): icon, label and badge per tab, a panel slot per tab, a vertical list under 560 px, and the selected tab kept in the address as ?tab=.",
     exports: ["UiTabs", "useTabQuery"],
     advanced: ["useTabQuery"],
-    examples: ["TabsExample.vue"],
+    examples: ["TabsExample.vue", "TabsBusyExample.vue"],
+    states: ["tabs-busy"],
     keyboard: [
       "Tab reaches the selected tab once (roving tabindex) and then the panel. Left and Right (also Up and Down) move and select, wrapping at the ends; Home and End select the first and the last.",
     ],
@@ -714,7 +737,8 @@ const entries: readonly DemoPage[] = [
       "The personal 'Start page' setting: a card with a radio group of the pages the app opens after login, a 'Make this my start page' button for any page (it can keep allow-listed filters), plus the routing contract that applies the saved value only at the app root.",
     exports: ["UiStartPageSetting", "UiSetAsStartPage", "startPageTarget", "effectiveStartPage", "encodeStartPage", "decodeStartPage", "encodeLocation", "decodeLocation"],
     advanced: ["effectiveStartPage", "encodeStartPage", "decodeStartPage", "encodeLocation", "decodeLocation"],
-    examples: ["StartPageExample.vue"],
+    examples: ["StartPageExample.vue", "StartPageFailedExample.vue"],
+    states: ["start-page-failed"],
     keyboard: [
       "Tab reaches the group once; the arrow keys move and select; Space or Enter selects. A disabled choice is skipped.",
       "UiSetAsStartPage is one button: Enter or Space saves this page, or undoes it when it already is the start page.",
@@ -735,7 +759,8 @@ const entries: readonly DemoPage[] = [
       "Pins: the pages a user keeps one click away. usePins holds the list over a store (this browser by default, the app's server store for every device) and UiPinToggle is the pin button of a page or a saved view.",
     exports: ["UiPinToggle", "UiPinnedLinks", "usePins", "browserPinsStore", "viewPinLocation", "parseViewPin", "viewPinAccess", "applyViewPin"],
     advanced: ["browserPinsStore", "viewPinLocation", "parseViewPin", "viewPinAccess", "applyViewPin"],
-    examples: ["PinsExample.vue"],
+    examples: ["PinsExample.vue", "PinsFullExample.vue"],
+    states: ["pin-gone", "pin-full"],
     keyboard: [
       "UiPinToggle is one native button: Tab reaches it, Enter or Space pins or unpins. When the pins are full it stays in the Tab order and its tooltip says why.",
       "UiPinnedLinks: Tab goes link, menu button, next link. The menu opens with Enter or Space; Escape closes it and returns focus to its button. After a move focus stays on the moved pin's move button; after unpin it goes to the next pin's menu. Rename: Enter saves, Escape cancels.",
@@ -753,7 +778,8 @@ const entries: readonly DemoPage[] = [
     group: "App shell",
     title: "UiBrand",
     summary: "The app's mark for the header or menu: logo, name and an environment badge in words; collapses to the logo; the logo loader shows busy.",
-    exports: ["UiBrand"],
+    exports: ["UiBrand", "brandKit", "uiBrandKitKey", "brandVuetifyThemes"],
+    advanced: ["brandKit", "uiBrandKitKey", "brandVuetifyThemes"],
     examples: ["BrandExample.vue"],
     keyboard: ["No interaction of its own: wrap it in a link to the home page and that link is the tab stop."],
     a11y: [
@@ -826,7 +852,8 @@ const entries: readonly DemoPage[] = [
     summary:
       "The account button of the app bar (or the menu foot): avatar or initials, an update dot, and a panel with the account, an access summary, theme, language, Help rows, build versions, the update prompt and Sign out.",
     exports: ["UiUserMenu"],
-    examples: ["UserMenuExample.vue"],
+    examples: ["UserMenuExample.vue", "UserMenuLongExample.vue"],
+    states: ["usermenu-long"],
     keyboard: [
       "Tab reaches the button; Enter or Space opens the panel, whose controls follow in the tab order.",
       "Esc closes the panel and returns focus to the button; a click or Tab outside closes it too.",
@@ -861,6 +888,27 @@ const entries: readonly DemoPage[] = [
       "counter is read with the field (aria-describedby), not announced on each key; the class ui-reserve-errors on a form keeps a line free so a message never moves the control below.",
       "Customize: props (label, kind, icon, hint, error, counter, clearable, autoGrow, maxRows), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, and texts through uiShellConfigKey (showPassword, hidePassword).",
       "kind sets the defaults: username, email, password, code (numeric, one-time-code), search, tel, url, text (no icon); pass autocomplete=\"new-password\" when the user creates a password.",
+    ],
+  },
+  {
+    slug: "checkbox-field",
+    group: "Forms and inputs",
+    title: "UiCheckboxField",
+    summary:
+      "A yes/no choice as a native checkbox or, with variant=\"switch\", a switch: label, hint, errors and the same rules as the text fields; a boolean or a list model, and a mixed state for select all.",
+    exports: ["UiCheckboxField"],
+    examples: ["CheckboxFieldExample.vue"],
+    states: ["checkbox-form"],
+    keyboard: [
+      "Tab reaches the box (and then the help button when there is one); Space toggles it.",
+    ],
+    a11y: [
+      "A native input type=\"checkbox\"; variant=\"switch\" adds role=\"switch\", so it is read as on or off. indeterminate is the input's own mixed state.",
+      "A readonly box keeps focus but cannot be changed.",
+      "The label is part of the 44 px target; hideLabel hides it from sight only. hint and error are linked with aria-describedby, an error sets aria-invalid and is written as text.",
+      "The state is never colour alone: a tick, or a knob that moves; forced colours keep both.",
+      "Use a switch for a setting that applies at once, a checkbox for a choice sent with a form.",
+      "Customize: the label slot, props (variant, value, indeterminate, hint, help, error, rules, hideLabel), any input attribute, --ui-check-color (then --ui-primary), --ui-field-height, --ui-field-error.",
     ],
   },
   {
@@ -908,8 +956,8 @@ const entries: readonly DemoPage[] = [
     summary: "A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. UiNativeConfirmDialog is the same question on a native <dialog>, for an app without Vuetify.",
     exports: ["UiConfirmDialog", "UiConfirmHost", "useConfirm", "createConfirm", "sharedConfirm", "UiNativeConfirmDialog"],
     advanced: ["createConfirm", "sharedConfirm"],
-    examples: ["ConfirmExample.vue", "NativeConfirmExample.vue"],
-    states: ["confirm-destructive", "confirm-busy-error"],
+    examples: ["ConfirmExample.vue", "NativeConfirmExample.vue", "NativeConfirmStatesExample.vue"],
+    states: ["confirm-destructive", "confirm-busy-error", "confirm-native-busy", "confirm-native-error"],
     keyboard: [
       "Enter confirms the focused default (Cancel when destructive or warning, so a reflexive Enter changes nothing); Esc and a click outside cancel.",
       "Focus returns to the control that opened the dialog.",
@@ -1119,7 +1167,8 @@ const entries: readonly DemoPage[] = [
     title: "UiImportDialog",
     summary: "Import a file in two steps: the picked file is checked without writing, problems are listed by row, and only a clean file can be imported. The app supplies the check and importer callbacks; a help slot carries the format help.",
     exports: ["UiImportDialog"],
-    examples: ["ImportDialogExample.vue"],
+    examples: ["ImportDialogExample.vue", "ImportFailedExample.vue"],
+    states: ["import-failed"],
     keyboard: [
       "Tab reaches Choose file, Cancel and Import; Import stays disabled until the check is clean.",
       "Esc and Cancel close the dialog, except while a check or the import is running.",
@@ -1248,6 +1297,7 @@ const entries: readonly DemoPage[] = [
     summary: "One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty.",
     exports: ["UiComboboxField"],
     examples: ["ComboboxFieldExample.vue"],
+    states: ["combobox-error", "combobox-disabled"],
     keyboard: [
       "Type to filter; Down and Up move through the matches, Alt+Down only opens the list, Enter takes the marked option.",
       "Escape closes the list and restores the chosen title; a second Escape clears the choice. Tab leaves the field.",
@@ -1265,6 +1315,7 @@ const entries: readonly DemoPage[] = [
     summary: "An address or place search field over the app's async search: a result list with loading, empty and error states and a slot for the geocoder's credit.",
     exports: ["UiAddressSearch"],
     examples: ["AddressSearchExample.vue"],
+    states: ["address-error"],
     keyboard: [
       "Type at least three characters; Up and Down move through the results, Enter takes the marked one.",
       "Escape closes the list, a second Escape clears the field; after a failed search Enter (or the Retry button) searches again.",
@@ -1296,13 +1347,14 @@ const entries: readonly DemoPage[] = [
     slug: "banner",
     group: "Notices and status",
     title: "UiBanner",
-    summary: "A notice with a tone, a title, an action and an optional dismissal that is remembered between visits.",
+    summary: "A notice with a tone and its icon, a title, an action, retry and an optional dismissal that is remembered between visits.",
     exports: ["UiBanner"],
     examples: ["BannerExample.vue"],
-    states: ["info", "warning", "error", "dismissible"],
-    keyboard: ["Tab reaches the action and the Dismiss button; Enter or Space dismisses."],
+    states: ["info", "success", "warning", "error", "retry", "dismissible"],
+    keyboard: ["Tab reaches the action, Try again and the Dismiss button; Enter or Space presses them."],
     a11y: [
-      "Info is role=status, warning and error are role=alert, so the text is announced when it appears.",
+      "Info and success are role=status, warning and error are role=alert, so the text is announced when it appears.",
+      "The tone icon is decorative and differs in shape, so the tone does not rest on colour alone; the icon prop or slot replaces it.",
       "Dismiss is a real button of at least 44 px; its text is the shell text bannerDismiss. A remembered dismissal needs persistKey; a new key shows the banner again.",
     ],
   },
@@ -1313,6 +1365,7 @@ const entries: readonly DemoPage[] = [
     summary: "A polite notice that this tab's data is older than the server's, with Refresh and Dismiss; it never fetches, and a new stale cycle shows it again.",
     exports: ["UiStaleTabNotice"],
     examples: ["StaleTabNoticeExample.vue"],
+    states: ["stale-shown"],
     keyboard: ["Tab reaches Refresh and Dismiss; Enter or Space activates the focused button."],
     a11y: [
       "A role=status region stays in the page while the notice is hidden, so the text is announced politely when stale turns true.",
@@ -1347,7 +1400,8 @@ const entries: readonly DemoPage[] = [
     summary: "A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options.",
     exports: ["UiCredentialList", "UiPasskeyEnrolButton", "UiPasskeySignInButton", "UiPasskeyReason", "UiStepUpDialog", "UiReadinessNotice", "browserPasskeyEnvironment", "canRemoveCredential", "createPasskey", "formatCredentialDate", "getPasskey", "hostFitsRpId", "passkeyProblem", "passkeyProblemText", "passkeyPromptCancelled"],
     advanced: ["browserPasskeyEnvironment", "canRemoveCredential", "createPasskey", "formatCredentialDate", "getPasskey", "hostFitsRpId", "passkeyProblem", "passkeyProblemText", "passkeyPromptCancelled"],
-    examples: ["CredentialsExample.vue"],
+    examples: ["CredentialsExample.vue", "CredentialStatesExample.vue", "CredentialBusyExample.vue", "CredentialStepUpExample.vue", "CredentialPasskeyStatesExample.vue"],
+    states: ["credentials-error", "credentials-busy", "step-up-error", "passkey-unavailable", "passkey-waiting", "passkey-cancelled"],
     keyboard: [
       "Tab reaches Rename and Remove of each passkey; in the rename field Enter saves and Esc cancels, and the focus returns to Rename.",
       "In the step-up dialog Enter or Ctrl+Enter confirms, Esc closes, the arrow keys switch between the methods; the focus starts in the field.",
@@ -1364,7 +1418,8 @@ const entries: readonly DemoPage[] = [
     title: "UiSecondFactorBanner, UiSignInMethodSwitch",
     summary: "The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form.",
     exports: ["UiSecondFactorBanner", "UiSignInMethodSwitch"],
-    examples: ["SecondFactorExample.vue"],
+    examples: ["SecondFactorExample.vue", "SecondFactorDisabledExample.vue"],
+    states: ["factor-switch-disabled"],
     keyboard: [
       "Tab reaches the banner's Add button; Enter or Space emits enrol.",
       "Tab enters the method switch on the chosen method; the arrow keys move between the methods and choose them (native radios).",
@@ -1396,7 +1451,8 @@ const entries: readonly DemoPage[] = [
     title: "UiSecurityPanel",
     summary: "The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot.",
     exports: ["UiSecurityPanel"],
-    examples: ["SecurityPanelExample.vue"],
+    examples: ["SecurityPanelExample.vue", "SecurityPanelStatesExample.vue", "SecurityPanelBusyExample.vue"],
+    states: ["security-error", "security-busy", "security-must-enrol"],
     keyboard: [
       "Tab follows the visual order: the banner's Add button, the passkeys (Rename, Remove), the devices (Sign out), then Copy, Download and Generate new codes.",
       "Everything else is the parts' own keys: Enter saves and Esc cancels a rename.",
@@ -1428,7 +1484,8 @@ const entries: readonly DemoPage[] = [
     title: "UiStatCard, UiSummaryChips, UiBusyOverlay",
     summary: "A figure with its label, counts that also filter, and a cover for a region that is working.",
     exports: ["UiStatCard", "UiSummaryChips", "UiBusyOverlay"],
-    examples: ["DashboardPartsExample.vue"],
+    examples: ["DashboardPartsExample.vue", "StatStatesExample.vue"],
+    states: ["stat-loading", "stat-error"],
     keyboard: [
       "Chips are in the tab order; Enter or Space toggles one. While busy the covered content takes no focus.",
       "A stat card with `pressed` or `@click` is a native button (Enter or Space); with `href` it is a link (Enter).",
@@ -1448,7 +1505,8 @@ const entries: readonly DemoPage[] = [
       "Small accessible charts (bar, grouped bar, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom.",
     exports: ["UiChart", "renderChart", "POINT_BUDGET"],
     advanced: ["renderChart", "POINT_BUDGET"],
-    examples: ["ChartExample.vue"],
+    examples: ["ChartExample.vue", "ChartEmptyExample.vue"],
+    states: ["chart-empty"],
     keyboard: [
       "Tab reaches the legend buttons, the zoom buttons and the plot; Enter or Space toggles a legend button.",
       "In the plot: Left and Right move along a series, Up and Down switch series, Home and End jump to the first and last point, Escape clears. On a time axis + and - zoom and Shift + Left and Right pan.",
@@ -1562,6 +1620,7 @@ const entries: readonly DemoPage[] = [
     summary: "Change a password: the current one, the new one with its rules and a repeat, and the result of the app's call.",
     exports: ["UiChangePasswordForm"],
     examples: ["ChangePasswordExample.vue"],
+    states: ["password-refused"],
     keyboard: ["Tab moves current password, its reveal button, new password, its reveal button, repeat, its reveal button, Save; Enter submits."],
     a11y: [
       "A success is said in a status region; a failure, the app's own sentence or a broken rule, is an alert.",
@@ -1623,7 +1682,8 @@ const entries: readonly DemoPage[] = [
     title: "UiTotpReplaceDialog",
     summary: "Dialog to replace the active authenticator app in one step without removing the old one first; emits submit (6 digits) and cancel (Cancel, Esc or close) so the app drops the parked secret.",
     exports: ["UiTotpReplaceDialog"],
-    examples: ["TotpReplaceExample.vue"],
+    examples: ["TotpReplaceExample.vue", "TotpReplaceStatesExample.vue"],
+    states: ["totp-replace-error"],
     keyboard: [
       "Opening the dialog focuses the 6-digit code field; Tab reaches the copy button, Cancel and Replace.",
       "Enter in the code field or Ctrl+Enter anywhere submits when the code is six digits; Esc closes and emits cancel unless busy.",
@@ -1641,6 +1701,7 @@ const entries: readonly DemoPage[] = [
     summary: "The whole sign-in on one page (password or passkey, second step or first enrolment of a second factor, recovery codes) and the step-up dialog an app's request layer waits for. The app passes the calls and the error sentences; nothing is fetched here.",
     exports: ["UiSignInFlow", "UiTotpEnrol", "UiPasskeyEnrol", "UiRecoveryCodesStep", "UiStepUpHost", "createStepUp"],
     examples: ["SignInFlowExample.vue", "StepUpHostExample.vue"],
+    states: ["sign-in-refused"],
     keyboard: [
       "Each step focuses its first field, or its heading when it has none; Enter or Ctrl+Enter submits.",
       "Second step: Tab to the radio group of methods, the arrow keys pick one, the card's submit proves it; Start again returns to the password.",
@@ -1658,7 +1719,8 @@ const entries: readonly DemoPage[] = [
     title: "UiDateField, UiTimeField, UiDateTimeField, UiColorField",
     summary: "A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting.",
     exports: ["UiDateField", "UiTimeField", "UiDateTimeField", "UiColorField", "formatTime", "formatDate", "formatDateTime", "parseTime"],
-    examples: ["DateColorFieldsExample.vue"],
+    examples: ["DateColorFieldsExample.vue", "ColorStatesExample.vue"],
+    states: ["time-error", "date-disabled", "datetime-disabled", "color-disabled", "color-readonly"],
     keyboard: [
       "Date: Tab between the segments, arrows change them, the browser offers its own picker.",
       "Date with calendar: Enter or Space on the calendar button opens the month grid on the chosen day (or today); arrows move by day, PageUp/PageDown by month (Shift: year), Home/End to the week's start and end, Enter or Space picks, Escape closes and returns focus to the button; Tab cycles the previous/next month buttons, the grid and Close.",
@@ -1678,7 +1740,8 @@ const entries: readonly DemoPage[] = [
     title: "UiSelectionBar, UiAvatar",
     summary: "The header of a list with bulk selection (page checkbox, count, select all matching, bulk actions) and a round avatar of an image or initials.",
     exports: ["UiSelectionBar", "UiAvatar"],
-    examples: ["SelectionExample.vue"],
+    examples: ["SelectionExample.vue", "SelectionStatesExample.vue"],
+    states: ["selection-stale", "selection-disabled"],
     keyboard: ["Tab: the page checkbox (Space toggles), the select-all-matching and Clear buttons, then the bulk actions."],
     a11y: [
       "The page checkbox is named by what it will do and is indeterminate when only some rows are selected; the count is a polite status.",
@@ -1692,7 +1755,8 @@ const entries: readonly DemoPage[] = [
     title: "UiLoadSection, UiListPager",
     summary: "A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.",
     exports: ["UiLoadSection", "UiListPager"],
-    examples: ["LoadPagerExample.vue"],
+    examples: ["LoadPagerExample.vue", "LoadStatesExample.vue", "LoadMoreBusyExample.vue"],
+    states: ["section-error", "pager-disabled", "pager-loading-more"],
     keyboard: ["Tab: Retry, then the previous / next buttons and the rows-per-page select, then Load more."],
     a11y: [
       "A pending section is aria-busy and announces its label as a status; the spinner appears after 200 ms and stops with reduced motion.",
@@ -1712,6 +1776,20 @@ const entries: readonly DemoPage[] = [
     a11y: ["Translate the aria-label texts too (toastClose, toastRegion), not only the visible ones. `warnMissing: true` (dev) and `missingShellText(config)` (in a test) list what is still English."],
   },
   {
+    slug: "icons",
+    group: "Helpers",
+    title: "UI_ICONS, uiIconsKey, useUiIcons",
+    summary: "One icon per meaning as inline SVG, so no icon font is needed; override single icons once for the whole app.",
+    exports: ["UI_ICONS", "uiIconsKey", "useUiIcons"],
+    advanced: ["uiIconsKey"],
+    examples: ["IconsExample.vue"],
+    keyboard: ["No interaction of their own: the button that carries an icon is the control."],
+    a11y: [
+      "Every icon is decorative (aria-hidden); the button's text or aria-label names the action.",
+      "Icons are drawn with currentColor, so they follow the text colour in both themes and in forced colours.",
+    ],
+  },
+  {
     slug: "dialogs",
     group: "Dialogs",
     title: "MovableDialog, DialogTitle",
@@ -1726,6 +1804,7 @@ const entries: readonly DemoPage[] = [
     ],
     advanced: ["dialogFrameKey", "useDialogFrame", "clampOffset"],
     examples: ["DialogExample.vue", "TranslatedDialogExample.vue", "LongLabelDialogsExample.vue"],
+    states: ["dialog-unsaved", "dialog-not-expandable"],
     keyboard: [
       "Focus moves into the dialog on open and returns to the opener on close; Esc closes it.",
       "The full-screen and close buttons are reachable with Tab; double-click on the title also expands.",
@@ -1807,7 +1886,8 @@ const entries: readonly DemoPage[] = [
       "Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport.",
     exports: ["UiDataTable", "UiColumnsMenu", "UiLayoutToggle", "UiSortChips", "UiRowActions", "UiLazySection"],
     advanced: ["ColumnsMenuColumn", "SortLevel", "RowActionItem", "DataTableColumn"],
-    examples: ["ListHelpersExample.vue"],
+    examples: ["ListHelpersExample.vue", "RowStatesExample.vue", "SortDisabledExample.vue", "TableEmptyExample.vue"],
+    states: ["row-action-disabled", "row-action-destructive", "row-actions-busy", "sort-disabled", "table-empty"],
     keyboard: [
       "A clickable table row is a tab stop: Enter or Space opens it; keys on a button or link inside the row do not.",
       "Sort headers, chips, the layout switch and row actions are buttons: Tab, then Enter or Space. In the actions menu Esc closes it and returns focus to the trigger.",
@@ -1827,6 +1907,7 @@ const entries: readonly DemoPage[] = [
     exports: ["UiContextActions", "UiContextMenu", "useContextActions", "UiClusterBadge"],
     advanced: ["UiContextMenu", "useContextActions", "ContextActionsHandlers", "ContextActionsOptions", "ContextPoint"],
     examples: ["ContextActionsExample.vue"],
+    states: ["context-disabled", "cluster-disabled"],
     keyboard: [
       "On a focused wrapper the context-menu key or Shift+F10 opens the menu under it; the \"more\" button opens the same menu with Enter or Space.",
       "In the menu: Arrow Down and Up move (wrapping), Home and End jump, Enter or Space runs the item, Escape closes and returns focus, Tab closes (focus never leaves into the page behind it).",
@@ -1861,7 +1942,8 @@ const entries: readonly DemoPage[] = [
       "The buttons of a dense tool page: a labelled action button that is busy while its promise runs, an icon-only button with a tooltip for row actions, and a drag handle that reorders by pointer (useReorder) or by key (Up, Down, Home, End), on a shared spacing scale (spacing.css, --ui-space-1 to 8).",
     exports: ["UiActionButton", "UiIconButton", "UiDragHandle", "useReorder", "moveItem", "moveTarget"],
     advanced: ["useReorder", "moveItem", "moveTarget"],
-    examples: ["ActionButtonsExample.vue"],
+    examples: ["ActionButtonsExample.vue", "DragHandleDisabledExample.vue"],
+    states: ["button-disabled", "icon-button-disabled", "drag-disabled"],
     keyboard: [
       "All three are native buttons: Tab reaches them, Enter or Space acts. A busy action button is disabled until its promise settles.",
       "UiDragHandle: Up and Down move the row one place, Home and End to the first or last; focus stays on the handle after the list is redrawn.",
@@ -1879,8 +1961,8 @@ const entries: readonly DemoPage[] = [
       "The ready dialogs and card of an app: a form dialog with Cancel, one primary action and an unsaved-changes guard; a read-only details view in sections; an About dialog with the build rows, or with a `brand` the branded UiAboutPanel (logo, tagline, mission, basic or full rows, Copy diagnostic info); the card of a sign-in page.",
     exports: ["UiFormDialog", "UiDetailsDialog", "UiAboutDialog", "UiAboutPanel", "buildAboutDiagnostics", "UiAuthCard"],
     advanced: ["buildAboutDiagnostics"],
-    examples: ["FormDialogsExample.vue"],
-    states: ["about-mismatch", "about-no-changelog", "about-long-changelog"],
+    examples: ["FormDialogsExample.vue", "FormDialogStatesExample.vue", "AuthCardStatesExample.vue"],
+    states: ["about-mismatch", "about-no-changelog", "about-long-changelog", "form-dialog-busy", "form-dialog-error", "auth-refused", "auth-disabled"],
     keyboard: [
       "Enter in a single-line field and Ctrl/Cmd+Enter anywhere submit; a submit while busy or invalid is dropped.",
       "Esc and Cancel close; with a guard and edits they ask first, and Keep editing is focused.",
@@ -1919,7 +2001,8 @@ const entries: readonly DemoPage[] = [
     summary:
       "The activity log every app shares, fed by a small cursor-based adapter: time in a given zone, who, action and item (a link when the app has a page for it), details on demand, facet filters with counts and a time range, and Load older entries.",
     exports: ["UiAuditLog", "useAuditLog"],
-    examples: ["AuditLogExample.vue"],
+    examples: ["AuditLogExample.vue", "AuditLogForbiddenExample.vue"],
+    states: ["audit-forbidden"],
     keyboard: [
       "Tab reaches the search box, the Filters button, each facet option (Enter or Space cycles is, is not, off), the time range, then each row's details button and item link.",
       "A details button opens the row under it (aria-expanded); Load older entries keeps focus on itself while the next page loads.",
