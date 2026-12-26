@@ -807,14 +807,16 @@ const entries: readonly DemoPage[] = [
       "compareVersions",
       "versionsDiffer",
       "versionsSince",
+      "reloadOnStaleRoute",
+      "isStaleChunkError",
     ],
-    advanced: ["useWhatsNew", "compareVersions", "versionsDiffer", "versionsSince"],
+    advanced: ["useWhatsNew", "compareVersions", "versionsDiffer", "versionsSince", "reloadOnStaleRoute", "isStaleChunkError"],
     examples: ["VersionExample.vue"],
     keyboard: ["Reload and Got it are ordinary buttons in the tab order; nothing steals focus when an update appears."],
     a11y: [
       "A difference between page and server is said in words (Differs from the server), not by colour.",
       "The update prompt is a role=status region present from the start, so its text is announced when it fills.",
-      "Nothing reloads by itself: the user finishes first. Drafts survive a reload through the app's own useUnsavedGuard or draft storage.",
+      "No notice reloads by itself: the user finishes first. Drafts survive a reload through the app's own useUnsavedGuard or draft storage. reloadOnStaleRoute reloads only a navigation whose page files a deploy removed (docs/stale-page.md).",
     ],
   },
   {
