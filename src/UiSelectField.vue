@@ -51,7 +51,8 @@ const selected = computed<string>({
   },
 });
 
-const id = `ui-field-${useId()}`;
+const generated = `ui-field-${useId()}`;
+const id = typeof attrs.id === "string" ? attrs.id : generated;
 const path = computed(() => (props.icon === undefined || props.icon === "none" ? "" : props.icon));
 const given = computed(() => (props.errors !== undefined && props.errors.length > 0 ? props.errors : props.error ? [props.error] : []));
 const checked = useFieldRules<V | "">(model, () => props.rules, {

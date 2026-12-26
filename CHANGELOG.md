@@ -19,6 +19,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - `UiActionButton`: keyboard focus is on the button again when its work ends; it used to fall to the top of the page. A
   long label wraps inside the button instead of running past a narrow screen.
+- `UiSelectField`: with an `id` of the app's own, the field had no label (a press on the label did nothing and a screen
+  reader read no name) and a form could not focus it on an error.
 
 ## [0.81.0] - 2026-12-26
 
