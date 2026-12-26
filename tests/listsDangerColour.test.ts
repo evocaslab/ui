@@ -9,8 +9,9 @@ const rules = css.replace(/\/\*[\s\S]*?\*\//g, "");
 describe("lists.css danger colour", () => {
   it("has no fixed colour outside the --ui-list-danger variable", () => {
     const fixed = rules.match(/#[0-9a-f]{3,8}\b/gi) ?? [];
-    const viaVariable = rules.match(/var\(--ui-list-danger, var\(--ui-danger, #b3261e\)\)/g) ?? [];
-    expect(fixed.length).toBe(viaVariable.length);
+    // The fallback is a pair, one colour for a light and one for a dark page.
+    const viaVariable = rules.match(/var\(--ui-list-danger, var\(--ui-danger, light-dark\(#b3261e, #ffb4ab\)\)\)/g) ?? [];
+    expect(fixed.length).toBe(viaVariable.length * 2);
     expect(viaVariable.length).toBeGreaterThan(0);
   });
 });

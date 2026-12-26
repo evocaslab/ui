@@ -24,6 +24,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiNativeConfirmDialog`: a busy dialog shows a spinner on its confirm button, and after a failed try the focus is on
   that button again, so Enter tries once more. A slot field with `autofocus` or `data-autofocus` has the focus when the
   dialog opens, as in `UiConfirmDialog`; the answer button used to take it.
+- Error and warning colours in an app without `tokens.css` or `vuetify.css`: on a dark page, field errors, banners, list
+  notices and danger buttons use a light red or amber. The dark red they fell back to was about 2.6:1.
 - `UiSelectionBar`: after Clear, "Select all matching" or a bulk action by keyboard the focus moves to the checkbox,
   instead of falling to the top of the page.
 - `UiUserMenu`: a dialog opened from the menu (shortcuts, About, a report, a link without `href`) returns the focus to the
