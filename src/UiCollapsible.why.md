@@ -22,7 +22,7 @@ requirements:
     text: The person's toggle is remembered under the persist key and restored after a remount
     test: tests/gaps.test.ts
   - id: R6
-    text: The trigger has the corners of a control, so its text and chevron stay clear of them
+    text: The trigger is never rounder than a control, so its text and chevron stay clear of them
     test: tests/collapsible.test.ts
 a11y:
   pattern: WAI-ARIA disclosure, with the button inside the heading when there is one

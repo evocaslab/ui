@@ -16,7 +16,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - `UiThemePanel` sits on its container's ground and takes its text colour; it no longer paints `--ui-panel-bg`. Set
   `--ui-theme-panel-bg` to give it a ground of its own.
-- `UiCollapsible`: the trigger's corners follow `--ui-control-radius`, not `--ui-chip-radius`.
+- `UiCollapsible`: the trigger's corners follow `--ui-chip-radius` up to `--ui-control-radius`, never a pill.
 
 ### Fixed
 

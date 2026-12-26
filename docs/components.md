@@ -34,7 +34,7 @@ Requirements (each proved by a test):
 - R3: Reveal opens the section and a later false never closes what the person opened (`tests/collapsible.test.ts`)
 - R4: Actions in the header sit outside the trigger and the heading and never toggle the section (`tests/collapsible.test.ts`)
 - R5: The person's toggle is remembered under the persist key and restored after a remount (`tests/gaps.test.ts`)
-- R6: The trigger has the corners of a control, so its text and chevron stay clear of them (`tests/collapsible.test.ts`)
+- R6: The trigger is never rounder than a control, so its text and chevron stay clear of them (`tests/collapsible.test.ts`)
 
 Accessibility: WAI-ARIA disclosure, with the button inside the heading when there is one; keyboard: Tab reaches the trigger, Enter or Space opens or closes, focus stays on the button.
 

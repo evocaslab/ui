@@ -316,7 +316,7 @@ name of your icon set (`mdi-bell`). An explicit prop wins over the override. `ui
 No Vuetify dependency; fields, stat cards and load-section errors follow variables: `--ui-field-border`,
 `--ui-field-border-width`, `--ui-field-focus`, `--ui-field-radius`, `--ui-card-bg`, `--ui-card-border`,
 `--ui-card-shadow`, `--ui-alert-bg`, `--ui-alert-border`, `--ui-alert-fg`, `--ui-alert-radius`. Toggle chips (`UiSummaryChips`) read `--ui-chip-border` (a `border` shorthand),
-`--ui-chip-radius`, `--ui-chip-bg` and `--ui-chip-fg`; the `UiCollapsible` trigger reads `--ui-control-radius` and `--ui-chip-bg`. Both beat a
+`--ui-chip-radius`, `--ui-chip-bg` and `--ui-chip-fg`; the `UiCollapsible` trigger reads `--ui-chip-radius` (at most `--ui-control-radius`) and `--ui-chip-bg`. Both beat a
 host's global `button` / `button:not(.v-btn)` rule by specificity, so a host sets these variables instead. The
 `UiTooltip` bubble reads `--ui-tooltip-bg` and `--ui-tooltip-fg` (default `Canvas` / `CanvasText`). Class `ui-material` on
 an ancestor sets a Vuetify-like preset (muted outline, blue focus, card shadow, tinted error box).
