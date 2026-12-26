@@ -234,7 +234,7 @@ function changesFrom<R>(definition: ListDefinition<R>, views: SavedViews, curren
   const differs = (a: unknown, b: unknown): boolean => JSON.stringify(a) !== JSON.stringify(b);
   const changes: ViewChange[] = [];
   if (differs([was.q, was.qIn], [now.q, now.qIn])) changes.push("search");
-  if (differs(was.sort, now.sort)) changes.push("sort");
+  if (differs([was.sort, was.then], [now.sort, now.then])) changes.push("sort");
   if (differs([was.filters, was.exclude], [now.filters, now.exclude])) changes.push("filters");
   const layout = views.layout(name);
   if (layout !== undefined) {
