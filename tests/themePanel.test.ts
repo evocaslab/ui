@@ -326,8 +326,8 @@ describe("UiThemePanel collapsible", () => {
     await nextTick();
     expect(reset()).toBeUndefined();
     expect(document.activeElement).toBe(radio(wrapper, "Mode", "Light").element);
-    await wrapper.setProps({ changed: true });
-    expect(reset()).toBeDefined();
+    // A choice the app keeps beside the panel counts too.
+    expect(collapsible({ changed: true }).find(".ui-theme-panel__actions").text()).toBe("Reset to brand default");
   });
 
   it("has no axe violations, closed and open", async () => {
