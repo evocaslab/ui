@@ -21,6 +21,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Fixed
 
 - `UiCollapsible`: with a pill-shaped chip radius the header row was a pill whose text and chevron met its round ends.
+- `UiCollapsible`: an open section no longer cuts the sides off the focus ring of a control as wide as itself.
 - `UiTooltip`: a bubble that would run past the side of the window opens towards the other side, so the page no longer
   scrolls sideways.
 - Fields show one focus ring, on the box, also where the page has an `input:focus-visible` rule of its own; a focused

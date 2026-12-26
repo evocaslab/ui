@@ -85,6 +85,11 @@
   min-height: 0;
 }
 
+/* Room for the focus ring of a control as wide as the section. Only while open: a closed section shows nothing. */
+.ui-collapsible--open > .ui-collapsible__region > .ui-collapsible__clip {
+  overflow-clip-margin: 6px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ui-collapsible__region,
   .ui-collapsible__chevron {
