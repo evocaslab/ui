@@ -96,7 +96,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/UiDate", ("date-calendar",)),
     (
         r"^src/(forms/|UiTextField|UiSelectField|UiComboboxField)",
-        ("field-button-row", "field-error-space", "filled-label-contrast", "select-field"),
+        ("field-button-row", "field-error-space", "field-focus-ring", "filled-label-contrast", "select-field"),
     ),
     (r"^src/(UiMultiSelectField|UiNumberField|forms/(multiSelect|number|useField))", ("form-controls",)),
     (r"^src/forms/useFieldPopover", ("date-calendar",)),

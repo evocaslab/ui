@@ -24,6 +24,9 @@ requirements:
   - id: R6
     text: The bubble floats without shifting the layout and its fade is off under reduced motion
     test: tests/tooltip.test.ts
+  - id: R7
+    text: A bubble that would run past the side of the window opens towards the other side when it fits there
+    test: tests/tooltip.test.ts
 a11y:
   pattern: Tooltip with aria-describedby on the trigger
   keyboard: Focus opens, Escape dismisses, moving focus away closes
