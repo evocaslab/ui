@@ -1,6 +1,6 @@
-import { inject } from "vue";
+import { inject, type InjectionKey } from "vue";
 
-import { DEFAULT_WORKING, uiShellConfigKey } from "./shellConfig";
+import { DEFAULT_WORKING, uiShellConfigKey as sharedKey } from "./shellConfig";
 
 /** Every user-visible string of the app-shell components. `{n}` is filled in by the component (see `fmt`). */
 export interface ShellText {
@@ -828,7 +828,8 @@ export interface ShellConfig {
   warnMissing?: boolean;
 }
 
-export { uiShellConfigKey };
+/** `app.provide(uiShellConfigKey, { text: { reload: "Оновити" } })` translates every app-shell component. */
+export const uiShellConfigKey: InjectionKey<ShellConfig> = sharedKey;
 
 /** Keys split off an older, shared one: an app that provides only the older key keeps its wording. */
 const SPLIT_FROM: ReadonlyMap<string | symbol, keyof ShellText> = new Map<keyof ShellText, keyof ShellText>([
