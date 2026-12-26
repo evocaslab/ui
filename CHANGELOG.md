@@ -24,6 +24,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiNativeConfirmDialog`: a busy dialog shows a spinner on its confirm button, and after a failed try the focus is on
   that button again, so Enter tries once more. A slot field with `autofocus` or `data-autofocus` has the focus when the
   dialog opens, as in `UiConfirmDialog`; the answer button used to take it.
+- `UiTabs`: with a selected id that no tab has (an old link, a tab that is gone), the keyboard can still enter the tab list.
 - `UiFileInput`: after Remove, Cancel, Retry or Dismiss by keyboard the focus moves to the button of the next row, or to
   "Choose files" when none is left, instead of falling to the top of the page.
 - `UiListState` (and `UiListView`): after "Try again" or "Clear all" by keyboard the focus moves to the skeleton and then

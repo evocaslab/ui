@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, useId, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onMounted, useId, useTemplateRef, watch } from "vue";
 
 import type { UiTabItem } from "./tabItem";
 import "./tabs.css";
@@ -8,7 +8,8 @@ import "./tabs.css";
  * Tabs that switch a view of one page (never navigation: a tab has no path or permission of its own). The WAI-ARIA tabs
  * pattern: `role="tablist"`, `tab`, `tabpanel`, `aria-selected`, `aria-controls`, `aria-labelledby`, a roving
  * `tabindex`. Click selects; the arrow keys (wrapping), Home and End move focus and select at once (automatic
- * activation); Tab leaves the list for the panel. Bind the selected id with `v-model`; `useTabQuery` keeps it in the
+ * activation); Tab leaves the list for the panel. With a selected id that no tab has (an old link), Tab still reaches
+ * the first tab. Bind the selected id with `v-model`; `useTabQuery` keeps it in the
  * address (`?tab=`). A tab has an `id`, a `label`, an optional MDI `icon` path and an optional `badge` (a count or
  * "recommended") with an optional `badgeLabel` for screen readers, and an optional `title` tooltip. Panels: a slot per
  * tab id (`#<id>`), else the scoped `default` slot `{ id }`. Only the selected panel renders content; `keep` renders
@@ -37,6 +38,9 @@ const props = withDefaults(
 const model = defineModel<string>({ required: true });
 const uid = useId();
 const list = useTemplateRef<HTMLElement>("list");
+
+/** The one tab in the Tab order: the selected one, else the first, or the keyboard could not enter the list. */
+const entry = computed(() => (props.tabs.some((tab) => tab.id === model.value) ? model.value : props.tabs[0]?.id));
 
 const base = (): string => props.prefix ?? `ui-tabs-${uid}`;
 const tabId = (id: string): string => `${base()}-tab-${id}`;
@@ -95,7 +99,7 @@ function onKey(e: KeyboardEvent, id: string): void {
           :title="tab.title"
           :aria-selected="model === tab.id"
           :aria-controls="panels ? panelId(tab.id) : undefined"
-          :tabindex="model === tab.id ? 0 : -1"
+          :tabindex="entry === tab.id ? 0 : -1"
           @click="model = tab.id"
           @keydown="onKey($event, tab.id)"
         >
