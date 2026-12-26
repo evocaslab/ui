@@ -1383,8 +1383,8 @@ const entries: readonly DemoPage[] = [
     summary: "A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options.",
     exports: ["UiCredentialList", "UiPasskeyEnrolButton", "UiPasskeySignInButton", "UiPasskeyReason", "UiStepUpDialog", "UiReadinessNotice", "browserPasskeyEnvironment", "canRemoveCredential", "createPasskey", "formatCredentialDate", "getPasskey", "hostFitsRpId", "passkeyProblem", "passkeyProblemText", "passkeyPromptCancelled"],
     advanced: ["browserPasskeyEnvironment", "canRemoveCredential", "createPasskey", "formatCredentialDate", "getPasskey", "hostFitsRpId", "passkeyProblem", "passkeyProblemText", "passkeyPromptCancelled"],
-    examples: ["CredentialsExample.vue", "CredentialStatesExample.vue"],
-    states: ["credentials-error"],
+    examples: ["CredentialsExample.vue", "CredentialStatesExample.vue", "CredentialBusyExample.vue"],
+    states: ["credentials-error", "credentials-busy"],
     keyboard: [
       "Tab reaches Rename and Remove of each passkey; in the rename field Enter saves and Esc cancels, and the focus returns to Rename.",
       "In the step-up dialog Enter or Ctrl+Enter confirms, Esc closes, the arrow keys switch between the methods; the focus starts in the field.",
