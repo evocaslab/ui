@@ -27,6 +27,7 @@ export const SHELL_TEXT_UK: ShellText = {
   quantityIncrease: "Збільшити",
   quantityDecrease: "Зменшити",
   quantityInvalid: "Введіть число, наприклад 1.5",
+  selectMissing: "Більше не доступно",
   numberWhole: "Введіть ціле число",
   numberDecimals: "Не більше знаків після коми: {n}",
   numberMin: "Має бути не менше ніж {n}",
