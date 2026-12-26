@@ -49,8 +49,12 @@
   min-height: 36px; color: var(--ui-muted, color-mix(in srgb, currentColor 72%, Canvas));
   font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
 }
+/* The nav has lines and spacing of its own: no tint on an open section, no line beside its links, a bare small mark. */
+.ui-nav__group .ui-collapsible .ui-collapsible__trigger[aria-expanded="true"]:not(:hover, :active) { background: var(--ui-chip-bg, none); }
+.ui-nav__group .ui-collapsible > .ui-collapsible__region > .ui-collapsible__clip > .ui-collapsible__body { padding-inline-start: 0; border-inline-start: 0; }
 .ui-nav__group .ui-collapsible .ui-collapsible__trigger:hover { color: inherit; }
-.ui-nav__group .ui-collapsible .ui-collapsible__chevron { width: 0.5em; height: 0.5em; opacity: 0.8; }
+.ui-nav__group .ui-collapsible .ui-collapsible__chevron { width: 0.75rem; height: 0.75rem; background: none; opacity: 0.8; }
+.ui-nav__group .ui-collapsible .ui-collapsible__chevron::before { width: 0.375rem; height: 0.375rem; }
 .ui-nav__group .ui-collapsible .ui-collapsible__trigger:hover .ui-collapsible__chevron { opacity: 1; }
 .ui-nav__group .ui-collapsible .ui-nav__label { overflow: visible; }
 /* Rail: the title is hidden, so a thin low-contrast rule with space around it separates the sections instead. */

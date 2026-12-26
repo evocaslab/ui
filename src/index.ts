@@ -2,6 +2,7 @@
 // Anything not exported here is private and may change in a minor release.
 export { default as UiCollapsible } from "./UiCollapsible.vue";
 export { default as UiAccordion } from "./UiAccordion.vue";
+export { default as UiCollapsibleGroup } from "./UiCollapsibleGroup.vue";
 export { DEFAULT_DISCLOSURE_PREFIX, useDisclosure } from "./useDisclosure";
 export type { Disclosure, DisclosureOptions } from "./useDisclosure";
 export { default as RouteAnnouncer } from "./RouteAnnouncer.vue";

@@ -16,14 +16,21 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   preset in use ("System, Brand dark"). It stays open or closed as it was left in the tab. `changed` keeps Reset in view
   for choices an app keeps beside the panel.
 
+- `UiCollapsibleGroup`: sections as one list, with one frame and a line between the rows; any number may stay open.
+
 ### Changed
 
+- `UiCollapsible`: the row reads as something to press. The arrow stands in a small round ground, an open row stays tinted,
+  hover and press are stronger, and an open `plain` section has a line down the start of its body, which moves the body in
+  by 0.75rem. `UiNav` keeps its look.
+- `UiAccordion` shows its sections as one list, like `UiCollapsibleGroup`.
 - `UiThemePanel` sits on its container's ground and takes its text colour; it no longer paints `--ui-panel-bg`. Set
   `--ui-theme-panel-bg` to give it a ground of its own.
 - `UiCollapsible`: the trigger's corners follow `--ui-chip-radius` up to `--ui-control-radius`, never a pill.
 
 ### Fixed
 
+- `UiCollapsible`: the arrow stood below the middle of its row.
 - `UiCollapsible`: with a pill-shaped chip radius the header row was a pill whose text and chevron met its round ends.
 - `UiCollapsible`: an open section no longer cuts the sides off the focus ring of a control as wide as itself.
 - `UiTooltip`: a bubble that would run past the side of the window opens towards the other side, so the page no longer
