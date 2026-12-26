@@ -8,6 +8,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiChart`: with no rows it shows "No data to show." instead of an empty plot and an empty data table.
 - `useDiagramZoom`: after a drag that ended without a click, the next click is no longer lost.
 - Shortcuts: a symbol binding that names `shift` (`mod+shift+.`) no longer runs without Shift. Write a symbol that
   needs Shift as the character itself (`?`).
