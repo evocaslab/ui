@@ -35,6 +35,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   one live region that is in the page first; many readers skip a region that arrives already filled.
 - Field errors from the app (`error`, `errors`) that arrive while the user is still in the field are said after a short
   pause; they used to be silent until the field was left and entered again.
+- `.ui-field-row`: the button beside a field grows with large text, as the field does.
 - `UiFileInput`: a screen reader hears when an upload is done (text `fileUploaded`).
 - `UiSelectField` with `readonly`: Escape and shortcuts work again; only the keys that open or change the list are blocked.
 - `UiActionButton`: keyboard focus is on the button again when its work ends; it used to fall to the top of the page. A

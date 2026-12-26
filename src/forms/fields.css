@@ -83,5 +83,5 @@
 .ui-datetime { display: grid; gap: 0.75rem; }
 .ui-field-row { display: flex; align-items: flex-end; gap: 0.75rem; }
 .ui-field-row > .ui-field { flex: 1 1 auto; }
-.ui-field-row > button, .ui-field-row > .ui-btn { flex: none; box-sizing: border-box; height: var(--ui-field-height, 44px); }
-.ui-field-row:has(.ui-field--filled) > button, .ui-field-row:has(.ui-field--filled) > .ui-btn { height: var(--ui-field-height, 56px); }
+.ui-field-row > button, .ui-field-row > .ui-btn { flex: none; box-sizing: border-box; height: max(var(--ui-field-height, 44px), 1.5em + 1rem); }
+.ui-field-row:has(.ui-field--filled) > button, .ui-field-row:has(.ui-field--filled) > .ui-btn { height: max(var(--ui-field-height, 56px), 1.5em + 1.5rem); }
