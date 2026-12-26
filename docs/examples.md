@@ -1311,6 +1311,7 @@ Accessibility:
 - A custom accent or foreground must reach 4.5:1 on the page background (7:1 in strong contrast), a custom background 4.5:1 (7:1 in strong) with the text and the accent; a failing colour is refused, the reason is a polite status, and the field is aria-invalid.
 - Targets are at least 44 px, focus is visible, the chosen option takes the system selection colours in forced-colors mode, motion respects prefers-reduced-motion, and prefers-contrast: more / prefers-reduced-transparency are respected.
 - compact keeps mode and contrast open and folds the rest into UiCollapsible sections, the scheme in use first; each closed row names the current choice in words, and closed content is inert.
+- collapsible makes the whole panel one closed row in a level 2 heading, inside the same named region; its name is the title, the mode and the preset in use. In both short forms Reset is the last control, shown while something differs from the default, and it hands the focus to the mode.
 - Texts: locale picks the built-in English, Ukrainian or Russian set; text and uiThemeConfigKey.panelText override single strings.
 
 `demo/examples/ThemePanelExample.vue`
@@ -1350,6 +1351,23 @@ const defaults: ThemePanelDefaults = { preset: "light", accent: "#1D4ED8", allow
 
 <template>
   <UiThemePanel compact :defaults="defaults" :text="{ title: 'Look of this page' }" storage-name="demo.theme-panel-compact" :root="stage" style="max-width: 24rem" />
+</template>
+```
+
+`demo/examples/ThemePanelCollapsibleExample.vue`
+
+```vue
+<script setup lang="ts">
+import { THEME_PRESETS, UiThemePanel } from "@evocaslab/ui";
+import type { ThemePanelDefaults } from "@evocaslab/ui";
+
+// Demo-only: a detached element, so the demo page itself keeps its look. An app omits `root` (it defaults to <html>).
+const stage = document.createElement("div");
+const defaults: ThemePanelDefaults = { preset: "light", accent: "#1D4ED8", allowedPresets: THEME_PRESETS.map((preset) => preset.id) };
+</script>
+
+<template>
+  <UiThemePanel compact collapsible :defaults="defaults" :text="{ title: 'Look of the reader' }" storage-name="demo.theme-panel-collapsible" :root="stage" style="max-width: 24rem" />
 </template>
 ```
 

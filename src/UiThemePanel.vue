@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 
 import "./theme/themePanel.css";
 import { resolveTheme, systemPrefersDark, THEME_PREFERENCES } from "./theme/theme";
@@ -9,6 +9,7 @@ import ThemePanelChoice from "./theme/ThemePanelChoice.vue";
 import type { PanelOption } from "./theme/ThemePanelChoice.vue";
 import ThemePanelPreview from "./theme/ThemePanelPreview.vue";
 import ThemePanelScheme from "./theme/ThemePanelScheme.vue";
+import ThemePanelShell from "./theme/ThemePanelShell.vue";
 import ThemePanelState from "./theme/ThemePanelState.vue";
 import {
   applyPanelValue,
@@ -37,7 +38,9 @@ import UiCollapsible from "./UiCollapsible.vue";
  * guarded at WCAG AA / AAA); an optional `basics` slot after the contrast (`UiAppearancePanel` puts the font there); an
  * optional `preview` slot; Reset to the brand default. `compact` is the short form for a dialog or a settings tab: mode
  * and contrast stay in view, the scheme in use comes first, and both schemes, their custom colours and the preview are
- * closed sections that name the current choice. The panel has no ground of its own: it sits on its container's, unless
+ * closed sections that name the current choice. `collapsible` makes the whole panel one closed row that names the mode and
+ * the preset in use, open or closed as it was left in this tab. In both forms Reset stands at the end, and only while
+ * something differs from the default; `changed` tells it that choices kept beside the panel do. The panel has no ground of its own: it sits on its container's, unless
  * `--ui-theme-panel-bg` gives it one. `defaults` is a plain object an
  * app fills from its brand config (`preset`, `accent`, `allowedPresets`, optionally `mode` and `contrast`). The choice
  * is bound with `v-model`, remembered in `localStorage` under `storageName` (migrating `v1` to `v2`) and optionally
@@ -62,6 +65,8 @@ const props = withDefaults(
     extensionStorage?: ExtensionStorageArea | undefined;
     exportable?: boolean;
     compact?: boolean;
+    collapsible?: boolean;
+    changed?: boolean;
   }>(),
   {
     storageName: DEFAULT_THEME_PANEL_KEY,
@@ -73,12 +78,14 @@ const props = withDefaults(
     extensionStorage: undefined,
     exportable: false,
     compact: false,
+    collapsible: false,
+    changed: false,
   },
 );
 const model = defineModel<ThemePanelValue | undefined>({ default: undefined });
 const emit = defineEmits<{ reset: []; export: [json: string] }>();
 
-const titleId = useId();
+const shell = useTemplateRef<InstanceType<typeof ThemePanelShell>>("shell");
 const prefersDark = ref(systemPrefersDark());
 const prefersMoreContrast = ref(systemPrefersMoreContrast());
 const injected = inject(uiThemeConfigKey, {});
@@ -98,6 +105,16 @@ const contrastMin = computed(() => (resolvedContrast.value === "strong" ? AAA_TE
 const colors = computed(() => {
   const active = value.value[resolved.value];
   return themeColors(active, presetForScheme(active, props.defaults, resolved.value), resolvedContrast.value);
+});
+const presetInUse = computed(() => presetForScheme(value.value[resolved.value], props.defaults, resolved.value).id);
+const choice = computed(() => `${t.value[value.value.mode]}, ${t.value.presetNames[presetInUse.value] ?? presetInUse.value}`);
+const short = computed(() => props.compact || props.collapsible);
+const resettable = computed(() => {
+  const base = defaultValue(props.defaults);
+  const { mode, contrast } = value.value;
+  const differs = (scheme: "light" | "dark"): boolean =>
+    (["preset", "accent", "background", "foreground"] as const).some((key) => value.value[scheme][key] !== base[scheme][key]);
+  return props.changed || mode !== base.mode || contrast !== base.contrast || differs("light") || differs("dark");
 });
 // The short form starts with the scheme one looks at.
 const schemes = computed(() => (props.compact && resolved.value === "dark" ? (["dark", "light"] as const) : (["light", "dark"] as const)));
@@ -135,6 +152,8 @@ function reset(): void {
   model.value = base;
   syncStore.value.write(props.storageName, undefined, props.defaults);
   emit("reset");
+  // In the short forms the button goes away with the last difference: focus goes to the first control of the panel.
+  if (short.value) void nextTick(() => (shell.value?.$el as HTMLElement | undefined)?.querySelector<HTMLInputElement>("input:checked")?.focus()); // reason: $el is untyped
 }
 
 const modeOptions = computed<PanelOption[]>(() => THEME_PREFERENCES.map((mode: ThemePreference) => ({ value: mode, label: t.value[mode] })));
@@ -202,14 +221,20 @@ watch([value, () => props.root], paint);
 </script>
 
 <template>
-  <section class="ui-theme-panel" :aria-labelledby="titleId">
-    <header class="ui-theme-panel__head">
-      <h2 :id="titleId" class="ui-theme-panel__title">{{ t.title }}</h2>
+  <ThemePanelShell
+    ref="shell"
+    :title="t.title"
+    :state="choice"
+    :dots="[colors.paper, colors.surface, colors.accent]"
+    :collapsible="collapsible"
+    :storage-name="storageName"
+  >
+    <template v-if="!short" #actions>
       <div class="ui-theme-panel__actions">
         <button v-if="exportable" type="button" class="ui-theme-panel__button" @click="exportTheme">{{ t.exportTheme }}</button>
         <button type="button" class="ui-theme-panel__button" @click="reset">{{ t.reset }}</button>
       </div>
-    </header>
+    </template>
     <ThemePanelChoice :model-value="value.mode" :legend="t.mode" :options="modeOptions" @update:model-value="setMode" />
     <ThemePanelChoice :model-value="value.contrast" :legend="t.contrast" :options="contrastOptions" @update:model-value="setContrast" />
     <slot name="basics" />
@@ -242,5 +267,9 @@ watch([value, () => props.root], paint);
     <ThemePanelPreview v-else :colors="colors" :text="t">
       <slot name="preview" :colors="colors" :scheme="resolved" :contrast="resolvedContrast" />
     </ThemePanelPreview>
-  </section>
+    <div v-if="short && (exportable || resettable)" class="ui-theme-panel__actions">
+      <button v-if="exportable" type="button" class="ui-theme-panel__button" @click="exportTheme">{{ t.exportTheme }}</button>
+      <button v-if="resettable" type="button" class="ui-theme-panel__button" @click="reset">{{ t.reset }}</button>
+    </div>
+  </ThemePanelShell>
 </template>
