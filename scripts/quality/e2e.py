@@ -88,7 +88,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
         ),
     ),
     (
-        r"^src/(app/|nav/|UiAppShell|UiNav|UiUserMenu)",
+        r"^src/(app/|nav/|shell/appShell\.css$|UiAppShell|UiNav|UiUserMenu)",
         ("app-shell", "shell-footer-inside", "shell-matrix", "user-panel"),
     ),
     (r"^src/(dialogs/|dialog|\w*Dialog)", ("dialog-action-row", "dialog-fit", "form-dialog-actions", "native-dialog")),
