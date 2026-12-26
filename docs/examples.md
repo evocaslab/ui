@@ -1132,6 +1132,54 @@ const loaded = ref(false);
 </template>
 ```
 
+`demo/examples/PageRefusedStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageForm, UiPageReading, UiSettingsCard, UiTextField } from "@evocaslab/ui";
+
+const workshop = ref("Corner bikes");
+const reloaded = ref(false);
+</script>
+
+<template>
+  <!-- The server refused the save: the typed value stays and `save-error` says why -->
+  <div data-demo-state="page-save-error">
+    <UiPageForm
+      title="Workshop name"
+      status="ready"
+      save-label="Save the name"
+      cancel-label="Keep the old name"
+      save-error="Another workshop already has this name."
+    >
+      <UiTextField v-model="workshop" label="Workshop" />
+    </UiPageForm>
+  </div>
+
+  <!-- A reading page before there is a text to show -->
+  <div data-demo-state="reading-loading">
+    <UiPageReading title="Oil the chain" status="loading" name="guide" />
+  </div>
+  <div data-demo-state="reading-empty">
+    <UiPageReading title="Store a bike for the winter" status="empty" name="guide" />
+  </div>
+  <div data-demo-state="reading-error">
+    <UiPageReading title="Pump a tyre" :status="reloaded ? 'ready' : 'error'" name="guide" error="The guide service did not answer." @retry="reloaded = true">
+      <p>Check the pressure printed on the side of the tyre.</p>
+    </UiPageReading>
+  </div>
+
+  <!-- An explicit card while its secret is being saved: Save is off -->
+  <div data-demo-state="settings-saving">
+    <UiSettingsCard title="Change the recovery address" mode="explicit" status="saving">
+      <p>backup@example.com</p>
+    </UiSettingsCard>
+  </div>
+</template>
+```
+
 ## UiThemeSwitch, useTheme
 
 Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script.
@@ -1479,6 +1527,41 @@ const deepLink = () => startPageTarget({ path: "/", query: { redirect: "/records
 </template>
 ```
 
+`demo/examples/StartPageFailedExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiSetAsStartPage, UiStartPageSetting } from "@evocaslab/ui";
+
+const choices = [
+  { id: "inbox", label: "Inbox" },
+  { id: "archive", label: "Archive" },
+];
+const start = ref("inbox");
+// The server refuses every save: the old choice stays and `error-text` is an alert.
+const refuse = (): Promise<void> => Promise.reject(new Error("offline"));
+</script>
+
+<template>
+  <!-- Pick Archive, or press the button, to see the failed save -->
+  <div data-demo-state="start-page-failed">
+    <div style="margin-block-end: 0.75rem">
+      <UiStartPageSetting v-model="start" label="Landing page" :choices="choices" :save="refuse" error-text="The server did not save the landing page." />
+    </div>
+    <UiSetAsStartPage
+      page="archive"
+      :saved="start"
+      label="Open the archive after login"
+      active-label="The archive opens after login"
+      error-text="The server did not save the archive as the start page."
+      :save="refuse"
+    />
+  </div>
+</template>
+```
+
 ## UiPinToggle, UiPinnedLinks, usePins
 
 Pins: the pages a user keeps one click away. usePins holds the list over a store (this browser by default, the app's server store for every device) and UiPinToggle is the pin button of a page or a saved view.
@@ -1542,6 +1625,22 @@ const isAccessible = (location: string): PinAccess => (location === "archive" ? 
       :busy="pins.busy.value"
       @toggle="pins.toggle(here)"
     />
+  </p>
+</template>
+```
+
+`demo/examples/PinsFullExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiPinToggle } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- No room for another pin: the button stays focusable and its tooltip says why -->
+  <p data-demo-state="pin-full">
+    Invoices: overdue
+    <UiPinToggle label="Pin Invoices: overdue" :pinned="false" full full-text="You can keep up to 4 pins" />
   </p>
 </template>
 ```
@@ -1870,6 +1969,26 @@ const log = ref("Nothing happened.");
     </UiUserMenu>
   </div>
   <p>{{ theme }} · {{ locale }} · {{ log }}</p>
+</template>
+```
+
+`demo/examples/UserMenuLongExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiUserMenu } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- A long name is cut in the bar; the panel holds the whole name and e-mail -->
+  <div data-demo-state="usermenu-long" style="display: flex; justify-content: flex-end; align-items: flex-start; min-height: 14rem">
+    <UiUserMenu
+      name="Maximiliana-Alexandra Featherstonehaugh-Vandersteen"
+      email="maximiliana-alexandra.featherstonehaugh@accounts.example.com"
+      :theme-switch="false"
+      show-name
+    />
+  </div>
 </template>
 ```
 
@@ -2724,7 +2843,8 @@ const codes = ["k4f9-2hq7", "m8xd-4t6w", "p3zv-7r2n"];
 const out = ref("");
 const part = ref<"totp" | "passkey" | "codes">();
 
-// The calls are the app's; these answer from memory. The password "wrong" is refused, any code is accepted.
+// The calls are the app's; these answer from memory. The password "wrong" and the authenticator code 000000 are
+// refused, any other password or code is accepted.
 const done = (recoveryCodes?: string[]) => Promise.resolve({ session: "demo", recoveryCodes });
 const api: SignInApi<string> = {
   password: ({ identifier, password }) => {
@@ -2732,7 +2852,7 @@ const api: SignInApi<string> = {
     if (identifier.startsWith("new")) return Promise.resolve({ next: "enrol", pending: "demo" });
     return Promise.resolve({ next: "second", pending: "demo", factors: ["totp", "recovery"] });
   },
-  second: { totp: () => done(), recovery: () => done() },
+  second: { totp: (_pending, code) => (code === "000000" ? Promise.reject(new Error("Wrong code.")) : done()), recovery: () => done() },
   enrol: { totp: { start: () => Promise.resolve({ secret: "JBSWY3DPEHPK3PXP", qrSvg: qr }), confirm: () => done(codes) } },
 };
 const errorText = (error: unknown): string => (error instanceof Error ? error.message : "Something went wrong.");
@@ -2742,7 +2862,7 @@ const accept = () => Promise.resolve();
 </script>
 
 <template>
-  <p data-demo-state="sign-in-refused">Try any email and password, or an email that starts with "new" for the first enrolment. The password "wrong" is refused.</p>
+  <p data-demo-state="sign-in-refused">Try any email and password, or an email that starts with "new" for the first enrolment. The password "wrong" and the authenticator code 000000 are refused.</p>
   <UiSignInFlow :api="api" :error-text="errorText" @done="(session) => (out = `Signed in: ${session}.`)" />
   <p role="status">{{ out }}</p>
 
@@ -3228,6 +3348,71 @@ const keys: UiCredential[] = [{ id: "b", label: "Work phone", created: "2026-10-
 </template>
 ```
 
+`demo/examples/CredentialStepUpExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiStepUpDialog } from "@evocaslab/ui";
+
+const open = ref(false);
+const error = ref<string>();
+const said = ref("");
+
+function show(): void {
+  error.value = undefined;
+  said.value = "";
+  open.value = true;
+}
+// The app proves the code on its server; here the code 000000 is refused and any other is accepted.
+function prove(code: string): void {
+  if (code === "000000") {
+    error.value = "Wrong code.";
+    return;
+  }
+  open.value = false;
+  said.value = "Proved.";
+}
+</script>
+
+<template>
+  <!-- A refused proof: the dialog stays open and `error` says why -->
+  <div data-demo-state="step-up-error">
+    <button type="button" class="ui-btn" @click="show">A change that needs a code</button>
+    <p role="status">{{ said || "Enter 000000 to see a refused code." }}</p>
+  </div>
+  <UiStepUpDialog v-model="open" name="demo-step-up-refused" title="Confirm the export" :methods="['totp']" :error="error" @totp="prove" />
+</template>
+```
+
+`demo/examples/CredentialPasskeyStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiPasskeyEnrolButton, UiPasskeySignInButton } from "@evocaslab/ui";
+</script>
+
+<template>
+  <div style="display: grid; justify-items: start; gap: 0.75rem">
+    <!-- The page is not on the site the keys are bound to: the buttons stay, off, with the reason -->
+    <div data-demo-state="passkey-unavailable">
+      <UiPasskeyEnrolButton rp-id="other.example" :with-name="false" label="Add a passkey for another site" />
+      <UiPasskeySignInButton rp-id="other.example" label="Sign in to another site" />
+    </div>
+    <!-- `status` follows the app's ceremony; `:problem="null"` skips the browser check for this picture -->
+    <div data-demo-state="passkey-waiting">
+      <UiPasskeyEnrolButton :problem="null" :with-name="false" status="waiting" label="Add a passkey (prompt open)" />
+      <UiPasskeySignInButton :problem="null" status="waiting" label="Sign in (prompt open)" />
+    </div>
+    <div data-demo-state="passkey-cancelled">
+      <UiPasskeyEnrolButton :problem="null" :with-name="false" status="cancelled" label="Add a passkey (cancelled)" />
+      <UiPasskeySignInButton :problem="null" status="cancelled" label="Sign in (cancelled)" />
+    </div>
+  </div>
+</template>
+```
+
 ## UiSecondFactorBanner, UiSignInMethodSwitch
 
 The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form.
@@ -3265,6 +3450,26 @@ const said = ref("");
     <UiSignInMethodSwitch v-model="method" :methods="['passkey', 'totp', 'recovery']" />
   </div>
   <p role="status">Chosen: {{ method }}. {{ said }}</p>
+</template>
+```
+
+`demo/examples/SecondFactorDisabledExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiSignInMethodSwitch } from "@evocaslab/ui";
+import type { SignInFactor } from "@evocaslab/ui";
+
+const method = ref<SignInFactor>("totp");
+</script>
+
+<template>
+  <!-- While a code is being checked the choice cannot change -->
+  <div data-demo-state="factor-switch-disabled">
+    <UiSignInMethodSwitch v-model="method" :methods="['totp', 'recovery']" legend="Second step, being checked" disabled />
+  </div>
 </template>
 ```
 
@@ -3401,6 +3606,37 @@ const reason = ref("The server did not answer.");
 </template>
 ```
 
+`demo/examples/SecurityPanelBusyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provide } from "vue";
+
+import { UiSecurityPanel, uiShellConfigKey } from "@evocaslab/ui";
+
+// The page has other panels, and two regions must not share a name.
+provide(uiShellConfigKey, {
+  text: {
+    secPanel: "Security of the new account",
+    secFactorsTitle: "Sign-in ways of the new account",
+    secSessionsTitle: "Devices of the new account",
+    secRecoveryTitle: "Recovery codes of the new account",
+  },
+});
+
+const sessions = [{ id: "t", label: "Tablet", lastActive: "2026-10-30T08:00:00Z" }];
+</script>
+
+<template>
+  <!-- `must-enrol`: the session is limited until a second factor exists. `busy`: a call runs, the buttons are off -->
+  <div data-demo-state="security-must-enrol">
+    <div data-demo-state="security-busy">
+      <UiSecurityPanel must-enrol busy :sessions="sessions" />
+    </div>
+  </div>
+</template>
+```
+
 ## UiNewPasswordField
 
 Choose a password: the field, its rules as a text checklist and a repeat field that says when they differ.
@@ -3532,6 +3768,39 @@ function onCancel(): void {
     <span role="status">{{ status }}</span>
   </div>
   <UiTotpReplaceDialog v-model="open" v-model:code="code" :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" @submit="onSubmit" @cancel="onCancel" />
+</template>
+```
+
+`demo/examples/TotpReplaceStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiTotpReplaceDialog } from "@evocaslab/ui";
+
+const qr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><rect x="1" y="1" width="3" height="3"/><rect x="6" y="1" width="3" height="3"/><rect x="1" y="6" width="3" height="3"/></svg>';
+const open = ref(false);
+const code = ref("");
+const error = ref<string>();
+
+function show(): void {
+  error.value = undefined;
+  open.value = true;
+}
+// The app checks the code on its server; here 000000 is refused and any other code is accepted.
+function confirm(entered: string): void {
+  if (entered === "000000") error.value = "Wrong code. The old authenticator still works.";
+  else open.value = false;
+}
+</script>
+
+<template>
+  <!-- A refused code: the dialog stays open and `error` says why (enter 000000) -->
+  <div data-demo-state="totp-replace-error">
+    <button type="button" class="ui-btn" @click="show">A new authenticator with a wrong code</button>
+  </div>
+  <UiTotpReplaceDialog v-model="open" v-model:code="code" name="demo-totp-refused" :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" :error="error" @submit="confirm" />
 </template>
 ```
 
@@ -3781,6 +4050,56 @@ function keepBoth(): void {
 </template>
 ```
 
+`demo/examples/NativeConfirmStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { onBeforeUnmount, ref } from "vue";
+
+import { UiNativeConfirmDialog } from "@evocaslab/ui";
+
+const open = ref(false);
+const busy = ref(false);
+const error = ref("");
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+function show(): void {
+  error.value = "";
+  open.value = true;
+}
+function remove(): void {
+  busy.value = true;
+  error.value = "";
+  // Pretend the server takes a moment and then refuses: the app keeps the dialog open and says why.
+  timer = setTimeout(() => {
+    busy.value = false;
+    error.value = "A backup job still uses this template.";
+  }, 2000);
+}
+onBeforeUnmount(() => clearTimeout(timer));
+</script>
+
+<template>
+  <!-- Delete: the dialog is busy (no closing), then shows why it was refused -->
+  <div data-demo-state="confirm-native-busy">
+    <div data-demo-state="confirm-native-error">
+      <button type="button" @click="show">Native: a delete that is refused</button>
+    </div>
+  </div>
+  <UiNativeConfirmDialog
+    v-model="open"
+    title="Delete the backup template?"
+    target="Nightly copy"
+    confirm-label="Delete"
+    destructive
+    :close-on-confirm="false"
+    :busy="busy"
+    :error="error"
+    @confirm="remove"
+  />
+</template>
+```
+
 ## UiImportDialog
 
 Import a file in two steps: the picked file is checked without writing, problems are listed by row, and only a clean file can be imported. The app supplies the check and importer callbacks; a help slot carries the format help.
@@ -3829,6 +4148,30 @@ async function importer(file: File): Promise<void> {
       <p>One person per line: name, email.</p>
     </template>
   </UiImportDialog>
+</template>
+```
+
+`demo/examples/ImportFailedExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiImportDialog } from "@evocaslab/ui";
+import type { ImportCheck } from "@evocaslab/ui";
+
+const open = ref(false);
+const check = (): Promise<ImportCheck> => Promise.resolve({ rows: 2, errors: [] });
+// The write fails: the message of the thrown error is shown and the dialog stays open.
+const importer = (): Promise<void> => Promise.reject(new Error("The server refused the file: the tag limit is reached."));
+</script>
+
+<template>
+  <!-- Pick any file, then press Import -->
+  <div data-demo-state="import-failed">
+    <v-btn @click="open = true">Import tags (the server refuses)</v-btn>
+  </div>
+  <UiImportDialog v-model="open" name="demo-import-refused" title="Import tags" :check="check" :importer="importer" />
 </template>
 ```
 
@@ -4363,6 +4706,28 @@ onBeforeUnmount(() => clearTimeout(timer));
   <UiFormDialog v-model="open" name="demo-form-refused" title="Change email" submit-label="Save" :busy="busy" :error="error" @submit="save">
     <v-text-field v-model="email" label="New email" type="email" />
   </UiFormDialog>
+</template>
+```
+
+`demo/examples/AuthCardStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiAuthCard } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- `error` is the app's sentence about a refused call; `valid` false keeps the primary button off -->
+  <div data-demo-state="auth-refused">
+    <UiAuthCard title="Sign in again" submit-label="Sign in again" error="Wrong email or password.">
+      <p>The session ended.</p>
+    </UiAuthCard>
+  </div>
+  <div data-demo-state="auth-disabled" style="margin-block-start: 1rem">
+    <UiAuthCard title="Accept the invitation" submit-label="Join the team" :valid="false">
+      <p>The invitation has not been checked yet.</p>
+    </UiAuthCard>
+  </div>
 </template>
 ```
 
@@ -5529,6 +5894,44 @@ const variant = ref<"full" | "plain" | "compact">("full");
 </template>
 ```
 
+`demo/examples/FiltersOptionsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { defineList, UiFiltersPanel, useList } from "@evocaslab/ui";
+
+interface Item {
+  id: string;
+  title: string;
+}
+
+const definition = defineList<Item>({
+  id: "demo.filter-options",
+  rowId: (row) => row.id,
+  urlPrefix: "o.",
+  columns: [{ key: "title", label: "Title", pinned: true }],
+  filters: [
+    // A server that does not answer yet, and one that fails.
+    { key: "team", label: "Team", kind: "select", options: () => new Promise<never>(() => undefined) },
+    { key: "region", label: "Region", kind: "select", options: () => Promise.reject(new Error("503")) },
+  ],
+});
+const list = useList(definition, { rows: ref<readonly Item[]>([]), total: ref(0), error: ref<unknown>(null) });
+</script>
+
+<template>
+  <!-- Open Filters: Team says it is loading, Region says it failed and offers "Try again" -->
+  <div data-demo-state="filter-options-loading">
+    <div data-demo-state="filter-options-failed">
+      <p>Options that are slow or fail:</p>
+      <UiFiltersPanel :list="list" :chips="false" />
+    </div>
+  </div>
+</template>
+```
+
 ## Layout registry
 
 Layouts as data (definition.layouts): each declares the settings it supports, so the layout options group shows only those (table: columns and density; cards: card size), and a saved view keeps the layout with its settings.
@@ -5835,10 +6238,15 @@ const definition = defineList<Shipment>({
 });
 
 // `loading` and `error` are the refs of the page's own fetch: the list shows its skeleton and the error with Retry
-// (`UiListView` emits `retry`). This page holds its rows already, so both stay off.
+// (`UiListView` emits `retry`). This page holds its rows already; the buttons below switch the two on.
 const loading = ref(false);
 const error = ref<unknown>(null);
 const list = useClientList(definition, shipments, { loading, error });
+function fetchState(next: "loaded" | "loading" | "failed"): void {
+  loading.value = next === "loading";
+  // A string is a cause the user may read; any other error shows the generic text.
+  error.value = next === "failed" ? "The shipment service did not answer." : null;
+}
 
 // The same rules without a list, for a summary or a test: the first three Kyiv shipments by due day.
 const nextInKyiv = computed(() =>
@@ -5849,9 +6257,14 @@ const nextInKyiv = computed(() =>
 <template>
   <div>
     <UiListToolbar :list="list" />
-    <UiListView :list="list" label="Shipments" />
+    <UiListView :list="list" label="Shipments" @retry="fetchState('loaded')" />
     <UiListPaging :list="list" />
     <p>Next in Kyiv: {{ nextInKyiv.join(", ") }}</p>
+    <p style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+      <button type="button" class="ui-btn" data-demo-state="client-rows-loading" @click="fetchState('loading')">Fetch is loading</button>
+      <button type="button" class="ui-btn" data-demo-state="client-rows-error" @click="fetchState('failed')">Fetch failed</button>
+      <button type="button" class="ui-btn" @click="fetchState('loaded')">Fetch answered</button>
+    </p>
   </div>
 </template>
 ```
@@ -6699,6 +7112,21 @@ provide(uiShellConfigKey, { text: { pagerNav: "Pages of the report" } });
 </template>
 ```
 
+`demo/examples/LoadMoreBusyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiListPager } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- The next rows are on the way: the button keeps the focus, says so and ignores presses -->
+  <div data-demo-state="pager-loading-more">
+    <UiListPager mode="more" :shown="40" has-more loading />
+  </div>
+</template>
+```
+
 ## UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection
 
 Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport.
@@ -6857,6 +7285,28 @@ const levels = ref<SortLevel<"name" | "age">[]>([{ field: "name", desc: false }]
 </template>
 ```
 
+`demo/examples/TableEmptyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiDataTable } from "@evocaslab/ui";
+
+interface Person {
+  id: string;
+  name: string;
+}
+const columns = [{ key: "name", label: "Name" }];
+const nobody: Person[] = [];
+</script>
+
+<template>
+  <!-- No rows: the header stays and the empty line says so (the `empty` slot replaces the line) -->
+  <div data-demo-state="table-empty">
+    <UiDataTable caption="Archived people" :columns="columns" :rows="nobody" :row-key="(person) => person.id" />
+  </div>
+</template>
+```
+
 ## UiAuditLog, useAuditLog
 
 The activity log every app shares, fed by a small cursor-based adapter: time in a given zone, who, action and item (a link when the app has a page for it), details on demand, facet filters with counts and a time range, and Load older entries.
@@ -6942,6 +7392,25 @@ const log = useAuditLog(adapter, { timeZone: "Europe/Kyiv", locale: "en-GB", pag
 
 <template>
   <UiAuditLog :log="log" label="Activity log" />
+</template>
+```
+
+`demo/examples/AuditLogForbiddenExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiAuditLog, useAuditLog, type AuditLogAdapter } from "@evocaslab/ui";
+
+// The server refuses the read; `classifyError` tells a missing right from a plain failure.
+const adapter: AuditLogAdapter = { fetch: () => Promise.reject(new Error("403")) };
+const log = useAuditLog(adapter, { urlPrefix: "p.", classifyError: () => "forbidden" });
+</script>
+
+<template>
+  <!-- No right to read: a message and "Try again" replace the table (the `blocked` slot replaces both) -->
+  <div data-demo-state="audit-forbidden">
+    <UiAuditLog :log="log" label="Activity log of the payroll" />
+  </div>
 </template>
 ```
 
@@ -7103,6 +7572,29 @@ const warned = ref<string[]>([]);
   <UiChart :spec="queueSpec" :rows="queue" @warnings="warned = $event" />
   <p v-if="warned.length > 0">{{ warned[0] }}</p>
   <UiChart :spec="ordersSpec" :rows="orders" :height="240" />
+</template>
+```
+
+`demo/examples/ChartEmptyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiChart, type ChartSpec } from "@evocaslab/ui";
+
+const spec: ChartSpec = {
+  kind: "bar",
+  title: "Refunds per weekday",
+  summary: "No refunds in this period.",
+  x: { field: "day", label: "Weekday" },
+  y: { field: "refunds", label: "Refunds" },
+};
+</script>
+
+<template>
+  <!-- No rows: the frame, the axis and an empty data table; the summary is where the page says why -->
+  <div data-demo-state="chart-empty">
+    <UiChart :spec="spec" :rows="[]" :height="200" />
+  </div>
 </template>
 ```
 
@@ -7769,5 +8261,21 @@ const wait = (): Promise<void> => new Promise((done) => setTimeout(done, 1200));
       <UiIconButton :icon="TRASH" :name="`Delete ${item}`" tip="Delete" variant="danger" @click="remove(index)" />
     </li>
   </ul>
+</template>
+```
+
+`demo/examples/DragHandleDisabledExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiDragHandle } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- A row that cannot be moved keeps its grip, off -->
+  <p data-demo-state="drag-disabled" style="display: flex; align-items: center; gap: var(--ui-space-2)">
+    <UiDragHandle label="Move the cover page" disabled />
+    <span>Cover page (always first)</span>
+  </p>
 </template>
 ```
