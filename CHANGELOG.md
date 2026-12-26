@@ -21,6 +21,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   long label wraps inside the button instead of running past a narrow screen.
 - `UiSelectField`: with an `id` of the app's own, the field had no label (a press on the label did nothing and a screen
   reader read no name) and a form could not focus it on an error.
+- `UiNativeConfirmDialog`: a busy dialog shows a spinner on its confirm button, and after a failed try the focus is on
+  that button again, so Enter tries once more. A slot field with `autofocus` or `data-autofocus` has the focus when the
+  dialog opens, as in `UiConfirmDialog`; the answer button used to take it.
 
 ## [0.81.0] - 2026-12-26
 
