@@ -285,6 +285,7 @@ export const SHELL_TEXT_UK: ShellText = {
   fileRetry: "Повторити {n}",
   fileDismiss: "Закрити",
   fileAdded: "Додано {n}",
+  fileUploaded: "Завантажено {n}",
   fileProgress: "{n}: {m}%",
   fileLimitSize: "Кожен до {n}",
   fileLimitCount: "щонайбільше файлів: {n}",

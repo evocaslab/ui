@@ -317,6 +317,8 @@ export interface ShellText {
   fileRetry: string;
   fileDismiss: string;
   fileAdded: string;
+  /** Said when an upload is done; `{n}` is the file's name, or how many ended together. */
+  fileUploaded: string;
   fileProgress: string;
   fileLimitSize: string;
   fileLimitCount: string;
@@ -709,6 +711,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   fileRetry: "Retry {n}",
   fileDismiss: "Dismiss",
   fileAdded: "Added {n}",
+  fileUploaded: "Uploaded {n}",
   fileProgress: "{n}: {m}%",
   fileLimitSize: "Up to {n} each",
   fileLimitCount: "at most {n} files",

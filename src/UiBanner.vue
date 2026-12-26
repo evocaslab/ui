@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import "./shell/shell.css";
-import { computed, ref } from "vue";
+import { computed, onMounted, ref, useTemplateRef } from "vue";
 
 import { useUiIcons } from "./icons";
 import { readJson, writeJson } from "./lists/storage";
 import type { KeyValueStorage } from "./lists/storage";
+import { spokenText, useAnnouncer } from "./shell/announce";
 import { keepFocusAfterRemoval } from "./shell/focusAfterRemove";
 import { useShellText } from "./shell/shellText";
 
@@ -16,7 +17,8 @@ import { useShellText } from "./shell/shellText";
  * (`ui.banner.v1.<persistKey>`, never throws), so it stays gone on the next visit; change the key to show it again.
  * `expires` (an ISO date) hides it from that moment on. Info and success are `role="status"`, warning and error are
  * `role="alert"`. The button texts come from `uiShellConfigKey`. The live region stays in the page while the banner is hidden, so a
- * banner that appears later is announced (some screen readers skip a region inserted with its text).
+ * banner that appears later is announced (some screen readers skip a region inserted with its text). An info or success
+ * banner that is added to the page with its text (`v-if`) is said through the library's shared live region.
  */
 defineOptions({ inheritAttrs: false });
 const props = withDefaults(
@@ -47,6 +49,18 @@ const expired = computed(() => {
   return !Number.isNaN(end) && (props.now ?? new Date()).getTime() >= end;
 });
 
+const region = useTemplateRef<HTMLElement>("region");
+const announce = useAnnouncer(() => region.value);
+/** Until the shared region has said the first text, the banner's own region is not live: heard once, not twice. */
+const arrived = ref(!dismissed.value && !expired.value && polite.value);
+onMounted(() => {
+  if (!arrived.value) return;
+  announce(() => {
+    arrived.value = false;
+    return polite.value ? spokenText(region.value) : "";
+  });
+});
+
 function dismiss(event: Event): void {
   // The focused Dismiss button goes away with the banner: hand the focus to the next control first.
   keepFocusAfterRemoval(event.currentTarget instanceof Element ? event.currentTarget.closest(".ui-banner") : null);
@@ -57,7 +71,7 @@ function dismiss(event: Event): void {
 </script>
 
 <template>
-  <div class="ui-banner-region" :role="polite ? 'status' : 'alert'">
+  <div ref="region" class="ui-banner-region" :role="polite ? 'status' : 'alert'" :aria-live="polite && arrived ? 'off' : undefined">
     <div v-if="!dismissed && !expired" v-bind="$attrs" :class="['ui-banner', `ui-banner--${tone}`]">
       <span v-if="path !== ''" class="ui-banner__icon" aria-hidden="true">
         <slot name="icon">

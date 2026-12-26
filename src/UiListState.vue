@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import "./lists/lists.css";
-import { computed, useTemplateRef, watch } from "vue";
+import { computed, onMounted, useTemplateRef, watch } from "vue";
 
 import type { ActiveFilter } from "./lists/listQuery";
 import { fmt, useListText } from "./lists/listText";
 import type { ViewMode } from "./lists/listPrefs";
 import { logTechnical, userCause } from "./lists/userError";
 import type { ListStatus } from "./lists/useList";
+import { spokenText, useAnnouncer } from "./shell/announce";
 import { useFocusAfterSwap } from "./shell/keepFocus";
 import UiBusyOverlay from "./UiBusyOverlay.vue";
 import UiListSkeleton from "./UiListSkeleton.vue";
@@ -19,7 +20,8 @@ import UiListSkeleton from "./UiListSkeleton.vue";
  * text and goes to `console.error`, so a raw "Failed to fetch" never reaches the screen. Replace any of them with the
  * slots of the same name. The default slot is the content of a `ready` list; `reloading` covers it (inert, with the
  * "Refreshing" text) while the app fetches it again. A button of a state goes away with it: the focus moves to what
- * takes its place (the skeleton, then the rows), so a keyboard user stays in the list.
+ * takes its place (the skeleton, then the rows), so a keyboard user stays in the list. A screen reader hears the text of
+ * each state (your slot's too) from one live region that is in the page before it; an error is a `role="alert"`.
  */
 const props = defineProps<{
   status: ListStatus;
@@ -39,6 +41,13 @@ useFocusAfterSwap(
   () => props.status,
   () => box.value,
 );
+// The boxes below come with their text, which many readers skip: they are not live, the shared region says it.
+const announce = useAnnouncer(() => box.value);
+const say = (): void => {
+  announce(() => (props.status === "error" ? "" : spokenText(box.value)));
+};
+onMounted(say);
+watch([() => props.status, named], say);
 watch(
   () => (props.status === "error" ? props.error : null),
   (error) => logTechnical(error, "list could not be loaded"),
@@ -47,7 +56,7 @@ watch(
 </script>
 
 <template>
-  <div v-if="status === 'loading'" ref="box" class="ui-list__state" role="status" aria-busy="true">
+  <div v-if="status === 'loading'" ref="box" class="ui-list__state" role="status" aria-live="off" aria-busy="true">
     <slot name="loading">
       <span class="ui-list__sr">{{ text.loading }}</span>
       <UiListSkeleton :view="view ?? 'table'" :columns="Math.max(1, columns ?? 3)" />
@@ -59,13 +68,13 @@ watch(
       <button type="button" class="ui-list__btn" @click="emit('retry')">{{ text.retry }}</button>
     </slot>
   </div>
-  <div v-else-if="status === 'no-results'" ref="box" class="ui-list__state" role="status">
+  <div v-else-if="status === 'no-results'" ref="box" class="ui-list__state" role="status" aria-live="off">
     <slot name="no-results">
       <p>{{ fmt(text.noResultsFor, { filters: named }) }}</p>
       <button type="button" class="ui-list__btn" @click="emit('clear')">{{ text.clearAll }}</button>
     </slot>
   </div>
-  <div v-else-if="status === 'empty'" ref="box" class="ui-list__state" role="status">
+  <div v-else-if="status === 'empty'" ref="box" class="ui-list__state" role="status" aria-live="off">
     <slot name="empty">
       <p>{{ text.empty }}</p>
       <button v-if="addLabel" type="button" class="ui-list__btn" data-list-add @click="emit('add')">{{ addLabel }}</button>

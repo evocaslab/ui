@@ -19,8 +19,24 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiUpdatePrompt`: optional `dismissible` prop shows a "Later" button (`laterLabel` prop or shell text `updateLater`)
   that emits `dismiss`; off by default, so existing behaviour is unchanged.
 
+### Changed
+
+- `UiActionButton` and the "Choose files" button of `UiFileInput`: a button that has the focus when its work starts stays
+  focused. It is `aria-disabled` and ignores presses, and is no longer `disabled`; without the focus it is `disabled` as
+  before. A test that focuses the button first (`userEvent.click` does) now checks `aria-busy` or `aria-disabled`.
+- Filled fields: a label too long for its box wraps and the box grows; it used to be cut with an ellipsis, so at 200 %
+  text on a phone its words were lost. Filled `UiMultiSelectField`: the chips sit below the small label, not against it.
+- `UiFileInput` and `formatBytes`: sizes follow the page's language (`<html lang>`): "1,5 кБ" in Ukrainian. English is
+  unchanged.
+
 ### Fixed
 
+- `UiListState` and an info or success `UiBanner` added with its text: a screen reader hears them. The text goes through
+  one live region that is in the page first; many readers skip a region that arrives already filled.
+- Field errors from the app (`error`, `errors`) that arrive while the user is still in the field are said after a short
+  pause; they used to be silent until the field was left and entered again.
+- `UiFileInput`: a screen reader hears when an upload is done (text `fileUploaded`).
+- `UiSelectField` with `readonly`: Escape and shortcuts work again; only the keys that open or change the list are blocked.
 - `UiActionButton`: keyboard focus is on the button again when its work ends; it used to fall to the top of the page. A
   long label wraps inside the button instead of running past a narrow screen (`static/site.css` too).
 - `UiSelectField`: with an `id` of the app's own, the field had no label (a press on the label did nothing and a screen

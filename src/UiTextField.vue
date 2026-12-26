@@ -23,8 +23,8 @@ defineOptions({ inheritAttrs: false });
  * over the kind's defaults. `icon="none"` drops the icon, `icon="<svg path>"` swaps it (24x24 viewBox). The `end` slot
  * adds a control after the input; a decorative icon is hidden from assistive technology.
  * `variant="filled"` is the Material/Vuetify look: a tinted box with a bottom line and the label inside it, small above
- * the value while the field is focused or holds a value (it is still always visible); a long one is cut with an
- * ellipsis before the `end` controls. A host's global `input { … }` or `label { … }` rule restyles the field's own
+ * the value while the field is focused or holds a value (it is still always visible); a long one wraps before the
+ * `end` controls and the box grows with it. A host's global `input { … }` or `label { … }` rule restyles the field's own
  * parts: exclude `.ui-field__input` and `.ui-field__label` there, as for Vuetify's `.v-field__input`.
  * `multiline` renders a `<textarea>` (`rows`, default 3) with the same label, hint and errors; the kind's `type` is dropped.
  * `counter` writes the number of characters under the field ("12 / 64" with a `maxlength`), read with the field, not

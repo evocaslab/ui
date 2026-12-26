@@ -1,5 +1,5 @@
-import { nextTick, watch } from "vue";
-import type { WatchSource } from "vue";
+import { nextTick, ref, watch } from "vue";
+import type { Ref, WatchSource } from "vue";
 
 const FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]";
 
@@ -40,6 +40,27 @@ export function useFocusAfterBusy(box: () => HTMLElement | null | undefined, bus
     control.focus();
     if (focusIsLost()) fallback?.()?.focus();
   });
+}
+
+/**
+ * A button that has the focus when its work starts must keep it: a disabled one drops it, and a screen reader then hears
+ * nothing of the work. True while such a button is held: leave it enabled, mark it `aria-disabled` and stop its presses
+ * with `holdPress`. A button without the focus is disabled as usual. The focus comes back too when the app disables it.
+ */
+export function useFocusWhileBusy(button: () => HTMLElement | null | undefined, busy: () => boolean): Ref<boolean> {
+  const held = ref(false);
+  useFocusAfterBusy(button, busy);
+  // Before the DOM update, as above.
+  watch(busy, (now) => {
+    held.value = now && document.activeElement !== null && document.activeElement === button();
+  });
+  return held;
+}
+
+/** For `@click.capture`: the app's listeners do not run and a submit button does not send its form. */
+export function holdPress(event: Event): void {
+  event.preventDefault();
+  event.stopImmediatePropagation();
 }
 
 /**

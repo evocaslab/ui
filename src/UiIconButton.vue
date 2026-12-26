@@ -2,6 +2,7 @@
 import "./spacing.css";
 import "./actions.css";
 import { useUiIcons } from "./icons";
+import { holdPress } from "./shell/keepFocus";
 import UiTooltip from "./UiTooltip.vue";
 
 /**
@@ -29,9 +30,7 @@ const props = withDefaults(
 
 /** In the capture phase, so the app's own listener on the button does not run. */
 function hold(event: Event): void {
-  if (!props.busy) return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
+  if (props.busy) holdPress(event);
 }
 </script>
 
