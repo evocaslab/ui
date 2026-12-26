@@ -1,5 +1,5 @@
 // Works out the colour a CSS value paints, with what the components' rules use: `var()` with a fallback, `light-dark()`,
-// `color-mix(in srgb, ...)`, `transparent`, `currentColor` and the inverse `rgb(from X calc(255 - r) ...)`. jsdom
+// `color-mix(in srgb, ...)`, `transparent`, `currentColor` and the inverse `color(from X srgb calc(1 - r) ...)`. jsdom
 // computes none of these.
 import { paint } from "./tokenColors";
 import type { Theme } from "./tokenColors";
@@ -42,7 +42,7 @@ export function colour(value: string, on: Painted): Rgba {
     if (on.current === undefined) throw new Error("currentColor is not known here");
     return on.current;
   }
-  const call = /^(var|light-dark|color-mix|rgb)\(([\s\S]*)\)$/.exec(value);
+  const call = /^(var|light-dark|color-mix|color)\(([\s\S]*)\)$/.exec(value);
   const parts = split(call?.[2] ?? "", ",");
   const [first = "", second = "", third = ""] = parts;
   if (call?.[1] === "var") return colour(on.tokens.get(first) ?? parts.slice(1).join(", "), on);
@@ -52,9 +52,9 @@ export function colour(value: string, on: Painted): Rgba {
     if (!share.endsWith("%")) throw new Error(`no share in ${value}`);
     return mix(colour(name, on), colour(third, on), Number.parseFloat(share) / 100);
   }
-  if (call?.[1] === "rgb") {
-    const [from, name = "", ...channels] = split(call[2] ?? "", " ");
-    if (from !== "from" || channels.join(" ") !== "calc(255 - r) calc(255 - g) calc(255 - b)") throw new Error(`cannot read ${value}`);
+  if (call?.[1] === "color") {
+    const [from, name = "", ...rest] = split(call[2] ?? "", " ");
+    if (from !== "from" || rest.join(" ") !== "srgb calc(1 - r) calc(1 - g) calc(1 - b)") throw new Error(`cannot read ${value}`);
     const [r, g, b, alpha] = colour(name, on);
     return [255 - r, 255 - g, 255 - b, alpha];
   }

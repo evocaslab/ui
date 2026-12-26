@@ -1,4 +1,6 @@
-import { inject, type InjectionKey } from "vue";
+import { inject } from "vue";
+
+import { DEFAULT_WORKING, uiShellConfigKey } from "./shellConfig";
 
 /** Every user-visible string of the app-shell components. `{n}` is filled in by the component (see `fmt`). */
 export interface ShellText {
@@ -561,7 +563,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   refresh: "Refresh",
   autoRefresh: "Auto-refresh",
   autoRefreshOff: "Off",
-  working: "Working…",
+  working: DEFAULT_WORKING,
   statAttention: "Needs attention",
   pagerPageN: "Page {n}",
   loadingLabel: "Loading: {label}",
@@ -826,8 +828,7 @@ export interface ShellConfig {
   warnMissing?: boolean;
 }
 
-/** `app.provide(uiShellConfigKey, { text: { reload: "Оновити" } })` translates every app-shell component. */
-export const uiShellConfigKey: InjectionKey<ShellConfig> = Symbol("uiShellConfig");
+export { uiShellConfigKey };
 
 /** Keys split off an older, shared one: an app that provides only the older key keeps its wording. */
 const SPLIT_FROM: ReadonlyMap<string | symbol, keyof ShellText> = new Map<keyof ShellText, keyof ShellText>([

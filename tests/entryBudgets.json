@@ -11,8 +11,8 @@
   "static/chart.css": 4800,
   "static/parts.js": 6100,
   "static/parts.css": 5000,
-  "static/pages.css": 15300,
-  "static/site.css": 5400,
+  "static/pages.css": 15400,
+  "static/site.css": 5600,
   "static/tokens.css": 4900,
   "static/layout.css": 3000,
   "static/code.css": 3500,
@@ -22,8 +22,8 @@
   "static/diagram.css": 4500,
   "static/prefs.js": 3072,
   "static/prefs.css": 3600,
-  "chart": 85400,
-  "map": 72000,
-  "pages": 172000,
-  "root": 1923500
+  "chart": 86000,
+  "map": 72700,
+  "pages": 174600,
+  "root": 1929900
 }

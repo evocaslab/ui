@@ -13,8 +13,8 @@
 /* Hover moves the fill away from its text (toward the inverse of the text colour), so the contrast only grows, whatever
    primary an app sets. It is worked out here, not on :root, so a themed part of a page takes its own primary. */
 .ui-action--primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--ui-primary-hover, var(--ui-primary, ButtonFace)); }
-@supports (color: rgb(from red calc(255 - r) g b)) {
-  .ui-action--primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--ui-primary-hover, color-mix(in srgb, var(--ui-primary, ButtonFace) 85%, rgb(from var(--ui-on-primary, ButtonText) calc(255 - r) calc(255 - g) calc(255 - b)))); }
+@supports (color: color(from Canvas srgb r g b)) {
+  .ui-action--primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--ui-primary-hover, color-mix(in srgb, var(--ui-primary, ButtonFace) 85%, color(from var(--ui-on-primary, ButtonText) srgb calc(1 - r) calc(1 - g) calc(1 - b)))); }
 }
 .ui-action--danger { color: var(--ui-danger, light-dark(#b3261e, #ffb4ab)); }
 .ui-action--icon, .ui-action--handle { padding: 0; }
