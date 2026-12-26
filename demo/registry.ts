@@ -1433,7 +1433,8 @@ const entries: readonly DemoPage[] = [
     title: "UiSecurityPanel",
     summary: "The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot.",
     exports: ["UiSecurityPanel"],
-    examples: ["SecurityPanelExample.vue"],
+    examples: ["SecurityPanelExample.vue", "SecurityPanelStatesExample.vue"],
+    states: ["security-error"],
     keyboard: [
       "Tab follows the visual order: the banner's Add button, the passkeys (Rename, Remove), the devices (Sign out), then Copy, Download and Generate new codes.",
       "Everything else is the parts' own keys: Enter saves and Esc cancels a rename.",
@@ -1698,8 +1699,8 @@ const entries: readonly DemoPage[] = [
     title: "UiDateField, UiTimeField, UiDateTimeField, UiColorField",
     summary: "A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting.",
     exports: ["UiDateField", "UiTimeField", "UiDateTimeField", "UiColorField", "formatTime", "formatDate", "formatDateTime", "parseTime"],
-    examples: ["DateColorFieldsExample.vue"],
-    states: ["time-error", "date-disabled", "datetime-disabled"],
+    examples: ["DateColorFieldsExample.vue", "ColorStatesExample.vue"],
+    states: ["time-error", "date-disabled", "datetime-disabled", "color-disabled", "color-readonly"],
     keyboard: [
       "Date: Tab between the segments, arrows change them, the browser offers its own picker.",
       "Date with calendar: Enter or Space on the calendar button opens the month grid on the chosen day (or today); arrows move by day, PageUp/PageDown by month (Shift: year), Home/End to the week's start and end, Enter or Space picks, Escape closes and returns focus to the button; Tab cycles the previous/next month buttons, the grid and Close.",
@@ -1864,8 +1865,8 @@ const entries: readonly DemoPage[] = [
       "Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport.",
     exports: ["UiDataTable", "UiColumnsMenu", "UiLayoutToggle", "UiSortChips", "UiRowActions", "UiLazySection"],
     advanced: ["ColumnsMenuColumn", "SortLevel", "RowActionItem", "DataTableColumn"],
-    examples: ["ListHelpersExample.vue", "RowStatesExample.vue"],
-    states: ["row-action-disabled"],
+    examples: ["ListHelpersExample.vue", "RowStatesExample.vue", "SortDisabledExample.vue"],
+    states: ["row-action-disabled", "sort-disabled"],
     keyboard: [
       "A clickable table row is a tab stop: Enter or Space opens it; keys on a button or link inside the row do not.",
       "Sort headers, chips, the layout switch and row actions are buttons: Tab, then Enter or Space. In the actions menu Esc closes it and returns focus to the trigger.",

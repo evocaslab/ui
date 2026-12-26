@@ -2849,6 +2849,25 @@ const dayDialog = useNativeDialog(useTemplateRef<HTMLDialogElement>("day-dialog"
 </style>
 ```
 
+`demo/examples/ColorStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiColorField } from "@evocaslab/ui";
+
+const palette = [{ color: "#3D5A80", name: "Slate blue" }];
+</script>
+
+<template>
+  <div data-demo-state="color-disabled">
+    <UiColorField model-value="#3D5A80" :palette="palette" label="Colour, disabled" disabled />
+  </div>
+  <div data-demo-state="color-readonly" style="margin-top: 1rem">
+    <UiColorField model-value="#3D5A80" :palette="palette" label="Colour, read only" readonly />
+  </div>
+</template>
+```
+
 ## DiscardDialog, useUnsavedGuard
 
 Ask before a dialog form with unsaved edits is closed; also guards tab close and route changes.
@@ -3292,6 +3311,40 @@ function generate(): void {
     @generate-codes="generate"
     @enrol-passkey="addPasskey"
   />
+</template>
+```
+
+`demo/examples/SecurityPanelStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provide, ref } from "vue";
+
+import { UiSecurityPanel, uiShellConfigKey } from "@evocaslab/ui";
+
+// The page has a second panel, and two regions must not share a name.
+provide(uiShellConfigKey, {
+  text: {
+    secPanel: "Security of the old account",
+    credList: "Passkeys of the old account",
+    secFactorsTitle: "Sign-in ways of the old account",
+    secSessionsTitle: "Devices of the old account",
+    secRecoveryTitle: "Recovery codes of the old account",
+  },
+});
+
+const reason = ref("The server did not answer.");
+</script>
+
+<template>
+  <!-- A failed call is an alert above the cards; devices that could not be loaded get "Try again". -->
+  <div data-demo-state="security-error">
+    <UiSecurityPanel
+      error="The change was not saved."
+      :sessions-error="reason"
+      @retry-sessions="reason = 'The server still does not answer.'"
+    />
+  </div>
 </template>
 ```
 
@@ -6674,6 +6727,25 @@ const actions: RowActionItem[] = [
   <!-- One action that does not apply to this row stays in place, switched off -->
   <div data-demo-state="row-action-disabled">
     <UiRowActions :actions="actions" menu-label="Invoice actions" />
+  </div>
+</template>
+```
+
+`demo/examples/SortDisabledExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiSortChips, type SortLevel } from "@evocaslab/ui";
+
+const levels = ref<SortLevel<"name" | "age">[]>([{ field: "name", desc: false }]);
+</script>
+
+<template>
+  <!-- While the rows load, the app disables the chips. -->
+  <div data-demo-state="sort-disabled">
+    <UiSortChips v-model="levels" :fields="['name', 'age']" :label="(field) => field" disabled />
   </div>
 </template>
 ```

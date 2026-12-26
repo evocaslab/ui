@@ -71,7 +71,8 @@ async function buttonNames(page: Page): Promise<string[]> {
     const scope = document.querySelector(".v-main");
     if (!scope) return [];
     return [...scope.querySelectorAll<HTMLElement>("button, [role=button]")]
-      .filter((node) => node.offsetParent !== null && !(node as HTMLButtonElement).disabled && node.getAttribute("aria-expanded") !== "true")
+      // `:disabled`, not the property: a control inside a disabled fieldset is disabled too.
+      .filter((node) => node.offsetParent !== null && !node.matches(":disabled") && node.getAttribute("aria-expanded") !== "true")
       .map((node) => (node.getAttribute("aria-label") ?? node.textContent ?? "").trim().replace(/\s+/g, " "))
       .filter((name) => name.length > 0);
   });
@@ -90,7 +91,8 @@ for (const theme of ["light", "dark"] as const) {
         const names = await buttonNames(page);
         for (const name of names) {
           await open(page, entry.slug, theme);
-          const trigger = page.locator(".v-main").getByRole("button", { name, exact: true }).first();
+          // Enabled only: a disabled example may carry the same name and can never take the focus back.
+          const trigger = page.locator(".v-main").getByRole("button", { name, exact: true, disabled: false }).first();
           if ((await trigger.count()) === 0) continue;
           await trigger.focus();
           await trigger.press("Enter");
@@ -133,7 +135,7 @@ test.describe("keyboard walk", () => {
               node.getBoundingClientRect().width > 0 &&
               !node.closest("[popover]:not(:popover-open), details:not([open]), [hidden]") &&
               style.visibility !== "hidden" &&
-              !(node as HTMLButtonElement).disabled &&
+              !node.matches(":disabled") &&
               node.tabIndex >= 0 &&
               !node.closest("[inert], [aria-hidden=true]")
             );
