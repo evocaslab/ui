@@ -247,6 +247,71 @@ test.describe("wide 1280 hidden menu reveal", () => {
   });
 });
 
+// The mode picker is wider than the icon rail, so it reaches over the page (B-261220-shared-ui-sidebar-menu-switcher-ux).
+// The demo frames the shell in a 30rem box; here it fills the window, as an app's shell does. The content column is made
+// positioned, like an app's cards and buttons: it must still be painted under the picker.
+async function fullWindow(page: Page): Promise<void> {
+  await open(page, "light");
+  await page.addStyleTag({
+    content: `.shell-frame { position: fixed; inset: 0; z-index: 5000; height: auto !important; --ui-shell-h: 100vh !important; }
+      .shell-frame .ui-shell__main { position: relative; z-index: 1; }`,
+  });
+}
+
+async function pickMenu(page: Page, testid: string): Promise<void> {
+  await page.locator(".shell-frame [data-testid=nav-mode]").click();
+  await page.locator(`.shell-frame [data-testid=${testid}]`).click();
+}
+
+/** The picker's choices that are not wholly painted on top: hidden under the page, clipped or outside the window. */
+async function hiddenChoices(page: Page): Promise<string[]> {
+  return page.locator(".shell-frame .ui-nav-footer__chooser").evaluate((chooser) =>
+    [...chooser.querySelectorAll<HTMLElement>("[role=radio]")].flatMap((choice) => {
+      // A short window scrolls the panel.
+      choice.scrollIntoView({ block: "nearest" });
+      const box = choice.getBoundingClientRect();
+      const xs = [box.left + 3, box.left + box.width / 2, box.right - 3];
+      const ys = [box.top + 3, box.bottom - 3];
+      const seen = xs.every((x) => ys.every((y) => choice.contains(document.elementFromPoint(x, y))));
+      return seen ? [] : [choice.dataset["testid"] ?? ""];
+    }),
+  );
+}
+
+async function expectPickerOnTop(page: Page): Promise<void> {
+  await shellSettled(page);
+  await page.locator(".shell-frame [data-testid=nav-mode]").click();
+  await expect(page.locator(".shell-frame [data-testid=nav-mode-group]")).toBeVisible();
+  expect(await hiddenChoices(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".shell-frame [data-testid=nav-mode]")).toBeFocused();
+}
+
+for (const height of [900, 360]) {
+  test.describe(`mode picker over the page, 1280x${String(height)}`, () => {
+    test.use({ viewport: { width: 1280, height }, reducedMotion: "reduce" });
+
+    for (const dir of ["ltr", "rtl"]) {
+      for (const side of ["start", "end"]) {
+        test(`the whole panel shows in every mode, side ${side}, ${dir}`, async ({ page }) => {
+          await fullWindow(page);
+          await page.evaluate((value) => (document.documentElement.dir = value), dir);
+          await pickMenu(page, `nav-side-${side}`);
+          await expectPickerOnTop(page);
+          await pickMenu(page, "nav-mode-compact");
+          await expectPickerOnTop(page);
+          await pickMenu(page, "nav-mode-hover");
+          await page.locator(".shell-frame .ui-shell__rail .ui-nav__link").first().focus();
+          await expectPickerOnTop(page);
+          await pickMenu(page, "nav-mode-hidden");
+          await page.locator("[data-testid=shell-menu-open]").click();
+          await expectPickerOnTop(page);
+        });
+      }
+    }
+  });
+}
+
 test.describe("hidden menu reveal on touch", () => {
   test.use({ viewport: { width: 1280, height: 900 }, hasTouch: true, reducedMotion: "reduce" });
 
