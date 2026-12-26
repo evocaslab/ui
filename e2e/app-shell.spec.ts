@@ -253,7 +253,7 @@ test.describe("wide 1280 hidden menu reveal", () => {
 async function fullWindow(page: Page): Promise<void> {
   await open(page, "light");
   await page.addStyleTag({
-    content: `.v-navigation-drawer, .v-app-bar { display: none !important; }
+    content: `.v-navigation-drawer, .v-app-bar, .code-block { display: none !important; }
       .shell-frame { position: fixed; inset: 0; z-index: 5000; height: auto !important; --ui-shell-h: 100vh !important; }
       .shell-frame .ui-shell__main { position: relative; z-index: 1; }`,
   });
