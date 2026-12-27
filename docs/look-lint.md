@@ -37,8 +37,8 @@ This writes the count per file and rule to `look-debt.json`; commit it. From the
 | Rule | Finds | Repairs itself |
 | --- | --- | --- |
 | `columns-shrink` | `1fr` columns, and a grid with no columns, which a long word or field pushes wider than a phone | yes: `minmax(0, 1fr)` |
-| `phone-width` | a width over 288 px that does not shrink, `100vw` | a fixed `width`: `min(400px, 100%)` |
-| `no-raw-colour` | a colour written as a value, which stays the same in dark mode | when `tokens` names that colour exactly once |
+| `phone-width` | a width over 288 px that does not shrink, `100vw` | no: `100%` of the small box around a popover is a few pixels |
+| `no-raw-colour` | a colour written as a value, which stays the same in dark mode | no: it names the token when `tokens` holds that colour once; text and its ground change together |
 | `no-faded-text` | text at under 80 % opacity, or an ink mixed under 75 % with transparent | no |
 | `spacing-scale` | margin, padding and gap written as a value | within 1 px of a step; the app's own steps come first |
 | `radius-token` | a corner written as a value | a pill only |

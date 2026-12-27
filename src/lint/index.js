@@ -141,6 +141,10 @@ function fits(prop, name) {
   return !isText && !isGround;
 }
 
+/**
+ * Never repaired: a text colour that follows the theme over a ground that does not, or the other way round, is
+ * unreadable in dark mode, and one declaration does not show the other.
+ */
 function checkColour({ prop, value, selectors }, { colours = {} }) {
   if (!COLOUR_PROPS.test(prop)) return [];
   // Inside `var()` it is the fallback; in a mask only the alpha counts; a mix with a token follows that token.
@@ -162,7 +166,6 @@ function checkColour({ prop, value, selectors }, { colours = {} }) {
       length: raw.length,
       messageId: shadow ? "shadow" : right ? "named" : "raw",
       data: { raw, name: name ?? "" },
-      ...(right ? { fix: `var(${name}, ${raw})` } : {}),
     });
   }
   // One report per shadow, not one per layer.
@@ -323,6 +326,7 @@ function checkAppWide({ value, scoped, selectors, atRules, first }) {
 
 // ---- too wide for a phone --------------------------------------------------------------------------------------------
 
+/** Never repaired: `100%` is the width of the box around, which for a popover is often a small button. */
 const WIDE_ONLY = /^@(?:media|container)\b.*(?:min-width|width\s*>=?|<=?\s*width)/iu;
 
 function checkWidth({ prop, value, selectors, atRules, siblings }, _options, all) {
@@ -339,7 +343,7 @@ function checkWidth({ prop, value, selectors, atRules, siblings }, _options, all
   if (whole[2].toLowerCase() === "vw") return whole[1] === "100" ? [{ ...finding, messageId: "fullView" }] : [];
   if (toPx(whole[1], whole[2]) <= PHONE_PX) return [];
   const capped = siblings.some((other) => /^max-(?:width|inline-size)$/u.test(other.prop) && /%|vw|vi|min\(/u.test(other.value));
-  if (!prop.startsWith("min-")) return capped ? [] : [{ ...finding, messageId: "wide", fix: `min(${value}, 100%)` }];
+  if (!prop.startsWith("min-")) return capped ? [] : [{ ...finding, messageId: "wide" }];
   // A least width inside a box that scrolls by itself is how a wide picture or grid stays readable; which box that is
   // cannot be read from the CSS, so a file with one is left alone, and elsewhere a person decides.
   if (all.some((other) => /^overflow(?:-x|-inline)?$/u.test(other.prop) && /\b(?:auto|scroll)\b/u.test(other.value))) return [];
@@ -351,7 +355,7 @@ function checkTracks(value) {
   for (const match of value.matchAll(/minmax\(\s*(\d*\.?\d+)(px|rem)\s*,/giu)) {
     if (toPx(match[1], match[2]) <= PHONE_PX) continue;
     const raw = `${match[1]}${match[2]}`;
-    found.push({ index: match.index + match[0].indexOf(raw), length: raw.length, messageId: "wide", data: { raw }, fix: `min(${raw}, 100%)` });
+    found.push({ index: match.index + match[0].indexOf(raw), length: raw.length, messageId: "wide", data: { raw } });
   }
   return found;
 }
@@ -476,7 +480,7 @@ const rules = {
     description: "a colour comes from a token, so it follows the theme",
     schema: [{ type: "object", properties: { colours: { type: "object", additionalProperties: { type: "string" } } }, additionalProperties: false }],
     messages: {
-      named: "{{ raw }} is this app's `{{ name }}`: use the name, so dark mode changes it.",
+      named: "{{ raw }} is this app's `{{ name }}`: use the name, so dark mode changes it, for the text and its ground together.",
       raw: "{{ raw }} stays the same in dark mode: use a colour role such as `var(--ui-ink)`, `--ui-surface` or `--ui-primary`.",
       shadow: "Own shadow colour: use `var(--ui-shadow-raised)` or `var(--ui-shadow-overlay)`.",
     },
@@ -525,7 +529,7 @@ const rules = {
   "phone-width": cssRule({
     description: "nothing is wider than a 320 px phone",
     messages: {
-      wide: "{{ raw }} is wider than a phone and makes the page scroll sideways: `min({{ raw }}, 100%)`.",
+      wide: "{{ raw }} is wider than a phone and makes the page scroll sideways: `min({{ raw }}, 100%)`, or `100vw` less the margins in a popover.",
       fullView: "100vw counts the scroll bar and scrolls sideways: use 100%.",
     },
     check: checkWidth,
@@ -560,8 +564,8 @@ export const cssParser = {
 export const plugin = { meta: { name: "@evocaslab/ui/lint" }, rules };
 
 /**
- * The flat config of the look rules. Give it the app's Vue parser (`vue-eslint-parser`) and, for the colour repairs,
- * the text of the app's token stylesheet.
+ * The flat config of the look rules. Give it the app's Vue parser (`vue-eslint-parser`) and the text
+ * of the app's token stylesheet, whose names the colour findings and the spacing repairs use.
  */
 export function lookConfig({ vueParser, tokens = "", spacingImported = false, ignores = [] }) {
   const on = {

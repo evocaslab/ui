@@ -13,7 +13,7 @@ if (vueParser === undefined) throw new Error("eslint-plugin-vue brings no parser
 async function lint(text: string, { file = "src/a.vue", tokens = "", fix = false } = {}) {
   const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: lookConfig({ vueParser: vueParser as Linter.Parser, tokens }), fix });
   const [result] = await eslint.lintText(text, { filePath: file });
-  return { rules: (result?.messages ?? []).map((m) => (m.ruleId ?? m.message).replace("ui-look/", "")), output: result?.output ?? text };
+  return { rules: (result?.messages ?? []).map((m) => (m.ruleId ?? m.message).replace("ui-look/", "")), messages: (result?.messages ?? []).map((m) => m.message), output: result?.output ?? text };
 }
 const scoped = (css: string) => `<template><p>x</p></template>\n<style scoped>\n${css}\n</style>\n`;
 
@@ -21,8 +21,6 @@ describe("repairs", () => {
   const cases: [name: string, css: string, repaired: string][] = [
     ["columns-shrink", ".form { grid-template-columns: 1fr repeat(2, 2fr); }", ".form { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 2fr)); }"],
     ["columns-shrink", ".form {\n  display: grid;\n  color: inherit;\n}", ".form {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr);\n  color: inherit;\n}"],
-    ["phone-width", ".a { width: 400px; }", ".a { width: min(400px, 100%); }"],
-    ["phone-width", ".a { grid-template-columns: repeat(auto-fill, minmax(320px, max-content)); }", ".a { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), max-content)); }"],
     ["spacing-scale", ".a { margin: -8px; }", ".a { margin: calc(-1 * var(--ui-space-2, 0.5rem)); }"],
     ["radius-token", ".a { border-radius: 999px; }", ".a { border-radius: var(--ui-chip-radius, 999px); }"],
     ["focus-ring", ".a:focus-visible { outline: 3px solid var(--x); }", ".a:focus-visible { outline: var(--focus-ring, 3px solid var(--x)); }"],
@@ -33,23 +31,31 @@ describe("repairs", () => {
     expect((await lint(scoped(repaired))).rules).toEqual([]);
   });
 
-  it("uses the app's own names for colours and steps", async () => {
-    const tokens = ":root { --ink: #1f2937; --bg: #fafafa; --space-1: 4px; --space-2: 8px; --space-3: 12px; }";
-    const { output } = await lint(scoped(".a { color: #1F2937; padding: 0.5rem; }"), { tokens, fix: true });
-    expect(output).toBe(scoped(".a { color: var(--ink, #1F2937); padding: var(--space-2); }"));
-  });
-
-  it("does not repair a colour whose name is for something else", async () => {
-    const { output, rules } = await lint(scoped(".a { background: #1f2937; }"), { tokens: ":root { --ink: #1f2937; }", fix: true });
-    expect(rules).toEqual(["no-raw-colour"]);
-    expect(output).toContain("background: #1f2937");
+  it("uses the app's own steps", async () => {
+    const tokens = ":root { --space-1: 4px; --space-2: 8px; --space-3: 12px; }";
+    const { output } = await lint(scoped(".a { padding: 0.5rem; }"), { tokens, fix: true });
+    expect(output).toBe(scoped(".a { padding: var(--space-2); }"));
   });
 });
 
 describe("reports without a repair", () => {
+  it("names the app's colour only where the name fits, and leaves the text to a person", async () => {
+    // Text that follows the theme on a ground that does not is unreadable in dark mode.
+    const css = ".popup { background: #fafafa; color: #1F2937; }";
+    const tokens = ":root { --ink: #1f2937; }";
+    const { output, messages } = await lint(scoped(css), { tokens, fix: true });
+    expect(output).toBe(scoped(css));
+    expect(messages.map((message) => message.includes("`--ink`"))).toEqual([false, true]);
+    expect((await lint(scoped(".a { background: #1f2937; }"), { tokens })).messages[0]).not.toContain("`--ink`");
+  });
+
   it.each([
     ["no-raw-colour", ".a { border: 1px solid rgb(128 128 128 / 30%); }"],
     ["no-raw-colour", ".a { color: white; }"],
+    // 100% of a small box around a popover is a few pixels.
+    ["phone-width", ".popover { position: absolute; width: 400px; }"],
+    ["phone-width", ".a { grid-template-columns: repeat(auto-fill, minmax(320px, max-content)); }"],
+    ["phone-width", ".a { width: 100vw; }"],
     ["spacing-scale", ".a { gap: 0.4rem; }"],
     ["radius-token", ".a { border-radius: 8px; }"],
     ["no-faded-text", ".a { --ink-soft: color-mix(in srgb, var(--ink) 62%, transparent); }"],

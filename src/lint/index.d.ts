@@ -3,7 +3,7 @@ import type { ESLint, Linter } from "eslint";
 export interface LookOptions {
   /** `vue-eslint-parser`, the one the app's ESLint already uses. */
   vueParser: Linter.Parser;
-  /** Text of the app's token stylesheet (or of the `.vue` file that holds it): its colour and spacing names are used in repairs. */
+  /** Text of the app's token stylesheet (or of the `.vue` file that holds it): colour findings name its colours, spacing repairs use its steps. */
   tokens?: string;
   /** True when the app imports `@evocaslab/ui/spacing.css`: repairs then leave out the fallback value. */
   spacingImported?: boolean;
