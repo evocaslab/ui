@@ -6,6 +6,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- Static layer: colour presets for `<ui-appearance>`. The opt-in `static/appearance-presets.js` adds a `ui-preset`
+  control; the choice is the same one `UiThemePanel` reads and `theme-init.js` paints before the first paint. With the
+  control present, Reset forgets the presets too. Pages that do not load the file are unchanged.
+
 ## [0.82.0] - 2026-12-27
 
 ### Added

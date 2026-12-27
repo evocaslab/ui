@@ -95,7 +95,32 @@ A choice sends the `ui-appearance` event on `document`.
   a release before this one holds one scheme when the mode was light or dark: switching the mode then drops the custom
   colours until the Vue app starts again.
 - Text set in `px` does not follow the font size; use `rem`.
-- A `<ui-theme-switch>` on the same page stays in step. Not here yet: presets and per-scheme colour overrides.
+- A `<ui-theme-switch>` on the same page stays in step. Not here yet: per-scheme colour overrides.
+
+### Colour presets
+
+A second opt-in file, `appearance-presets.js` (under 8 KB raw), goes after `appearance.js` (also `defer`) and adds a
+control named `ui-preset`: radios or a select inside `<ui-appearance>`.
+
+```html
+<script src="node_modules/@evocaslab/ui/src/static/appearance-presets.js" defer></script>
+
+<label>Colours
+  <select name="ui-preset">
+    <option value="">This page</option>
+    <option value="mint">Mint</option>
+    <option value="midnight">Midnight</option>
+  </select>
+</label>
+```
+
+- The values are the preset ids of `UiThemePanel` (`light`, `lavender`, `cyber`, `mint`, `dark`, `purple-night`,
+  `midnight`, `matrix`, `crimson`); offer the ones the page wants. `""` returns the shown scheme to the page's own
+  colours. `light` and `dark` are the library's colours, not the page's brand.
+- Choosing a preset also switches to its mode. It writes the panel value and its paint cache as the Vue panel does, so
+  `theme-init.js` paints it before the first paint and `UiThemePanel` shows it. Custom colours of that scheme are dropped.
+- Where the control is present, Reset also forgets the presets and custom colours.
+- The colour table is generated from the Vue presets: `just release-preset-build`.
 
 ## `ui-copy`
 
