@@ -2124,8 +2124,8 @@ Accessibility:
 - The hint and the error are linked with aria-describedby; an error sets aria-invalid and is written as text, not only a colour.
 - The reveal button is a <button type="button"> of at least 44 px whose name changes (Show / Hide the password); the value hides again on Enter and on submit; paste is never blocked.
 - counter is read with the field (aria-describedby), not announced on each key; the class ui-reserve-errors on a form keeps a line free so a message never moves the control below.
-- Customize: props (label, kind, icon, hint, error, checked, checkedText, counter, clearable, autoGrow, maxRows), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, --ui-field-ok, and texts through uiShellConfigKey (showPassword, hidePassword, fieldChecked).
-- checked shows a check mark only for an explicit server answer or a validator that ran (never because the field is not empty); do not use it on fields with no real check, such as free-text names or notes.
+- Customize: props (label, kind, icon, hint, error, checked, checkRules, checkedText, counter, clearable, autoGrow, maxRows), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, --ui-field-ok, and texts through uiShellConfigKey (showPassword, hidePassword, fieldChecked).
+- checked shows a check mark only for an explicit server answer (the parent sets checked to false when the value changes and to true when the answer for the current value arrives); checkRules (default false) opts in for a rules validator that ran on a non-empty value. Never show it just because a field is not empty, and do not use it on ordinary fields without a real check, such as free-text names or notes.
 - With variant="filled", the label floats smoothly and stops animating under prefers-reduced-motion: reduce.
 - kind sets the defaults: username, email, password, code (numeric, one-time-code), search, tel, url, text (no icon); pass autocomplete="new-password" when the user creates a password.
 
@@ -2185,13 +2185,24 @@ const createdErrors = computed(() => [...(created.value.length < 12 ? ["Use at l
 
 ```vue
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 
 import { UiTextField } from "@evocaslab/ui";
 
 const title = ref("Weekly report");
 const handle = ref("alex-team");
 const handleChecked = ref(true);
+let handleTimer: ReturnType<typeof setTimeout> | undefined;
+function onHandleInput(value: string): void {
+  handleChecked.value = false;
+  clearTimeout(handleTimer);
+  if (value.length >= 3) {
+    handleTimer = setTimeout(() => {
+      if (handle.value === value) handleChecked.value = true;
+    }, 300);
+  }
+}
+onBeforeUnmount(() => clearTimeout(handleTimer));
 const notes = ref("The second line shows that the field grows with its text.\nSo does a third.");
 const reference = ref("");
 const referenceError = computed(() => (reference.value.length > 0 && reference.value.length < 3 ? "Use at least 3 characters." : undefined));
@@ -2200,7 +2211,7 @@ const referenceError = computed(() => (reference.value.length > 0 && reference.v
 <template>
   <form class="ui-reserve-errors" style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent>
     <UiTextField v-model="title" label="Title" maxlength="60" counter clearable />
-    <UiTextField v-model="handle" label="Handle (checked by server)" kind="username" :checked="handleChecked" checked-text="Available" hint="Edit to see the check mark clear." />
+    <UiTextField v-model="handle" label="Handle (checked by server)" kind="username" :checked="handleChecked" checked-text="Available" hint="Edit to see the check mark clear and return after a check." @update:model-value="onHandleInput" />
     <UiTextField v-model="notes" label="Notes" multiline auto-grow :max-rows="8" :rows="2" icon="none" clearable />
     <UiTextField v-model="reference" label="Reference" :error="referenceError" />
     <button type="button" class="ui-btn">A button that must not move when the message appears</button>

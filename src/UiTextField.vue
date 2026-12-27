@@ -42,9 +42,12 @@ defineOptions({ inheritAttrs: false });
  * rule's message shows after the value changed or the field lost focus (`validateOn`, else the form's `validate-on`).
  * Inside a `<v-form>` the field registers with it, so `validate()`, its `v-model` and `reset()` work; pass `[]` when the
  * rules come later. `error`/`errors` win over a rule's message. `validate()` and `resetValidation()` are exposed.
- * `checked` shows a check mark only for an explicit checked state (a server answer or a `rules` validator that ran and
- * passed), never just because the field is not empty; it carries screen-reader text (`checkedText`, default "Checked")
- * and clears as soon as the value changes. Do not use `checked` on ordinary fields without a real check.
+ * `checked` shows a check mark only for an explicit checked state (a server answer); the parent sets `checked` to `false`
+ * when the value changes and to `true` when the answer for the current value arrives. `checkRules` (default `false`)
+ * opts in to showing the check mark when a `rules` validator ran and passed on a non-empty value. Never show a check
+ * mark just because a field is not empty, and do not use `checked` or `checkRules` on ordinary fields without a real
+ * check. The check mark carries screen-reader text (`checkedText`, default "Checked") and clears as soon as the value
+ * changes.
  * `density="compact"` is the table-cell height (44 px again on a touch screen) and `hideLabel` hides the label from
  * sight only, for a cell whose column header names it. A hint or error takes room only while there is one.
  */
@@ -60,8 +63,13 @@ const props = withDefaults(
     errors?: string[] | undefined;
     /** Mark the field wrong without a message. */
     invalid?: boolean;
-    /** Show a check mark for an explicit checked state (a server answer); clears when the value changes. */
+    /**
+     * Show a check mark for an explicit server answer; clears when the value changes. The parent sets `checked` to
+     * `false` when the value changes and to `true` when the answer for the current value arrives.
+     */
     checked?: boolean;
+    /** Opt in to showing the check mark when a `rules` validator ran and passed on a non-empty value (default `false`). */
+    checkRules?: boolean;
     /** Screen-reader text for the check mark (default: shell text `fieldChecked`, "Checked"). */
     checkedText?: string | undefined;
     rules?: readonly UiFieldRule<string>[] | undefined;
@@ -101,11 +109,12 @@ const state = useFieldState(attrs);
 const text = useShellText();
 const box = useTemplateRef<HTMLInputElement | HTMLTextAreaElement>("control");
 const staleCheck = ref(false);
-watch(() => props.checked, (value) => {
-  if (value) staleCheck.value = false;
-});
-watch(model, () => {
-  staleCheck.value = true;
+watch([() => props.checked, model], ([checkedNow, valueNow], [checkedBefore, valueBefore]) => {
+  if (checkedNow && !checkedBefore) {
+    staleCheck.value = false;
+    return;
+  }
+  if (valueNow !== valueBefore) staleCheck.value = true;
 });
 
 const limit = computed(() => (attrs.maxlength === undefined ? undefined : Number(attrs.maxlength)));
@@ -131,7 +140,8 @@ watch(model, () => void nextTick(grow));
 defineExpose({ validate: fieldRules.validate, resetValidation: fieldRules.resetValidation });
 const floated = computed(() => model.value !== "" || attrs.placeholder !== undefined);
 const isInvalid = computed(() => props.invalid || fieldRules.invalid.value);
-const isChecked = computed(() => !isInvalid.value && ((props.checked === true && !staleCheck.value) || fieldRules.passed.value));
+const rulesChecked = computed(() => props.checkRules === true && model.value !== "" && fieldRules.passed.value);
+const isChecked = computed(() => !isInvalid.value && ((props.checked === true && !staleCheck.value) || rulesChecked.value));
 const checkLabel = computed(() => props.checkedText ?? text.fieldChecked);
 const describedBy = computed(() => {
   const own = typeof attrs["aria-describedby"] === "string" ? attrs["aria-describedby"] : "";
