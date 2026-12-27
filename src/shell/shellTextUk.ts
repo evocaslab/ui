@@ -309,6 +309,7 @@ export const SHELL_TEXT_UK: ShellText = {
   credMethodSetUp: "Налаштувати",
   credMethodIsSetUp: "Налаштовано",
   fieldClear: "Очистити: {n}",
+  fieldChecked: "Перевірено",
   fieldCount: "Символів: {n}",
   fieldCountOf: "Символів: {n} з {max}",
   comboboxEmpty: "Нічого не знайдено.",
