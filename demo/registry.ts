@@ -1944,8 +1944,8 @@ const entries: readonly DemoPage[] = [
       "The buttons of a dense tool page: a labelled action button that is busy while its promise runs, an icon-only button with a tooltip for row actions, and a drag handle that reorders by pointer (useReorder) or by key (Up, Down, Home, End), on a shared spacing scale (spacing.css, --ui-space-1 to 8).",
     exports: ["UiActionButton", "UiIconButton", "UiDragHandle", "useReorder", "moveItem", "moveTarget"],
     advanced: ["useReorder", "moveItem", "moveTarget"],
-    examples: ["ActionButtonsExample.vue", "DragHandleDisabledExample.vue"],
-    states: ["button-disabled", "icon-button-disabled", "drag-disabled"],
+    examples: ["ActionButtonsExample.vue", "ActionButtonBusyExample.vue", "DragHandleDisabledExample.vue"],
+    states: ["button-disabled", "button-busy", "icon-button-disabled", "drag-disabled"],
     keyboard: [
       "All three are native buttons: Tab reaches them, Enter or Space acts. A busy action button is disabled until its promise settles.",
       "UiDragHandle: Up and Down move the row one place, Home and End to the first or last; focus stays on the handle after the list is redrawn.",
