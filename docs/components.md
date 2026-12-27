@@ -1912,7 +1912,7 @@ A quantity input: a comma or a dot, empty for "by eye", integer thousandths as t
 
 ### UiQuantityField
 
-A labelled quantity field: type a decimal with a comma or a dot (`1,5`, `0.25`), or step it with the − and + buttons or the Up and Down keys. The model is integer thousandths (`1500` for `1.5`, so `0.1 + 0.2` stays `0.3`) or `null` when the field is empty ("by eye"). The step is `quantityStep(unit)` whole units: 50 for g and ml, 1 for anything else; it never goes below 0. A screen reader hears the new value after − or +. Text that is not a quantity (letters, a sign, more than three decimals) keeps the model as it was and shows the invalid-quantity text (shell text `quantityInvalid`) as the field's error; `error` wins over it. `v-model:invalid` is `true` exactly while the typed text is not a quantity (`false` once it parses or is empty, or after a step), so a form can block saving. `separator` sets the decimal mark the step buttons write. Other attributes (`name`, `required`, `disabled`, `placeholder`) go to the `<input>`; `disabled` also turns off the − and + buttons and the Up and Down keys. `rules` (they get the model, `number | null`) and `validateOn` work as on `UiTextField`. The field always joins a surrounding `<v-form>`, because its own text can be wrong: that fails `validate()` and the form. `errors` is a list of messages that wins over `error`. `<v-form disabled>` and `readonly` apply as to `UiTextField`. `validate()` and `resetValidation()` are exposed.
+A labelled quantity field: type a decimal with a comma or a dot (`1,5`, `0.25`), or step it with the − and + buttons or the Up and Down keys. The model is integer thousandths (`1500` for `1.5`, so `0.1 + 0.2` stays `0.3`) or `null` when the field is empty ("by eye"). The step is `quantityStep(unit)` whole units: 50 for g and ml, 1 for anything else; it never goes below 0. A screen reader hears the new value after − or +, and the field's label in the name of each button. Text that is not a quantity (letters, a sign, more than three decimals) keeps the model as it was and shows the invalid-quantity text (shell text `quantityInvalid`) as the field's error; `error` wins over it. `v-model:invalid` is `true` exactly while the typed text is not a quantity (`false` once it parses or is empty, or after a step), so a form can block saving. `separator` sets the decimal mark the step buttons write. Other attributes (`name`, `required`, `disabled`, `placeholder`) go to the `<input>`; `disabled` also turns off the − and + buttons and the Up and Down keys. `rules` (they get the model, `number | null`) and `validateOn` work as on `UiTextField`. The field always joins a surrounding `<v-form>`, because its own text can be wrong: that fails `validate()` and the form. `errors` is a list of messages that wins over `error`. `<v-form disabled>` and `readonly` apply as to `UiTextField`. `validate()` and `resetValidation()` are exposed.
 
 Usage: `<UiQuantityField>` (demo page: [UiQuantityField](examples.md#uiquantityfield)).
 
@@ -2101,7 +2101,7 @@ A labelled choice from a short list: a native select in the text field's box, wi
 
 ### UiSelectField
 
-A labelled choice from a short list: a native `<select>` inside the box of `UiTextField`, so the platform's own list, keyboard (arrows, type to find, Alt+Down or Space to open) and screen-reader support apply. Same label, `hint`, `help`, `error`/`errors`, `icon`, `variant` and `end` slot as `UiTextField`; the model is the chosen option's `value` with its type kept: a string, or a number (numeric ids need no conversion), `""` for none. Values compare as text, so `1` and `"1"` in one list are the same choice; object values are not supported (use an id). `placeholder` adds a first option with the value `""` (it cannot be picked back when the field is `required`). `invalid` marks the field wrong without a message (a form that shows its errors elsewhere); a message always marks it too. Other attributes (`name`, `required`, `disabled`, `autocomplete`) go to the `<select>`. A long list that needs search belongs in a combobox, not here; several choices are `UiMultiSelectField`. `rules`, `validateOn`, `density` and `hideLabel` work as on `UiTextField` (the rules get the model), as do the exposed `validate()` and `resetValidation()`.
+A labelled choice from a short list: a native `<select>` inside the box of `UiTextField`, so the platform's own list, keyboard (arrows, type to find, Alt+Down or Space to open) and screen-reader support apply. Same label, `hint`, `help`, `error`/`errors`, `icon`, `variant` and `end` slot as `UiTextField`; the model is the chosen option's `value` with its type kept: a string, or a number (numeric ids need no conversion), `""` for none. Values compare as text, so `1` and `"1"` in one list are the same choice; object values are not supported (use an id). `placeholder` adds a first option with the value `""` (it cannot be picked back when the field is `required`). A value that no option has (a deleted one) shows a disabled option, "No longer available" or `missingLabel`; the model stays, and `required` asks for another. `invalid` marks the field wrong without a message (a form that shows its errors elsewhere); a message always marks it too. Other attributes (`name`, `required`, `disabled`, `autocomplete`) go to the `<select>`. A long list that needs search belongs in a combobox, not here; several choices are `UiMultiSelectField`. `rules`, `validateOn`, `density` and `hideLabel` work as on `UiTextField` (the rules get the model), as do the exposed `validate()` and `resetValidation()`.
 
 Usage: `<UiSelectField>` (demo page: [UiSelectField](examples.md#uiselectfield)).
 
@@ -2128,6 +2128,7 @@ Accessibility: native select with a label; keyboard: the platform's select keys.
 | `label` | `string` |  | yes |
 | `options` | `readonly UiSelectOption<V>[]` |  | yes |
 | `placeholder` | `string \| undefined` |  |  |
+| `missing-label` | `string \| undefined` |  |  |
 | `icon` | `string \| undefined` |  |  |
 | `hint` | `string \| undefined` |  |  |
 | `help` | `string \| undefined` |  |  |
@@ -6685,7 +6686,7 @@ Slots: `default`
 
 ### UiIconButton
 
-A button that shows only its icon, for an action repeated on every row of a list. `icon` is a meaning (`"delete"`) or an SVG path (24 px viewBox). `name` is the accessible name (say which row: "Delete pattern 3"), `tip` the short words shown on hover and focus in a `UiTooltip` (its description, so the name is not read twice); `placement` is the tooltip's, `end` by default so in a stacked list the bubble never covers the next row's button. `variant="danger"` marks a destructive action. The target is 44 px. Other attributes and listeners (`onClick`, `data-*`) go to the button itself.
+A button that shows only its icon, for an action repeated on every row of a list. `icon` is a meaning (`"delete"`) or an SVG path (24 px viewBox). `name` is the accessible name (say which row: "Delete pattern 3"), `tip` the short words shown on hover and focus in a `UiTooltip` (its description, so the name is not read twice); `placement` is the tooltip's, `end` by default so in a stacked list the bubble never covers the next row's button. `variant="danger"` marks a destructive action. `busy` shows a spinner and ignores presses while the button keeps its name and the focus. The target is 44 px. Other attributes and listeners (`onClick`, `data-*`) go to the button itself.
 
 Usage: `<UiIconButton>` (demo page: [UiActionButton, UiIconButton, UiDragHandle, useReorder](examples.md#uiactionbutton-uiiconbutton-uidraghandle-usereorder)).
 
@@ -6713,6 +6714,7 @@ Rejected alternatives:
 | `tip` | `string` |  | yes |
 | `variant` | `"danger" \| undefined` |  |  |
 | `disabled` | `boolean` | `false` |  |
+| `busy` | `boolean` | `false` |  |
 | `placement` | `"bottom" \| "top" \| "end"` | `"end"` |  |
 | `type` | `"button" \| "submit"` | `"button"` |  |
 
