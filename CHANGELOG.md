@@ -8,6 +8,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiAboutDialog` passes a `logo` slot on to its panel, so an app can show an inline, animated mark without placing
+  `UiAboutPanel` in its own dialog. Without the slot the `logoSrc` image shows as before.
 - `UiTextField`: `variant="filled"` now animates its floating label smoothly (`--ui-motion-quick`, disabled under
   `prefers-reduced-motion: reduce`); new `checked`, `checkRules` (opt-in, default `false`), and `checkedText` props
   show a check mark (with screen-reader text) only for an explicit server answer or an opted-in `rules` validator that
