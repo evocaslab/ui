@@ -15,7 +15,8 @@ import type { VersionDetail } from "./shell/version";
 /**
  * "About this app": a dialog with a title, the build rows of `UiVersionInfo` (`page`, `server`, `api`) and a Close
  * button that has the focus. The app's own part goes in slots: `title` (default: the "About" text, e.g. a brand
- * mark), `default` (below the versions: links, licences, a reload notice).
+ * mark), `default` (below the versions: links, licences, a reload notice). With a `brand`, `logo` replaces the
+ * `logoSrc` image (an inline, animated mark) and `actions` sits beside the panel's buttons.
  */
 defineProps<{
   /** With a `brand` the dialog shows `UiAboutPanel` (brand header, versions, copy) in place of the bare version rows. */
@@ -76,6 +77,7 @@ function focusClose(): void {
           :time-zone="timeZone"
           @report="emit('report')"
         >
+          <template v-if="$slots['logo']" #logo><slot name="logo" /></template>
           <template #actions><slot name="actions" /></template>
         </UiAboutPanel>
         <UiVersionInfo v-else-if="page !== undefined || server !== undefined || api !== undefined" :page="page" :server="server" :api="api" :time-zone="timeZone" />

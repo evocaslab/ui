@@ -1,6 +1,6 @@
 {
   "name": "@evocaslab/ui",
-  "version": "0.82.0",
+  "version": "0.83.0",
   "license": "(MIT OR Apache-2.0)",
   "description": "evocaslab shared Vue components: ui",
   "repository": {

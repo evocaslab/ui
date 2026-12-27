@@ -12,11 +12,25 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   EvoCASLab, the name and logo terms are in `TRADEMARKS.md`, and `reuse lint` runs as a hook. Earlier releases keep
   the MIT licence they were published under.
 
+## [0.83.0] - 2026-12-27
+
 ### Added
 
+- `UiAboutDialog` passes a `logo` slot on to its panel, so an app can show an inline, animated mark without placing
+  `UiAboutPanel` in its own dialog. Without the slot the `logoSrc` image shows as before.
+- `UiTextField`: `variant="filled"` now animates its floating label smoothly (`--ui-motion-quick`, disabled under
+  `prefers-reduced-motion: reduce`); new `checked`, `checkRules` (opt-in, default `false`), and `checkedText` props
+  show a check mark (with screen-reader text) only for an explicit server answer or an opted-in `rules` validator that
+  ran and passed on a non-empty value, never for non-empty text, and clear when the value changes.
 - Static layer: colour presets for `<ui-appearance>`. The opt-in `static/appearance-presets.js` adds a `ui-preset`
   control; the choice is the same one `UiThemePanel` reads and `theme-init.js` paints before the first paint. With the
   control present, Reset forgets the presets too. Pages that do not load the file are unchanged.
+
+### Fixed
+
+- `UiAppShell`: the signed-out frame (`bare`) no longer keeps the 68 px icon column on a tablet-wide window (600 to
+  1023 px, also a phone's "Desktop site"), or on a desktop where the menu was left compact. The page, such as a
+  sign-in form, was squeezed into that column and could not be seen.
 
 ## [0.82.0] - 2026-12-27
 

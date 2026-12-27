@@ -307,6 +307,18 @@ describe("UiAboutDialog", () => {
     q("[data-testid=about-report]")?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(onReport).toHaveBeenCalledOnce();
   });
+
+  it("passes the `logo` slot to the panel, and keeps the `logoSrc` image without one", async () => {
+    const props = { modelValue: true, brand: { name: "Demo" }, logoSrc: "/logo.svg" };
+    mountAttached(defineComponent({ setup: () => () => h(UiAboutDialog, props, { logo: () => h("svg", { id: "mark" }) }) }), { global });
+    await flushPromises();
+    expect(q(".ui-about__logo #mark")).not.toBeNull();
+    expect(q("[data-testid=about-logo]")).toBeNull();
+    cleanup();
+    mountAttached(defineComponent({ setup: () => () => h(UiAboutDialog, props) }), { global });
+    await flushPromises();
+    expect(q("[data-testid=about-logo]")?.getAttribute("src")).toBe("/logo.svg");
+  });
 });
 
 describe("UiAuthCard", () => {
