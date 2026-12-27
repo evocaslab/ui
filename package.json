@@ -56,6 +56,10 @@
       "types": "./src/testing/plainElements.d.ts",
       "default": "./src/testing/plainElements.js"
     },
+    "./testing/page-walk": {
+      "types": "./src/testing/pageWalk.d.ts",
+      "default": "./src/testing/pageWalk.js"
+    },
     "./chart/core": {
       "types": "./src/chart/core.ts",
       "default": "./src/chart/core.ts"
