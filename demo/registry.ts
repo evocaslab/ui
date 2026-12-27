@@ -1046,6 +1046,19 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "shown-once-link",
+    group: "Account and security",
+    title: "UiShownOnceLink",
+    summary: "A link or code the server gives only once: a read-only field, a copy button and the note that says who it works for.",
+    exports: ["UiShownOnceLink"],
+    examples: ["ShownOnceLinkExample.vue"],
+    keyboard: ["Tab reaches the field, which selects its whole value, then the copy button; Enter or Space copies."],
+    a11y: [
+      "The field is named by label and described by note; the copy button is named \"Copy <label>\" and a polite status says the result.",
+      "A refused clipboard is written next to the button; the value can still be copied from the selected field.",
+    ],
+  },
+  {
     slug: "slide-deck",
     group: "Layout",
     title: "UiSlideDeck",
