@@ -65,6 +65,18 @@ describe("UiQuantityField", () => {
     expect(status.text()).toBe("Flour: 170 g");
   });
 
+  it("names each button with its field, so two fields on a form differ", () => {
+    const wrapper = mount();
+    const nameOf = (label: string): string =>
+      (wrapper.get(`button[aria-label="${label}"]`).attributes("aria-labelledby") ?? "")
+        .split(" ")
+        .map((id) => document.getElementById(id))
+        .map((element) => element?.getAttribute("aria-label") ?? element?.textContent)
+        .join(" ");
+    expect(nameOf("Increase")).toBe("Increase Flour (g)");
+    expect(nameOf("Decrease")).toBe("Decrease Flour (g)");
+  });
+
   it("disabled turns off the input, both buttons and the Up and Down keys", async () => {
     const wrapper = mount({ modelValue: 1000, disabled: true });
     const input = wrapper.get("input");

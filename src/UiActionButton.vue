@@ -24,7 +24,7 @@ const props = withDefaults(
     hint?: "Esc" | undefined;
     onClick?: ((event: MouseEvent) => unknown) | undefined;
   }>(),
-  { icon: undefined, type: "button", variant: undefined, disabled: false, busy: false, hint: undefined, onClick: undefined },
+  { type: "button" },
 );
 
 const resolve = useUiIcons();
