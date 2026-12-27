@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, useId } from "vue";
 
+import "./dialogActions.css";
 import "./shell/shell.css";
 import { type ValidatingForm, focusFirstError, focusFirstField, isSubmitShortcut } from "./dialogs/formKeys";
 import { useUiIcons, vuetifyIcon } from "./icons";
@@ -55,8 +56,8 @@ onMounted(() => {
           <v-alert v-if="error" type="error" :icon="draw('error')" variant="tonal" density="comfortable" class="mb-4" role="alert" data-testid="auth-error">{{ error }}</v-alert>
           <slot />
         </v-card-text>
-        <v-card-actions class="flex-wrap">
-          <span class="ui-auth__hint text-medium-emphasis ms-2">{{ fmt(text.submitHint, { n: submitLabel.toLowerCase() }) }}</span>
+        <v-card-actions class="ui-auth__actions ui-dialog-actions ui-dialog-actions--compact">
+          <span class="ui-dialog-actions__hint text-medium-emphasis">{{ fmt(text.submitHint, { n: submitLabel.toLowerCase() }) }}</span>
           <v-spacer />
           <slot name="actions" />
           <v-btn type="submit" color="primary" variant="flat" :prepend-icon="draw(submitIcon ?? 'confirm')" :disabled="!valid" :loading="busy" data-testid="auth-submit">{{ submitLabel }}</v-btn>
