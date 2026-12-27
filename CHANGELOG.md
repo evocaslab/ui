@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.83.0] - 2026-12-27
+
 ### Added
 
 - `UiAboutDialog` passes a `logo` slot on to its panel, so an app can show an inline, animated mark without placing
