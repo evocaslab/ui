@@ -19,6 +19,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiAuthCard` (sign-in, invitation, reset): on a phone the main button is as wide as the fields and 44 px high, without
+  the keyboard hint; it used to drop under the hint and stick out to the left. On a wide screen it ends with the fields.
 - `UiActionButton`: keyboard focus is on the button again when its work ends; it used to fall to the top of the page. A
   long label wraps inside the button instead of running past a narrow screen (`static/site.css` too).
 - `UiSelectField`: with an `id` of the app's own, the field had no label (a press on the label did nothing and a screen
