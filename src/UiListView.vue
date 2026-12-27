@@ -44,7 +44,7 @@ import UiRowActions, { type RowActionItem } from "./UiRowActions.vue";
  * and none with `definition.shortcuts: false`. On a phone (under 600 px) the `table` layout shows as cards unless
  * `definition.phoneCards` is false.
  * The error state names `list.error` and its "Try again" runs `list.refresh` (when `useList` got `refresh`) and emits
- * `retry`; with `addLabel` the empty state offers that button, which emits `add`.
+ * `retry`; `emptyText` is the empty state's sentence, and with `addLabel` it offers that button, which emits `add`.
  * `row-click` (row) is emitted when the user clicks a row or card (not one of its buttons, links or fields, and not at
  * the end of a text selection) or presses Enter on the focused row: the event for a page that picks a row.
  * Table features from `definition.table` (all opt-in): `sticky` (own scroll box, sticky header and first column, pinned
@@ -62,7 +62,7 @@ import UiRowActions, { type RowActionItem } from "./UiRowActions.vue";
  * cell. After a save or a bulk action (`list.runBulk`) a status line names the result (failed rows and why) with Undo.
  * Selection: the rows get checkboxes (and the toolbar a selection bar) with `definition.bulkActions` or with
  * `definition.selectable` alone; `selectedIds(list)` returns the picked ids. */
-const props = defineProps<{ list: List<R>; label: string; addLabel?: string | undefined; confirm?: Confirm | undefined }>();
+const props = defineProps<{ list: List<R>; label: string; addLabel?: string | undefined; emptyText?: string | undefined; confirm?: Confirm | undefined }>();
 const emit = defineEmits<{ open: [row: R]; rowClick: [row: R]; retry: []; add: [] }>();
 const slots = useSlots();
 function retry(): void {
@@ -499,6 +499,7 @@ function onSelect(row: R, event: MouseEvent): void {
       :view="view"
       :error="list.error.value"
       :add-label="addLabel"
+      :empty-text="emptyText"
       :columns="columns.length + (bulk ? 1 : 0)"
       @clear="list.clearFilters()"
       @retry="retry"

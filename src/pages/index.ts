@@ -10,3 +10,4 @@ export type { PageAction, PageCrumb, PageDetailStatus, PageHeaderProps, PageHelp
 export { DEFAULT_PAGE_TEXT, uiPageConfigKey } from "./pageText";
 export type { PageConfig, PageText } from "./pageText";
 export { PAGE_TEXT_UK } from "./pageTextUk";
+export { queryStatus } from "./queryStatus";

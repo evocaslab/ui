@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `emptyText` on `UiPageList`, `UiListView` and `UiListState`: the empty state says the page's own sentence and keeps
+  its layout and its add button, so an app no longer replaces the whole `empty` slot to change the words.
+- `queryStatus(pending, failed, empty)` in `@evocaslab/ui/pages`: the status of a page that loads by one query.
 - Static layer (no framework): `static/prefs.js` and `static/prefs.css`, display preferences for generated pages that
   work from a file: clock (24 h by default), density and motion stored under `ui.display.v1`, `<time datetime>` shown
   day-month-year in Europe/Kyiv (`data-time-zone` on `<html>` changes it), and a `<ui-display>` popover that also holds
