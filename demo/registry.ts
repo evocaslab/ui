@@ -506,10 +506,10 @@ const entries: readonly DemoPage[] = [
   {
     slug: "page-templates",
     group: "App shell",
-    title: "UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard",
-    summary: "Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.",
-    exports: ["UiPageList", "UiPageDetail", "UiPageForm", "UiPageDashboard", "UiPageReading", "UiPageBlock", "UiPageSettings", "UiSettingsCard"],
-    examples: ["PageHomeExample.vue", "PageListExample.vue", "PageDetailExample.vue", "PageFormExample.vue", "PageReadingExample.vue", "PageTemplatesExample.vue", "AccountSettingsExample.vue", "SettingsStatesExample.vue", "PageStatesExample.vue", "PageRefusedStatesExample.vue"],
+    title: "UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow",
+    summary: "Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them, UiTextRow a sentence with its buttons that never squeeze it. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.",
+    exports: ["UiPageList", "UiPageDetail", "UiPageForm", "UiPageDashboard", "UiPageReading", "UiPageBlock", "UiPageSettings", "UiSettingsCard", "UiTextRow"],
+    examples: ["PageHomeExample.vue", "PageListExample.vue", "PageDetailExample.vue", "PageFormExample.vue", "PageReadingExample.vue", "PageTemplatesExample.vue", "AccountSettingsExample.vue", "SettingsStatesExample.vue", "PageStatesExample.vue", "PageRefusedStatesExample.vue", "TextRowExample.vue"],
     states: ["settings-error", "page-loading", "page-empty", "page-error", "page-gone", "page-save-error", "reading-loading", "reading-empty", "reading-error", "settings-saving"],
     keyboard: [
       "Enter in a form field emits submit; the sticky action bar stays reachable on a long form.",

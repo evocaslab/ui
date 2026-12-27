@@ -1496,6 +1496,22 @@
       ]
     },
     {
+      "name": "UiTextRow",
+      "purpose": "A row of a page with text and its buttons. The text keeps at least 16rem and wraps inside its own space; when the buttons would leave it less, they move under it, so they never squeeze it into a column of single words. Slots: default (the text: a sentence, or a title and a note) and `actions` (the row's buttons).",
+      "useInsteadOf": [
+        "a hand-built `display: flex` row of text and buttons."
+      ],
+      "neverCombineWith": [
+        "the rows of a list made with `useList`, which have their own actions."
+      ],
+      "props": [],
+      "emits": [],
+      "slots": [
+        "default",
+        "actions"
+      ]
+    },
+    {
       "name": "UiThemeSwitch",
       "purpose": "Light, dark or follow the system, bound with `v-model`. `variant=\"menu\"` (the default) is one icon button that shows the current mode (sun, moon or monitor) and opens a menu of radio items with a check on the current one; `\"segmented\"` is the inline group (icon, label, filled and checked when chosen; icon only on a narrow screen). Texts come from `uiThemeConfigKey` or the `text` prop (a getter or reactive `text` in the config follows a language change). Test ids: `theme-switch` (the button or the group) and `theme-switch-light`, `-dark`, `-system`. Use with `useTheme`: `v-model=\"theme.preference.value\"` plus `@update:model-value=\"theme.setPreference\"`.",
       "useInsteadOf": [],
