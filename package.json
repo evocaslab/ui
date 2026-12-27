@@ -92,6 +92,7 @@
     "./static/code.css": "./src/static/code.css",
     "./static/appearance.js": "./src/static/appearance.js",
     "./static/appearance.css": "./src/static/appearance.css",
+    "./static/appearance-presets.js": "./src/static/appearance-presets.js",
     "./static/diagram.js": "./src/static/diagram.js",
     "./static/diagram.css": "./src/static/diagram.css",
     "./static/prefs.js": "./src/static/prefs.js",
