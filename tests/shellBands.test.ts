@@ -57,6 +57,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+describe("the signed-out frame (`bare`) keeps no column for a menu it does not draw", () => {
+  it.each([700, 980])("on a tablet, %i px wide", (width) => {
+    const frame = shell(width, { bare: true }).get(".ui-shell");
+    expect(frame.classes()).toContain("ui-shell--tablet");
+    expect(frame.classes()).not.toContain("ui-shell--collapsed");
+    expect(frame.classes()).not.toContain("ui-shell--hover");
+  });
+
+  it.each(["compact", "hover"])("on a desktop where the menu was left in the %s mode", (menu) => {
+    expect(shell(1300, { menu }).get(".ui-shell").classes()).toContain("ui-shell--collapsed");
+    expect(shell(1300, { menu, bare: true }).get(".ui-shell").classes()).not.toContain("ui-shell--collapsed");
+  });
+});
+
 describe("band resolution", () => {
   const edges = resolveEdges(undefined);
   it.each([

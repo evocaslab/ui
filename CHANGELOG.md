@@ -18,6 +18,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   control; the choice is the same one `UiThemePanel` reads and `theme-init.js` paints before the first paint. With the
   control present, Reset forgets the presets too. Pages that do not load the file are unchanged.
 
+### Fixed
+
+- `UiAppShell`: the signed-out frame (`bare`) no longer keeps the 68 px icon column on a tablet-wide window (600 to
+  1023 px, also a phone's "Desktop site"), or on a desktop where the menu was left compact. The page, such as a
+  sign-in form, was squeezed into that column and could not be seen.
+
 ## [0.82.0] - 2026-12-27
 
 ### Added

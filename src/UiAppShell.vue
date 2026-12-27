@@ -213,9 +213,12 @@ const swipeStyle = computed(() => {
 });
 /** What is drawn: a tablet shows the `hover` icon rail unless the menu is hidden; otherwise the user's mode. */
 const shown = computed(() => (tablet.value && mode.value !== "hidden" ? "hover" : mode.value));
-/** `compact` and `hover` keep the narrow icon column in the page; the drawer is always the full menu. */
-const iconColumn = computed(() => (shown.value === "compact" || shown.value === "hover") && !narrow.value);
-const hoverWide = computed(() => shown.value === "hover" && !narrow.value);
+/**
+ * `compact` and `hover` keep the narrow icon column in the page; the drawer is always the full menu. `bare` draws no
+ * menu, so it keeps no column either: the page would land in it.
+ */
+const iconColumn = computed(() => (shown.value === "compact" || shown.value === "hover") && !narrow.value && !props.bare);
+const hoverWide = computed(() => shown.value === "hover" && !narrow.value && !props.bare);
 /** Hover mode: the icon rail is widened over the page by the pointer resting on it or by keyboard focus. */
 const peek = ref(false);
 /** What the menu shows now: icons only, unless the hover mode widened it. */
