@@ -1049,7 +1049,7 @@ const entries: readonly DemoPage[] = [
     slug: "shown-once-link",
     group: "Account and security",
     title: "UiShownOnceLink",
-    summary: "A link or code the server gives only once: a read-only field, a copy button and the note that says who it works for.",
+    summary: "A link or code the server gives only once: a read-only field, a copy button and the note that says what it opens and until when.",
     exports: ["UiShownOnceLink"],
     examples: ["ShownOnceLinkExample.vue"],
     keyboard: ["Tab reaches the field, which selects its whole value, then the copy button; Enter or Space copies."],

@@ -11,7 +11,7 @@ import { UiShownOnceLink } from "@evocaslab/ui";
   <UiShownOnceLink
     value="https://app.example.com/reset/41ab"
     label="Посилання для зміни пароля"
-    note="Показується лише зараз. Спрацює один раз для olena@example.com."
+    note="Показується лише зараз. Хто має це посилання, може один раз змінити пароль для olena@example.com."
     copy-text="Копіювати"
   />
 </template>

@@ -1,329 +1,291 @@
-# People and access: five screens
+# People and access
 
-Design, 2026-12-27. Status: **proposal**. One part is built (`UiShownOnceLink`, its tests never run); the rest waits
-for the permissions model and the users library that the server side decides ([Open](#open-decisions)).
+Design, 2026-12-27, second version. Status: **proposal**. One part is built (`UiShownOnceLink`, its tests never run);
+the rest waits for the server side.
 
-The people, groups and addresses below are invented.
+The people and addresses below are invented.
 
-## What consumer apps do today
+## Version one
 
-Consumer apps build their own people, invite and group screens. They share: a name, a sign-in name or e-mail, a role
-or two, "active or not", a confirm before a risky step, and a link or code that is shown once. They differ in what a
-role is and what a group means. So the library draws rows, choices and sentences the server sends; it never holds a
-role name, a permission name or a rule.
+Six things: the [people list](#1-people-list), [inviting](#2-invite-a-person), [a person's own
+rights](#3-a-persons-own-rights), the [refusal sentence](#4-why-was-i-refused), [linked
+sign-ins](#5-linked-sign-ins) and [own sessions](#6-own-sessions). The rest is [later](#later).
 
-## Rules for all five
+Consumer apps build these screens themselves. The library draws rows, choices and sentences; it never holds a role
+name, a permission name or a rule.
 
-- **The screen protects nothing.** It shows what the server allows. Every write is checked again by the server.
-- **The server says what may be done**, per row: an action is offered only when the server lists it. A listed action may
-  carry `blocked` with a reason; the control is then shown, focusable, with `aria-disabled="true"` and the reason as
-  visible text tied by `aria-describedby`. A plain `disabled` control is not used: a keyboard user never meets it.
-- **A dangerous step says what will happen before it happens.** The sentence comes from the server (`effects`, with
-  counts), shown in `UiConfirmDialog` (`destructive`, focus on Cancel). The screen does not work it out.
-- **Undo where the server can really revert**: `useToasts().pushUndo` with the server's `undo` handle (10 s). No handle,
-  no Undo button; the confirm text then says "This cannot be undone."
-- **A fresh proof** (`step_up_required`) opens `UiStepUpHost`, then the same request runs again.
-- **Stale data**: each row has a `version`; a `conflict` answer reloads and says "This changed meanwhile. Check and try
-  again."
-- **No existence leaks**: for a thing the viewer may not know about, the server answers "not found" and the screen
-  shows the `gone` state, not "no access".
-- **Nothing is optimistic.** A control shows the stored value until the server confirms; it is `aria-busy` meanwhile.
+## Rules for all
 
-### Shared states and texts
+- **The screen protects nothing.** The server checks every write again.
+- **`actions` come with each row.** The screen offers only those, and never derives one from a role. An action may
+  carry `blocked` with a reason: the control stays focusable, has `aria-disabled="true"`, and the reason is visible
+  text tied by `aria-describedby`. No plain `disabled`.
+- **A dangerous step says what will happen first.** When the confirm window opens, the web app asks for the `effects`:
+  a code and values (`remove_effects`, `{ "courses": 2, "until": "2027-01-03" }`). The web app words them, with its own
+  plural forms. `UiConfirmDialog`, `destructive`, focus on Cancel; busy until they arrive, and no confirm without them.
+- **A way back is named, never assumed.** A removal is undone by an action on the row for 7 days. Other steps have their
+  opposite action (restore, give again, link again). A toast reports the result; it is not the only way back.
+- **A fresh proof** (`step_up_required`) opens `UiStepUpHost`, then the same request runs again. The server decides
+  which writes ask; as a rule, what gives access, touches a sign-in or ends in deletion, not what takes access away.
+- **Stale data:** a `conflict` answer reloads and says so.
+- **Not found:** everybody who may not read a thing hears "not found" (the `gone` state). An administrator has "Explain
+  for this person" ([screen 3](#3-a-persons-own-rights)).
+- Nothing is optimistic: a control shows the stored value until the server confirms.
 
-`UiPageList` / `UiPageDetail` with `status` cover loading, empty, error, forbidden and gone. Library defaults stay;
-these are the words the apps pass.
+`UiPageList` and `UiPageDetail` with `status` cover loading, empty, error, forbidden and gone.
 
 | State | English | Ukrainian |
 | --- | --- | --- |
 | loading | Loading | Завантаження |
 | error | This page could not be loaded. / Try again | Не вдалося завантажити сторінку. / Спробувати ще |
-| no right to see it | You do not have access to this page. | У вас немає доступу до цієї сторінки. |
-| gone | This page was not found. | Такої сторінки немає. |
+| no right to the page | You do not have access to this page. | У вас немає доступу до цієї сторінки. |
+| not found | This page was not found. | Такої сторінки немає. |
 | conflict | This changed meanwhile. Check and try again. | Тим часом це змінилося. Перевірте й спробуйте ще раз. |
 | write failed | Nothing was changed. Try again. | Нічого не змінено. Спробуйте ще раз. |
-| no undo | This cannot be undone. | Це не можна скасувати. |
 
-Keyboard and screen reader, everywhere: the page has one `h1`; lists and tables are named; a dialog returns focus to the
-control that opened it; when a row is removed, focus goes to the next row (`focusAfterRemove`), else to the list
-heading; results are announced by the toast's `role="status"`, refusals by `role="alert"`. Phone (under 600 px): one
-column, 44 px targets, row actions fold into the `UiRowActions` menu with risky ones apart, nothing scrolls sideways.
+Keyboard and screen reader, everywhere: one `h1`; lists are named; a dialog returns focus to what opened it; after a row
+goes, focus moves to the next row (`focusAfterRemove`), else to the list heading; results are `role="status"`, refusals
+`role="alert"`. Phone (under 600 px): one column, 44 px targets, row actions fold into the `UiRowActions` menu with risky
+ones apart, no sideways scrolling.
 
 ## 1. People list
 
-**Task:** find a person and see or change what they are here.
+**Task:** find a person and see or change their account here.
 
-**Smallest layout:** `UiPageList` "People" with one main action "Invite a person"; search; columns Name (with "You"),
-Sign-in, Groups, Status. A row opens the person's details (`UiDetailsDialog` or a detail page): groups, one-off
-exceptions, sign-in status and the actions. No role select or switch in the row: a change that takes access away needs
-its sentence first.
+**Layout:** `UiPageList` "People" with "Invite a person"; search; columns Name (with "You"), Sign-in, Status. A row
+opens the person ([screen 3](#3-a-persons-own-rights)). No role select or switch in the row.
 
 | State | What shows |
 | --- | --- |
 | loading | list skeleton |
-| empty (nobody at all) | cannot happen for a signed-in viewer; treated as one |
-| one (only you) | the row "You" and the text "Only you so far." with "Invite a person" |
-| many | paged and searchable; "No people match." with "Clear" when a search finds none |
+| empty | cannot happen: the viewer is in it |
+| one | the row "You", "Only you so far." and "Invite a person" |
+| many | paged and searchable; "Nobody found." with "Clear" |
 | error | error state with "Try again" |
-| refused (a change) | the reason from the server as an alert above the list; the row keeps its stored value |
-| no right to see it | `forbidden`; the app also hides the menu entry |
+| refused | the reason as an alert above the list; the row keeps its value |
+| no right | `forbidden`; no menu entry |
 
-**Texts**
+A person is active, paused or leaving. Somebody invited is not a person yet: they are a row in the waiting list of
+screen 2.
 
 | Key | English | Ukrainian |
 | --- | --- | --- |
 | title | People | Люди |
-| invite | Invite a person | Запросити людину |
-| you | You | Ви |
 | only you | Only you so far. | Поки що тут лише ви. |
-| no match | No people match. | Нікого не знайдено. |
-| status | Active · Invited · Paused · Leaving on {date} | Активний доступ · Запрошення надіслано · Доступ призупинено · Буде видалено {date} |
-| pause | Pause {name} | Призупинити доступ: {name} |
-| resume | Restore access for {name} | Відновити доступ: {name} |
-| remove | Remove {name} | Видалити: {name} |
-| remove, confirm | Remove Olena Kovalenko? They will be signed out now and lose access to 2 groups and 1 shared list. The account is deleted on 3 January; until then you can undo this. | Видалити: Олена Коваленко? Вихід з усіх пристроїв відбудеться зараз, доступ до 2 груп і 1 спільного списку зникне. Обліковий запис буде стерто 3 січня; до того це можна скасувати. |
-| last admin | Olena Kovalenko is the only administrator. Make someone else an administrator first. | Олена Коваленко — єдиний адміністратор. Спочатку призначте ще когось. |
-| removed | Removed. You can undo this until 3 January. | Видалено. Скасувати можна до 3 січня. |
+| no match | Nobody found. | Нікого не знайдено. |
+| status | Active · Paused · Leaving on {date} | Доступ активний · Доступ призупинено · Буде видалено {date} |
+| actions | Pause {name} · Restore {name} · Remove {name} · Cancel removal of {name} | Призупинити: {name} · Відновити: {name} · Видалити: {name} · Скасувати видалення: {name} |
+| pause, confirm | Pause {name}? They will be signed out at once. You can restore access. | Призупинити: {name}? Вихід з усіх пристроїв відбудеться одразу. Доступ можна відновити. |
+| remove, confirm | Remove {name}? Access ends now. The data is deleted on {date}; until then you can cancel this. | Видалити: {name}? Доступ зникне зараз. Дані буде стерто {date}; до того це можна скасувати. |
+| last admin | {name} is the only administrator. Make someone else an administrator first. | {name}: єдиний адміністратор. Спочатку призначте ще когось. |
+| removed | Removed. You can cancel this until {date}. | Видалено. Скасувати можна до {date}. |
 
-The sentences with names and counts are built by the server in the viewer's language, or sent as a code with values
-the app formats with `plural`; the screen only places them.
+"Cancel removal" stays an action on the row for the 7 days, so it is there after a reload and for another administrator.
+Where an administrator may only take a person out of one company or family, the server sends that action and its effects.
 
-**Keyboard and screen reader:** the list engine's (search, arrows in the row group, Enter opens). Row actions are named
-with the person ("Remove Olena Kovalenko"). Status is a word, never a colour alone.
+**Keyboard and screen reader:** the list engine's. Actions are named with the person. Status is a word, not a colour.
 
-**Phone:** rows become cards: name, sign-in, groups on one wrapped line, status.
+**Phone:** rows become cards.
 
-**Parts:** `UiPageList`, `UiListView`, `UiRowActions`, `UiDetailsDialog`, `UiConfirmDialog`, `UiStepUpHost`, toasts.
-**Missing:** nothing.
+**Parts:** `UiPageList`, `UiListView`, `UiRowActions`, `UiConfirmDialog`, `UiStepUpHost`, toasts. **Missing:** nothing.
 
-**Server sends:** a list page of `{ id, version, name, signIn, isYou, status, statusDate?, groups: [{ id, name }],
-actions: [{ key, blocked?: { code, text }, effects?: string[], undo: boolean }] }`; `canInvite`; on a write: the new
-row and an optional `undo: { handle, until }`.
+**Server sends:** a page of `{ id, version, name, signIn, isYou, status, statusDate?, actions: [{ key, blocked?: { code,
+values } }] }`; `canInvite`; `effects` `{ code, values }` on request.
 
 ## 2. Invite a person
 
-**Task:** let one new person in with the right access.
+**Task:** let one new person in with a role.
 
-**Smallest layout:** `UiFormDialog`: "E-mail" (only when the app binds invites to an address), "Groups"
-(`UiMultiSelectField`, only those the viewer may give), one line "They will be able to: …" from the server for the
-chosen groups, "Create invitation". Then the same dialog shows `UiShownOnceLink` and "Done". Waiting invitations are a
-second list under People with "Cancel invitation" and "New link".
+**Layout:** `UiFormDialog`: "E-mail" (only in an app where the address is the sign-in name), "Role" (only those the
+viewer may give), a place where the app has places, "Create invitation". The same dialog then shows `UiShownOnceLink` and
+"Done". Under People, a second list "Waiting invitations" with "New link" and "Cancel invitation". A link works once, for
+7 days; a new link replaces the old one.
+
+**The address protects nothing: whoever has the link can join.** It only fixes the sign-in name of the new account.
 
 | State | What shows |
 | --- | --- |
-| loading | the group field is busy; submit waits |
-| empty (no group to give) | "You cannot give access to any group." and no submit |
-| one group | it is chosen and still shown |
-| many | a multi-select with its own filtering |
-| error | the alert in the dialog; the typed values stay |
-| refused | the server's reason in the alert, or under the field it concerns ("This person is already here.") |
-| no right | the "Invite a person" button is not offered |
-
-**Texts**
+| loading | the role field is busy; submit waits |
+| empty (no role to give) | "You cannot give any access." and no submit |
+| one role | chosen, still shown |
+| many | a select |
+| no invites waiting | the second list is not shown |
+| error | alert in the dialog; typed values stay |
+| refused | the server's reason in the alert or under its field |
+| no right | "Invite a person" is not offered |
 
 | Key | English | Ukrainian |
 | --- | --- | --- |
 | title | Invite a person | Запросити людину |
-| email | E-mail | Електронна пошта |
-| groups | Groups | Групи |
-| may | They will be able to: {list} | Ця людина зможе: {list} |
+| fields | E-mail · Role | Електронна пошта · Роль |
 | submit | Create invitation | Створити запрошення |
 | link label | Invitation link | Посилання-запрошення |
-| link note | Shown only now. Anyone who has it can join, once, until {date}. | Показується лише зараз. За ним можна приєднатися один раз до {date}, і це зможе будь-хто, хто його має. |
-| link note, bound | Shown only now. It works once, for {email}, until {date}. | Показується лише зараз. Спрацює один раз, лише для {email}, до {date}. |
-| done | Done | Готово |
-| cancel invite | Cancel the invitation for {who}? The link will stop working. | Скасувати запрошення для {who}? Посилання перестане працювати. |
-| none to give | You cannot give access to any group. | Ви не можете надати доступ до жодної групи. |
+| link note | Shown only now. Whoever has this link can join, once, until {date}. | Показується лише зараз. Хто має це посилання, може приєднатися: один раз, до {date}. |
+| with an address | The new sign-in name will be {email}. | Ім'я для входу буде {email}. |
+| waiting | Waiting invitations | Запрошення, що очікують |
+| new link | New link | Нове посилання |
+| cancel | Cancel the invitation? The link will stop working. | Скасувати запрошення? Посилання перестане працювати. |
+| none to give | You cannot give any access. | Ви не можете надати жодного доступу. |
 
-**Keyboard and screen reader:** focus starts in the first field; Enter submits; after creation focus goes to the link
-field, which selects itself; the note is the field's description. Esc before "Done" closes: the link is gone, so "New
-link" is the way back, and the note has already said it is shown only now.
+With an address, the note is both sentences.
 
-**Phone:** the dialog is full width; buttons stack.
+**Keyboard and screen reader:** focus starts in the first field; Enter submits; after creation focus goes to the link,
+which selects itself and is described by the note. After closing, "New link" is the way to get one again.
 
-**Parts:** `UiFormDialog`, `UiTextField`, `UiMultiSelectField`, `UiShownOnceLink` (new, built), `UiListView`.
+**Phone:** full-width dialog, stacked buttons.
 
-`UiShownOnceLink`: props `value`, `label`, `note`, `copyText?`; events `copied`, `failed`. All words come from the app.
-The same part serves a password reset link and a join code.
+**Parts:** `UiFormDialog`, `UiTextField`, `UiSelectField`, `UiShownOnceLink` (built), `UiListView`. **Missing:** nothing.
 
-**Server sends:** `options`: groups the viewer may give `{ id, name, may: string[] }`; `bindEmail: boolean`; on create
-`{ link, expiresAt }`, once; the waiting list `{ id, who?, groups, createdBy, expiresAt, actions }`.
+`UiShownOnceLink`: props `value`, `label`, `note`, `copyText?`; events `copied`, `failed`. The app words everything. It
+also serves a password reset link.
 
-## 3. Groups
+**Server sends:** `bindEmail`; the roles and places the viewer may give; on create `{ link, expiresAt }`, once; the
+waiting list `{ id, email?, gives, createdBy, expiresAt, actions }`.
 
-**Task:** give the same access to several people at once.
+## 3. A person's own rights
 
-**Smallest layout:** `UiPageList` "Groups" (name, people count, what it may do in one line, "Managed outside" when it
-comes from a sign-in provider). A group opens a `UiPageDetail`: "May do" (read-only sentences with a link to screen 4)
-and "People", with "Add people" (`UiFormDialog` with `UiMultiSelectField`) and "Remove from group" per row.
+**Task:** see what one person may do, and give or take a right. Everybody can open their own ("My access").
+
+**Layout:** `UiPageDetail`: name and status; a list "Rights", each a sentence ("Teacher in Algebra 1") with who gave it
+and, only if it has one, "until {date}". "Give a right" (`UiFormDialog`: role, place, optional "Until") and "Take away"
+per row. **A right has no end date by default**: "Until" starts empty.
 
 | State | What shows |
 | --- | --- |
 | loading | skeleton |
-| empty (no groups) | "No groups yet." with "New group" if allowed |
-| one | a list of one |
-| many | searchable, paged; inside a group the people are searchable too |
-| group with nobody | "Nobody is in this group." with "Add people" |
+| empty | "No rights yet." with "Give a right" if allowed |
+| one / many | the list; rights that have ended are not listed |
 | error / conflict | error state, or the conflict text and a reload |
 | refused | the reason as an alert |
-| no right | `forbidden`; a viewer who may see but not change gets no action buttons |
-| managed outside | "Members come from your sign-in provider. Change them there." and no add or remove |
-
-**Texts**
+| no right | somebody else's page without the right to read it is "not found" |
 
 | Key | English | Ukrainian |
 | --- | --- | --- |
-| title | Groups | Групи |
-| empty | No groups yet. | Груп ще немає. |
-| new | New group | Нова група |
-| add | Add people | Додати людей |
-| nobody | Nobody is in this group. | У цій групі нікого немає. |
-| may | People in this group may: | Учасники цієї групи можуть: |
-| outside | Members come from your sign-in provider. Change them there. | Склад групи керується вашою системою входу. Змінюйте його там. |
-| remove one, confirm | Remove Taras Bondar from Editors? They will no longer be able to edit recipes. | Прибрати: Тарас Бондар із групи «Редактори»? Редагувати рецепти ця людина вже не зможе. |
-| delete group, confirm | Delete Editors? 4 people will lose what it gives. | Видалити групу «Редактори»? 4 людини втратять надані нею права. |
-| removed | Removed from the group. | Прибрано з групи. |
+| title | Rights · My access | Права · Мої права |
+| empty | No rights yet. | Прав ще немає. |
+| row | {role} in {place} · given by {name} · until {date} | {role}: {place} · надано: {name} · до {date} |
+| give | Give a right | Надати право |
+| until | Until (optional) | До (необов'язково) |
+| take | Take away {right} | Забрати право: {right} |
+| take, confirm | Take "{right}" away from {name}? {effects} You can give it again. | Забрати право «{right}» ({name})? {effects} Його можна надати знову. |
+| explain | Explain for this person | Пояснити для цієї людини |
 
-A removal that takes nothing away (another group gives the same) says so: "They keep this access through Owners." /
-"Цей доступ лишається завдяки групі «Власники».".
+**Explain for this person** (administrators): pick a thing and an action; the answer is the sentence of screen 4, in the
+third person ("Taras Bondar has no right to edit this course."). It is how an administrator looks into somebody's "not
+found".
 
-**Keyboard and screen reader:** as screen 1; "Remove Taras Bondar from Editors" is the button's name.
+The last administrator's admin right is `blocked` with the "last admin" text.
 
-**Phone:** cards; "Add people" stays on top.
+**Keyboard and screen reader:** each "Take away" is named with its right. **Phone:** one card per right.
 
-**Parts:** `UiPageList`, `UiPageDetail`, `UiListView`, `UiFormDialog`, `UiMultiSelectField`, `UiConfirmDialog`,
-`UiBanner`. **Missing:** nothing. For more than a few hundred people the add dialog needs a multi-select that asks the
-server while typing; do not build it before an app needs it.
+**Parts:** `UiPageDetail`, `UiFormDialog`, `UiSelectField`, `UiDateField`, `UiConfirmDialog`. **Missing:** nothing.
 
-**Server sends:** groups `{ id, version, name, count, may: string[], source: "local" | "outside", actions }`; a group's
-people with per-row `actions` and `effects`; `candidates` (people the viewer may add).
+**Server sends:** `{ person, rights: [{ id, role, place?, until?, givenBy, actions }], actions }`; the roles and places
+the viewer may give; `effects` on request; for explain, the reasons of screen 4.
 
-## 4. Who may do what
+## 4. Why was I refused
 
-**Task:** see at a glance which groups may do which things, and who could do a given thing.
+**Task:** understand why an action is not allowed and what to do next.
 
-**Smallest layout:** a page with one table: rows are things in plain words, grouped by subject ("Recipes: read, edit,
-delete"); columns are groups. A cell says "Yes", "Own only", "Some" (with the places listed on open) or "—".
-Read-only in the first version: access is changed by moving people between groups (screen 3). A person picker above the
-table shows one column "Taras Bondar" with "through Editors" under each "Yes".
+**Layout:** where the refusal happens, never a page of its own: title, one or two sentences, one next step. In a dialog's
+alert, under a blocked control, or in the `forbidden` slot. It is only for things the person may read; the others are
+"not found".
 
 | State | What shows |
 | --- | --- |
-| loading | table skeleton |
-| empty | "Nothing to show yet." |
-| one group | two columns |
-| many | the first column stays put; more than 6 groups: choose which to compare (`UiChipFilter`) |
-| error | error state |
-| refused | n/a while read-only |
-| no right | `forbidden`; "See my own access" stays reachable for everyone |
-
-**Texts**
-
-| Key | English | Ukrainian |
-| --- | --- | --- |
-| title | Who may do what | Хто що може |
-| thing | What | Дія |
-| yes / no | Yes / No | Так / Ні |
-| own | Own only | Лише своє |
-| some | Only in {places} | Лише в: {places} |
-| through | through {group} | завдяки групі «{group}» |
-| exception | exception until {date} | виняток до {date} |
-| person | Show one person | Показати одну людину |
-| mine | See my own access | Мої права |
-
-**Keyboard and screen reader:** a real `<table>` with a caption, column headers and row headers (`scope`), so a screen
-reader says "Editors, delete recipes, No". "—" is drawn, "No" is read. A cell with detail holds a button. Not an ARIA
-grid: nothing is edited.
-
-**Phone:** no sideways scrolling: one group at a time (a `UiSelectField` picks it), shown as a list of things with
-"Yes" or "No".
-
-**Parts:** `UiPageReading` or `UiPageDetail`, `UiChipFilter`, `UiSelectField`. **Missing:** `UiAccessMatrix`, not built
-until the model says what a cell can be. `UiDataTable` has no row headers and no row groups.
-
-```ts
-type AccessCell =
-  | { state: "no" }
-  | { state: "yes" | "own"; through?: string; until?: string }
-  | { state: "some"; places: readonly string[]; through?: string; until?: string };
-interface AccessRow { id: string; label: string; section: string; cells: Readonly<Record<string, AccessCell>> }
-// props: caption: string, columns: readonly { id: string; label: string }[], rows: readonly AccessRow[], text?
-// emits: cell: [rowId: string, columnId: string]
-```
-
-A column or row with no cell reads "No": the component never guesses a "Yes".
-
-**Server sends:** `columns`, `rows` as above, already in words and already limited to what the viewer may know.
-
-## 5. Why was I refused
-
-**Task:** understand why something is not allowed and what to do next.
-
-**Smallest layout:** where the refusal happens, never a page of its own: a short title, one or two sentences, one next
-step. In a page's `forbidden` slot, in a dialog's alert, or under a blocked control. An administrator looking at a
-person sees the same sentences for that person.
-
-| State | What shows |
-| --- | --- |
-| loading | "Checking" under the title; the refusal itself is already shown |
-| empty (no reason given) | "You cannot do this. Ask an administrator." |
+| loading | the title and "Checking" |
+| no reason sent, or it did not load | "You cannot do this. Ask an administrator." |
 | one reason | the sentence and its next step |
-| many | the closest way in first; the others under "Other reasons" (`UiCollapsible`) |
-| error (the reason did not load) | the general sentence; no error about the error |
-| no right to know | the general sentence, or "not found" when the thing itself is hidden |
-
-**Texts** (by reason code; the server sends the code and the names)
+| many | the closest way in first, the others under "Other reasons" (`UiCollapsible`) |
 
 | Code | English | Ukrainian |
 | --- | --- | --- |
 | title | You cannot do this | Ця дія вам недоступна |
-| `not_given` | None of your groups may {action}. Editors may. | Жодна з ваших груп не дає права: {action}. Це можуть учасники групи «Редактори». |
-| `elsewhere` | You may {action} in {yours}, not in {this}. | У вас є право «{action}» в «{yours}», але не в «{this}». |
-| `own_only` | You may {action} only what you made yourself. | Право «{action}» поширюється лише на створене вами. |
+| `not_given` | You have no right to {action} here. | Ви не маєте права на цю дію: {action}. |
+| `elsewhere` | You may {action} in {yours}, not in {this}. | Право «{action}» діє в «{yours}», але не в «{this}». |
 | `expired` | Your access ended on {date}. | Ваш доступ закінчився {date}. |
-| `not_yet` | Your access starts on {date}. | Ваш доступ почнеться {date}. |
-| `taken_away` | This was turned off for you. | Цю можливість для вас вимкнено. |
 | `paused` | Your access is paused. | Ваш доступ призупинено. |
 | `narrow_token` | This key may do less than you may. | Цей ключ має менше прав, ніж ви. |
 | `step_up` | Confirm it is you to continue. | Підтвердьте, що це ви, щоб продовжити. |
-| unknown code | You cannot do this. Ask an administrator. | Ця дія вам недоступна. Зверніться до адміністратора. |
+| unknown | You cannot do this. Ask an administrator. | Ця дія вам недоступна. Зверніться до адміністратора. |
 | next step | Ask {name} for access. | Попросіть доступ: {name}. |
 
-"Editors may" and "{name}" are sent only when the viewer may know them.
+"{name}" is sent only when the person may know it.
 
-**Keyboard and screen reader:** appearing after an action, the block is `role="alert"` once; shown with a page it is
-read in place, headed. The next step is a link or a button. A blocked control names the reason with `aria-describedby`.
-No tooltip-only reason.
+**Keyboard and screen reader:** `role="alert"` when it appears after an action; read in place when it comes with the
+page. A blocked control names the reason with `aria-describedby`; no tooltip-only reason. **Phone:** full width, under
+the control.
 
-**Phone:** full width, under the control it explains.
+**Parts:** `UiBanner`, `UiCollapsible`, the `forbidden` slot. **Missing:** `UiRefusalNotice`, not built until the codes
+are fixed: props `reasons: readonly { code: RefusalCode; values: Readonly<Record<string, string>> }[]`,
+`contact?: { name: string; href?: string }`, `busy?`, `text?` (templates per code; an unknown code reads the general
+sentence); events `ask: []`, `stepUp: []`.
 
-**Parts:** the page templates' `forbidden` slot, `UiBanner` (title and text are enough for one reason),
-`UiCollapsible`. **Missing:** `UiRefusalNotice`, not built until the reason codes are fixed: props
-`reasons: readonly { code: RefusalCode; values: Readonly<Record<string, string>> }[]`, `contact?: { name, href? }`,
-`busy?`, `text?` (templates per code, English and Ukrainian, an unknown code falls back to the general sentence);
-events `ask: []`, `stepUp: []`.
+**Server sends:** with the refusal, `{ reasons: [{ code, values }], contact? }`, from the evaluator that refused.
 
-**Server sends:** with the refusal (403) or on request `why`: `{ reasons: [{ code, values }], contact? }`. It is built by
-the same evaluator that refused, and filtered to what the viewer may know.
+## 5. Linked sign-ins
 
-## Open decisions
+**Task:** see which outside sign-ins open this account, add one or remove one. Shown only in an app with a sign-in
+provider; an app without one has no such section.
 
-For the permissions model:
+**Layout:** a `UiSettingsCard` "Linked sign-ins" on the account page: per row the provider's name, "Linked {date}", "Last
+used {date}", "Unlink"; below, "Link a sign-in". Linking and unlinking ask for a fresh proof, with the second step where
+the account has one.
 
-1. The closed list of reason codes and their values, and how much a refusal may name (other groups, contacts).
-2. What a matrix cell can be: yes, no, own, places, until. Are roles seen on screens at all, or only groups? The screens
-   assume **groups only**, with one-off exceptions on the person.
-3. Is the matrix read-only in the first version (assumed: yes)?
-4. How allowed actions reach the screen (assumed: `actions` per row from the server, never derived from a role name).
+After a change of password, and after an administrator's reset, the app shows this list and offers to unlink: a link
+made by somebody else would otherwise stay.
 
-For the users library:
+| State | What shows |
+| --- | --- |
+| loading | skeleton in the card |
+| empty | "No linked sign-ins." and "Link a sign-in" |
+| one / many | rows |
+| error | the reason and "Try again" |
+| refused | an alert: already linked elsewhere, or the general text the server sends |
+| last way in | "Unlink" is `blocked` |
 
-1. Is an invitation bound to an address, or an open single-use link? The screens carry both (`bindEmail`).
-2. Is removal scheduled with an undo window (assumed: yes, pause at once, delete later)?
-3. Which writes return an `undo` handle, and which need a fresh proof?
-4. Who builds the sentences with names and counts: the server in the viewer's language (assumed) or the app from codes?
+| Key | English | Ukrainian |
+| --- | --- | --- |
+| title | Linked sign-ins | Прив'язані способи входу |
+| empty | No linked sign-ins. | Прив'язаних способів входу немає. |
+| link | Link a sign-in | Прив'язати спосіб входу |
+| unlink | Unlink {provider} | Відв'язати: {provider} |
+| unlink, confirm | Unlink {provider}? You will not be able to sign in with it. You can link it again. | Відв'язати: {provider}? Увійти так більше не вдасться. Його можна прив'язати знову. |
+| last way in | This is your only way to sign in. Set a password first. | Це ваш єдиний спосіб входу. Спочатку задайте пароль. |
+| after password | Check what else opens your account. | Перевірте, що ще відкриває ваш обліковий запис. |
 
-## Not designed
+**Keyboard and screen reader:** actions named with the provider. **Phone:** stacked rows.
 
-Sign-in, second factor and account settings (they exist), editing roles, organisation units, an audit view
-(`UiAuditLog` exists), access requests with approval.
+**Parts:** `UiSettingsCard`, `UiRowActions`, `UiConfirmDialog`, `UiStepUpHost`. **Missing:** nothing.
+
+**Server sends:** `{ id, provider, linkedAt, lastUsedAt?, actions }` (never the provider's subject id); `canLink`; where
+linking starts.
+
+## 6. Own sessions
+
+**Task:** see where one is signed in and end what one does not recognise.
+
+It exists: `UiSecurityPanel` with `sessions` (`UiSession`: `id`, `label`, `detail?`, `lastActive?`, `current?`),
+`sessions-error`, and the events `revoke-session`, `revoke-others`, `retry-sessions`; texts, keyboard and phone layout
+are the panel's. No fresh proof: it only takes access away. There is no undo; the device signs in again.
+**Missing:** nothing.
+
+**Server sends:** the live sessions, the current one marked.
+
+## Later
+
+| Left out | What brings it back |
+| --- | --- |
+| The "who may do what" table | an administrator who cannot answer "who can do this?" from the person pages |
+| Groups | the same right given to many people, one by one, becomes a real chore in an app |
+| Exceptions (a right with a required end and a reason) | groups: only next to them is a right to one person unusual |
+
+When the table comes back it is a real `<table>` with row and column headers, read-only, one group at a time on a phone.
+
+Not designed: sign-in, second factor and account settings (they exist), editing roles, organisation units, keys and
+tokens, an audit view (`UiAuditLog` exists), access requests.
+
+## Open
+
+1. The closed list of refusal codes and their values.
+2. The `effects` codes and values per action.
