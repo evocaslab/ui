@@ -18,7 +18,7 @@
 @media (forced-colors: active) {
   .ui-list__btn[aria-pressed="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
 }
-.ui-list__btn--danger { color: var(--ui-list-danger, var(--ui-danger, #b3261e)); }
+.ui-list__btn--danger { color: var(--ui-list-danger, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); }
 .ui-list__btn:focus-visible, .ui-list__toolbar :focus-visible, .ui-list__row:focus-visible, .ui-list :focus-visible {
   outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px);
 }
@@ -28,7 +28,7 @@
 .ui-list__chips { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
 .ui-list__chip { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0 0.5rem; border-radius: 999px;
   border: 1px solid color-mix(in srgb, currentColor 40%, transparent); }
-.ui-list__chip--not { color: var(--ui-list-danger, var(--ui-danger, #b3261e)); border-color: currentColor; }
+.ui-list__chip--not { color: var(--ui-list-danger, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); border-color: currentColor; }
 .ui-list__chip button { border: 0; background: none; color: inherit; cursor: pointer; min-width: 24px; min-height: 24px; }
 .ui-list__pop { position: relative; }
 /* A closed <details> gives its body no intrinsic size, so the table column fits only the summary: the open panel
@@ -163,7 +163,7 @@
 .ui-filters__facet { display: flex; gap: 0.5rem; align-items: center; min-height: 36px; padding: 0.25rem 0.5rem; font: inherit; color: inherit;
   text-align: start; background: transparent; border: 1px solid transparent; border-radius: 4px; cursor: pointer; }
 .ui-filters__facet[data-state="is"] { background: color-mix(in srgb, currentColor 15%, transparent); }
-.ui-filters__facet[data-state="not"] { color: var(--ui-list-danger, var(--ui-danger, #b3261e)); border-color: currentColor; }
+.ui-filters__facet[data-state="not"] { color: var(--ui-list-danger, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); border-color: currentColor; }
 .ui-list__badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding: 0 0.25rem; border-radius: 999px;
   background: CanvasText; color: Canvas; font-size: 0.75rem; }
 .ui-list__chips-clear { display: inline-flex; }
@@ -281,12 +281,12 @@
 .ui-list__editor { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
 .ui-list__editor input:not([type="checkbox"]), .ui-list__editor select { min-height: 32px; font: inherit; }
 .ui-list__editor[aria-busy="true"] { opacity: 0.7; }
-.ui-list__editor input[aria-invalid="true"], .ui-list__editor select[aria-invalid="true"] { outline: 2px solid var(--ui-list-danger, var(--ui-danger, #b3261e)); }
-.ui-list__editerror { flex: 1 1 100%; color: var(--ui-list-danger, var(--ui-danger, #b3261e)); font-size: 0.875em; }
+.ui-list__editor input[aria-invalid="true"], .ui-list__editor select[aria-invalid="true"] { outline: 2px solid var(--ui-list-danger, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); }
+.ui-list__editerror { flex: 1 1 100%; color: var(--ui-list-danger, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); font-size: 0.875em; }
 /* The notice after a change: the result, failed rows and why, Undo and Dismiss. Empty, it takes no space. */
 .ui-list__notice:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-block-start: 0.5rem; padding: 0.5rem 0.75rem;
   border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 8px; }
-.ui-list__notice[data-kind="failed"] { border-color: var(--ui-list-danger, var(--ui-danger, #b3261e)); }
+.ui-list__notice[data-kind="failed"] { border-color: var(--ui-list-danger, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); }
 .ui-list__notice .ui-list__btn { min-height: 44px; }
 .ui-list__failures { flex: 1 1 100%; margin: 0; padding-inline-start: 1.25rem; }
 /* A saved filter (UiSavedViewsMenu): a filter icon and its own tone, the brand's primary-text role by default. */
@@ -303,7 +303,7 @@
 .ui-manage-views__rename, .ui-manage-views__removed { flex: 1 1 100%; }
 .ui-manage-views__removed { justify-content: space-between; margin-block: 0.5rem 0; }
 .ui-manage-views__rename input { flex: 1 1 12rem; min-width: 0; }
-.ui-manage-views__rename p { flex: 1 1 100%; margin: 0; color: var(--ui-list-danger, var(--ui-danger, #b3261e)); }
+.ui-manage-views__rename p { flex: 1 1 100%; margin: 0; color: var(--ui-list-danger, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); }
 .ui-manage-views input, .ui-manage-views select { min-height: 44px; max-width: 100%; padding: 0.25rem 0.5rem; font: inherit; color: inherit; background: transparent;
   border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 6px; }
 .ui-manage-views select option { background: Canvas; color: CanvasText; }

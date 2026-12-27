@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
+import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
 
 import "./shell/shell.css";
 import UiLanguageSwitch from "./UiLanguageSwitch.vue";
@@ -22,7 +22,8 @@ import type { ThemePreference } from "./theme/theme";
  * (`page`, `server`, `api`: any given), the update prompt and Sign out (emits `sign-out`; the app signs out). A dot on
  * the avatar and the words "Update available" in the button's name show `updateAvailable`; Reload emits `reload`.
  * The panel is a disclosure (aria-expanded, a labelled dialog region), not an ARIA menu: it holds form controls.
- * Esc and a click outside close it and Esc returns focus to the button. On a phone it spans the width; it never goes
+ * Esc and a click outside close it and Esc returns focus to the button. A Help row or a link without `href` gives the
+ * button the focus before it runs, so a dialog it opens returns the focus there when it closes. On a phone it spans the width; it never goes
  * off-screen. Style it with `--ui-usermenu-width` (panel width), `--ui-usermenu-avatar` (button size) and
  * `--ui-usermenu-dot` (dot colour). Slots: `account` (above the settings), `footer` (below Sign out).
  * Panel order: identity (avatar, name, role, email), the access summary (`access`: group chips and an "N permissions"
@@ -109,8 +110,9 @@ const visibleGroups = computed(() => (props.groups ?? []).filter((group) => grou
 const hasVersions = computed(() => props.page !== undefined || props.server !== undefined || props.api !== undefined);
 
 function close(returnFocus: boolean): void {
+  // At once, not after the update: a dialog the caller opens next remembers where the focus was.
+  if (returnFocus) button.value?.focus();
   open.value = false;
-  if (returnFocus) void nextTick(() => button.value?.focus());
 }
 function onKey(event: KeyboardEvent): void {
   if (event.key === "Escape" && open.value) {
@@ -125,7 +127,7 @@ function onFocusOut(event: FocusEvent): void {
   if (open.value && event.relatedTarget instanceof Node && root.value?.contains(event.relatedTarget) === false) close(false);
 }
 function help(event: "shortcuts" | "about" | "report"): void {
-  close(false);
+  close(true);
   if (event === "shortcuts") emit("shortcuts");
   else if (event === "about") emit("about");
   else emit("report");

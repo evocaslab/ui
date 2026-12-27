@@ -56,6 +56,15 @@ describe("UiQuantityField", () => {
     expect(models(empty)).toEqual([1000]);
   });
 
+  it("tells a screen reader the new value after a button, and stays silent while typing", async () => {
+    const wrapper = mount({ modelValue: 100_000 });
+    const status = wrapper.get(".ui-sr[role=status]");
+    await wrapper.get("input").setValue("120");
+    expect(status.text()).toBe("");
+    await wrapper.get('button[aria-label="Increase"]').trigger("click");
+    expect(status.text()).toBe("Flour: 170 g");
+  });
+
   it("disabled turns off the input, both buttons and the Up and Down keys", async () => {
     const wrapper = mount({ modelValue: 1000, disabled: true });
     const input = wrapper.get("input");

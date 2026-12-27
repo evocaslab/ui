@@ -17,6 +17,33 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiUpdatePrompt`: optional `dismissible` prop shows a "Later" button (`laterLabel` prop or shell text `updateLater`)
   that emits `dismiss`; off by default, so existing behaviour is unchanged.
 
+### Fixed
+
+- `UiActionButton`: keyboard focus is on the button again when its work ends; it used to fall to the top of the page. A
+  long label wraps inside the button instead of running past a narrow screen (`static/site.css` too).
+- `UiSelectField`: with an `id` of the app's own, the field had no label (a press on the label did nothing and a screen
+  reader read no name) and a form could not focus it on an error.
+- `UiNativeConfirmDialog`: a busy dialog shows a spinner on its confirm button, and after a failed try the focus is on
+  that button again, so Enter tries once more. A slot field with `autofocus` or `data-autofocus` has the focus when the
+  dialog opens, as in `UiConfirmDialog`; the answer button used to take it.
+- `UiQuantityField`: a screen reader hears the new value after a press on − or +; the press used to be silent.
+- Error and warning colours in an app without `tokens.css` or `vuetify.css`: on a dark page, field errors, banners, list
+  notices and danger buttons use a light red or amber. The dark red they fell back to was about 2.6:1.
+- `UiSelectionBar`: after Clear, "Select all matching" or a bulk action by keyboard the focus moves to the checkbox,
+  instead of falling to the top of the page.
+- `UiUserMenu`: a dialog opened from the menu (shortcuts, About, a report, a link without `href`) returns the focus to the
+  account button when it closes; it was lost with the closed menu.
+- `UiTabs`: with a selected id that no tab has (an old link, a tab that is gone), the keyboard can still enter the tab list.
+- `UiFileInput`: after Remove, Cancel, Retry or Dismiss by keyboard the focus moves to the button of the next row, or to
+  "Choose files" when none is left, instead of falling to the top of the page.
+- `UiListState` (and `UiListView`): after "Try again" or "Clear all" by keyboard the focus moves to the skeleton and then
+  to the rows, instead of falling to the top of the page.
+- `UiLoadSection`: after "Try again" by keyboard the focus follows to the placeholder and then to the content, instead
+  of falling to the top of the page.
+- `UiListPager`: keyboard focus stays in the pager when Next reaches the last page (or Previous the first) and when the
+  pager is `disabled` while rows load; it used to fall to the top of the page.
+- `UiFormDialog`: a new `error` is scrolled into view; under a long form, or on a phone, it could appear out of sight.
+
 ## [0.81.0] - 2026-12-26
 
 ### Added

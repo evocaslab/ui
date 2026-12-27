@@ -5,7 +5,7 @@ import { VDialog, VTextField } from "vuetify/components";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { UiAboutDialog, UiAuthCard, UiDetailsDialog, UiFormDialog, useUnsavedGuard, type DetailSection, type UnsavedGuard } from "../src";
-import { axeOptions, cleanup, dialogAxeContext, mountAttached, vuetify } from "./helpers";
+import { axeOptions, cleanup, dialogAxeContext, mountAttached, setProps, vuetify } from "./helpers";
 
 afterEach(() => {
   cleanup();
@@ -20,6 +20,22 @@ beforeEach(() => {
 const global = { plugins: [vuetify()] };
 const q = <T extends HTMLElement>(selector: string): T | null => document.body.querySelector<T>(selector);
 const esc = (): boolean => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+
+describe("UiFormDialog error", () => {
+  it("scrolls a new error into view, since a long form hides it below the fold", async () => {
+    const seen: (string | null)[] = [];
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+      seen.push(this.textContent);
+    };
+    const wrapper = mountAttached(UiFormDialog, { props: { modelValue: true, name: "t-error", title: "Edit", submitLabel: "Save" }, global });
+    await flushPromises();
+    expect(seen).toEqual([]);
+    await setProps(wrapper, { error: "No connection" });
+    await flushPromises();
+    expect(seen).toEqual([expect.stringContaining("No connection")]);
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
+  });
+});
 
 function formHost(props: { busy?: boolean; valid?: boolean; withGuard?: boolean; error?: string } = {}) {
   const submitted = ref(0);
