@@ -33,8 +33,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   clears it first, or submits; an app that wants the old way calls the field's `validate()` on `focusout`.
 - A field with `required` shows "(required)" beside its label (shell text `fieldRequired`, `""` shows none). It is drawn
   by CSS, so the label's text and accessible name are unchanged. __Migration__: add `required` to fields that only a rule
-  makes required, drop an asterisk of your own from the label, and add `fieldRequired` to a complete `ShellText` of your
-  own.
+  makes required, drop an asterisk of your own from the label, and add `fieldRequired`, `selectMissing` and
+  `fileUploaded` to a complete `ShellText` of your own.
 - Filled fields: a label too long for its box wraps and the box grows; it used to be cut with an ellipsis, so at 200 %
   text on a phone its words were lost. Filled `UiMultiSelectField`: the chips sit below the small label, not against it.
 - `UiFileInput` and `formatBytes`: sizes follow the page's language (`<html lang>`): "1,5 кБ" in Ukrainian. English is
@@ -55,8 +55,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `.ui-field-row`: the button beside a field grows with large text, as the field does.
 - `UiFileInput`: a screen reader hears when an upload is done (text `fileUploaded`).
 - `UiSelectField` with `readonly`: Escape and shortcuts work again; only the keys that open or change the list are blocked.
-- `UiActionButton`: keyboard focus is on the button again when its work ends; it used to fall to the top of the page. A
-  long label wraps inside the button instead of running past a narrow screen (`static/site.css` too).
+- `UiActionButton`: keyboard focus is on the button again when its work ends; it used to fall to the top of the page. It
+  stays away after a press elsewhere, and the page does not scroll back. A long label wraps inside the button instead of
+  running past a narrow screen (`static/site.css` too).
 - `UiSelectField`: with an `id` of the app's own, the field had no label (a press on the label did nothing and a screen
   reader read no name) and a form could not focus it on an error.
 - `UiNativeConfirmDialog`: a busy dialog shows a spinner on its confirm button, and after a failed try the focus is on

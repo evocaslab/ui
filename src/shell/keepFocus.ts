@@ -1,4 +1,4 @@
-import { nextTick, ref, watch } from "vue";
+import { nextTick, onScopeDispose, ref, watch } from "vue";
 import type { Ref, WatchSource } from "vue";
 
 const FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]";
@@ -20,25 +20,37 @@ function focusOnce(element: HTMLElement): void {
 
 /**
  * A control that is disabled while work runs loses the focus (the browser drops it to the page). This gives it back to
- * the control of `box` (a button, or a group of them) that had it when `busy` ends, unless the user has moved on. A
- * control that is gone or still disabled then hands it to `fallback`.
+ * the control of `box` (a button, or a group of them) that had it when `busy` ends, unless the user has moved on: the
+ * focus is elsewhere, or a press outside `box` left it on the page. A control that is gone or still disabled then hands
+ * it to `fallback`. The page is never scrolled: the user may be reading further down.
  */
 export function useFocusAfterBusy(box: () => HTMLElement | null | undefined, busy: () => boolean, fallback?: () => HTMLElement | null | undefined): void {
   let held: HTMLElement | null = null;
+  const pressed = (event: Event): void => {
+    if (event.target instanceof Node && box()?.contains(event.target) !== true) held = null;
+  };
+  const stopListening = (): void => {
+    document.removeEventListener("pointerdown", pressed, true);
+  };
+  onScopeDispose(() => {
+    if (typeof document !== "undefined") stopListening();
+  });
   // Before the DOM update: the control still has the focus when the work starts.
   watch(busy, async (now) => {
     const active = document.activeElement;
     if (now) {
       held = active instanceof HTMLElement && box()?.contains(active) === true ? active : null;
+      if (held !== null) document.addEventListener("pointerdown", pressed, true);
       return;
     }
+    stopListening();
     const control = held;
     held = null;
     if (control === null) return;
     await nextTick();
     if (!focusIsLost()) return;
-    control.focus();
-    if (focusIsLost()) fallback?.()?.focus();
+    control.focus({ preventScroll: true });
+    if (focusIsLost()) fallback?.()?.focus({ preventScroll: true });
   });
 }
 
