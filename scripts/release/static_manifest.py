@@ -37,6 +37,7 @@ FILES = (
     "appearance.js",
     "appearance.css",
     "appearance-presets.js",
+    "theme-init.js",
     "prefs.js",
     "prefs.css",
 )
