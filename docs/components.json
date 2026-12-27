@@ -5618,7 +5618,7 @@
     },
     {
       "name": "UiAboutDialog",
-      "purpose": "\"About this app\": a dialog with a title, the build rows of `UiVersionInfo` (`page`, `server`, `api`) and a Close button that has the focus. The app's own part goes in slots: `title` (default: the \"About\" text, e.g. a brand mark), `default` (below the versions: links, licences, a reload notice).",
+      "purpose": "\"About this app\": a dialog with a title, the build rows of `UiVersionInfo` (`page`, `server`, `api`) and a Close button that has the focus. The app's own part goes in slots: `title` (default: the \"About\" text, e.g. a brand mark), `default` (below the versions: links, licences, a reload notice). With a `brand`, `logo` replaces the `logoSrc` image (an inline, animated mark) and `actions` sits beside the panel's buttons.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -5731,6 +5731,7 @@
       ],
       "slots": [
         "title",
+        "logo",
         "actions",
         "default"
       ]
