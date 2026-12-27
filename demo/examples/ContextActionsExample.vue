@@ -21,7 +21,7 @@ const items: RowActionItem[] = [
 
   <!-- A disabled wrapper: no menu and no browser-menu suppression -->
   <UiContextActions :items="items" disabled>
-    <p style="margin: 0; padding: 0.75rem; border: 1px dashed currentColor">Disabled: the browser menu stays.</p>
+    <p data-demo-state="context-disabled" style="margin: 0; padding: 0.75rem; border: 1px dashed currentColor">Disabled: the browser menu stays.</p>
   </UiContextActions>
 
   <!-- Cluster badges: the number only, the sentence is the tooltip and the name -->
@@ -29,6 +29,6 @@ const items: RowActionItem[] = [
     <UiClusterBadge :count="1" />
     <UiClusterBadge :count="7" locale="en" />
     <UiClusterBadge :count="250" />
-    <UiClusterBadge :count="12" disabled />
+    <UiClusterBadge :count="12" disabled data-demo-state="cluster-disabled" />
   </p>
 </template>

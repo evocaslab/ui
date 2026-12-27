@@ -82,6 +82,14 @@ describe("static language picker", () => {
     expect(localStorage.getItem("ui-lang")).toBe("uk");
   });
 
+  it("a stored choice never changes the language of a page whose choice is a real link", () => {
+    localStorage.setItem("ui-lang", "ar");
+    load(`<nav data-ui-lang aria-label="Language"><a href="/ar/" lang="ar" dir="rtl">العربية</a><a href="/en/" lang="en">English</a></nav>`);
+    expect(document.documentElement.lang).toBe("en");
+    expect(document.documentElement.dir).toBe("");
+    expect(document.querySelector("[aria-current=true]")?.getAttribute("lang")).toBe("en");
+  });
+
   it.each([
     ["2 buttons", segmented],
     ["5 options", select(5)],

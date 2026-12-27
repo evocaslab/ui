@@ -24,7 +24,8 @@ requirements:
 a11y:
   pattern: "native date input; the optional calendar follows the APG date picker dialog"
   keyboard: "native segments in the input; in the dialog arrows, PageUp and PageDown (with Shift for a year), Home, End, Enter, Space and Escape"
-consumers: []
+consumers:
+  - UiDateTimeField
 static_twin: none
 alternatives_rejected: []
 sources:

@@ -62,7 +62,7 @@ onBeforeUnmount(() => timers.forEach((timer) => clearInterval(timer)));
   </UiFileInput>
   <!-- drop-anywhere: a file dropped anywhere on the page is added; `dragging` drives an app's own overlay -->
   <p v-if="dragging" role="status">Drop the files anywhere on the page.</p>
-  <div data-demo-state="file-input-disabled">
+  <div data-demo-state="file-input-disabled" style="margin-block: 1rem">
     <UiFileInput label="Attachments (locked)" hint="Disabled: the picker and the zone do nothing." disabled @add="add" />
   </div>
   <div data-demo-state="file-input-busy">

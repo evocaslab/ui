@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref } from "vue";
 
+import { useDialogConfig } from "./dialogs/dialogText";
 import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
 import UiAboutPanel from "./UiAboutPanel.vue";
@@ -35,10 +36,13 @@ defineProps<{
   /** See `UiAboutPanel`: the changelog entries and the key that remembers the last seen version. */
   changelog?: readonly ChangelogEntry[] | undefined;
   appId?: string | undefined;
+  /** Zone of the version dates; without it the viewer's own. */
+  timeZone?: string | undefined;
 }>();
 const emit = defineEmits<{ report: [] }>();
 const open = defineModel<boolean>({ required: true });
 const text = useShellText();
+const { icons } = useDialogConfig();
 const close = ref<{ $el: HTMLElement } | null>(null);
 
 // The HTML `autofocus` attribute is ignored for an element added after page load: focus Close once the dialog is in.
@@ -50,7 +54,7 @@ function focusClose(): void {
 <template>
   <MovableDialog v-model="open" name="about" :expandable="false" max-width="520" @after-enter="focusClose">
     <v-card data-testid="about-dialog">
-      <DialogTitle :icon="icon ?? 'mdi-information-outline'" icon-color="info">
+      <DialogTitle :icon="icon ?? icons.info" icon-color="info">
         <slot name="title">{{ title ?? text.aboutTitle }}</slot>
       </DialogTitle>
       <v-card-text>
@@ -69,11 +73,12 @@ function focusClose(): void {
           :source="source"
           :changelog="changelog"
           :app-id="appId"
+          :time-zone="timeZone"
           @report="emit('report')"
         >
           <template #actions><slot name="actions" /></template>
         </UiAboutPanel>
-        <UiVersionInfo v-else-if="page !== undefined || server !== undefined || api !== undefined" :page="page" :server="server" :api="api" />
+        <UiVersionInfo v-else-if="page !== undefined || server !== undefined || api !== undefined" :page="page" :server="server" :api="api" :time-zone="timeZone" />
         <slot />
       </v-card-text>
       <v-card-actions>

@@ -1,6 +1,6 @@
 // The list toolbar's labelled zones, one shot each (B-261203-saved-views-panel-v2): the page shot of
-// `list-toolbar-parts` clips at 800x560 and shows them together, so a zone that loses its border, title or spacing is
-// caught here on its own. Desktop width, light and dark.
+// `list-toolbar-parts` clips at 800x560 and shows them together, so a zone that loses its box (Order shares the display
+// card and has none of its own), title or spacing is caught here on its own. Desktop width, light and dark.
 import { resolve } from "node:path";
 
 import { expect, test } from "@playwright/test";

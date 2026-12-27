@@ -15,10 +15,14 @@ requirements:
   - id: R3
     text: Reload runs beforeReload and then emits reload; the component never reloads by itself
     test: tests/shell.test.ts
+  - id: R4
+    text: With dismissible it also shows a Later button that emits dismiss and nothing else; without it there is no such button
+    test: tests/shell.test.ts
 a11y:
   pattern: A WAI-ARIA status region with a native button
   keyboard: Tab reaches Reload, Enter or Space presses it
-consumers: []
+consumers:
+  - UiUserMenu
 static_twin: none
 alternatives_rejected:
   - { option: reloading as soon as a new version is seen, reason: "the user should finish what they are doing first" }
@@ -29,3 +33,7 @@ sources:
 
 Use it with useUpdateCheck, passing its updateAvailable, and reload the page on the reload event. Do not use it for data
 that is out of date while the page's code is current (UiStaleTabNotice) or an older server (UiServerOlderNotice).
+
+With a service worker (vite-plugin-pwa, registerType prompt), pass needRefresh from useRegisterSW as available, call
+updateServiceWorker(true) on the reload event, and set needRefresh to false on dismiss; dismissible adds the Later
+button that emits it.

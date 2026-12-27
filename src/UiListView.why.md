@@ -36,7 +36,11 @@ requirements:
 a11y:
   pattern: A focusable named group around a native table with aria-sort, card lists or board lanes, with a modal shortcut dialog
   keyboard: "/ searches, J and K move between rows, Enter opens, X selects, Ctrl or Cmd+A selects the page, Escape closes and clears, ? lists the shortcuts"
-consumers: []
+consumers:
+  - UiAuditLog
+  - UiListToolbar
+  - UiPageList
+  - UiRowActions
 static_twin: none
 alternatives_rejected: []
 sources:

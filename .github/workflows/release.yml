@@ -12,7 +12,28 @@ permissions:
   contents: read
 
 jobs:
+  # A tag is built only from a commit whose full browser suite is green in CI, also one pushed by hand: waits for
+  # check.yml's e2e legs of the tagged commit. A local `just q-e2e-full` record cannot be read here: run
+  # `gh workflow run check.yml --ref <tag>`, then re-run the failed jobs of this run.
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      actions: read # list the check.yml runs and their jobs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false # a release workflow (zizmor cache-poisoning)
+      - run: uv run --script scripts/quality/e2e.py passed --wait 45
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   build:
+    needs: record
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -20,11 +41,11 @@ jobs:
       id-token: write # sign the provenance attestation
       attestations: write
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
           # No dependency cache: a release builds from a clean install (zizmor cache-poisoning).
@@ -59,11 +80,11 @@ jobs:
       contents: read
       id-token: write # npm trusted publishing and provenance
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
           registry-url: https://registry.npmjs.org

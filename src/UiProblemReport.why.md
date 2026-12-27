@@ -33,7 +33,11 @@ requirements:
 a11y:
   pattern: WAI-ARIA modal dialog with a form; the prefilled details are a native disclosure
   keyboard: Focus starts in What happened, Tab reaches the fields, details and buttons, Space ticks a box, Escape closes
-consumers: []
+consumers:
+  - UiAboutPanel
+  - UiErrorPage
+  - UiErrorSnack
+  - demo/examples/ProblemReportExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

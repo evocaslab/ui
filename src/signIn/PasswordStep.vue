@@ -3,6 +3,7 @@ import { computed, reactive, ref } from "vue";
 
 import type { PasskeyEnvironment } from "../credentials/credentials";
 import { getPasskey } from "../credentials/webauthn";
+import { useUiIcons, vuetifyIcon } from "../icons";
 import { fmt } from "../lists/listText";
 import { useShellText } from "../shell/shellText";
 import UiAuthCard from "../UiAuthCard.vue";
@@ -24,6 +25,7 @@ const props = defineProps<{
 const emit = defineEmits<{ password: [result: SignInNext<S>]; signedIn: [done: SignInDone<S>] }>();
 
 const text = useShellText();
+const resolve = useUiIcons();
 const values = reactive<Record<string, string>>({});
 const identifier = ref("");
 const password = ref("");
@@ -60,7 +62,7 @@ function passkey(): void {
 
 <template>
   <UiAuthCard :title="text.signInTitle" :submit-label="text.signInSubmit" :busy="busy" :valid="valid" :error="error" @submit="submit">
-    <v-alert v-if="notice" type="info" variant="tonal" class="mb-4" role="status" data-testid="sign-in-notice">{{ notice }}</v-alert>
+    <v-alert v-if="notice" type="info" :icon="vuetifyIcon(resolve('info'))" variant="tonal" class="mb-4" role="status" data-testid="sign-in-notice">{{ notice }}</v-alert>
     <UiTextField
       v-for="field in fields"
       :key="field.name"

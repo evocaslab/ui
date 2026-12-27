@@ -12,7 +12,8 @@ requirements:
 a11y:
   pattern: A section named by the label prop
   keyboard: None of its own; Tab follows the widgets' content
-consumers: []
+consumers:
+  - demo/examples/ListDashboardExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []

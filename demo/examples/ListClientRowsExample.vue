@@ -51,10 +51,15 @@ const definition = defineList<Shipment>({
 });
 
 // `loading` and `error` are the refs of the page's own fetch: the list shows its skeleton and the error with Retry
-// (`UiListView` emits `retry`). This page holds its rows already, so both stay off.
+// (`UiListView` emits `retry`). This page holds its rows already; the buttons below switch the two on.
 const loading = ref(false);
 const error = ref<unknown>(null);
 const list = useClientList(definition, shipments, { loading, error });
+function fetchState(next: "loaded" | "loading" | "failed"): void {
+  loading.value = next === "loading";
+  // A string is a cause the user may read; any other error shows the generic text.
+  error.value = next === "failed" ? "The shipment service did not answer." : null;
+}
 
 // The same rules without a list, for a summary or a test: the first three Kyiv shipments by due day.
 const nextInKyiv = computed(() =>
@@ -65,8 +70,13 @@ const nextInKyiv = computed(() =>
 <template>
   <div>
     <UiListToolbar :list="list" />
-    <UiListView :list="list" label="Shipments" />
+    <UiListView :list="list" label="Shipments" @retry="fetchState('loaded')" />
     <UiListPaging :list="list" />
     <p>Next in Kyiv: {{ nextInKyiv.join(", ") }}</p>
+    <p style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+      <button type="button" class="ui-btn" data-demo-state="client-rows-loading" @click="fetchState('loading')">Fetch is loading</button>
+      <button type="button" class="ui-btn" data-demo-state="client-rows-error" @click="fetchState('failed')">Fetch failed</button>
+      <button type="button" class="ui-btn" @click="fetchState('loaded')">Fetch answered</button>
+    </p>
   </div>
 </template>

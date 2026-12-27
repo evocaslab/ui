@@ -155,7 +155,7 @@ describe("UiChartFrame", () => {
     await w.setProps({ zoomed: true });
     await button.trigger("keydown", { key: "0" });
     expect(w.emitted("reset")).toHaveLength(1);
-    await button.trigger("keydown", { key: "f", ctrlKey: true });
+    for (const modifier of ["ctrlKey", "altKey", "metaKey"]) await button.trigger("keydown", { key: "f", [modifier]: true });
     expect(w.emitted("update:fit")).toHaveLength(1);
   });
 

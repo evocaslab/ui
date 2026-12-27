@@ -27,7 +27,8 @@ requirements:
 a11y:
   pattern: Labelled group, link or toggle button, chosen by the props
   keyboard: An interactive card takes focus; Enter follows a link, Enter or Space presses a button
-consumers: []
+consumers:
+  - demo/examples/DashboardPartsExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: a `to` prop for router links, reason: "pass the resolved URL as href and handle the click, so no router is needed" }

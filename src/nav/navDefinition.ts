@@ -5,6 +5,8 @@ export interface NavItem {
   id: string;
   label: string;
   to: string;
+  /** A short summary of the page: the link's tooltip (`title`) and, for assistive tech, its description. */
+  description?: string;
   /** An icon key the app understands; `UiNav` hands the entry to its `icon` slot, which draws it. */
   icon?: string;
   /** One level of children (links under an expandable parent). A child has no children of its own. */

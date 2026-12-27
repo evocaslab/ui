@@ -1,0 +1,29 @@
+/* The page styles of demo/static-prefs.html: an external file, so the page needs no inline style. It shows how a page
+   spends the density variables of prefs.css. */
+body {
+  margin: 0;
+  padding: 1rem;
+  font-family: system-ui, sans-serif;
+  line-height: var(--ui-density-line);
+  background: var(--ui-paper, Canvas);
+  color: var(--ui-ink, CanvasText);
+}
+main {
+  max-inline-size: 40rem;
+  margin-inline: auto;
+}
+table {
+  inline-size: 100%;
+  margin-block-start: var(--ui-density-gap);
+  border-collapse: collapse;
+}
+caption {
+  text-align: start;
+  font-weight: 600;
+}
+th,
+td {
+  padding: var(--ui-density-space) 0.5rem;
+  border-block-end: 1px solid var(--ui-border-strong, GrayText);
+  text-align: start;
+}

@@ -12,7 +12,8 @@ requirements:
 a11y:
   pattern: Group of toggle buttons with aria-pressed
   keyboard: Tab to a button; Enter or Space presses it
-consumers: []
+consumers:
+  - demo/examples/ListHelpersExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []

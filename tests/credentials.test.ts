@@ -212,8 +212,11 @@ describe("UiReadinessNotice", () => {
   it("renders nothing for no reasons and a status list otherwise", async () => {
     const w = mountAttached(UiReadinessNotice, { props: { reasons: [] }, global });
     expect(w.find("[data-testid=readiness-notice]").exists()).toBe(false);
+    // The status region is already in the page while empty, so the list that fills it later is announced.
+    const region = w.find("[role=status]").element;
     await settable(w).setProps({ reasons: ["The public address is not set.", "The secrets key is missing."] });
     const notice = w.find("[role=status]");
+    expect(notice.element).toBe(region);
     expect(notice.text()).toContain("Not ready yet");
     expect(notice.findAll("li").map((li) => li.text())).toEqual(["The public address is not set.", "The secrets key is missing."]);
     expect((await axe.run(w.element as HTMLElement, axeOptions)).violations).toEqual([]);
@@ -287,6 +290,16 @@ describe("UiStepUpDialog", () => {
     await nextTick();
     expect(body().querySelector<HTMLInputElement>("[data-testid=step-up-passkey]")!.disabled).toBe(true);
     expect(body().querySelector("[data-testid=step-up-unsupported]")?.textContent).toContain("cannot use passkeys");
+  });
+
+  it("does not preselect a passkey that cannot work, and follows a later change of methods", async () => {
+    const w = open({ methods: ["passkey", "password"], env: { ...good, hasJsonHelpers: false } });
+    await nextTick();
+    expect(body().querySelector<HTMLInputElement>("[data-testid=step-up-password]")?.checked).toBe(true);
+    expect(body().querySelector("input[type=password]")).not.toBeNull();
+    await settable(w).setProps({ methods: ["totp"] });
+    await nextTick();
+    expect(body().querySelector("input[name=otp]")).not.toBeNull();
   });
 
   it("shows an error from the app and offers no choice for one method", async () => {

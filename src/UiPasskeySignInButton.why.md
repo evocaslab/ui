@@ -18,7 +18,9 @@ requirements:
 a11y:
   pattern: Button described by a status line when blocked
   keyboard: Enter or Space activates
-consumers: [a consumer app]
+consumers:
+  - UiPasskeyReason
+  - UiStepUpDialog
 static_twin: none
 alternatives_rejected:
   - { option: hiding the control when unsupported, reason: "the person is left wondering where the option went" }

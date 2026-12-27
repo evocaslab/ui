@@ -15,7 +15,8 @@ requirements:
 a11y:
   pattern: A group of toggle buttons
   keyboard: Tab moves between the chips, Enter or Space toggles one
-consumers: []
+consumers:
+  - demo/examples/DashboardPartsExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: marking the active chip with colour only, reason: "colour alone does not carry the state for everyone" }

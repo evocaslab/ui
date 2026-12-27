@@ -24,7 +24,8 @@ requirements:
 a11y:
   pattern: WAI-ARIA alert
   keyboard: Tab reaches Report (when shown) and Close, Enter or Space presses them
-consumers: []
+consumers:
+  - demo/examples/ErrorSnackExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: a timed message, reason: "it can vanish before a screen reader or a slow reader gets to it" }

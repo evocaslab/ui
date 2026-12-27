@@ -186,6 +186,8 @@ function slotsOf(source: string): string[] {
   const template = source.slice(source.indexOf("<template>"));
   const names = new Set<string>();
   for (const match of template.matchAll(/<slot\b([^>]*)>/g)) {
+    // A bare bound name (`:name="slot"`) only forwards: there is no name to list. A template literal says the shape.
+    if (/:name="[^"`]*"/.test(match[1] ?? "")) continue;
     names.add(/\bname="([^"]+)"/.exec(match[1] ?? "")?.[1] ?? "default");
   }
   return [...names];

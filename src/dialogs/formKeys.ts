@@ -20,12 +20,26 @@ export async function focusFirstError(form: ValidatingForm | undefined | null): 
   const { valid, errors } = await form.validate();
   if (valid !== false) return true;
   const first = errors[0];
-  if (first !== undefined) document.getElementById(String(first.id))?.focus();
+  if (first !== undefined) fieldInError(form, String(first.id))?.focus();
   return false;
 }
 
-/** Focus the first enabled field inside `root` (a form), unless something in it already has the focus. */
+/**
+ * The control a form's error `id` stands for. Vuetify reports a field with a `name` under that name, not its DOM id, so
+ * the name is looked up first, inside the form only (a `VForm` has `$el`).
+ */
+function fieldInError(form: ValidatingForm & { $el?: unknown }, id: string): HTMLElement | null | undefined {
+  const root = form.$el instanceof Element ? form.$el : undefined;
+  const controls = root?.querySelectorAll<HTMLElement>("input:not([type=hidden]), textarea, select") ?? [];
+  return Array.from(controls).find((control) => control.getAttribute("name") === id) ?? document.getElementById(id);
+}
+
+/**
+ * Focus the first enabled field inside `root` (a form), unless something in it already has the focus. A field marked
+ * `data-first-focus` wins over an earlier one (a choice of method above the field to type in).
+ */
 export function focusFirstField(root: HTMLElement | undefined | null): void {
   if (root === undefined || root === null || root.contains(document.activeElement)) return;
-  root.querySelector<HTMLElement>("input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])")?.focus();
+  const marked = root.querySelector<HTMLElement>("input[data-first-focus], [data-first-focus] input");
+  (marked ?? root.querySelector<HTMLElement>("input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled])"))?.focus();
 }

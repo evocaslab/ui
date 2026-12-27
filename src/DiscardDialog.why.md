@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: WAI-ARIA APG modal dialog
   keyboard: Focus starts on Keep editing, Tab moves to Discard, Escape keeps editing
-consumers: ["a consumer app"]
+consumers:
+  - UiFormDialog
 static_twin: none
 alternatives_rejected: []
 sources:

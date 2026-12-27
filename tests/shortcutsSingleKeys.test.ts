@@ -39,6 +39,13 @@ describe("single-key shortcuts (WCAG 2.1.4)", () => {
     input.remove();
   });
 
+  it("a symbol binding that names Shift does not run without it", () => {
+    const shortcuts = createShortcuts({ mac: false });
+    shortcuts.register({ id: "next", keys: "mod+shift+.", label: "Next", run: vi.fn() });
+    expect(shortcuts.handle(new KeyboardEvent("keydown", { key: ".", ctrlKey: true }))).toBe(false);
+    expect(shortcuts.handle(new KeyboardEvent("keydown", { key: ".", ctrlKey: true, shiftKey: true }))).toBe(true);
+  });
+
   it("tells single keys from modified ones and writes aria-keyshortcuts", () => {
     expect(isSingleKey("?", false)).toBe(true);
     expect(isSingleKey("shift+/", false)).toBe(true);

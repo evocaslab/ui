@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: WAI-ARIA tabs (automatic activation) over a group of toggle buttons with a polite live detail line
   keyboard: Left, Right, Home and End move between tabs; Tab leaves for the chips; Enter or Space toggles a chip
-consumers: []
+consumers:
+  - demo/examples/ChipFilterExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: a select that filters, reason: it hides the chips and needs two taps where the tabs need one }

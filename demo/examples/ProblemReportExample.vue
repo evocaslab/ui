@@ -42,9 +42,11 @@ function report(message: string): void {
 </script>
 
 <template>
-  <button v-if="entry" type="button" class="ui-btn" @click="open = true">Report a problem</button>
-  <button type="button" class="ui-btn" @click="snack = 'The order could not be saved.'; toasts.push({ kind: 'error', message: 'The order could not be saved.' })">Cause an error</button>
-  <label><input v-model="failNext" type="checkbox" /> make the next send fail</label>
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem">
+    <button v-if="entry" type="button" class="ui-btn" @click="open = true">Report a problem</button>
+    <button type="button" class="ui-btn" @click="snack = 'The order could not be saved.'; toasts.push({ kind: 'error', message: 'The order could not be saved.' })">Cause an error</button>
+    <label><input v-model="failNext" type="checkbox" /> make the next send fail</label>
+  </div>
   <p>{{ sentText }} Shortcut: Alt+Shift+R.</p>
   <UiProblemReport v-model="open" :source="source" :submit="submit" issue-url="https://github.com/example/orders/issues/new" />
   <UiErrorSnack v-model="snack" reportable @report="report" />

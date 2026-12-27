@@ -27,7 +27,13 @@ requirements:
 a11y:
   pattern: Breadcrumb navigation, one level 1 heading and a disclosure button for help
   keyboard: Tab reaches the crumb links and buttons; Enter follows a link; Enter or Space toggles help
-consumers: []
+consumers:
+  - UiPageDashboard
+  - UiPageDetail
+  - UiPageForm
+  - UiPageList
+  - UiPageSettings
+  - demo/examples/PageHeaderExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: depending on a router for the crumb links, reason: "the library is router-agnostic, so a plain link emits an event and a slot takes the app's link" }

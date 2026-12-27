@@ -2,6 +2,8 @@
 
 import { localeParityProblems } from "../locale/translate";
 
+export { brandContrastProblems } from "./brandContrast";
+
 /**
  * Throw when a locale lacks a key of `defaults`, has a key it does not, or uses other `{placeholders}`; the message
  * lists every problem. In a test: `expectLocaleParity(en, { uk, ru })`.

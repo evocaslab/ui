@@ -2,7 +2,7 @@ import axe from "axe-core";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { defineComponent, h, ref } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
 import { defineList, UiListSkeleton, UiListState, UiListView, UiLogoLoader, useList } from "../src";
@@ -50,6 +50,9 @@ describe("UiLogoLoader", () => {
       slots: { default: '<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" /></svg>' },
     });
     expect(loader.attributes("role")).toBe("status");
+    // Inserted empty, filled after mount, so a screen reader does not skip it.
+    expect(loader.text()).toBe("");
+    await nextTick();
     expect(loader.find(".ui-logo-loader__logo svg").exists()).toBe(true);
     expect(loader.find(".ui-logo-loader__logo").attributes("aria-hidden")).toBe("true");
     expect(loader.text()).toContain("Завантаження");

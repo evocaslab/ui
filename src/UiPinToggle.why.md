@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: A toggle button with aria-pressed, and aria-disabled with a tooltip when it cannot act
   keyboard: Tab reaches it, Enter or Space pins or unpins
-consumers: []
+consumers:
+  - UiSavedViewsMenu
 static_twin: none
 alternatives_rejected:
   - { option: the disabled attribute when full, reason: "a disabled button gets no focus or hover, so its reason could never be read" }

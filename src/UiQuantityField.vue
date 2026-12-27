@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import "./shell/shell.css";
 import { computed, ref, useAttrs, useId, watch } from "vue";
 
 import { fromMilli, parseQuantity, quantityStep } from "./forms/quantity";
@@ -11,7 +12,7 @@ import UiTextField from "./UiTextField.vue";
  * A labelled quantity field: type a decimal with a comma or a dot (`1,5`, `0.25`), or step it with the − and +
  * buttons or the Up and Down keys. The model is integer thousandths (`1500` for `1.5`, so `0.1 + 0.2` stays `0.3`) or
  * `null` when the field is empty ("by eye"). The step is `quantityStep(unit)` whole units: 50 for g and ml, 1 for
- * anything else; it never goes below 0. Text that is not a quantity (letters, a sign, more than three decimals) keeps
+ * anything else; it never goes below 0. A screen reader hears the new value after − or +. Text that is not a quantity (letters, a sign, more than three decimals) keeps
  * the model as it was and shows the invalid-quantity text (shell text `quantityInvalid`) as the field's error; `error` wins
  * over it. `v-model:invalid` is `true` exactly while the typed text is not a quantity (`false` once it parses or is
  * empty, or after a step), so a form can block saving. `separator` sets the decimal mark the step buttons write. Other
@@ -48,6 +49,7 @@ const id = typeof attrs.id === "string" ? attrs.id : generated;
 const checked = useFieldRules<number | null>(model, () => props.rules, {
   id,
   external: () => (given.value.length > 0 ? given.value : problem.value === undefined ? [] : [problem.value]),
+  blocking: () => (problem.value === undefined ? [] : [problem.value]),
   reset: () => {
     shown.value = "";
     model.value = null;
@@ -90,6 +92,13 @@ function step(direction: 1 | -1): void {
   shown.value = fromMilli(next, props.separator);
 }
 
+/** The buttons keep the focus, so the changed input is not read by itself; the arrow keys are pressed inside it. */
+const announced = ref("");
+function press(direction: 1 | -1): void {
+  step(direction);
+  announced.value = `${props.label}: ${shown.value} ${props.unit}`.trim();
+}
+
 function onKey(event: KeyboardEvent): void {
   if (event.key === "ArrowUp" || event.key === "ArrowDown") {
     event.preventDefault();
@@ -115,12 +124,13 @@ function onKey(event: KeyboardEvent): void {
     @keydown="onKey"
   >
     <template #end>
-      <button type="button" class="ui-field__toggle" :aria-label="text.quantityDecrease" :disabled="disabled" @click="step(-1)">
+      <button type="button" class="ui-field__toggle" :aria-label="text.quantityDecrease" :disabled="disabled" @click="press(-1)">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 13H5v-2h14z" /></svg>
       </button>
-      <button type="button" class="ui-field__toggle" :aria-label="text.quantityIncrease" :disabled="disabled" @click="step(1)">
+      <button type="button" class="ui-field__toggle" :aria-label="text.quantityIncrease" :disabled="disabled" @click="press(1)">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z" /></svg>
       </button>
+      <span class="ui-sr" role="status">{{ announced }}</span>
     </template>
   </UiTextField>
 </template>

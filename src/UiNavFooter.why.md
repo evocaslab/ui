@@ -27,7 +27,8 @@ requirements:
 a11y:
   pattern: Buttons with accessible names; a disclosure with a radio group for the menu mode
   keyboard: Tab reaches each control; Escape closes the mode chooser
-consumers: []
+consumers:
+  - UiAppShell
 static_twin: none
 alternatives_rejected:
   - { option: the full build stamp as menu text, reason: "it would wrap in a narrow menu, so it goes to the tooltip and the About dialog" }

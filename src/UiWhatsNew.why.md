@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: A labelled section with headings per version and group, lists and a native button
   keyboard: Tab reaches the dismiss button, Enter or Space presses it
-consumers: []
+consumers:
+  - demo/examples/VersionExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

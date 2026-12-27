@@ -18,7 +18,10 @@ requirements:
 a11y:
   pattern: Group or form labelled by its heading, with a status region and an alert for errors
   keyboard: Tab through the fields; Enter in an explicit card submits
-consumers: []
+consumers:
+  - UiChangePasswordForm
+  - UiPageSettings
+  - UiSecurityPanel
 static_twin: none
 alternatives_rejected:
   - { option: a card with both autosave and a Save button, reason: "the user could not tell whether a change was already kept" }

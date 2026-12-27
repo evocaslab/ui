@@ -21,7 +21,9 @@ requirements:
 a11y:
   pattern: Busy region with inert content and a status message
   keyboard: Content under the cover cannot take focus
-consumers: ["a consumer app"]
+consumers:
+  - demo/examples/BusyExample.vue
+  - demo/examples/DashboardPartsExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []

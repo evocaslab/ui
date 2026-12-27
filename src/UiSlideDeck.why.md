@@ -21,14 +21,16 @@ requirements:
     test: tests/slideDeck.test.ts
   - id: R5
     text: The drag follows the pointer, resists at the ends, and a short slow drag springs back
-    test: tests/swipeTracker.test.ts
+    test: tests/slideDeck.test.ts
   - id: R6
     text: L, [ and ] emit language and group, F toggles full screen, ? opens a key help and Escape closes it
     test: tests/slideDeck.test.ts
 a11y:
   pattern: WAI-ARIA APG carousel (region with aria-roledescription, slide groups, polite live region)
   keyboard: Tab reaches the deck, arrows, Space, Page Up and Down, Home, End and 1 to 9 move; dots and buttons are real buttons
-consumers: []
+consumers:
+  - UiHotkeyHelp
+  - demo/examples/SlideDeckExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: a third-party carousel library, reason: it brings its own styles and rarely the roles and the keys }

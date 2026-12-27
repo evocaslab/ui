@@ -46,6 +46,12 @@ export interface ChartOptions {
   legend?: "svg" | "none";
   /** Prefix of the ids inside the SVG: unique per chart on a page. */
   idPrefix?: string;
+  /**
+   * How a mark gets its series colour: `style` (default) writes `style="fill:var(--ui-chart-N, …)"`; `class` writes
+   * `class="ui-chart-fill-N"` / `ui-chart-stroke-N` (N = 1 to 8, cycling) and leaves the colour to chart.css, so a page
+   * with a strict CSP needs no `style-src-attr 'unsafe-inline'`.
+   */
+  colours?: "style" | "class";
 }
 
 /** A mark the keyboard can focus: its pixel position in the SVG and the text a screen reader or tooltip shows. */
@@ -203,7 +209,8 @@ function keepEvery(items: number[], room: number, each: number): number[] {
 }
 
 function toNumber(value: string | number | null, time: boolean): number | null {
-  if (value === null) return null;
+  // A blank cell is no value: `Number("")` would make it a zero.
+  if (value === null || (typeof value === "string" && value.trim() === "")) return null;
   const n = typeof value === "number" || !time ? Number(value) : Date.parse(value);
   return Number.isFinite(n) ? n : null;
 }
@@ -227,6 +234,12 @@ function tokenOf(index: number): string {
 /** The CSS colour of series `index`: its token with a fallback. */
 export function seriesColour(index: number): string {
   return `var(${tokenOf(index)}, ${PALETTE[index % PALETTE.length] ?? "#0072b2"})`;
+}
+
+/** The attribute that paints a mark in series `index`: an inline style, or a class when `classes` is set. */
+function paint(property: "fill" | "stroke", index: number, classes: boolean): string {
+  if (classes) return ` class="ui-chart-${property}-${String((index % PALETTE.length) + 1)}"`;
+  return ` style="${property}:${seriesColour(index)}"`;
 }
 
 interface MarkerAt {
@@ -295,6 +308,16 @@ interface Model extends Collected {
   yScale: NumericScale;
   /** The data of visible series inside the x range. */
   visible: Datum[];
+  /** Colour marks by class (`colours: "class"`) instead of an inline style. */
+  classes: boolean;
+}
+
+/** The smallest step between two x values: the room one bar, or one group, has on a number or time axis. */
+function barStep(data: readonly Datum[], time: boolean): number {
+  const xs = [...new Set(data.map((d) => d.x))].sort((a, b) => a - b);
+  const steps = xs.slice(1).map((x, i) => x - (xs[i] ?? x));
+  const alone = time ? DAY : 1;
+  return steps.length > 0 ? Math.min(...steps) : alone;
 }
 
 function xScaleOf(model: Collected, spec: ChartSpec, options: ChartOptions): { domain?: [number, number]; scale?: NumericScale } {
@@ -302,9 +325,13 @@ function xScaleOf(model: Collected, spec: ChartSpec, options: ChartOptions): { d
   if (xType === "category" || model.data.length === 0) return {};
   const xs = model.data.map((d) => d.x);
   const domain: [number, number] = [spec.x.min ?? Math.min(...xs), spec.x.max ?? Math.max(...xs)];
-  const [lo, hi] = options.xRange ?? domain;
-  if (xType === "time") return { domain, scale: timeScale(lo, hi) };
   const zoomed = options.xRange !== undefined;
+  // Bars need half a step of room at each end, or the first and the last are cut off.
+  const pad = spec.kind === "bar" || spec.kind === "grouped-bar" ? barStep(model.data, xType === "time") / 2 : 0;
+  const [from, to] = options.xRange ?? domain;
+  const lo = from <= domain[0] ? from - pad : from;
+  const hi = to >= domain[1] ? to + pad : to;
+  if (xType === "time") return { domain, scale: timeScale(lo, hi) };
   return { domain, scale: niceScale(lo, hi, { lo: zoomed || spec.x.min !== undefined, hi: zoomed || spec.x.max !== undefined }) };
 }
 
@@ -324,7 +351,7 @@ function buildModel(spec: ChartSpec, rows: readonly ChartRow[], options: ChartOp
   if (isBar && spec.y.min === undefined) yLo = Math.min(yLo, 0);
   if (isBar && spec.y.max === undefined) yHi = Math.max(yHi, 0);
   const yScale = niceScale(yLo, yHi, { lo: spec.y.min !== undefined, hi: spec.y.max !== undefined });
-  return { ...collected, spec, xType, categorical: xType === "category", isBar, hidden, xDomain: domain, xScale: scale, yScale, visible };
+  return { ...collected, spec, xType, categorical: xType === "category", isBar, hidden, xDomain: domain, xScale: scale, yScale, visible, classes: options.colours === "class" };
 }
 
 interface Layout {
@@ -410,11 +437,11 @@ function drawLegend(m: Model, l: Layout): string[] {
     const gx = l.left - 8 + item.x;
     const dash = DASHES[i % 4] ?? "";
     let swatch: string;
-    if (m.isBar) swatch = `<rect x="${r2(gx)}" y="${r2(cy - 5)}" width="14" height="10" style="fill:${seriesColour(i)}"/>`;
+    if (m.isBar) swatch = `<rect x="${r2(gx)}" y="${r2(cy - 5)}" width="14" height="10"${paint("fill", i, m.classes)}/>`;
     else if (m.spec.kind === "line") {
       const dashAttr = dash === "" ? "" : ` stroke-dasharray="${dash}"`;
-      swatch = `<line x1="${r2(gx)}" x2="${r2(gx + 16)}" y1="${r2(cy)}" y2="${r2(cy)}" stroke-width="2" style="stroke:${seriesColour(i)}"${dashAttr}/>`;
-    } else swatch = marker({ shape: i, cx: gx + 8, cy, r: 4 }, ` style="fill:${seriesColour(i)}"`);
+      swatch = `<line x1="${r2(gx)}" x2="${r2(gx + 16)}" y1="${r2(cy)}" y2="${r2(cy)}" stroke-width="2"${paint("stroke", i, m.classes)}${dashAttr}/>`;
+    } else swatch = marker({ shape: i, cx: gx + 8, cy, r: 4 }, paint("fill", i, m.classes));
     const off = m.hidden.has(item.name) ? ' opacity="0.4"' : "";
     out.push(`<g data-series="${esc(item.name)}"${off}>${swatch}<text x="${r2(gx + 22)}" y="${r2(cy + 4)}">${esc(item.name)}</text></g>`);
   }
@@ -475,17 +502,20 @@ function readout(m: Model, l: Layout, d: Datum): string {
 function drawBars(m: Model, l: Layout): { out: string[]; points: ChartPoint[] } {
   const out: string[] = [];
   const points: ChartPoint[] = [];
-  const band = l.plotW / Math.max(m.categories.length, 1);
+  // A category axis has one band per name; a number or time axis places each bar at its value.
+  const scale = m.xScale;
+  const band =
+    scale === undefined ? l.plotW / Math.max(m.categories.length, 1) : (barStep(m.data, m.xType === "time") / (scale.hi - scale.lo)) * l.plotW;
   const group = band * 0.8;
   const each = group / m.seriesNames.length;
   const zero = l.py(Math.min(Math.max(0, m.yScale.lo), m.yScale.hi));
   for (const d of m.visible) {
     const name = m.seriesNames[d.series] ?? "";
-    const x0 = l.left + d.x * band + (band - group) / 2 + d.series * each;
+    const x0 = (scale === undefined ? l.left + d.x * band + (band - group) / 2 : l.px(d.x) - group / 2) + d.series * each;
     const y1 = l.py(d.y);
     const barY = Math.min(y1, zero);
     out.push(
-      `<rect data-series="${esc(name)}" x="${r2(x0)}" y="${r2(barY)}" width="${r2(Math.max(each - 1, 1))}" height="${r2(Math.abs(zero - y1))}" style="fill:${seriesColour(d.series)}"/>`,
+      `<rect data-series="${esc(name)}" x="${r2(x0)}" y="${r2(barY)}" width="${r2(Math.max(each - 1, 1))}" height="${r2(Math.abs(zero - y1))}"${paint("fill", d.series, m.classes)}/>`,
     );
     points.push({ series: name, row: d.row, px: x0 + each / 2, py: barY, label: readout(m, l, d) });
   }
@@ -503,13 +533,13 @@ function drawPoints(m: Model, l: Layout): { out: string[]; points: ChartPoint[] 
       const path = mine.map((d, k) => `${k === 0 ? "M" : "L"}${r2(l.px(d.x))} ${r2(l.py(d.y))}`).join("");
       const dash = DASHES[i % 4] ?? "";
       const dashAttr = dash === "" ? "" : ` stroke-dasharray="${dash}"`;
-      out.push(`<path data-series="${esc(name)}" d="${path}" fill="none" stroke-width="2" stroke-linejoin="round"${dashAttr} style="stroke:${seriesColour(i)}"/>`);
+      out.push(`<path data-series="${esc(name)}" d="${path}" fill="none" stroke-width="2" stroke-linejoin="round"${dashAttr}${paint("stroke", i, m.classes)}/>`);
     });
   }
   for (const d of sorted) {
     const name = m.seriesNames[d.series] ?? "";
     const at = { shape: d.series, cx: l.px(d.x), cy: l.py(d.y), r: m.spec.kind === "line" ? 3 : 4 };
-    out.push(marker(at, ` data-series="${esc(name)}" style="fill:${seriesColour(d.series)}"`));
+    out.push(marker(at, ` data-series="${esc(name)}"${paint("fill", d.series, m.classes)}`));
     points.push({ series: name, row: d.row, px: at.cx, py: at.cy, label: readout(m, l, d) });
   }
   return { out, points };

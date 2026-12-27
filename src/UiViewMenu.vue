@@ -2,6 +2,7 @@
 import "./lists/lists.css";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
+import { columnLabel } from "./lists/listDefinition";
 import { isNamedSort } from "./lists/listQuery";
 import { fmt, useListText } from "./lists/listText";
 import { layoutOptions, type ListLayout, type ListLayoutOption } from "./lists/listLayouts";
@@ -79,7 +80,7 @@ const sortHelp = computed(() => {
   const key = props.list.query.sort?.key;
   if (key === undefined) return undefined;
   const choice = namedSorts.value.find((named) => named.key === key) ?? sortFields.value.find((column) => column.key === key);
-  return choice?.help === undefined || choice.help === "" ? undefined : { label: choice.label, help: choice.help };
+  return choice?.help === undefined || choice.help === "" ? undefined : { label: columnLabel(choice), help: choice.help };
 });
 const showRowHeight = computed(() => allows("rowHeight", isTable.value) && props.list.definition.table?.rowHeights === true);
 const showPins = computed(() => props.list.definition.table?.sticky === true);
@@ -218,13 +219,13 @@ function setWidth(key: string, event: Event): void {
         </select>
         <select v-if="showGroup" class="ui-list__btn" data-group-by :aria-label="text.groupBy" :title="text.groupBy" :value="list.query.group ?? ''" @change="setGroup">
           <option value="">{{ text.groupBy }}: {{ text.groupNone }}</option>
-          <option v-for="column in groupFields" :key="column.key" :value="column.key">{{ text.groupBy }}: {{ column.label }}</option>
+          <option v-for="column in groupFields" :key="column.key" :value="column.key">{{ text.groupBy }}: {{ columnLabel(column) }}</option>
         </select>
         <span v-if="showSort" class="ui-viewmenu__sort" data-sort-menu>
           <select class="ui-list__btn" :aria-label="text.sortBy" :value="list.query.sort?.key ?? ''" @change="sortField">
             <option value="">{{ text.sortBy }}</option>
             <option v-for="named in namedSorts" :key="named.key" :value="named.key" data-named-sort>{{ named.label }}</option>
-            <option v-for="column in sortFields" :key="column.key" :value="column.key">{{ column.label }}</option>
+            <option v-for="column in sortFields" :key="column.key" :value="column.key">{{ columnLabel(column) }}</option>
           </select>
           <button
             v-if="list.query.sort !== null && !sortIsNamed"
@@ -245,7 +246,7 @@ function setWidth(key: string, event: Event): void {
             <div v-for="(column, at) in hideable" :key="column.key" class="ui-viewmenu__column">
               <label>
                 <input type="checkbox" :checked="!list.prefs.hidden.includes(column.key)" @change="toggleColumn(column.key)" />
-                {{ column.label }}
+                {{ columnLabel(column) }}
               </label>
               <input
                 type="number"
@@ -257,14 +258,14 @@ function setWidth(key: string, event: Event): void {
                 step="10"
                 placeholder="auto"
                 :value="list.prefs.widths[column.key] ?? ''"
-                :aria-label="fmt(text.columnWidth, { n: column.label })"
+                :aria-label="fmt(text.columnWidth, { n: columnLabel(column) })"
                 @change="setWidth(column.key, $event)"
               />
               <select
                 v-if="showPins"
                 class="ui-list__btn"
                 data-column-pin
-                :aria-label="fmt(text.pinColumn, { n: column.label })"
+                :aria-label="fmt(text.pinColumn, { n: columnLabel(column) })"
                 :value="list.pinOf(column.key)"
                 @change="setPin(column.key, $event)"
               >
@@ -275,8 +276,8 @@ function setWidth(key: string, event: Event): void {
                 class="ui-list__btn"
                 data-column-up
                 :disabled="at === 0"
-                :aria-label="fmt(text.moveColumnUp, { n: column.label })"
-                :title="fmt(text.moveColumnUp, { n: column.label })"
+                :aria-label="fmt(text.moveColumnUp, { n: columnLabel(column) })"
+                :title="fmt(text.moveColumnUp, { n: columnLabel(column) })"
                 @click="move(column.key, -1)"
               >
                 ↑
@@ -286,8 +287,8 @@ function setWidth(key: string, event: Event): void {
                 class="ui-list__btn"
                 data-column-down
                 :disabled="at === hideable.length - 1"
-                :aria-label="fmt(text.moveColumnDown, { n: column.label })"
-                :title="fmt(text.moveColumnDown, { n: column.label })"
+                :aria-label="fmt(text.moveColumnDown, { n: columnLabel(column) })"
+                :title="fmt(text.moveColumnDown, { n: columnLabel(column) })"
                 @click="move(column.key, 1)"
               >
                 ↓

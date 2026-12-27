@@ -30,7 +30,9 @@ requirements:
 a11y:
   pattern: A non-modal dialog opened by a button, with a native progress bar, a native details menu and a status region
   keyboard: Enter or Space opens the dialog; Tab moves through its actions; Escape inside it closes it
-consumers: []
+consumers:
+  - UiListToolbar
+  - demo/examples/ListExportExample.vue
 static_twin: none
 alternatives_rejected: []
 sources:

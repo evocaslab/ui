@@ -14,7 +14,7 @@ const shown = ref(3);
 </script>
 
 <template>
-  <p>
+  <p style="display: flex; flex-wrap: wrap; gap: 0.5rem">
     <button type="button" class="ui-btn" @click="((pending = true), (error = ''))">Pending</button>
     <button type="button" class="ui-btn" @click="((pending = false), (error = 'The server did not answer.'))">Error</button>
     <button type="button" class="ui-btn" @click="((pending = false), (error = ''))">Loaded</button>

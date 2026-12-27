@@ -6,6 +6,12 @@ why: >-
   A notice that must stay on the page needs one place for its tone, announcement, action and dismissal, so that it is
   read out when it appears late and stays gone once the person dismissed it.
 requirements:
+  - id: R7
+    text: Each tone draws its decorative icon, which `icon` swaps and `none` drops
+    test: tests/banner.test.ts
+  - id: R8
+    text: With retry it has a button that emits retry
+    test: tests/banner.test.ts
   - id: R1
     text: It shows the text, an optional title and the action slot
     test: tests/banner.test.ts
@@ -27,7 +33,9 @@ requirements:
 a11y:
   pattern: A WAI-ARIA status region for info and an alert region for warning and error
   keyboard: Tab reaches the action and the Dismiss button, Enter or Space presses them
-consumers: []
+consumers:
+  - UiSecondFactorBanner
+  - demo/examples/BannerExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: inserting the live region together with the banner, reason: "some screen readers skip a region inserted with its text" }

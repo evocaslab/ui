@@ -13,7 +13,6 @@ import { expect, test } from "@playwright/test";
 
 import { pages } from "../demo/registry";
 import { guides } from "../demo/site";
-import { expectBaselineFont } from "./baseline-font";
 import { openStyled, switchToDark } from "./styled";
 
 // A failing run keeps its trace next to the diff image: "dark › user-menu" once differed by 5 % under gate load and
@@ -90,9 +89,9 @@ for (const variant of variants) {
       // Not the field in the button row: it has its own box check (field-button-row.spec.ts).
       const filled = page.locator(".ui-field--filled:not(.ui-field-row *)");
       await expect(filled).toHaveCount(3);
+      // The clip is measured in the pinned font: `stylePath` alone applies only during the shot.
+      await page.addStyleTag({ path: fontPin });
       await page.evaluate(() => document.fonts.ready);
-      // The clip is measured in the page's own font (`stylePath` applies only during the shot), so that font matters too.
-      await expectBaselineFont(page);
       const first = await filled.first().boundingBox();
       const last = await filled.last().boundingBox();
       if (first === null || last === null) throw new Error("filled fields not laid out");
@@ -104,6 +103,27 @@ for (const variant of variants) {
         stylePath: fontPin,
       });
     });
+
+    if (variant.name !== "uk") {
+      // The whole brand kit page, not only its first screen, on a desktop and a phone.
+      for (const screen of [{ name: "desktop", width: 1280, height: 800 }, { name: "phone", width: 390, height: 844 }] as const) {
+        test(`brand-kits whole page, ${screen.name}, matches the baseline`, async ({ page }) => {
+          await page.clock.install({ time: NOW });
+          await page.setViewportSize({ width: screen.width, height: screen.height });
+          await openStyled(page, "/#/brand-kits");
+          if (variant.name === "dark") await switchToDark(page);
+          await page.waitForLoadState("networkidle");
+          await page.evaluate(() => document.fonts.ready);
+          await expect(page).toHaveScreenshot(`brand-kits-${screen.name}-${variant.name}.png`, {
+            fullPage: true,
+            animations: "disabled",
+            caret: "hide",
+            maxDiffPixelRatio: 0.01,
+            stylePath: fontPin,
+          });
+        });
+      }
+    }
 
     if (variant.name === "uk") {
       // Ukrainian labels of about 35 characters on every title and action (`LongLabelDialogsExample.vue`).

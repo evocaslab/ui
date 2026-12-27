@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { UiAccordion, UiCollapsible, useDisclosure } from "../src";
+import { UiAccordion, UiCollapsible, UiCollapsibleGroup, useDisclosure } from "../src";
 
 let wrapper: ReturnType<typeof mount> | undefined;
 
@@ -21,7 +21,17 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-function mountIn(component: object, options: Record<string, unknown> = {}) {
+it("rounds the trigger no more than a control, so its text and chevron never meet a pill's ends", () => {
+  const trigger = /\.ui-collapsible \.ui-collapsible__trigger \{[^}]*\}/u.exec(css)?.[0] ?? "";
+  expect(trigger).toContain("border-radius: min(var(--ui-chip-radius, 0px), var(--ui-control-radius, 0.5rem));");
+});
+
+it("leaves room for the focus ring of a full-width control, only while open", () => {
+  expect(css).toMatch(/\.ui-collapsible--open > \.ui-collapsible__region > \.ui-collapsible__clip \{\s*overflow-clip-margin: 6px;/u);
+  expect(css.match(/overflow-clip-margin/gu)).toHaveLength(1);
+});
+
+function mountIn(component: object,options: Record<string, unknown> = {}) {
   const host = document.createElement("div");
   document.body.append(host);
   wrapper = mount(component, { attachTo: host, ...options });
@@ -221,6 +231,27 @@ describe("UiAccordion", () => {
     await b?.trigger("click");
     expect(b?.attributes("aria-expanded")).toBe("false");
     expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
+  });
+});
+
+describe("UiCollapsibleGroup", () => {
+  it("lets several sections stay open and adds no role or name", async () => {
+    const w = mountIn(UiCollapsibleGroup, {
+      slots: { default: () => ["A", "B"].map((title) => h(UiCollapsible, null, { title: () => title, default: () => "body" })) },
+    });
+    for (const button of w.findAll("button")) await button.trigger("click");
+    expect(w.findAll("button").map((button) => button.attributes("aria-expanded"))).toEqual(["true", "true"]);
+    expect(w.get(".ui-collapsible-group").element.getAttributeNames()).toEqual(["class"]);
+    expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
+  });
+});
+
+describe("the row's states", () => {
+  it("has an open, a hover and a pressed ground, in that order, and a line beside a plain body", () => {
+    const at = ['[aria-expanded="true"] {', ":hover {", ":active { background"].map((state) => css.indexOf(`.ui-collapsible .ui-collapsible__trigger${state}`));
+    expect(at.every((index) => index > 0)).toBe(true);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(css).toMatch(/\.ui-collapsible--plain > [^{]*\.ui-collapsible__body \{[^}]*border-inline-start: 2px solid/u);
   });
 });
 

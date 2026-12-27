@@ -1,0 +1,106 @@
+/* Display preferences (prefs.js, docs/static-layer.md): density variables, reduced motion and the "Display" control.
+   Tokens fall back to system colours. A page spends the --ui-density-* variables in its own rules. */
+:root {
+  --ui-density-space: 0.75rem;
+  --ui-density-gap: 1rem;
+  --ui-density-line: 1.5;
+}
+:root[data-density="compact"] {
+  --ui-density-space: 0.375rem;
+  --ui-density-gap: 0.5rem;
+  --ui-density-line: 1.35;
+}
+:root[data-density="comfortable"] {
+  --ui-density-space: 1.125rem;
+  --ui-density-gap: 1.5rem;
+  --ui-density-line: 1.65;
+}
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] *::before,
+:root[data-motion="reduce"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+/* "system", and a page whose script did not run. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) *,
+  :root:not([data-motion="full"]) *::before,
+  :root:not([data-motion="full"]) *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+ui-display {
+  display: block;
+}
+/* Nothing to choose without script: prefs.js puts data-motion on the root. */
+:root:not([data-motion]) ui-display {
+  display: none;
+}
+ui-display > button {
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--ui-border-strong, GrayText);
+  border-radius: var(--ui-control-radius, 0.5rem);
+  cursor: pointer;
+}
+/* A native popover: the browser opens it in the middle of the screen, closes it on Escape or an outside click and gives
+   the focus back. It never gets wider or taller than the screen. */
+ui-display [popover] {
+  box-sizing: border-box;
+  inline-size: min(22rem, calc(100vw - 2rem));
+  max-block-size: calc(100vh - 2rem);
+  overflow: auto;
+  padding: var(--ui-density-space);
+  border: 1px solid var(--ui-border-strong, GrayText);
+  border-radius: var(--ui-control-radius, 0.5rem);
+  background: var(--ui-surface, Canvas);
+  color: var(--ui-ink, CanvasText);
+}
+ui-display [popover]:popover-open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ui-density-gap);
+}
+ui-display fieldset[data-pref] {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+ui-display fieldset[data-pref] legend {
+  padding: 0;
+  font-weight: 600;
+}
+ui-display fieldset[data-pref] label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  cursor: pointer;
+}
+ui-display input[type="radio"] {
+  accent-color: var(--ui-primary, auto);
+}
+ui-display button:focus-visible,
+ui-display fieldset[data-pref] input:focus-visible {
+  outline: 2px solid var(--ui-primary, Highlight);
+  outline-offset: 2px;
+}
+@media print {
+  ui-display {
+    display: none;
+  }
+}

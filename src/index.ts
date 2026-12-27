@@ -2,6 +2,7 @@
 // Anything not exported here is private and may change in a minor release.
 export { default as UiCollapsible } from "./UiCollapsible.vue";
 export { default as UiAccordion } from "./UiAccordion.vue";
+export { default as UiCollapsibleGroup } from "./UiCollapsibleGroup.vue";
 export { DEFAULT_DISCLOSURE_PREFIX, useDisclosure } from "./useDisclosure";
 export type { Disclosure, DisclosureOptions } from "./useDisclosure";
 export { default as RouteAnnouncer } from "./RouteAnnouncer.vue";
@@ -28,6 +29,11 @@ export type { Busy, BusyOptions, BusyRouter } from "./shell/busy";
 export { dialogFrameKey, useDialogFrame, clampOffset } from "./dialogs/movableDialog";
 export type { DialogFrame } from "./dialogs/movableDialog";
 export { uiDialogConfigKey } from "./dialogs/dialogText";
+export { brandKit, uiBrandKitKey } from "./brandKit";
+export type { UiBrandKit } from "./brandKit";
+export { UI_ICONS, uiIconsKey, useUiIcons } from "./icons";
+export { brandVuetifyThemes, type BrandTokens, type BrandVuetifyTheme } from "./brandVuetify";
+export type { UiIconMap, UiIconName } from "./icons";
 export type { DialogConfig, DialogIcons, DialogText } from "./dialogs/dialogText";
 export { defineList, NONE_VALUE } from "./lists/listDefinition";
 export type {
@@ -156,12 +162,14 @@ export type { ShellBand, ShellBands } from "./shell/useBand";
 export { default as UiBrand } from "./UiBrand.vue";
 export { default as UiVersionInfo } from "./UiVersionInfo.vue";
 export { default as UiUserMenu } from "./UiUserMenu.vue";
-export type { UserAccess } from "./shell/userAccess";
+export type { UserAccess, UserMenuGroup, UserMenuLink } from "./shell/userAccess";
 export { default as UiTextField } from "./UiTextField.vue";
 export { default as UiQuantityField } from "./UiQuantityField.vue";
 export { default as UiNumberField } from "./UiNumberField.vue";
 export { default as UiPasswordField } from "./UiPasswordField.vue";
 export { default as UiSelectField } from "./UiSelectField.vue";
+export { default as UiCheckboxField } from "./UiCheckboxField.vue";
+export { default as UiComboboxField } from "./UiComboboxField.vue";
 export { default as UiMultiSelectField } from "./UiMultiSelectField.vue";
 export { useFieldRules } from "./forms/useFieldRules";
 export type { UiFieldRule, UiFieldRules, UseFieldRulesOptions } from "./forms/useFieldRules";
@@ -178,12 +186,14 @@ export type { Command, Shortcut, ShortcutRegistry } from "./shell/shortcuts";
 export { builtinCommands } from "./shell/builtinCommands";
 export type { BuiltinCommandsOptions } from "./shell/builtinCommands";
 export { createCommands, createRecents, sharedCommands, useCommandPaletteKeys, useCommands } from "./shell/commands";
-export type { CommandRecents, CommandRegistry, PaletteCommand, RecentsOptions } from "./shell/commands";
+export type { CommandProvider, CommandRecents, CommandRegistry, PaletteCommand, RecentsOptions } from "./shell/commands";
 export { default as UiUpdatePrompt } from "./UiUpdatePrompt.vue";
 export { default as UiWhatsNew } from "./UiWhatsNew.vue";
 export { default as UiBanner } from "./UiBanner.vue";
 export { default as UiStaleTabNotice } from "./UiStaleTabNotice.vue";
 export { compareVersions, parseChangelog, useUpdateCheck, useWhatsNew, versionsDiffer, versionsSince } from "./shell/version";
+export { isStaleChunkError, reloadOnStaleRoute } from "./shell/reloadStaleRoute";
+export type { ReloadStaleRouteOptions, StaleRouteRouter } from "./shell/reloadStaleRoute";
 export { focusFirstError, focusFirstField, isSubmitShortcut } from "./dialogs/formKeys";
 export type { ValidatingForm } from "./dialogs/formKeys";
 export type {
@@ -219,12 +229,14 @@ export { DEFAULT_PAGE_TEXT, uiPageConfigKey, usePageText } from "./pages/pageTex
 export type { PageConfig, PageText } from "./pages/pageText";
 export { PAGE_TEXT_UK } from "./pages/pageTextUk";
 export { currentPageTitle, formatPageTitle, isHelpClosed, rememberHelpClosed, usePageTitle } from "./pages/pageHeader";
-export type { PageCrumb, PageDetailStatus, PageHeaderProps, PageHelp, PageSection, PageStatus, PageTitleExtras, PageTitleOptions, PageTitlePart } from "./pages/pageHeader";
+export type { PageAction, PageCrumb, PageDetailStatus, PageHeaderProps, PageHelp, PageSection, PageStatus, PageTitleExtras, PageTitleOptions, PageTitlePart } from "./pages/pageHeader";
 export { default as UiPageHeader } from "./UiPageHeader.vue";
 export { default as UiPageList } from "./UiPageList.vue";
 export { default as UiPageDetail } from "./UiPageDetail.vue";
 export { default as UiPageForm } from "./UiPageForm.vue";
 export { default as UiPageDashboard } from "./UiPageDashboard.vue";
+export { default as UiPageReading } from "./UiPageReading.vue";
+export { default as UiPageBlock } from "./UiPageBlock.vue";
 export { default as UiPageSettings } from "./UiPageSettings.vue";
 export { default as UiSettingsCard } from "./UiSettingsCard.vue";
 export {
@@ -243,10 +255,47 @@ export { DEFAULT_THEME_TEXT, uiThemeConfigKey, useThemeText } from "./theme/them
 export type { ThemeConfig, ThemeText } from "./theme/themeText";
 export { default as UiThemeSwitch } from "./UiThemeSwitch.vue";
 export { default as UiThemePanel } from "./UiThemePanel.vue";
-export { checkContrast, contrastRatio, nearestPassing } from "./theme/themeColors";
+export { default as UiAppearancePanel } from "./UiAppearancePanel.vue";
+export {
+  appearanceInitScript,
+  applyAppearance,
+  DEFAULT_APPEARANCE,
+  prefersNativeContextMenu,
+  readAppearance,
+  UI_FONT_SIZES,
+  UI_FONTS,
+  watchStoredAppearance,
+  writeAppearance,
+} from "./theme/appearanceState";
+export type { AppearanceValue, UiFont } from "./theme/appearanceState";
+export { APPEARANCE_TEXT } from "./theme/appearanceText";
+export type { AppearanceText } from "./theme/appearanceText";
+export { AAA_TEXT, checkContrast, contrastRatio, nearestPassing } from "./theme/themeColors";
 export type { ContrastCheck } from "./theme/themeColors";
-export { applyStoredPanelValue, DEFAULT_THEME_PANEL_KEY, defaultValue as themePanelDefaultValue, themePanelInitScript } from "./theme/themePanelState";
-export type { ThemeColors, ThemePanelDefaults, ThemePanelValue } from "./theme/themePanelState";
+export {
+  applyStoredPanelValue,
+  DEFAULT_THEME_PANEL_KEY,
+  defaultValue as themePanelDefaultValue,
+  exportPanelValue,
+  importPanelValue,
+  readExtensionPanelValue,
+  watchStoredPanelValue,
+  writeExtensionPanelValue,
+  isThemeContrast,
+  LEGACY_THEME_PANEL_KEY,
+  resolveContrast,
+  systemPrefersMoreContrast,
+  THEME_CONTRASTS,
+  themePanelInitScript,
+} from "./theme/themePanelState";
+export type { ExportedTheme, ExtensionStorageArea, ResolvedContrast, ThemeColors, ThemeContrast, ThemePanelDefaults, ThemePanelValue, ThemeSchemeValue, WatchPanelOptions } from "./theme/themePanelState";
+export { default as UiActionButton } from "./UiActionButton.vue";
+export { default as UiIconButton } from "./UiIconButton.vue";
+export { default as UiDragHandle } from "./UiDragHandle.vue";
+export { moveItem, moveTarget, useReorder } from "./reorder";
+export type { DragMove } from "./reorder";
+export { createThemeSyncStore, extensionThemeStorage } from "./theme/themeStorage";
+export type { AsyncThemeStorage, ThemeSyncStore, ThemeSyncStoreOptions } from "./theme/themeStorage";
 export { THEME_PANEL_TEXT } from "./theme/themePanelText";
 export type { ThemePanelLocale, ThemePanelText } from "./theme/themePanelText";
 export { THEME_ACCENTS, THEME_PANEL_VARS, THEME_PRESETS } from "./theme/themePresets";
@@ -292,7 +341,8 @@ export type { HelpMedia } from "./helpMedia";
 export { default as UiScreenGuide } from "./UiScreenGuide.vue";
 export { copyText } from "./shell/clipboard";
 export { default as UiRelativeTime } from "./UiRelativeTime.vue";
-export { isDayOnly, relativeTime, shortDate, useNow } from "./shell/relativeTime";
+export { isDayOnly, relativeTime, shortDate, uiRelativeTimeDefaultsKey, useNow } from "./shell/relativeTime";
+export type { RelativeTimeDefaults } from "./shell/relativeTime";
 export { default as UiRecoveryCodes } from "./UiRecoveryCodes.vue";
 export { recoveryCodesFile } from "./forms/recoveryCodes";
 export { default as UiRefreshButton } from "./UiRefreshButton.vue";
@@ -310,6 +360,7 @@ export { generatePassphrase, randomIndex } from "./credentials/generatePassphras
 export type { PassphraseOptions } from "./credentials/generatePassphrase";
 export { default as UiServerOlderNotice } from "./UiServerOlderNotice.vue";
 export { default as UiTotpSetup } from "./UiTotpSetup.vue";
+export { default as UiTotpReplaceDialog } from "./UiTotpReplaceDialog.vue";
 export { default as UiSelectionBar } from "./UiSelectionBar.vue";
 export { default as UiLoadSection } from "./UiLoadSection.vue";
 export { default as UiListPager } from "./UiListPager.vue";
@@ -391,6 +442,7 @@ export { createTranslator, fillPlaceholders, localeParityProblems } from "./loca
 export type { Messages, TranslateParams, TranslatorOptions } from "./locale/translate";
 export { DEFAULT_PLURAL_FORMS, pluralFormProblems, uiPlural } from "./locale/plural";
 export { fromMilli, parseQuantity, quantityStep, toMilli } from "./forms/quantity";
+export { default as UiDiagram } from "./UiDiagram.vue";
 export { default as UiChartFrame } from "./UiChartFrame.vue";
 export { CHART_DEFAULT_HEIGHT, CHART_FIT_MARGIN, CHART_FIT_MAX_ASPECT, CHART_FIT_MIN_HEIGHT, chartFitHeight, chartPlotHeight } from "./chart/fit";
 export type { ChartPlotSize } from "./chart/fit";

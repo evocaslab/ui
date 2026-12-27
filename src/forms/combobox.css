@@ -1,0 +1,19 @@
+/* UiComboboxField: the box is UiSelectField's (chevron, label room); the list floats like the other field panels. */
+.ui-combobox .ui-combobox__input { cursor: text; }
+.ui-combobox__panel {
+  position: absolute; z-index: 10; box-sizing: border-box; margin: 0; padding: 0; overflow: hidden;
+  border: 1px solid var(--ui-field-border, currentColor); border-radius: var(--ui-field-radius, 6px); background: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText);
+  box-shadow: var(--ui-shadow-overlay, 0 4px 16px rgb(0 0 0 / 25%));
+}
+/* In the top layer the panel is placed by script. */
+.ui-combobox__panel:popover-open { position: fixed; inset: auto; }
+/* Specific on purpose: a host's list styles must not indent or bullet the options. */
+.ui-combobox .ui-combobox__list { max-height: var(--ui-combobox-height, 16rem); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.ui-combobox .ui-combobox__option { display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0.25rem 0.75rem; overflow-wrap: anywhere; cursor: pointer; }
+.ui-combobox__option[data-chosen="true"] { font-weight: 600; }
+.ui-combobox__option[aria-selected="true"] { background: color-mix(in srgb, currentColor 14%, transparent); }
+.ui-combobox__option[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.ui-combobox__empty { margin: 0; padding: 0.625rem 0.75rem; }
+@media (forced-colors: active) {
+  .ui-combobox__option[aria-selected="true"] { background: SelectedItem; color: SelectedItemText; }
+}

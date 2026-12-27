@@ -24,7 +24,7 @@ function load(name: string): Fixture {
 
 describe("fixtures", () => {
   it("cover bar, grouped bar, line, scatter and time series", () => {
-    expect(names).toEqual(["bar", "grouped-bar", "labels-fit", "labels-skip", "line", "scatter", "time-series"]);
+    expect(names).toEqual(["bar", "grouped-bar", "labels-fit", "labels-skip", "line", "scatter", "time-bars", "time-series"]);
   });
 
   for (const name of names) {
@@ -134,6 +134,24 @@ describe("renderChart", () => {
     const zoom = renderChart(spec, rows, { xRange: [Date.parse("2026-01-01"), Date.parse("2026-01-02")] });
     expect(zoom.points).toHaveLength(2);
     expect(zoom.xDomain).toEqual([Date.parse("2026-01-01"), Date.parse("2026-01-03")]);
+  });
+
+  it("colours: 'class' draws every kind with no inline style, and 'style' stays the default", () => {
+    const kinds: ChartSpec[] = [
+      spec,
+      { ...spec, kind: "scatter", x: { field: "v", label: "V", type: "number" } },
+      { ...spec, kind: "bar", x: { field: "at", label: "Date" } },
+      { ...spec, kind: "grouped-bar", x: { field: "at", label: "Date" } },
+    ];
+    for (const s of kinds) {
+      const classed = renderChart(s, rows, { colours: "class" }).svg;
+      expect(classed, s.kind).not.toContain("style=");
+      expect(classed, s.kind).toMatch(/class="ui-chart-(fill|stroke)-[1-8]"/);
+      expect(renderChart(s, rows).svg, s.kind).toContain('style="');
+    }
+    const line = renderChart(spec, rows, { colours: "class" }).svg;
+    expect(line).toContain('class="ui-chart-stroke-1"');
+    expect(line).toContain('class="ui-chart-fill-2"');
   });
 
   it("escapes markup in titles, labels and cells", () => {

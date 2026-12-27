@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Перевірте гальма перед поїздкою</title>
+    <link rel="stylesheet" href="../src/static/tokens.css" />
+    <link rel="stylesheet" href="../src/static/parts.css" />
+    <link rel="stylesheet" href="../src/static/pages.css" />
+    <link rel="stylesheet" href="../src/static/site.css" />
+    <!-- A brand kit: its tokens.css, then @evocaslab/ui/brand.css, last. -->
+  </head>
+  <body class="ui-site">
+    <a class="ui-site__skip" href="#main">Перейти до змісту</a>
+    <header class="ui-site__bar">
+      <a class="ui-site__brand" href="static-home.html">Догляд за велосипедом</a>
+      <nav class="ui-site__nav" aria-label="Головне меню">
+        <a href="static-home.html">Уроки</a>
+        <a href="static-reading.html" aria-current="page">Гальма</a>
+      </nav>
+    </header>
+    <main id="main" class="ui-site__main">
+      <div class="ui-page">
+        <header class="ui-page__header">
+          <nav aria-label="Шлях">
+            <ol class="ui-page__crumbs">
+              <li><a href="static-home.html">Уроки</a></li>
+              <li><span aria-current="page">Гальма</span></li>
+            </ol>
+          </nav>
+          <div class="ui-page__heading">
+            <h1 class="ui-page__title">Перевірте гальма перед поїздкою</h1>
+            <p class="ui-page__subtitle">Три перевірки на дві хвилини, без інструментів.</p>
+            <div class="ui-page__meta"><span>2 хвилини читання</span><span>Ободові гальма</span></div>
+          </div>
+        </header>
+        <div class="ui-page__reading ui-page__reading--toc">
+          <!-- The same list twice: folded above the text on a phone, beside it on a wide screen. -->
+          <details class="ui-page__toc-fold">
+            <summary>На цій сторінці</summary>
+            <ul>
+              <li><a href="#look">Огляньте колодки</a></li>
+              <li><a href="#squeeze">Натисніть на ручку</a></li>
+              <li><a href="#roll">Прокотіть і зупиніть</a></li>
+            </ul>
+          </details>
+          <nav class="ui-page__toc" aria-label="На цій сторінці">
+            <p class="ui-page__toc-title" aria-hidden="true">На цій сторінці</p>
+            <ul>
+              <li><a class="ui-page__toc-link" href="#look">Огляньте колодки</a></li>
+              <li><a class="ui-page__toc-link" href="#squeeze">Натисніть на ручку</a></li>
+              <li><a class="ui-page__toc-link" href="#roll">Прокотіть і зупиніть</a></li>
+            </ul>
+          </nav>
+          <article class="ui-page__article">
+            <div class="ui-prose">
+              <p>Гальма зношуються повільно, тож легко пропустити день, коли вони вже погано тримають. Робіть ці перевірки раз на тиждень і щоразу після дощу.</p>
+              <h2 id="look">Огляньте колодки</h2>
+              <p>На кожній колодці є поперечні канавки. Коли канавок не видно, колодка зношена.</p>
+              <ul>
+                <li>Колодка торкається обода, а не шини.</li>
+                <li>Обидві колодки стоять на однаковій відстані від обода.</li>
+                <li>Металу не видно.</li>
+              </ul>
+              <h2 id="squeeze">Натисніть на ручку</h2>
+              <p>Тисніть сильно. Ручка має зупинитися приблизно на пів дороги до керма й сама повернутися назад.</p>
+              <div class="ui-prose__note">
+                <p><strong>Ручка дістає до керма?</strong></p>
+                <p>Не їдьте. Трос ослаб або колодки зношені.</p>
+              </div>
+              <h2 id="roll">Прокотіть і зупиніть</h2>
+              <p>Ідіть поруч із велосипедом, натискайте по одному гальму й штовхайте вперед. Загальмоване колесо має стояти.</p>
+              <table>
+                <thead>
+                  <tr><th scope="col">Що ви помітили</th><th scope="col">Що зробити</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Скрип</td><td>Протріть обід сухою ганчіркою</td></tr>
+                  <tr><td>Колесо крутиться</td><td>Підтягніть трос</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <nav class="ui-page__pager" aria-label="Назад, Далі">
+              <a href="static-home.html" rel="prev"><span class="ui-page__pager-label">Назад</span><span class="ui-page__pager-title">Усі уроки</span></a>
+              <a class="ui-page__pager-next" href="static-reading.html" rel="next">
+                <span class="ui-page__pager-label">Далі</span><span class="ui-page__pager-title">Замініть гальмівні колодки</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z" /></svg>
+              </a>
+            </nav>
+          </article>
+        </div>
+      </div>
+    </main>
+    <footer class="ui-site__foot">Догляд за велосипедом, приклад сайту на шаблонах сторінок</footer>
+  </body>
+</html>

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, useTemplateRef } from "vue";
 
 import "./shell/shell.css";
 import { fmt } from "./lists/listText";
+import { useFocusAfterChange } from "./shell/keepFocus";
 import { useShellText } from "./shell/shellText";
 
 /**
@@ -12,7 +13,8 @@ import { useShellText } from "./shell/shellText";
  * selection: this bar shows `page` ("all" | "some" | "none"), `count`, `total` (rows matching the filters), `pageSize`,
  * `matching` (all matching rows are selected) and `stale` (that was done under other filters), and emits `selectPage`,
  * `deselectPage`, `selectMatching` and `clear`. `hint` (optional) is shown in place of the count while nothing is selected, so the lone checkbox says what it does
- * ("Select several"). Targets are at least 44 px; texts come from `uiShellConfigKey`.
+ * ("Select several"). When a pressed button goes away with the selection (Clear, "Select all N matching", a bulk action), the
+ * focus moves to the checkbox. Targets are at least 44 px; texts come from `uiShellConfigKey`.
  */
 const props = defineProps<{
   page: "all" | "some" | "none";
@@ -30,6 +32,13 @@ const offerAll = computed(() => !props.matching && props.page === "all" && props
 const summary = computed(() =>
   props.count === 0 ? "" : fmt(props.matching ? text.selectionCountMatching : text.selectionCount, { n: props.count }),
 );
+const bar = useTemplateRef<HTMLElement>("bar");
+const checkbox = useTemplateRef<HTMLInputElement>("checkbox");
+useFocusAfterChange(
+  () => `${String(props.count > 0)} ${String(offerAll.value)}`,
+  () => bar.value,
+  () => checkbox.value,
+);
 function toggle(): void {
   if (props.page === "all") emit("deselectPage");
   else emit("selectPage");
@@ -37,9 +46,10 @@ function toggle(): void {
 </script>
 
 <template>
-  <div class="ui-selbar">
+  <div ref="bar" class="ui-selbar">
     <label class="ui-selbar__box">
       <input
+        ref="checkbox"
         type="checkbox"
         :checked="page === 'all'"
         :indeterminate.prop="page === 'some'"

@@ -94,6 +94,15 @@ describe("UiSelectField", () => {
     expect(w.emitted("update:modelValue")?.[1]).toEqual([""]);
   });
 
+  it("keeps its label, hint and error when the app gives it an id", () => {
+    const w = mountAttached(UiSelectField, { props: { label: "Unit", options, modelValue: "g", hint: "Of the pack", error: "Pick one" }, attrs: { id: "unit" } });
+    const el = select(w);
+    expect(el.id).toBe("unit");
+    expect([...el.labels].map((label) => label.textContent)).toEqual(["Unit"]);
+    expect(el.getAttribute("aria-describedby")).toBe("unit-hint unit-error");
+    expect(w.find("#unit-error").text()).toBe("Pick one");
+  });
+
   it("takes focus from Tab order like any select and keeps the value on keyboard change", async () => {
     const w = mountAttached(UiSelectField, { props: { label: "Unit", options, modelValue: "g" } });
     const el = select(w);

@@ -156,6 +156,21 @@ describe("phone layout", () => {
     expect(pop.open).toBe(false);
   });
 
+  it("shows a destructive card action in the danger colour, and keeps card actions as buttons even with actionsMenu", async () => {
+    const definition = definitionOf("danger", {
+      rowActions: [
+        { key: "edit", label: "Edit", run: () => undefined },
+        { key: "delete", label: "Delete", destructive: true, run: () => undefined },
+      ],
+    });
+    const { wrapper } = await setup({ phone: true, definition });
+    const card = wrapper.get("li.ui-list__card");
+    expect(card.find("details").exists()).toBe(false);
+    const buttons = card.findAll("button.ui-list__btn");
+    expect(buttons.find((b) => b.text() === "Delete")?.classes()).toContain("ui-list__btn--danger");
+    expect(buttons.find((b) => b.text() === "Edit")?.classes()).not.toContain("ui-list__btn--danger");
+  });
+
   it("passes axe as cards with the toolbar folded and with the sheet open", async () => {
     const { wrapper } = await setup({ phone: true });
     expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);

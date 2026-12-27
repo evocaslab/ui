@@ -152,7 +152,8 @@ why: so that a screen reader can use the app
 status: built
 accept:
   - gwt: Given every demo example, when the axe sweep mounts it, then it has no serious or critical violation.
-    test: finds a loader for every example file
+    # The sweep's per-example cases have templated names (`it.each`), so this names the case that keeps them complete.
+    test: finds every example file
   - gwt: Given a deliberately inaccessible fragment, when axe runs, then it reports the violations (the check is live).
     test: reports an unnamed button and an unlabelled input in a deliberately inaccessible fragment
 ```

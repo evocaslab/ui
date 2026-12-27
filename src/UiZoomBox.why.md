@@ -21,7 +21,8 @@ requirements:
 a11y:
   pattern: Focusable named group with icon buttons and a polite zoom level
   keyboard: Plus or equals zooms in, minus out, 0 resets; arrow keys pan while zoomed
-consumers: []
+consumers:
+  - demo/examples/ZoomBoxExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []

@@ -16,7 +16,7 @@ const state = useUrlState(
 </script>
 
 <template>
-  <label>Search <input v-model="state.q" type="search" /></label>
+  <label>Search <input class="demo-input" v-model="state.q" type="search" /></label>
   <button type="button" @click="state.page++">Next page (page {{ state.page }})</button>
   <p>Filters reset the page to 1. Query now: <code>{{ JSON.stringify(route.query) }}</code></p>
   <p>Try the browser's Back and Forward buttons, or reload.</p>

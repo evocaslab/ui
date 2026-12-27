@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { UiPageDashboard, UiPageDetail, UiPageForm, UiPageList, UiPageSettings } from "@evocaslab/ui";
+import { UiPageDashboard, UiPageDetail, UiPageForm, UiPageList, UiPageSettings, UiTextField } from "@evocaslab/ui";
 import type { PageDetailStatus } from "@evocaslab/ui";
 
 const kinds = ["list", "detail", "form", "dashboard", "settings"] as const;
@@ -9,7 +9,7 @@ const states: readonly PageDetailStatus[] = ["ready", "loading", "empty", "error
 const kind = ref<(typeof kinds)[number]>("list");
 const status = ref<PageDetailStatus>("ready");
 const busy = ref(false);
-const crumbs = [{ label: "Home", to: "/" }, { label: "Reports" }];
+const report = ref({ name: "Weekly" });
 const sections = [
   { id: "profile", label: "Profile", description: "Shown to your team." },
   { id: "alerts", label: "Alerts" },
@@ -27,25 +27,21 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   </div>
   <label><input v-model="busy" type="checkbox" /> form is busy</label>
 
-  <UiPageList v-if="kind === 'list'" title="Reports" :crumbs="crumbs" :status="noGone()" name="reports" error="The server did not answer." @retry="status = 'ready'">
-    <template #toolbar><input aria-label="Search" placeholder="Search" /></template>
+  <UiPageList v-if="kind === 'list'" title="Reports" :status="noGone()" name="reports" error="The server did not answer." @retry="status = 'ready'">
+    <template #toolbar><input class="demo-input" aria-label="Search" placeholder="Search" /></template>
     <ul><li>Report 1</li><li>Report 2</li></ul>
     <template #footer>Showing 2 of 2 reports</template>
   </UiPageList>
 
-  <UiPageDetail v-else-if="kind === 'detail'" title="Report 7" :crumbs="crumbs" :status="status" name="report" @retry="status = 'ready'">
+  <UiPageDetail v-else-if="kind === 'detail'" title="Report 7" :status="status" name="report" @retry="status = 'ready'">
     <template #actions><button type="button">Edit</button></template>
     <p>The record.</p>
     <template #aside><p>Created by Alex, 3 days ago.</p></template>
     <template #gone><p>Report 7 was deleted. <a href="/reports">Back to reports</a></p></template>
   </UiPageDetail>
 
-  <UiPageForm v-else-if="kind === 'form'" title="Edit report" :crumbs="crumbs" :status="status" :busy="busy" @submit="busy = true" @retry="status = 'ready'">
-    <label>Name <input name="name" /></label>
-    <template #actions-bar="{ busy: working }">
-      <button type="button" :disabled="working">Cancel</button>
-      <button type="submit" :disabled="working">{{ working ? "Saving" : "Save" }}</button>
-    </template>
+  <UiPageForm v-else-if="kind === 'form'" title="Edit report" :status="status" :busy="busy" :model="report" @submit="busy = true" @cancel="report.name = 'Weekly'" @retry="status = 'ready'">
+    <UiTextField v-model="report.name" label="Name" name="name" :rules="[(value) => value !== '' || 'Name the report']" />
   </UiPageForm>
 
   <UiPageDashboard v-else-if="kind === 'dashboard'" title="Overview" :status="noGone()" @retry="status = 'ready'">
@@ -53,7 +49,7 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   </UiPageDashboard>
 
   <UiPageSettings v-else title="Settings" :sections="sections" :status="noGone()" @retry="status = 'ready'">
-    <template #section-profile><label>Display name <input name="display" /></label></template>
+    <template #section-profile><label>Display name <input class="demo-input" name="display" /></label></template>
     <template #section-alerts><label><input type="checkbox" /> Email me</label></template>
   </UiPageSettings>
 </template>

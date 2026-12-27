@@ -21,7 +21,10 @@ requirements:
 a11y:
   pattern: Inline buttons and links, or a native details disclosure with them inside
   keyboard: Tab reaches each action or the trigger; Enter or Space opens the menu or runs an action; Escape closes the menu
-consumers: []
+consumers:
+  - UiContextActions
+  - UiContextMenu
+  - UiListView
 static_twin: none
 alternatives_rejected: []
 sources:

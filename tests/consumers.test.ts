@@ -620,7 +620,7 @@ describe("consumer (desktop app): busy chart, copy and problem dialog", () => {
   it("covers the chart while busy, then copies its numbers", async () => {
     const written = stubClipboard();
     await bootstrap(ChartPanel);
-    expect(q("[role=status].ui-busy__cover")?.textContent).toBe("Loading the chart");
+    expect(q(".ui-busy > [role=status]")?.textContent).toBe("Loading the chart");
     expect(q(".ui-busy")?.getAttribute("aria-busy")).toBe("true");
 
     q<HTMLButtonElement>("[data-testid=loaded]")?.click();

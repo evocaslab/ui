@@ -73,7 +73,7 @@ const variant = ref<"full" | "plain" | "compact">("full");
   </UiListToolbar>
 
   <p>The two parts on their own, in a custom toolbar:</p>
-  <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem">
     <UiQuickFilters :list="list" />
     <UiFiltersPanel :list="list" :chips="false" />
     <UiViewMenu :list="list" />

@@ -1,16 +1,19 @@
 // The pure logic of UiThemePanel: contrast, the nearest passing colour, the preset tables and the value rules.
 import { describe, expect, it } from "vitest";
 
-import { checkContrast, contrastRatio, mixColors, nearestPassing, readableOn } from "../src/theme/themeColors";
+import { AAA_TEXT, checkContrast, contrastRatio, mixColors, nearestPassing, readableOn } from "../src/theme/themeColors";
 import {
   activePreset,
   allowedPresets,
   applyPanelValue,
   clearPanelVars,
+  DEFAULT_THEME_PANEL_KEY,
   defaultValue,
+  LEGACY_THEME_PANEL_KEY,
   normalizeValue,
   presetForMode,
   readPanelValue,
+  resolveContrast,
   sanitizeValue,
   themeColors,
   writePanelValue,
@@ -97,10 +100,15 @@ describe("panel value", () => {
     expect(allowedPresets({ preset: "light", allowedPresets: ["nope"] })).toHaveLength(THEME_PRESETS.length);
   });
 
-  it("builds the brand default from the config", () => {
-    expect(defaultValue({ preset: "midnight", accent: "#3d5a80" })).toEqual({ mode: "dark", preset: "midnight", accent: "#3D5A80", background: "" });
-    expect(defaultValue({ preset: "midnight", mode: "system" }).mode).toBe("system");
-    expect(defaultValue({ preset: "nope", allowedPresets: ["mint"] }).preset).toBe("mint");
+  it("builds the brand default from the config with separate light and dark blocks", () => {
+    expect(defaultValue({ preset: "midnight", accent: "#3d5a80" })).toEqual({
+      mode: "dark",
+      contrast: "system",
+      light: { preset: "light", background: "", foreground: "", accent: "" },
+      dark: { preset: "midnight", background: "", foreground: "", accent: "#3D5A80" },
+    });
+    expect(defaultValue({ preset: "midnight", mode: "system", contrast: "strong" })).toMatchObject({ mode: "system", contrast: "strong" });
+    expect(defaultValue({ preset: "nope", allowedPresets: ["mint"] }).light.preset).toBe("mint");
   });
 
   it("opens a mode with the brand preset when it fits, else the first of that mode", () => {
@@ -110,42 +118,78 @@ describe("panel value", () => {
     expect(presetForMode({ preset: "light", allowedPresets: ["light", "matrix"] }, "dark").id).toBe("matrix");
   });
 
-  it("keeps the chosen preset only while it fits the resolved mode", () => {
-    const value = { ...defaultValue(brand), mode: "system" as const, preset: "mint" };
+  it("keeps separate light and dark presets in system mode", () => {
+    const base = defaultValue(brand);
+    const value = {
+      ...base,
+      mode: "system" as const,
+      light: { ...base.light, preset: "mint" },
+      dark: { ...base.dark, preset: "matrix" },
+    };
     expect(activePreset(value, brand, false).id).toBe("mint");
-    expect(activePreset(value, brand, true).mode).toBe("dark");
+    expect(activePreset(value, brand, true).id).toBe("matrix");
   });
 
-  it("repairs a stored value", () => {
-    expect(normalizeValue({ mode: "x", preset: "nope", accent: "red", background: "#abcdef" }, brand)).toEqual({
+  it("repairs a stored v2 value and migrates v1 without losing choices", () => {
+    expect(
+      normalizeValue({ mode: "x", contrast: "nope", light: { preset: "nope", accent: "red", background: "#abcdef", foreground: "#111111" } }, brand),
+    ).toEqual({
       mode: "light",
-      preset: "light",
-      accent: "",
-      background: "#ABCDEF",
+      contrast: "system",
+      light: { preset: "light", background: "#ABCDEF", foreground: "#111111", accent: "" },
+      dark: { preset: "dark", background: "", foreground: "", accent: "" },
+    });
+    expect(normalizeValue({ mode: "dark", preset: "matrix", accent: "#4ade80", background: "#050b07" }, brand)).toEqual({
+      mode: "dark",
+      contrast: "system",
+      light: { preset: "light", background: "", foreground: "", accent: "" },
+      dark: { preset: "matrix", background: "#050B07", foreground: "", accent: "#4ADE80" },
+    });
+    expect(normalizeValue({ mode: "system", preset: "mint", accent: "#166534", background: "" }, brand)).toEqual({
+      mode: "system",
+      contrast: "system",
+      light: { preset: "mint", background: "", foreground: "", accent: "#166534" },
+      dark: { preset: "dark", background: "", foreground: "", accent: "" },
     });
     expect(normalizeValue(null, brand)).toEqual(defaultValue(brand));
   });
 
-  it("drops a custom colour that no longer reads", () => {
-    const preset = THEME_PRESETS.find((entry) => entry.id === "light");
-    expect(preset).toBeDefined();
-    const value = { ...defaultValue(brand), background: "#101010" };
-    expect(sanitizeValue(value, brand, false).background).toBe("");
-    expect(sanitizeValue({ ...value, background: "#FFFFFF" }, brand, false).background).toBe("#FFFFFF");
-    expect(sanitizeValue({ ...value, background: "", accent: "#F5F5F5" }, brand, false).accent).toBe("");
+  it("drops a custom colour that no longer reads in either scheme", () => {
+    const base = defaultValue(brand);
+    const badBg = { ...base, light: { ...base.light, background: "#101010" } };
+    expect(sanitizeValue(badBg, brand).light.background).toBe("");
+    expect(sanitizeValue({ ...base, light: { ...base.light, background: "#FFFFFF" } }, brand).light.background).toBe("#FFFFFF");
+    expect(sanitizeValue({ ...base, light: { ...base.light, accent: "#F5F5F5" } }, brand).light.accent).toBe("");
+    expect(sanitizeValue({ ...base, light: { ...base.light, foreground: "#EEEEEE" } }, brand).light.foreground).toBe("");
   });
 
-  it("lays a custom background and accent over the preset", () => {
+  it("derives AA-compliant muted/border for custom foreground/background and AAA 7:1 in strong contrast", () => {
     const preset = THEME_PRESETS.find((entry) => entry.id === "light");
     if (preset === undefined) throw new Error("no light preset");
-    const colors = themeColors({ ...defaultValue(brand), background: "#FFFFFF", accent: "#1D4ED8" }, preset);
+    const colors = themeColors({ preset: "light", background: "#FFFFFF", foreground: "#222222", accent: "#1D4ED8" }, preset, "default");
     expect(colors.paper).toBe("#FFFFFF");
+    expect(colors.ink).toBe("#222222");
     expect(colors.accent).toBe("#1D4ED8");
     expect(colors.onAccent).toBe("#FFFFFF");
     expect(contrastRatio(colors.muted, colors.paper)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(colors.border, colors.paper)).toBeGreaterThanOrEqual(3);
+
+    const strong = themeColors({ preset: "light", background: "#FFFFFF", foreground: "#595959", accent: "#1D4ED8" }, preset, "strong");
+    expect(contrastRatio(strong.ink, strong.paper)).toBeGreaterThanOrEqual(AAA_TEXT);
+    expect(contrastRatio(strong.muted, strong.paper)).toBeGreaterThanOrEqual(AAA_TEXT);
+    expect(contrastRatio(strong.accent, strong.paper)).toBeGreaterThanOrEqual(AAA_TEXT);
+    expect(contrastRatio(strong.onAccent, strong.accent)).toBeGreaterThanOrEqual(AAA_TEXT);
+    expect(contrastRatio(strong.border, strong.paper)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("remembers and forgets, and survives broken storage", () => {
+  it("resolves contrast preference against prefers-contrast: more", () => {
+    expect(resolveContrast("system", false)).toBe("default");
+    expect(resolveContrast("system", true)).toBe("strong");
+    expect(resolveContrast("default", true)).toBe("default");
+    expect(resolveContrast("strong", false)).toBe("strong");
+  });
+
+  it("remembers, migrates legacy v1 key on read, forgets, and survives broken storage", () => {
     const store = new Map<string, string>();
     const storage = {
       getItem: (key: string) => store.get(key) ?? null,
@@ -153,21 +197,36 @@ describe("panel value", () => {
       removeItem: (key: string) => void store.delete(key),
     };
     expect(readPanelValue("k", brand, storage)).toBeUndefined();
-    writePanelValue("k", { ...defaultValue(brand), preset: "mint" }, storage);
-    expect(readPanelValue("k", brand, storage)?.preset).toBe("mint");
+    const base = defaultValue(brand);
+    writePanelValue("k", { ...base, light: { ...base.light, preset: "mint" } }, storage);
+    expect(readPanelValue("k", brand, storage)?.light.preset).toBe("mint");
     writePanelValue("k", undefined, storage);
     expect(store.has("k")).toBe(false);
     store.set("k", "{not json");
     expect(readPanelValue("k", brand, storage)).toBeUndefined();
+
+    // Legacy v1 key migration when v2 key is absent
+    store.set(LEGACY_THEME_PANEL_KEY, JSON.stringify({ mode: "dark", preset: "midnight", accent: "#8DB8FF", background: "" }));
+    const migrated = readPanelValue(DEFAULT_THEME_PANEL_KEY, brand, storage);
+    expect(migrated?.mode).toBe("dark");
+    expect(migrated?.dark.preset).toBe("midnight");
+    expect(migrated?.dark.accent).toBe("#8DB8FF");
   });
 
-  it("writes and clears the variables on a root", () => {
+  it("writes and clears the variables and data-contrast on a root", () => {
     const root = document.createElement("div");
-    applyPanelValue({ ...defaultValue(brand), mode: "dark", preset: "dark" }, brand, { root, prefersDark: false });
+    const base = defaultValue(brand);
+    applyPanelValue({ ...base, mode: "dark", contrast: "strong", dark: { ...base.dark, preset: "dark" } }, brand, {
+      root,
+      prefersDark: false,
+      prefersMoreContrast: false,
+    });
     expect(root.getAttribute("data-theme")).toBe("dark");
+    expect(root.getAttribute("data-contrast")).toBe("strong");
     expect(root.style.getPropertyValue("--ui-paper")).toBe("#111219");
     expect(root.style.getPropertyValue("--ui-primary")).toBe("#FFD28A");
     clearPanelVars(root);
     expect(root.style.getPropertyValue("--ui-paper")).toBe("");
+    expect(root.hasAttribute("data-contrast")).toBe(false);
   });
 });

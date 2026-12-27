@@ -155,12 +155,18 @@ describe("UiZoomBox", () => {
   });
 
   it("ignores the keys with Ctrl, Alt or Meta and inside a text field", async () => {
-    const w = box({ title: "Steps" }, { slots: { default: picture, toolbar: () => h("label", ["Find ", h("input", { "data-testid": "find" })]) } });
+    const fields = () => [
+      h("input", { "data-testid": "find" }),
+      h("textarea", { "data-testid": "note" }),
+      h("select", { "data-testid": "pick" }, [h("option", "one")]),
+      h("div", { "data-testid": "rich", contenteditable: "true" }),
+    ];
+    const w = box({ title: "Steps" }, { slots: { default: picture, toolbar: fields } });
     const group = w.get("[data-testid=zoom-box]");
     await group.trigger("keydown", { key: "+", ctrlKey: true });
     await group.trigger("keydown", { key: "+", altKey: true });
     await group.trigger("keydown", { key: "+", metaKey: true });
-    await w.get("[data-testid=find]").trigger("keydown", { key: "+" });
+    for (const id of ["find", "note", "pick", "rich"]) await w.get(`[data-testid=${id}]`).trigger("keydown", { key: "+" });
     expect(level(w)).toBe("100 %");
   });
 
@@ -222,6 +228,21 @@ describe("UiZoomBox", () => {
     await group.trigger("pointerup", { pointerId: 1 });
     await w.get("svg").trigger("click");
     expect(clicks).toBe(0);
+    await w.get("svg").trigger("click");
+    expect(clicks).toBe(1);
+  });
+
+  it("a drag that ended without a click does not swallow a later click", async () => {
+    let clicks = 0;
+    const w = box({ title: "Steps" }, { slots: { default: () => h("svg", { role: "img", "aria-label": "x", onClick: () => (clicks += 1) }) } });
+    const group = w.get("[data-testid=zoom-box]");
+    await group.trigger("dblclick");
+    await group.trigger("pointerdown", { pointerId: 1, pointerType: "mouse", button: 0, clientX: 50, clientY: 50 });
+    await group.trigger("pointermove", { pointerId: 1, clientX: 30, clientY: 40 });
+    await group.trigger("pointercancel", { pointerId: 1 });
+    await w.get("[data-testid=zoom-reset]").trigger("click");
+    await group.trigger("pointerdown", { pointerId: 2, pointerType: "mouse", button: 0, clientX: 10, clientY: 10 });
+    await group.trigger("pointerup", { pointerId: 2 });
     await w.get("svg").trigger("click");
     expect(clicks).toBe(1);
   });

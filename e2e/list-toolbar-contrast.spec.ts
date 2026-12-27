@@ -71,6 +71,8 @@ test.describe("list toolbar, dark theme, 1280 px", () => {
     await openStyled(page, "/#/list-toolbar-parts");
     await switchToDark(page);
     await page.waitForLoadState("networkidle");
+    // No zone on this page is stretched by its row mates, so make the Order zone taller than its content.
+    await page.addStyleTag({ content: '.ui-list__toolbar [data-group="order"] { min-height: 160px; }' });
     const gaps = await page.locator('.ui-list__toolbar [data-group]').evaluateAll((groups) =>
       groups.map((group) => {
         const box = group.getBoundingClientRect();
@@ -81,7 +83,7 @@ test.describe("list toolbar, dark theme, 1280 px", () => {
     expect(gaps.length).toBeGreaterThan(2);
     // Border plus padding is about 5 px; the stretched Order zone showed 25 px.
     for (const gap of gaps) expect(gap.titleOffset, `${String(gap.name)} title offset`).toBeLessThan(10);
-    // At least one zone is taller than its own content (the row's tallest sets the height), so the case is real.
+    // The stretched zone itself: title and controls stay at the top.
     const order = page.locator('.ui-list__toolbar [data-group="order"]').first();
     await expect(order).toHaveScreenshot("toolbar-zone-order-stretched-dark.png", {
       animations: "disabled",

@@ -94,7 +94,7 @@
       return k === 1 ? items : items.filter((_, i) => i % k === 0);
   }
   function toNumber(value, time) {
-      if (value === null)
+      if (value === null || (typeof value === "string" && value.trim() === ""))
           return null;
       const n = typeof value === "number" || !time ? Number(value) : Date.parse(value);
       return Number.isFinite(n) ? n : null;
@@ -114,6 +114,11 @@
   function seriesColour(index) {
       var _a;
       return `var(${tokenOf(index)}, ${(_a = PALETTE[index % PALETTE.length]) !== null && _a !== void 0 ? _a : "#0072b2"})`;
+  }
+  function paint(property, index, classes) {
+      if (classes)
+          return ` class="ui-chart-${property}-${String((index % PALETTE.length) + 1)}"`;
+      return ` style="${property}:${seriesColour(index)}"`;
   }
   function marker(at, extra) {
       const { cx, cy, r } = at;
@@ -153,6 +158,12 @@
       });
       return { seriesNames, categories, data };
   }
+  function barStep(data, time) {
+      const xs = [...new Set(data.map((d) => d.x))].sort((a, b) => a - b);
+      const steps = xs.slice(1).map((x, i) => { var _a; return x - ((_a = xs[i]) !== null && _a !== void 0 ? _a : x); });
+      const alone = time ? DAY : 1;
+      return steps.length > 0 ? Math.min(...steps) : alone;
+  }
   function xScaleOf(model, spec, options) {
       var _a, _b, _c, _d;
       const xType = (_a = spec.x.type) !== null && _a !== void 0 ? _a : (spec.kind === "scatter" ? "number" : "category");
@@ -160,10 +171,13 @@
           return {};
       const xs = model.data.map((d) => d.x);
       const domain = [(_b = spec.x.min) !== null && _b !== void 0 ? _b : Math.min(...xs), (_c = spec.x.max) !== null && _c !== void 0 ? _c : Math.max(...xs)];
-      const [lo, hi] = (_d = options.xRange) !== null && _d !== void 0 ? _d : domain;
+      const zoomed = options.xRange !== undefined;
+      const pad = spec.kind === "bar" || spec.kind === "grouped-bar" ? barStep(model.data, xType === "time") / 2 : 0;
+      const [from, to] = (_d = options.xRange) !== null && _d !== void 0 ? _d : domain;
+      const lo = from <= domain[0] ? from - pad : from;
+      const hi = to >= domain[1] ? to + pad : to;
       if (xType === "time")
           return { domain, scale: timeScale(lo, hi) };
-      const zoomed = options.xRange !== undefined;
       return { domain, scale: niceScale(lo, hi, { lo: zoomed || spec.x.min !== undefined, hi: zoomed || spec.x.max !== undefined }) };
   }
   function buildModel(spec, rows, options) {
@@ -182,7 +196,7 @@
       if (isBar && spec.y.max === undefined)
           yHi = Math.max(yHi, 0);
       const yScale = niceScale(yLo, yHi, { lo: spec.y.min !== undefined, hi: spec.y.max !== undefined });
-      return { ...collected, spec, xType, categorical: xType === "category", isBar, hidden, xDomain: domain, xScale: scale, yScale, visible };
+      return { ...collected, spec, xType, categorical: xType === "category", isBar, hidden, xDomain: domain, xScale: scale, yScale, visible, classes: options.colours === "class" };
   }
   function legendLayout(names, width) {
       const items = [];
@@ -251,13 +265,13 @@
           const dash = (_a = DASHES[i % 4]) !== null && _a !== void 0 ? _a : "";
           let swatch;
           if (m.isBar)
-              swatch = `<rect x="${r2(gx)}" y="${r2(cy - 5)}" width="14" height="10" style="fill:${seriesColour(i)}"/>`;
+              swatch = `<rect x="${r2(gx)}" y="${r2(cy - 5)}" width="14" height="10"${paint("fill", i, m.classes)}/>`;
           else if (m.spec.kind === "line") {
               const dashAttr = dash === "" ? "" : ` stroke-dasharray="${dash}"`;
-              swatch = `<line x1="${r2(gx)}" x2="${r2(gx + 16)}" y1="${r2(cy)}" y2="${r2(cy)}" stroke-width="2" style="stroke:${seriesColour(i)}"${dashAttr}/>`;
+              swatch = `<line x1="${r2(gx)}" x2="${r2(gx + 16)}" y1="${r2(cy)}" y2="${r2(cy)}" stroke-width="2"${paint("stroke", i, m.classes)}${dashAttr}/>`;
           }
           else
-              swatch = marker({ shape: i, cx: gx + 8, cy, r: 4 }, ` style="fill:${seriesColour(i)}"`);
+              swatch = marker({ shape: i, cx: gx + 8, cy, r: 4 }, paint("fill", i, m.classes));
           const off = m.hidden.has(item.name) ? ' opacity="0.4"' : "";
           out.push(`<g data-series="${esc(item.name)}"${off}>${swatch}<text x="${r2(gx + 22)}" y="${r2(cy + 4)}">${esc(item.name)}</text></g>`);
       }
@@ -322,16 +336,17 @@
       var _a;
       const out = [];
       const points = [];
-      const band = l.plotW / Math.max(m.categories.length, 1);
+      const scale = m.xScale;
+      const band = scale === undefined ? l.plotW / Math.max(m.categories.length, 1) : (barStep(m.data, m.xType === "time") / (scale.hi - scale.lo)) * l.plotW;
       const group = band * 0.8;
       const each = group / m.seriesNames.length;
       const zero = l.py(Math.min(Math.max(0, m.yScale.lo), m.yScale.hi));
       for (const d of m.visible) {
           const name = (_a = m.seriesNames[d.series]) !== null && _a !== void 0 ? _a : "";
-          const x0 = l.left + d.x * band + (band - group) / 2 + d.series * each;
+          const x0 = (scale === undefined ? l.left + d.x * band + (band - group) / 2 : l.px(d.x) - group / 2) + d.series * each;
           const y1 = l.py(d.y);
           const barY = Math.min(y1, zero);
-          out.push(`<rect data-series="${esc(name)}" x="${r2(x0)}" y="${r2(barY)}" width="${r2(Math.max(each - 1, 1))}" height="${r2(Math.abs(zero - y1))}" style="fill:${seriesColour(d.series)}"/>`);
+          out.push(`<rect data-series="${esc(name)}" x="${r2(x0)}" y="${r2(barY)}" width="${r2(Math.max(each - 1, 1))}" height="${r2(Math.abs(zero - y1))}"${paint("fill", d.series, m.classes)}/>`);
           points.push({ series: name, row: d.row, px: x0 + each / 2, py: barY, label: readout(m, l, d) });
       }
       return { out, points };
@@ -350,13 +365,13 @@
               const path = mine.map((d, k) => `${k === 0 ? "M" : "L"}${r2(l.px(d.x))} ${r2(l.py(d.y))}`).join("");
               const dash = (_a = DASHES[i % 4]) !== null && _a !== void 0 ? _a : "";
               const dashAttr = dash === "" ? "" : ` stroke-dasharray="${dash}"`;
-              out.push(`<path data-series="${esc(name)}" d="${path}" fill="none" stroke-width="2" stroke-linejoin="round"${dashAttr} style="stroke:${seriesColour(i)}"/>`);
+              out.push(`<path data-series="${esc(name)}" d="${path}" fill="none" stroke-width="2" stroke-linejoin="round"${dashAttr}${paint("stroke", i, m.classes)}/>`);
           });
       }
       for (const d of sorted) {
           const name = (_a = m.seriesNames[d.series]) !== null && _a !== void 0 ? _a : "";
           const at = { shape: d.series, cx: l.px(d.x), cy: l.py(d.y), r: m.spec.kind === "line" ? 3 : 4 };
-          out.push(marker(at, ` data-series="${esc(name)}" style="fill:${seriesColour(d.series)}"`));
+          out.push(marker(at, ` data-series="${esc(name)}"${paint("fill", d.series, m.classes)}`));
           points.push({ series: name, row: d.row, px: at.cx, py: at.cy, label: readout(m, l, d) });
       }
       return { out, points };
@@ -569,7 +584,7 @@
     function draw(rebuildTools) {
       var width = Math.floor(plot.clientWidth);
       if (width <= 0) return;
-      var options = { width: width, height: height, hidden: hidden, legend: "none", idPrefix: id };
+      var options = { width: width, height: height, hidden: hidden, legend: "none", idPrefix: id, colours: "class" };
       if (xRange) options.xRange = xRange;
       result = renderChart(spec, rows, options);
       var drawn = new w.DOMParser().parseFromString(result.svg, "image/svg+xml");
@@ -718,10 +733,9 @@
     }
 
     function pan(direction) {
-      var shown = result.xShown;
-      if (!shown || !xRange) return;
-      var move = (shown[1] - shown[0]) * 0.25 * direction;
-      setRange(shown[0] + move, shown[1] + move);
+      if (!xRange) return;
+      var move = (xRange[1] - xRange[0]) * 0.25 * direction;
+      setRange(xRange[0] + move, xRange[1] + move);
     }
 
     function step(dx, dy) {

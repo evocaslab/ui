@@ -34,6 +34,21 @@ describe("UiErrorSnack", () => {
     expect(w.emitted("update:modelValue")?.at(-1)).toEqual([""]);
   });
 
+  it("moves focus to the next control when the focused Close button removes the snack", async () => {
+    const message = ref("Boom");
+    const w = mountAttached({ setup: () => () => h(UiErrorSnack, { modelValue: message.value, "onUpdate:modelValue": (v: string) => (message.value = v) }) }, { global: { plugins: [vuetify()] } });
+    const after = document.createElement("button");
+    after.id = "after-snack";
+    document.body.append(after);
+    const close = w.get("button.ui-snack__close").element as HTMLButtonElement;
+    close.focus();
+    close.click();
+    await nextTick();
+    expect(w.find(".ui-snack").exists()).toBe(false);
+    expect(document.activeElement?.id).toBe("after-snack");
+    after.remove();
+  });
+
   it("keeps its alert region in the page while empty, and the message lands inside it", async () => {
     const message = ref("");
     const w = mountAttached({ setup: () => () => h(UiErrorSnack, { modelValue: message.value }) }, { global: { plugins: [vuetify()] } });

@@ -10,15 +10,17 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | --- | --- | --- |
 | [UiCollapsible](#uicollapsible) | A disclosure section: a real button, the region it controls, optional heading, lazy body and memory. | `UiCollapsible` |
 | [UiAccordion](#uiaccordion) | An exclusive group of collapsibles: opening one closes the others; v-model is the open name. | `UiAccordion` |
+| [UiCollapsibleGroup](#uicollapsiblegroup) | Sections as one list: one frame, a line between the rows, any number open. | `UiCollapsibleGroup` |
 | [useDisclosure](#usedisclosure) | The state and ARIA wiring alone, for a custom shell such as a table row that expands. | `useDisclosure` |
 | [UiSlideDeck](#uislidedeck) | Slides one at a time with dots, keys and swipe gestures (drag, flick, tap zones, long press, sideways wheel), as an accessible carousel. | `UiSlideDeck` |
 | [UiNav, UiNavDrawer](#uinav-uinavdrawer) | The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string. | `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId` |
 | [UiAppShell, UiNavFooter](#uiappshell-uinavfooter) | One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens. | `UiAppShell`, `UiNavFooter` |
 | [UiTabBar](#uitabbar) | The bottom tab bar of a phone app: links with the current one marked, an optional raised centre action with its own name, 44 px targets and safe-area padding. UiAppShell shows it in its tabbar slot below its breakpoint. | `UiTabBar` |
 | [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle`, `PAGE_TEXT_UK` |
-| [UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard](#uipagelist-uipagedetail-uipageform-uipagedashboard-uipagesettings-uisettingscard) | Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard` |
+| [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard) | Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageReading`, `UiPageBlock`, `UiPageSettings`, `UiSettingsCard` |
 | [UiThemeSwitch, useTheme](#uithemeswitch-usetheme) | Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script. | `UiThemeSwitch`, `useTheme`, `themeInitScript` |
-| [UiThemePanel](#uithemepanel) | The "Theme and colors" panel: light, dark or system; named presets (the mode filters the list); accent swatches with visible names; a custom accent and background that are applied only when they read at WCAG AA, with a warning and the nearest passing colour; a live preview; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage and bound with v-model. | `UiThemePanel` |
+| [UiAppearancePanel](#uiappearancepanel) | The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts. | `UiAppearancePanel` |
+| [UiThemePanel](#uithemepanel) | The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage. | `UiThemePanel` |
 | [UiLanguageSwitch, useLocale](#uilanguageswitch-uselocale) | Pick the language: the stored choice, else the best browser match (uk-UA gives uk), else a fallback; remembered per browser (and per account through save/load) and written to <html lang>. | `UiLanguageSwitch`, `useLocale`, `pickLocale` |
 | [UiTabs, useTabQuery](#uitabs-usetabquery) | Tabs that switch a view of one page (the WAI-ARIA tabs pattern): icon, label and badge per tab, a panel slot per tab, a vertical list under 560 px, and the selected tab kept in the address as ?tab=. | `UiTabs` |
 | [UiStartPageSetting, UiSetAsStartPage, startPageTarget](#uistartpagesetting-uisetasstartpage-startpagetarget) | The personal 'Start page' setting: a card with a radio group of the pages the app opens after login, a 'Make this my start page' button for any page (it can keep allow-listed filters), plus the routing contract that applies the saved value only at the app root. | `UiStartPageSetting`, `UiSetAsStartPage`, `startPageTarget` |
@@ -30,26 +32,29 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiUserMenu](#uiusermenu) | The account button of the app bar (or the menu foot): avatar or initials, an update dot, and a panel with the account, an access summary, theme, language, Help rows, build versions, the update prompt and Sign out. | `UiUserMenu` |
 | [uiShellConfigKey, useShellText](#uishellconfigkey-useshelltext) | Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults; a Ukrainian set ships opt-in. | `uiShellConfigKey`, `useShellText`, `DEFAULT_SHELL_TEXT`, `SHELL_TEXT_UK` |
 | [UiTextField, UiPasswordField](#uitextfield-uipasswordfield) | Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button. | `UiTextField`, `UiPasswordField` |
+| [UiCheckboxField](#uicheckboxfield) | A yes/no choice as a native checkbox or, with variant="switch", a switch: label, hint, errors and the same rules as the text fields; a boolean or a list model, and a mixed state for select all. | `UiCheckboxField` |
 | [UiQuantityField](#uiquantityfield) | A quantity input: a comma or a dot, empty for "by eye", integer thousandths as the model, and − / + buttons stepped by unit (50 for g and ml, 1 for pieces). | `UiQuantityField` |
 | [UiNumberField](#uinumberfield) | A plain number: whole or decimal, a comma or a dot, min, max and step, − / + buttons; the model is a number or null. | `UiNumberField` |
 | [UiMultiSelectField](#uimultiselectfield) | Several choices from a short list as chips in the text field's box; the panel is a list of native checkboxes and the model is an array of values. | `UiMultiSelectField` |
 | [useFieldRules](#usefieldrules) | Vuetify-style rules on the shared fields: they join a v-form, so validate(), v-model validity and reset() work; useFieldRules does the same for any other input. | `useFieldRules` |
 | [UiSelectField](#uiselectfield) | A labelled choice from a short list: a native select in the text field's box, with the same label, hint, help, errors, icon and filled variant; options are { value, title, disabled? } and the model is the chosen value. | `UiSelectField` |
+| [UiComboboxField](#uicomboboxfield) | One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty. | `UiComboboxField` |
 | [UiAddressSearch](#uiaddresssearch) | An address or place search field over the app's async search: a result list with loading, empty and error states and a slot for the geocoder's credit. | `UiAddressSearch` |
 | [Map and point picker](#map-and-point-picker) | From @evocaslab/ui/map (needs the leaflet peer): a themed map base over the app's tiles with its credit, and a picker that sets one point by click or keyboard. | `UiPointPicker`, `UiMap` |
 | [UiFileInput](#uifileinput) | Add files by picker, drag and drop or paste with one set of checks (type, size, count, duplicates), a reason for each refused file, and an optional list with progress, cancel, retry and a preview slot; compact or zone layout, busy and disabled states. | `UiFileInput` |
-| [UiCredentialList](#uicredentiallist) | A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options. | `UiCredentialList`, `UiPasskeyEnrolButton`, `UiPasskeySignInButton`, `UiPasskeyReason`, `UiStepUpDialog`, `UiReadinessNotice` |
-| [UiSecondFactorBanner, UiSignInMethodSwitch](#uisecondfactorbanner-uisigninmethodswitch) | The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form. | `UiSecondFactorBanner`, `UiSignInMethodSwitch` |
-| [UiRecoveryCodes](#uirecoverycodes) | One-time recovery codes with Copy and Download, so the user can keep them before leaving the screen. | `UiRecoveryCodes` |
-| [UiSecurityPanel](#uisecuritypanel) | The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot. | `UiSecurityPanel` |
-| [UiNewPasswordField](#uinewpasswordfield) | Choose a password: the field, its rules as a text checklist and a repeat field that says when they differ. | `UiNewPasswordField` |
 | [UiChangePasswordForm](#uichangepasswordform) | Change a password: the current one, the new one with its rules and a repeat, and the result of the app's call. | `UiChangePasswordForm` |
-| [UiTotpSetup, UiServerOlderNotice](#uitotpsetup-uiserveroldernotice) | The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page. | `UiTotpSetup`, `UiServerOlderNotice` |
 | [UiSignInFlow, UiStepUpHost](#uisigninflow-uistepuphost) | The whole sign-in on one page (password or passkey, second step or first enrolment of a second factor, recovery codes) and the step-up dialog an app's request layer waits for. The app passes the calls and the error sentences; nothing is fetched here. | `UiSignInFlow`, `UiTotpEnrol`, `UiPasskeyEnrol`, `UiRecoveryCodesStep`, `UiStepUpHost`, `createStepUp` |
 | [UiDateField, UiTimeField, UiDateTimeField, UiColorField](#uidatefield-uitimefield-uidatetimefield-uicolorfield) | A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting. | `UiDateField`, `UiTimeField`, `UiDateTimeField`, `UiColorField`, `formatTime`, `formatDate`, `formatDateTime`, `parseTime` |
 | [DiscardDialog, useUnsavedGuard](#discarddialog-useunsavedguard) | Ask before a dialog form with unsaved edits is closed; also guards tab close and route changes. | `DiscardDialog`, `useUnsavedGuard` |
 | [useFormDraft, clearFormDrafts](#useformdraft-clearformdrafts) | Keep a form's draft in sessionStorage so a reload does not lose typed work; read back as untrusted data (bad JSON or shape is ignored), cleared when the form closes and on sign-out. | `useFormDraft` |
 | [useFormGuard, unsavedLeaveKey](#useformguard-unsavedleavekey) | The same guard for a form that is a page: leaving the page or the tab asks first, the typed values are kept as a draft, and any router plugs in. | `useFormGuard`, `unsavedLeaveKey` |
+| [UiCredentialList](#uicredentiallist) | A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options. | `UiCredentialList`, `UiPasskeyEnrolButton`, `UiPasskeySignInButton`, `UiPasskeyReason`, `UiStepUpDialog`, `UiReadinessNotice` |
+| [UiSecondFactorBanner, UiSignInMethodSwitch](#uisecondfactorbanner-uisigninmethodswitch) | The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form. | `UiSecondFactorBanner`, `UiSignInMethodSwitch` |
+| [UiRecoveryCodes](#uirecoverycodes) | One-time recovery codes with Copy and Download, so the user can keep them before leaving the screen. | `UiRecoveryCodes` |
+| [UiSecurityPanel](#uisecuritypanel) | The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot. | `UiSecurityPanel` |
+| [UiNewPasswordField](#uinewpasswordfield) | Choose a password: the field, its rules as a text checklist and a repeat field that says when they differ. | `UiNewPasswordField` |
+| [UiTotpSetup, UiServerOlderNotice](#uitotpsetup-uiserveroldernotice) | The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page. | `UiTotpSetup`, `UiServerOlderNotice` |
+| [UiTotpReplaceDialog](#uitotpreplacedialog) | Dialog to replace the active authenticator app in one step without removing the old one first; emits submit (6 digits) and cancel (Cancel, Esc or close) so the app drops the parked secret. | `UiTotpReplaceDialog` |
 | [UiCommandPalette, UiShortcutsHelp, useCommands, useShortcuts](#uicommandpalette-uishortcutshelp-usecommands-useshortcuts) | One keyboard registry: bind shortcuts with useShortcuts, search them and any other command in the palette (Ctrl/Cmd+K), and list them in the help dialog (?). Nothing to keep in a second list. Pages register commands with useCommands (id, label, group, keywords, keys, when, run) and they leave with the page; the palette searches fuzzily, shows recent commands first under group headings, and builtinCommands adds go-to-page, language, theme, About, user panel and report-a-problem from callbacks. | `UiCommandPalette`, `UiShortcutsHelp`, `useShortcuts`, `useCommands`, `useCommandPaletteKeys`, `builtinCommands` |
 | [UiConfirmDialog, UiConfirmHost, useConfirm, UiNativeConfirmDialog](#uiconfirmdialog-uiconfirmhost-useconfirm-uinativeconfirmdialog) | A confirmation on the dialog stack: ask with await confirm({...}) from anywhere, or bind UiConfirmDialog directly. A destructive or warning question focuses Cancel and names its target. UiNativeConfirmDialog is the same question on a native <dialog>, for an app without Vuetify. | `UiConfirmDialog`, `UiConfirmHost`, `useConfirm`, `UiNativeConfirmDialog` |
 | [UiImportDialog](#uiimportdialog) | Import a file in two steps: the picked file is checked without writing, problems are listed by row, and only a clean file can be imported. The app supplies the check and importer callbacks; a help slot carries the format help. | `UiImportDialog` |
@@ -64,16 +69,17 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiToastHost, useToasts](#uitoasthost-usetoasts) | A queue of short notices: info, success and warning disappear, errors stay until closed; identical ones are counted, at most five show. | `UiToastHost`, `UiToastHistory`, `useToasts` |
 | [UiStatusBar, UiActivityLog](#uistatusbar-uiactivitylog) | Tell the user what the app is doing: a status bar of "label: value" items with tone icons and two live regions, and a log of what happened with a level filter, details and Copy log. No Vuetify: also at @evocaslab/ui/activity. | `UiStatusBar`, `UiActivityLog`, `createActivityLog` |
 | [UiErrorPage, UiOfflineBanner, useOnline](#uierrorpage-uiofflinebanner-useonline) | Full-page states for not found, offline, error and forbidden with plain words and retry/home actions, a banner while offline, and the online/offline state as a composable. | `UiErrorPage`, `UiOfflineBanner`, `useOnline` |
-| [UiTooltip](#uitooltip) | A short description of a control in a small bubble: opens on hover and keyboard focus, closes on Escape, tied to the control by aria-describedby. | `UiTooltip` |
-| [UiHelpHint](#uihelphint) | A small info button next to a filter, sort or field label that shows a short description: hover, focus or tap; `help` on list filters, quick filters, columns, named sorts, UiSortChips and UiTextField renders it. `media` adds a short muted clip or a still. | `UiHelpHint` |
-| [UiScreenGuide](#uiscreenguide) | The short guide of one screen: a title, a few steps and a link to more help; hide it and a button brings it back, remembered per screen. | `UiScreenGuide` |
-| [UiBanner](#uibanner) | A notice with a tone, a title, an action and an optional dismissal that is remembered between visits. | `UiBanner` |
+| [UiBanner](#uibanner) | A notice with a tone and its icon, a title, an action, retry and an optional dismissal that is remembered between visits. | `UiBanner` |
 | [UiStaleTabNotice](#uistaletabnotice) | A polite notice that this tab's data is older than the server's, with Refresh and Dismiss; it never fetches, and a new stale cycle shows it again. | `UiStaleTabNotice` |
 | [UiRefreshButton, useAutoRefresh](#uirefreshbutton-useautorefresh) | A Refresh button with an auto-refresh choice (off, minute, 10 minutes, hour) remembered per screen; it never stacks requests. | `UiRefreshButton` |
 | [UiErrorSnack](#uierrorsnack) | One error message at the bottom of the screen that stays until the user closes it. | `UiErrorSnack` |
 | [UiProblemReport, buildProblemReport](#uiproblemreport-buildproblemreport) | A "Report a problem" dialog prefilled with version, page, user, browser and recent errors (every field can be unticked, secrets are redacted); the app sends it through its own submit callback, or the user copies it or opens a prefilled issue link. | `UiProblemReport` |
+| [UiTooltip](#uitooltip) | A short description of a control in a small bubble: opens on hover and keyboard focus, closes on Escape, tied to the control by aria-describedby. | `UiTooltip` |
+| [UiHelpHint](#uihelphint) | A small info button next to a filter, sort or field label that shows a short description: hover, focus or tap; `help` on list filters, quick filters, columns, named sorts, UiSortChips and UiTextField renders it. `media` adds a short muted clip or a still. | `UiHelpHint` |
+| [UiScreenGuide](#uiscreenguide) | The short guide of one screen: a title, a few steps and a link to more help; hide it and a button brings it back, remembered per screen. | `UiScreenGuide` |
 | [pageCount, pageOffset](#pagecount-pageoffset) | The arithmetic of a paged list; pages count from 1 and an empty list still has page 1. | `pageCount`, `pageOffset` |
 | [useUrlState](#useurlstate) | A list screen's filters and page kept in the URL query: reloads, shared links and Back/Forward work. | `useUrlState` |
+| [Lists by task](#lists-by-task) | Where to read first: the list pages grouped by what you want to do (show rows, filter and sort, save a view, export, edit in place), each with a link. |  |
 | [defineList, useList](#definelist-uselist) | One list definition (columns, filters, sort, actions) and the state of a list page: query in the URL, selection with all matching, saved views, preferences and j/k/x/Enter keys. With selectable the rows get checkboxes without bulk actions, and selectedIds(list) returns the picked ids. | `defineList`, `useList` |
 | [UiFiltersPanel, UiQuickFilters, UiViewMenu](#uifilterspanel-uiquickfilters-uiviewmenu) | The list toolbar in five labelled groups (find, views, order, layout, layout options): quick filter chips with counts, one filters panel with a count badge (is / is not / none options), removable chips and clear all inside the find group, and the layout controls that fold into one View menu below 820 px. The toolbar can drop the views and layout groups, or fold them into one menu (compact). | `UiFiltersPanel`, `UiQuickFilters`, `UiViewMenu` |
 | [Layout registry](#layout-registry) | Layouts as data (definition.layouts): each declares the settings it supports, so the layout options group shows only those (table: columns and density; cards: card size), and a saved view keeps the layout with its settings. | `defineListLayout`, `tableLayout`, `cardsLayout` |
@@ -92,6 +98,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiStatCard, UiSummaryChips, UiBusyOverlay](#uistatcard-uisummarychips-uibusyoverlay) | A figure with its label, counts that also filter, and a cover for a region that is working. | `UiStatCard`, `UiSummaryChips`, `UiBusyOverlay` |
 | [UiChart, renderChart](#uichart-renderchart) | Small accessible charts (bar, grouped bar, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom. | `UiChart` |
 | [UiChartFrame](#uichartframe) | The frame around any chart: a title row with Fit to screen and Reset zoom, and a plot box whose width and height go to the slot; fit to screen sizes the plot to the window. | `UiChartFrame` |
+| [UiDiagram](#uidiagram) | An Atlas drawing made interactive: hover or pin a box to light its path, walk it with the arrow keys, step through the flow, zoom, pan and fit. The framework-free twin is <ui-diagram>. | `UiDiagram` |
 | [UiZoomBox, useDiagramZoom](#uizoombox-usediagramzoom) | A scrolling box that zooms and pans the SVG in its slot (buttons, Ctrl + wheel, drag, double click, pinch, keys) without a library; useDiagramZoom is the same logic for a box of your own. | `UiZoomBox`, `useDiagramZoom` |
 | [UiQuadrantBoard](#uiquadrantboard) | Tasks sorted into named quadrants (an Eisenhower matrix) with move buttons, done checkboxes and optional drag and drop. | `UiQuadrantBoard`, `useQuadrantItems` |
 | [UiCopyButton, UiRelativeTime](#uicopybutton-uirelativetime) | Copy a value with one real button that says what happened, and show when something happened as "5 minutes ago" with the exact time one hover, focus or tap away. | `UiCopyButton`, `UiRelativeTime` |
@@ -99,7 +106,9 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiLinkChip](#uilinkchip) | A link as a chip: a brand icon (or your own), an optional name and the address as visible text; opens in a new tab like UiExternalLink. | `UiLinkChip`, `brandIcons` |
 | [UiChipFilter](#uichipfilter) | Chips filtered by a row of tabs, with a line of detail for the chip that was tapped. | `UiChipFilter` |
 | [UiExternalLink](#uiexternallink) | A link to another site that opens in a new tab with noopener noreferrer, shows a ↗ indicator and says "(opens in a new tab)" to a screen reader. | `UiExternalLink` |
+| [UI_ICONS, uiIconsKey, useUiIcons](#ui_icons-uiiconskey-useuiicons) | One icon per meaning as inline SVG, so no icon font is needed; override single icons once for the whole app. | `UI_ICONS`, `useUiIcons` |
 | [uiPlural, pluralFormProblems, parseQuantity](#uiplural-pluralformproblems-parsequantity) | Pure helpers: the word for a count from two or three forms by the locale's rules, a test helper that fails when locales give a count message a different number of forms, and decimals typed with a comma or a dot kept as integer thousandths. | `uiPlural`, `parseQuantity`, `fromMilli`, `quantityStep` |
+| [UiActionButton, UiIconButton, UiDragHandle, useReorder](#uiactionbutton-uiiconbutton-uidraghandle-usereorder) | The buttons of a dense tool page: a labelled action button that is busy while its promise runs, an icon-only button with a tooltip for row actions, and a drag handle that reorders by pointer (useReorder) or by key (Up, Down, Home, End), on a shared spacing scale (spacing.css, --ui-space-1 to 8). | `UiActionButton`, `UiIconButton`, `UiDragHandle` |
 
 ## UiCollapsible
 
@@ -137,7 +146,7 @@ const added = ref(0);
   <UiCollapsible>
     <template #title>Plain section</template>
     The body stays mounted while collapsed, so typed values survive.
-    <label>Name <input name="name" /></label>
+    <label>Name <input class="demo-input" name="name" /></label>
   </UiCollapsible>
 
   <!-- Variants: card (bordered, tinted header) and link (text-style trigger) -->
@@ -150,6 +159,24 @@ const added = ref(0);
     <template #actions><button type="button" @click="added += 1">Add item</button></template>
     Items added: {{ added }}
   </UiCollapsible>
+
+  <!-- Concentric corners: the inner radius follows the card's padding and stops at --ui-inner-radius-min -->
+  <div
+    v-for="padding in ['0.25rem', '1.5rem']"
+    :key="padding"
+    :style="{ '--ui-card-padding': padding, padding, border: '1px solid currentColor', borderRadius: 'var(--ui-card-radius, 8px)' }"
+  >
+    <div
+      :style="{
+        padding: '0.5rem',
+        background: 'color-mix(in srgb, currentColor 12%, transparent)',
+        borderRadius:
+          'max(var(--ui-inner-radius-min, 0.25rem), calc(var(--ui-card-radius, 8px) - var(--ui-card-padding) - var(--ui-card-border-width, 1px)))',
+      }"
+    >
+      Nested box, {{ padding === "0.25rem" ? "tight" : "roomy" }} padding ({{ padding }})
+    </div>
+  </div>
 
   <!-- Title is a heading (the button sits inside it); the title slot knows the state -->
   <UiCollapsible v-model="open" :heading-level="3">
@@ -211,6 +238,47 @@ const current = ref<string | null>("a");
   </UiAccordion>
   <p>Open section: {{ current ?? "none" }}</p>
   <button type="button" @click="current = 'c'">Open C from code</button>
+</template>
+```
+
+## UiCollapsibleGroup
+
+Sections as one list: one frame, a line between the rows, any number open.
+
+Exports: `UiCollapsibleGroup`
+
+Keyboard:
+
+- Same as UiCollapsible; the focus ring stands inside its row, because the rows touch.
+
+Accessibility:
+
+- The group has no role or name of its own; each section keeps its own button/region pair.
+
+`demo/examples/CollapsibleGroupExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiCollapsible, UiCollapsibleGroup } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- One list: one frame, a line between the rows; several may stay open -->
+  <UiCollapsibleGroup>
+    <UiCollapsible :heading-level="3"><template #title>Notifications</template>Choose what you hear about.</UiCollapsible>
+    <!-- Other content is a row too and gets the same padding -->
+    <div>
+      <label><input type="checkbox" /> Open in the side panel</label>
+    </div>
+    <UiCollapsible :heading-level="3" :model-value="true">
+      <template #title>Storage</template>
+      <label>Folder <input class="demo-input" name="folder" style="box-sizing: border-box; width: 100%" /></label>
+    </UiCollapsible>
+    <UiCollapsible :heading-level="3">
+      <template #title>A long title that needs two lines on a narrow screen keeps its mark on the middle of the row</template>
+      The mark is centred on the row, whatever its height.
+    </UiCollapsible>
+  </UiCollapsibleGroup>
 </template>
 ```
 
@@ -310,7 +378,7 @@ Exports: `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId`, `acti
 
 Keyboard:
 
-- Tab reaches each group button and link; Up/Down/Home/End move between links.
+- The menu is one Tab stop (the last focused entry, else the current one, else the first); Up/Down/Home/End move between group buttons and links.
 - In the phone drawer Esc closes it and focus returns to the control that opened it.
 
 Accessibility:
@@ -403,7 +471,7 @@ Keyboard:
 - The first Tab stop is the skip link, then the bar (menu button when narrow, actions, search, status, tools, account), then the menu, then the page.
 - Narrow: Enter or Space on the menu button opens the drawer and moves focus into it; Esc or a tap on the scrim closes it and focus returns to the button.
 - While the drawer is open the bar, the page and the skip link are inert, so Tab and Shift+Tab stay in the drawer (its close button is the last stop).
-- Wide: the mode button at the foot of the menu opens four radio buttons (full, compact, hover, hidden); `[` switches between the last two modes. In hidden mode (menu = 'hidden') the menu button is in the bar; hover (150 ms in, 300 ms out) or keyboard focus on it reveals the full menu as an overlay that does not push or lock the page, a click or tap toggles it, Enter on the revealed panel keeps it open and moves in, Esc or a press outside closes it, and no focus is trapped.
+- Wide: the mode button at the foot of the menu opens four radio buttons (full, compact, hover, hidden); `[` switches between the last two modes. When `sides` allows both, a second radio group below them chooses the menu side. In hidden mode (menu = 'hidden') the menu button is in the bar; hover (150 ms in, 300 ms out) or keyboard focus on it reveals the full menu as an overlay that does not push or lock the page, a click or tap toggles it, Enter on the revealed panel keeps it open and moves in, Esc or a press outside closes it, and no focus is trapped.
 
 Accessibility:
 
@@ -419,7 +487,7 @@ Accessibility:
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { defineNav, navTabs, UiAboutDialog, UiAppShell, UiBrand, UiNav, UiNavFooter, UiUserMenu } from "@evocaslab/ui";
+import { builtinCommands, createRecents, defineNav, navTabs, UiAboutDialog, UiAppShell, UiBrand, UiCommandPalette, UiNav, UiNavFooter, UiUserMenu, useCommandPaletteKeys, useShellText } from "@evocaslab/ui";
 import type { MenuMode, ThemePreference } from "@evocaslab/ui";
 
 const groups = defineNav([
@@ -436,6 +504,7 @@ const groups = defineNav([
 const tabs = navTabs(groups);
 // The switchers: the menu mode and the side are props here; the band follows the window width (phone under 600 px,
 // tablet 600 to 1023, desktop from 1024), so resize the window to see the three.
+// With "start" here the user may also choose the side in the menu foot (`sides`).
 // "" leaves the shell uncontrolled (the mode chosen in the menu foot, remembered in this browser); a name controls it.
 const mode = ref<MenuMode | "">("");
 const side = ref<"start" | "end">("start");
@@ -444,9 +513,22 @@ const url = ref("/lists");
 const titles: Record<string, string> = { "/": "Home", "/lists": "Lists", "/reports": "Reports" };
 const theme = ref<ThemePreference>("system");
 const about = ref(false);
+const palette = ref(false);
+const text = useShellText();
+useCommandPaletteKeys(palette);
+const recents = createRecents({ storageKey: "ui-demo-shell-palette-recents" });
 const log = ref("Nothing happened.");
 const version = { version: "0.1.0", build: "37fcda006f39", date: "2026-11-22" };
 const inMenu = ref(false);
+const commands = builtinCommands({
+  text,
+  nav: groups,
+  go: (to) => {
+    url.value = to;
+    log.value = `go to ${to}`;
+  },
+  openAbout: () => (about.value = true),
+});
 </script>
 
 <template>
@@ -472,7 +554,7 @@ const inMenu = ref(false);
   </div>
   <!-- The frame is the shell at a fixed height; an app lets it fill the window. -->
   <div class="shell-frame" style="--ui-shell-h: 30rem; height: 30rem; overflow: auto; border: 1px solid currentColor">
-    <UiAppShell :menu="mode === '' ? undefined : mode" :side="side" :tabs="tabs" :tab-active="url === '/' ? 'home' : url.slice(1)" :user-placement="inMenu ? 'menu' : 'bar'" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="log = 'search opened'" @navigate="(item) => (url = item.to)">
+    <UiAppShell :menu="mode === '' ? undefined : mode" :side="side" :sides="side === 'start' ? ['start', 'end'] : undefined" :tabs="tabs" :tab-active="url === '/' ? 'home' : url.slice(1)" :user-placement="inMenu ? 'menu' : 'bar'" embedded main-id="demo-shell-main" :title="titles[url]" :path="url" :version="version" search search-keys="Ctrl K" @about="about = true" @search="palette = true" @navigate="(item) => (url = item.to)">
       <template #brand="{ variant }">
         <UiBrand name="Demo app" :collapsed="variant === 'mark'">
           <template #logo><svg viewBox="0 0 40 40"><rect x="4" y="4" width="32" height="32" rx="8" fill="currentColor" /></svg></template>
@@ -496,6 +578,7 @@ const inMenu = ref(false);
     <div style="width: 14.5rem; border: 1px solid currentColor"><UiNavFooter :version="version" @about="about = true" /></div>
     <div style="width: 4.25rem; border: 1px solid currentColor"><UiNavFooter :version="version" collapsed @about="about = true" /></div>
   </div>
+  <UiCommandPalette v-model="palette" :commands="commands" :recents="recents" />
   <UiAboutDialog v-model="about" :page="version" />
 </template>
 ```
@@ -594,7 +677,7 @@ usePageTitle(title, { suffix: "Demo app" });
     help-key="demo.report"
     @navigate="(crumb) => (where = crumb.to ?? '')"
   >
-    <template #actions><button type="button" @click="title = title + '!'">Rename</button></template>
+    <template #actions><button type="button" style="margin: 0" @click="title = title + '!'">Rename</button></template>
   </UiPageHeader>
   <p>Navigated to: {{ where }}. The browser tab title is now "{{ title }} – Demo app".</p>
   <!-- Ukrainian header and save texts: `app.provide(uiPageConfigKey, { text: PAGE_TEXT_UK })`. -->
@@ -602,23 +685,340 @@ usePageTitle(title, { suffix: "Demo app" });
 </template>
 ```
 
-## UiPageList, UiPageDetail, UiPageForm, UiPageDashboard, UiPageSettings, UiSettingsCard
+## UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard
 
-Thin page templates: the header plus a layout and built-in loading, empty, error and gone states driven by a status prop. No data fetching. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
+Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
 
-Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageSettings`, `UiSettingsCard`
+Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageReading`, `UiPageBlock`, `UiPageSettings`, `UiSettingsCard`
 
 Keyboard:
 
 - Enter in a form field emits submit; the sticky action bar stays reachable on a long form.
 - The optional footer slot (every template) sits under the body or the state placeholder; the list example shows it.
 - A settings section-list link moves focus to its section; the error state's Try again button is a normal button.
+- A list page has the keys of UiListToolbar, UiListView and UiListPager (see their pages).
+- A form page with a failed rule holds the submit and focuses the first invalid field; the discard question starts on Keep editing.
 
 Accessibility:
 
 - Loading is role=status with aria-busy and a hidden Loading text over an aria-hidden skeleton; error is role=alert with a retry button.
 - A busy form is aria-busy and its fields are disabled through a fieldset; the 'gone' state says the record was not found.
+- With a list the toolbar stays in every state, so the search keeps focus while rows load; the rows states are status or alert regions.
+- Customize UiPageList with the slots header, toolbar, refresh, the default slot and paging, or one piece of the rows: cell, card, row-actions, expand, loading, empty, no-results, error.
+- The form says Unsaved changes in a status region and a failed save in an alert. Customize UiPageForm with the slots save, cancel, actions-bar and discard; labels come from uiPageConfigKey.
+- One main action at a time: action is the primary button of the header; an empty page shows it in the empty state, a failed page offers the retry instead.
+- UiPageBlock is a <section> labelled by its h2; the contents list of UiPageReading is a labelled <nav> beside the text and a <details> above it on a narrow screen, and a click moves the focus to the heading.
 - Each settings section is a <section> labelled by its h2, with an 'On this page' <nav>. Texts come from uiPageConfigKey.
+
+`demo/examples/PageHomeExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageBlock, UiPageDashboard, UiStatCard } from "@evocaslab/ui";
+import type { PageStatus } from "@evocaslab/ui";
+
+interface Job {
+  id: string;
+  bike: string;
+  work: string;
+  due: string;
+}
+
+const status = ref<PageStatus>("ready");
+const said = ref("");
+const today: Job[] = [
+  { id: "214", bike: "Blue city bike", work: "Front brake and a new cable", due: "11:30" },
+  { id: "215", bike: "Child trailer", work: "Left wheel is loose", due: "14:00" },
+  { id: "217", bike: "Grey touring bike", work: "Yearly service", due: "17:30" },
+];
+const parts = [
+  { name: "Brake pads, V-brake", left: "2 left" },
+  { name: "Inner tube, 28 inch", left: "4 left" },
+];
+</script>
+
+<template>
+  <!-- One main action. While the page is empty it moves into the empty state. -->
+  <UiPageDashboard
+    title="Three repairs to finish today"
+    subtitle="The first bike is picked up at 11:30. Two parts are running low."
+    :hero="status === 'ready'"
+    :status="status"
+    name="repairs"
+    :action="{ label: 'New repair', icon: 'add' }"
+    @action="said = 'New repair'"
+    @navigate="said = `Opened ${$event.label}`"
+    @retry="status = 'ready'"
+  >
+    <template #highlight>
+      <UiPageBlock title="Next pickup">
+        <dl class="ui-page__facts">
+          <div><dt>Bike</dt><dd>Blue city bike</dd></div>
+          <div><dt>Owner</dt><dd>Olena</dd></div>
+          <div><dt>Ready by</dt><dd>11:30</dd></div>
+        </dl>
+      </UiPageBlock>
+    </template>
+
+    <UiStatCard label="In the workshop" :value="9" note="3 due today" />
+    <UiStatCard label="Waiting for parts" :value="2" note="Next delivery on Friday" />
+    <UiStatCard label="Finished this week" :value="14" note="2 more than last week" />
+
+    <UiPageBlock title="Due today" :span="2" :more="{ label: 'All repairs', to: '/repairs' }" @navigate="said = `Opened ${$event.label}`">
+      <ul class="ui-page__rows">
+        <li v-for="job in today" :key="job.id">
+          <a class="ui-page__row" :href="`/repairs/${job.id}`" @click.prevent="said = `Opened ${job.bike}`">
+            <span class="ui-page__row-text">
+              <span class="ui-page__row-title">{{ job.bike }}</span>
+              <span class="ui-page__row-note">{{ job.work }}</span>
+            </span>
+            <span class="ui-page__row-end">{{ job.due }}</span>
+          </a>
+        </li>
+      </ul>
+    </UiPageBlock>
+
+    <UiPageBlock title="Order soon" description="Below the amount you want on the shelf.">
+      <dl class="ui-page__facts">
+        <div v-for="part in parts" :key="part.name"><dt>{{ part.name }}</dt><dd>{{ part.left }}</dd></div>
+      </dl>
+    </UiPageBlock>
+  </UiPageDashboard>
+  <p role="status">{{ said }}</p>
+</template>
+```
+
+`demo/examples/PageListExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { defineList, UiPageList, useClientList } from "@evocaslab/ui";
+
+interface Site {
+  id: string;
+  name: string;
+  owner: string;
+}
+
+const sites = ref<Site[]>([
+  { id: "1", name: "North yard", owner: "Alex" },
+  { id: "2", name: "Harbour", owner: "Sam" },
+  { id: "3", name: "Old mill", owner: "Kim" },
+]);
+const opened = ref("Pick a row.");
+
+// The rows are all here, so `useClientList` searches, sorts and pages them. For a server-side list use `useList` and give
+// it the query's `loading` and `error` refs: the page shows those states by itself.
+const list = useClientList(
+  defineList<Site>({
+    id: "page-list-demo",
+    columns: [
+      { key: "name", label: "Name", pinned: true },
+      { key: "owner", label: "Owner" },
+    ],
+    rowId: (site) => site.id,
+    pageSizes: [2, 10],
+    pageSize: 2,
+    rowActions: [{ key: "archive", label: "Archive", run: (site) => (opened.value = `Archived ${site.name}`) }],
+  }),
+  sites,
+);
+</script>
+
+<template>
+  <!-- `action` is the page's main button; `add-label` offers the same in the list's empty state, and the header's then steps back. -->
+  <UiPageList
+    title="Sites"
+    subtitle="The places your team looks after."
+    :list="list"
+    :action="{ label: 'New site', icon: 'add' }"
+    add-label="New site"
+    compact
+    @action="opened = 'New site'"
+    @add="opened = 'New site'"
+    @row-click="opened = `Opened ${$event.name}`"
+  />
+  <p role="status">{{ opened }}</p>
+</template>
+```
+
+`demo/examples/PageDetailExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiActionButton, UiPageBlock, UiPageDetail } from "@evocaslab/ui";
+
+const done = ref(false);
+const said = ref("");
+const log = [
+  { what: "Old pads removed, rim cleaned", who: "Marko", when: "09:40" },
+  { what: "Olena agreed to a new cable", who: "Iryna", when: "09:15" },
+  { what: "Bike checked in", who: "Iryna", when: "08:50" },
+];
+</script>
+
+<template>
+  <UiPageDetail
+    title="Blue city bike"
+    subtitle="The front brake rubs and the lever goes down to the bar."
+    :crumbs="[{ label: 'Workshop', to: '/' }, { label: 'Repairs', to: '/repairs' }, { label: 'Blue city bike' }]"
+    status="ready"
+    name="repair"
+    :action="done ? undefined : { label: 'Mark as ready', icon: 'success' }"
+    @action="done = true"
+    @navigate="said = `Opened ${$event.label}`"
+  >
+    <template #meta>
+      <span class="ui-badge">{{ done ? "Ready for pickup" : "In progress" }}</span>
+      <span>Repair 214</span>
+      <span>Ready by 11:30 today</span>
+    </template>
+    <template #actions><UiActionButton icon="edit" @click="said = 'Edit'">Edit</UiActionButton></template>
+
+    <UiPageBlock title="Work to do">
+      <dl class="ui-page__facts">
+        <div><dt>Replace the front brake pads</dt><dd>180 UAH</dd></div>
+        <div><dt>Replace the brake cable</dt><dd>120 UAH</dd></div>
+        <div><dt>Adjust and test ride</dt><dd>150 UAH</dd></div>
+        <div><dt><strong>Total</strong></dt><dd><strong>450 UAH</strong></dd></div>
+      </dl>
+    </UiPageBlock>
+    <UiPageBlock title="What happened">
+      <ul class="ui-page__rows">
+        <li v-for="entry in log" :key="entry.when" class="ui-page__row">
+          <span class="ui-page__row-text">
+            <span class="ui-page__row-title">{{ entry.what }}</span>
+            <span class="ui-page__row-note">{{ entry.who }}</span>
+          </span>
+          <span class="ui-page__row-end">{{ entry.when }}</span>
+        </li>
+      </ul>
+    </UiPageBlock>
+
+    <template #aside>
+      <UiPageBlock title="Owner">
+        <dl class="ui-page__facts">
+          <div><dt>Name</dt><dd>Olena</dd></div>
+          <div><dt>Phone</dt><dd>+380 00 000 00 00</dd></div>
+          <div><dt>Visits</dt><dd>3 since 2025</dd></div>
+        </dl>
+      </UiPageBlock>
+    </template>
+  </UiPageDetail>
+  <p role="status">{{ said }}</p>
+</template>
+```
+
+`demo/examples/PageFormExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageBlock, UiPageForm, UiSelectField, UiTextField } from "@evocaslab/ui";
+
+const empty = { bike: "", problem: "", owner: "", phone: "", day: "today" };
+const repair = ref({ ...empty });
+const said = ref("");
+const days = [
+  { value: "today", title: "Today" },
+  { value: "tomorrow", title: "Tomorrow" },
+  { value: "week", title: "This week" },
+];
+const needed = (message: string) => (value: string) => value.trim() !== "" || message;
+</script>
+
+<template>
+  <!-- Save is the one main action, in the bar that stays in view. -->
+  <UiPageForm
+    title="New repair"
+    subtitle="Write down the bike and the problem. You can add prices later."
+    status="ready"
+    save-label="Save repair"
+    :model="repair"
+    @submit="said = `Saved ${repair.bike}`"
+    @cancel="repair = { ...empty }"
+  >
+    <UiPageBlock title="The bike">
+      <UiTextField v-model="repair.bike" label="Bike" name="bike" hint="Colour and type, so anyone can find it on the rack" :rules="[needed('Name the bike')]" />
+      <UiTextField v-model="repair.problem" label="What is wrong" name="problem" multiline :rules="[needed('Describe the problem')]" />
+      <UiSelectField v-model="repair.day" label="Ready by" name="day" :options="days" />
+    </UiPageBlock>
+    <UiPageBlock title="The owner" description="We call when the bike is ready.">
+      <div class="ui-page__pair">
+        <UiTextField v-model="repair.owner" label="Name" name="owner" autocomplete="off" />
+        <UiTextField v-model="repair.phone" label="Phone" name="phone" kind="tel" autocomplete="off" />
+      </div>
+    </UiPageBlock>
+  </UiPageForm>
+  <p role="status">{{ said }}</p>
+</template>
+```
+
+`demo/examples/PageReadingExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageReading } from "@evocaslab/ui";
+
+const said = ref("");
+const sections = [
+  { id: "brake-look", label: "Look at the pads" },
+  { id: "brake-squeeze", label: "Squeeze the lever" },
+  { id: "brake-roll", label: "Roll and stop" },
+];
+</script>
+
+<template>
+  <UiPageReading
+    title="Check your brakes before a ride"
+    subtitle="Three checks that take two minutes and need no tools."
+    status="ready"
+    :sections="sections"
+    :previous="{ label: 'Pump up a tyre', to: '/guides/tyre' }"
+    :next="{ label: 'Change the brake pads', to: '/guides/pads' }"
+    @navigate="said = `Opened ${$event.label}`"
+  >
+    <template #meta><span>2 minutes to read</span><span>Rim brakes</span></template>
+
+    <p>Brakes wear slowly, so it is easy to miss the day they stop working well. Do these checks once a week, and always after the bike has stood in the rain.</p>
+
+    <h2 id="brake-look">Look at the pads</h2>
+    <p>Each pad has grooves cut across it. When the grooves are gone, the pad is worn out.</p>
+    <ul>
+      <li>The pad touches the rim, never the tyre.</li>
+      <li>Both sides sit at the same distance from the rim.</li>
+      <li>There is no metal showing.</li>
+    </ul>
+
+    <h2 id="brake-squeeze">Squeeze the lever</h2>
+    <p>Pull it firmly. It should stop about halfway to the bar and spring back by itself.</p>
+    <div class="ui-prose__note">
+      <p><strong>The lever reaches the bar?</strong></p>
+      <p>Do not ride. The cable is loose or the pads are worn out.</p>
+    </div>
+
+    <h2 id="brake-roll">Roll and stop</h2>
+    <p>Walk beside the bike, pull one brake at a time and push forward. The braked wheel must hold.</p>
+    <table>
+      <thead><tr><th scope="col">What you notice</th><th scope="col">What to do</th></tr></thead>
+      <tbody>
+        <tr><td>A squeal</td><td>Clean the rim with a dry cloth</td></tr>
+        <tr><td>The wheel still turns</td><td>Tighten the cable</td></tr>
+      </tbody>
+    </table>
+  </UiPageReading>
+  <p role="status">{{ said }}</p>
+</template>
+```
 
 `demo/examples/PageTemplatesExample.vue`
 
@@ -626,7 +1026,7 @@ Accessibility:
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { UiPageDashboard, UiPageDetail, UiPageForm, UiPageList, UiPageSettings } from "@evocaslab/ui";
+import { UiPageDashboard, UiPageDetail, UiPageForm, UiPageList, UiPageSettings, UiTextField } from "@evocaslab/ui";
 import type { PageDetailStatus } from "@evocaslab/ui";
 
 const kinds = ["list", "detail", "form", "dashboard", "settings"] as const;
@@ -634,7 +1034,7 @@ const states: readonly PageDetailStatus[] = ["ready", "loading", "empty", "error
 const kind = ref<(typeof kinds)[number]>("list");
 const status = ref<PageDetailStatus>("ready");
 const busy = ref(false);
-const crumbs = [{ label: "Home", to: "/" }, { label: "Reports" }];
+const report = ref({ name: "Weekly" });
 const sections = [
   { id: "profile", label: "Profile", description: "Shown to your team." },
   { id: "alerts", label: "Alerts" },
@@ -652,25 +1052,21 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   </div>
   <label><input v-model="busy" type="checkbox" /> form is busy</label>
 
-  <UiPageList v-if="kind === 'list'" title="Reports" :crumbs="crumbs" :status="noGone()" name="reports" error="The server did not answer." @retry="status = 'ready'">
-    <template #toolbar><input aria-label="Search" placeholder="Search" /></template>
+  <UiPageList v-if="kind === 'list'" title="Reports" :status="noGone()" name="reports" error="The server did not answer." @retry="status = 'ready'">
+    <template #toolbar><input class="demo-input" aria-label="Search" placeholder="Search" /></template>
     <ul><li>Report 1</li><li>Report 2</li></ul>
     <template #footer>Showing 2 of 2 reports</template>
   </UiPageList>
 
-  <UiPageDetail v-else-if="kind === 'detail'" title="Report 7" :crumbs="crumbs" :status="status" name="report" @retry="status = 'ready'">
+  <UiPageDetail v-else-if="kind === 'detail'" title="Report 7" :status="status" name="report" @retry="status = 'ready'">
     <template #actions><button type="button">Edit</button></template>
     <p>The record.</p>
     <template #aside><p>Created by Alex, 3 days ago.</p></template>
     <template #gone><p>Report 7 was deleted. <a href="/reports">Back to reports</a></p></template>
   </UiPageDetail>
 
-  <UiPageForm v-else-if="kind === 'form'" title="Edit report" :crumbs="crumbs" :status="status" :busy="busy" @submit="busy = true" @retry="status = 'ready'">
-    <label>Name <input name="name" /></label>
-    <template #actions-bar="{ busy: working }">
-      <button type="button" :disabled="working">Cancel</button>
-      <button type="submit" :disabled="working">{{ working ? "Saving" : "Save" }}</button>
-    </template>
+  <UiPageForm v-else-if="kind === 'form'" title="Edit report" :status="status" :busy="busy" :model="report" @submit="busy = true" @cancel="report.name = 'Weekly'" @retry="status = 'ready'">
+    <UiTextField v-model="report.name" label="Name" name="name" :rules="[(value) => value !== '' || 'Name the report']" />
   </UiPageForm>
 
   <UiPageDashboard v-else-if="kind === 'dashboard'" title="Overview" :status="noGone()" @retry="status = 'ready'">
@@ -678,7 +1074,7 @@ const noGone = () => (status.value === "gone" ? "ready" : status.value);
   </UiPageDashboard>
 
   <UiPageSettings v-else title="Settings" :sections="sections" :status="noGone()" @retry="status = 'ready'">
-    <template #section-profile><label>Display name <input name="display" /></label></template>
+    <template #section-profile><label>Display name <input class="demo-input" name="display" /></label></template>
     <template #section-alerts><label><input type="checkbox" /> Email me</label></template>
   </UiPageSettings>
 </template>
@@ -731,6 +1127,102 @@ const options = [
 </template>
 ```
 
+`demo/examples/SettingsStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiSettingsCard } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- An autosave that failed: the card keeps the value and says why -->
+  <div data-demo-state="settings-error">
+    <UiSettingsCard title="Time zone" status="error" error="The server did not save the change.">
+      <p>Europe/Kyiv</p>
+    </UiSettingsCard>
+  </div>
+</template>
+```
+
+`demo/examples/PageStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageDetail, UiPageList } from "@evocaslab/ui";
+
+const loaded = ref(false);
+</script>
+
+<template>
+  <!-- The same templates while there is nothing to show yet: only `status` differs -->
+  <div data-demo-state="page-loading">
+    <UiPageDetail title="Invoice 12" status="loading" name="invoice" />
+  </div>
+  <div data-demo-state="page-empty">
+    <UiPageList title="Invoices" status="empty" name="invoices" />
+  </div>
+  <div data-demo-state="page-error">
+    <UiPageList title="Payments" :status="loaded ? 'ready' : 'error'" name="payments" error="The payment service did not answer." @retry="loaded = true">
+      <ul><li>Payment 1</li></ul>
+    </UiPageList>
+  </div>
+  <div data-demo-state="page-gone">
+    <UiPageDetail title="Invoice 9" status="gone" name="invoice" />
+  </div>
+</template>
+```
+
+`demo/examples/PageRefusedStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiPageForm, UiPageReading, UiSettingsCard, UiTextField } from "@evocaslab/ui";
+
+const workshop = ref("Corner bikes");
+const reloaded = ref(false);
+</script>
+
+<template>
+  <!-- The server refused the save: the typed value stays and `save-error` says why -->
+  <div data-demo-state="page-save-error">
+    <UiPageForm
+      title="Workshop name"
+      status="ready"
+      save-label="Save the name"
+      cancel-label="Keep the old name"
+      save-error="Another workshop already has this name."
+    >
+      <UiTextField v-model="workshop" label="Workshop" />
+    </UiPageForm>
+  </div>
+
+  <!-- A reading page before there is a text to show -->
+  <div data-demo-state="reading-loading">
+    <UiPageReading title="Oil the chain" status="loading" name="guide" />
+  </div>
+  <div data-demo-state="reading-empty">
+    <UiPageReading title="Store a bike for the winter" status="empty" name="guide" />
+  </div>
+  <div data-demo-state="reading-error">
+    <UiPageReading title="Pump a tyre" :status="reloaded ? 'ready' : 'error'" name="guide" error="The guide service did not answer." @retry="reloaded = true">
+      <p>Check the pressure printed on the side of the tyre.</p>
+    </UiPageReading>
+  </div>
+
+  <!-- An explicit card while its secret is being saved: Save is off -->
+  <div data-demo-state="settings-saving">
+    <h2>A card while it saves</h2>
+    <UiSettingsCard title="Change the recovery address" mode="explicit" status="saving">
+      <p>backup@example.com</p>
+    </UiSettingsCard>
+  </div>
+</template>
+```
+
 ## UiThemeSwitch, useTheme
 
 Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script.
@@ -739,7 +1231,7 @@ Exports: `UiThemeSwitch`, `useTheme`, `themeInitScript`, `resolveTheme`, `applyT
 
 Keyboard:
 
-- Menu (default): Tab to the icon button; Enter, Space or ArrowDown opens the menu (ArrowUp opens on the last item) and focuses the current one; Arrow keys, Home and End move, a letter jumps; Enter or Space picks and returns focus; Esc closes and returns focus; Tab or a click outside closes.
+- Menu (default): Tab to the icon button; Enter or Space opens the menu on the current item, ArrowDown on the first, ArrowUp on the last; Arrow keys, Home and End move, a letter jumps; Enter or Space picks and returns focus; Esc closes and returns focus; Tab or a click outside closes.
 - Segmented: Tab reaches the group once; Arrow keys move between light, dark and system and select the option.
 
 Accessibility:
@@ -800,22 +1292,68 @@ const theme = useTheme({
 </template>
 ```
 
-## UiThemePanel
+## UiAppearancePanel
 
-The "Theme and colors" panel: light, dark or system; named presets (the mode filters the list); accent swatches with visible names; a custom accent and background that are applied only when they read at WCAG AA, with a warning and the nearest passing colour; a live preview; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage and bound with v-model.
+The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts.
 
-Exports: `UiThemePanel`, `applyStoredPanelValue`, `themePanelDefaultValue`, `themePanelInitScript`, `checkContrast`, `contrastRatio`, `nearestPassing`, `THEME_PRESETS`, `THEME_ACCENTS`, `THEME_PANEL_VARS`, `THEME_PANEL_TEXT`, `DEFAULT_THEME_PANEL_KEY`
+Exports: `UiAppearancePanel`, `appearanceInitScript`, `applyAppearance`, `DEFAULT_APPEARANCE`, `prefersNativeContextMenu`, `readAppearance`, `UI_FONT_SIZES`, `UI_FONTS`, `watchStoredAppearance`, `writeAppearance`, `APPEARANCE_TEXT`
 
 Keyboard:
 
-- Tab: Reset, the mode group, the presets group, the accent group, then each custom colour (native picker, hex field, Clear). Each group is one tab stop: arrow keys move inside it and select.
+- Tab: the theme panel's controls, with the Font and Font size selects after the contrast group, then the Advanced settings button.
+- Enter or Space opens Advanced settings; Tab then reaches the three checkboxes and the app's own controls.
+
+Accessibility:
+
+- Font and font size are labelled native selects; the size hint is the select's description.
+- The toggles are native checkboxes in a fieldset with a legend; a collapsed section is inert.
+- Font size scales the root font, so rem sizes follow it; reduce motion stops animations and transitions.
+- Turning the app's right-click menus off leaves the browser's menu on right click, long press and Shift+F10; the visible more button still opens the app's menu.
+
+`demo/examples/AppearancePanelExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+import { UiAppearancePanel } from "@evocaslab/ui";
+import type { AppearanceValue, ThemePanelDefaults } from "@evocaslab/ui";
+
+// Demo-only: a detached element, so the demo page itself keeps its look. An app omits `root` (it defaults to <html>).
+const stage = document.createElement("div");
+const defaults: ThemePanelDefaults = { preset: "light", accent: "#1D4ED8" };
+const appearance = ref<AppearanceValue>();
+const summary = computed(() => (appearance.value === undefined ? "nothing chosen yet" : JSON.stringify(appearance.value)));
+</script>
+
+<template>
+  <UiAppearancePanel v-model:appearance="appearance" :defaults="defaults" storage-name="demo.theme-panel" :root="stage" style="max-width: 40rem">
+    <template #advanced>
+      <label style="display: flex; align-items: center; gap: 0.5rem; min-height: 44px"><input type="checkbox" /> Show the quota meter</label>
+    </template>
+  </UiAppearancePanel>
+  <p role="status">Chosen: {{ summary }}</p>
+</template>
+```
+
+## UiThemePanel
+
+The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage.
+
+Exports: `UiThemePanel`, `applyStoredPanelValue`, `themePanelDefaultValue`, `themePanelInitScript`, `watchStoredPanelValue`, `exportPanelValue`, `importPanelValue`, `readExtensionPanelValue`, `writeExtensionPanelValue`, `createThemeSyncStore`, `extensionThemeStorage`, `checkContrast`, `contrastRatio`, `nearestPassing`, `AAA_TEXT`, `THEME_PRESETS`, `THEME_ACCENTS`, `THEME_CONTRASTS`, `THEME_PANEL_VARS`, `THEME_PANEL_TEXT`, `DEFAULT_THEME_PANEL_KEY`, `LEGACY_THEME_PANEL_KEY`, `isThemeContrast`, `resolveContrast`, `systemPrefersMoreContrast`
+
+Keyboard:
+
+- Tab: Reset, the mode group, the contrast group, then Light theme and Dark theme sections (presets, accent, custom accent, background, foreground). Each group is one tab stop: arrow keys move inside it and select.
 - Hex field: type six hex digits; a colour that reads is applied at once, one that does not is refused with a status message and a button that takes the nearest passing colour (Enter or Space).
 
 Accessibility:
 
-- Mode, presets and accents are native radio groups in fieldsets with legends; every option shows its name as text, and the chosen one has a thicker border, bold text and a check mark, so state is never only a colour.
-- A custom accent must reach 4.5:1 on the page background, a custom background 4.5:1 with the text and the accent; a failing colour is refused, the reason is a polite status, and the field is aria-invalid.
-- Targets are at least 44 px, focus is visible, the chosen option takes the system selection colours in forced-colors mode, motion respects prefers-reduced-motion.
+- Mode, contrast, presets and accents are native radio groups in fieldsets with legends; every option shows its name as text, and the chosen one has a thicker border, bold text and a check mark, so state is never only a colour.
+- A custom accent or foreground must reach 4.5:1 on the page background (7:1 in strong contrast), a custom background 4.5:1 (7:1 in strong) with the text and the accent; a failing colour is refused, the reason is a polite status, and the field is aria-invalid.
+- Targets are at least 44 px, focus is visible, the chosen option takes the system selection colours in forced-colors mode, motion respects prefers-reduced-motion, and prefers-contrast: more / prefers-reduced-transparency are respected.
+- compact keeps mode and contrast open and folds the rest into UiCollapsible sections, the scheme in use first; each closed row names the current choice in words, and closed content is inert.
+- collapsible makes the whole panel one closed row in a level 2 heading, inside the same named region; its name is the title, the mode and the preset in use. In both short forms Reset is the last control, shown while something differs from the default, and it hands the focus to the mode.
 - Texts: locale picks the built-in English, Ukrainian or Russian set; text and uiThemeConfigKey.panelText override single strings.
 
 `demo/examples/ThemePanelExample.vue`
@@ -838,6 +1376,40 @@ const summary = computed(() => (choice.value === undefined ? "nothing chosen yet
 <template>
   <UiThemePanel v-model="choice" :defaults="defaults" storage-name="demo.theme-panel" :root="stage" style="max-width: 40rem" />
   <p role="status">Chosen: {{ summary }}</p>
+</template>
+```
+
+`demo/examples/ThemePanelCompactExample.vue`
+
+```vue
+<script setup lang="ts">
+import { THEME_PRESETS, UiThemePanel } from "@evocaslab/ui";
+import type { ThemePanelDefaults } from "@evocaslab/ui";
+
+// Demo-only: a detached element, so the demo page itself keeps its look. An app omits `root` (it defaults to <html>).
+const stage = document.createElement("div");
+const defaults: ThemePanelDefaults = { preset: "light", accent: "#1D4ED8", allowedPresets: THEME_PRESETS.map((preset) => preset.id) };
+</script>
+
+<template>
+  <UiThemePanel compact :defaults="defaults" :text="{ title: 'Look of this page' }" storage-name="demo.theme-panel-compact" :root="stage" style="max-width: 24rem" />
+</template>
+```
+
+`demo/examples/ThemePanelCollapsibleExample.vue`
+
+```vue
+<script setup lang="ts">
+import { THEME_PRESETS, UiThemePanel } from "@evocaslab/ui";
+import type { ThemePanelDefaults } from "@evocaslab/ui";
+
+// Demo-only: a detached element, so the demo page itself keeps its look. An app omits `root` (it defaults to <html>).
+const stage = document.createElement("div");
+const defaults: ThemePanelDefaults = { preset: "light", accent: "#1D4ED8", allowedPresets: THEME_PRESETS.map((preset) => preset.id) };
+</script>
+
+<template>
+  <UiThemePanel compact collapsible :defaults="defaults" :text="{ title: 'Look of the reader' }" storage-name="demo.theme-panel-collapsible" :root="stage" style="max-width: 24rem" />
 </template>
 ```
 
@@ -942,6 +1514,31 @@ const tab = useTabQuery(["data", "history", "files"] as const);
 </template>
 ```
 
+`demo/examples/TabsBusyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiTabs } from "@evocaslab/ui";
+import type { UiTabItem } from "@evocaslab/ui";
+
+const tabs: UiTabItem[] = [
+  { id: "summary", label: "Summary" },
+  { id: "log", label: "Log" },
+];
+const tab = ref("summary");
+</script>
+
+<template>
+  <!-- `busy` marks the selected panel aria-busy while the app loads its content. -->
+  <div data-demo-state="tabs-busy">
+    <UiTabs v-model="tab" :tabs="tabs" label="Sections still loading" prefix="demo-tabs-busy" busy>
+      <p>Loading this section. The panel is marked busy until the content arrives.</p>
+    </UiTabs>
+  </div>
+</template>
+```
+
 ## UiStartPageSetting, UiSetAsStartPage, startPageTarget
 
 The personal 'Start page' setting: a card with a radio group of the pages the app opens after login, a 'Make this my start page' button for any page (it can keep allow-listed filters), plus the routing contract that applies the saved value only at the app root.
@@ -986,13 +1583,15 @@ const deepLink = () => startPageTarget({ path: "/", query: { redirect: "/records
 </script>
 
 <template>
-  <UiStartPageSetting
-    v-model="start"
-    label="Start page"
-    hint="The page that opens after login without a link to a record."
-    :choices="choices"
-    :save="save"
-  />
+  <div style="margin-block-end: 0.75rem">
+    <UiStartPageSetting
+      v-model="start"
+      label="Start page"
+      hint="The page that opens after login without a link to a record."
+      :choices="choices"
+      :save="save"
+    />
+  </div>
   <UiSetAsStartPage
     page="calendar"
     :saved="start"
@@ -1004,6 +1603,41 @@ const deepLink = () => startPageTarget({ path: "/", query: { redirect: "/records
   />
   <p>Saved: {{ start }} (filters: {{ JSON.stringify(decodeStartPage(start, ["status", "owner"])?.query) }}).</p>
   <p>Opening the app root goes to: {{ root() }}. A return-to link goes to: {{ deepLink() ?? "the link itself" }}.</p>
+</template>
+```
+
+`demo/examples/StartPageFailedExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiSetAsStartPage, UiStartPageSetting } from "@evocaslab/ui";
+
+const choices = [
+  { id: "inbox", label: "Inbox" },
+  { id: "archive", label: "Archive" },
+];
+const start = ref("inbox");
+// The server refuses every save: the old choice stays and `error-text` is an alert.
+const refuse = (): Promise<void> => Promise.reject(new Error("offline"));
+</script>
+
+<template>
+  <!-- Pick Archive, or press the button, to see the failed save -->
+  <div data-demo-state="start-page-failed">
+    <div style="margin-block-end: 0.75rem">
+      <UiStartPageSetting v-model="start" label="Landing page" :choices="choices" :save="refuse" error-text="The server did not save the landing page." />
+    </div>
+    <UiSetAsStartPage
+      page="archive"
+      :saved="start"
+      label="Open the archive after login"
+      active-label="The archive opens after login"
+      error-text="The server did not save the archive as the start page."
+      :save="refuse"
+    />
+  </div>
 </template>
 ```
 
@@ -1053,6 +1687,7 @@ const isAccessible = (location: string): PinAccess => (location === "archive" ? 
 
 <template>
   <UiPinnedLinks
+    data-demo-state="pin-gone"
     :pins="pins"
     :resolve="(location) => `#${location}`"
     :label-of="labelOf"
@@ -1073,11 +1708,27 @@ const isAccessible = (location: string): PinAccess => (location === "archive" ? 
 </template>
 ```
 
+`demo/examples/PinsFullExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiPinToggle } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- No room for another pin: the button stays focusable and its tooltip says why -->
+  <p data-demo-state="pin-full">
+    Invoices: overdue
+    <UiPinToggle label="Pin Invoices: overdue" :pinned="false" full full-text="You can keep up to 4 pins" />
+  </p>
+</template>
+```
+
 ## UiBrand
 
 The app's mark for the header or menu: logo, name and an environment badge in words; collapses to the logo; the logo loader shows busy.
 
-Exports: `UiBrand`
+Exports: `UiBrand`, `brandKit`, `uiBrandKitKey`, `brandVuetifyThemes`
 
 Keyboard:
 
@@ -1138,7 +1789,7 @@ const env = ref(true);
 
 Page build, server build and API revision kept apart, a poll that notices a new server version without reloading, a Reload prompt, and the changelog entries since the version this browser last saw.
 
-Exports: `UiVersionInfo`, `UiUpdatePrompt`, `UiWhatsNew`, `useUpdateCheck`, `useWhatsNew`, `parseChangelog`, `compareVersions`, `versionsDiffer`, `versionsSince`
+Exports: `UiVersionInfo`, `UiUpdatePrompt`, `UiWhatsNew`, `useUpdateCheck`, `useWhatsNew`, `parseChangelog`, `compareVersions`, `versionsDiffer`, `versionsSince`, `reloadOnStaleRoute`, `isStaleChunkError`
 
 Keyboard:
 
@@ -1148,7 +1799,7 @@ Accessibility:
 
 - A difference between page and server is said in words (Differs from the server), not by colour.
 - The update prompt is a role=status region present from the start, so its text is announced when it fills.
-- Nothing reloads by itself: the user finishes first. Drafts survive a reload through the app's own useUnsavedGuard or draft storage.
+- No notice reloads by itself: the user finishes first. Drafts survive a reload through the app's own useUnsavedGuard or draft storage. reloadOnStaleRoute reloads only a navigation whose page files a deploy removed (docs/stale-page.md).
 
 `demo/examples/VersionExample.vue`
 
@@ -1343,7 +1994,7 @@ Accessibility:
 - A disclosure (aria-expanded, aria-controls) over a labelled group, not an ARIA menu: the panel holds the two compact switchers (menu buttons that open in the flow of the panel) and buttons.
 - The update dot is decorative; the button's name says 'Update available' in words.
 - The access summary shows group chips and an 'N permissions' button (aria-expanded) that discloses the list; Help rows (shortcuts, about, report) show only when their event has a handler.
-- Customize: props (name, email, role, avatarUrl, locales, themeSwitch, page/server/api, signOutLabel, access, placement, compact, shortcutsKeys), events shortcuts, about, report, slots account and footer, CSS variables --ui-usermenu-width, --ui-usermenu-avatar, --ui-usermenu-dot.
+- Customize: props (name, email, role, avatarUrl, locales, themeSwitch, page/server/api, signOutLabel, showSignOut, showName, access, placement, compact, shortcutsKeys), events shortcuts, about, report, slots account and footer, CSS variables --ui-usermenu-width, --ui-usermenu-avatar, --ui-usermenu-dot.
 - placement='menu' (set by UiAppShell userPlacement='menu') shows the name beside the avatar and opens the panel upward.
 - On a phone the panel spans the width under the bar; on a large screen it is --ui-usermenu-width (22rem).
 
@@ -1400,6 +2051,26 @@ const log = ref("Nothing happened.");
 </template>
 ```
 
+`demo/examples/UserMenuLongExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiUserMenu } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- A long name is cut in the bar; the panel holds the whole name and e-mail -->
+  <div data-demo-state="usermenu-long" style="display: flex; justify-content: flex-end; align-items: flex-start; min-height: 14rem">
+    <UiUserMenu
+      name="Maximiliana-Alexandra Featherstonehaugh-Vandersteen"
+      email="maximiliana-alexandra.featherstonehaugh@accounts.example.com"
+      :theme-switch="false"
+      show-name
+    />
+  </div>
+</template>
+```
+
 ## uiShellConfigKey, useShellText
 
 Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults; a Ukrainian set ships opt-in.
@@ -1445,13 +2116,15 @@ Keyboard:
 
 - Tab reaches the input, then (for a password) the reveal button; Space or Enter on the button toggles it.
 - Enter in a password field submits the form and masks the value again.
+- With clearable, Tab reaches the Clear button after the input; it empties the field and returns focus to it.
 
 Accessibility:
 
 - The label is always visible; the icon is decorative (aria-hidden) and a placeholder never replaces the label.
 - The hint and the error are linked with aria-describedby; an error sets aria-invalid and is written as text, not only a colour.
 - The reveal button is a <button type="button"> of at least 44 px whose name changes (Show / Hide the password); the value hides again on Enter and on submit; paste is never blocked.
-- Customize: props (label, kind, icon, hint, error), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, and texts through uiShellConfigKey (showPassword, hidePassword).
+- counter is read with the field (aria-describedby), not announced on each key; the class ui-reserve-errors on a form keeps a line free so a message never moves the control below.
+- Customize: props (label, kind, icon, hint, error, counter, clearable, autoGrow, maxRows), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, and texts through uiShellConfigKey (showPassword, hidePassword).
 - kind sets the defaults: username, email, password, code (numeric, one-time-code), search, tel, url, text (no icon); pass autocomplete="new-password" when the user creates a password.
 
 `demo/examples/FormFieldsExample.vue`
@@ -1506,6 +2179,87 @@ const createdErrors = computed(() => [...(created.value.length < 12 ? ["Use at l
 </template>
 ```
 
+`demo/examples/TextExtrasExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+import { UiTextField } from "@evocaslab/ui";
+
+const title = ref("Weekly report");
+const notes = ref("The second line shows that the field grows with its text.\nSo does a third.");
+const reference = ref("");
+const referenceError = computed(() => (reference.value.length > 0 && reference.value.length < 3 ? "Use at least 3 characters." : undefined));
+</script>
+
+<template>
+  <form class="ui-reserve-errors" style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent>
+    <UiTextField v-model="title" label="Title" maxlength="60" counter clearable />
+    <UiTextField v-model="notes" label="Notes" multiline auto-grow :max-rows="8" :rows="2" icon="none" clearable />
+    <UiTextField v-model="reference" label="Reference" :error="referenceError" />
+    <button type="button" class="ui-btn">A button that must not move when the message appears</button>
+  </form>
+</template>
+```
+
+## UiCheckboxField
+
+A yes/no choice as a native checkbox or, with variant="switch", a switch: label, hint, errors and the same rules as the text fields; a boolean or a list model, and a mixed state for select all.
+
+Exports: `UiCheckboxField`
+
+Keyboard:
+
+- Tab reaches the box (and then the help button when there is one); Space toggles it.
+
+Accessibility:
+
+- A native input type="checkbox"; variant="switch" adds role="switch", so it is read as on or off. indeterminate is the input's own mixed state.
+- A readonly box keeps focus but cannot be changed.
+- The label is part of the 44 px target; hideLabel hides it from sight only. hint and error are linked with aria-describedby, an error sets aria-invalid and is written as text.
+- The state is never colour alone: a tick, or a knob that moves; forced colours keep both.
+- Use a switch for a setting that applies at once, a checkbox for a choice sent with a form.
+- Customize: the label slot, props (variant, value, indeterminate, hint, help, error, rules, hideLabel), any input attribute, --ui-check-color (then --ui-primary), --ui-field-height, --ui-field-error.
+
+`demo/examples/CheckboxFieldExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+import { UiCheckboxField } from "@evocaslab/ui";
+
+const terms = ref(false);
+const sent = ref(false);
+const digest = ref(true);
+const days = ["Monday", "Wednesday", "Friday"];
+const picked = ref<string[]>(["Monday"]);
+const all = computed(() => picked.value.length === days.length);
+const some = computed(() => picked.value.length > 0 && !all.value);
+function pickAll(on: boolean): void {
+  picked.value = on ? [...days] : [];
+}
+</script>
+
+<template>
+  <form style="display: grid; gap: 0.5rem; max-width: 28rem" data-demo-state="checkbox-form" novalidate @submit.prevent="sent = true">
+    <UiCheckboxField v-model="terms" label="I accept the terms" required :error="sent && !terms ? 'Accept the terms to continue' : undefined">
+      <template #label>I accept the <a href="#/checkbox-field">terms</a></template>
+    </UiCheckboxField>
+    <UiCheckboxField v-model="digest" variant="switch" label="Weekly digest" hint="Applies at once." help="One summary on Monday with what changed." />
+    <fieldset style="border: 0; margin: 0; padding: 0">
+      <legend>Days</legend>
+      <UiCheckboxField :model-value="all" :indeterminate="some" label="Every day listed" @update:model-value="pickAll" />
+      <UiCheckboxField v-for="day in days" :key="day" v-model="picked" :value="day" :label="day" />
+    </fieldset>
+    <UiCheckboxField :model-value="true" variant="switch" label="Managed by your organisation" disabled />
+    <div><button type="submit">Continue</button></div>
+    <p role="status">{{ picked.join(", ") || "No day" }}</p>
+  </form>
+</template>
+```
+
 ## UiQuantityField
 
 A quantity input: a comma or a dot, empty for "by eye", integer thousandths as the model, and − / + buttons stepped by unit (50 for g and ml, 1 for pieces).
@@ -1542,12 +2296,12 @@ const locked = ref<number | null>(2_000);
   <UiQuantityField data-demo-state="quantity-by-eye" v-model="eggs" label="Eggs" unit="pcs" separator="," />
   <p>{{ eggs === null ? "By eye" : `${fromMilli(eggs, ",")} pcs` }}</p>
   <!-- Two fields share one row and shrink with it: they stay inside a 360 px phone. -->
-  <div style="display: flex; gap: 0.5rem">
+  <div style="display: flex; gap: 0.5rem; margin-block-end: 0.75rem">
     <UiQuantityField v-model="sugar" label="Sugar" unit="g" style="flex: 1" />
     <UiQuantityField v-model="salt" label="Salt" unit="g" style="flex: 1" />
   </div>
   <!-- A disabled field: the input and both buttons are off. -->
-  <UiQuantityField data-demo-state="quantity-disabled" v-model="locked" label="Packs (locked)" unit="pcs" disabled />
+  <UiQuantityField data-demo-state="quantity-disabled" v-model="locked" label="Packs (locked)" unit="pcs" disabled style="margin-block-end: 0.75rem" />
   <!-- The filled look next to Vuetify fields: a long label is cut before the − and + buttons, never under them. -->
   <UiQuantityField v-model="eggs" label="Keep at least this many in the fridge" unit="pcs" variant="filled" />
 </template>
@@ -1716,7 +2470,7 @@ const check = useFieldRules(code, [required, (value) => /^\d{4}$/u.test(value) |
   </v-form>
 
   <p>
-    <label>Door code <input v-model="code" inputmode="numeric" :aria-invalid="check.invalid.value" aria-describedby="door-code-error" @focusout="check.onFocusout" /></label>
+    <label>Door code <input class="demo-input" v-model="code" inputmode="numeric" :aria-invalid="check.invalid.value" aria-describedby="door-code-error" @focusout="check.onFocusout" /></label>
     <span id="door-code-error"> {{ check.error.value }}</span>
     <button type="button" @click="check.validate()">Check</button>
   </p>
@@ -1849,6 +2603,61 @@ const tags = [
 </template>
 ```
 
+## UiComboboxField
+
+One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty.
+
+Exports: `UiComboboxField`
+
+Keyboard:
+
+- Type to filter; Down and Up move through the matches, Alt+Down only opens the list, Enter takes the marked option.
+- Escape closes the list and restores the chosen title; a second Escape clears the choice. Tab leaves the field.
+
+Accessibility:
+
+- The ARIA combobox pattern: role=combobox with aria-expanded, aria-controls and aria-activedescendant over a listbox; focus stays in the input and the number of matches is announced.
+- Text that is not an option is never kept: leaving the field takes a fully typed title, clears on empty text, else restores the choice.
+- Customize: the props and end slot of UiSelectField, CSS variables --ui-combobox-height, --ui-field-* and texts comboboxEmpty, comboboxResults, comboboxResultsOne through uiShellConfigKey.
+
+`demo/examples/ComboboxFieldExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiComboboxField } from "@evocaslab/ui";
+import type { UiSelectOption } from "@evocaslab/ui";
+
+const countries: UiSelectOption[] = [
+  { value: "at", title: "Austria" },
+  { value: "be", title: "Belgium" },
+  { value: "cz", title: "Czechia" },
+  { value: "dk", title: "Denmark" },
+  { value: "ee", title: "Estonia" },
+  { value: "fi", title: "Finland" },
+  { value: "de", title: "Germany" },
+  { value: "is", title: "Iceland (not served)", disabled: true },
+  { value: "lv", title: "Latvia" },
+  { value: "lt", title: "Lithuania" },
+  { value: "pl", title: "Poland" },
+  { value: "ua", title: "Ukraine" },
+];
+const country = ref("");
+const second = ref("ua");
+</script>
+
+<template>
+  <form style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent>
+    <UiComboboxField v-model="country" class="ui-reserve-errors" label="Country" :options="countries" placeholder="Type to search" name="country" hint="Where the order goes." />
+    <UiComboboxField v-model="second" label="Country (filled variant)" variant="filled" :options="countries" />
+    <UiComboboxField data-demo-state="combobox-error" model-value="" label="Billing country" :options="countries" error="Pick a country." />
+    <UiComboboxField data-demo-state="combobox-disabled" model-value="ua" label="Country of the company" :options="countries" disabled />
+    <p role="status">{{ country || "no country" }}, {{ second || "no country" }}</p>
+  </form>
+</template>
+```
+
 ## UiAddressSearch
 
 An address or place search field over the app's async search: a result list with loading, empty and error states and a slot for the geocoder's credit.
@@ -1896,7 +2705,7 @@ const chosen = ref<Place | null>(null);
 </script>
 
 <template>
-  <div style="display: grid; gap: 0.75rem; max-width: 28rem">
+  <div style="display: grid; gap: 0.75rem; max-width: 28rem" data-demo-state="address-error">
     <UiAddressSearch v-model="query" label="Address" :search="search" hint="Try “station”; “fail” shows the error." @select="(place) => (chosen = place)">
       <template #credit>Addresses: the demo's own list</template>
     </UiAddressSearch>
@@ -2038,271 +2847,12 @@ onBeforeUnmount(() => timers.forEach((timer) => clearInterval(timer)));
   </UiFileInput>
   <!-- drop-anywhere: a file dropped anywhere on the page is added; `dragging` drives an app's own overlay -->
   <p v-if="dragging" role="status">Drop the files anywhere on the page.</p>
-  <div data-demo-state="file-input-disabled">
+  <div data-demo-state="file-input-disabled" style="margin-block: 1rem">
     <UiFileInput label="Attachments (locked)" hint="Disabled: the picker and the zone do nothing." disabled @add="add" />
   </div>
   <div data-demo-state="file-input-busy">
     <UiFileInput label="Attachments (saving)" hint="Busy: the form is being saved, so no file can be added." busy @add="add" />
   </div>
-</template>
-```
-
-## UiCredentialList
-
-A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options.
-
-Exports: `UiCredentialList`, `UiPasskeyEnrolButton`, `UiPasskeySignInButton`, `UiPasskeyReason`, `UiStepUpDialog`, `UiReadinessNotice`, `browserPasskeyEnvironment`, `canRemoveCredential`, `createPasskey`, `formatCredentialDate`, `getPasskey`, `hostFitsRpId`, `passkeyProblem`, `passkeyProblemText`, `passkeyPromptCancelled`
-
-Keyboard:
-
-- Tab reaches Rename and Remove of each passkey; in the rename field Enter saves and Esc cancels, and the focus returns to Rename.
-- In the step-up dialog Enter or Ctrl+Enter confirms, Esc closes, the arrow keys switch between the methods; the focus starts in the field.
-
-Accessibility:
-
-- Rename and Remove are named with the passkey ("Remove Work laptop"); a disabled Remove points to the sentence that explains it with aria-describedby.
-- When passkeys cannot work (insecure address, old browser, wrong site address) the buttons stay, disabled, with the reason in a polite status instead of vanishing.
-- The readiness notice is a polite status with a text title, never colour alone; errors are role=alert. All words come from the shell config (cred*).
-
-`demo/examples/CredentialsExample.vue`
-
-```vue
-<script setup lang="ts">
-import { ref } from "vue";
-import { UiCredentialList, UiPasskeyEnrolButton, UiPasskeyReason, UiPasskeySignInButton, UiReadinessNotice, UiStepUpDialog } from "@evocaslab/ui";
-import type { UiCredential, UiMethod } from "@evocaslab/ui";
-
-// The app owns the data and the calls: the components only show and emit.
-const keys = ref<UiCredential[]>([
-  { id: "a", label: "Work laptop", created: "2026-10-01T10:00:00Z", lastUsed: "2026-11-01T10:00:00Z" },
-]);
-const totp = ref<UiMethod>({ id: "totp", label: "Authenticator app", created: null });
-const hasPassword = ref(false);
-const stepUp = ref(false);
-const pending = ref<(() => void) | null>(null);
-let next = 1;
-
-function ask(action: () => void): void {
-  pending.value = action;
-  stepUp.value = true;
-}
-function proved(): void {
-  stepUp.value = false;
-  pending.value?.();
-  pending.value = null;
-}
-function enrol(name: string): void {
-  ask(() => keys.value.push({ id: `n${next++}`, label: name, created: new Date(), lastUsed: null }));
-}
-function rename(id: string, label: string): void {
-  const key = keys.value.find((candidate) => candidate.id === id);
-  if (key !== undefined) key.label = label;
-}
-function setupTotp(): void {
-  ask(() => {
-    totp.value = { ...totp.value, created: new Date() };
-  });
-}
-function removeTotp(): void {
-  ask(() => {
-    totp.value = { ...totp.value, created: null };
-  });
-}
-function remove(id: string): void {
-  ask(() => {
-    keys.value = keys.value.filter((candidate) => candidate.id !== id);
-  });
-}
-</script>
-
-<template>
-  <UiReadinessNotice :reasons="['The public address is not set, so passkeys cannot be bound to it.']" />
-  <label><input v-model="hasPassword" type="checkbox" /> This account also has a password</label>
-  <UiCredentialList :credentials="keys" :methods="[totp]" :other-methods="hasPassword ? 1 : 0" @rename="rename" @remove="remove" @setup-method="setupTotp" @remove-method="removeTotp" />
-  <UiPasskeyEnrolButton @enrol="enrol" />
-  <UiPasskeySignInButton />
-  <!-- The app's own submit button in its own form: Enter submits, the reason line says why the key step is off. -->
-  <form @submit.prevent>
-    <UiPasskeyReason v-slot="{ blocked, describedBy }">
-      <button type="submit" class="ui-btn" :disabled="blocked" :aria-describedby="describedBy">Continue with a passkey</button>
-    </UiPasskeyReason>
-  </form>
-  <UiStepUpDialog v-model="stepUp" :methods="['password', 'totp', 'passkey']" @password="proved" @totp="proved" @passkey="proved" />
-</template>
-```
-
-## UiSecondFactorBanner, UiSignInMethodSwitch
-
-The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form.
-
-Exports: `UiSecondFactorBanner`, `UiSignInMethodSwitch`
-
-Keyboard:
-
-- Tab reaches the banner's Add button; Enter or Space emits enrol.
-- Tab enters the method switch on the chosen method; the arrow keys move between the methods and choose them (native radios).
-
-Accessibility:
-
-- The grace-period banner is a warning and the limited-session banner an error, both role=alert with a text title, never colour alone.
-- The switch is a <fieldset> with a legend and native radios in labels of at least 44 px; with one method it renders nothing.
-- All words come from the shell config (factor*).
-
-`demo/examples/SecondFactorExample.vue`
-
-```vue
-<script setup lang="ts">
-import { ref } from "vue";
-
-import { UiSecondFactorBanner, UiSignInMethodSwitch } from "@evocaslab/ui";
-import type { SignInFactor } from "@evocaslab/ui";
-
-const method = ref<SignInFactor>("totp");
-const said = ref("");
-</script>
-
-<template>
-  <UiSecondFactorBanner deadline="2026-12-31" @enrol="said = 'Open the account page.'" />
-  <UiSecondFactorBanner must-enrol />
-  <UiSignInMethodSwitch v-model="method" :methods="['passkey', 'totp', 'recovery']" />
-  <p role="status">Chosen: {{ method }}. {{ said }}</p>
-</template>
-```
-
-## UiRecoveryCodes
-
-One-time recovery codes with Copy and Download, so the user can keep them before leaving the screen.
-
-Exports: `UiRecoveryCodes`, `recoveryCodesFile`
-
-Keyboard:
-
-- Tab reaches Copy the codes and Download the codes; Enter or Space activates them.
-
-Accessibility:
-
-- The codes are a labelled list of <code>; they are selectable by hand as the last resort.
-- A polite status confirms the copy; both buttons are at least 44 px and the grid wraps at 375 px.
-- Texts (copyCodes, downloadCodes, recoveryCodesList) come from uiShellConfigKey; the file is plain text, one code per line.
-
-`demo/examples/RecoveryCodesExample.vue`
-
-```vue
-<script setup lang="ts">
-import { UiRecoveryCodes } from "@evocaslab/ui";
-
-const codes = ["4f8k-29xa", "m3p1-77qz", "c9d2-0wte", "h6ny-b41r", "z8u5-kk3j", "q2v7-e9sd"];
-</script>
-
-<template>
-  <p>Store these now: they are shown only once.</p>
-  <UiRecoveryCodes :codes="codes" title="Example app recovery codes" />
-</template>
-```
-
-## UiSecurityPanel
-
-The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot.
-
-Exports: `UiSecurityPanel`
-
-Keyboard:
-
-- Tab follows the visual order: the banner's Add button, the passkeys (Rename, Remove), the devices (Sign out), then Copy, Download and Generate new codes.
-- Everything else is the parts' own keys: Enter saves and Esc cancels a rename.
-
-Accessibility:
-
-- A labelled section holding three labelled groups (the cards); the devices are a labelled list and Sign out is named with the device ("Sign out Phone").
-- The current device says "This device" in text and has no Sign out button; an empty section is a sentence, never a blank card.
-- Errors are role=alert; all words come from the shell config (sec*).
-
-`demo/examples/SecurityPanelExample.vue`
-
-```vue
-<script setup lang="ts">
-import { ref } from "vue";
-import { UiSecurityPanel } from "@evocaslab/ui";
-import type { UiCredential, UiMethod, UiSession } from "@evocaslab/ui";
-
-// The app owns the data and the calls: the panel only shows and emits.
-const keys = ref<UiCredential[]>([{ id: "a", label: "Work laptop", created: "2026-10-01T10:00:00Z", lastUsed: "2026-11-01T10:00:00Z" }]);
-// `created: true` = set up, date unknown (the row says "Set up" with no date).
-const totp = ref<UiMethod>({ id: "totp", label: "Authenticator app", created: true });
-const sessions = ref<UiSession[]>([
-  { id: "s1", label: "Firefox on Linux", detail: "Kyiv, Ukraine", lastActive: new Date(), current: true },
-  { id: "s2", label: "Phone", detail: "Warsaw, Poland", lastActive: "2026-11-30T08:00:00Z" },
-]);
-const codes = ref<string[]>([]);
-
-function rename(id: string, label: string): void {
-  const key = keys.value.find((candidate) => candidate.id === id);
-  if (key !== undefined) key.label = label;
-}
-function generate(): void {
-  codes.value = ["4f8k-29xa", "m3p1-77qz", "c9d2-0wte", "h6ny-b41r"];
-}
-</script>
-
-<template>
-  <UiSecurityPanel
-    :credentials="keys"
-    :methods="[totp]"
-    :sessions="sessions"
-    :recovery-codes="codes"
-    :recovery-codes-left="codes.length === 0 ? 8 : codes.length"
-    deadline="2026-12-31T00:00:00Z"
-    @revoke-others="sessions = sessions.filter((session) => session.current === true)"
-    @rename="rename"
-    @remove="(id) => (keys = keys.filter((key) => key.id !== id))"
-    @setup-method="totp = { ...totp, created: new Date() }"
-    @remove-method="totp = { ...totp, created: null }"
-    @revoke-session="(id) => (sessions = sessions.filter((session) => session.id !== id))"
-    @generate-codes="generate"
-  />
-</template>
-```
-
-## UiNewPasswordField
-
-Choose a password: the field, its rules as a text checklist and a repeat field that says when they differ.
-
-Exports: `UiNewPasswordField`, `generatePassword`, `randomBelow`, `generatePassphrase`, `randomIndex`
-
-Keyboard:
-
-- Tab moves new password, its reveal button, the optional Generate and Copy buttons, repeat, its reveal button; Enter hides a shown value.
-
-Accessibility:
-
-- `generate` adds a Generate button (a real button); the result is announced in a polite live region without the password, and shown in a labelled box with a Copy button until the field is edited.
-- Each rule says met or not met in text; the checklist is the field's aria-describedby.
-- The mismatch is an error text on the repeat field (aria-invalid), shown once it has a value.
-- autocomplete is new-password on both fields so password managers offer to generate one; paste is never blocked.
-
-`demo/examples/NewPasswordExample.vue`
-
-```vue
-<script setup lang="ts">
-import { ref } from "vue";
-
-import { UiNewPasswordField } from "@evocaslab/ui";
-
-const password = ref("");
-const repeat = ref("");
-const valid = ref(false);
-const phrase = ref("");
-const phraseRepeat = ref("");
-</script>
-
-<template>
-  <form style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent>
-    <UiNewPasswordField v-model="password" v-model:repeat="repeat" label="New password" name="new-password" require-digit generate meter @valid="valid = $event" />
-    <button type="submit" class="ui-btn" :disabled="!valid">Save the password</button>
-  </form>
-  <form style="display: grid; gap: 1rem; max-width: 28rem; margin-top: 2rem" @submit.prevent>
-    <UiNewPasswordField v-model="phrase" v-model:repeat="phraseRepeat" label="New passphrase" name="new-passphrase" generate generate-kind="passphrase" meter />
-  </form>
 </template>
 ```
 
@@ -2336,49 +2886,8 @@ const errorText = (error: unknown): string => (error instanceof Error ? error.me
 </script>
 
 <template>
+  <p data-demo-state="password-refused">Enter "wrong" as the current password to see the app's refusal.</p>
   <UiChangePasswordForm style="max-width: 32rem" :change="change" :error-text="errorText" username="ann@example.org" meter />
-</template>
-```
-
-## UiTotpSetup, UiServerOlderNotice
-
-The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page.
-
-Exports: `UiTotpSetup`, `UiServerOlderNotice`
-
-Keyboard:
-
-- Tab: the copy button, the code field, Confirm. Enter in the code field submits when it is six digits.
-
-Accessibility:
-
-- The QR image has alt text and the same secret is text with a copy button, so the step works without a camera.
-- Confirm stays disabled until the code is six digits, and while busy; the form is aria-busy. The error is text under the field.
-- The older-server notice is a status region that is always in the page, so its text is announced when it appears.
-
-`demo/examples/TotpExample.vue`
-
-```vue
-<script setup lang="ts">
-import { ref } from "vue";
-
-import { UiServerOlderNotice, UiTotpSetup } from "@evocaslab/ui";
-
-const qr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><rect x="1" y="1" width="3" height="3"/><rect x="6" y="1" width="3" height="3"/><rect x="1" y="6" width="3" height="3"/></svg>';
-const code = ref("");
-const bareCode = ref("");
-const done = ref("");
-</script>
-
-<template>
-  <UiServerOlderNotice :server-revision="2" :page-revision="3" />
-  <UiTotpSetup v-model:code="code" :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" @submit="done = `Confirmed ${code}.`" />
-  <p role="status">{{ done }}</p>
-  <!-- `bare`: no form and no button, so it sits inside the host's own form and button. -->
-  <form class="ui-totp-bare-host" @submit.prevent="done = `Host form sent ${bareCode}.`">
-    <UiTotpSetup v-model:code="bareCode" bare :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" />
-    <button type="submit" class="ui-btn">Verify and continue</button>
-  </form>
 </template>
 ```
 
@@ -2413,7 +2922,8 @@ const codes = ["k4f9-2hq7", "m8xd-4t6w", "p3zv-7r2n"];
 const out = ref("");
 const part = ref<"totp" | "passkey" | "codes">();
 
-// The calls are the app's; these answer from memory. The password "wrong" is refused, any code is accepted.
+// The calls are the app's; these answer from memory. The password "wrong" and the authenticator code 000000 are
+// refused, any other password or code is accepted.
 const done = (recoveryCodes?: string[]) => Promise.resolve({ session: "demo", recoveryCodes });
 const api: SignInApi<string> = {
   password: ({ identifier, password }) => {
@@ -2421,7 +2931,7 @@ const api: SignInApi<string> = {
     if (identifier.startsWith("new")) return Promise.resolve({ next: "enrol", pending: "demo" });
     return Promise.resolve({ next: "second", pending: "demo", factors: ["totp", "recovery"] });
   },
-  second: { totp: () => done(), recovery: () => done() },
+  second: { totp: (_pending, code) => (code === "000000" ? Promise.reject(new Error("Wrong code.")) : done()), recovery: () => done() },
   enrol: { totp: { start: () => Promise.resolve({ secret: "JBSWY3DPEHPK3PXP", qrSvg: qr }), confirm: () => done(codes) } },
 };
 const errorText = (error: unknown): string => (error instanceof Error ? error.message : "Something went wrong.");
@@ -2431,14 +2941,16 @@ const accept = () => Promise.resolve();
 </script>
 
 <template>
-  <p>Try any email and password, or an email that starts with "new" for the first enrolment.</p>
+  <p data-demo-state="sign-in-refused">Try any email and password, or an email that starts with "new" for the first enrolment. The password "wrong" and the authenticator code 000000 are refused.</p>
   <UiSignInFlow :api="api" :error-text="errorText" @done="(session) => (out = `Signed in: ${session}.`)" />
   <p role="status">{{ out }}</p>
 
   <h2>The pieces on their own</h2>
-  <button type="button" class="ui-btn" @click="part = 'totp'">Authenticator</button>
-  <button type="button" class="ui-btn" @click="part = 'passkey'">Passkey</button>
-  <button type="button" class="ui-btn" @click="part = 'codes'">Recovery codes</button>
+  <p style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+    <button type="button" class="ui-btn" @click="part = 'totp'">Authenticator</button>
+    <button type="button" class="ui-btn" @click="part = 'passkey'">Passkey</button>
+    <button type="button" class="ui-btn" @click="part = 'codes'">Recovery codes</button>
+  </p>
   <UiTotpEnrol v-if="part === 'totp'" :start="secret" :confirm="accept" :error-text="errorText" @enrolled="out = 'Enrolled.'" />
   <UiPasskeyEnrol v-else-if="part === 'passkey'" :options="options" :register="accept" :error-text="errorText" />
   <UiRecoveryCodesStep v-else-if="part === 'codes'" :codes="codes" level="h2" @done="part = undefined" />
@@ -2526,6 +3038,9 @@ const dayDialog = useNativeDialog(useTemplateRef<HTMLDialogElement>("day-dialog"
     <UiTimeField v-model="time" label="Time" />
     <UiTimeField v-model="time" label="Time, 12-hour" hour-cycle="h12" />
     <UiDateTimeField v-model="moment" label="Starts at" />
+    <UiTimeField data-demo-state="time-error" model-value="" label="Opening hour" error="Type a time, such as 9:30." />
+    <UiDateField data-demo-state="date-disabled" model-value="2026-09-28" label="Contract signed on" disabled />
+    <UiDateTimeField data-demo-state="datetime-disabled" model-value="2026-09-28T09:30" label="Archived at" disabled />
     <UiColorField v-model="color" :palette="palette" label="Label colour" />
     <p role="status">{{ day || "no day" }} {{ time }} {{ moment || "no moment" }} {{ color || "no colour" }}</p>
     <p>
@@ -2561,6 +3076,25 @@ const dayDialog = useNativeDialog(useTemplateRef<HTMLDialogElement>("day-dialog"
   padding-block: 0.5rem;
 }
 </style>
+```
+
+`demo/examples/ColorStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiColorField } from "@evocaslab/ui";
+
+const palette = [{ color: "#3D5A80", name: "Slate blue" }];
+</script>
+
+<template>
+  <div data-demo-state="color-disabled">
+    <UiColorField model-value="#3D5A80" :palette="palette" label="Colour, disabled" disabled />
+  </div>
+  <div data-demo-state="color-readonly" style="margin-top: 1rem">
+    <UiColorField model-value="#3D5A80" :palette="palette" label="Colour, read only" readonly />
+  </div>
+</template>
 ```
 
 ## DiscardDialog, useUnsavedGuard
@@ -2666,12 +3200,12 @@ onBeforeUnmount(() => clearTimeout(timer));
     <p v-if="restored">Your earlier draft was restored. Reload the page: typed text stays until you close the form.</p>
     <v-text-field v-model="form.name" label="Name" @update:model-value="changed" />
     <v-text-field v-model="form.note" label="Note" @update:model-value="changed" />
-    <v-btn type="submit" color="primary" variant="flat">Save and close</v-btn>
+    <v-btn type="submit" color="primary" variant="flat" class="me-2">Save and close</v-btn>
     <v-btn @click="open = false">Cancel</v-btn>
   </form>
   <p v-else>Closed: the draft is gone.</p>
   <!-- On sign-out call clearFormDrafts() so the next person never sees the last one's work. -->
-  <v-btn variant="text" @click="clearFormDrafts()">Simulate sign-out</v-btn>
+  <div class="mt-2"><v-btn variant="text" @click="clearFormDrafts()">Simulate sign-out</v-btn></div>
 </template>
 ```
 
@@ -2721,7 +3255,7 @@ function save(): void {
     <v-text-field v-model="form.name" label="Name" />
     <v-text-field v-model="form.note" label="Note" />
     <p v-if="guard.dirty.value">Unsaved changes: they are kept as a draft, so a reload brings them back.</p>
-    <v-btn type="submit" color="primary" variant="flat">Save</v-btn>
+    <v-btn type="submit" color="primary" variant="flat" class="me-3">Save</v-btn>
     <router-link to="/theme">Leave this page</router-link>
   </form>
   <DiscardDialog :guard="guard" />
@@ -2758,6 +3292,594 @@ function leave(): void {
   <button type="button" @click="leave">Simulate a route change</button>
   <p>{{ left ? "Left the page." : "Still here." }}</p>
   <DiscardDialog :guard="guard" />
+</template>
+```
+
+## UiCredentialList
+
+A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options.
+
+Exports: `UiCredentialList`, `UiPasskeyEnrolButton`, `UiPasskeySignInButton`, `UiPasskeyReason`, `UiStepUpDialog`, `UiReadinessNotice`, `browserPasskeyEnvironment`, `canRemoveCredential`, `createPasskey`, `formatCredentialDate`, `getPasskey`, `hostFitsRpId`, `passkeyProblem`, `passkeyProblemText`, `passkeyPromptCancelled`
+
+Keyboard:
+
+- Tab reaches Rename and Remove of each passkey; in the rename field Enter saves and Esc cancels, and the focus returns to Rename.
+- In the step-up dialog Enter or Ctrl+Enter confirms, Esc closes, the arrow keys switch between the methods; the focus starts in the field.
+
+Accessibility:
+
+- Rename and Remove are named with the passkey ("Remove Work laptop"); a disabled Remove points to the sentence that explains it with aria-describedby.
+- When passkeys cannot work (insecure address, old browser, wrong site address) the buttons stay, disabled, with the reason in a polite status instead of vanishing.
+- The readiness notice is a polite status with a text title, never colour alone; errors are role=alert. All words come from the shell config (cred*).
+
+`demo/examples/CredentialsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiCredentialList, UiPasskeyEnrolButton, UiPasskeyReason, UiPasskeySignInButton, UiReadinessNotice, UiStepUpDialog } from "@evocaslab/ui";
+import type { UiCredential, UiMethod } from "@evocaslab/ui";
+
+// The app owns the data and the calls: the components only show and emit.
+const keys = ref<UiCredential[]>([
+  { id: "a", label: "Work laptop", created: "2026-10-01T10:00:00Z", lastUsed: "2026-11-01T10:00:00Z" },
+]);
+const totp = ref<UiMethod>({ id: "totp", label: "Authenticator app", created: null });
+const hasPassword = ref(false);
+const stepUp = ref(false);
+const pending = ref<(() => void) | null>(null);
+let next = 1;
+
+function ask(action: () => void): void {
+  pending.value = action;
+  stepUp.value = true;
+}
+function proved(): void {
+  stepUp.value = false;
+  pending.value?.();
+  pending.value = null;
+}
+function enrol(name: string): void {
+  ask(() => keys.value.push({ id: `n${next++}`, label: name, created: new Date(), lastUsed: null }));
+}
+function rename(id: string, label: string): void {
+  const key = keys.value.find((candidate) => candidate.id === id);
+  if (key !== undefined) key.label = label;
+}
+function setupTotp(): void {
+  ask(() => {
+    totp.value = { ...totp.value, created: new Date() };
+  });
+}
+function removeTotp(): void {
+  ask(() => {
+    totp.value = { ...totp.value, created: null };
+  });
+}
+function remove(id: string): void {
+  ask(() => {
+    keys.value = keys.value.filter((candidate) => candidate.id !== id);
+  });
+}
+</script>
+
+<template>
+  <UiReadinessNotice :reasons="['The public address is not set, so passkeys cannot be bound to it.']" />
+  <p><label><input v-model="hasPassword" type="checkbox" /> This account also has a password</label></p>
+  <UiCredentialList :credentials="keys" :methods="[totp]" :other-methods="hasPassword ? 1 : 0" @rename="rename" @remove="remove" @setup-method="setupTotp" @remove-method="removeTotp" />
+  <div style="display: grid; justify-items: start; gap: 0.75rem; margin-block-start: 0.75rem">
+    <UiPasskeyEnrolButton @enrol="enrol" />
+    <UiPasskeySignInButton />
+    <!-- The app's own submit button in its own form: Enter submits, the reason line says why the key step is off. -->
+    <form @submit.prevent>
+      <UiPasskeyReason v-slot="{ blocked, describedBy }">
+        <button type="submit" class="ui-btn" :disabled="blocked" :aria-describedby="describedBy">Continue with a passkey</button>
+      </UiPasskeyReason>
+    </form>
+  </div>
+  <UiStepUpDialog v-model="stepUp" :methods="['password', 'totp', 'passkey']" @password="proved" @totp="proved" @passkey="proved" />
+</template>
+```
+
+`demo/examples/CredentialStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provide } from "vue";
+
+import { UiCredentialList, uiShellConfigKey } from "@evocaslab/ui";
+import type { UiCredential } from "@evocaslab/ui";
+
+// The page has a second list, and two regions must not share a name.
+provide(uiShellConfigKey, { text: { credList: "Passkeys of the old account" } });
+
+const keys: UiCredential[] = [{ id: "a", label: "Old laptop", created: "2026-10-01T10:00:00Z", lastUsed: null }];
+</script>
+
+<template>
+  <!-- A call that failed: the list stays and the reason is an alert -->
+  <div data-demo-state="credentials-error">
+    <UiCredentialList :credentials="keys" :other-methods="1" error="The passkey could not be removed." />
+  </div>
+</template>
+```
+
+`demo/examples/CredentialBusyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provide } from "vue";
+
+import { UiCredentialList, uiShellConfigKey } from "@evocaslab/ui";
+import type { UiCredential } from "@evocaslab/ui";
+
+// Another list on the page: its region and buttons need their own names.
+provide(uiShellConfigKey, { text: { credList: "Passkeys being changed" } });
+
+const keys: UiCredential[] = [{ id: "b", label: "Work phone", created: "2026-10-01T10:00:00Z", lastUsed: null }];
+</script>
+
+<template>
+  <!-- A call is running: the buttons are off until it ends -->
+  <div data-demo-state="credentials-busy">
+    <UiCredentialList :credentials="keys" :other-methods="1" busy />
+  </div>
+</template>
+```
+
+`demo/examples/CredentialStepUpExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiStepUpDialog } from "@evocaslab/ui";
+
+const open = ref(false);
+const error = ref<string>();
+const said = ref("");
+
+function show(): void {
+  error.value = undefined;
+  said.value = "";
+  open.value = true;
+}
+// The app proves the code on its server; here the code 000000 is refused and any other is accepted.
+function prove(code: string): void {
+  if (code === "000000") {
+    error.value = "Wrong code.";
+    return;
+  }
+  open.value = false;
+  said.value = "Proved.";
+}
+</script>
+
+<template>
+  <!-- A refused proof: the dialog stays open and `error` says why -->
+  <div data-demo-state="step-up-error">
+    <button type="button" class="ui-btn" @click="show">A change that needs a code</button>
+    <p role="status">{{ said || "Enter 000000 to see a refused code." }}</p>
+  </div>
+  <UiStepUpDialog v-model="open" name="demo-step-up-refused" title="Confirm the export" :methods="['totp']" :error="error" @totp="prove" />
+</template>
+```
+
+`demo/examples/CredentialPasskeyStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiPasskeyEnrolButton, UiPasskeySignInButton } from "@evocaslab/ui";
+</script>
+
+<template>
+  <div style="display: grid; justify-items: start; gap: 0.75rem">
+    <!-- The page is not on the site the keys are bound to: the buttons stay, off, with the reason -->
+    <div data-demo-state="passkey-unavailable">
+      <UiPasskeyEnrolButton rp-id="other.example" :with-name="false" label="Add a passkey for another site" />
+      <UiPasskeySignInButton rp-id="other.example" label="Sign in to another site" />
+    </div>
+    <!-- `status` follows the app's ceremony; `:problem="null"` skips the browser check for this picture -->
+    <div data-demo-state="passkey-waiting">
+      <UiPasskeyEnrolButton :problem="null" :with-name="false" status="waiting" label="Add a passkey (prompt open)" />
+      <UiPasskeySignInButton :problem="null" status="waiting" label="Sign in (prompt open)" />
+    </div>
+    <div data-demo-state="passkey-cancelled">
+      <UiPasskeyEnrolButton :problem="null" :with-name="false" status="cancelled" label="Add a passkey (cancelled)" />
+      <UiPasskeySignInButton :problem="null" status="cancelled" label="Sign in (cancelled)" />
+    </div>
+  </div>
+</template>
+```
+
+## UiSecondFactorBanner, UiSignInMethodSwitch
+
+The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form.
+
+Exports: `UiSecondFactorBanner`, `UiSignInMethodSwitch`
+
+Keyboard:
+
+- Tab reaches the banner's Add button; Enter or Space emits enrol.
+- Tab enters the method switch on the chosen method; the arrow keys move between the methods and choose them (native radios).
+
+Accessibility:
+
+- The grace-period banner is a warning and the limited-session banner an error, both role=alert with a text title, never colour alone.
+- The switch is a <fieldset> with a legend and native radios in labels of at least 44 px; with one method it renders nothing.
+- All words come from the shell config (factor*).
+
+`demo/examples/SecondFactorExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiSecondFactorBanner, UiSignInMethodSwitch } from "@evocaslab/ui";
+import type { SignInFactor } from "@evocaslab/ui";
+
+const method = ref<SignInFactor>("totp");
+const said = ref("");
+</script>
+
+<template>
+  <div style="display: grid; gap: 0.75rem">
+    <UiSecondFactorBanner deadline="2026-12-31" @enrol="said = 'Open the account page.'" />
+    <UiSecondFactorBanner must-enrol />
+    <UiSignInMethodSwitch v-model="method" :methods="['passkey', 'totp', 'recovery']" />
+  </div>
+  <p role="status">Chosen: {{ method }}. {{ said }}</p>
+</template>
+```
+
+`demo/examples/SecondFactorDisabledExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiSignInMethodSwitch } from "@evocaslab/ui";
+import type { SignInFactor } from "@evocaslab/ui";
+
+const method = ref<SignInFactor>("totp");
+</script>
+
+<template>
+  <!-- While a code is being checked the choice cannot change -->
+  <div data-demo-state="factor-switch-disabled">
+    <UiSignInMethodSwitch v-model="method" :methods="['totp', 'recovery']" legend="Second step, being checked" disabled />
+  </div>
+</template>
+```
+
+## UiRecoveryCodes
+
+One-time recovery codes with Copy and Download, so the user can keep them before leaving the screen.
+
+Exports: `UiRecoveryCodes`, `recoveryCodesFile`
+
+Keyboard:
+
+- Tab reaches Copy the codes and Download the codes; Enter or Space activates them.
+
+Accessibility:
+
+- The codes are a labelled list of <code>; they are selectable by hand as the last resort.
+- A polite status confirms the copy; both buttons are at least 44 px and the grid wraps at 375 px.
+- Texts (copyCodes, downloadCodes, recoveryCodesList) come from uiShellConfigKey; the file is plain text, one code per line.
+
+`demo/examples/RecoveryCodesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiRecoveryCodes } from "@evocaslab/ui";
+
+const codes = ["4f8k-29xa", "m3p1-77qz", "c9d2-0wte", "h6ny-b41r", "z8u5-kk3j", "q2v7-e9sd"];
+</script>
+
+<template>
+  <p>Store these now: they are shown only once.</p>
+  <UiRecoveryCodes :codes="codes" title="Example app recovery codes" />
+</template>
+```
+
+## UiSecurityPanel
+
+The account-security section of a settings page: sign-in factors, signed-in devices and recovery codes as three settings cards, with the second-factor banner above. Presentational: the app passes the data and handles the events; a section without data shows a sentence, and each section can be replaced by a slot.
+
+Exports: `UiSecurityPanel`
+
+Keyboard:
+
+- Tab follows the visual order: the banner's Add button, the passkeys (Rename, Remove), the devices (Sign out), then Copy, Download and Generate new codes.
+- Everything else is the parts' own keys: Enter saves and Esc cancels a rename.
+
+Accessibility:
+
+- A labelled section holding three labelled groups (the cards); the devices are a labelled list and Sign out is named with the device ("Sign out Phone").
+- The current device says "This device" in text and has no Sign out button; an empty section is a sentence, never a blank card.
+- Errors are role=alert; all words come from the shell config (sec*).
+
+`demo/examples/SecurityPanelExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { UiSecurityPanel } from "@evocaslab/ui";
+import type { UiCredential, UiMethod, UiSession } from "@evocaslab/ui";
+
+// The app owns the data and the calls: the panel only shows and emits.
+const keys = ref<UiCredential[]>([{ id: "a", label: "Work laptop", created: "2026-10-01T10:00:00Z", lastUsed: "2026-11-01T10:00:00Z" }]);
+// `created: true` = set up, date unknown (the row says "Set up" with no date).
+const totp = ref<UiMethod>({ id: "totp", label: "Authenticator app", created: true });
+const sessions = ref<UiSession[]>([
+  { id: "s1", label: "Firefox on Linux", detail: "Kyiv, Ukraine", lastActive: new Date(), current: true },
+  { id: "s2", label: "Phone", detail: "Warsaw, Poland", lastActive: "2026-11-30T08:00:00Z" },
+]);
+const codes = ref<string[]>([]);
+
+function rename(id: string, label: string): void {
+  const key = keys.value.find((candidate) => candidate.id === id);
+  if (key !== undefined) key.label = label;
+}
+function addPasskey(name: string): void {
+  keys.value.push({ id: name, label: name, created: new Date().toISOString() });
+}
+function generate(): void {
+  codes.value = ["4f8k-29xa", "m3p1-77qz", "c9d2-0wte", "h6ny-b41r"];
+}
+</script>
+
+<template>
+  <UiSecurityPanel
+    :credentials="keys"
+    :methods="[totp]"
+    :sessions="sessions"
+    add-passkey
+    :recovery-codes="codes"
+    :recovery-codes-left="codes.length === 0 ? 8 : codes.length"
+    deadline="2026-12-31T00:00:00Z"
+    @revoke-others="sessions = sessions.filter((session) => session.current === true)"
+    @rename="rename"
+    @remove="(id) => (keys = keys.filter((key) => key.id !== id))"
+    @setup-method="totp = { ...totp, created: new Date() }"
+    @remove-method="totp = { ...totp, created: null }"
+    @revoke-session="(id) => (sessions = sessions.filter((session) => session.id !== id))"
+    @generate-codes="generate"
+    @enrol-passkey="addPasskey"
+  />
+</template>
+```
+
+`demo/examples/SecurityPanelStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provide, ref } from "vue";
+
+import { UiSecurityPanel, uiShellConfigKey } from "@evocaslab/ui";
+
+// The page has a second panel, and two regions must not share a name.
+provide(uiShellConfigKey, {
+  text: {
+    secPanel: "Security of the old account",
+    credList: "Passkeys of the old account",
+    secFactorsTitle: "Sign-in ways of the old account",
+    secSessionsTitle: "Devices of the old account",
+    secRecoveryTitle: "Recovery codes of the old account",
+  },
+});
+
+const reason = ref("The server did not answer.");
+</script>
+
+<template>
+  <!-- A failed call is an alert above the cards; devices that could not be loaded get "Try again". -->
+  <div data-demo-state="security-error">
+    <UiSecurityPanel
+      error="The change was not saved."
+      :sessions-error="reason"
+      @retry-sessions="reason = 'The server still does not answer.'"
+    />
+  </div>
+</template>
+```
+
+`demo/examples/SecurityPanelBusyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provide } from "vue";
+
+import { UiSecurityPanel, uiShellConfigKey } from "@evocaslab/ui";
+
+// The page has other panels, and two regions must not share a name.
+provide(uiShellConfigKey, {
+  text: {
+    secPanel: "Security of the new account",
+    secFactorsTitle: "Sign-in ways of the new account",
+    secSessionsTitle: "Devices of the new account",
+    secRecoveryTitle: "Recovery codes of the new account",
+  },
+});
+
+const sessions = [{ id: "t", label: "Tablet", lastActive: "2026-10-30T08:00:00Z" }];
+</script>
+
+<template>
+  <!-- `must-enrol`: the session is limited until a second factor exists. `busy`: a call runs, the buttons are off -->
+  <div data-demo-state="security-must-enrol">
+    <div data-demo-state="security-busy">
+      <UiSecurityPanel must-enrol busy :sessions="sessions" />
+    </div>
+  </div>
+</template>
+```
+
+## UiNewPasswordField
+
+Choose a password: the field, its rules as a text checklist and a repeat field that says when they differ.
+
+Exports: `UiNewPasswordField`, `generatePassword`, `randomBelow`, `generatePassphrase`, `randomIndex`
+
+Keyboard:
+
+- Tab moves new password, its reveal button, the optional Generate and Copy buttons, repeat, its reveal button; Enter hides a shown value.
+
+Accessibility:
+
+- `generate` adds a Generate button (a real button); the result is announced in a polite live region without the password, and shown in a labelled box with a Copy button until the field is edited.
+- Each rule says met or not met in text; the checklist is the field's aria-describedby.
+- The mismatch is an error text on the repeat field (aria-invalid), shown once it has a value.
+- autocomplete is new-password on both fields so password managers offer to generate one; paste is never blocked.
+
+`demo/examples/NewPasswordExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiNewPasswordField } from "@evocaslab/ui";
+
+const password = ref("");
+const repeat = ref("");
+const valid = ref(false);
+const phrase = ref("");
+const phraseRepeat = ref("");
+</script>
+
+<template>
+  <form style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent>
+    <UiNewPasswordField v-model="password" v-model:repeat="repeat" label="New password" name="new-password" require-digit generate meter @valid="valid = $event" />
+    <button type="submit" class="ui-btn" :disabled="!valid">Save the password</button>
+  </form>
+  <form style="display: grid; gap: 1rem; max-width: 28rem; margin-top: 2rem" @submit.prevent>
+    <UiNewPasswordField v-model="phrase" v-model:repeat="phraseRepeat" label="New passphrase" name="new-passphrase" generate generate-kind="passphrase" meter />
+  </form>
+</template>
+```
+
+## UiTotpSetup, UiServerOlderNotice
+
+The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice that the server speaks an older API than the page.
+
+Exports: `UiTotpSetup`, `UiServerOlderNotice`
+
+Keyboard:
+
+- Tab: the copy button, the code field, Confirm. Enter in the code field submits when it is six digits.
+
+Accessibility:
+
+- The QR image has alt text and the same secret is text with a copy button, so the step works without a camera.
+- Confirm stays disabled until the code is six digits, and while busy; the form is aria-busy. The error is text under the field.
+- The older-server notice is a status region that is always in the page, so its text is announced when it appears.
+
+`demo/examples/TotpExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiServerOlderNotice, UiTotpSetup } from "@evocaslab/ui";
+
+const qr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><rect x="1" y="1" width="3" height="3"/><rect x="6" y="1" width="3" height="3"/><rect x="1" y="6" width="3" height="3"/></svg>';
+const code = ref("");
+const bareCode = ref("");
+const done = ref("");
+</script>
+
+<template>
+  <UiServerOlderNotice :server-revision="2" :page-revision="3" />
+  <UiTotpSetup v-model:code="code" :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" @submit="done = `Confirmed ${code}.`" />
+  <p role="status">{{ done }}</p>
+  <!-- `bare`: no form and no button, so it sits inside the host's own form and button. -->
+  <form class="ui-totp-bare-host" @submit.prevent="done = `Host form sent ${bareCode}.`">
+    <UiTotpSetup v-model:code="bareCode" bare :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" />
+    <button type="submit" class="ui-btn" style="margin-block-start: 0.75rem">Verify and continue</button>
+  </form>
+</template>
+```
+
+## UiTotpReplaceDialog
+
+Dialog to replace the active authenticator app in one step without removing the old one first; emits submit (6 digits) and cancel (Cancel, Esc or close) so the app drops the parked secret.
+
+Exports: `UiTotpReplaceDialog`
+
+Keyboard:
+
+- Opening the dialog focuses the 6-digit code field; Tab reaches the copy button, Cancel and Replace.
+- Enter in the code field or Ctrl+Enter anywhere submits when the code is six digits; Esc closes and emits cancel unless busy.
+
+Accessibility:
+
+- WAI-ARIA APG modal dialog (UiFormDialog) wrapping UiTotpSetup in bare mode; the intro states the current authenticator keeps working until confirmed.
+- The QR image has alt text and the secret has a copy button; Replace stays disabled until the code is six digits.
+- Errors show in a role=alert inside the dialog; Cancel, Esc and close each emit cancel once.
+
+`demo/examples/TotpReplaceExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiTotpReplaceDialog } from "@evocaslab/ui";
+
+const qr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><rect x="1" y="1" width="3" height="3"/><rect x="6" y="1" width="3" height="3"/><rect x="1" y="6" width="3" height="3"/></svg>';
+const open = ref(false);
+const code = ref("");
+const status = ref("");
+
+function onSubmit(confirmedCode: string): void {
+  open.value = false;
+  status.value = `Replaced authenticator with code ${confirmedCode}.`;
+}
+
+function onCancel(): void {
+  status.value = "Cancelled; existing authenticator kept.";
+}
+</script>
+
+<template>
+  <div class="d-flex flex-wrap align-center ga-3">
+    <button type="button" class="ui-btn" @click="open = true">Replace authenticator</button>
+    <span role="status">{{ status }}</span>
+  </div>
+  <UiTotpReplaceDialog v-model="open" v-model:code="code" :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" @submit="onSubmit" @cancel="onCancel" />
+</template>
+```
+
+`demo/examples/TotpReplaceStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiTotpReplaceDialog } from "@evocaslab/ui";
+
+const qr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><rect x="1" y="1" width="3" height="3"/><rect x="6" y="1" width="3" height="3"/><rect x="1" y="6" width="3" height="3"/></svg>';
+const open = ref(false);
+const code = ref("");
+const error = ref<string>();
+
+function show(): void {
+  error.value = undefined;
+  open.value = true;
+}
+// The app checks the code on its server; here 000000 is refused and any other code is accepted.
+function confirm(entered: string): void {
+  if (entered === "000000") error.value = "Wrong code. The old authenticator still works.";
+  else open.value = false;
+}
+</script>
+
+<template>
+  <!-- A refused code: the dialog stays open and `error` says why (enter 000000) -->
+  <div data-demo-state="totp-replace-error">
+    <button type="button" class="ui-btn" @click="show">A new authenticator with a wrong code</button>
+  </div>
+  <UiTotpReplaceDialog v-model="open" v-model:code="code" name="demo-totp-refused" :qr-svg="qr" secret="JBSWY3DPEHPK3PXP" :error="error" @submit="confirm" />
 </template>
 ```
 
@@ -2828,7 +3950,7 @@ const recents = createRecents({ storageKey: "ui-demo-palette-recents" });
   <button type="button" @click="palette = true">Open palette</button>
   <button type="button" @click="help = true">Shortcuts</button>
   <label><input v-model="hasItems" type="checkbox" /> Items exist (shows "Clear the items")</label>
-  <input aria-label="Try typing a / or ? here" placeholder="Typing here does not trigger / or ?" />
+  <input class="demo-input" aria-label="Try typing a / or ? here" placeholder="Typing here does not trigger / or ?" />
   <p>{{ log }}</p>
   <UiCommandPalette v-model="palette" :commands="commands" :recents="recents" />
   <UiShortcutsHelp v-model="help" />
@@ -2938,7 +4060,7 @@ async function publish(): Promise<void> {
     <template #alt><v-btn type="button" prepend-icon="mdi-key-variant">Підтвердити ключем доступу</v-btn></template>
   </UiConfirmDialog>
   <UiConfirmDialog v-model="unsaved" title="Edit note" confirm-label="Save" :guard="leaveEditor" @confirm="answer = 'Note saved.'" @cancel="answer = 'Note discarded.'">
-    <label>Note <input v-model="note" /></label>
+    <label>Note <input class="demo-input" v-model="note" /></label>
   </UiConfirmDialog>
   <UiConfirmDialog
     v-model="caution"
@@ -2963,7 +4085,7 @@ async function publish(): Promise<void> {
     :close-on-confirm="false"
     @confirm="reject"
   >
-    <label>Reason <input v-model="reason" /></label>
+    <label>Reason <input class="demo-input" v-model="reason" /></label>
   </UiConfirmDialog>
 </template>
 ```
@@ -3004,6 +4126,56 @@ function keepBoth(): void {
   <UiNativeConfirmDialog v-model="clash" title="The file already exists" confirm-label="Replace" warning @confirm="answer = 'Replaced.'" @cancel="answer = 'Nothing written.'">
     <template #alt><button type="button" class="ui-btn" @click="keepBoth">Keep both</button></template>
   </UiNativeConfirmDialog>
+</template>
+```
+
+`demo/examples/NativeConfirmStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { onBeforeUnmount, ref } from "vue";
+
+import { UiNativeConfirmDialog } from "@evocaslab/ui";
+
+const open = ref(false);
+const busy = ref(false);
+const error = ref("");
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+function show(): void {
+  error.value = "";
+  open.value = true;
+}
+function remove(): void {
+  busy.value = true;
+  error.value = "";
+  // Pretend the server takes a moment and then refuses: the app keeps the dialog open and says why.
+  timer = setTimeout(() => {
+    busy.value = false;
+    error.value = "A backup job still uses this template.";
+  }, 2000);
+}
+onBeforeUnmount(() => clearTimeout(timer));
+</script>
+
+<template>
+  <!-- Delete: the dialog is busy (no closing), then shows why it was refused -->
+  <div data-demo-state="confirm-native-busy">
+    <div data-demo-state="confirm-native-error">
+      <button type="button" @click="show">Native: a delete that is refused</button>
+    </div>
+  </div>
+  <UiNativeConfirmDialog
+    v-model="open"
+    title="Delete the backup template?"
+    target="Nightly copy"
+    confirm-label="Delete"
+    destructive
+    :close-on-confirm="false"
+    :busy="busy"
+    :error="error"
+    @confirm="remove"
+  />
 </template>
 ```
 
@@ -3055,6 +4227,30 @@ async function importer(file: File): Promise<void> {
       <p>One person per line: name, email.</p>
     </template>
   </UiImportDialog>
+</template>
+```
+
+`demo/examples/ImportFailedExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiImportDialog } from "@evocaslab/ui";
+import type { ImportCheck } from "@evocaslab/ui";
+
+const open = ref(false);
+const check = (): Promise<ImportCheck> => Promise.resolve({ rows: 2, errors: [] });
+// The write fails: the message of the thrown error is shown and the dialog stays open.
+const importer = (): Promise<void> => Promise.reject(new Error("The server refused the file: the tag limit is reached."));
+</script>
+
+<template>
+  <!-- Pick any file, then press Import -->
+  <div data-demo-state="import-failed">
+    <v-btn @click="open = true">Import tags (the server refuses)</v-btn>
+  </div>
+  <UiImportDialog v-model="open" name="demo-import-refused" title="Import tags" :check="check" :importer="importer" />
 </template>
 ```
 
@@ -3139,8 +4335,8 @@ provide(uiDialogConfigKey, { storagePrefix: "demo.dialog." });
 
 <template>
   <button type="button" @click="basic = true">Basic</button>
-  <button type="button" @click="rich = true">Subtitle, icon, unsaved badge</button>
-  <button type="button" @click="small = true">Not expandable</button>
+  <button type="button" data-demo-state="dialog-unsaved" @click="rich = true">Subtitle, icon, unsaved badge</button>
+  <button type="button" data-demo-state="dialog-not-expandable" @click="small = true">Not expandable</button>
 
   <MovableDialog v-model="basic" name="demo-basic" max-width="520">
     <v-card>
@@ -3285,12 +4481,13 @@ Keyboard:
 Accessibility:
 
 - Focus is trapped by the top dialog (v-dialog); the page and the dialogs below stay behind it.
+- A hand-made modal carries aria-modal="true" to stay live, and keeps its own focus (in, on Tab, back).
 
 `demo/examples/ModalStackExample.vue`
 
 ```vue
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, useTemplateRef, watch } from "vue";
 import { DialogTitle, MovableDialog, useModalStack } from "@evocaslab/ui";
 
 const outer = ref(false);
@@ -3298,6 +4495,23 @@ const inner = ref(false);
 const handMade = ref(false);
 // A modal that is not a MovableDialog still joins the page's stack, so Esc closes only the top one.
 const stack = useModalStack(handMade);
+// Its focus is its own: in when it opens, kept inside on Tab, back to the opener when it closes. `aria-modal` keeps it
+// live; the Tab keydown stops here, or the v-dialog below would pull the focus back into itself.
+const closeButton = useTemplateRef<HTMLButtonElement>("close");
+const box = useTemplateRef<HTMLElement>("box");
+let opener: Element | null = null;
+watch(
+  box,
+  (now) => {
+    if (now === null) {
+      if (opener instanceof HTMLElement) opener.focus();
+      return;
+    }
+    opener = document.activeElement;
+    now.focus();
+  },
+  { flush: "post" },
+);
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === "Escape" && stack.isTop.value) handMade.value = false;
@@ -3326,9 +4540,9 @@ function onKeydown(event: KeyboardEvent): void {
   </MovableDialog>
 
   <Teleport to="body">
-    <div v-if="handMade" role="dialog" aria-modal="true" aria-label="Hand-made modal" class="demo-modal" tabindex="-1" @keydown="onKeydown">
+    <div v-if="handMade" ref="box" role="dialog" aria-modal="true" aria-label="Hand-made modal" class="demo-modal" tabindex="-1" @keydown="onKeydown" @keydown.tab.stop.prevent="closeButton?.focus()">
       <p>Open dialogs: {{ stack.depth.value }}. This is the top one: {{ stack.isTop.value ? "yes" : "no" }}.</p>
-      <button type="button" @click="handMade = false">Close</button>
+      <button ref="close" type="button" @click="handMade = false">Close</button>
     </div>
   </Teleport>
 </template>
@@ -3392,7 +4606,7 @@ const items: RowActionItem[] = [
 
   <!-- A disabled wrapper: no menu and no browser-menu suppression -->
   <UiContextActions :items="items" disabled>
-    <p style="margin: 0; padding: 0.75rem; border: 1px dashed currentColor">Disabled: the browser menu stays.</p>
+    <p data-demo-state="context-disabled" style="margin: 0; padding: 0.75rem; border: 1px dashed currentColor">Disabled: the browser menu stays.</p>
   </UiContextActions>
 
   <!-- Cluster badges: the number only, the sentence is the tooltip and the name -->
@@ -3400,7 +4614,7 @@ const items: RowActionItem[] = [
     <UiClusterBadge :count="1" />
     <UiClusterBadge :count="7" locale="en" />
     <UiClusterBadge :count="250" />
-    <UiClusterBadge :count="12" disabled />
+    <UiClusterBadge :count="12" disabled data-demo-state="cluster-disabled" />
   </p>
 </template>
 ```
@@ -3530,6 +4744,72 @@ const signedIn = ref("");
 </template>
 ```
 
+`demo/examples/FormDialogStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { onBeforeUnmount, ref } from "vue";
+
+import { UiFormDialog } from "@evocaslab/ui";
+
+const open = ref(false);
+const busy = ref(false);
+const error = ref("");
+const email = ref("ada@example.com");
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+function show(): void {
+  error.value = "";
+  open.value = true;
+}
+function save(): void {
+  busy.value = true;
+  error.value = "";
+  // Pretend the server takes a moment and then refuses: the dialog stays open with the typed values.
+  timer = setTimeout(() => {
+    busy.value = false;
+    error.value = "Another account already uses this email.";
+  }, 2000);
+}
+onBeforeUnmount(() => clearTimeout(timer));
+</script>
+
+<template>
+  <!-- Save: the dialog is busy (no closing, no second submit), then shows why it was refused -->
+  <div data-demo-state="form-dialog-busy">
+    <div data-demo-state="form-dialog-error">
+      <button type="button" @click="show">A save that is refused</button>
+    </div>
+  </div>
+
+  <UiFormDialog v-model="open" name="demo-form-refused" title="Change email" submit-label="Save" :busy="busy" :error="error" @submit="save">
+    <v-text-field v-model="email" label="New email" type="email" />
+  </UiFormDialog>
+</template>
+```
+
+`demo/examples/AuthCardStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiAuthCard } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- `error` is the app's sentence about a refused call; `valid` false keeps the primary button off -->
+  <div data-demo-state="auth-refused">
+    <UiAuthCard title="Sign in again" submit-label="Sign in again" error="Wrong email or password.">
+      <p>The session ended.</p>
+    </UiAuthCard>
+  </div>
+  <div data-demo-state="auth-disabled" style="margin-block-start: 1rem">
+    <UiAuthCard title="Accept the invitation" submit-label="Join the team" :valid="false">
+      <p>The invitation has not been checked yet.</p>
+    </UiAuthCard>
+  </div>
+</template>
+```
+
 ## useBusy, useScrollLock, useNativeDialog
 
 Composables for app chrome: an in-flight counter with a show delay and a minimum hold (pairs with UiBusyOverlay), a page scroll lock that nested holders share, and a driver for a native <dialog>. Consumers' tests get jsdom stand-ins for the dialog from @evocaslab/ui/testing (installDialogStandIns).
@@ -3569,8 +4849,10 @@ function wait(ms: number): Promise<void> {
     <p>Fast work (100 ms) never shows the overlay; slow work (1.5 s) shows it after 300 ms and holds it at least 500 ms.</p>
     <UiBusyOverlay :busy="region.busy.value">
       <p>A region that saves.</p>
-      <button type="button" class="ui-btn" @click="region.track(wait(100))">Fast save</button>
-      <button type="button" class="ui-btn" @click="region.track(wait(1500))">Slow save</button>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+        <button type="button" class="ui-btn" @click="region.track(wait(100))">Fast save</button>
+        <button type="button" class="ui-btn" @click="region.track(wait(1500))">Slow save</button>
+      </div>
     </UiBusyOverlay>
     <div data-demo-state="busy-overlay-idle">
       <UiBusyOverlay :busy="false"><p>Idle: the content is live.</p></UiBusyOverlay>
@@ -3870,159 +5152,31 @@ const log = ref("");
 </template>
 ```
 
-## UiTooltip
-
-A short description of a control in a small bubble: opens on hover and keyboard focus, closes on Escape, tied to the control by aria-describedby.
-
-Exports: `UiTooltip`
-
-Keyboard:
-
-- Tab to the control opens the bubble; Tab away closes it.
-- Escape closes an open bubble and is stopped there; with the bubble closed, Escape reaches a parent dialog as usual.
-
-Accessibility:
-
-- The bubble is role="tooltip"; its id is added to the aria-describedby of the first focusable element in the slot (the wrapper with focusable), keeping any ids already there.
-- An icon-only button keeps its aria-label as its name; the tooltip is the description, never the only place for the information.
-- The pointer can move onto the bubble without closing it (WCAG 1.4.13); the bubble floats, so the layout never shifts, and its fade is off under prefers-reduced-motion.
-
-`demo/examples/TooltipExample.vue`
-
-```vue
-<script setup lang="ts">
-import { UiTooltip } from "@evocaslab/ui";
-</script>
-
-<template>
-  <!-- An icon-only button: aria-label is its name, the tooltip its description -->
-  <UiTooltip text="Reloads the list from the server">
-    <button type="button" aria-label="Refresh">⟳</button>
-  </UiTooltip>
-
-  <!-- A plain text chip: focusable makes it a tab stop so keyboard users reach the description -->
-  <UiTooltip focusable placement="top">
-    <span>Draft</span>
-    <template #content>Only you can see a draft until it is published.</template>
-  </UiTooltip>
-</template>
-```
-
-## UiHelpHint
-
-A small info button next to a filter, sort or field label that shows a short description: hover, focus or tap; `help` on list filters, quick filters, columns, named sorts, UiSortChips and UiTextField renders it. `media` adds a short muted clip or a still.
-
-Exports: `UiHelpHint`
-
-Keyboard:
-
-- Tab reaches the info button (one tab stop) and shows the description; Tab away hides it.
-- Enter or Space pins it open, a second press closes it; Escape closes it and is stopped there, and with it closed Escape reaches a parent dialog or panel.
-- With a clip over 5 s, the next Tab reaches its pause button (Enter or Space pauses and plays); Escape there closes the hint and returns focus to the info button.
-
-Accessibility:
-
-- The button is named "About <label>" (shell text helpAbout) and the description is its aria-describedby, so a screen reader reads it with the button even while closed.
-- Touch: the first tap opens it, the second tap or a tap elsewhere closes it; the button is 24 px with a 44 px hit area on a touch screen.
-- The bubble is in the top layer (popover) at the button's coordinates: no layout jump, never clipped by a scrolling panel or table; the pointer can move onto it (WCAG 1.4.13); no fade under prefers-reduced-motion.
-- A filter's group stays named by its label alone (aria-labelledby), so the button's name never joins it.
-- Media: always muted, loaded on the first open, a required text description, the still poster under prefers-reduced-motion; the bubble is then a named group and the button has aria-expanded.
-
-`demo/examples/HelpHintExample.vue`
-
-```vue
-<script setup lang="ts">
-import { UiHelpHint, type HelpMedia } from "@evocaslab/ui";
-
-// A 7 s clip of 7 KB and a still of the same scene, both made for this demo: no sound, no outside media.
-const moving: HelpMedia = {
-  src: new URL("../data/hint-clip.webm", import.meta.url).href,
-  poster:
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Cpath fill='%23eef1f5' d='M0 0h160v90H0z'/%3E%3Cpath fill='%23cfd6df' d='M8 8h56v74H8zM96 8h56v74H96z'/%3E%3Cpath fill='%232458c5' d='M16 30h40v26H16z'/%3E%3C/svg%3E",
-  description: "A card is dragged from the left column to the right column.",
-};
-</script>
-
-<template>
-  <!-- Next to any label: the button is named "About Due date", the text is its description -->
-  <p>
-    <span>Due date</span>
-    <UiHelpHint about="Due date" text="The day the task should be finished; overdue rows turn red." />
-  </p>
-
-  <!-- With `media`: a muted clip (or a still, without `src`) above the text; `description` says what it shows -->
-  <p>
-    <span>Moving cards</span>
-    <UiHelpHint about="Moving cards" text="Drag a card to change its state." :media="moving" />
-  </p>
-
-  <!-- In a list definition, one `help` string per filter, quick filter, column or named sort renders the same hint:
-       filters: [{ key: "status", label: "Status", kind: "select", help: "Only rows in this state.", options }]
-       quickFilters: [{ key: "mine", label: "Mine", help: "Rows assigned to you.", filters: { owner: ["me"] } }]
-       sorts: [{ key: "newest", label: "Newest first", help: "By creation time, newest on top." }] -->
-</template>
-```
-
-## UiScreenGuide
-
-The short guide of one screen: a title, a few steps and a link to more help; hide it and a button brings it back, remembered per screen.
-
-Exports: `UiScreenGuide`
-
-Keyboard:
-
-- Tab reaches Hide and the link; Enter or Space on Hide hides the guide and moves focus to the show button.
-- Enter or Space on the show button shows the guide again and moves focus to the guide itself, so a screen reader reads its title next.
-
-Accessibility:
-
-- The guide is a region named by its title; the steps are an ordered list.
-- Hide is named "Hide the guide: <title>" (shell text guideHideLabel), which starts with its visible word; both buttons are 44 px targets.
-- Texts (guideShow, guideHide, guideHideLabel, guideMore) come from uiShellConfigKey; Ukrainian: Показати підказку, Сховати, Сховати підказку: {n}, Повний посібник.
-
-`demo/examples/ScreenGuideExample.vue`
-
-```vue
-<script setup lang="ts">
-import { UiScreenGuide } from "@evocaslab/ui";
-</script>
-
-<template>
-  <!-- One guide per screen: `screen` is the storage key, so hiding it here does not hide the guide of another screen -->
-  <UiScreenGuide
-    screen="demo-tasks"
-    title="Working with tasks"
-    :steps="[
-      'Type in the search box to find a task by its title.',
-      'Open a task to see its details and change them.',
-      'Use the filters to show only the tasks you need now.',
-    ]"
-    href="#/help-hint"
-  />
-  <!-- With a router, pass the link through the slot: <template #link><RouterLink to="/help">Read the full guide</RouterLink></template> -->
-</template>
-```
-
 ## UiBanner
 
-A notice with a tone, a title, an action and an optional dismissal that is remembered between visits.
+A notice with a tone and its icon, a title, an action, retry and an optional dismissal that is remembered between visits.
 
 Exports: `UiBanner`
 
 Keyboard:
 
-- Tab reaches the action and the Dismiss button; Enter or Space dismisses.
+- Tab reaches the action, Try again and the Dismiss button; Enter or Space presses them.
 
 Accessibility:
 
-- Info is role=status, warning and error are role=alert, so the text is announced when it appears.
+- Info and success are role=status, warning and error are role=alert, so the text is announced when it appears.
+- The tone icon is decorative and differs in shape, so the tone does not rest on colour alone; the icon prop or slot replaces it.
 - Dismiss is a real button of at least 44 px; its text is the shell text bannerDismiss. A remembered dismissal needs persistKey; a new key shows the banner again.
 
 `demo/examples/BannerExample.vue`
 
 ```vue
 <script setup lang="ts">
+import { ref } from "vue";
+
 import { UiBanner } from "@evocaslab/ui";
+
+const retries = ref(0);
 </script>
 
 <template>
@@ -4034,7 +5188,12 @@ import { UiBanner } from "@evocaslab/ui";
       Some pages may look wrong.
       <template #action><a href="https://example.com/browsers">Update</a></template>
     </UiBanner>
+    <UiBanner data-demo-state="success" tone="success" title="Saved" dismissible>All changes are synced with the server.</UiBanner>
     <UiBanner data-demo-state="error" tone="error" dismissible>The last save failed. Your changes are kept on this page.</UiBanner>
+    <UiBanner data-demo-state="retry" tone="error" retry @retry="retries += 1">
+      Could not load recent activity.{{ retries > 0 ? ` Retried ${retries} time${retries === 1 ? "" : "s"}.` : "" }}
+    </UiBanner>
+    <UiBanner icon="none">A plain notice with no icon.</UiBanner>
     <UiBanner data-demo-state="dismissible" persist-key="demo-dismissible" dismissible>
       Dismiss this notice; it stays dismissed on the next visit.
     </UiBanner>
@@ -4076,7 +5235,7 @@ function refresh(): void {
 
 <template>
   <div style="display: grid; gap: 0.75rem">
-    <UiStaleTabNotice :stale="stale" @refresh="refresh" />
+    <UiStaleTabNotice data-demo-state="stale-shown":stale="stale" @refresh="refresh" />
     <p>Refreshed {{ refreshed }} times.</p>
     <button type="button" class="ui-btn" :disabled="stale" @click="stale = true">Simulate a newer version on the server</button>
   </div>
@@ -4224,12 +5383,156 @@ function report(message: string): void {
 </script>
 
 <template>
-  <button v-if="entry" type="button" class="ui-btn" @click="open = true">Report a problem</button>
-  <button type="button" class="ui-btn" @click="snack = 'The order could not be saved.'; toasts.push({ kind: 'error', message: 'The order could not be saved.' })">Cause an error</button>
-  <label><input v-model="failNext" type="checkbox" /> make the next send fail</label>
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem">
+    <button v-if="entry" type="button" class="ui-btn" @click="open = true">Report a problem</button>
+    <button type="button" class="ui-btn" @click="snack = 'The order could not be saved.'; toasts.push({ kind: 'error', message: 'The order could not be saved.' })">Cause an error</button>
+    <label><input v-model="failNext" type="checkbox" /> make the next send fail</label>
+  </div>
   <p>{{ sentText }} Shortcut: Alt+Shift+R.</p>
   <UiProblemReport v-model="open" :source="source" :submit="submit" issue-url="https://github.com/example/orders/issues/new" />
   <UiErrorSnack v-model="snack" reportable @report="report" />
+</template>
+```
+
+## UiTooltip
+
+A short description of a control in a small bubble: opens on hover and keyboard focus, closes on Escape, tied to the control by aria-describedby.
+
+Exports: `UiTooltip`
+
+Keyboard:
+
+- Tab to the control opens the bubble; Tab away closes it.
+- Escape closes an open bubble and is stopped there; with the bubble closed, Escape reaches a parent dialog as usual.
+
+Accessibility:
+
+- The bubble is role="tooltip"; its id is added to the aria-describedby of the first focusable element in the slot (the wrapper with focusable), keeping any ids already there.
+- An icon-only button keeps its aria-label as its name; the tooltip is the description, never the only place for the information.
+- The pointer can move onto the bubble without closing it (WCAG 1.4.13); the bubble floats, so the layout never shifts, and its fade is off under prefers-reduced-motion.
+
+`demo/examples/TooltipExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiTooltip } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- An icon-only button: aria-label is its name, the tooltip its description -->
+  <UiTooltip text="Reloads the list from the server">
+    <button type="button" aria-label="Refresh">⟳</button>
+  </UiTooltip>
+
+  <!-- A plain text chip: focusable makes it a tab stop so keyboard users reach the description -->
+  <UiTooltip focusable placement="top">
+    <span>Draft</span>
+    <template #content>Only you can see a draft until it is published.</template>
+  </UiTooltip>
+
+  <!-- A stacked list of icon buttons: placement="end" keeps each tooltip off the rows above and below -->
+  <ul data-demo-state="tooltip-stacked-list" style="display: grid; gap: 0.25rem; list-style: none; padding: 0; margin: 1rem 0 0; inline-size: 12rem">
+    <li v-for="row in ['first', 'second', 'third']" :key="row">
+      <UiTooltip text="Move up" placement="end">
+        <button type="button" :aria-label="`Move ${row} item up`">↑</button>
+      </UiTooltip>
+    </li>
+  </ul>
+</template>
+```
+
+## UiHelpHint
+
+A small info button next to a filter, sort or field label that shows a short description: hover, focus or tap; `help` on list filters, quick filters, columns, named sorts, UiSortChips and UiTextField renders it. `media` adds a short muted clip or a still.
+
+Exports: `UiHelpHint`
+
+Keyboard:
+
+- Tab reaches the info button (one tab stop) and shows the description; Tab away hides it.
+- Enter or Space pins it open, a second press closes it; Escape closes it and is stopped there, and with it closed Escape reaches a parent dialog or panel.
+- With a clip over 5 s, the next Tab reaches its pause button (Enter or Space pauses and plays); Escape there closes the hint and returns focus to the info button.
+
+Accessibility:
+
+- The button is named "About <label>" (shell text helpAbout) and the description is its aria-describedby, so a screen reader reads it with the button even while closed.
+- Touch: the first tap opens it, the second tap or a tap elsewhere closes it; the button is 24 px with a 44 px hit area on a touch screen.
+- The bubble is in the top layer (popover) at the button's coordinates: no layout jump, never clipped by a scrolling panel or table; the pointer can move onto it (WCAG 1.4.13); no fade under prefers-reduced-motion.
+- A filter's group stays named by its label alone (aria-labelledby), so the button's name never joins it.
+- Media: always muted, loaded on the first open, a required text description, the still poster under prefers-reduced-motion; the bubble is then a named group and the button has aria-expanded.
+
+`demo/examples/HelpHintExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiHelpHint, type HelpMedia } from "@evocaslab/ui";
+
+// A 7 s clip of 7 KB and a still of the same scene, both made for this demo: no sound, no outside media.
+const moving: HelpMedia = {
+  src: new URL("../data/hint-clip.webm", import.meta.url).href,
+  poster:
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 90'%3E%3Cpath fill='%23eef1f5' d='M0 0h160v90H0z'/%3E%3Cpath fill='%23cfd6df' d='M8 8h56v74H8zM96 8h56v74H96z'/%3E%3Cpath fill='%232458c5' d='M16 30h40v26H16z'/%3E%3C/svg%3E",
+  description: "A card is dragged from the left column to the right column.",
+};
+</script>
+
+<template>
+  <!-- Next to any label: the button is named "About Due date", the text is its description -->
+  <p>
+    <span>Due date</span>
+    <UiHelpHint about="Due date" text="The day the task should be finished; overdue rows turn red." />
+  </p>
+
+  <!-- With `media`: a muted clip (or a still, without `src`) above the text; `description` says what it shows -->
+  <p>
+    <span>Moving cards</span>
+    <UiHelpHint about="Moving cards" text="Drag a card to change its state." :media="moving" />
+  </p>
+
+  <!-- In a list definition, one `help` string per filter, quick filter, column or named sort renders the same hint:
+       filters: [{ key: "status", label: "Status", kind: "select", help: "Only rows in this state.", options }]
+       quickFilters: [{ key: "mine", label: "Mine", help: "Rows assigned to you.", filters: { owner: ["me"] } }]
+       sorts: [{ key: "newest", label: "Newest first", help: "By creation time, newest on top." }] -->
+</template>
+```
+
+## UiScreenGuide
+
+The short guide of one screen: a title, a few steps and a link to more help; hide it and a button brings it back, remembered per screen.
+
+Exports: `UiScreenGuide`
+
+Keyboard:
+
+- Tab reaches Hide and the link; Enter or Space on Hide hides the guide and moves focus to the show button.
+- Enter or Space on the show button shows the guide again and moves focus to the guide itself, so a screen reader reads its title next.
+
+Accessibility:
+
+- The guide is a region named by its title; the steps are an ordered list.
+- Hide is named "Hide the guide: <title>" (shell text guideHideLabel), which starts with its visible word; both buttons are 44 px targets.
+- Texts (guideShow, guideHide, guideHideLabel, guideMore) come from uiShellConfigKey; Ukrainian: Показати підказку, Сховати, Сховати підказку: {n}, Повний посібник.
+
+`demo/examples/ScreenGuideExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiScreenGuide } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- One guide per screen: `screen` is the storage key, so hiding it here does not hide the guide of another screen -->
+  <UiScreenGuide
+    screen="demo-tasks"
+    title="Working with tasks"
+    :steps="[
+      'Type in the search box to find a task by its title.',
+      'Open a task to see its details and change them.',
+      'Use the filters to show only the tasks you need now.',
+    ]"
+    href="#/help-hint"
+  />
+  <!-- With a router, pass the link through the slot: <template #link><RouterLink to="/help">Read the full guide</RouterLink></template> -->
 </template>
 ```
 
@@ -4317,10 +5620,99 @@ const state = useUrlState(
 </script>
 
 <template>
-  <label>Search <input v-model="state.q" type="search" /></label>
+  <label>Search <input class="demo-input" v-model="state.q" type="search" /></label>
   <button type="button" @click="state.page++">Next page (page {{ state.page }})</button>
   <p>Filters reset the page to 1. Query now: <code>{{ JSON.stringify(route.query) }}</code></p>
   <p>Try the browser's Back and Forward buttons, or reload.</p>
+</template>
+```
+
+## Lists by task
+
+Where to read first: the list pages grouped by what you want to do (show rows, filter and sort, save a view, export, edit in place), each with a link.
+
+Keyboard:
+
+- Every link is a real link in the tab order, in reading order.
+
+Accessibility:
+
+- Each task is a section named by its heading; the links are real links with their own text.
+
+`demo/examples/ListPagesIndexExample.vue`
+
+```vue
+<script setup lang="ts">
+// An index of the list pages by what a reader wants to do. Each link is a plain router link to a demo page.
+interface Entry {
+  slug: string;
+  label: string;
+  note: string;
+}
+interface Task {
+  id: string;
+  title: string;
+  entries: readonly Entry[];
+}
+
+const tasks: readonly Task[] = [
+  {
+    id: "show-rows",
+    title: "Show rows",
+    entries: [
+      { slug: "list-engine", label: "defineList, useList", note: "One definition for columns, filters and sort." },
+      { slug: "list-client-rows", label: "useClientList", note: "Rows you already hold in memory." },
+      { slug: "list-views", label: "UiListToolbar, UiListView", note: "The toolbar and the table or cards." },
+      { slug: "list-table", label: "Table features, paging", note: "Sticky header, pinned columns, pages." },
+      { slug: "list-layouts", label: "Layout registry", note: "Table, cards and your own layouts." },
+      { slug: "list-performance", label: "10 000 rows", note: "Virtual rows keep a large list smooth." },
+      { slug: "list-dashboard", label: "UiListDashboard", note: "Widgets over the same filters." },
+      { slug: "list-helpers", label: "Table parts", note: "Parts for a table the page manages itself." },
+    ],
+  },
+  {
+    id: "filter-sort",
+    title: "Filter and sort",
+    entries: [
+      { slug: "list-toolbar-parts", label: "Filters panel, quick filters", note: "Chips with counts and one panel." },
+      { slug: "list-helpers", label: "UiSortChips", note: "Multi-level sort chips." },
+    ],
+  },
+  {
+    id: "save-view",
+    title: "Save a view",
+    entries: [{ slug: "list-views", label: "Saved views", note: "Name a filter, sort and layout and come back to it." }],
+  },
+  {
+    id: "export",
+    title: "Export",
+    entries: [{ slug: "list-export", label: "UiListExport", note: "CSV of the shown rows or all matching." }],
+  },
+  {
+    id: "edit-in-place",
+    title: "Edit in place",
+    entries: [{ slug: "list-group-edit", label: "Groups, inline edit, bulk results", note: "A cell edit button and bulk actions." }],
+  },
+  {
+    id: "text",
+    title: "Change the wording",
+    entries: [{ slug: "list-text", label: "useListText", note: "Texts and language of every list part." }],
+  },
+];
+</script>
+
+<template>
+  <div class="list-pages-index">
+    <section v-for="task in tasks" :key="task.id" :aria-labelledby="`lpi-${task.id}`">
+      <h3 :id="`lpi-${task.id}`">{{ task.title }}</h3>
+      <ul>
+        <li v-for="entry in task.entries" :key="entry.slug">
+          <router-link :to="`/${entry.slug}`">{{ entry.label }}</router-link>
+          <span> — {{ entry.note }}</span>
+        </li>
+      </ul>
+    </section>
+  </div>
 </template>
 ```
 
@@ -4412,7 +5804,7 @@ watchEffect(() => {
 
 <template>
   <div tabindex="0" @keydown="list.onKeydown">
-    <label>Search <input v-model="list.query.q" type="search" /></label>
+    <label>Search <input class="demo-input" v-model="list.query.q" type="search" /></label>
     <button type="button" @click="list.setFilter('status', ['open'])">Only open</button>
     <button type="button" @click="list.clearFilters()">Clear filters</button>
     <button type="button" @click="list.query.sort = { key: 'newest', direction: 'asc' }">Newest first</button>
@@ -4484,7 +5876,7 @@ Exports: `UiFiltersPanel`, `UiQuickFilters`, `UiViewMenu`
 
 Keyboard:
 
-- In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel.
+- In UiListToolbar each group is one Tab stop (the control focused last, at first the first): Tab and Shift+Tab move from group to group, Left/Right move between the controls of a group, Home/End go to its first and last. Arrows stay with the search box, a select and an open panel; the search box and a select are Tab stops of their own, so Tab goes from them to the Filters button.
 - The filters panel and the columns list are native disclosures (Enter or Space opens); inside an open panel Tab moves through its fields.
 - The compact toolbar's View menu is a disclosure with one Tab stop; inside it Tab moves through the menus and layout groups, and Escape closes the innermost open menu and returns focus to its button.
 - A chip's remove button and Clear all are buttons; the sort add control is a select named Add sort level.
@@ -4573,10 +5965,48 @@ const variant = ref<"full" | "plain" | "compact">("full");
   </UiListToolbar>
 
   <p>The two parts on their own, in a custom toolbar:</p>
-  <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem">
     <UiQuickFilters :list="list" />
     <UiFiltersPanel :list="list" :chips="false" />
     <UiViewMenu :list="list" />
+  </div>
+</template>
+```
+
+`demo/examples/FiltersOptionsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { defineList, UiFiltersPanel, useList } from "@evocaslab/ui";
+
+interface Item {
+  id: string;
+  title: string;
+}
+
+const definition = defineList<Item>({
+  id: "demo.filter-options",
+  rowId: (row) => row.id,
+  urlPrefix: "o.",
+  columns: [{ key: "title", label: "Title", pinned: true }],
+  filters: [
+    // A server that does not answer yet, and one that fails.
+    { key: "team", label: "Team", kind: "select", options: () => new Promise<never>(() => undefined) },
+    { key: "region", label: "Region", kind: "select", options: () => Promise.reject(new Error("503")) },
+  ],
+});
+const list = useList(definition, { rows: ref<readonly Item[]>([]), total: ref(0), error: ref<unknown>(null) });
+</script>
+
+<template>
+  <!-- Open Filters: Team says it is loading, Region says it failed and offers "Try again" -->
+  <div data-demo-state="filter-options-loading">
+    <div data-demo-state="filter-options-failed">
+      <p>Options that are slow or fail:</p>
+      <UiFiltersPanel :list="list" :chips="false" />
+    </div>
   </div>
 </template>
 ```
@@ -4590,7 +6020,7 @@ Exports: `defaultListLayouts`, `defineListLayout`, `tableLayout`, `cardsLayout`,
 Keyboard:
 
 - The layout buttons and the options are the toolbar's Layout and Layout options groups: one Tab stop each, Left/Right move within a group, Home/End to its ends.
-- useRovingGroups(root, selector) gives an app's own toolbar the same roving focus per group.
+- useRovingGroups(root, selector) gives an app's own toolbar the same roving focus per group; a text field or select in a group is a Tab stop of its own.
 
 Accessibility:
 
@@ -4887,10 +6317,15 @@ const definition = defineList<Shipment>({
 });
 
 // `loading` and `error` are the refs of the page's own fetch: the list shows its skeleton and the error with Retry
-// (`UiListView` emits `retry`). This page holds its rows already, so both stay off.
+// (`UiListView` emits `retry`). This page holds its rows already; the buttons below switch the two on.
 const loading = ref(false);
 const error = ref<unknown>(null);
 const list = useClientList(definition, shipments, { loading, error });
+function fetchState(next: "loaded" | "loading" | "failed"): void {
+  loading.value = next === "loading";
+  // A string is a cause the user may read; any other error shows the generic text.
+  error.value = next === "failed" ? "The shipment service did not answer." : null;
+}
 
 // The same rules without a list, for a summary or a test: the first three Kyiv shipments by due day.
 const nextInKyiv = computed(() =>
@@ -4901,9 +6336,14 @@ const nextInKyiv = computed(() =>
 <template>
   <div>
     <UiListToolbar :list="list" />
-    <UiListView :list="list" label="Shipments" />
+    <UiListView :list="list" label="Shipments" @retry="fetchState('loaded')" />
     <UiListPaging :list="list" />
     <p>Next in Kyiv: {{ nextInKyiv.join(", ") }}</p>
+    <p style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+      <button type="button" class="ui-btn" data-demo-state="client-rows-loading" @click="fetchState('loading')">Fetch is loading</button>
+      <button type="button" class="ui-btn" data-demo-state="client-rows-error" @click="fetchState('failed')">Fetch failed</button>
+      <button type="button" class="ui-btn" @click="fetchState('loaded')">Fetch answered</button>
+    </p>
   </div>
 </template>
 ```
@@ -5162,7 +6602,7 @@ Exports: `UiListPaging`
 
 Keyboard:
 
-- The scroll box is a labelled region in the tab order, so arrow keys scroll it; j and k keep the focused row in view.
+- The scroll box is a labelled region in the tab order: Left and Right arrows scroll it sideways; Up and Down, like j and k, move the row focus and keep the focused row in view.
 - A resize handle is a focusable separator: Left and Right change the width by 10 px (Shift: 50), Home and End go to the limits, Delete back to automatic.
 - The details button and the actions menu are native buttons and a disclosure; Escape closes the menu and returns focus to its button.
 
@@ -5287,7 +6727,7 @@ A sticky table over 10 000 rows from a local in-memory source, with a search, a 
 
 Keyboard:
 
-- Same as the table on the UiListView table features page: the scroll box is in the tab order and the arrow keys scroll it.
+- Same as the table on the UiListView table features page: the scroll box is in the tab order, Left and Right arrows scroll it sideways and Up and Down move the row focus.
 
 Accessibility:
 
@@ -5653,6 +7093,25 @@ const star = "M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9
 </template>
 ```
 
+`demo/examples/SelectionStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiSelectionBar } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- All matching rows were selected and the filters changed since: the bar says so. -->
+  <div data-demo-state="selection-stale">
+    <UiSelectionBar page="all" :count="42" :total="42" :page-size="10" matching stale />
+  </div>
+  <!-- While a bulk action runs, the app disables the page checkbox. -->
+  <div data-demo-state="selection-disabled" style="margin-top: 1rem">
+    <UiSelectionBar page="none" :count="0" :total="42" :page-size="10" :matching="false" disabled hint="Selecting is off while a bulk action runs" />
+  </div>
+</template>
+```
+
 ## UiLoadSection, UiListPager
 
 A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.
@@ -5688,7 +7147,7 @@ const shown = ref(3);
 </script>
 
 <template>
-  <p>
+  <p style="display: flex; flex-wrap: wrap; gap: 0.5rem">
     <button type="button" class="ui-btn" @click="((pending = true), (error = ''))">Pending</button>
     <button type="button" class="ui-btn" @click="((pending = false), (error = 'The server did not answer.'))">Error</button>
     <button type="button" class="ui-btn" @click="((pending = false), (error = ''))">Loaded</button>
@@ -5702,6 +7161,48 @@ const shown = ref(3);
     <li v-for="(event, i) in events.slice(0, shown)" :key="i">{{ event }}</li>
   </ul>
   <UiListPager mode="more" :shown="Math.min(shown, events.length)" :has-more="shown < events.length" @load-more="shown += 3" />
+</template>
+```
+
+`demo/examples/LoadStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provide } from "vue";
+
+import { UiListPager, UiLoadSection, uiShellConfigKey } from "@evocaslab/ui";
+
+// The page has a second pager, and two navigation landmarks must not share a name.
+provide(uiShellConfigKey, { text: { pagerNav: "Pages of the report" } });
+</script>
+
+<template>
+  <!-- A section with no answer and an error, and a pager that waits while its list is read again -->
+  <div style="display: grid; gap: 1rem">
+    <div data-demo-state="section-error">
+      <UiLoadSection :pending="false" error="The server is not reachable." label="Load charts">
+        <p>The section's content.</p>
+      </UiLoadSection>
+    </div>
+    <div data-demo-state="pager-disabled">
+      <UiListPager :page="2" :size="10" :total="95" :sizes="[10, 25, 50]" disabled />
+    </div>
+  </div>
+</template>
+```
+
+`demo/examples/LoadMoreBusyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiListPager } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- The next rows are on the way: the button keeps the focus, says so and ignores presses -->
+  <div data-demo-state="pager-loading-more">
+    <UiListPager mode="more" :shown="40" has-more loading />
+  </div>
 </template>
 ```
 
@@ -5813,6 +7314,78 @@ function actionsOf(person: Person) {
 </template>
 ```
 
+`demo/examples/RowStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiRowActions } from "@evocaslab/ui";
+import type { RowActionItem } from "@evocaslab/ui";
+
+const actions: RowActionItem[] = [
+  { key: "open", label: "Open the invoice" },
+  { key: "send", label: "Send again", disabled: true },
+];
+const risky: RowActionItem[] = [{ key: "delete", label: "Delete the invoice", destructive: true }];
+const saving: RowActionItem[] = [{ key: "archive", label: "Archive the receipt" }];
+</script>
+
+<template>
+  <!-- One action that does not apply to this row stays in place, switched off -->
+  <div data-demo-state="row-action-disabled">
+    <UiRowActions :actions="actions" menu-label="Invoice actions" />
+  </div>
+  <!-- A destructive action is in the danger colour; its `run` is where the page asks first -->
+  <div data-demo-state="row-action-destructive">
+    <UiRowActions :actions="risky" menu-label="Delete actions" />
+  </div>
+  <!-- While the row is being saved, `busy` switches every action off -->
+  <div data-demo-state="row-actions-busy">
+    <UiRowActions :actions="saving" menu-label="Receipt actions" busy />
+  </div>
+</template>
+```
+
+`demo/examples/SortDisabledExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiSortChips, type SortLevel } from "@evocaslab/ui";
+
+const levels = ref<SortLevel<"name" | "age">[]>([{ field: "name", desc: false }]);
+</script>
+
+<template>
+  <!-- While the rows load, the app disables the chips. -->
+  <div data-demo-state="sort-disabled">
+    <UiSortChips v-model="levels" :fields="['name', 'age']" :label="(field) => field" disabled />
+  </div>
+</template>
+```
+
+`demo/examples/TableEmptyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiDataTable } from "@evocaslab/ui";
+
+interface Person {
+  id: string;
+  name: string;
+}
+const columns = [{ key: "name", label: "Name" }];
+const nobody: Person[] = [];
+</script>
+
+<template>
+  <!-- No rows: the header stays and the empty line says so (the `empty` slot replaces the line) -->
+  <div data-demo-state="table-empty">
+    <UiDataTable caption="Archived people" :columns="columns" :rows="nobody" :row-key="(person) => person.id" />
+  </div>
+</template>
+```
+
 ## UiAuditLog, useAuditLog
 
 The activity log every app shares, fed by a small cursor-based adapter: time in a given zone, who, action and item (a link when the app has a page for it), details on demand, facet filters with counts and a time range, and Load older entries.
@@ -5901,6 +7474,25 @@ const log = useAuditLog(adapter, { timeZone: "Europe/Kyiv", locale: "en-GB", pag
 </template>
 ```
 
+`demo/examples/AuditLogForbiddenExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiAuditLog, useAuditLog, type AuditLogAdapter } from "@evocaslab/ui";
+
+// The server refuses the read; `classifyError` tells a missing right from a plain failure.
+const adapter: AuditLogAdapter = { fetch: () => Promise.reject(new Error("403")) };
+const log = useAuditLog(adapter, { urlPrefix: "p.", classifyError: () => "forbidden" });
+</script>
+
+<template>
+  <!-- No right to read: a message and "Try again" replace the table (the `blocked` slot replaces both) -->
+  <div data-demo-state="audit-forbidden">
+    <UiAuditLog :log="log" label="Activity log of the payroll" />
+  </div>
+</template>
+```
+
 ## UiStatCard, UiSummaryChips, UiBusyOverlay
 
 A figure with its label, counts that also filter, and a cover for a region that is working.
@@ -5977,6 +7569,22 @@ function save(): void {
 </template>
 ```
 
+`demo/examples/StatStatesExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiStatCard } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- A card waiting for its figure, and one whose figure could not be read -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; max-width: 32rem">
+    <div data-demo-state="stat-loading"><UiStatCard label="Open orders" loading /></div>
+    <div data-demo-state="stat-error"><UiStatCard label="Revenue" error="The server is not reachable." /></div>
+  </div>
+</template>
+```
+
 ## UiChart, renderChart
 
 Small accessible charts (bar, grouped bar, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom.
@@ -6046,6 +7654,29 @@ const warned = ref<string[]>([]);
 </template>
 ```
 
+`demo/examples/ChartEmptyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiChart, type ChartSpec } from "@evocaslab/ui";
+
+const spec: ChartSpec = {
+  kind: "bar",
+  title: "Refunds per weekday",
+  summary: "No refunds in this period.",
+  x: { field: "day", label: "Weekday" },
+  y: { field: "refunds", label: "Refunds" },
+};
+</script>
+
+<template>
+  <!-- No rows: the frame, the axis and an empty data table; the summary is where the page says why -->
+  <div data-demo-state="chart-empty">
+    <UiChart :spec="spec" :rows="[]" :height="200" />
+  </div>
+</template>
+```
+
 ## UiChartFrame
 
 The frame around any chart: a title row with Fit to screen and Reset zoom, and a plot box whose width and height go to the slot; fit to screen sizes the plot to the window.
@@ -6109,6 +7740,59 @@ function points(width: number, height: number): string {
 </template>
 ```
 
+## UiDiagram
+
+An Atlas drawing made interactive: hover or pin a box to light its path, walk it with the arrow keys, step through the flow, zoom, pan and fit. The framework-free twin is <ui-diagram>.
+
+Exports: `UiDiagram`
+
+Keyboard:
+
+- Tab reaches the buttons (Previous step, Next step, Play steps, Zoom out, Zoom in, Reset zoom, Fit to screen) and then each box; Enter or Space pins a box.
+- On a box: Right follows an arrow, Left goes back along one, Up and Down move through the boxes; a pin moves with them.
+- Escape clears the pin and the step. f toggles fit to screen, + and - zoom, 0 resets the zoom, Shift + arrows pan while zoomed.
+
+Accessibility:
+
+- The picture is a group of buttons; each box is named by its title and says whether it is pinned (aria-pressed).
+- The path, step and hint are read from a polite status line. A box's description shows as a tooltip on hover and focus, linked with aria-describedby; Escape dismisses it.
+- Without script, and in print, the whole picture shows unzoomed. Nothing moves by itself; with reduced motion there is no Play button.
+
+`demo/examples/DiagramExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiDiagram } from "@evocaslab/ui";
+
+// An Atlas drawing goes in the slot (`evocaslab-atlas render <view> --format svg --id-prefix x`); this one is written
+// by hand to show the marks: `data-atlas` on the svg, `data-id` on a box, `data-from` and `data-to` on a line.
+const boxes = [
+  { id: "web", name: "Web app", about: "What members use.", x: 20 },
+  { id: "api", name: "API", about: "Loans and the catalog.", x: 200 },
+  { id: "db", name: "Database", about: "Where the loans are kept.", x: 380 },
+];
+const pinned = ref<string | null>(null);
+</script>
+
+<template>
+  <UiDiagram v-model:selected="pinned">
+    <svg data-atlas="demo" viewBox="0 0 540 120" width="540" height="120" role="img" aria-label="Web app, API, database">
+      <g class="edge" data-from="web" data-to="api"><path d="M160,60 L200,60" fill="none" stroke="currentColor" stroke-width="2" /></g>
+      <g class="edge" data-from="api" data-to="db"><path d="M340,60 L380,60" fill="none" stroke="currentColor" stroke-width="2" /></g>
+      <g v-for="box in boxes" :key="box.id" class="node" :data-id="box.id">
+        <title>{{ box.name }}</title>
+        <desc>{{ box.about }}</desc>
+        <rect :x="box.x" y="30" width="140" height="60" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" />
+        <text :x="box.x + 70" y="66" text-anchor="middle" font-size="15" fill="currentColor">{{ box.name }}</text>
+      </g>
+    </svg>
+  </UiDiagram>
+  <p>Pinned box: {{ pinned ?? "none" }}</p>
+</template>
+```
+
 ## UiZoomBox, useDiagramZoom
 
 A scrolling box that zooms and pans the SVG in its slot (buttons, Ctrl + wheel, drag, double click, pinch, keys) without a library; useDiagramZoom is the same logic for a box of your own.
@@ -6161,7 +7845,7 @@ Exports: `UiQuadrantBoard`, `useQuadrantItems`
 
 Keyboard:
 
-- Tab reaches each done checkbox, the Move to buttons and Add task; Enter or Space activates. Dragging is only a shortcut.
+- Tab reaches each done checkbox, the Move to buttons and Add task; Space ticks a checkbox, Enter or Space activates a button. Dragging is only a shortcut.
 - With add-title, Add task opens a title field: Enter adds (emits create), Escape cancels; both return focus to Add task.
 - Second example: a list with an app view (definition.views) named Quadrants in the toolbar's layout group.
 - Its Details layout (pane: true) is the table with a pane beside it; a row click shows that row there, and under 820 px List and Details are two toggle buttons. The layout is in the URL (urlView, ?layout=).
@@ -6324,7 +8008,7 @@ function create(quadrant: string, title: string): void {
 
 Copy a value with one real button that says what happened, and show when something happened as "5 minutes ago" with the exact time one hover, focus or tap away.
 
-Exports: `UiCopyButton`, `copyText`, `UiRelativeTime`, `relativeTime`, `shortDate`, `isDayOnly`, `useNow`
+Exports: `UiCopyButton`, `copyText`, `UiRelativeTime`, `relativeTime`, `shortDate`, `isDayOnly`, `useNow`, `uiRelativeTimeDefaultsKey`
 
 Keyboard:
 
@@ -6519,6 +8203,51 @@ import { UiExternalLink } from "@evocaslab/ui";
 </template>
 ```
 
+## UI_ICONS, uiIconsKey, useUiIcons
+
+One icon per meaning as inline SVG, so no icon font is needed; override single icons once for the whole app.
+
+Exports: `UI_ICONS`, `uiIconsKey`, `useUiIcons`
+
+Keyboard:
+
+- No interaction of their own: the button that carries an icon is the control.
+
+Accessibility:
+
+- Every icon is decorative (aria-hidden); the button's text or aria-label names the action.
+- Icons are drawn with currentColor, so they follow the text colour in both themes and in forced colours.
+
+`demo/examples/IconsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UI_ICONS, type UiIconName, UiActionButton, UiIconButton, useUiIcons } from "@evocaslab/ui";
+
+const names = Object.keys(UI_ICONS) as UiIconName[];
+// The same lookup the kit's components use: it honours what `app.provide(uiIconsKey, …)` overrides.
+const icon = useUiIcons();
+</script>
+
+<template>
+  <div style="display: grid; gap: 1rem">
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+      <UiActionButton icon="save" variant="primary">Save</UiActionButton>
+      <UiActionButton icon="add">Add</UiActionButton>
+      <UiActionButton icon="delete" variant="danger">Delete</UiActionButton>
+      <UiIconButton icon="edit" name="Edit entry 1" tip="Edit" />
+      <UiIconButton icon="download" name="Download entry 1" tip="Download" />
+    </div>
+    <ul style="display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.5rem; margin: 0; padding: 0; list-style: none">
+      <li v-for="name in names" :key="name" style="display: flex; align-items: center; gap: 0.5rem; min-width: 0">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false"><path :d="icon(name)" /></svg>
+        <code>{{ name }}</code>
+      </li>
+    </ul>
+  </div>
+</template>
+```
+
 ## uiPlural, pluralFormProblems, parseQuantity
 
 Pure helpers: the word for a count from two or three forms by the locale's rules, a test helper that fails when locales give a count message a different number of forms, and decimals typed with a comma or a dot kept as integer thousandths.
@@ -6547,11 +8276,100 @@ const parsed = computed(() => parseQuantity(amount.value));
 </script>
 
 <template>
-  <label>Days <input v-model.number="days" type="number" min="0" /></label>
+  <label>Days <input class="demo-input" v-model.number="days" type="number" min="0" /></label>
   <p>ru: {{ days }} {{ uiPlural(days, ["день", "дня", "дней"], "ru") }}; en: {{ days }} {{ uiPlural(days, ["day", "days"]) }}</p>
-  <label>Amount <input v-model="amount" inputmode="decimal" /></label>
+  <label>Amount <input class="demo-input" v-model="amount" inputmode="decimal" /></label>
   <p v-if="parsed.kind === 'ok'">{{ parsed.milli }} thousandths, shown as {{ fromMilli(parsed.milli, ",") }}</p>
   <p v-else>{{ parsed.kind === "empty" ? "By eye (empty)" : "Not a quantity" }}</p>
   <p>Step: {{ quantityStep("g") }} for g, {{ quantityStep("pcs") }} for pieces</p>
+</template>
+```
+
+## UiActionButton, UiIconButton, UiDragHandle, useReorder
+
+The buttons of a dense tool page: a labelled action button that is busy while its promise runs, an icon-only button with a tooltip for row actions, and a drag handle that reorders by pointer (useReorder) or by key (Up, Down, Home, End), on a shared spacing scale (spacing.css, --ui-space-1 to 8).
+
+Exports: `UiActionButton`, `UiIconButton`, `UiDragHandle`, `useReorder`, `moveItem`, `moveTarget`
+
+Keyboard:
+
+- All three are native buttons: Tab reaches them, Enter or Space acts. A busy action button is disabled until its promise settles.
+- UiDragHandle: Up and Down move the row one place, Home and End to the first or last; focus stays on the handle after the list is redrawn.
+
+Accessibility:
+
+- UiIconButton has the row-specific name as aria-label and the tooltip as its description; targets are 44 px; danger is marked by the icon and the tip, not colour alone.
+- UiActionButton sets aria-busy and a spinner while working; `hint` sets aria-keyshortcuts. UiDragHandle names the row and reads its key hint; the reorder is always possible without dragging.
+
+`demo/examples/ActionButtonsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { moveItem, moveTarget, UiActionButton, UiDragHandle, UiIconButton, useReorder } from "@evocaslab/ui";
+import type { DragMove } from "@evocaslab/ui";
+
+const TRASH = "M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z";
+const SAVE = "M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4Zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6ZM6 8V5h9v3H6Z";
+
+const items = ref(["Header", "Footer", "Page number", "Watermark"]);
+const move = (from: number, to: number): void => moveItem(items.value, from, to);
+const { handle, row, over } = useReorder(move);
+const onKey = (index: number, to: DragMove): void => move(index, moveTarget(index, to, items.value.length));
+const remove = (index: number): void => void items.value.splice(index, 1);
+const wait = (): Promise<void> => new Promise((done) => setTimeout(done, 1200));
+</script>
+
+<template>
+  <p>
+    <UiActionButton variant="primary" :icon="SAVE" :on-click="wait">Save (takes a moment)</UiActionButton>
+  </p>
+  <p style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2)">
+    <UiActionButton data-demo-state="button-disabled" :icon="SAVE" disabled>Save draft</UiActionButton>
+    <UiIconButton data-demo-state="icon-button-disabled" :icon="TRASH" name="Delete the cover page" tip="Delete" variant="danger" disabled />
+  </p>
+  <ul style="list-style: none; padding: 0; max-width: 28rem; display: grid; gap: 0.5rem">
+    <li
+      v-for="(item, index) in items"
+      :key="item"
+      v-bind="row(index)"
+      :style="{ display: 'flex', alignItems: 'center', gap: 'var(--ui-space-2)', background: over === index ? 'color-mix(in srgb, currentColor 10%, transparent)' : undefined }"
+    >
+      <UiDragHandle v-bind="handle(index)" :label="`Move ${item}`" hint="Drag, or press Up or Down to move" @move="onKey(index, $event)" />
+      <span style="flex: 1">{{ item }}</span>
+      <UiIconButton :icon="TRASH" :name="`Delete ${item}`" tip="Delete" variant="danger" @click="remove(index)" />
+    </li>
+  </ul>
+</template>
+```
+
+`demo/examples/ActionButtonBusyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiActionButton } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- `busy` for work the button did not start itself, such as a form's submit: spinner, and no second press. -->
+  <p data-demo-state="button-busy">
+    <UiActionButton icon="save" busy>Publishing</UiActionButton>
+  </p>
+</template>
+```
+
+`demo/examples/DragHandleDisabledExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiDragHandle } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- A row that cannot be moved keeps its grip, off -->
+  <p data-demo-state="drag-disabled" style="display: flex; align-items: center; gap: var(--ui-space-2)">
+    <UiDragHandle label="Move the cover page" disabled />
+    <span>Cover page (always first)</span>
+  </p>
 </template>
 ```

@@ -6,6 +6,7 @@ import "./files/fileInput.css";
 import { checkFiles, dragHasFiles, filesOf, formatSize } from "./files/fileRules";
 import type { FileReject, SizeUnits, UiFileEntry } from "./files/fileRules";
 import { fmt } from "./lists/listText";
+import { useFocusAfterRemoval } from "./shell/keepFocus";
 import { useShellText } from "./shell/shellText";
 
 /**
@@ -13,7 +14,8 @@ import { useShellText } from "./shell/shellText";
  * and paste (Ctrl+V while focus is in the zone, or anywhere on the page with `paste-anywhere`). Files that pass
  * `accept`, `max-size` and `max-files` are emitted as `add`; each refused file is listed with its reason (also
  * emitted as `reject`) until dismissed. The app owns the files: pass them back as `items` to get the list with
- * progress, Cancel / Remove / Retry (events `cancel`, `remove`, `retry`) and the `preview` slot. `accept` is a hint for
+ * progress, Cancel / Remove / Retry (events `cancel`, `remove`, `retry`) and the `preview` slot. When a file or a refusal
+ * goes away, the focus moves to the next row's button, or to "Choose files" after the last one. `accept` is a hint for
  * the picker and a first filter, never security: the server checks the bytes. At least 44 px targets; texts come
  * from the shell config (`fileChoose`, …), so an app translates them once. Sizes are decimal; with
  * `size-units="binary"` (1 KB = 1024 B) a 20 MiB `max-size` reads "20 MB". `size-limit-text` rewords the size limit
@@ -68,10 +70,24 @@ const text = useShellText();
 const id = useId();
 const root = ref<HTMLElement>();
 const picker = ref<HTMLInputElement>();
+const chooser = ref<HTMLButtonElement>();
+const rejectList = ref<HTMLElement>();
+const itemList = ref<HTMLElement>();
 const over = ref(false);
 const rejects = ref<FileReject[]>([]);
 const status = ref("");
 const pageOver = ref(false);
+useFocusAfterRemoval(
+  () => rejects.value,
+  () => rejectList.value,
+  () => chooser.value,
+);
+// The state counts too: Cancel, Retry and Remove replace each other in the row.
+useFocusAfterRemoval(
+  () => (props.items ?? []).map((entry) => `${String(entry.id)} ${entry.state ?? ""}`).join("\n"),
+  () => itemList.value,
+  () => chooser.value,
+);
 let depth = 0;
 let pageDepth = 0;
 let dragging = false;
@@ -234,7 +250,7 @@ function percent(entry: UiFileEntry): number {
       @dragleave="onDragLeave"
       @drop="onDrop"
     >
-      <button type="button" class="ui-btn" :disabled="off" @click="picker?.click()">{{ choose }}</button>
+      <button ref="chooser" type="button" class="ui-btn" :disabled="off" @click="picker?.click()">{{ choose }}</button>
       <span class="ui-files__hint">{{ over || pageOver ? text.fileDropActive : `${several ? text.fileDropHintMany : text.fileDropHint}, ${text.filePasteHint}` }}</span>
       <input
         ref="picker"
@@ -251,13 +267,13 @@ function percent(entry: UiFileEntry): number {
       />
     </div>
     <p v-if="hintText !== ''" :id="`${id}-hint`" class="ui-files__hint">{{ hintText }}</p>
-    <ul v-if="rejects.length > 0" class="ui-files__rejects" role="alert">
+    <ul v-if="rejects.length > 0" ref="rejectList" class="ui-files__rejects" role="alert">
       <li v-for="(reject, index) in rejects" :key="`${reject.file.name}-${index}`" class="ui-files__reject">
         <span>{{ reasonText(reject) }}</span>
         <button type="button" class="ui-btn" @click="rejects = rejects.filter((r) => r !== reject)">{{ text.fileDismiss }}</button>
       </li>
     </ul>
-    <ul v-if="items !== undefined && items.length > 0" class="ui-files__list">
+    <ul v-if="items !== undefined && items.length > 0" ref="itemList" class="ui-files__list">
       <li v-for="entry in items" :key="entry.id" class="ui-files__item">
         <span v-if="$slots.preview" class="ui-files__preview"><slot name="preview" :entry="entry" /></span>
         <span class="ui-files__meta">

@@ -16,7 +16,7 @@ parts:
   trust:
     present: [LICENSE, NOTICE, docs/security.md]
   help:
-    exempt: one maintainer and no outside contributions yet; the README Develop section covers setup
+    exempt: one maintainer and no outside contributions yet; docs/development.md covers setup
   agents:
     present: [AGENTS.md, skills/ui/SKILL.md]
 boundaries: # the rules of docs/boundaries.md: src/ imports only its peers, never the demo or tests, never fetches

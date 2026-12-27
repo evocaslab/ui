@@ -25,7 +25,7 @@ function save(): void {
     <v-text-field v-model="form.name" label="Name" />
     <v-text-field v-model="form.note" label="Note" />
     <p v-if="guard.dirty.value">Unsaved changes: they are kept as a draft, so a reload brings them back.</p>
-    <v-btn type="submit" color="primary" variant="flat">Save</v-btn>
+    <v-btn type="submit" color="primary" variant="flat" class="me-3">Save</v-btn>
     <router-link to="/theme">Leave this page</router-link>
   </form>
   <DiscardDialog :guard="guard" />

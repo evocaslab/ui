@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, useAttrs, useId } from "vue";
+import { computed, nextTick, onMounted, useAttrs, useId, useTemplateRef, watch } from "vue";
 
 import "./forms/fields.css";
 import { FIELD_KINDS } from "./forms/fieldKinds";
 import type { FieldKind } from "./forms/fieldKinds";
 import { useFieldRules, useFieldState } from "./forms/useFieldRules";
 import type { UiFieldRule } from "./forms/useFieldRules";
+import { fmt } from "./lists/listText";
+import { useShellText } from "./shell/shellText";
 import UiHelpHint from "./UiHelpHint.vue";
 
 defineOptions({ inheritAttrs: false });
@@ -25,6 +27,11 @@ defineOptions({ inheritAttrs: false });
  * ellipsis before the `end` controls. A host's global `input { … }` or `label { … }` rule restyles the field's own
  * parts: exclude `.ui-field__input` and `.ui-field__label` there, as for Vuetify's `.v-field__input`.
  * `multiline` renders a `<textarea>` (`rows`, default 3) with the same label, hint and errors; the kind's `type` is dropped.
+ * `counter` writes the number of characters under the field ("12 / 64" with a `maxlength`), read with the field, not
+ * announced on each key. `clearable` adds a "Clear <label>" button while there is text (not when disabled or readonly);
+ * it empties the field and keeps the focus there. `auto-grow` makes a `multiline` field as tall as its text (from `rows`
+ * up to `max-rows`, then it scrolls). A form that must not move when a message appears gets the class
+ * `ui-reserve-errors` (or one field does): each field keeps one line free for its error.
  * `errors` is a list of messages (all shown, all read with the field) and wins over `error`. The hint is always visible.
  * `help` puts a longer description behind an info button (`UiHelpHint`, named "About <label>") at the end of the box.
  * Customize with `--ui-field-height`, `--ui-field-radius`, `--ui-field-error`, `--ui-field-bg` and `--ui-field-fg`
@@ -57,8 +64,12 @@ const props = withDefaults(
     /** A `<textarea>` instead of an `<input>` (several lines); `rows` sets its height. */
     multiline?: boolean;
     rows?: number;
+    counter?: boolean;
+    clearable?: boolean;
+    autoGrow?: boolean;
+    maxRows?: number | undefined;
   }>(),
-  { kind: "text", variant: "outlined", rows: 3, rules: undefined, validateOn: undefined, density: "default" },
+  { kind: "text", variant: "outlined", rows: 3, rules: undefined, validateOn: undefined, density: "default", maxRows: undefined },
 );
 const model = defineModel<string>({ default: "" });
 const attrs = useAttrs();
@@ -79,12 +90,35 @@ const checked = useFieldRules(model, () => props.rules, {
 });
 const messages = checked.messages;
 const state = useFieldState(attrs);
+const text = useShellText();
+const box = useTemplateRef<HTMLInputElement | HTMLTextAreaElement>("control");
+
+const limit = computed(() => (attrs.maxlength === undefined ? undefined : Number(attrs.maxlength)));
+const count = computed(() => String(model.value.length));
+const countShown = computed(() => (limit.value === undefined ? count.value : `${count.value} / ${String(limit.value)}`));
+const countRead = computed(() => (limit.value === undefined ? fmt(text.fieldCount, { n: count.value }) : fmt(text.fieldCountOf, { n: count.value, max: String(limit.value) })));
+
+const canClear = computed(() => props.clearable && model.value !== "" && !state.disabled.value && !state.readonly.value);
+function clear(): void {
+  model.value = "";
+  box.value?.focus();
+}
+
+/** The textarea's height follows its text; `max-height` (from `max-rows`) stops it in CSS. */
+function grow(): void {
+  const element = box.value;
+  if (!props.autoGrow || !(element instanceof HTMLTextAreaElement)) return;
+  element.style.height = "auto";
+  if (element.scrollHeight > 0) element.style.height = `${String(element.scrollHeight)}px`;
+}
+onMounted(grow);
+watch(model, () => void nextTick(grow));
 defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
 const floated = computed(() => model.value !== "" || attrs.placeholder !== undefined);
 const isInvalid = computed(() => props.invalid || checked.invalid.value);
 const describedBy = computed(() => {
   const own = typeof attrs["aria-describedby"] === "string" ? attrs["aria-describedby"] : "";
-  const ids = [props.hint ? `${id}-hint` : "", messages.value.length > 0 ? `${id}-error` : "", own].filter(Boolean);
+  const ids = [props.hint ? `${id}-hint` : "", props.counter ? `${id}-count` : "", messages.value.length > 0 ? `${id}-error` : "", own].filter(Boolean);
   return ids.length > 0 ? ids.join(" ") : undefined;
 });
 const inputAttrs = computed<Record<string, unknown>>(() => {
@@ -116,8 +150,11 @@ const inputAttrs = computed<Record<string, unknown>>(() => {
       <textarea
         v-if="multiline"
         :id="id"
+        ref="control"
         v-model="model"
         class="ui-field__input ui-field__input--multiline"
+        :class="{ 'ui-field__input--grow': autoGrow }"
+        :style="autoGrow && maxRows !== undefined ? { maxHeight: `calc(${maxRows}lh + 1rem)` } : undefined"
         v-bind="inputAttrs"
         :aria-invalid="isInvalid ? 'true' : undefined"
         :aria-describedby="describedBy"
@@ -125,16 +162,23 @@ const inputAttrs = computed<Record<string, unknown>>(() => {
       <input
         v-else
         :id="id"
+        ref="control"
         v-model="model"
         class="ui-field__input"
         v-bind="inputAttrs"
         :aria-invalid="isInvalid ? 'true' : undefined"
         :aria-describedby="describedBy"
       />
+      <span v-if="canClear" class="ui-field__end">
+        <button type="button" class="ui-field__toggle" :aria-label="fmt(text.fieldClear, { n: label })" data-testid="field-clear" @click="clear">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" /></svg>
+        </button>
+      </span>
       <span v-if="help" class="ui-field__end ui-field__help"><UiHelpHint :text="help" :about="label" /></span>
       <span v-if="$slots.end" class="ui-field__end"><slot name="end" /></span>
     </div>
     <p v-if="hint" :id="`${id}-hint`" class="ui-field__hint">{{ hint }}</p>
+    <p v-if="counter" :id="`${id}-count`" class="ui-field__count"><span aria-hidden="true">{{ countShown }}</span><span class="ui-field__sr">{{ countRead }}</span></p>
     <div v-if="messages.length > 0" :id="`${id}-error`" class="ui-field__errors">
       <p v-for="message in messages" :key="message" class="ui-field__error">{{ message }}</p>
     </div>

@@ -3,6 +3,7 @@ import { computed, ref, useId, watch } from "vue";
 
 import "./shell/shell.css";
 import "./credentials/credentials.css";
+import { useDialogConfig } from "./dialogs/dialogText";
 import { passkeyProblem, passkeyProblemText } from "./credentials/credentials";
 import type { PasskeyEnvironment, PasskeyProblem, StepUpMethod } from "./credentials/credentials";
 import { useShellText } from "./shell/shellText";
@@ -16,7 +17,8 @@ import UiTextField from "./UiTextField.vue";
  * then closes the dialog (`v-model`) or sets `error`. Built on `UiFormDialog`: Enter or Ctrl+Enter submits, Esc and Cancel
  * close (not while `busy`), the focus starts in the field. The secret is cleared on close and after each submit. The
  * passkey method is feature-detected like `UiPasskeySignInButton`; when it cannot work it stays listed, disabled, with the
- * reason. Texts come from `uiShellConfigKey` (`credStep*`, `credMethod*`).
+ * reason. Texts come from `uiShellConfigKey` (`credStep*`, `credMethod*`); `title` and `intro` replace the two general
+ * ones, and the default slot (what the change is about) comes before the method and the field.
  */
 const props = withDefaults(
   defineProps<{
@@ -27,19 +29,28 @@ const props = withDefaults(
     problem?: PasskeyProblem | null | undefined;
     env?: PasskeyEnvironment | undefined;
     name?: string;
+    title?: string | undefined;
+    intro?: string | undefined;
   }>(),
-  { methods: () => ["password"], rpId: "", busy: false, error: undefined, problem: undefined, env: undefined, name: "step-up" },
+  { methods: () => ["password"], rpId: "", busy: false, error: undefined, problem: undefined, env: undefined, name: "step-up", title: undefined, intro: undefined },
 );
 const open = defineModel<boolean>({ required: true });
 const emit = defineEmits<{ password: [password: string]; totp: [code: string]; passkey: [] }>();
 const text = useShellText();
+const { icons } = useDialogConfig();
 const uid = useId();
-const method = ref<StepUpMethod>(props.methods[0] ?? "password");
 const secret = ref("");
 
 const found = computed(() => (props.problem !== undefined ? props.problem : passkeyProblem(props.rpId, props.env)));
 const passkeyReason = computed(() => (found.value === null ? "" : passkeyProblemText(found.value, text, props.rpId)));
 const usable = (m: StepUpMethod): boolean => m !== "passkey" || found.value === null;
+// The first method the person has that can work here: a passkey that cannot work is never the preselected one.
+const firstUsable = (): StepUpMethod => props.methods.find(usable) ?? props.methods[0] ?? "password";
+const method = ref<StepUpMethod>(firstUsable());
+// A later change of `methods` (or of the passkey check) that leaves the chosen method unusable moves the choice.
+watch([() => props.methods, found], () => {
+  if (!props.methods.includes(method.value) || !usable(method.value)) method.value = firstUsable();
+});
 const label = (m: StepUpMethod): string => (m === "password" ? text.credMethodPassword : m === "totp" ? text.credMethodTotp : text.credMethodPasskey);
 const valid = computed(() => {
   if (method.value === "password") return secret.value !== "";
@@ -65,7 +76,8 @@ function submit(): void {
 </script>
 
 <template>
-  <UiFormDialog v-model="open" :name="name" :title="text.credStepTitle" :intro="text.credStepIntro" :submit-label="text.credStepConfirm" :busy="busy" :valid="valid" :error="error" icon="mdi-shield-key-outline" submit-icon="mdi-check" @submit="submit">
+  <UiFormDialog v-model="open" :name="name" :title="title ?? text.credStepTitle" :intro="intro ?? text.credStepIntro" :submit-label="text.credStepConfirm" :busy="busy" :valid="valid" :error="error" :icon="icons.shieldKey" :submit-icon="icons.confirm" @submit="submit">
+    <slot />
     <fieldset v-if="methods.length > 1" class="ui-stepup__methods">
       <legend>{{ text.credStepMethod }}</legend>
       <label v-for="m in methods" :key="m" class="ui-stepup__method">
@@ -73,8 +85,8 @@ function submit(): void {
         {{ label(m) }}
       </label>
     </fieldset>
-    <UiPasswordField v-if="method === 'password'" v-model="secret" :label="text.credMethodPassword" autocomplete="current-password" required data-testid="step-up-password" />
-    <UiTextField v-else-if="method === 'totp'" v-model="secret" kind="code" name="otp" maxlength="6" :label="text.credMethodTotp" data-testid="step-up-totp" />
+    <UiPasswordField v-if="method === 'password'" v-model="secret" :label="text.credMethodPassword" autocomplete="current-password" required data-first-focus data-testid="step-up-password" />
+    <UiTextField v-else-if="method === 'totp'" v-model="secret" kind="code" name="otp" maxlength="6" :label="text.credMethodTotp" data-first-focus data-testid="step-up-totp" />
     <p v-else class="ui-creds__note">{{ text.credStepPasskeyHint }}</p>
     <p v-if="methods.includes('passkey') && found !== null" :id="`${uid}-why`" class="ui-passkey__reason" role="status" data-testid="step-up-unsupported">{{ passkeyReason }}</p>
   </UiFormDialog>

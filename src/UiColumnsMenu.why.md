@@ -18,7 +18,8 @@ requirements:
 a11y:
   pattern: Native details disclosure holding checkboxes and named move buttons
   keyboard: Enter or Space opens or closes it; Tab moves through the checkboxes and buttons; Escape is not handled by the menu
-consumers: []
+consumers:
+  - UiListToolbar
 static_twin: none
 alternatives_rejected: []
 sources:
