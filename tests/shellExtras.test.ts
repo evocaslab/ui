@@ -215,6 +215,20 @@ describe("UiUserMenu", () => {
     expect(panel(wrapper).isVisible()).toBe(false);
   });
 
+  it("has the focus on its button when a Help row or an action runs, so a dialog can return it there", async () => {
+    const seen: (Element | null)[] = [];
+    const note = (): void => void seen.push(document.activeElement);
+    const wrapper = mountAttached(UiUserMenu, { props: { ...props, onAbout: note, groups: [{ items: [{ label: "Export", onClick: note }] }] } });
+    const button = wrapper.find("button.ui-usermenu__button");
+    for (const row of ['[data-testid="usermenu-about"]', '[data-testid="usermenu-group"] button']) {
+      await button.trigger("click");
+      (wrapper.find(row).element as HTMLElement).focus(); // reason: the selectors name buttons
+      await wrapper.find(row).trigger("click");
+    }
+    expect(seen).toEqual([button.element, button.element]);
+    expect(panel(wrapper).isVisible()).toBe(false);
+  });
+
   it("closes on Esc and gives focus back to the button, and on a click outside", async () => {
     const wrapper = mountAttached(UiUserMenu, { props });
     const button = wrapper.find("button.ui-usermenu__button");

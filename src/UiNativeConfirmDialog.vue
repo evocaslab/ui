@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, useId, useTemplateRef, watch } fro
 import { isSubmitShortcut } from "./dialogs/formKeys";
 import { useNativeDialog } from "./dialogs/nativeDialog";
 import "./nativeConfirm.css";
+import { useFocusAfterBusy } from "./shell/keepFocus";
 import { useShellText } from "./shell/shellText";
 
 /**
@@ -11,10 +12,11 @@ import { useShellText } from "./shell/shellText";
  * `message`, the `target` it acts on (own line, and part of the confirm button's accessible name: "Delete Report 12"),
  * `confirmLabel`/`cancelLabel`. `v-model` is open. The focus and Esc rules are those of `UiConfirmDialog`: Enter in a
  * field and Ctrl/Cmd+Enter confirm, Esc and a click outside cancel; a `destructive` or `warning` question focuses
- * Cancel, otherwise the confirm button is focused. Emits `confirm` or `cancel` and closes through `v-model`.
+ * Cancel, otherwise the confirm button is focused; a field in the default slot with `autofocus` (or `data-autofocus`)
+ * goes first. Emits `confirm` or `cancel` and closes through `v-model`.
  *
- * `busy` disables the buttons, marks the confirm button and blocks every way to close; `error` shows a message
- * (role=alert); `closeOnConfirm` false keeps the dialog open after `confirm` so the app closes it. Slots: the default
+ * `busy` disables the buttons, shows a spinner on the confirm button and blocks every way to close; when it ends with
+ * the dialog still open (an error), the confirm button has the focus again. `error` shows a message (role=alert); `closeOnConfirm` false keeps the dialog open after `confirm` so the app closes it. Slots: the default
  * one holds more text or fields, `alt` extra actions before Cancel (give them `type="button"` and the class `ui-btn`),
  * and `icon`, `cancel-icon` and `confirm-icon` an inline SVG for the title and the two buttons. Colours come from
  * `--ui-surface`, `--ui-on-surface`, `--ui-confirm-primary-bg`, `--ui-confirm-primary-fg`, `--ui-danger`,
@@ -60,13 +62,20 @@ const element = useTemplateRef<HTMLDialogElement>("confirm-element");
 const cancelButton = useTemplateRef<HTMLButtonElement>("cancel-element");
 const confirmButton = useTemplateRef<HTMLButtonElement>("ok-element");
 useNativeDialog(element, open, { persistent: () => props.busy });
+useFocusAfterBusy(
+  () => confirmButton.value,
+  () => props.busy,
+);
 
 // showModal (in useNativeDialog, registered first) moves the focus in; put it on the safe or the primary answer after it.
 watch(
   [open, element],
   ([isOpen, dialog]) => {
     if (!isOpen || !dialog) return;
-    void nextTick(() => (cautious.value ? cancelButton.value : confirmButton.value)?.focus());
+    void nextTick(() => {
+      const field = dialog.querySelector<HTMLElement>(".ui-nconfirm__body :is([autofocus], [data-autofocus])");
+      (field ?? (cautious.value ? cancelButton.value : confirmButton.value))?.focus();
+    });
   },
   { immediate: true, flush: "post" },
 );
