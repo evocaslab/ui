@@ -1,3 +1,5 @@
+@import "../motion.css";
+
 /* min-inline-size: a field in a content-sized flex row used to collapse its input to 0 px (a11y audit, quantity-field). */
 .ui-field { display: flex; flex-direction: column; gap: 0.25rem; min-inline-size: min(8rem, 100%); }
 .ui-field__label { font-weight: 600; }
@@ -28,6 +30,8 @@
 .ui-field__input--grow { resize: none; box-sizing: border-box; overflow-y: auto; }
 .ui-field__input::-ms-reveal { display: none; }
 .ui-field__end { display: inline-flex; flex: none; margin-inline-end: -0.5rem; }
+.ui-field__check { display: inline-flex; flex: none; align-items: center; color: var(--ui-field-ok, var(--ui-banner-success, light-dark(#2e7d32, #81c995))); }
+.ui-field__check svg { width: 1.25rem; height: 1.25rem; fill: currentColor; }
 /* High specificity on purpose: a host's `.page button:not(.x)` reset (margin, border, padding) must not reshape the control. */
 .ui-field .ui-field__end button.ui-field__toggle.ui-field__toggle {
   display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 6px;
@@ -48,8 +52,13 @@
   /* The label sits outside `.ui-field__box` but on its tint: the same text colour as the box, not the host's. */
   color: var(--ui-field-fg, CanvasText);
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  transition: top var(--ui-motion-quick) var(--ui-motion-ease-enter), font-size var(--ui-motion-quick) var(--ui-motion-ease-enter);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-field--filled .ui-field__label { transition: none; }
 }
 /* Keep the label clear of the end controls (a 44 px button each, plus the box gap): one, or two (the quantity stepper). */
+.ui-field--filled:has(.ui-field__check):not(:has(.ui-field__end)) .ui-field__label { inset-inline-end: 2.5rem; }
 .ui-field--filled:has(.ui-field__end) .ui-field__label { inset-inline-end: 3.5rem; }
 .ui-field--filled:has(.ui-field__end > :nth-child(2), .ui-field__end ~ .ui-field__end) .ui-field__label { inset-inline-end: 6.25rem; }
 .ui-field--filled.ui-field--icon .ui-field__label { inset-inline-start: 2.5rem; }

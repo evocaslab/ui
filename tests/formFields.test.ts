@@ -41,6 +41,78 @@ describe("UiTextField variant filled", () => {
     const results = await axe.run(w.element as HTMLElement, axeOptions);
     expect(results.violations).toEqual([]);
   });
+
+  it("animates the filled label in ~150 ms with a motion token and disables motion under prefers-reduced-motion", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/forms/fields.css"), "utf8");
+    const motion = readFileSync(resolve(process.cwd(), "src/motion.css"), "utf8");
+    expect(css).toContain('@import "../motion.css";');
+    expect(motion).toContain("--ui-motion-quick: 0.12s;");
+    expect(css).toMatch(/\.ui-field--filled \.ui-field__label \{[^}]*transition:[^;]*var\(--ui-motion-quick\)/s);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.ui-field--filled \.ui-field__label \{ transition: none; \}\s*\}/s);
+  });
+});
+
+describe("UiTextField honest check mark", () => {
+  it("never shows a check mark just because the field is not empty", () => {
+    const plain = mountAttached(UiTextField, { props: { label: "Name", modelValue: "Ada" } });
+    expect(plain.find('[data-testid="field-check"]').exists()).toBe(false);
+
+    const unrun = mountAttached(UiTextField, {
+      props: { label: "Name", modelValue: "Ada", validateOn: "blur", rules: [(v: string) => v.length >= 3 || "Too short"] },
+    });
+    expect(unrun.find('[data-testid="field-check"]').exists()).toBe(false);
+  });
+
+  it("shows a check mark with screen-reader text for an explicit checked prop and clears when the value changes", async () => {
+    const w = mountAttached(UiTextField, {
+      props: { label: "Handle", modelValue: "ada", checked: true, checkedText: "Available" },
+    });
+    const check = w.find('[data-testid="field-check"]');
+    expect(check.exists()).toBe(true);
+    expect(check.find("svg").attributes("aria-hidden")).toBe("true");
+    const sr = check.find(".ui-field__sr");
+    expect(sr.text()).toBe("Available");
+    const el = input(w);
+    expect((el.getAttribute("aria-describedby") ?? "").split(" ")).toContain(sr.attributes("id"));
+    expect((await axe.run(w.element as HTMLElement, axeOptions)).violations).toEqual([]);
+
+    await w.find("input").setValue("ada-2");
+    expect(w.find('[data-testid="field-check"]').exists()).toBe(false);
+    expect(el.getAttribute("aria-describedby")).toBeNull();
+  });
+
+  it("shows a check mark after a validator runs and passes, and clears when the value changes or fails", async () => {
+    const w = mountAttached(UiTextField, {
+      props: { label: "Code", modelValue: "abc", validateOn: "blur", rules: [(v: string) => v.length >= 3 || "Too short"] },
+    });
+    expect(w.find('[data-testid="field-check"]').exists()).toBe(false);
+
+    await w.trigger("focusout");
+    await nextTick();
+    const check = w.find('[data-testid="field-check"]');
+    expect(check.exists()).toBe(true);
+    expect(check.find(".ui-field__sr").text()).toBe("Checked");
+
+    await w.find("input").setValue("a");
+    expect(w.find('[data-testid="field-check"]').exists()).toBe(false);
+
+    await w.trigger("focusout");
+    await nextTick();
+    expect(w.find('[data-testid="field-check"]').exists()).toBe(false);
+    expect(w.find(".ui-field__error").text()).toBe("Too short");
+
+    await w.find("input").setValue("abcd");
+    await w.trigger("focusout");
+    await nextTick();
+    expect(w.find('[data-testid="field-check"]').exists()).toBe(true);
+  });
+
+  it("hides the check mark when invalid or error is set", () => {
+    const withError = mountAttached(UiTextField, { props: { label: "Handle", modelValue: "ada", checked: true, error: "Taken" } });
+    expect(withError.find('[data-testid="field-check"]').exists()).toBe(false);
+    const withInvalid = mountAttached(UiTextField, { props: { label: "Handle", modelValue: "ada", checked: true, invalid: true } });
+    expect(withInvalid.find('[data-testid="field-check"]').exists()).toBe(false);
+  });
 });
 
 describe("UiTextField", () => {

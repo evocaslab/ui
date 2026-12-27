@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiTextField`: `variant="filled"` now animates its floating label smoothly (`--ui-motion-quick`, disabled under
+  `prefers-reduced-motion: reduce`); new `checked` and `checkedText` props show a check mark (with screen-reader text)
+  only for an explicit server answer or a `rules` validator that ran and passed, never for non-empty text, and clear
+  when the value changes.
 - Static layer: colour presets for `<ui-appearance>`. The opt-in `static/appearance-presets.js` adds a `ui-preset`
   control; the choice is the same one `UiThemePanel` reads and `theme-init.js` paints before the first paint. With the
   control present, Reset forgets the presets too. Pages that do not load the file are unchanged.
