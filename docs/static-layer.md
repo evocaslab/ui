@@ -409,7 +409,7 @@ markup, so translate it there; the radio groups are matched by `data-pref`, the 
 
 `@evocaslab/ui/static/manifest.json` lists the sha256 and byte size of `ui.js`, `ui.css`, `language-picker.js`,
 `language-picker.css`, `chart.js`, `chart.css`, `parts.js`, `parts.css`, `pages.css`, `site.css`, `tokens.css`, `layout.css`, `code.css`,
-`appearance.js`, `appearance.css`, `prefs.js` and `prefs.css` at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
+`appearance.js`, `appearance.css`, `appearance-presets.js`, `theme-init.js`, `prefs.js` and `prefs.css` (and the diagram files) at each tag. Vendor by tag, then compare `sha256sum` of your copy with the manifest of that tag.
 `just release-static-manifest` regenerates it (`check` fails when stale); `tests/staticManifest.test.ts` fails in the
 gate when a static file changed without it. Before the element is defined, `ui-copy:not(:defined)` stays hidden (a copy
 button does nothing without script).

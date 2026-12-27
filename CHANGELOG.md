@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- Static layer: `static/manifest.json` now lists `theme-init.js`, so a consumer that vendors the first-paint script can
+  check its copy like the other static files.
+
 ## [0.83.0] - 2026-12-27
 
 ### Added
