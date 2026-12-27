@@ -4174,7 +4174,7 @@ Slots: `extra`, `link`, `after`, `actions`
 
 ### UiAboutDialog
 
-"About this app": a dialog with a title, the build rows of `UiVersionInfo` (`page`, `server`, `api`) and a Close button that has the focus. The app's own part goes in slots: `title` (default: the "About" text, e.g. a brand mark), `default` (below the versions: links, licences, a reload notice).
+"About this app": a dialog with a title, the build rows of `UiVersionInfo` (`page`, `server`, `api`) and a Close button that has the focus. The app's own part goes in slots: `title` (default: the "About" text, e.g. a brand mark), `default` (below the versions: links, licences, a reload notice). With a `brand`, `logo` replaces the `logoSrc` image (an inline, animated mark) and `actions` sits beside the panel's buttons.
 
 Usage: `<UiAboutDialog>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard)).
 
@@ -4220,7 +4220,7 @@ Rejected alternatives:
 
 Events: `report`, `update:modelValue`
 
-Slots: `title`, `actions`, `default`
+Slots: `title`, `logo`, `actions`, `default`
 
 ### UiAboutPanel
 
