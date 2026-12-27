@@ -37,6 +37,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiSelectField`: a value that no option has shows as "No longer available" (prop `missingLabel`, text `selectMissing`)
+  instead of a blank field; the value stays, and a `required` field still asks for another choice.
+- `UiQuantityField`: a screen reader hears which field − and + belong to ("Increase Flour (g)"); `aria-label` is unchanged.
+- `UiIconButton`: `busy` shows a spinner and ignores presses; the button keeps its name and the focus.
 - Static layer (no framework): `static/prefs.js` and `static/prefs.css`, display preferences for generated pages that
   work from a file: clock (24 h by default), density and motion stored under `ui.display.v1`, `<time datetime>` shown
   day-month-year in Europe/Kyiv (`data-time-zone` on `<html>` changes it), and a `<ui-display>` popover that also holds
