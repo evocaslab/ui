@@ -22,6 +22,25 @@ describe("UiIconButton", () => {
     expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
   });
 
+  it("while busy shows a spinner, keeps its name and the focus, and ignores presses", async () => {
+    let clicks = 0;
+    const wrapper = mountAttached(UiIconButton, { props: { icon: ICON, name: "Delete row 3", tip: "Delete", busy: true, onClick: () => (clicks += 1) } });
+    const button = wrapper.get<HTMLButtonElement>("button");
+    button.element.focus();
+    await button.trigger("click");
+    expect(clicks).toBe(0);
+    expect(document.activeElement).toBe(button.element);
+    expect(button.element.disabled).toBe(false);
+    expect(button.attributes("aria-label")).toBe("Delete row 3");
+    expect(button.attributes("aria-busy")).toBe("true");
+    expect(button.attributes("aria-disabled")).toBe("true");
+    expect(button.find(".ui-action__spinner").exists()).toBe(true);
+    expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+    await setProps(wrapper, { busy: false });
+    await button.trigger("click");
+    expect(clicks).toBe(1);
+  });
+
   it("marks danger and disabled", () => {
     const wrapper = mountAttached(UiIconButton, { props: { icon: ICON, name: "Delete", tip: "Delete", variant: "danger", disabled: true } });
     expect(wrapper.get("button").classes()).toContain("ui-action--danger");

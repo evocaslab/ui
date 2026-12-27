@@ -23,6 +23,7 @@ export interface ShellText {
   quantityIncrease: string;
   quantityDecrease: string;
   quantityInvalid: string;
+  selectMissing: string;
   /** `UiNumberField`: what is wrong with the typed number (`{n}` is the limit). */
   numberWhole: string;
   numberDecimals: string;
@@ -452,6 +453,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   quantityIncrease: "Increase",
   quantityDecrease: "Decrease",
   quantityInvalid: "Enter a number, for example 1.5",
+  selectMissing: "No longer available",
   numberWhole: "Enter a whole number",
   numberDecimals: "No more than {n} decimal places",
   numberMin: "Must be {n} or more",

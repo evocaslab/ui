@@ -12,6 +12,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   EvoCASLab, the name and logo terms are in `TRADEMARKS.md`, and `reuse lint` runs as a hook. Earlier releases keep
   the MIT licence they were published under.
 
+### Added
+
+- `UiSelectField`: a value that no option has shows as "No longer available" (prop `missingLabel`, text `selectMissing`)
+  instead of a blank field; the value stays, and a `required` field still asks for another choice.
+- `UiQuantityField`: a screen reader hears which field − and + belong to ("Increase Flour (g)"); `aria-label` is unchanged.
+- `UiIconButton`: `busy` shows a spinner and ignores presses; the button keeps its name and the focus.
+
 ## [0.83.1] - 2026-12-27
 
 ### Fixed

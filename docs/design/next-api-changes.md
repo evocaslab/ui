@@ -1,6 +1,6 @@
 # Four API changes: error texts, unknown options, button names, busy icons
 
-Written 2026-12-26. A proposal: nothing here is built. Usage was counted in the source of six consumer apps on that
+Written 2026-12-26. Change 1 is a proposal; the additive forms of 2, 3 and 4 are built. Usage was counted in the source of six consumer apps on that
 day (templates only, tests left out); the library is public, so other users are unknown. Three of the four changes have a
 form that only adds; the first one changes what an `Error` shows, and that is its purpose.
 
@@ -64,8 +64,9 @@ would get a dead button. Additive: a prop `retrying` (default `false`) that show
 mean "nothing chosen"; that app should use `""` and `placeholder`. A code such as `usr_81` would become visible, so a
 prop `missingLabel` lets the app give the words.
 
-**Additive form.** Yes: the display is new, the API only grows. If the visible code worries us, show the text without the
-value unless `missingLabel` is given; that is the recommended default.
+**Additive form, built.** The text comes without the value ("No longer available"), so no code shows by itself, and
+`missingLabel` gives the app's own words. A `required` field with such a value still fails the browser's check, as the
+blank field did.
 
 ## 3. `UiQuantityField`: which field "Increase" belongs to
 
@@ -80,7 +81,7 @@ the name becomes "Increase Flour (g)", and no new text or word order needs trans
 **What breaks.** Selectors by the attribute keep working. A test that asks for the exact accessible name
 (`getByRole("button", { name: "Increase", exact: true })`) needs the field's name too.
 
-**Additive form.** This is it. `UiTextField` needs an `id` on its label, which nobody sees.
+**Additive form, built.** This is it. `UiTextField` got an `id` on its label, which nobody sees.
 
 ## 4. `UiIconButton`: work in progress
 
@@ -98,5 +99,5 @@ stop a second press, and it drops the keyboard focus.
 
 1. Error texts (1): the only one where people see something wrong today.
 2. Missing option (2) with the text that hides the code: widest reach.
-3. Button names (3): small.
-4. `busy` (4) and `retrying` (1): when an app asks for them.
+3. Button names (3) and `busy` (4): small.
+4. `retrying` (1): when an app asks for it.
