@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.82.0] - 2026-12-27
+
 ### Added
 
 - Static layer (no framework): `static/prefs.js` and `static/prefs.css`, display preferences for generated pages that
