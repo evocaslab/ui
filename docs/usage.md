@@ -103,6 +103,12 @@ const uninstall = installDialogStandIns(); // Escape on the document then fires 
 `expectLocaleParity(en, { uk, ru })` throws when a locale lacks a key of `en`, has an extra one, or uses other
 `{placeholders}` (`localeParityProblems` returns the same lines as a list).
 
+## A report page without Vuetify (`@evocaslab/ui/report`)
+
+A read-only page, such as a report in one HTML file, imports `UiAboutPanel`, `UiDataTable`, `UiSummaryChips`,
+`UiStaleTabNotice`, `UiThemeSwitch` and `useTheme` from this entry, so it does not carry the styles of the other
+parts.
+
 ## Without Vuetify (`@evocaslab/ui/activity`)
 
 An app with plain Vue 3 (no Vuetify, no vue-router), such as a Tauri desktop app, imports from this entry:

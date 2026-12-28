@@ -6,8 +6,20 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Changed
+
+- Licence: code is now `MIT OR Apache-2.0` (at your option; `LICENSE-MIT`, `LICENSE-APACHE`), the copyright holder is
+  EvoCASLab, the name and logo terms are in `TRADEMARKS.md`, and `reuse lint` runs as a hook. Earlier releases keep
+  the MIT licence they were published under.
+
+## [0.84.0] - 2026-12-28
+
 ### Added
 
+- `@evocaslab/ui/report`: an entry without Vuetify or vue-router for a read-only report page (About panel, data
+  table, summary chips, stale notice, theme switch and `useTheme`).
+- `UiSummaryChips` takes `v-model:selected` for several active filters at once.
+- `UiStaleTabNotice` takes `:refreshable="false"` for a page that a reload cannot bring up to date.
 - `emptyText` on `UiPageList`, `UiListView` and `UiListState`: the empty state says the page's own sentence and keeps
   its layout and its add button, so an app no longer replaces the whole `empty` slot to change the words.
 - `queryStatus(pending, failed, empty)` in `@evocaslab/ui/pages`: the status of a page that loads by one query.
@@ -29,9 +41,6 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Changed
 
-- Licence: code is now `MIT OR Apache-2.0` (at your option; `LICENSE-MIT`, `LICENSE-APACHE`), the copyright holder is
-  EvoCASLab, the name and logo terms are in `TRADEMARKS.md`, and `reuse lint` runs as a hook. Earlier releases keep
-  the MIT licence they were published under.
 - `UiActionButton` and the "Choose files" button of `UiFileInput`: a button that has the focus when its work starts stays
   focused. It is `aria-disabled` and ignores presses, and is no longer `disabled`; without the focus it is `disabled` as
   before. A test that focuses the button first (`userEvent.click` does) now checks `aria-busy` or `aria-disabled`.

@@ -1,6 +1,6 @@
 {
   "name": "@evocaslab/ui",
-  "version": "0.83.1",
+  "version": "0.84.0",
   "license": "(MIT OR Apache-2.0)",
   "description": "evocaslab shared Vue components: ui",
   "repository": {
@@ -43,6 +43,10 @@
     "./activity": {
       "types": "./src/activity/index.ts",
       "default": "./src/activity/index.ts"
+    },
+    "./report": {
+      "types": "./src/report/index.ts",
+      "default": "./src/report/index.ts"
     },
     "./pages": {
       "types": "./src/pages/index.ts",

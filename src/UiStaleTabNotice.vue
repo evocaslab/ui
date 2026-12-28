@@ -9,7 +9,8 @@ import { useShellText } from "./shell/shellText";
  * Tells the user that this tab shows data older than the server's, with a Refresh button. It never fetches: the app
  * decides `stale` (a version header, a push message) and reloads on `refresh`. A polite `role="status"` region stays in
  * the page while the notice is hidden, so it is announced when it appears. Dismiss hides it for the current stale
- * cycle; it returns when `stale` goes false and true again. `message`, `refreshLabel` and `dismissLabel` replace the
+ * cycle; it returns when `stale` goes false and true again. `:refreshable="false"` drops the Refresh button, for a page a
+ * reload cannot bring up to date (a static report). `message`, `refreshLabel` and `dismissLabel` replace the
  * texts, which come from `uiShellConfigKey` (`staleTabMessage`, `refresh`, `bannerDismiss`). It animates nothing and paints no tint, so reduced motion and forced colours need no extra rule.
  */
 defineOptions({ inheritAttrs: false });
@@ -19,8 +20,9 @@ const props = withDefaults(
     message?: string | undefined;
     refreshLabel?: string | undefined;
     dismissLabel?: string | undefined;
+    refreshable?: boolean;
   }>(),
-  { message: undefined, refreshLabel: undefined, dismissLabel: undefined },
+  { message: undefined, refreshLabel: undefined, dismissLabel: undefined, refreshable: true },
 );
 const text = useShellText();
 const emit = defineEmits<{ refresh: []; dismiss: [] }>();
@@ -47,7 +49,7 @@ function dismiss(event: Event): void {
         <span class="ui-banner__text">{{ message ?? text.staleTabMessage }}</span>
       </div>
       <div class="ui-banner__actions">
-        <button type="button" class="ui-btn" @click="emit('refresh')">{{ refreshLabel ?? text.refresh }}</button>
+        <button v-if="refreshable" type="button" class="ui-btn" @click="emit('refresh')">{{ refreshLabel ?? text.refresh }}</button>
         <button type="button" class="ui-btn" @click="dismiss">{{ dismissLabel ?? text.bannerDismiss }}</button>
       </div>
     </div>
