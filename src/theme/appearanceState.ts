@@ -75,8 +75,8 @@ export function watchStoredAppearance(root: HTMLElement = document.documentEleme
  * for `script-src 'self'` load `@evocaslab/ui/static/theme-init.js`, which paints the theme too.
  */
 export function appearanceInitScript(): string {
-  const key = JSON.stringify(APPEARANCE_KEY);
-  return `(function(){try{(${paintAppearance.toString()})(document.documentElement,JSON.parse(localStorage.getItem(${key})))}catch(e){}})();`;
+  // The key is a constant of this library with no quote or "<" in it, so it is written as is.
+  return `(function(){try{(${paintAppearance.toString()})(document.documentElement,JSON.parse(localStorage.getItem("${APPEARANCE_KEY}")))}catch(e){}})();`;
 }
 
 /** Whether the person turned the app's context menus off (painted on `<html>`). */
