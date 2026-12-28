@@ -48,6 +48,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [DiscardDialog, useUnsavedGuard](#discarddialog-useunsavedguard) | Ask before a dialog form with unsaved edits is closed; also guards tab close and route changes. | `DiscardDialog`, `useUnsavedGuard` |
 | [useFormDraft, clearFormDrafts](#useformdraft-clearformdrafts) | Keep a form's draft in sessionStorage so a reload does not lose typed work; read back as untrusted data (bad JSON or shape is ignored), cleared when the form closes and on sign-out. | `useFormDraft` |
 | [useFormGuard, unsavedLeaveKey](#useformguard-unsavedleavekey) | The same guard for a form that is a page: leaving the page or the tab asks first, the typed values are kept as a draft, and any router plugs in. | `useFormGuard`, `unsavedLeaveKey` |
+| [UiShownOnceLink](#uishownoncelink) | A link or code the server gives only once: a read-only field, a copy button and the note that says what it opens and until when. | `UiShownOnceLink` |
 | [UiCredentialList](#uicredentiallist) | A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options. | `UiCredentialList`, `UiPasskeyEnrolButton`, `UiPasskeySignInButton`, `UiPasskeyReason`, `UiStepUpDialog`, `UiReadinessNotice` |
 | [UiSecondFactorBanner, UiSignInMethodSwitch](#uisecondfactorbanner-uisigninmethodswitch) | The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form. | `UiSecondFactorBanner`, `UiSignInMethodSwitch` |
 | [UiRecoveryCodes](#uirecoverycodes) | One-time recovery codes with Copy and Download, so the user can keep them before leaving the screen. | `UiRecoveryCodes` |
@@ -3308,6 +3309,43 @@ function leave(): void {
   <button type="button" @click="leave">Simulate a route change</button>
   <p>{{ left ? "Left the page." : "Still here." }}</p>
   <DiscardDialog :guard="guard" />
+</template>
+```
+
+## UiShownOnceLink
+
+A link or code the server gives only once: a read-only field, a copy button and the note that says what it opens and until when.
+
+Exports: `UiShownOnceLink`
+
+Keyboard:
+
+- Tab reaches the field, which selects its whole value, then the copy button; Enter or Space copies.
+
+Accessibility:
+
+- The field is named by label and described by note; the copy button is named "Copy <label>" and a polite status says the result.
+- A refused clipboard is written next to the button; the value can still be copied from the selected field.
+
+`demo/examples/ShownOnceLinkExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiShownOnceLink } from "@evocaslab/ui";
+</script>
+
+<template>
+  <UiShownOnceLink
+    value="https://app.example.com/invite/9f2c"
+    label="Invitation link"
+    note="Shown only now. Anyone who has it can join, once, until 3 January."
+  />
+  <UiShownOnceLink
+    value="https://app.example.com/reset/41ab"
+    label="Посилання для зміни пароля"
+    note="Показується лише зараз. Хто має це посилання, може один раз змінити пароль для olena@example.com."
+    copy-text="Копіювати"
+  />
 </template>
 ```
 

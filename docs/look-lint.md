@@ -1,0 +1,67 @@
+# Look rules for an app's own files
+
+The kit's parts look right; most repeated visual faults sit in the app's own CSS. `@evocaslab/ui/lint` is a set of ESLint
+rules that find them in `.vue` and `.css` files before a person does. It needs ESLint 9.24 or newer.
+
+## Set up
+
+Give the rules their own config file, so that they do not mix with the app's typed rules (those cannot read CSS):
+
+```js
+// eslint.look.config.js
+import { readFileSync } from "node:fs";
+import vueParser from "vue-eslint-parser";
+import { lookConfig } from "@evocaslab/ui/lint";
+
+export default lookConfig({ vueParser, tokens: readFileSync("src/styles/tokens.css", "utf8") });
+```
+
+```bash
+eslint -c eslint.look.config.js --fix src
+```
+
+`--fix` makes the repairs. Look at the pages after it: a value one pixel off the scale moves to its step.
+
+## Old findings only go down
+
+```bash
+eslint -c eslint.look.config.js --suppressions-location look-debt.json --suppress-all src
+```
+
+This writes the count per file and rule to `look-debt.json`; commit it. From then on the same command without
+`--suppress-all` fails when a file has more findings than its count. It also fails when a file has fewer, until
+`--prune-suppressions` lowers the count, so the number never grows back.
+
+## Rules
+
+| Rule | Finds | Repairs itself |
+| --- | --- | --- |
+| `columns-shrink` | `1fr` columns, and a grid with no columns, which a long word or field pushes wider than a phone | yes: `minmax(0, 1fr)` |
+| `phone-width` | a width over 288 px that does not shrink, `100vw` | no: `100%` of the small box around a popover is a few pixels |
+| `no-raw-colour` | a colour written as a value, which stays the same in dark mode | no: it names the token when `tokens` holds that colour once; text and its ground change together |
+| `no-faded-text` | text at under 80 % opacity, or an ink mixed under 75 % with transparent | no |
+| `spacing-scale` | margin, padding and gap written as a value | within 1 px of a step; the app's own steps come first |
+| `radius-token` | a corner written as a value | a pill only |
+| `focus-ring` | an own focus ring, or none | an own ring becomes `var(--focus-ring, …)` |
+| `no-app-wide-style` | an unscoped style on a bare element or a one-word class, which also reaches other parts | no |
+| `no-autofocus` | `autofocus`, except on the only field of a dialog | no |
+| `no-own-control` | an own `<select>`, `<dialog>` or a `<button>` that only says a fixed word | no |
+| `no-kit-override` | `!important` on a `.ui-` class | no |
+
+A repair keeps the old value as the `var()` fallback unless the app names its own token, so a page still looks right
+where a token file is not imported. A custom property is where a value gets its name, so its definition is not reported.
+
+## When the rule is wrong
+
+Lines drawn over a photo or the colours of a game board are meant to stay. Say why, on the line or the line above:
+
+```css
+stroke: #fff; /* look-ok: drawn over a photo */
+```
+
+In a template: `<!-- look-ok: the page's only field -->`. Without a reason it does not count.
+
+## What it cannot see
+
+A missing gap, a cut title in a longer language, contrast between two tokens, or a kit variable the app forgot to map.
+Those need the page in a browser.

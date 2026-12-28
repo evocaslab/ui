@@ -8,6 +8,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiShownOnceLink`: a link or code the server gives only once (an invitation, a password reset) as a read-only field
+  that selects itself, a copy button and a note; a refused clipboard is said next to the button.
+- `walkPages` (`@evocaslab/ui/testing/page-walk`): opens an app's pages in a Playwright test in every width, theme,
+  language and amount of rows and names what looks wrong: weak contrast, sideways scroll, cut text or controls, a scroll
+  bar inside a scrolling page, content under a bar, texts on each other, small touch targets, jumps while loading and
+  keyboard focus that does not show (`docs/usage.md`, "Walk every page").
+- `@evocaslab/ui/lint`: ESLint rules for an app's own `.vue` and `.css` files (colours, spacing, corners, columns that
+  cannot shrink, phone width, faint text, focus ring, app-wide styles, own buttons, `autofocus`), with repairs where one
+  answer is right. Old findings are counted and may only go down (`docs/look-lint.md`).
 - `UiSelectField`: a value that no option has shows as "No longer available" (prop `missingLabel`, text `selectMissing`)
   instead of a blank field; the value stays, and a `required` field still asks for another choice.
 - `UiQuantityField`: a screen reader hears which field − and + belong to ("Increase Flour (g)"); `aria-label` is unchanged.

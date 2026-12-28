@@ -1,0 +1,588 @@
+// "@evocaslab/ui/lint": ESLint rules that keep an app's own files on the shared look. Plain JavaScript without a
+// dependency, because the consumer's ESLint loads it from node_modules; types in index.d.ts, use in docs/look-lint.md.
+//
+// Two promises every repair keeps: it is made only where one answer is right, and it carries the old value as the
+// `var()` fallback, so a page looks the same when a token file is not imported.
+import { maskCalls, scanCss } from "./scanCss.js";
+
+/** `/* look-ok: why *\/` (or `<!-- look-ok: why -->`) on the line or the line above; without a reason it does not count. */
+const EXCUSE = /look-ok:\s*(?!\*\/|-->)\S/u;
+const PX_PER_REM = 16;
+/** Narrowest phone the kit supports (320 px) less a 16 px margin on both sides. */
+const PHONE_PX = 288;
+
+const SPACE_STEPS = [
+  ["--ui-space-1", 4],
+  ["--ui-space-2", 8],
+  ["--ui-space-3", 12],
+  ["--ui-space-4", 16],
+  ["--ui-space-5", 24],
+  ["--ui-space-6", 32],
+  ["--ui-space-8", 48],
+];
+
+const toPx = (number, unit) => Number(number) * (unit.toLowerCase() === "rem" ? PX_PER_REM : 1);
+const toRem = (px) => `${String(px / PX_PER_REM)}rem`;
+/** The px and rem lengths of a value, each with its sign, number and unit. */
+const lengths = (value) => [...value.matchAll(/(?<![\w.#-])(-?)(\d*\.?\d+)(px|rem)\b/giu)];
+
+// ---- where the CSS is ------------------------------------------------------------------------------------------------
+
+function cssParts(filename, text) {
+  if (!/\.vue$/iu.test(filename)) return [{ css: text, offset: 0, lineComments: /\.s[ac]ss$/iu.test(filename), inline: false, scoped: /\.module\.\w+$/iu.test(filename) }];
+  const parts = [];
+  for (const match of text.matchAll(/(<style\b([^>]*)>)([\s\S]*?)<\/style>/giu)) {
+    parts.push({ css: match[3], offset: match.index + match[1].length, lineComments: /lang=["']s[ac]ss/iu.test(match[2]), inline: false, scoped: /\b(?:scoped|module)\b/u.test(match[2]) });
+  }
+  const template = /<template\b[\s\S]*<\/template>/iu.exec(text);
+  if (template !== null) {
+    for (const match of template[0].matchAll(/(<([\w-]+)\b(?:[^<>"]|"[^"]*")*?\sstyle=")([^"]*)"/giu)) {
+      const offset = template.index + match.index + match[1].length;
+      parts.push({ css: match[3], offset, lineComments: false, inline: true, selector: match[2] });
+    }
+  }
+  return parts;
+}
+
+/** The scan is the slow part and every rule needs the same one. */
+const scans = new WeakMap();
+function declarationsOf(sourceCode, filename) {
+  let list = scans.get(sourceCode);
+  if (list === undefined) {
+    list = cssParts(filename, sourceCode.text).flatMap((part) =>
+      scanCss(part.css, part).map((d) => ({
+        ...d,
+        start: d.start + part.offset,
+        end: d.end + part.offset,
+        inline: part.inline,
+        scoped: part.inline || part.scoped,
+        selectors: part.inline ? [part.selector] : d.selectors,
+      })),
+    );
+    scans.set(sourceCode, list);
+  }
+  return list;
+}
+
+/** A rule over declarations. `check` returns `{ index, length, messageId, data, fix?, hint? }` for each finding. */
+function cssRule({ description, messages, schema = [], check, namedToo = false }) {
+  return {
+    meta: { type: "suggestion", docs: { description }, fixable: "code", schema, messages },
+    create(context) {
+      const { sourceCode } = context;
+      return {
+        Program() {
+          const all = declarationsOf(sourceCode, context.filename);
+          for (const declaration of all) {
+            // A custom property is where a value gets its name, and paper has no theme or width to follow.
+            if (declaration.prop.startsWith("--") && !namedToo) continue;
+            if (declaration.atRules.some((rule) => /^@(?:media\b.*\bprint\b|page\b|font-face\b)/iu.test(rule))) continue;
+            for (const finding of check(declaration, context.options[0] ?? {}, all)) {
+              const from = declaration.start + finding.index;
+              const to = from + finding.length;
+              if (excused(sourceCode, from)) continue;
+              context.report({
+                loc: { start: sourceCode.getLocFromIndex(from), end: sourceCode.getLocFromIndex(to) },
+                messageId: finding.messageId,
+                data: finding.data ?? {},
+                fix: finding.fix === undefined ? null : (fixer) => fixer.replaceTextRange([from, to], finding.fix),
+              });
+            }
+          }
+        },
+      };
+    },
+  };
+}
+
+function excused(sourceCode, index) {
+  const { line } = sourceCode.getLocFromIndex(index);
+  if (EXCUSE.test(sourceCode.lines[line - 1])) return true;
+  const above = sourceCode.lines[line - 2] ?? "";
+  return /^\s*(?:\/\*|\*|<!--|\/\/)/u.test(above) && EXCUSE.test(above);
+}
+
+// ---- colour ----------------------------------------------------------------------------------------------------------
+
+const RAW_COLOUR = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|(?<![\w-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\([^()]*\)|(?<![\w.#-])(?:white|black|red|green|blue|gr[ae]y|silver|orange|yellow|purple|pink|brown|navy|teal|maroon|olive|crimson|tomato|gold|(?:dark|light|dim|slate|steel|royal|forest|sea|sky|hot|deep)(?:gr[ae]y|green|red|blue|orange|pink))(?![\w-])/giu;
+const COLOUR_PROPS = /^(?:color|background|background-color|background-image|border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?(?:-color)?|outline(?:-color)?|fill|stroke|box-shadow|text-shadow|filter|caret-color|accent-color|column-rule(?:-color)?|text-decoration(?:-color)?|scrollbar-color|stop-color)$/u;
+
+const NEUTRAL_ENDS = new Set(["#ffffff", "#000000"]);
+
+/** `#ABC` and `#aabbcc` are one colour; anything but a plain hex is left as text. */
+function sameColour(colour) {
+  const text = colour.toLowerCase().replace(/\s+/gu, " ").trim();
+  if (text === "white") return "#ffffff";
+  if (text === "black") return "#000000";
+  return /^#[0-9a-f]{3}$/u.test(text) ? `#${[...text.slice(1)].map((c) => c + c).join("")}` : text;
+}
+
+/**
+ * The colours an app names itself: `{ "#1f2937": "--ui-ink" }` from the text of its token stylesheet. Only the light
+ * values of `:root` count; a colour with two names, white and black are left out, since they have no one right name.
+ */
+export function coloursFrom(css) {
+  const names = new Map();
+  for (const { prop, value, selectors, atRules } of scanCss(cssText(css))) {
+    if (!prop.startsWith("--") || atRules.length > 0 || !selectors.every(isRoot)) continue;
+    const colour = sameColour(value);
+    if (!/^(?:#[0-9a-f]{6}|(?:rgba?|hsla?|oklch)\([^()]*\))$/u.test(colour) || NEUTRAL_ENDS.has(colour)) continue;
+    names.set(colour, [...(names.get(colour) ?? []), prop]);
+  }
+  return Object.fromEntries([...names].filter(([, list]) => list.length === 1).map(([colour, [name]]) => [colour, name]));
+}
+
+/** A name says what it is for: text colours do not go under text, and surfaces do not become text. */
+function fits(prop, name) {
+  const isText = /(?:^|-)(?:on|ink|text|fg|foreground|muted)(?:-|$)/u.test(name);
+  const isGround = /(?:^|-)(?:paper|surface|bg|background|sunken)(?:-|$)/u.test(name);
+  if (prop.startsWith("background")) return !isText;
+  if (prop === "color" || prop === "fill" || prop === "stroke") return !isGround;
+  return !isText && !isGround;
+}
+
+/**
+ * Never repaired: a text colour that follows the theme over a ground that does not, or the other way round, is
+ * unreadable in dark mode, and one declaration does not show the other.
+ */
+function checkColour({ prop, value, selectors }, { colours = {} }) {
+  if (!COLOUR_PROPS.test(prop)) return [];
+  // Inside `var()` it is the fallback; in a mask only the alpha counts; a mix with a token follows that token.
+  let open = maskCalls(value, ["var"]);
+  if (/var\(/u.test(value)) open = maskCalls(open, ["color-mix"]);
+  // A code that a camera reads needs dark on light in every theme.
+  if (selectors.some((selector) => /qr|barcode/iu.test(selector))) return [];
+  const found = [];
+  for (const match of open.matchAll(RAW_COLOUR)) {
+    const raw = match[0];
+    if (/^\w+\(\s*var|\(\s*from\b/iu.test(value.slice(match.index))) continue;
+    if (/^(?:rgb|hsl)a?\(\s*[,/ ]/iu.test(raw)) continue;
+    // Shadows are dark in both themes; the shadow rule of the kit names them, a colour name would not help.
+    const shadow = /shadow|filter/u.test(prop);
+    const name = colours[sameColour(raw)];
+    const right = !shadow && name !== undefined && fits(prop, name);
+    found.push({
+      index: match.index,
+      length: raw.length,
+      messageId: shadow ? "shadow" : right ? "named" : "raw",
+      data: { raw, name: name ?? "" },
+    });
+  }
+  // One report per shadow, not one per layer.
+  return found.length > 1 && found[0].messageId === "shadow" ? found.slice(0, 1) : found;
+}
+
+// ---- spacing ---------------------------------------------------------------------------------------------------------
+
+const SPACE_PROPS = /^(?:margin|padding|gap|row-gap|column-gap|grid-gap)(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?$/u;
+
+const isRoot = (selector) => /^(?::where\()?:root\)?$/u.test(selector);
+
+/** The CSS of a stylesheet, or of the `<style>` blocks when a whole `.vue` file is given. */
+function cssText(source) {
+  if (!/<style\b/u.test(source)) return source;
+  return cssParts("a.vue", source).filter((part) => !part.inline).map((part) => part.css).join("\n");
+}
+
+/** The app's own scale, `[["--space-2", 8], ...]`, from the text of its token stylesheet; empty when it has none. */
+export function stepsFrom(css) {
+  const steps = new Map();
+  for (const { prop, value, selectors, atRules } of scanCss(cssText(css))) {
+    const length = /^(\d*\.?\d+)(px|rem)$/iu.exec(value);
+    if (length === null || atRules.length > 0 || !selectors.every(isRoot)) continue;
+    if (!/^--(?:\w+-)*(?:space|spacing|sp|gap)-\w+$/u.test(prop)) continue;
+    const px = toPx(length[1], length[2]);
+    if (!steps.has(px)) steps.set(px, prop);
+  }
+  return steps.size < 3 ? [] : [...steps].map(([px, name]) => [name, px]).sort((a, b) => a[1] - b[1]);
+}
+
+function checkSpace({ prop, value }, { imported = false, steps = [] }) {
+  const own = steps.length > 0;
+  const scale = own ? steps : SPACE_STEPS;
+  if (!SPACE_PROPS.test(prop)) return [];
+  const found = [];
+  const open = maskCalls(value, ["var", "calc", "clamp", "min", "max", "env"]);
+  for (const match of lengths(open)) {
+    const [raw, minus, number, unit] = match;
+    const px = toPx(number, unit);
+    // Up to 2 px is a hairline correction, over 56 px a layout size; neither is a step of the scale.
+    if (px <= 2 || px > 56) continue;
+    const near = scale.filter(([, step]) => Math.abs(step - px) <= 1).sort((a, b) => Math.abs(a[1] - px) - Math.abs(b[1] - px));
+    const [step] = near;
+    const data = { raw, names: around(px, scale) };
+    if (step === undefined) {
+      found.push({ index: match.index, length: raw.length, messageId: "offScale", data });
+      continue;
+    }
+    const token = own || imported ? `var(${step[0]})` : `var(${step[0]}, ${toRem(step[1])})`;
+    found.push({
+      index: match.index,
+      length: raw.length,
+      messageId: "onScale",
+      data: { raw, name: step[0] },
+      fix: minus === "" ? token : `calc(-1 * ${token})`,
+    });
+  }
+  return found;
+}
+
+function around(px, scale) {
+  const sorted = [...scale].sort((a, b) => Math.abs(a[1] - px) - Math.abs(b[1] - px));
+  return sorted.slice(0, 2).map(([name, step]) => `${name} (${toRem(step)})`).join(" or ");
+}
+
+// ---- corners ---------------------------------------------------------------------------------------------------------
+
+function checkRadius({ prop, value }) {
+  if (!/^border(?:-[a-z]+){0,2}-radius$/u.test(prop)) return [];
+  const found = [];
+  for (const match of lengths(maskCalls(value, ["var", "calc", "min", "max"]))) {
+    const raw = match[0];
+    const px = toPx(match[2], match[3]);
+    if (px === 0) continue;
+    if (px >= 99) found.push({ index: match.index, length: raw.length, messageId: "pill", fix: `var(--ui-chip-radius, ${raw})`, data: { raw } });
+    else found.push({ index: match.index, length: raw.length, messageId: "corner", data: { raw } });
+  }
+  return found;
+}
+
+// ---- columns that cannot shrink --------------------------------------------------------------------------------------
+
+/**
+ * `1fr` means `minmax(auto, 1fr)`: the column is never narrower than its longest word or field, so on a phone it pushes
+ * the page wide. `minmax(0, 1fr)` is the same column that may shrink; a grid with no columns has one such `auto` column.
+ */
+function checkColumns({ prop, value, selectors, siblings, lead }, _options, all) {
+  if (/^grid-(?:template|auto)-columns$/u.test(prop)) {
+    const open = maskCalls(value, ["minmax", "var", "calc", "fit-content"]);
+    return [...open.matchAll(/(?<![\w.-])\d*\.?\d+fr\b/giu)].map((match) => ({
+      index: match.index,
+      length: match[0].length,
+      messageId: "column",
+      data: { raw: match[0] },
+      fix: `minmax(0, ${match[0]})`,
+    }));
+  }
+  if (prop !== "display" || value !== "grid") return [];
+  // A box that centres or lines up its content sizes to it on purpose (an icon in a circle).
+  if (siblings.some((other) => /^(?:grid$|grid-template|grid-auto-(?:columns|flow)|place-|justify-)/u.test(other.prop))) return [];
+  const selector = selectors.join(" ");
+  const columns = /^grid(?:-template(?:-columns|-areas)?|-auto-(?:columns|flow))?$/u;
+  if (all.some((other) => columns.test(other.prop) && other.selectors.join(" ") === selector)) return [];
+  return [{ index: 0, length: value.length, messageId: "oneColumn", fix: `grid;${lead}grid-template-columns: minmax(0, 1fr)` }];
+}
+
+// ---- text too faint to read ------------------------------------------------------------------------------------------
+
+const INK = /(?:^|-)(?:ink|text|muted|faint|soft|on-surface|on-background|foreground|fg)(?:-|$)/u;
+const NOT_TEXT = /disabled|hover|dragg|busy|loading|::|icon|img|svg|ghost/iu;
+
+function checkFaded({ prop, value, selectors, siblings, atRules }) {
+  const finding = { index: 0, length: value.length, messageId: "faded", data: { raw: value } };
+  if (prop === "color" || (prop.startsWith("--") && INK.test(prop))) {
+    const mix = /^color-mix\(in [\w-]+,\s*(?:var\(--([\w-]+)\)|currentcolor)\s+(\d+(?:\.\d+)?)%,\s*transparent\)$/iu.exec(value);
+    if (mix === null || Number(mix[2]) >= 75 || (mix[1] !== undefined && !INK.test(mix[1]))) return [];
+    return [finding];
+  }
+  if (prop !== "opacity" || atRules.length > 0 || NOT_TEXT.test(selectors.join(" "))) return [];
+  const amount = value.endsWith("%") ? Number(value.slice(0, -1)) / 100 : Number(value);
+  if (!(amount >= 0.4 && amount < 0.8)) return [];
+  const isText = /[-_.](?:hint|note|meta|caption|subtitle|text|label|empty|help|muted|intro|lead)\b/u.test(selectors.at(-1) ?? "");
+  return isText || siblings.some((other) => /^(?:font|font-size|font-weight|line-height|color|letter-spacing)$/u.test(other.prop)) ? [finding] : [];
+}
+
+// ---- a style that reaches the whole app ------------------------------------------------------------------------------
+
+const PAGE_TAGS = /^(?:html|body|main)$/u;
+
+/** Split a selector list at its top-level commas. */
+function listOf(selector) {
+  const parts = [""];
+  let depth = 0;
+  for (const char of selector) {
+    if (char === "(" || char === "[") depth += 1;
+    else if (char === ")" || char === "]") depth -= 1;
+    if (char === "," && depth === 0) parts.push("");
+    else parts[parts.length - 1] += char;
+  }
+  return parts.map((part) => part.trim());
+}
+
+const declaredIn = (atRules, name) => atRules.some((rule) => rule.includes(name));
+
+function checkAppWide({ value, scoped, selectors, atRules, first }) {
+  // Once per block, at its first property.
+  if (scoped || !first || declaredIn(atRules, "keyframes")) return [];
+  for (const selector of listOf(selectors.join(" "))) {
+    const finding = [{ index: 0, length: value.length, data: { selector } }];
+    if (/^[a-z]\w*(?::[\w-]+)*$/u.test(selector) && !PAGE_TAGS.test(selector.replace(/:.*$/u, ""))) return [{ ...finding[0], messageId: "element" }];
+    if (/^\.[a-z]+(?::[\w-]+)*$/u.test(selector)) return [{ ...finding[0], messageId: "word" }];
+    // The text field inside a kit or Vuetify field is a bare `input` too, drawn by the box around it.
+    if (/(?:^|[\s,(>])(?:input|textarea)(?![\w-])(?!\.|\[)(?!:not\([^)]*field__input)/u.test(selector)) return [{ ...finding[0], messageId: "inner" }];
+  }
+  return [];
+}
+
+// ---- too wide for a phone --------------------------------------------------------------------------------------------
+
+/** Never repaired: `100%` is the width of the box around, which for a popover is often a small button. */
+const WIDE_ONLY = /^@(?:media|container)\b.*(?:min-width|width\s*>=?|<=?\s*width)/iu;
+
+function checkWidth({ prop, value, selectors, atRules, siblings }, _options, all) {
+  // Under a "from this width up" query the phone never sees the value.
+  if (atRules.some((rule) => WIDE_ONLY.test(rule))) return [];
+  if (/^grid-template(?:-columns)?$|^grid-auto-columns$/u.test(prop)) return checkTracks(value);
+  if (!/^(?:min-)?(?:width|inline-size)$/u.test(prop)) return [];
+  const selector = selectors.at(-1) ?? "";
+  // A cell or table is as wide as its columns and scrolls in its own box; a percentage means something else there.
+  if (/(?:^|[\s>.(])(?:t[dhr]|col|table)\b|table|column|cell/iu.test(selector)) return [];
+  const whole = /^(\d*\.?\d+)(px|rem|vw)$/iu.exec(value);
+  if (whole === null) return [];
+  const finding = { index: 0, length: value.length, data: { raw: value } };
+  if (whole[2].toLowerCase() === "vw") return whole[1] === "100" ? [{ ...finding, messageId: "fullView" }] : [];
+  if (toPx(whole[1], whole[2]) <= PHONE_PX) return [];
+  const capped = siblings.some((other) => /^max-(?:width|inline-size)$/u.test(other.prop) && /%|vw|vi|min\(/u.test(other.value));
+  if (!prop.startsWith("min-")) return capped ? [] : [{ ...finding, messageId: "wide" }];
+  // A least width inside a box that scrolls by itself is how a wide picture or grid stays readable; which box that is
+  // cannot be read from the CSS, so a file with one is left alone, and elsewhere a person decides.
+  if (all.some((other) => /^overflow(?:-x|-inline)?$/u.test(other.prop) && /\b(?:auto|scroll)\b/u.test(other.value))) return [];
+  return [{ ...finding, messageId: "wide" }];
+}
+
+function checkTracks(value) {
+  const found = [];
+  for (const match of value.matchAll(/minmax\(\s*(\d*\.?\d+)(px|rem)\s*,/giu)) {
+    if (toPx(match[1], match[2]) <= PHONE_PX) continue;
+    const raw = `${match[1]}${match[2]}`;
+    found.push({ index: match.index + match[0].indexOf(raw), length: raw.length, messageId: "wide", data: { raw } });
+  }
+  return found;
+}
+
+// ---- focus -----------------------------------------------------------------------------------------------------------
+
+/** `main`, a heading or `tabindex="-1"` gets focus from a script, after a page change; the keyboard never stops there. */
+const SCRIPT_FOCUS = /(?:^|[\s,>])(?:main|h[1-6])(?::focus)|\[tabindex=\s*(?:-1)?\s*\]/u;
+
+function checkFocus({ prop, value, selectors, inline }, _options, all) {
+  if (prop !== "outline" && prop !== "outline-style") return [];
+  const selector = selectors.join(" ");
+  if (/^(?:none|0(?:px)?)(?:\s*!important)?$/iu.test(value)) {
+    // `:focus:not(:focus-visible)` keeps the ring for the keyboard.
+    if (/:not\(\s*:focus-visible\s*\)/u.test(selector) || SCRIPT_FOCUS.test(selector)) return [];
+    // `.x:focus { outline: none }` next to a `.x:focus-visible` rule draws the ring there.
+    const own = /([^\s,>]+):focus$/u.exec(selector)?.[1];
+    if (own !== undefined && all.some((other) => other.selectors.join(" ").includes(`${own}:focus-visible`))) return [];
+    return [{ index: 0, length: value.length, messageId: "noRing" }];
+  }
+  if (inline || prop !== "outline" || !/:focus(?:-visible|-within)?\b/u.test(selector) || /--(?:ui-)?focus-ring/u.test(value)) return [];
+  // The masked value would lose a string, but an outline has none.
+  const important = /\s*!important$/iu.exec(value)?.[0] ?? "";
+  const ring = value.slice(0, value.length - important.length);
+  return [{ index: 0, length: value.length, messageId: "ownRing", fix: `var(--focus-ring, ${ring})${important}` }];
+}
+
+// ---- the kit's own parts ---------------------------------------------------------------------------------------------
+
+function checkOverride({ value, selectors }) {
+  if (!/!important$/iu.test(value) || !/\.ui-[a-z]/u.test(selectors.join(" "))) return [];
+  return [{ index: 0, length: value.length, messageId: "override" }];
+}
+
+const text = (node) => node.type === "VText" && node.value.trim() !== "";
+const says = (node) => node.type === "VExpressionContainer" && node.expression !== null;
+
+/**
+ * A button that only says a fixed word ("Save", `t('save')`) is the kit's button; one that shows a picture, a game
+ * field or a row of data is the app's own part.
+ */
+function saysOneWord(node, sourceCode) {
+  const inside = node.children.filter((child) => child.type !== "VText" || text(child));
+  if (inside.length === 0 || !inside.every((child) => text(child) || says(child))) return false;
+  return inside.some((child) => text(child) || /^\{\{[\s\S]*(?<![\w.])\$?t\(/u.test(sourceCode.text.slice(...child.range)));
+}
+
+/** Template rule: a native control with no class of the kit. It needs vue-eslint-parser, as every `.vue` file does. */
+const ownControl = {
+  meta: {
+    type: "suggestion",
+    docs: { description: "use the kit's button, select and dialog instead of a native one with an own style" },
+    schema: [],
+    messages: { own: "Own <{{ tag }}>: use {{ instead }} from @evocaslab/ui, or give it the kit's `ui-…` class." },
+  },
+  create(context) {
+    const { sourceCode } = context;
+    const define = sourceCode.parserServices.defineTemplateBodyVisitor;
+    if (define === undefined) return {};
+    const instead = {
+      button: "`UiActionButton`",
+      select: "`UiSelectField`",
+      dialog: "`UiFormDialog` or `UiConfirmDialog`",
+    };
+    return define({
+      VElement(node) {
+        const tag = node.rawName;
+        if (!Object.hasOwn(instead, tag) || (tag === "button" && !saysOneWord(node, sourceCode))) return;
+        const classes = node.startTag.attributes
+          .filter((a) => (a.directive ? a.key.name.name === "bind" && a.key.argument?.name === "class" : a.key.name === "class"))
+          .map((a) => sourceCode.text.slice(...a.range))
+          .join(" ");
+        if (/(?<![\w-])ui-[a-z]/u.test(classes) || excused(sourceCode, node.range[0])) return;
+        context.report({ loc: node.startTag.loc, messageId: "own", data: { tag, instead: instead[tag] } });
+      },
+    });
+  },
+};
+
+const FIELD = /^(?:input|textarea|select|(?:v|ui)-?(?:text|select|combobox|autocomplete|number|password|date|file)[\w-]*)$/iu;
+
+/** Template rule: `autofocus` runs when the part is mounted, which may be while the person already types elsewhere. */
+const autofocus = {
+  meta: {
+    type: "suggestion",
+    docs: { description: "focus moves when the person did something, not when a part appears" },
+    schema: [],
+    messages: { steals: "`autofocus` takes the focus from a field in use when this part appears late: move it on open, or say why it is safe (`look-ok: why`)." },
+  },
+  create(context) {
+    const { sourceCode } = context;
+    const define = sourceCode.parserServices.defineTemplateBodyVisitor;
+    if (define === undefined) return {};
+    let fields = 0;
+    const found = [];
+    const inDialog = (node) => {
+      for (let up = node.parent; up; up = up.parent) if (up.type === "VElement" && /dialog/iu.test(up.rawName)) return true;
+      return false;
+    };
+    const isAutofocus = (a) => (a.directive ? a.key.name.name === "bind" && a.key.argument?.name === "autofocus" : a.key.name === "autofocus");
+    return define({
+      VElement(node) {
+        if (FIELD.test(node.rawName)) fields += 1;
+        const attribute = node.startTag.attributes.find(isAutofocus);
+        if (attribute !== undefined && !excused(sourceCode, node.range[0]) && !excused(sourceCode, attribute.range[0])) found.push({ node, attribute });
+      },
+      "VElement:exit"(node) {
+        if (node.parent.type !== "VDocumentFragment") return;
+        for (const one of found) {
+          // The only field of a dialog: opening it is what the person did.
+          if (fields > 1 || !inDialog(one.node)) context.report({ loc: one.attribute.loc, messageId: "steals" });
+        }
+      },
+    });
+  },
+};
+
+// ---- the plugin ------------------------------------------------------------------------------------------------------
+
+const rules = {
+  "no-raw-colour": cssRule({
+    description: "a colour comes from a token, so it follows the theme",
+    schema: [{ type: "object", properties: { colours: { type: "object", additionalProperties: { type: "string" } } }, additionalProperties: false }],
+    messages: {
+      named: "{{ raw }} is this app's `{{ name }}`: use the name, so dark mode changes it, for the text and its ground together.",
+      raw: "{{ raw }} stays the same in dark mode: use a colour role such as `var(--ui-ink)`, `--ui-surface` or `--ui-primary`.",
+      shadow: "Own shadow colour: use `var(--ui-shadow-raised)` or `var(--ui-shadow-overlay)`.",
+    },
+    check: checkColour,
+  }),
+  "spacing-scale": cssRule({
+    description: "margins, paddings and gaps are steps of one scale",
+    schema: [{ type: "object", properties: { imported: { type: "boolean" }, steps: { type: "array", items: { type: "array" } } }, additionalProperties: false }],
+    messages: {
+      onScale: "{{ raw }} is the step `{{ name }}`.",
+      offScale: "{{ raw }} is between two steps: choose {{ names }}.",
+    },
+    check: checkSpace,
+  }),
+  "columns-shrink": cssRule({
+    description: "a grid column may get narrower than its content",
+    messages: {
+      column: "{{ raw }} is never narrower than its longest word or field and pushes a phone page wide: `minmax(0, {{ raw }})`.",
+      oneColumn: "A grid without columns is as wide as its widest field: add `grid-template-columns: minmax(0, 1fr)`.",
+    },
+    check: checkColumns,
+  }),
+  "no-faded-text": cssRule({
+    description: "secondary text stays readable (4.5:1) in both themes",
+    messages: { faded: "{{ raw }} makes text too faint in one of the themes: use `var(--ui-muted)`, which is a tested pair." },
+    check: checkFaded,
+    namedToo: true,
+  }),
+  "no-app-wide-style": cssRule({
+    description: "an unscoped style names one part, not every button or every `.card`",
+    messages: {
+      element: "`{{ selector }}` styles every such element, inside the kit's parts too: put the style in a scoped block or on a named class.",
+      word: "`{{ selector }}` is a word any component may use and gets this style too: use a scoped block or a name such as `.orders-card`.",
+      inner: "This also hits the text field inside a kit or Vuetify field: add `:not(.v-field__input, .ui-field__input)`.",
+    },
+    check: checkAppWide,
+  }),
+  "radius-token": cssRule({
+    description: "corners come from the radius tokens",
+    messages: {
+      pill: "{{ raw }} is a pill: use `var(--ui-chip-radius)`.",
+      corner: "{{ raw }} corner: use `--ui-control-radius` for a control, `--ui-card-radius` for a card, `--ui-inner-radius-min` inside one.",
+    },
+    check: checkRadius,
+  }),
+  "phone-width": cssRule({
+    description: "nothing is wider than a 320 px phone",
+    messages: {
+      wide: "{{ raw }} is wider than a phone and makes the page scroll sideways: `min({{ raw }}, 100%)`, or `100vw` less the margins in a popover.",
+      fullView: "100vw counts the scroll bar and scrolls sideways: use 100%.",
+    },
+    check: checkWidth,
+  }),
+  "focus-ring": cssRule({
+    description: "one focus ring everywhere, never none",
+    messages: {
+      noRing: "This hides where the keyboard is: remove it, or use the shared ring (`@evocaslab/ui/focus.css`).",
+      ownRing: "Own focus ring: use `var(--focus-ring)`.",
+    },
+    check: checkFocus,
+  }),
+  "no-kit-override": cssRule({
+    description: "a part of the kit is changed in the kit, not forced from outside",
+    messages: { override: "`!important` on a `.ui-` class breaks at the next update: set its variable or ask the kit for a prop." },
+    check: checkOverride,
+  }),
+  "no-own-control": ownControl,
+  "no-autofocus": autofocus,
+};
+
+/** ESLint reads JavaScript; a stylesheet becomes an empty program that keeps its text. */
+export const cssParser = {
+  meta: { name: "@evocaslab/ui/lint/css", version: "1" },
+  parseForESLint(text) {
+    const lines = text.split("\n");
+    const loc = { start: { line: 1, column: 0 }, end: { line: lines.length, column: lines.at(-1).length } };
+    return { ast: { type: "Program", body: [], sourceType: "module", tokens: [], comments: [], range: [0, text.length], loc }, visitorKeys: { Program: [] } };
+  },
+};
+
+export const plugin = { meta: { name: "@evocaslab/ui/lint" }, rules };
+
+/**
+ * The flat config of the look rules. Give it the app's Vue parser (`vue-eslint-parser`) and the text
+ * of the app's token stylesheet, whose names the colour findings and the spacing repairs use.
+ */
+export function lookConfig({ vueParser, tokens = "", spacingImported = false, ignores = [] }) {
+  const on = {
+    "ui-look/no-raw-colour": ["error", { colours: coloursFrom(tokens) }],
+    "ui-look/spacing-scale": ["error", { imported: spacingImported, steps: stepsFrom(tokens) }],
+    "ui-look/columns-shrink": "error",
+    "ui-look/no-faded-text": "error",
+    "ui-look/no-app-wide-style": "error",
+    "ui-look/radius-token": "error",
+    "ui-look/phone-width": "error",
+    "ui-look/focus-ring": "error",
+    "ui-look/no-kit-override": "error",
+  };
+  const shared = { plugins: { "ui-look": plugin }, linterOptions: { reportUnusedDisableDirectives: "off" } };
+  return [
+    { ignores: ["**/dist/**", "**/generated/**", ...ignores] },
+    { ...shared, files: ["**/*.vue"], languageOptions: { parser: vueParser, parserOptions: { parser: false } }, rules: { ...on, "ui-look/no-own-control": "error", "ui-look/no-autofocus": "error" } },
+    { ...shared, files: ["**/*.css", "**/*.scss"], languageOptions: { parser: cssParser }, rules: on },
+  ];
+}
