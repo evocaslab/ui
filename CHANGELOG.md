@@ -6,18 +6,35 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
-### Changed
-
-- Licence: code is now `MIT OR Apache-2.0` (at your option; `LICENSE-MIT`, `LICENSE-APACHE`), the copyright holder is
-  EvoCASLab, the name and logo terms are in `TRADEMARKS.md`, and `reuse lint` runs as a hook. Earlier releases keep
-  the MIT licence they were published under.
-
 ### Added
 
 - `UiSelectField`: a value that no option has shows as "No longer available" (prop `missingLabel`, text `selectMissing`)
   instead of a blank field; the value stays, and a `required` field still asks for another choice.
 - `UiQuantityField`: a screen reader hears which field − and + belong to ("Increase Flour (g)"); `aria-label` is unchanged.
 - `UiIconButton`: `busy` shows a spinner and ignores presses; the button keeps its name and the focus.
+
+### Changed
+
+- Licence: code is now `MIT OR Apache-2.0` (at your option; `LICENSE-MIT`, `LICENSE-APACHE`), the copyright holder is
+  EvoCASLab, the name and logo terms are in `TRADEMARKS.md`, and `reuse lint` runs as a hook. Earlier releases keep
+  the MIT licence they were published under.
+- `UiActionButton` and the "Choose files" button of `UiFileInput`: a button that has the focus when its work starts stays
+  focused. It is `aria-disabled` and ignores presses, and is no longer `disabled`; without the focus it is `disabled` as
+  before. A test that focuses the button first (`userEvent.click` does) now checks `aria-busy` or `aria-disabled`.
+- Filled fields: a label too long for its box wraps and the box grows; it used to be cut with an ellipsis, so at 200 %
+  text on a phone its words were lost. Filled `UiMultiSelectField`: the chips sit below the small label, not against it.
+- `UiFileInput` and `formatBytes`: sizes follow the page's language (`<html lang>`): "1,5 кБ" in Ukrainian. English is
+  unchanged.
+
+### Fixed
+
+- `UiListState` and an info or success `UiBanner` added with its text: a screen reader hears them. The text goes through
+  one live region that is in the page first; many readers skip a region that arrives already filled.
+- Field errors from the app (`error`, `errors`) that arrive while the user is still in the field are said after a short
+  pause; they used to be silent until the field was left and entered again.
+- `.ui-field-row`: the button beside a field grows with large text, as the field does.
+- `UiFileInput`: a screen reader hears when an upload is done (text `fileUploaded`).
+- `UiSelectField` with `readonly`: Escape and shortcuts work again; only the keys that open or change the list are blocked.
 
 ## [0.83.1] - 2026-12-27
 

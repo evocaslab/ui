@@ -216,11 +216,11 @@ describe("UiTextField", () => {
     expect(css).toContain("::-ms-reveal");
   });
 
-  it("keeps a filled label clear of the end controls, cut with an ellipsis (B-261127-quantity-field-filled-label-overlap)", () => {
+  it("keeps a filled label clear of the end controls, wrapped and never cut (B-261127-quantity-field-filled-label-overlap)", () => {
     const css = readFileSync(resolve(process.cwd(), "src/forms/fields.css"), "utf8");
-    expect(css).toContain("text-overflow: ellipsis");
-    expect(css).toContain(".ui-field--filled:has(.ui-field__end) .ui-field__label { inset-inline-end: 3.5rem; }");
-    expect(css).toContain(":has(.ui-field__end > :nth-child(2), .ui-field__end ~ .ui-field__end) .ui-field__label { inset-inline-end: 6.25rem; }");
+    expect(css).not.toContain("text-overflow: ellipsis");
+    expect(css).toContain(".ui-field--filled:has(.ui-field__end) .ui-field__label { margin-inline-end: 3.5rem; }");
+    expect(css).toContain(":has(.ui-field__end > :nth-child(2), .ui-field__end ~ .ui-field__end) .ui-field__label { margin-inline-end: 6.25rem; }");
   });
 });
 

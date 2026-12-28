@@ -93,8 +93,10 @@ const selectAttrs = computed<Record<string, unknown>>(() => {
 function blockWhenReadonly(event: Event): void {
   if (state.readonly.value) event.preventDefault();
 }
+/** Only the keys that open the list or pick from it: Escape still closes a dialog, shortcuts still work. */
 function blockKeyWhenReadonly(event: KeyboardEvent): void {
-  if (state.readonly.value && event.key !== "Tab") event.preventDefault();
+  const picks = /^(?:Arrow.*|Home|End|Page.*|Enter|F4)$/u.test(event.key) || (event.key.length === 1 && !event.ctrlKey && !event.metaKey);
+  if (state.readonly.value && picks) event.preventDefault();
 }
 </script>
 
