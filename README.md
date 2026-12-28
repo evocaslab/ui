@@ -28,9 +28,13 @@ Status: beta. Releases are tagged `v0.x`, so a minor version may break the API; 
 
 A git dependency pinned to an exact tag, never a range or a branch (the lockfile diff is the upgrade):
 
+<!-- dossier:readme-install:start -->
+
 ```bash
 pnpm add github:evocaslab/ui#v0.83.1
 ```
+
+<!-- dossier:readme-install:end -->
 
 `vue` and `vuetify` are peer dependencies: the consumer's single copy is used. The package ships TypeScript and `.vue`
 sources, so the consumer's Vite compiles them; there is no `dist/`. From the first npm release the package is also
