@@ -124,7 +124,7 @@ describe("UiMultiSelectField", () => {
     const wrapper = mount({ rules: [(value: number[]) => value.length > 0 || "Pick one"], placeholder: "None", variant: "filled" });
     await flushPromises();
     expect(wrapper.find(".ui-field__error").exists()).toBe(false);
-    await button(wrapper).trigger("focusout");
+    await (wrapper.vm as unknown as { validate: () => Promise<string[]> }).validate(); // reason: the exposed method
     await flushPromises();
     expect(wrapper.get(".ui-field__error").text()).toBe("Pick one");
     expect(button(wrapper).attributes("aria-invalid")).toBe("true");

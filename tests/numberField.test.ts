@@ -155,6 +155,8 @@ describe("UiNumberField, changes from outside", () => {
     const wrapper = mount({ rules: [(value: number | null) => value !== null || "Required"], validateOn: "blur", help: "How many come" });
     await flushPromises();
     const input = wrapper.get("input");
+    await input.setValue("1");
+    await input.setValue("");
     const button = wrapper.get(`button[aria-label="${name}"]`);
     input.element.dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: button.element }));
     await flushPromises();

@@ -67,7 +67,7 @@ const messages = checked.messages;
 const state = useFieldState(attrs);
 const isInvalid = computed(() => props.invalid || checked.invalid.value);
 defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
-const required = computed(() => attrs.required !== undefined && attrs.required !== false && attrs.required !== null);
+const required = state.required;
 const name = computed(() => (typeof attrs.name === "string" ? attrs.name : undefined));
 
 const chosen = computed(() => props.options.find((option) => option.value === model.value));
@@ -217,7 +217,7 @@ const inputAttrs = computed<Record<string, unknown>>(() => {
     :style="attrs.style as never"
     @focusout="onFocusout"
   >
-    <label :for="id" class="ui-field__label">{{ label }}</label>
+    <label :for="id" class="ui-field__label" :data-required="state.mark.value">{{ label }}</label>
     <div class="ui-field__box">
       <svg v-if="path !== ''" class="ui-field__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="path" /></svg>
       <span class="ui-select__control">

@@ -1,4 +1,6 @@
-import { getCurrentScope, nextTick, onMounted, onScopeDispose } from "vue";
+import { getCurrentScope, inject, nextTick, onMounted, onScopeDispose, watch } from "vue";
+
+import { DEFAULT_WORKING, uiShellConfigKey } from "./shellConfig";
 
 /** A reader needs the region in the page a moment before the text, and the text there long enough to be read. */
 const WAIT = 100;
@@ -66,4 +68,25 @@ export function spokenText(el: Element | null | undefined): string {
   const words: string[] = [];
   while (texts.nextNode()) words.push(texts.currentNode.textContent ?? "");
   return words.join(" ").replace(/\s+/gu, " ").trim();
+}
+
+/**
+ * Says that a button works ("Save: Working…") when `busy` turns true: `aria-busy` alone is not read. A button whose own
+ * label changes with it ("Saving") is said by that label. Work that ends within a moment is not said.
+ */
+export function useBusySaid(button: () => HTMLElement | null | undefined, busy: () => boolean): void {
+  const config = inject(uiShellConfigKey, {});
+  const working = (): string => config.text?.working ?? DEFAULT_WORKING;
+  const announce = useAnnouncer(button);
+  const name = (): string => button()?.getAttribute("aria-label") ?? spokenText(button());
+  // Before the DOM update: the label is still the one at rest.
+  watch(busy, (now) => {
+    const rest = name();
+    announce(() => {
+      if (!now) return "";
+      const label = name();
+      if (label === "") return working();
+      return label === rest ? `${label}: ${working()}` : label;
+    });
+  });
 }

@@ -15,7 +15,8 @@ const needed = (message: string) => (value: string) => value.trim() !== "" || me
 </script>
 
 <template>
-  <!-- Save is the one main action, in the bar that stays in view. -->
+  <!-- Save is the one main action, in the bar that stays in view. Press it with the form empty: every message shows and the
+       focus goes to the first wrong field. `required` marks the label, the rule gives the message. -->
   <UiPageForm
     title="New repair"
     subtitle="Write down the bike and the problem. You can add prices later."
@@ -26,8 +27,8 @@ const needed = (message: string) => (value: string) => value.trim() !== "" || me
     @cancel="repair = { ...empty }"
   >
     <UiPageBlock title="The bike">
-      <UiTextField v-model="repair.bike" label="Bike" name="bike" hint="Colour and type, so anyone can find it on the rack" :rules="[needed('Name the bike')]" />
-      <UiTextField v-model="repair.problem" label="What is wrong" name="problem" multiline :rules="[needed('Describe the problem')]" />
+      <UiTextField v-model="repair.bike" label="Bike" name="bike" hint="Colour and type, so anyone can find it on the rack" required :rules="[needed('Name the bike')]" />
+      <UiTextField v-model="repair.problem" label="What is wrong" name="problem" multiline required :rules="[needed('Describe the problem')]" />
       <UiSelectField v-model="repair.day" label="Ready by" name="day" :options="days" />
     </UiPageBlock>
     <UiPageBlock title="The owner" description="We call when the bike is ready.">

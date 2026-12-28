@@ -76,7 +76,7 @@ watchPostEffect(() => control.value?.setCustomValidity(missing.value && required
 const state = useFieldState(attrs);
 const isInvalid = computed(() => props.invalid || checked.invalid.value);
 defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
-const required = computed(() => attrs.required !== undefined && attrs.required !== false && attrs.required !== null);
+const required = state.required;
 const floated = computed(() => model.value !== "" || props.placeholder !== undefined);
 const describedBy = computed(() => {
   const own = typeof attrs["aria-describedby"] === "string" ? attrs["aria-describedby"] : "";
@@ -107,7 +107,7 @@ function blockKeyWhenReadonly(event: KeyboardEvent): void {
     :style="attrs.style as never"
     @focusout="checked.onFocusout"
   >
-    <label :for="id" class="ui-field__label">{{ label }}</label>
+    <label :for="id" class="ui-field__label" :data-required="state.mark.value">{{ label }}</label>
     <div class="ui-field__box">
       <svg v-if="path !== ''" class="ui-field__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="path" /></svg>
       <span class="ui-select__control">

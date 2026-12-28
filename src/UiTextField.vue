@@ -19,7 +19,8 @@ defineOptions({ inheritAttrs: false });
  * A labelled text input with a leading icon that names the kind of content, and the `type`, `inputmode` and
  * `autocomplete` that go with it (practices/form-fields.md): `kind="email"` gives an envelope and `type="email"`.
  * The label is always visible (an icon or a placeholder never replaces it). `hint` and `error` are read with the
- * field (`aria-describedby`, `aria-invalid`); the error is text, never only a colour. Other attributes (`name`,
+ * field (`aria-describedby`, `aria-invalid`); the error is text, never only a colour. `required` also shows the word
+ * "required" beside the label (shell text `fieldRequired`; `""` shows none): set it with a `rules` check too. Other attributes (`name`,
  * `required`, `disabled`, `placeholder`, `maxlength`, `autocomplete`, `inputmode`, `type`) go to the `<input>`, and win
  * over the kind's defaults. `icon="none"` drops the icon, `icon="<svg path>"` swaps it (24x24 viewBox). The `end` slot
  * adds a control after the input; a decorative icon is hidden from assistive technology.
@@ -39,7 +40,8 @@ defineOptions({ inheritAttrs: false });
  * (under Vuetify: `--ui-field-bg: rgb(var(--v-theme-surface))`, `--ui-field-fg: rgb(var(--v-theme-on-surface))`,
  * `--ui-field-error: rgb(var(--v-theme-error))`).
  * `rules` is Vuetify's array (`true` passes, a string is the message, `false` fails without one); the first failing
- * rule's message shows after the value changed or the field lost focus (`validateOn`, else the form's `validate-on`).
+ * rule's message shows after the value changed or an attempt to submit (`validateOn`, else the form's `validate-on`),
+ * never because the user only passed through the field.
  * Inside a `<v-form>` the field registers with it, so `validate()`, its `v-model` and `reset()` work; pass `[]` when the
  * rules come later. `error`/`errors` win over a rule's message. `validate()` and `resetValidation()` are exposed.
  * `checked` shows a check mark only for an explicit checked state (a server answer); the parent sets `checked` to `false`
@@ -171,7 +173,7 @@ const inputAttrs = computed<Record<string, unknown>>(() => {
     :style="attrs.style as never"
     @focusout="fieldRules.onFocusout"
   >
-    <label :id="`${id}-label`" :for="id" class="ui-field__label">{{ label }}</label>
+    <label :id="`${id}-label`" :for="id" class="ui-field__label" :data-required="state.mark.value">{{ label }}</label>
     <div class="ui-field__box">
       <svg v-if="path !== ''" class="ui-field__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="path" /></svg>
       <textarea

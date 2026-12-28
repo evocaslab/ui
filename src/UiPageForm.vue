@@ -15,7 +15,7 @@ import UiActionButton from "./UiActionButton.vue";
  * Cancel (labels from `uiPageConfigKey`, or `save-label` and `cancel-label` for a form that says something else, such as
  * "Create account"; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules`
  * of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets
- * the focus; else `submit` (the form is not sent to the server). A field's `error` from the server does not hold the
+ * the focus, natively `required` fields included; else `submit` (the form is not sent to the server). A field's `error` from the server does not hold the
  * next submit back. While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving (or `saving-label`). Ctrl+Enter /
  * Cmd+Enter submits from any field inside the form. `novalidate` disables native HTML validation and `form-label` sets
  * the form's accessible name. `save-error` (when not empty) is shown as an alert over the bar.
@@ -65,11 +65,39 @@ const passed = computed(() => Object.keys(slots).filter((slot) => ["actions", "m
 
 const fields = providePageForm(() => props.busy === true);
 const form = useTemplateRef<HTMLFormElement>("form");
+const INVALID = '[aria-invalid="true"], .v-input--error input, .v-input--error textarea';
 /** Move to the first field marked invalid, by the shared fields (`aria-invalid`) or by Vuetify. */
 function focusInvalid(): boolean {
-  const first = form.value?.querySelector<HTMLElement>('[aria-invalid="true"], .v-input--error input, .v-input--error textarea') ?? null;
+  const first = form.value?.querySelector<HTMLElement>(INVALID) ?? null;
   first?.focus();
   return first !== null;
+}
+
+let refusing = false;
+let telling = false;
+/**
+ * A natively invalid field (`required`, `min`, a half-typed date) stops the submit before the rules run, and the browser
+ * then tells of one field in a bubble. Run the rules instead, so that every field says its own message; the browser
+ * speaks only for a first wrong field that has none.
+ */
+async function refuse(event: Event): Promise<void> {
+  if (telling) return;
+  event.preventDefault();
+  // One event per invalid field.
+  if (refusing) return;
+  refusing = true;
+  await fields.validate().finally(() => {
+    refusing = false;
+  });
+  await nextTick();
+  const first = form.value?.querySelector<HTMLInputElement>(`${INVALID}, :is(input, select, textarea):invalid`);
+  if (first?.matches(INVALID) !== false) {
+    first?.focus();
+    return;
+  }
+  telling = true;
+  first.reportValidity();
+  telling = false;
 }
 
 // Whether `model` was passed, not its value: data from a query fills it after the page was created.
@@ -168,7 +196,7 @@ defineExpose({ saved: clean, focusInvalid });
 <template>
   <PageFrame v-bind="frame" :skeleton="{ view: 'table', rows: 5, columns: 1 }" @navigate="emit('navigate', $event)" @retry="emit('retry')" @action="emit('action')">
     <template v-for="slot in passed" :key="slot" #[slot]="scope"><slot :name="slot" v-bind="scope ?? {}" /></template>
-    <form ref="form" class="ui-page__form" :aria-busy="busy ? 'true' : undefined" :aria-label="formLabel" :novalidate="novalidate" @submit.prevent="submit" @keydown="onFormKeydown">
+    <form ref="form" class="ui-page__form" :aria-busy="busy ? 'true' : undefined" :aria-label="formLabel" :novalidate="novalidate" @submit.prevent="submit" @invalid.capture="refuse" @keydown="onFormKeydown">
       <fieldset class="ui-page__fields" :disabled="busy">
         <slot />
       </fieldset>

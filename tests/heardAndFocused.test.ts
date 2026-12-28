@@ -72,10 +72,37 @@ describe("a busy control keeps the focus", () => {
     expect([clicks, sent]).toEqual([1, 1]);
   });
 
-  it("UiActionButton without the focus is disabled as before", async () => {
+  it("UiActionButton is never `disabled` while busy: without the focus, or when the app disables it too", async () => {
     const wrapper = mountAttached(UiActionButton, { props: { busy: false }, slots: { default: "Save" } });
+    const button = wrapper.get<HTMLButtonElement>("button").element;
+    await setProps(wrapper, { busy: true, disabled: true });
+    expect([button.disabled, button.getAttribute("aria-disabled"), button.getAttribute("aria-busy")]).toEqual([false, "true", "true"]);
+    button.focus();
+    await setProps(wrapper, { busy: false, disabled: false });
+    expect([button.disabled, button.hasAttribute("aria-disabled"), document.activeElement === button]).toEqual([false, false, true]);
+  });
+
+  it("says that the work runs, and stops saying it when the work ends", async () => {
+    const wrapper = mountAttached(UiActionButton, { props: { busy: false }, slots: { default: "Save" } });
+    await wait();
+    expect(said()).toEqual([]);
     await setProps(wrapper, { busy: true });
-    expect(wrapper.get<HTMLButtonElement>("button").element.disabled).toBe(true);
+    await wait();
+    expect(said()).toEqual(["Save: Working…"]);
+    await setProps(wrapper, { busy: false });
+    expect(said()).toEqual([]);
+    const icon = mountAttached(UiIconButton, { props: { icon: ICON, name: "Delete row 3", tip: "Delete" } });
+    await setProps(icon, { busy: true });
+    await wait();
+    expect(said()).toEqual(["Delete row 3: Working…"]);
+  });
+
+  it("says the button's own busy label when the app changes it", async () => {
+    const Host = { props: ["busy"], render: (self: { busy: boolean }) => h(UiActionButton, { busy: self.busy }, () => (self.busy ? "Saving" : "Save")) };
+    const wrapper = mountAttached(Host, { props: { busy: false } });
+    await setProps(wrapper, { busy: true });
+    await wait();
+    expect(said()).toEqual(["Saving"]);
   });
 
   it("UiFileInput opens no picker then", async () => {

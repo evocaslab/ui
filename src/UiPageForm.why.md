@@ -27,6 +27,9 @@ requirements:
   - id: R7
     text: With model, unsaved edits guard Cancel, a tab close and a route change until a save ends without an error.
     test: tests/pageForm.test.ts
+  - id: R8
+    text: A submit with natively required fields shows every field's own message and focuses the first wrong one.
+    test: tests/requiredFields.test.ts
 a11y:
   pattern: Native form with a fieldset that disables the fields while busy, a status for unsaved changes and an alert for a failed save
   keyboard: Tab through the fields; Enter in a field submits; the discard question starts on Keep editing
