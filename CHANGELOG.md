@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `@evocaslab/ui/report`: an entry without Vuetify or vue-router for a read-only report page (About panel, data
+  table, summary chips, stale notice, theme switch and `useTheme`).
+- `UiSummaryChips` takes `v-model:selected` for several active filters at once.
+- `UiStaleTabNotice` takes `:refreshable="false"` for a page that a reload cannot bring up to date.
 - `emptyText` on `UiPageList`, `UiListView` and `UiListState`: the empty state says the page's own sentence and keeps
   its layout and its add button, so an app no longer replaces the whole `empty` slot to change the words.
 - `queryStatus(pending, failed, empty)` in `@evocaslab/ui/pages`: the status of a page that loads by one query.

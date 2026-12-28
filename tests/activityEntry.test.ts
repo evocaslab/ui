@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import * as activity from "../src/activity";
 import * as main from "../src";
+import * as report from "../src/report";
 
 const ENTRY = resolve(process.cwd(), "src/activity/index.ts");
 const FORBIDDEN = /^(?:vuetify|vue-router)(?:\/|$)/u;
@@ -75,5 +76,14 @@ describe("@evocaslab/ui/activity", () => {
     const exportsMap: unknown = typeof pkg === "object" && pkg !== null ? Reflect.get(pkg, "exports") : undefined;
     const entry: unknown = typeof exportsMap === "object" && exportsMap !== null ? Reflect.get(exportsMap, "./activity") : undefined;
     expect(entry).toEqual({ types: "./src/activity/index.ts", default: "./src/activity/index.ts" });
+  });
+});
+
+describe("@evocaslab/ui/report", () => {
+  it("reaches neither vuetify nor vue-router, is exported and matches the main entry", () => {
+    expect(walk(resolve(process.cwd(), "src/report/index.ts")).offenders).toEqual([]);
+    for (const [name, value] of Object.entries(report)) expect(Reflect.get(main, name), name).toBe(value);
+    const pkg = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8")) as { exports: Record<string, unknown> };
+    expect(pkg.exports["./report"]).toEqual({ types: "./src/report/index.ts", default: "./src/report/index.ts" });
   });
 });
