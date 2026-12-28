@@ -1,5 +1,5 @@
 import { flushPromises, mount } from "@vue/test-utils";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { defineComponent, h, ref } from "vue";
 import { createMemoryHistory, createRouter, type LocationQuery } from "vue-router";
 import { describe, expect, it } from "vitest";
@@ -326,7 +326,7 @@ describe("useUrlState properties", () => {
     });
     mount(Host, { global: { plugins: [router] } });
     await fc.assert(
-      fc.asyncProperty(fc.string(), fc.integer({ min: 1, max: 50 }), async (q, page) => {
+      fc.property(fc.string(), fc.integer({ min: 1, max: 50 }), async (q, page) => {
         state.q = q;
         await flushPromises();
         state.page = page;
@@ -381,7 +381,7 @@ describe("useList properties", () => {
     });
     mount(Host, { global: { plugins: [router] } });
     await fc.assert(
-      fc.asyncProperty(fc.array(action, { maxLength: 12 }), async (actions) => {
+      fc.property(fc.array(action, { maxLength: 12 }), async (actions) => {
         await router.push("/");
         await flushPromises();
         for (const run of actions) {
