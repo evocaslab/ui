@@ -98,3 +98,10 @@ describe("UiStaleTabNotice", () => {
     expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
   });
 });
+
+describe("UiStaleTabNotice that cannot refresh", () => {
+  it("offers Dismiss only", () => {
+    const wrapper = mountAttached(UiStaleTabNotice, { props: { stale: true, refreshable: false } });
+    expect(wrapper.findAll("button")).toHaveLength(1);
+  });
+});
