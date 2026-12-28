@@ -144,7 +144,8 @@ function read(task) {
   const clips = (value) => value === "hidden" || value === "clip";
 
   // side-scroll: name the outermost boxes that stick out and are not inside a box with its own scroll bar.
-  if (root.scrollWidth > root.clientWidth) {
+  // A page whose root or body clips its overflow cannot be scrolled sideways: what sticks out there is `cut`.
+  if (root.scrollWidth > root.clientWidth && ![root, document.body].some((element) => clips(styleOf(element).overflowX))) {
     const wide = [...document.body.querySelectorAll("*")].filter((element) => {
       const box = element.getBoundingClientRect();
       if (box.width === 0 || box.right + window.scrollX <= root.clientWidth + 1 || !shown(element)) return false;

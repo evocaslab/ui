@@ -17,7 +17,7 @@ function serve(body: Body) {
   return async (page: Page, state: WalkState): Promise<void> => {
     const html = typeof body === "string" ? body : body(state);
     await page.route(`${ORIGIN}/**`, (route) =>
-      route.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="${state.language}"><head><title>t</title><style>${BASE}</style></head><body>${html}</body></html>` }),
+      route.fulfill({ contentType: "text/html; charset=utf-8", body: `<!doctype html><html lang="${state.language}"><head><title>t</title><style>${BASE}</style></head><body>${html}</body></html>` }),
     );
   };
 }
@@ -65,7 +65,7 @@ const cases: { name: string; kind: WalkKind; faulty: Body; clean: Body }[] = [
   {
     name: "a field past the edge of its card, against a column that may shrink",
     kind: "cut",
-    faulty: `<form style="display:grid;grid-template-columns:1fr 1fr;width:300px;border:1px solid"><input aria-label="a" style="min-width:220px;height:44px"><input aria-label="b" style="min-width:220px;height:44px"></form>`,
+    faulty: `<form style="display:grid;grid-template-columns:1fr 1fr;width:300px;border:1px solid"><input aria-label="a" style="min-width:160px;height:44px"><input aria-label="b" style="min-width:160px;height:44px"></form>`,
     clean: `<form style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:300px;border:1px solid"><input aria-label="a" style="width:100%;box-sizing:border-box;height:44px"><input aria-label="b" style="width:100%;box-sizing:border-box;height:44px"></form>`,
   },
   {
@@ -96,7 +96,7 @@ const cases: { name: string; kind: WalkKind; faulty: Body; clean: Body }[] = [
     name: "a small button, against one whose area is larger than its box and a link in a sentence",
     kind: "small-target",
     faulty: `<button style="min-height:0;min-width:0;height:30px;width:30px">x</button>`,
-    clean: `<style>.big { position: relative; margin: 20px; min-height: 0; min-width: 0; height: 30px; width: 30px } .big::before { content: ""; position: absolute; inset: -8px }</style>
+    clean: `<style>.big { position: relative; margin: 20px; min-height: 0; min-width: 0; height: 30px; width: 30px } .big::before { content: ""; position: absolute; inset: -10px }</style>
       <button class="big">x</button><p>Read the <a href="#a" style="color:inherit">rules</a> first.</p>`,
   },
   {
