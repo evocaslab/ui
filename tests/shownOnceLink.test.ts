@@ -1,4 +1,3 @@
-// NEVER RUN: written while the build machine was full. Run `vitest run tests/shownOnceLink.test.ts` before landing.
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 

@@ -109,3 +109,23 @@ test(`keys: ${idOf("security-panel:1")}`, async ({ page }) => {
   await open(page, "security-panel");
   await renameKeys(page, example(page, "SecurityPanelExample"));
 });
+
+test(`keys: ${idOf("shown-once-link:0")}`, async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await open(page, "shown-once-link");
+  const main = example(page, "ShownOnceLinkExample");
+  const field = main.getByRole("textbox", { name: "Invitation link" });
+  const copy = main.getByRole("button", { name: "Copy Invitation link" });
+  const clipboard = (): Promise<string> => page.evaluate(() => navigator.clipboard.readText());
+
+  await tabTo(page, field);
+  const selected = await field.evaluate((node: HTMLInputElement) => node.value.slice(node.selectionStart ?? 0, node.selectionEnd ?? 0));
+  expect(selected).toBe("https://app.example.com/invite/9f2c");
+  await page.keyboard.press("Tab");
+  await expect(copy).toBeFocused();
+  for (const key of ["Enter", "Space"]) {
+    await page.evaluate(() => navigator.clipboard.writeText(""));
+    await page.keyboard.press(key);
+    await expect.poll(clipboard).toBe("https://app.example.com/invite/9f2c");
+  }
+});
