@@ -56,7 +56,7 @@ jobs:
           BASE: ${{ inputs.base }}
         run: git -c user.name=gate -c user.email=gate@localhost merge --no-edit "origin/$BASE"
       # The README masthead is generated from dossier.yaml; drift fails here, also on a docs-only change.
-      - uses: evocaslab/dossier@999fd5b4c4c3eec2fc21a5b768ed4737eeef6f5e # main, v0.1.1+
+      - uses: evocaslab/dossier@862b649525e87a2fe2a96c5c68a995b31f461c16 # v0.7.0
         with:
           mode: masthead-check
       - id: scope

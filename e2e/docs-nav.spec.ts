@@ -7,6 +7,15 @@ import { openStyled } from "./styled";
 const groupButton = (page: import("@playwright/test").Page, name: RegExp) =>
   page.locator("nav[aria-label='Component groups']").getByRole("button", { name });
 
+test("phone: the front page's first screen says what the library is and how to install it", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openStyled(page, "/");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: "@evocaslab/ui" })).toBeInViewport({ ratio: 1 });
+  await expect(main.getByRole("link", { name: "All evocaslab docs" })).toBeInViewport({ ratio: 1 });
+  await expect(main.getByText(/pnpm add github:evocaslab\/ui#v/u)).toBeInViewport({ ratio: 1 });
+});
+
 test("desktop: the current group is open and a group toggles with Enter and Space", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await openStyled(page, "/#/accordion");
