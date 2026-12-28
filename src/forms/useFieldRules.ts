@@ -198,10 +198,7 @@ function ruleState<T>(
   }
 
   /** A run that shows no error: it only marks a value that passes. */
-  async function affirm(): Promise<void> {
-    await runs.check(true);
-    verified.value = (toValue(rules) ?? []).length > 0 && failures.value.length === 0;
-  }
+  const affirm = (): Promise<void> => runs.check(true).then(() => { verified.value = (toValue(rules) ?? []).length > 0 && failures.value.length === 0; });
 
   return { isValid, messages, error, invalid, passed, check: runs.check, checkRules, affirm, forget };
 }
