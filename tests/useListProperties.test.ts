@@ -1,5 +1,5 @@
 import { flushPromises, mount } from "@vue/test-utils";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { computed, defineComponent, h, ref } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { describe, expect, it } from "vitest";
@@ -51,7 +51,7 @@ const rowsOf = (count: number): Row[] => Array.from({ length: count }, (_, at) =
 describe("useList paging properties", () => {
   it("asks numbered pages for one page at (page - 1) * pageSize and Load more for the first page * pageSize rows", async () => {
     await fc.assert(
-      fc.asyncProperty(paging, pageSize, fc.integer({ min: 1, max: 40 }), async (mode, size, page) => {
+      fc.property(paging, pageSize, fc.integer({ min: 1, max: 40 }), async (mode, size, page) => {
         const { list, unmount } = await mountList(pagingList);
         list.prefs.paging = mode;
         list.prefs.pageSize = size;
@@ -71,7 +71,7 @@ describe("useList paging properties", () => {
 
   it("goes back to page 1 when the page size or the paging mode changes", async () => {
     await fc.assert(
-      fc.asyncProperty(paging, pageSize, fc.integer({ min: 2, max: 40 }), fc.boolean(), async (mode, size, page, changeMode) => {
+      fc.property(paging, pageSize, fc.integer({ min: 2, max: 40 }), fc.boolean(), async (mode, size, page, changeMode) => {
         const { list, unmount } = await mountList(pagingList);
         list.prefs.paging = mode;
         list.prefs.pageSize = size;
@@ -91,7 +91,7 @@ describe("useList paging properties", () => {
 
   it("Load more never asks past the total, stops when every row is shown, and does nothing with numbered pages", async () => {
     await fc.assert(
-      fc.asyncProperty(paging, pageSize, fc.integer({ min: 0, max: 200 }), fc.integer({ min: 1, max: 25 }), async (mode, size, count, clicks) => {
+      fc.property(paging, pageSize, fc.integer({ min: 0, max: 200 }), fc.integer({ min: 1, max: 25 }), async (mode, size, count, clicks) => {
         const { list, rows, total, unmount } = await mountList(pagingList);
         list.prefs.paging = mode;
         list.prefs.pageSize = size;
@@ -179,7 +179,7 @@ function columnOf(spec: ColumnSpec, at: number): ListColumn<Row> {
 describe("useList column properties", () => {
   it("shows every column the user did not hide, start pins first, then the rest, then end pins, each in user order", async () => {
     await fc.assert(
-      fc.asyncProperty(columnsCase, async ([specs, orderAt, sticky]) => {
+      fc.property(columnsCase, async ([specs, orderAt, sticky]) => {
         const columns = specs.map(columnOf);
         const definition = defineList<Row>({ id: "props.columns", rowId: (row) => row.id, columns, table: { sticky } });
         const { list, unmount } = await mountList(definition);
@@ -245,7 +245,7 @@ const filterStep = fc.record({ exclude: fc.boolean(), key: filterKey, values: fi
 describe("useList filter and sort properties", () => {
   it("keeps only non-empty filters and exclusions, and clearFilters empties the search, filters and exclusions", async () => {
     await fc.assert(
-      fc.asyncProperty(fc.string({ maxLength: 12 }), fc.array(filterStep, { maxLength: 6 }), async (q, steps) => {
+      fc.property(fc.string({ maxLength: 12 }), fc.array(filterStep, { maxLength: 6 }), async (q, steps) => {
         const { list, unmount } = await mountList(filterList);
         list.query.q = q;
         for (const step of steps) {
@@ -272,7 +272,7 @@ describe("useList filter and sort properties", () => {
   it("sorts only by sortable columns and never by one column twice, for any clicks and shift-clicks", async () => {
     const click = fc.record({ shift: fc.boolean(), key: fc.constantFrom("a", "b", "c", "d", "missing") });
     await fc.assert(
-      fc.asyncProperty(fc.array(click, { maxLength: 12 }), async (clicks) => {
+      fc.property(fc.array(click, { maxLength: 12 }), async (clicks) => {
         const { list, unmount } = await mountList(filterList);
         for (const { shift, key } of clicks) {
           if (shift) list.addSort(key);
