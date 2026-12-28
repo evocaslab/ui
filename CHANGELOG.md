@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.84.0] - 2026-12-28
+
 ### Added
 
 - `@evocaslab/ui/report`: an entry without Vuetify or vue-router for a read-only report page (About panel, data
