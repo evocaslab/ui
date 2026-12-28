@@ -16,6 +16,8 @@ package with one language: UI building blocks. Nothing here is split.
 - Peers (`vue`, `vuetify`, `vue-router`) belong to the app; the library never imports an app.
 - `leaflet` is an optional peer of the `./map` entry only: just its files (`src/map/`, `UiMap`, `UiPointPicker`) import
   it, so an app without a map does not install it (`scripts/boundaries.sh` checks this).
+- The type declarations of a dev-time entry name the tool it plugs into (`eslint` in `src/lint/`, `@playwright/test`
+  in `src/testing/`); only those `.d.ts` files may, never code that runs.
 - One package, several `exports` entries ([entry points](entry-points.md)). A second package is justified only when (a) it has
   a runtime dependency the others must not carry (a chart library), (b) a consumer that is not a JavaScript build
   needs a published artifact of its own (a Rust crate of the chart core, a tokens crate), or (c) it must release on a
