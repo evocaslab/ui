@@ -70,6 +70,13 @@ describe("UiPageList with a list", () => {
     expect(await clean()).toEqual([]);
   });
 
+  it.each([["with a list", { rows: [] }], ["with a list and an add button", { rows: [], addLabel: "Add a report" }]])("says the page's own empty sentence %s", async (_, props) => {
+    const page = mount({ ...props, emptyText: "Nobody has added a report yet." });
+    await flushPromises();
+    expect(page.text()).toContain("Nobody has added a report yet.");
+    expect(await clean()).toEqual([]);
+  });
+
   it("shows no results for a search that matches nothing, and the toolbar stays", async () => {
     await router.push("/?q=zzz");
     const page = mount({ rows: [] });

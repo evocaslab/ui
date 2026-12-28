@@ -8,6 +8,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `emptyText` on `UiPageList`, `UiListView` and `UiListState`: the empty state says the page's own sentence and keeps
+  its layout and its add button, so an app no longer replaces the whole `empty` slot to change the words.
+- `queryStatus(pending, failed, empty)` in `@evocaslab/ui/pages`: the status of a page that loads by one query.
+- `UiTextRow`: a row of text with its buttons; the buttons move under the text on a narrow screen or with a long
+  translation instead of squeezing it.
 - `UiShownOnceLink`: a link or code the server gives only once (an invitation, a password reset) as a read-only field
   that selects itself, a copy button and a note; a refused clipboard is said next to the button.
 - `walkPages` (`@evocaslab/ui/testing/page-walk`): opens an app's pages in a Playwright test in every width, theme,

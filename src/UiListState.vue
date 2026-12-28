@@ -14,7 +14,7 @@ import UiListSkeleton from "./UiListSkeleton.vue";
 
 /**
  * What a list shows instead of rows, each naming the cause and offering the next action: loading (a skeleton of the
- * `view` with `columns` columns), empty (with `addLabel`, a button that emits `add`), no results (names the active
+ * `view` with `columns` columns), empty (`emptyText` says it in the app's own words; with `addLabel`, a button that emits `add`), no results (names the active
  * filters and offers to clear them) and error (offers a retry). The error state names a cause only when the app chose
  * one for the user: a string, or an error with a `userMessage` (`UserFacingError`); any other error shows the generic
  * text and goes to `console.error`, so a raw "Failed to fetch" never reaches the screen. Replace any of them with the
@@ -29,6 +29,7 @@ const props = defineProps<{
   view?: ViewMode;
   error?: unknown;
   addLabel?: string | undefined;
+  emptyText?: string | undefined;
   columns?: number | undefined;
   reloading?: boolean | undefined;
 }>();
@@ -76,7 +77,7 @@ watch(
   </div>
   <div v-else-if="status === 'empty'" ref="box" class="ui-list__state" role="status" aria-live="off">
     <slot name="empty">
-      <p>{{ text.empty }}</p>
+      <p>{{ emptyText ?? text.empty }}</p>
       <button v-if="addLabel" type="button" class="ui-list__btn" data-list-add @click="emit('add')">{{ addLabel }}</button>
     </slot>
   </div>

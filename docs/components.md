@@ -556,15 +556,15 @@ Accessibility:
 - usePageTitle sets document.title (parts joined by the separator, empty ones left out, "(2) " in front for a count); currentPageTitle().announce is empty while loading, so pass it to RouteAnnouncer.
 - The help choice is kept in versioned localStorage (ui.pagehelp.v1.<helpKey>) behind try/catch: blocked storage just means it opens each time.
 
-## UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard
+## UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow
 
-Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
+Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them, UiTextRow a sentence with its buttons that never squeeze it. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
 
 ### UiPageList
 
-A list page. Give it the `list` of `useList` and it renders the whole page: `UiPageHeader`, `UiListToolbar`, a `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `add-label` puts that button into the empty state (`add`; the header's `action` then steps back, so there is one main action), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button stays); `compact` folds the toolbar's views and layout groups into one "View" menu, and `search-submit` switches the search box to Enter/button submit instead of debounced typing. A replacement slot that renders nothing shows the default again, so switch a part off with these props. Replace a part with its slot: `header`, `before-toolbar` (between header and toolbar), `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all the rows and states), `paging` ({ list }), `after-list` (under the list in every state); or one piece of the rows: `cell`, `cell-<key>`, `card`, `row-actions` ({ row }, replaces the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`, `forbidden`. `actions` holds the page's own buttons beside the title; `link` and `footer` work as on the other templates. Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it "Start by adding {name}."; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry. A `status` given together with `list` wins over the list's own states until it is `ready` (a page that first waits for something else).
+A list page. Give it the `list` of `useList` and it renders the whole page: `UiPageHeader`, `UiListToolbar`, a `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `empty-text` is that state's sentence in the page's own words and `add-label` puts a button into it (`add`; the header's `action` then steps back, so there is one main action), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button stays); `compact` folds the toolbar's views and layout groups into one "View" menu, and `search-submit` switches the search box to Enter/button submit instead of debounced typing. A replacement slot that renders nothing shows the default again, so switch a part off with these props. Replace a part with its slot: `header`, `before-toolbar` (between header and toolbar), `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all the rows and states), `paging` ({ list }), `after-list` (under the list in every state); or one piece of the rows: `cell`, `cell-<key>`, `card`, `row-actions` ({ row }, replaces the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`, `forbidden`. `actions` holds the page's own buttons beside the title; `link` and `footer` work as on the other templates. Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it "Start by adding {name}."; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry. A `status` given together with `list` wins over the list's own states until it is `ready` (a page that first waits for something else).
 
-Usage: `<UiPageList>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard)).
+Usage: `<UiPageList>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard-uitextrow)).
 
 **Why**
 
@@ -608,6 +608,7 @@ Rejected alternatives:
 | `error` | `string \| undefined` |  |  |
 | `name` | `string \| undefined` |  |  |
 | `add-label` | `string \| undefined` |  |  |
+| `empty-text` | `string \| undefined` |  |  |
 | `confirm` | `Confirm \| undefined` |  |  |
 | `no-toolbar` | `boolean \| undefined` | `false` |  |
 | `no-paging` | `boolean \| undefined` | `false` |  |
@@ -622,7 +623,7 @@ Slots: `header`, `before-toolbar`, `meta`, `actions`, `footer`, `link`, `loading
 
 A detail page: `UiPageHeader`, the record in the default slot and an optional `aside` slot beside it (below on a phone; build both from `UiPageBlock`, facts as a `<dl class="ui-page__facts">`). Besides loading, empty and error it has `gone`: the record does not exist or was deleted ("This {name} was not found."); replace it with the `gone` slot, e.g. a link back to the list. Layout and states only. Slots: `actions`, `meta`, `footer`, `link`, `aside`, `loading`, `empty`, `error`, `gone`.
 
-Usage: `<UiPageDetail>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard)).
+Usage: `<UiPageDetail>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard-uitextrow)).
 
 **Why**
 
@@ -664,7 +665,7 @@ Slots: `default`, `aside`
 
 A form page: `UiPageHeader`, the fields in the default slot inside a `<form>` and a sticky action bar with Save and Cancel (labels from `uiPageConfigKey`, or `save-label` and `cancel-label` for a form that says something else, such as "Create account"; `cancel` event, `no-cancel` drops the button). A submit first runs the `rules` of the shared fields and Vuetify inputs inside it: when one fails, nothing is emitted and the first invalid field gets the focus; else `submit` (the form is not sent to the server). A field's `error` from the server does not hold the next submit back. While `busy` the fields are disabled, the form is `aria-busy` and Save says Saving (or `saving-label`). Ctrl+Enter / Cmd+Enter submits from any field inside the form. `novalidate` disables native HTML validation and `form-label` sets the form's accessible name. `save-error` (when not empty) is shown as an alert over the bar. Group the fields in `UiPageBlock`; a `<div class="ui-page__pair">` puts two short ones side by side. The form is at most `--ui-page-form-width` (48rem) wide. Unsaved changes: pass `model` (the values the form edits; passing the prop switches the guard on, so it may still be `undefined` while a query loads) and the page asks before a route change, a tab close or Cancel while they differ, in every `status`. The clean state is taken when the model first arrives, when `status` turns `ready` (unless the page left `ready` with unsaved edits), after `cancel` is handled and when a save ends (`busy` back to false with no `save-error` and no invalid field), so a page may leave right after that. A save without `busy` calls `saved()` (exposed). The question is `DiscardDialog`, which needs Vuetify: without it fill the `discard` slot ({ guard }). Replace the buttons with `save` ({ busy }), `cancel` ({ busy, cancel }) or the whole bar with `actions-bar` ({ busy }). The header's own `actions` slot is separate. Other slots: `footer`, `link`, `loading`, `empty`, `error`, `forbidden`, `gone`.
 
-Usage: `<UiPageForm>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard)).
+Usage: `<UiPageForm>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard-uitextrow)).
 
 **Why**
 
@@ -720,7 +721,7 @@ Slots: `default`, `actions-bar`, `cancel`, `save`, `discard`
 
 A home or overview page: `UiPageHeader` and a responsive grid for the widgets in the default slot (one column on a phone, as many 16 rem columns as fit above it; `UiStatCard`, `UiPageBlock`, `UiListWidget` or any card fits). `hero` makes it a home page: the header becomes a tinted first screen with a large title, the main `action` under it and the `highlight` slot beside it (what to carry on with). With no widgets `status="empty"` says so. Layout and states only. Slots: `actions`, `meta`, `highlight`, `footer`, `link`, `loading`, `empty`, `error`.
 
-Usage: `<UiPageDashboard>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard)).
+Usage: `<UiPageDashboard>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard-uitextrow)).
 
 **Why**
 
@@ -768,7 +769,7 @@ Use instead of: a hand-built article page with its own measure, contents list an
 
 Never combine with: the header's `action` and `next` on the same page: one main action.
 
-Usage: `<UiPageReading>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard)).
+Usage: `<UiPageReading>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard-uitextrow)).
 
 **Why**
 
@@ -818,7 +819,7 @@ Use instead of: a hand-built card with its own padding, border and heading size.
 
 Never combine with: another card inside it; for a setting that saves itself use `UiSettingsCard`, for one figure `UiStatCard`.
 
-Usage: `<UiPageBlock>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard)).
+Usage: `<UiPageBlock>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard-uitextrow)).
 
 **Why**
 
@@ -860,7 +861,7 @@ Use instead of: a hand-built settings page with its own section list and heading
 
 Never combine with: `dirty` and `UiSettingsCard` saving on the same page: one saving rule per page (cards that save themselves, or the `dirty` bar for the whole page).
 
-Usage: `<UiPageSettings>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard)).
+Usage: `<UiPageSettings>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard-uitextrow)).
 
 **Why**
 
@@ -909,7 +910,7 @@ Use instead of: a hand-built card with its own Save button and "Saved" line on a
 
 Never combine with: the `dirty` bar of `UiPageSettings` on the same page (one saving rule per page), or `mode="auto"` with a Save button of your own.
 
-Usage: `<UiSettingsCard>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard)).
+Usage: `<UiSettingsCard>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard-uitextrow)).
 
 **Why**
 
@@ -943,6 +944,38 @@ Rejected alternatives:
 Events: `save`, `undo`
 
 Slots: `default`
+
+### UiTextRow
+
+A row of a page with text and its buttons. The text keeps at least 16rem and wraps inside its own space; when the buttons would leave it less, they move under it, so they never squeeze it into a column of single words. Slots: default (the text: a sentence, or a title and a note) and `actions` (the row's buttons).
+
+Use instead of: a hand-built `display: flex` row of text and buttons.
+
+Never combine with: the rows of a list made with `useList`, which have their own actions.
+
+Usage: `<UiTextRow>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard-uitextrow)).
+
+**Why**
+
+Text with buttons beside it was built by hand on many screens, and on a phone or with a longer translation the buttons squeezed the text into a narrow column. One row shape decides once that the buttons move under the text instead.
+
+Use it for a sentence or a title with a note that has one or two buttons of its own: a pending invitation, a connected
+device, a notice with a next step. For the page's own title and main action use the header of a page template.
+
+Requirements (each proved by a test):
+
+- R1: Shows the text, then the actions in their own group, in reading order. (`tests/textRow.test.ts`)
+- R2: Without actions it renders no empty actions group. (`tests/textRow.test.ts`)
+- R3: The text keeps a minimum width, may shrink on a narrow screen, and the row wraps. (`tests/textRow.test.ts`)
+
+Accessibility: Plain content followed by its buttons; keyboard: Native controls in reading order.
+
+Rejected alternatives:
+
+- a class only: an app would still have to know two class names and their order; the lint can point at one component
+- a prop for the text and the buttons: the text is often a title and a note, and the buttons are the app's own
+
+Slots: `default`, `actions`
 
 Keyboard:
 
@@ -5287,7 +5320,7 @@ Slots: `order`
 
 ### UiListView
 
-The rows of a list as a table, cards or a board (lanes by `definition.boardBy`), chosen by `list.view`. The views `map` (compact list beside the map) and `table+map` (table beside the map) need `definition.map: true` and the `map` slot: the engine brings no map library; the consumer draws the map and its markers from the slot props `rows`, `activeId`, `hoveredId`, `select(id)` and `hover(id | null)`, and a row click or hover and a marker click or hover highlight each other. Under 820 px the list and the map are two tabs. The views `calendar` (the calendar alone) and `list+calendar` (compact list beside it) need `definition.calendar: true` and fill the `calendar` slot the same way, with the same props: the consumer places the rows on its own calendar. An app view from `definition.views` (id `quadrants`, say) renders through the slot `view-quadrants` with the props `rows` (the visible rows: search, filters, sort and page applied) and `list`; a stored view the definition no longer offers falls back to the table. An app view marked `pane: true` is a side panel (list plus pane): the table renders as usual and the `view-<id>` slot sits beside it with the map pane's props as well (`activeId`, `hoveredId`, `select`, `hover`; a row click sets `activeId`), so the pane can show the clicked row; under 820 px they are two tabs. The layout is `list.view` (the URL's with `definition.urlView`, else `list.prefs.view`). The list's one fixed colour (exclude chips, danger buttons, edit errors) is `--ui-list-danger` (then `--ui-danger`, then a red for a light or a dark page); a Vuetify app sets `--ui-list-danger: rgb(var(--v-theme-error))` so it follows the dark theme. The table takes three theme hooks, each unset by default (plain look): `--ui-list-font` (the table's `font`), `--ui-list-row-height` (minimum row height) and `--ui-list-row-hover` (hovered row background). Inside a Vuetify app: `--ui-list-font: 400 0.875rem/1.425 Roboto, sans-serif; --ui-list-row-height: 52px; --ui-list-row-hover: rgba(var(--v-theme-on-surface), var(--v-hover-opacity))`. Loading, empty, no-results and error come from `UiListState`. Slots: `map`, `calendar`, `view-<id>` (above), `cell` ({ row, column }), `card` ({ row }), `actions` ({ row }), `expand` ({ row }) and the state slots. In a default table cell the text the search box matched sits in a `<mark>`. The container takes the list shortcuts (focus it with Tab): `/` focuses the toolbar's search, `j`/`k` move the focus from row to row, Enter opens, `x` selects, Ctrl/Cmd+A selects the page (with bulk actions or `selectable`), Escape closes an open menu and then clears the selection, `?` opens the shortcut list (a dialog; Escape or Close returns focus); never while typing in a field, and none with `definition.shortcuts: false`. On a phone (under 600 px) the `table` layout shows as cards unless `definition.phoneCards` is false. The error state names `list.error` and its "Try again" runs `list.refresh` (when `useList` got `refresh`) and emits `retry`; with `addLabel` the empty state offers that button, which emits `add`. `row-click` (row) is emitted when the user clicks a row or card (not one of its buttons, links or fields, and not at the end of a text selection) or presses Enter on the focused row: the event for a page that picks a row. Table features from `definition.table` (all opt-in): `sticky` (own scroll box, sticky header and first column, pinned columns), `resize` (a drag handle per header that is also a focusable separator: arrow keys, Home, End, Delete), `rowHeights` (`prefs.rowHeight`), `actionsMenu` (one "⋮" menu per row, destructive actions confirmed through `useConfirm`, or the `confirm` prop's instance) and `virtualAbove` (only the rows in view are rendered). With the `expand` slot each row gets a details button that opens the slot in a row under it. A column with `help` gets an info button (`UiHelpHint`) after its header. Groups: with `list.query.group` (a column offered by `definition.groupBy`) the table and the cards split the rows on screen by that column; each group has a header (a `<tbody>` with a `rowgroup` header row, or an `<h3>` over the cards) whose button folds it and shows the value, the row count and `definition.groupSummary`. Grouping turns virtual rows off. Inline edit: a column with `edit` gets an edit button per cell (or double-click the cell); Enter saves through the column's `edit.save`, Escape cancels, focus returns to the button, a failed save shows its reason as an alert in the cell. After a save or a bulk action (`list.runBulk`) a status line names the result (failed rows and why) with Undo. Selection: the rows get checkboxes (and the toolbar a selection bar) with `definition.bulkActions` or with `definition.selectable` alone; `selectedIds(list)` returns the picked ids.
+The rows of a list as a table, cards or a board (lanes by `definition.boardBy`), chosen by `list.view`. The views `map` (compact list beside the map) and `table+map` (table beside the map) need `definition.map: true` and the `map` slot: the engine brings no map library; the consumer draws the map and its markers from the slot props `rows`, `activeId`, `hoveredId`, `select(id)` and `hover(id | null)`, and a row click or hover and a marker click or hover highlight each other. Under 820 px the list and the map are two tabs. The views `calendar` (the calendar alone) and `list+calendar` (compact list beside it) need `definition.calendar: true` and fill the `calendar` slot the same way, with the same props: the consumer places the rows on its own calendar. An app view from `definition.views` (id `quadrants`, say) renders through the slot `view-quadrants` with the props `rows` (the visible rows: search, filters, sort and page applied) and `list`; a stored view the definition no longer offers falls back to the table. An app view marked `pane: true` is a side panel (list plus pane): the table renders as usual and the `view-<id>` slot sits beside it with the map pane's props as well (`activeId`, `hoveredId`, `select`, `hover`; a row click sets `activeId`), so the pane can show the clicked row; under 820 px they are two tabs. The layout is `list.view` (the URL's with `definition.urlView`, else `list.prefs.view`). The list's one fixed colour (exclude chips, danger buttons, edit errors) is `--ui-list-danger` (then `--ui-danger`, then a red for a light or a dark page); a Vuetify app sets `--ui-list-danger: rgb(var(--v-theme-error))` so it follows the dark theme. The table takes three theme hooks, each unset by default (plain look): `--ui-list-font` (the table's `font`), `--ui-list-row-height` (minimum row height) and `--ui-list-row-hover` (hovered row background). Inside a Vuetify app: `--ui-list-font: 400 0.875rem/1.425 Roboto, sans-serif; --ui-list-row-height: 52px; --ui-list-row-hover: rgba(var(--v-theme-on-surface), var(--v-hover-opacity))`. Loading, empty, no-results and error come from `UiListState`. Slots: `map`, `calendar`, `view-<id>` (above), `cell` ({ row, column }), `card` ({ row }), `actions` ({ row }), `expand` ({ row }) and the state slots. In a default table cell the text the search box matched sits in a `<mark>`. The container takes the list shortcuts (focus it with Tab): `/` focuses the toolbar's search, `j`/`k` move the focus from row to row, Enter opens, `x` selects, Ctrl/Cmd+A selects the page (with bulk actions or `selectable`), Escape closes an open menu and then clears the selection, `?` opens the shortcut list (a dialog; Escape or Close returns focus); never while typing in a field, and none with `definition.shortcuts: false`. On a phone (under 600 px) the `table` layout shows as cards unless `definition.phoneCards` is false. The error state names `list.error` and its "Try again" runs `list.refresh` (when `useList` got `refresh`) and emits `retry`; `emptyText` is the empty state's sentence, and with `addLabel` it offers that button, which emits `add`. `row-click` (row) is emitted when the user clicks a row or card (not one of its buttons, links or fields, and not at the end of a text selection) or presses Enter on the focused row: the event for a page that picks a row. Table features from `definition.table` (all opt-in): `sticky` (own scroll box, sticky header and first column, pinned columns), `resize` (a drag handle per header that is also a focusable separator: arrow keys, Home, End, Delete), `rowHeights` (`prefs.rowHeight`), `actionsMenu` (one "⋮" menu per row, destructive actions confirmed through `useConfirm`, or the `confirm` prop's instance) and `virtualAbove` (only the rows in view are rendered). With the `expand` slot each row gets a details button that opens the slot in a row under it. A column with `help` gets an info button (`UiHelpHint`) after its header. Groups: with `list.query.group` (a column offered by `definition.groupBy`) the table and the cards split the rows on screen by that column; each group has a header (a `<tbody>` with a `rowgroup` header row, or an `<h3>` over the cards) whose button folds it and shows the value, the row count and `definition.groupSummary`. Grouping turns virtual rows off. Inline edit: a column with `edit` gets an edit button per cell (or double-click the cell); Enter saves through the column's `edit.save`, Escape cancels, focus returns to the button, a failed save shows its reason as an alert in the cell. After a save or a bulk action (`list.runBulk`) a status line names the result (failed rows and why) with Undo. Selection: the rows get checkboxes (and the toolbar a selection bar) with `definition.bulkActions` or with `definition.selectable` alone; `selectedIds(list)` returns the picked ids.
 
 Usage: `<UiListView>` (demo page: [UiListToolbar, UiListView](examples.md#uilisttoolbar-uilistview)).
 
@@ -5317,6 +5350,7 @@ Accessibility: A focusable named group around a native table with aria-sort, car
 | `list` | `List<R>` |  | yes |
 | `label` | `string` |  | yes |
 | `add-label` | `string \| undefined` |  |  |
+| `empty-text` | `string \| undefined` |  |  |
 | `confirm` | `Confirm \| undefined` |  |  |
 
 Events: `open`, `rowClick`, `retry`, `add`
@@ -5562,7 +5596,7 @@ Slots: `default`
 
 ### UiListState
 
-What a list shows instead of rows, each naming the cause and offering the next action: loading (a skeleton of the `view` with `columns` columns), empty (with `addLabel`, a button that emits `add`), no results (names the active filters and offers to clear them) and error (offers a retry). The error state names a cause only when the app chose one for the user: a string, or an error with a `userMessage` (`UserFacingError`); any other error shows the generic text and goes to `console.error`, so a raw "Failed to fetch" never reaches the screen. Replace any of them with the slots of the same name. The default slot is the content of a `ready` list; `reloading` covers it (inert, with the "Refreshing" text) while the app fetches it again. A button of a state goes away with it: the focus moves to what takes its place (the skeleton, then the rows), so a keyboard user stays in the list. A screen reader hears the text of each state (your slot's too) from one live region that is in the page before it; an error is a `role="alert"`.
+What a list shows instead of rows, each naming the cause and offering the next action: loading (a skeleton of the `view` with `columns` columns), empty (`emptyText` says it in the app's own words; with `addLabel`, a button that emits `add`), no results (names the active filters and offers to clear them) and error (offers a retry). The error state names a cause only when the app chose one for the user: a string, or an error with a `userMessage` (`UserFacingError`); any other error shows the generic text and goes to `console.error`, so a raw "Failed to fetch" never reaches the screen. Replace any of them with the slots of the same name. The default slot is the content of a `ready` list; `reloading` covers it (inert, with the "Refreshing" text) while the app fetches it again. A button of a state goes away with it: the focus moves to what takes its place (the skeleton, then the rows), so a keyboard user stays in the list. A screen reader hears the text of each state (your slot's too) from one live region that is in the page before it; an error is a `role="alert"`.
 
 Usage: `<UiListState>` (demo page: [UiListDashboard, UiListWidget, UiListState](examples.md#uilistdashboard-uilistwidget-uiliststate)).
 
@@ -5594,6 +5628,7 @@ Rejected alternatives:
 | `view` | `ViewMode` |  |  |
 | `error` | `unknown` |  |  |
 | `add-label` | `string \| undefined` |  |  |
+| `empty-text` | `string \| undefined` |  |  |
 | `columns` | `number \| undefined` |  |  |
 | `reloading` | `boolean \| undefined` | `false` |  |
 

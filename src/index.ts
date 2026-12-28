@@ -348,6 +348,7 @@ export { default as UiRecoveryCodes } from "./UiRecoveryCodes.vue";
 export { recoveryCodesFile } from "./forms/recoveryCodes";
 export { default as UiRefreshButton } from "./UiRefreshButton.vue";
 export { default as UiStatCard } from "./UiStatCard.vue";
+export { default as UiTextRow } from "./UiTextRow.vue";
 export { default as UiQuadrantBoard } from "./UiQuadrantBoard.vue";
 export { useQuadrantItems } from "./quadrantBoard";
 export type { Quadrant, QuadrantItem } from "./quadrantBoard";
