@@ -4814,7 +4814,7 @@ A polite notice that this tab's data is older than the server's, with Refresh an
 
 ### UiStaleTabNotice
 
-Tells the user that this tab shows data older than the server's, with a Refresh button. It never fetches: the app decides `stale` (a version header, a push message) and reloads on `refresh`. A polite `role="status"` region stays in the page while the notice is hidden, so it is announced when it appears. Dismiss hides it for the current stale cycle; it returns when `stale` goes false and true again. `message`, `refreshLabel` and `dismissLabel` replace the texts, which come from `uiShellConfigKey` (`staleTabMessage`, `refresh`, `bannerDismiss`). It animates nothing and paints no tint, so reduced motion and forced colours need no extra rule.
+Tells the user that this tab shows data older than the server's, with a Refresh button. It never fetches: the app decides `stale` (a version header, a push message) and reloads on `refresh`. A polite `role="status"` region stays in the page while the notice is hidden, so it is announced when it appears. Dismiss hides it for the current stale cycle; it returns when `stale` goes false and true again. `:refreshable="false"` drops the Refresh button, for a page a reload cannot bring up to date (a static report). `message`, `refreshLabel` and `dismissLabel` replace the texts, which come from `uiShellConfigKey` (`staleTabMessage`, `refresh`, `bannerDismiss`). It animates nothing and paints no tint, so reduced motion and forced colours need no extra rule.
 
 Usage: `<UiStaleTabNotice>` (demo page: [UiStaleTabNotice](examples.md#uistaletabnotice)).
 
@@ -4840,6 +4840,7 @@ Accessibility: A WAI-ARIA status region with two native buttons; keyboard: Tab r
 | `message` | `string \| undefined` |  |  |
 | `refresh-label` | `string \| undefined` |  |  |
 | `dismiss-label` | `string \| undefined` |  |  |
+| `refreshable` | `boolean` | `true` |  |
 
 Events: `refresh`, `dismiss`
 
@@ -6117,7 +6118,7 @@ Slots: `icon`, `caption`, `default`, `actions`
 
 ### UiSummaryChips
 
-A row of counts that also filter: "Failed 3", "Waiting 7". Each chip is a real toggle button (`aria-pressed`, at least 44 px) and says its count in text; the active one is also marked with a check, not only a colour. `modelValue` is the active key (`undefined` for none); pressing the active chip clears it.
+A row of counts that also filter: "Failed 3", "Waiting 7". Each chip is a real toggle button (`aria-pressed`, at least 44 px) and says its count in text; the active one is also marked with a check, not only a colour. `modelValue` is the active key (`undefined` for none); pressing the active chip clears it. For several filters at once pass `v-model:selected` (a list of keys) instead: each chip then toggles on its own.
 
 Usage: `<UiSummaryChips>` (demo page: [UiStatCard, UiSummaryChips, UiBusyOverlay](examples.md#uistatcard-uisummarychips-uibusyoverlay)).
 
@@ -6143,9 +6144,10 @@ Rejected alternatives:
 | --- | --- | --- | --- |
 | `items` | `readonly SummaryChip[]` |  | yes |
 | `label` | `string` |  |  |
+| `selected` | `readonly string[] \| undefined` |  |  |
 | `model-value` | `any` |  |  |
 
-Events: `update:modelValue`
+Events: `update:selected`, `update:modelValue`
 
 ### UiBusyOverlay
 
