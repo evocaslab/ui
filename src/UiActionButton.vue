@@ -4,11 +4,14 @@ import { computed, ref, useSlots, useTemplateRef } from "vue";
 import "./spacing.css";
 import "./actions.css";
 import { useUiIcons } from "./icons";
+import { holdPress, useFocusWhileBusy } from "./shell/keepFocus";
 
 /**
  * A button with an optional icon (a meaning such as `"save"`, or an SVG path) and a text label (the default slot). It is busy, shows a spinner and
  * cannot be clicked again while the promise that `onClick` returns is pending, or while `busy` says so (a form's submit
- * button): a double click never starts the work twice. `variant` is `primary` (the theme accent fill) or `danger`.
+ * button): a double click never starts the work twice. A button that has the focus when the work starts keeps it: it is
+ * `aria-disabled` and ignores presses. One without the focus is `disabled`. Both are `aria-busy`. A label wider than the
+ * screen wraps. `variant` is `primary` (the theme accent fill) or `danger`.
  * `hint` names the key that does the same (`Esc`) and sets `aria-keyshortcuts`. `focus()` is exposed. Other attributes
  * go to the button.
  */
@@ -22,7 +25,7 @@ const props = withDefaults(
     hint?: "Esc" | undefined;
     onClick?: ((event: MouseEvent) => unknown) | undefined;
   }>(),
-  { icon: undefined, type: "button", variant: undefined, disabled: false, busy: false, hint: undefined, onClick: undefined },
+  { type: "button" },
 );
 
 const resolve = useUiIcons();
@@ -31,6 +34,11 @@ const path = computed(() => resolve(props.icon, slots.default === undefined));
 const pending = ref(false);
 const working = computed(() => pending.value || props.busy);
 const button = useTemplateRef<HTMLButtonElement>("button");
+const held = useFocusWhileBusy(() => button.value, () => working.value);
+
+function hold(event: MouseEvent): void {
+  if (held.value) holdPress(event);
+}
 
 async function click(event: MouseEvent): Promise<void> {
   if (pending.value) return;
@@ -53,14 +61,16 @@ defineExpose({ focus: () => button.value?.focus() });
     :type="type"
     class="ui-action"
     :class="variant === undefined ? undefined : `ui-action--${variant}`"
-    :disabled="disabled || working"
+    :disabled="disabled || (working && !held)"
+    :aria-disabled="held || undefined"
     :aria-busy="working || undefined"
     :aria-keyshortcuts="hint === 'Esc' ? 'Escape' : undefined"
+    @click.capture="hold"
     @click="click"
   >
     <span v-if="working" class="ui-action__spinner" aria-hidden="true" />
     <svg v-else-if="path !== ''" class="ui-action__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="path" /></svg>
-    <span><slot /></span>
+    <span class="ui-action__text"><slot /></span>
     <kbd v-if="hint !== undefined" class="ui-action__key" aria-hidden="true">{{ hint }}</kbd>
   </button>
 </template>

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent, h, onMounted, ref } from "vue";
 
 import { UiListPager, uiShellConfigKey, UiLoadSection } from "../src";
-import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
+import { axeOptions, cleanup, mountAttached, setProps, vuetify } from "./helpers";
 
 afterEach(cleanup);
 
@@ -56,6 +56,29 @@ describe("UiLoadSection", () => {
   });
 });
 
+describe("UiLoadSection retry", () => {
+  it("moves the focus with the state: the placeholder, then the content", async () => {
+    const w = section({ error: "No answer" });
+    w.find<HTMLElement>(".ui-load__retry").element.focus();
+    await setProps(w, { error: "", pending: true });
+    await flushPromises();
+    expect(document.activeElement?.classList.contains("ui-load")).toBe(true);
+    await setProps(w, { pending: false });
+    await flushPromises();
+    expect(document.activeElement?.textContent).toBe("content");
+  });
+
+  it("leaves the focus alone when it is elsewhere", async () => {
+    const field = document.createElement("input");
+    document.body.append(field);
+    const w = section({ error: "No answer" });
+    field.focus();
+    await setProps(w, { error: "", pending: true });
+    await flushPromises();
+    expect(document.activeElement).toBe(field);
+  });
+});
+
 describe("UiListPager", () => {
   const pager = (props: Record<string, unknown>) =>
     mountAttached(UiListPager, { props: { total: 95, sizes: [10, 25, 50], page: 1, size: 10, ...props }, global });
@@ -80,6 +103,29 @@ describe("UiListPager", () => {
     const small = pager({ total: 8 });
     expect(small.find("nav").exists()).toBe(false);
     expect(small.find("select").exists()).toBe(false);
+  });
+
+  it("hands the focus to the current page's number when Next reaches the last page", async () => {
+    const w = pager({ page: 9 });
+    const next = w.findAll(".ui-pager__btn")[1]?.element as HTMLButtonElement; // reason: the selector names the element
+    next.focus();
+    next.click();
+    await setProps(w, { page: 10 });
+    await flushPromises();
+    expect(next.disabled).toBe(true);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Page 10");
+  });
+
+  it("gives the focus back after it was disabled for a load", async () => {
+    const w = pager({ page: 2 });
+    const next = w.findAll(".ui-pager__btn")[1]?.element as HTMLButtonElement; // reason: the selector names the element
+    next.focus();
+    await setProps(w, { disabled: true });
+    // A browser drops the focus of a button that becomes disabled; jsdom does not.
+    next.blur();
+    await setProps(w, { disabled: false });
+    await flushPromises();
+    expect(document.activeElement).toBe(next);
   });
 
   it("is axe clean and disables everything when disabled", async () => {

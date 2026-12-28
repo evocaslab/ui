@@ -40,7 +40,7 @@
   border: 1px solid var(--ui-page-line); border-radius: var(--ui-card-radius, 8px);
 }
 .ui-page__unsaved { margin-inline-end: auto; color: var(--ui-muted, inherit); font-size: 0.875rem; }
-.ui-page__save-error { margin: 0.75rem 0 0; color: var(--ui-field-error, var(--ui-danger, #b3261e)); overflow-wrap: anywhere; }
+.ui-page__save-error { margin: 0.75rem 0 0; color: var(--ui-field-error, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); overflow-wrap: anywhere; }
 .ui-page__settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 @media (min-width: 768px) { .ui-page__settings { grid-template-columns: 16rem minmax(0, 1fr); align-items: start; } }
 .ui-page__sections ul { margin: 0; padding: 0; list-style: none; }

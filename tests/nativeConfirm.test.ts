@@ -1,5 +1,6 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import axe from "axe-core";
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { UiNativeConfirmDialog } from "../src";
@@ -108,6 +109,28 @@ describe("UiNativeConfirmDialog", () => {
     dialog().dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(wrapper.emitted("cancel")).toBeUndefined();
     expect(dialog().open).toBe(true);
+  });
+
+  it("puts the focus on a field that asks for it, before either answer", async () => {
+    await mountOpen({ destructive: true }, { default: '<label>Reason <input data-autofocus></label>' });
+    expect(document.activeElement).toBe(dialog().querySelector("input"));
+  });
+
+  it("gives the confirm button the focus back when the work fails", async () => {
+    const wrapper = await mountOpen({ closeOnConfirm: false });
+    button("confirm").focus();
+    await wrapper.setProps({ busy: true });
+    // A browser drops the focus of a button that becomes disabled; jsdom does not.
+    button("confirm").blur();
+    await wrapper.setProps({ busy: false, error: "No connection" });
+    await flushPromises();
+    expect(document.activeElement).toBe(button("confirm"));
+  });
+
+  it("draws a spinner on the busy confirm button, slower under reduced motion", () => {
+    const css = readFileSync(`${process.cwd()}/src/nativeConfirm.css`, "utf8");
+    expect(css).toMatch(/__confirm\[aria-busy\]::before \{[^}]*animation: ui-nconfirm-spin/u);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.ui-nconfirm__actions \.ui-nconfirm__confirm\[aria-busy\]::before/u);
   });
 
   it("stays open after confirm with closeOnConfirm false", async () => {

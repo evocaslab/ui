@@ -23,6 +23,7 @@ export interface ShellText {
   quantityIncrease: string;
   quantityDecrease: string;
   quantityInvalid: string;
+  selectMissing: string;
   /** `UiNumberField`: what is wrong with the typed number (`{n}` is the limit). */
   numberWhole: string;
   numberDecimals: string;
@@ -316,6 +317,8 @@ export interface ShellText {
   fileRetry: string;
   fileDismiss: string;
   fileAdded: string;
+  /** Said when an upload is done; `{n}` is the file's name, or how many ended together. */
+  fileUploaded: string;
   fileProgress: string;
   fileLimitSize: string;
   fileLimitCount: string;
@@ -342,6 +345,7 @@ export interface ShellText {
   /** The state of a method that is set up with no date; `credMethodSetUp` is the button. */
   credMethodIsSetUp: string;
   fieldClear: string;
+  fieldChecked: string;
   fieldCount: string;
   fieldCountOf: string;
   comboboxEmpty: string;
@@ -451,6 +455,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   quantityIncrease: "Increase",
   quantityDecrease: "Decrease",
   quantityInvalid: "Enter a number, for example 1.5",
+  selectMissing: "No longer available",
   numberWhole: "Enter a whole number",
   numberDecimals: "No more than {n} decimal places",
   numberMin: "Must be {n} or more",
@@ -707,6 +712,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   fileRetry: "Retry {n}",
   fileDismiss: "Dismiss",
   fileAdded: "Added {n}",
+  fileUploaded: "Uploaded {n}",
   fileProgress: "{n}: {m}%",
   fileLimitSize: "Up to {n} each",
   fileLimitCount: "at most {n} files",
@@ -732,6 +738,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   credMethodSetUp: "Set up",
   credMethodIsSetUp: "Set up",
   fieldClear: "Clear {n}",
+  fieldChecked: "Checked",
   fieldCount: "{n} characters",
   fieldCountOf: "{n} of {max} characters",
   comboboxEmpty: "No matches.",

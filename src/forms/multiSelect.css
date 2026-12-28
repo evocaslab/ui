@@ -12,8 +12,11 @@
   font-size: 0.875rem; line-height: 1.4; white-space: nowrap; text-overflow: ellipsis;
 }
 .ui-multiselect__chevron { flex: none; width: 1.5rem; height: 1.5rem; fill: currentColor; }
-.ui-field--filled.ui-multiselect:not(:has(.ui-field__end)) .ui-field__label { inset-inline-end: 2.75rem; }
-.ui-field--filled.ui-multiselect:has(.ui-field__end) .ui-field__label { inset-inline-end: 5.5rem; }
+.ui-field--filled.ui-multiselect:not(:has(.ui-field__end)) .ui-field__label { margin-inline-end: 2.75rem; }
+.ui-field--filled.ui-multiselect:has(.ui-field__end) .ui-field__label { margin-inline-end: 5.5rem; }
+/* The chips stay under the floated label, also when it wraps. */
+.ui-field--filled.ui-multiselect:not(.ui-field--nolabel) .ui-field__box button.ui-multiselect__button.ui-multiselect__button { align-items: flex-end; align-self: stretch; margin: 0; padding: 1.25rem 0 0.5rem; }
+.ui-field--filled .ui-multiselect__chevron { align-self: center; }
 .ui-multiselect__panel {
   position: absolute; z-index: 30; inset-inline-start: 0; top: 100%; box-sizing: border-box; min-width: 100%; max-width: calc(100vw - 1rem); max-height: min(20rem, 60vh); margin: 0; padding: 0.25rem;
   overflow: auto; border: 1px solid var(--ui-field-border, currentColor); border-radius: var(--ui-field-radius, 6px); background: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText);

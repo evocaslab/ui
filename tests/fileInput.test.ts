@@ -6,7 +6,7 @@ import axe from "axe-core";
 
 import { UiFileInput, checkFiles, formatBytes, matchesAccept, uiShellConfigKey } from "../src";
 import type { UiFileEntry } from "../src";
-import { axeOptions, cleanup, mountAttached } from "./helpers";
+import { axeOptions, cleanup, mountAttached, setProps } from "./helpers";
 
 afterEach(cleanup);
 
@@ -31,6 +31,33 @@ function fire(el: Element, type: string, dataTransfer: DataTransfer | null, key:
   el.dispatchEvent(event);
   return event;
 }
+
+describe("UiFileInput focus", () => {
+  const entries: UiFileEntry[] = ["a.txt", "b.txt"].map((name) => ({ id: name, file: file(name), state: "done" }));
+  const focused = (): string => document.activeElement?.textContent?.trim() ?? "";
+
+  it("goes to the next file's button after Remove, and to the chooser after the last one", async () => {
+    const w = mountAttached(UiFileInput, { props: { label: "Files", multiple: true, items: entries } });
+    w.find<HTMLElement>(".ui-files__item button").element.focus();
+    expect(focused()).toContain("a.txt");
+    await setProps(w, { items: entries.slice(1) });
+    await nextTick();
+    expect(focused()).toContain("b.txt");
+    await setProps(w, { items: [] });
+    await nextTick();
+    expect(document.activeElement).toBe(w.element.querySelector(".ui-files__zone button"));
+  });
+
+  it("stays in the row when Cancel gives way to another button", async () => {
+    const [first] = entries;
+    if (first === undefined) throw new Error("no entry");
+    const w = mountAttached(UiFileInput, { props: { label: "Files", items: [{ ...first, state: "uploading" }] } });
+    w.find<HTMLElement>(".ui-files__item button").element.focus();
+    await setProps(w, { items: [first] });
+    await nextTick();
+    expect(document.activeElement).toBe(w.element.querySelector(".ui-files__item button"));
+  });
+});
 
 describe("UiFileInput directory", () => {
   it("picks a folder: webkitdirectory and several files", () => {

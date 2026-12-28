@@ -22,6 +22,6 @@ const locked = ref<number | null>(2_000);
   </div>
   <!-- A disabled field: the input and both buttons are off. -->
   <UiQuantityField data-demo-state="quantity-disabled" v-model="locked" label="Packs (locked)" unit="pcs" disabled style="margin-block-end: 0.75rem" />
-  <!-- The filled look next to Vuetify fields: a long label is cut before the − and + buttons, never under them. -->
+  <!-- The filled look next to Vuetify fields: a long label wraps before the − and + buttons, never under them. -->
   <UiQuantityField v-model="eggs" label="Keep at least this many in the fridge" unit="pcs" variant="filled" />
 </template>

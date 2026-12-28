@@ -15,7 +15,7 @@
   cursor: inherit;
 }
 .ui-check .ui-check__label input.ui-check__input:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
-.ui-check--invalid .ui-check__label input.ui-check__input { outline: 2px solid var(--ui-field-error, var(--ui-danger, #b3261e)); outline-offset: 1px; }
+.ui-check--invalid .ui-check__label input.ui-check__input { outline: 2px solid var(--ui-field-error, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); outline-offset: 1px; }
 .ui-check--invalid .ui-check__label input.ui-check__input:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 /* The switch: a track with a knob. Off is an outline, on is filled and the knob moves, so it never depends on colour. */
 .ui-check--switch .ui-check__label input.ui-check__input {

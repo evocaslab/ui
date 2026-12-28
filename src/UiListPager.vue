@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import "./shell/shell.css";
 import { fmt } from "./lists/listText";
 import { pageCount } from "./lists/paging";
+import { useFocusAfterBusy, useFocusAfterChange } from "./shell/keepFocus";
 import { useShellText } from "./shell/shellText";
 
 /**
@@ -12,7 +13,8 @@ import { useShellText } from "./shell/shellText";
  * exceeds the smallest size. `v-model:page` counts from 1; `v-model:size` is one of `sizes`. The `size` slot (scope
  * `{ size, sizes, disabled, update }`) replaces the select, for an app's own control. Changing the size is the page's cue
  * to go back to page 1 (it watches `size`). Targets are at least 44 px. Numbered pages need `total`, `sizes`,
- * `v-model:page` and `v-model:size`.
+ * `v-model:page` and `v-model:size`. The keyboard focus stays in the pager: Next on the way to the last page (Previous to
+ * the first) hands it to the current page's number, and a pager that is `disabled` while the rows load gives it back.
  *
  * `mode="more"` is for an API that pages by cursor and has no page numbers or total: the count of rows on screen
  * (`shown`, a polite live region) and, while `hasMore`, a "Load more" button that emits `loadMore`. Set `loading` while
@@ -53,6 +55,18 @@ watch(
     await nextTick();
     count.value?.focus();
   },
+);
+const nav = ref<HTMLElement>();
+const currentPage = (): HTMLElement | null | undefined => nav.value?.querySelector<HTMLElement>("[aria-current=page]");
+useFocusAfterChange(
+  () => page.value,
+  () => nav.value,
+  currentPage,
+);
+useFocusAfterBusy(
+  () => nav.value,
+  () => props.disabled === true,
+  currentPage,
 );
 const pages = computed(() => pageCount(props.total, size.value));
 const showSize = computed(() => props.total > Math.min(...props.sizes));
@@ -103,7 +117,7 @@ function onSize(event: Event): void {
   </div>
   <div v-else class="ui-pager">
     <span class="ui-pager__rows">{{ fmt(total === 1 ? text.pagerRowsOne : text.pagerRows, { n: total }) }}</span>
-    <nav v-if="pages > 1" class="ui-pager__nav" :aria-label="text.pagerNav">
+    <nav v-if="pages > 1" ref="nav" class="ui-pager__nav" :aria-label="text.pagerNav">
       <button type="button" class="ui-pager__btn" :disabled="disabled === true || page <= 1" :aria-label="text.pagerPrev" @click="page -= 1">‹</button>
       <span class="ui-pager__pages">
         <template v-for="(n, i) in numbers" :key="n ?? `gap${i}`">
