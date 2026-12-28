@@ -323,6 +323,7 @@ export type { Pin, Pins, PinsOptions, PinsStore } from "./shell/pins";
 export { applyViewPin, parseViewPin, viewPinAccess, viewPinLocation } from "./shell/viewPins";
 export type { ViewPin } from "./shell/viewPins";
 export { default as UiCopyButton } from "./UiCopyButton.vue";
+export { default as UiShownOnceLink } from "./UiShownOnceLink.vue";
 export { default as UiExternalLink } from "./UiExternalLink.vue";
 export { default as UiSlideDeck } from "./UiSlideDeck.vue";
 export { default as UiHotkeyHelp } from "./UiHotkeyHelp.vue";
