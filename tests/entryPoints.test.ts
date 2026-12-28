@@ -81,6 +81,7 @@ const ENTRIES: Entry[] = [
   { name: "static/layout.css", file: "src/static/layout.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "static/code.css", file: "src/static/code.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "static/appearance.js", file: "src/static/appearance.js", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
+  { name: "static/appearance-presets.js", file: "src/static/appearance-presets.js", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "static/diagram.js", file: "src/static/diagram.js", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "static/diagram.css", file: "src/static/diagram.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "static/appearance.css", file: "src/static/appearance.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },

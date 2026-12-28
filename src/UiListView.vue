@@ -32,7 +32,7 @@ import UiRowActions, { type RowActionItem } from "./UiRowActions.vue";
  * `hover`; a row click sets `activeId`), so the pane can show the clicked row; under 820 px they are two tabs.
  * The layout is `list.view` (the URL's with `definition.urlView`, else `list.prefs.view`).
  * The list's one fixed colour (exclude chips, danger buttons, edit errors) is `--ui-list-danger` (then `--ui-danger`,
- * then #b3261e); a Vuetify app sets `--ui-list-danger: rgb(var(--v-theme-error))` so it follows the dark theme.
+ * then a red for a light or a dark page); a Vuetify app sets `--ui-list-danger: rgb(var(--v-theme-error))` so it follows the dark theme.
  * The table takes three theme hooks, each unset by default (plain look): `--ui-list-font` (the table's `font`),
  * `--ui-list-row-height` (minimum row height) and `--ui-list-row-hover` (hovered row background). Inside a Vuetify app:
  * `--ui-list-font: 400 0.875rem/1.425 Roboto, sans-serif; --ui-list-row-height: 52px;

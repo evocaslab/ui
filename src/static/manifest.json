@@ -45,8 +45,8 @@
       "bytes": 15076
     },
     "site.css": {
-      "sha256": "15253711d8797eb0493883ad92677366980b2dd5771223e06397113b0db29429",
-      "bytes": 5148
+      "sha256": "bf84df097b2bcbebe6d89aee766d4e8646c1a5f8718a4298761f176a2ac2194f",
+      "bytes": 5229
     },
     "tokens.css": {
       "sha256": "fec8d0af4aa9b0e1c79cc3d11f46a7770eb692199b8d544c125dac12f5ae5b4f",
@@ -67,6 +67,14 @@
     "appearance.css": {
       "sha256": "2f91416447e085a7ae35f289a2164399773ced39ac5bc5143e7a4efc34ea4bac",
       "bytes": 1591
+    },
+    "appearance-presets.js": {
+      "sha256": "e1324442b335e15c03f9d67f5676bc98ed4c3b6c4a7df311b829c69985782349",
+      "bytes": 7527
+    },
+    "theme-init.js": {
+      "sha256": "c1b1bf64232e3921b15e1e8790714a66df20adb879c4a6a7665986f91edad50d",
+      "bytes": 8698
     },
     "prefs.js": {
       "sha256": "d9ad90904b2a8d108adda221826c1e3bcf0e70a9ef6a5f35ff17bb9f26987828",

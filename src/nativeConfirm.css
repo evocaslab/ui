@@ -1,5 +1,6 @@
 /* UiNativeConfirmDialog: a native <dialog> without Vuetify. The padding sits on the form, so the dialog element itself
    is only hit by a click on the backdrop. */
+@import "./motion.css";
 .ui-nconfirm {
   box-sizing: border-box;
   width: min(27.5rem, calc(100vw - 1rem));
@@ -34,6 +35,14 @@
 .ui-nconfirm__actions .ui-btn:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-nconfirm__actions .ui-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .ui-nconfirm__actions .ui-nconfirm__confirm[aria-busy] { cursor: progress; }
+.ui-nconfirm__actions .ui-nconfirm__confirm[aria-busy]::before {
+  content: ""; flex: none; box-sizing: border-box; width: 1.125rem; height: 1.125rem; border: 2px solid currentColor; border-inline-end-color: transparent;
+  border-radius: 50%; animation: ui-nconfirm-spin var(--ui-motion-loop-spin) linear infinite;
+}
+@keyframes ui-nconfirm-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-nconfirm__actions .ui-nconfirm__confirm[aria-busy]::before { animation-duration: var(--ui-motion-loop-spin-reduced); }
+}
 .ui-nconfirm__actions .ui-nconfirm__confirm {
   border-color: var(--ui-confirm-primary-bg, CanvasText);
   background: var(--ui-confirm-primary-bg, CanvasText);

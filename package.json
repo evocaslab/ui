@@ -1,6 +1,6 @@
 {
   "name": "@evocaslab/ui",
-  "version": "0.81.0",
+  "version": "0.83.1",
   "license": "MIT",
   "description": "evocaslab shared Vue components: ui",
   "repository": {
@@ -96,6 +96,7 @@
     "./static/code.css": "./src/static/code.css",
     "./static/appearance.js": "./src/static/appearance.js",
     "./static/appearance.css": "./src/static/appearance.css",
+    "./static/appearance-presets.js": "./src/static/appearance-presets.js",
     "./static/diagram.js": "./src/static/diagram.js",
     "./static/diagram.css": "./src/static/diagram.css",
     "./static/prefs.js": "./src/static/prefs.js",

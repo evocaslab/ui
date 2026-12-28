@@ -8,6 +8,7 @@
 /* Not a faded zone: the hint is real text and must keep its contrast (axe flagged opacity 0.6). The disabled button
    dims itself; a dotted border is the cue that does not rely on colour. */
 .ui-files__zone--disabled { border-style: dotted; cursor: not-allowed; }
+.ui-files__zone .ui-btn[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
 .ui-files__hint { margin: 0; font-size: 0.875rem; }
 .ui-files__rejects, .ui-files__list { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
 .ui-files__reject { display: flex; align-items: center; gap: 0.5rem; padding-inline-start: 0.5rem; border-inline-start: 4px double currentColor; }

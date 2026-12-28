@@ -64,20 +64,33 @@ export function checkFiles(files: readonly File[], rules: FileRules = {}): { acc
 /** `decimal`: 1 KB = 1000 B. `binary`: 1 KB = 1024 B, so a 20 MiB limit reads "20 MB". */
 export type SizeUnits = "decimal" | "binary";
 
+const UNITS = [["B", "byte"], ["KB", "kilobyte"], ["MB", "megabyte"], ["GB", "gigabyte"], ["TB", "terabyte"]] as const;
+
 export function formatSize(bytes: number, sizeUnits: SizeUnits): string {
   const step = sizeUnits === "binary" ? 1024 : 1000;
-  if (bytes < step) return `${bytes} B`;
-  const units = ["KB", "MB", "GB", "TB"];
   let value = bytes;
-  let unit = -1;
-  while (value >= step && unit < units.length - 1) {
+  let power = 0;
+  while (value >= step && power < UNITS.length - 1) {
     value /= step;
-    unit += 1;
+    power += 1;
   }
-  return `${value >= 100 ? Math.round(value) : Math.round(value * 10) / 10} ${units[unit]}`;
+  const [short, unit] = UNITS[power] ?? UNITS[0];
+  const options = { maximumFractionDigits: value >= 100 ? 0 : 1, useGrouping: false };
+  const lang = typeof document === "undefined" ? "" : document.documentElement.lang;
+  if (lang !== "" && !/^en\b/iu.test(lang)) {
+    try {
+      return new Intl.NumberFormat(lang, { ...options, style: "unit", unit, unitDisplay: "short" }).format(value);
+    } catch {
+      // `lang` is not a language tag: write it the English way.
+    }
+  }
+  return `${new Intl.NumberFormat("en", options).format(value)} ${short}`;
 }
 
-/** `1536` → `1.5 KB`; decimal units, like the file dialogs of macOS and phones. */
+/**
+ * `1536` → `1.5 KB`; decimal units, like the file dialogs of macOS and phones. The decimal sign and the unit follow the
+ * page's language (`<html lang>`): `1,5 кБ` in Ukrainian.
+ */
 export function formatBytes(bytes: number): string {
   return formatSize(bytes, "decimal");
 }

@@ -304,6 +304,9 @@ Short binding versions of three HQ practices.
   `tests/viteBuildInfo.test.ts`): hooks run vitest with `GIT_DIR` set, and `git init` would then rewrite the real
   repository's config (`core.bare=true` broke every worktree once).
 
+- A new file in `src/static/` is registered in `package.json` `exports`, `FILES` of
+  `scripts/release/static_manifest.py` (then `just release-static-manifest`), the list in `tests/staticManifest.test.ts`,
+  `ENTRIES` in `tests/entryPoints.test.ts` and `tests/entryBudgets.json`.
 - Class prefix `ui-collapsible`; the CSS (`src/collapsible.css`) is imported by the component, so consumers get it
   with the `.vue` file and need no extra import. The reduced-motion rule and the 44 px trigger are asserted by
   reading that file in `tests/collapsible.test.ts` (Vitest's CSS handling returns empty for `?raw`, and
