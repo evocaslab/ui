@@ -24,6 +24,9 @@ requirements:
   - id: R6
     text: "The box is 44 px high and its look is set with CSS variables."
     test: tests/formFields.test.ts
+  - id: R7
+    text: "A required field is marked beside its label and for screen readers, and passing through a field shows no error."
+    test: tests/requiredFields.test.ts
 a11y:
   pattern: "native input or textarea with a label and aria-describedby"
   keyboard: "native text input keys"

@@ -936,7 +936,8 @@ const needed = (message: string) => (value: string) => value.trim() !== "" || me
 </script>
 
 <template>
-  <!-- Save is the one main action, in the bar that stays in view. -->
+  <!-- Save is the one main action, in the bar that stays in view. Press it with the form empty: every message shows and the
+       focus goes to the first wrong field. `required` marks the label, the rule gives the message. -->
   <UiPageForm
     title="New repair"
     subtitle="Write down the bike and the problem. You can add prices later."
@@ -947,8 +948,8 @@ const needed = (message: string) => (value: string) => value.trim() !== "" || me
     @cancel="repair = { ...empty }"
   >
     <UiPageBlock title="The bike">
-      <UiTextField v-model="repair.bike" label="Bike" name="bike" hint="Colour and type, so anyone can find it on the rack" :rules="[needed('Name the bike')]" />
-      <UiTextField v-model="repair.problem" label="What is wrong" name="problem" multiline :rules="[needed('Describe the problem')]" />
+      <UiTextField v-model="repair.bike" label="Bike" name="bike" hint="Colour and type, so anyone can find it on the rack" required :rules="[needed('Name the bike')]" />
+      <UiTextField v-model="repair.problem" label="What is wrong" name="problem" multiline required :rules="[needed('Describe the problem')]" />
       <UiSelectField v-model="repair.day" label="Ready by" name="day" :options="days" />
     </UiPageBlock>
     <UiPageBlock title="The owner" description="We call when the bike is ready.">
@@ -2498,11 +2499,11 @@ const check = useFieldRules(code, [required, (value) => /^\d{4}$/u.test(value) |
 
 <template>
   <v-form ref="form" v-model="valid" data-demo-state="field-rules-form" style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent="submit">
-    <UiTextField v-model="order.name" label="Name" :rules="[required]" />
-    <UiSelectField v-model="order.unit" label="Unit" placeholder="Choose a unit" :options="[{ value: 'g', title: 'Grams' }, { value: 'pcs', title: 'Pieces' }]" :rules="[(value) => value !== '' || 'Pick a unit']" />
-    <UiNumberField v-model="order.guests" label="Guests" :min="0" :decimals="0" :rules="[atLeastOne]" />
-    <UiDateField v-model="order.day" label="Day" :rules="[required]" />
-    <UiMultiSelectField v-model="order.tags" label="Tags" :options="[{ value: 'new', title: 'New' }, { value: 'cold', title: 'Keep cold' }]" :rules="[someTag]" />
+    <UiTextField v-model="order.name" label="Name" required :rules="[required]" />
+    <UiSelectField v-model="order.unit" label="Unit" placeholder="Choose a unit" required :options="[{ value: 'g', title: 'Grams' }, { value: 'pcs', title: 'Pieces' }]" :rules="[(value) => value !== '' || 'Pick a unit']" />
+    <UiNumberField v-model="order.guests" label="Guests" :min="0" :decimals="0" required :rules="[atLeastOne]" />
+    <UiDateField v-model="order.day" label="Day" required :rules="[required]" />
+    <UiMultiSelectField v-model="order.tags" label="Tags" required :options="[{ value: 'new', title: 'New' }, { value: 'cold', title: 'Keep cold' }]" :rules="[someTag]" />
     <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
       <v-btn type="submit" color="primary">Send</v-btn>
       <v-btn variant="text" @click="form?.reset()">Reset</v-btn>

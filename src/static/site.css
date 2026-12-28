@@ -39,7 +39,10 @@
 .ui-action:hover:not(:disabled, [aria-disabled="true"]) { background: color-mix(in srgb, currentColor 10%, transparent); }
 .ui-action:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-action--primary { border-color: var(--ui-primary, ButtonBorder); background: var(--ui-primary, ButtonFace); color: var(--ui-on-primary, ButtonText); }
-.ui-action--primary:hover:not(:disabled, [aria-disabled="true"]) { background: color-mix(in srgb, var(--ui-primary, ButtonFace) 85%, currentColor); }
+.ui-action--primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--ui-primary-hover, var(--ui-primary, ButtonFace)); }
+@supports (color: color(from Canvas srgb r g b)) {
+  .ui-action--primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--ui-primary-hover, color-mix(in srgb, var(--ui-primary, ButtonFace) 85%, color(from var(--ui-on-primary, ButtonText) srgb calc(1 - r) calc(1 - g) calc(1 - b)))); }
+}
 a.ui-action { text-decoration: none; }
 .ui-action__icon { width: 1.25rem; height: 1.25rem; flex: none; fill: currentColor; }
 /* END actions */

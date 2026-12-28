@@ -50,7 +50,13 @@
   font-weight: 600;
 }
 .ui-nconfirm__actions .ui-nconfirm__confirm:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--ui-confirm-primary-bg, CanvasText) 85%, Canvas);
+  background: var(--ui-confirm-primary-bg, CanvasText);
+}
+/* Away from the text colour, as in actions.css. The fallback is black already, so it starts lighter. */
+@supports (color: color(from Canvas srgb r g b)) {
+  .ui-nconfirm__actions .ui-nconfirm__confirm:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ui-confirm-primary-bg, color-mix(in srgb, CanvasText 80%, Canvas)) 85%, color(from var(--ui-confirm-primary-fg, Canvas) srgb calc(1 - r) calc(1 - g) calc(1 - b)));
+  }
 }
 /* A risky answer is an outline in its own colour, so it never looks like the default choice. */
 .ui-nconfirm__actions .ui-nconfirm__confirm--danger,

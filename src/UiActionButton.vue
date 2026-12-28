@@ -4,14 +4,15 @@ import { computed, ref, useSlots, useTemplateRef } from "vue";
 import "./spacing.css";
 import "./actions.css";
 import { useUiIcons } from "./icons";
-import { holdPress, useFocusWhileBusy } from "./shell/keepFocus";
+import { useBusySaid } from "./shell/announce";
+import { holdPress, useFocusAfterBusy } from "./shell/keepFocus";
 
 /**
  * A button with an optional icon (a meaning such as `"save"`, or an SVG path) and a text label (the default slot). It is busy, shows a spinner and
  * cannot be clicked again while the promise that `onClick` returns is pending, or while `busy` says so (a form's submit
- * button): a double click never starts the work twice. A button that has the focus when the work starts keeps it: it is
- * `aria-disabled` and ignores presses. One without the focus is `disabled`. Both are `aria-busy`. A label wider than the
- * screen wraps. `variant` is `primary` (the theme accent fill) or `danger`.
+ * button): a double click never starts the work twice. A busy button is never `disabled`, also when `disabled` is set
+ * too: it keeps the focus, is `aria-busy` and `aria-disabled`, ignores presses, and a screen reader hears "Save:
+ * Working…" (or the new label, when the app changes it to "Saving"). A label wider than the screen wraps. `variant` is `primary` (the theme accent fill) or `danger`.
  * `hint` names the key that does the same (`Esc`) and sets `aria-keyshortcuts`. `focus()` is exposed. Other attributes
  * go to the button.
  */
@@ -34,10 +35,11 @@ const path = computed(() => resolve(props.icon, slots.default === undefined));
 const pending = ref(false);
 const working = computed(() => pending.value || props.busy);
 const button = useTemplateRef<HTMLButtonElement>("button");
-const held = useFocusWhileBusy(() => button.value, () => working.value);
+useFocusAfterBusy(() => button.value, () => working.value);
+useBusySaid(() => button.value, () => working.value);
 
 function hold(event: MouseEvent): void {
-  if (held.value) holdPress(event);
+  if (working.value) holdPress(event);
 }
 
 async function click(event: MouseEvent): Promise<void> {
@@ -61,8 +63,8 @@ defineExpose({ focus: () => button.value?.focus() });
     :type="type"
     class="ui-action"
     :class="variant === undefined ? undefined : `ui-action--${variant}`"
-    :disabled="disabled || (working && !held)"
-    :aria-disabled="held || undefined"
+    :disabled="disabled && !working"
+    :aria-disabled="working || undefined"
     :aria-busy="working || undefined"
     :aria-keyshortcuts="hint === 'Esc' ? 'Escape' : undefined"
     @click.capture="hold"

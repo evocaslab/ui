@@ -12,6 +12,12 @@ requirements:
   - id: R2
     text: It follows the `busy` prop, names a key hint in aria-keyshortcuts and passes the accessibility check
     test: tests/actionButtons.test.ts
+  - id: R3
+    text: A busy button is never disabled, keeps the focus, ignores presses and says that it works
+    test: tests/heardAndFocused.test.ts
+  - id: R4
+    text: Its text has a contrast of 4.5:1 at rest and under the pointer, in every theme preset and accent
+    test: tests/buttonContrast.test.ts
 a11y:
   pattern: A native button with aria-busy while working
   keyboard: Tab reaches it, Enter or Space acts
