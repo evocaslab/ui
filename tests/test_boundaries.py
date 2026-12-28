@@ -58,3 +58,14 @@ def test_a_package_that_is_no_peer_is_refused(tmp_path: Path) -> None:
     run = _check(tmp_path, "src/a.ts", 'export * from"lodash";\n')
     assert run.returncode == 1
     assert "not a peer" in run.stdout
+
+
+def test_the_types_of_a_dev_entry_may_name_its_tool(tmp_path: Path) -> None:
+    code = 'import type { Linter } from "eslint";\n'
+    assert _check(tmp_path, "src/lint/index.d.ts", code).returncode == 0
+
+
+def test_code_that_runs_may_not_import_the_dev_tool(tmp_path: Path) -> None:
+    run = _check(tmp_path, "src/testing/pageWalk.js", 'import { expect } from "@playwright/test";\n')
+    assert run.returncode == 1
+    assert "only in the types of the testing entries" in run.stdout

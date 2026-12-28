@@ -5,7 +5,9 @@
 #
 #   peers    src/ imports only relative paths and the peers (vue, vue-router, vuetify); `vite` and `node:*` only in
 #            src/vite/ (the build-stamp plugin, which runs in the consumer's build, never in the browser); the optional
-#            peer `leaflet` only in the files of the `./map` entry, so no other entry needs it installed
+#            peer `leaflet` only in the files of the `./map` entry, so no other entry needs it installed; the type
+#            declarations of a dev-time entry may name its tool (`eslint` in src/lint/*.d.ts, `@playwright/test` in
+#            src/testing/*.d.ts), which the user of that entry already has
 #   layers   src/ never imports the demo, the tests, the e2e specs or the repo scripts
 #   network  src/ never fetches (fetch, XMLHttpRequest, WebSocket, EventSource): a component takes data and emits events
 #
@@ -49,6 +51,18 @@ while IFS= read -r row; do
         case "${file}" in
         src/map/* | src/UiMap.vue | src/UiPointPicker.vue) ;;
         *) report "peers: ${row} (leaflet only in the ./map entry's files)" ;;
+        esac
+        ;;
+    eslint)
+        case "${file}" in
+        src/lint/*.d.ts) ;;
+        *) report "peers: ${row} (eslint only in the types of the lint entry)" ;;
+        esac
+        ;;
+    @playwright/test)
+        case "${file}" in
+        src/testing/*.d.ts) ;;
+        *) report "peers: ${row} (@playwright/test only in the types of the testing entries)" ;;
         esac
         ;;
     *)
