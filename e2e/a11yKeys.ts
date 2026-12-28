@@ -22,6 +22,7 @@ export const COVERED: Readonly<Record<string, Cover>> = {
   "multi-select-field:1": { e2e: "Escape and Tab close the multi-choice list" },
   "field-rules:0": { e2e: "Enter submits a form with rules and focuses the first wrong field" },
   "banner:0": { e2e: "Enter dismisses" },
+  "shown-once-link:0": { e2e: "Tab selects the value, then Enter and Space copy it" },
   "chart:0": { e2e: "Enter and Space toggle a legend button" },
   "action-buttons:0": { vitest: "tests/actionButtons.test.ts" },
   "action-buttons:1": { vitest: "tests/actionButtons.test.ts" },
