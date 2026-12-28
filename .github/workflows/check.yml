@@ -56,9 +56,13 @@ jobs:
           BASE: ${{ inputs.base }}
         run: git -c user.name=gate -c user.email=gate@localhost merge --no-edit "origin/$BASE"
       # The README masthead is generated from dossier.yaml; drift fails here, also on a docs-only change.
-      - uses: evocaslab/dossier@862b649525e87a2fe2a96c5c68a995b31f461c16 # v0.7.0
+      - uses: evocaslab/dossier@019d5f4f6b23641d29b4f9daafc6d702f7a486a6 # v0.8.2
         with:
           mode: masthead-check
+      # So is the README install block (`dossier readme --write` after a version bump).
+      - uses: evocaslab/dossier@019d5f4f6b23641d29b4f9daafc6d702f7a486a6 # v0.8.2
+        with:
+          check: readme-current
       - id: scope
         # Docs-only diff (only *.md and docs/**): the jobs below are skipped and `gate` still reports success.
         env:

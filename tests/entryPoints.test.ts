@@ -91,6 +91,8 @@ const ENTRIES: Entry[] = [
   { name: "map", file: "src/map/index.ts", packages: ["vue", "leaflet"], forbidden: ["src/static/", "src/index.ts", "src/chart/"] },
   // The page templates for an app without Vuetify or vue-router.
   { name: "pages", file: "src/pages/index.ts", packages: ["vue"], forbidden: ["src/index.ts", "src/chart/", "src/dialogs/", "src/static/ui."] },
+  // The look rules run in the consumer's ESLint: plain JavaScript that pulls nothing.
+  { name: "lint", file: "src/lint/index.js", packages: [], forbidden: ["src/Ui", "src/static/", "src/index.ts", "src/chart/"] },
   // Leaflet is an optional peer: the root entry imports neither it nor the map files.
   { name: "root", file: "src/index.ts", packages: ["vue", "vue-router", "vuetify"], forbidden: ["src/static/ui.", "src/static/chart", "src/static/language-picker", "src/static/site.css", "src/map/", "src/UiMap", "src/UiPointPicker"] },
 ];

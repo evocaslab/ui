@@ -285,6 +285,50 @@ console.log(`plain elements on ${page.url()}: ${String(problems.length)}`, probl
 A case that is meant to be so gets `data-ui-plain="why"` on the element or a box around it; an empty reason does not
 count.
 
+## Check an app's own styles
+
+`@evocaslab/ui/lint` finds raw colours, own spacing, columns that cannot shrink and other repeated faults in the app's
+files and repairs those with one right answer: [look-lint.md](look-lint.md).
+
+## Walk every page
+
+`walkPages` opens the app's pages in every width (360, 768, 1280), theme, language and amount of rows (none, one, many)
+and returns what looks wrong, one entry per place. The app says how to answer its requests and where it keeps the
+language:
+
+```ts
+import { walkLines, walkPages } from "@evocaslab/ui/testing/page-walk";
+
+test("every page looks right", async ({ context }) => {
+  const findings = await walkPages(context, {
+    pages: ["/tasks", { path: "/settings", rows: ["many"] }],
+    setUp: async (page, { language, rows }) => {
+      await page.addInitScript((code) => localStorage.setItem("locale", code), language);
+      await page.route("**/api/tasks", (route) => route.fulfill({ json: tasks(rows) }));
+    },
+    ready: (page) => page.getByRole("heading", { level: 1 }).waitFor(),
+  });
+  expect(walkLines(findings)).toEqual([]);
+});
+```
+
+| Kind | Named when |
+| --- | --- |
+| `low-contrast` | letters are too close to a colour under them (4.5:1, large text 3:1), in either theme |
+| `side-scroll` | the page is wider than the screen; the entry names the box that sticks out |
+| `cut` | text or a control is cut by a box, sticks out of its card, or ends in dots with the full text nowhere |
+| `double-scroll` | a large box has its own scroll bar in a page or box that scrolls too |
+| `covered` | a fixed or sticky bar or message lies on content that no scrolling brings out |
+| `overlap` | two texts of one layer lie on each other |
+| `small-target` | a control is too small for a finger (below 1024 px, where the walk switches touch on) |
+| `jump` | the page moves while it loads |
+| `hidden-focus` | a control looks the same with the keyboard focus on it |
+| `not-switched` | the page did not take the asked theme |
+
+Fill `rows: "many"` with the longest real texts (Ukrainian ones too): short sample rows hide most cuts. What is meant to
+be so goes into `allow` with a kind, a selector and a reason; an empty reason throws. An app whose theme does not
+follow the system passes `setTheme`.
+
 ## Under Vuetify: one import
 
 A Vuetify app imports one file and drops its own `--ui-field-*`, `--ui-shell-*` and similar mappings:

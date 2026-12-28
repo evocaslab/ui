@@ -2954,6 +2954,57 @@ Accessibility:
 - The question is a labelled dialog; the safe answer comes first and is focused.
 - beforeunload and a route change are blocked only while the form is dirty.
 
+## UiShownOnceLink
+
+A link or code the server gives only once: a read-only field, a copy button and the note that says what it opens and until when.
+
+### UiShownOnceLink
+
+A secret link or code the server gives only once (an invitation, a password reset): a read-only field named by `label` that selects itself on focus, a copy button, and `note` (what it opens, until when, that it is shown only now), read with the field. A refused clipboard is said next to the button, and the selected field can still be copied by hand. All words come from the app. The component keeps nothing: drop `value` when the dialog closes. `copyText` shows words next to the copy icon.
+
+Use instead of: a text field and a copy button assembled in the app for a link shown once.
+
+Usage: `<UiShownOnceLink>` (demo page: [UiShownOnceLink](examples.md#uishownoncelink)).
+
+**Why**
+
+Invitation and reset links are given by the server only once; each app assembles a field, a copy button and a warning differently, and a missed warning or a silent clipboard refusal loses the link.
+
+Use it as the last step of an invite or reset dialog. Do not use it for a value the user can read again later: a
+`UiCopyButton` next to the value is enough there.
+
+Requirements (each proved by a test):
+
+- R1: Shows the value in a read-only field named by the label, with the note as its description, selected on focus. (`tests/shownOnceLink.test.ts`)
+- R2: Copies the value, says the result, and reports a refused clipboard next to the button. (`tests/shownOnceLink.test.ts`)
+
+Accessibility: Read-only text field with a description, and a button with a polite live status; keyboard: Tab reaches the field (its text is selected), then the copy button; Enter or Space copies.
+
+Static twin: ``.
+
+Rejected alternatives:
+
+- a copy button alone: a refused clipboard leaves nothing to copy by hand and no place for the warning
+- its own dialog: the invite dialog already exists and shows this as its second step
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `value` | `string` |  | yes |
+| `label` | `string` |  | yes |
+| `note` | `string` |  | yes |
+| `copy-text` | `string \| undefined` |  |  |
+
+Events: `copied`, `failed`
+
+Keyboard:
+
+- Tab reaches the field, which selects its whole value, then the copy button; Enter or Space copies.
+
+Accessibility:
+
+- The field is named by label and described by note; the copy button is named "Copy <label>" and a polite status says the result.
+- A refused clipboard is written next to the button; the value can still be copied from the selected field.
+
 ## UiCredentialList
 
 A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options.

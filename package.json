@@ -56,6 +56,14 @@
       "types": "./src/testing/plainElements.d.ts",
       "default": "./src/testing/plainElements.js"
     },
+    "./lint": {
+      "types": "./src/lint/index.d.ts",
+      "default": "./src/lint/index.js"
+    },
+    "./testing/page-walk": {
+      "types": "./src/testing/pageWalk.d.ts",
+      "default": "./src/testing/pageWalk.js"
+    },
     "./chart/core": {
       "types": "./src/chart/core.ts",
       "default": "./src/chart/core.ts"
@@ -115,6 +123,7 @@
     "docs/examples.md",
     "docs/usage.md",
     "docs/form-rules.md",
+    "docs/look-lint.md",
     "docs/ux-checklist.md",
     "docs/stale-page.md",
     "skills",
