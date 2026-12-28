@@ -72,6 +72,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   server when its lazy files are gone, once per page and not while offline (`docs/stale-page.md`).
 - `UiUpdatePrompt`: optional `dismissible` prop shows a "Later" button (`laterLabel` prop or shell text `updateLater`)
   that emits `dismiss`; off by default, so existing behaviour is unchanged.
+- `@evocaslab/ui/lint`: ESLint rules for an app's own `.vue` and `.css` files (colours, spacing, corners, columns that
+  cannot shrink, phone width, faint text, focus ring, app-wide styles, own buttons, `autofocus`), with repairs where one
+  answer is right. Old findings are counted and may only go down (`docs/look-lint.md`).
 
 ### Fixed
 

@@ -285,6 +285,11 @@ console.log(`plain elements on ${page.url()}: ${String(problems.length)}`, probl
 A case that is meant to be so gets `data-ui-plain="why"` on the element or a box around it; an empty reason does not
 count.
 
+## Check an app's own styles
+
+`@evocaslab/ui/lint` finds raw colours, own spacing, columns that cannot shrink and other repeated faults in the app's
+files and repairs those with one right answer: [look-lint.md](look-lint.md).
+
 ## Under Vuetify: one import
 
 A Vuetify app imports one file and drops its own `--ui-field-*`, `--ui-shell-*` and similar mappings:

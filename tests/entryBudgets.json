@@ -25,6 +25,7 @@
   "static/prefs.css": 3600,
   "chart": 85400,
   "map": 72000,
+  "lint": 36000,
   "pages": 172000,
   "root": 1927500
 }
