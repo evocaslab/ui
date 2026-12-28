@@ -39,6 +39,8 @@ export interface UiFieldRules {
   error: ComputedRef<string | undefined>;
   /** Whether to mark the field: a rule that returns `false` marks it without a message. */
   invalid: ComputedRef<boolean>;
+  /** Whether the rules ran for the current value and all passed (never true without rules or before a run). */
+  passed: ComputedRef<boolean>;
   /** Run the rules and show the result; resolves, for the current value, to the outside messages, else the failures. */
   validate: () => Promise<string[]>;
   /** Forget the messages, as on a fresh form. */
@@ -114,13 +116,14 @@ function joinForm(form: FormContext, item: FormItem, report: { changed: () => un
 function ruleRuns<T>(
   value: MaybeRefOrGetter<T>,
   rules: MaybeRefOrGetter<readonly UiFieldRule<T>[] | undefined>,
-  show: (failures: string[], silent: boolean) => string[],
+  hooks: { show: (failures: string[], silent: boolean) => string[]; onChange?: () => void },
 ) {
   let changes = 0;
   watch(
     () => toValue(value),
     () => {
       changes += 1;
+      hooks.onChange?.();
     },
     { deep: true, flush: "sync" },
   );
@@ -132,7 +135,7 @@ function ruleRuns<T>(
     const found = await firstFailure(toValue(rules) ?? [], toValue(value));
     if (mine !== run) return latest ?? check(true);
     if (asked !== changes) return check(silent);
-    return show(found, silent);
+    return hooks.show(found, silent);
   }
 
   function check(silent: boolean): Promise<string[]> {
@@ -157,6 +160,7 @@ function ruleState<T>(
   /** `null` until the rules ran; a silent run (on mount) keeps the messages hidden. */
   const failures = shallowRef<string[]>([]);
   const pristine = ref(true);
+  const verified = ref(false);
 
   const outside = computed(state.external);
   sayLateErrors(state.id, () => outside.value);
@@ -170,18 +174,22 @@ function ruleState<T>(
   const messages = computed(() => (outside.value.length > 0 ? [...outside.value] : shown.value.filter((message) => message !== "")));
   const error = computed(() => messages.value[0]);
   const invalid = computed(() => outside.value.length > 0 || shown.value.length > 0);
+  const passed = computed(() => verified.value && outside.value.length === 0);
 
-  const runs = ruleRuns(value, rules, (found, silent) => {
+  const show = (found: string[], silent: boolean): string[] => {
     failures.value = found;
     pristine.value = silent;
+    verified.value = !silent && (toValue(rules) ?? []).length > 0 && found.length === 0;
     // The outside messages count, as on a Vuetify input: a form must not pass while one shows.
     return outside.value.length > 0 ? [...outside.value] : found;
-  });
+  };
+  const runs = ruleRuns(value, rules, { show, onChange: () => { verified.value = false; } });
 
   function forget(): void {
     runs.forget();
     pristine.value = true;
     failures.value = [];
+    verified.value = false;
   }
 
   async function checkRules(): Promise<string[]> {
@@ -189,7 +197,7 @@ function ruleState<T>(
     return [...state.blocking(), ...failures.value];
   }
 
-  return { isValid, messages, error, invalid, check: runs.check, checkRules, forget };
+  return { isValid, messages, error, invalid, passed, check: runs.check, checkRules, forget };
 }
 
 export interface UiFieldState {
@@ -303,7 +311,7 @@ export function useFieldRules<T>(
     id, lazy: () => when.value.lazy,
     external: () => options.external?.() ?? [], blocking: () => options.blocking?.() ?? [],
   });
-  const { isValid, messages, error, invalid, check } = state;
+  const { isValid, messages, error, invalid, passed, check } = state;
   const { validate, attempt, reset, resetValidation, onFocusout } = ruleTriggers(value, when, { ...state, empty: () => options.reset?.() });
   const update = (): void => form?.update(id, isValid.value, messages.value);
   if (form !== null) joinForm(form, { id, validate, validateRules: attempt, reset, resetValidation }, { changed: () => [isValid.value, messages.value], update });
@@ -312,5 +320,5 @@ export function useFieldRules<T>(
     update();
   });
 
-  return { messages, error, invalid, validate, resetValidation, onFocusout };
+  return { messages, error, invalid, passed, validate, resetValidation, onFocusout };
 }

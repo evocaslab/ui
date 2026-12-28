@@ -27,11 +27,11 @@ import { usePageText } from "./pageText";
  * one next step (an empty page offers its main `action`, an error a retry). Loading reuses the list skeleton in the
  * shape of `skeleton`; each state has a slot of the same name to replace it. Not exported.
  */
-const props = defineProps<{ status: PageDetailStatus; error?: string | undefined; name?: string | undefined; action?: PageAction | undefined; skeleton?: PageSkeleton | undefined }>();
+const props = defineProps<{ status: PageDetailStatus; error?: string | undefined; name?: string | undefined; emptyText?: string | undefined; action?: PageAction | undefined; skeleton?: PageSkeleton | undefined }>();
 const emit = defineEmits<{ retry: []; navigate: [crumb: PageCrumb]; action: [] }>();
 const text = usePageText();
 const resolve = useUiIcons();
-const empty = computed(() => (props.name === undefined ? text.empty : fmt(text.emptyNamed, { name: props.name })));
+const empty = computed(() => props.emptyText ?? (props.name === undefined ? text.empty : fmt(text.emptyNamed, { name: props.name })));
 const gone = computed(() => (props.name === undefined ? text.gone : fmt(text.goneNamed, { name: props.name })));
 
 const ICONS: Partial<Record<PageDetailStatus, UiIconName>> = { empty: "empty", error: "error", forbidden: "security", gone: "search" };

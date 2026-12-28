@@ -6,12 +6,106 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Changed
+
+- A busy `UiActionButton` is never `disabled` now, also without the focus or when `disabled` is set too. It keeps the
+  focus, is `aria-busy` and `aria-disabled`, ignores presses and is no longer faded. The Save button of `UiPageForm`
+  too. __Migration__: a test or style that looks for `disabled` on a busy button looks for `aria-busy`.
+- Fields with `rules`: tabbing through a field that nobody changed shows no error, also with `validate-on="blur"`; a
+  change, `validate()` or a submit does. __Migration__: a test that only focuses and leaves an empty field types and
+  clears it first, or submits; an app that wants the old way calls the field's `validate()` on `focusout`.
+- A field with `required` shows "(required)" beside its label (shell text `fieldRequired`, `""` shows none). It is drawn
+  by CSS, so the label's text and accessible name are unchanged. __Migration__: add `required` to fields that only a rule
+  makes required, drop an asterisk of your own from the label, and add `fieldRequired` to a complete `ShellText` of your
+  own.
+
+### Fixed
+
+- Primary buttons, the confirm answer of `UiNativeConfirmDialog` and the "next page" link: under the pointer the fill
+  moves away from its text, so the contrast grows with any primary. It used to move toward the text: 3.7:1 in the light
+  theme. `--ui-primary-hover` sets the hover fill of the buttons and the link yourself.
+- `UiActionButton` and `UiIconButton`: a screen reader hears that the work runs ("Save: Working…").
+- `UiPageForm`: a submit with natively `required` fields shows every field's own message and focuses the first wrong
+  one; the browser's bubble used to stop it at one field.
+
+## [0.84.0] - 2026-12-28
+
 ### Added
 
+- `@evocaslab/ui/report`: an entry without Vuetify or vue-router for a read-only report page (About panel, data
+  table, summary chips, stale notice, theme switch and `useTheme`).
+- `UiSummaryChips` takes `v-model:selected` for several active filters at once.
+- `UiStaleTabNotice` takes `:refreshable="false"` for a page that a reload cannot bring up to date.
+- `emptyText` on `UiPageList`, `UiListView` and `UiListState`: the empty state says the page's own sentence and keeps
+  its layout and its add button, so an app no longer replaces the whole `empty` slot to change the words.
+- `queryStatus(pending, failed, empty)` in `@evocaslab/ui/pages`: the status of a page that loads by one query.
+- `UiTextRow`: a row of text with its buttons; the buttons move under the text on a narrow screen or with a long
+  translation instead of squeezing it.
+- `UiShownOnceLink`: a link or code the server gives only once (an invitation, a password reset) as a read-only field
+  that selects itself, a copy button and a note; a refused clipboard is said next to the button.
+- `walkPages` (`@evocaslab/ui/testing/page-walk`): opens an app's pages in a Playwright test in every width, theme,
+  language and amount of rows and names what looks wrong: weak contrast, sideways scroll, cut text or controls, a scroll
+  bar inside a scrolling page, content under a bar, texts on each other, small touch targets, jumps while loading and
+  keyboard focus that does not show (`docs/usage.md`, "Walk every page").
+- `@evocaslab/ui/lint`: ESLint rules for an app's own `.vue` and `.css` files (colours, spacing, corners, columns that
+  cannot shrink, phone width, faint text, focus ring, app-wide styles, own buttons, `autofocus`), with repairs where one
+  answer is right. Old findings are counted and may only go down (`docs/look-lint.md`).
 - `UiSelectField`: a value that no option has shows as "No longer available" (prop `missingLabel`, text `selectMissing`)
   instead of a blank field; the value stays, and a `required` field still asks for another choice.
 - `UiQuantityField`: a screen reader hears which field − and + belong to ("Increase Flour (g)"); `aria-label` is unchanged.
 - `UiIconButton`: `busy` shows a spinner and ignores presses; the button keeps its name and the focus.
+
+### Changed
+
+- `UiActionButton` and the "Choose files" button of `UiFileInput`: a button that has the focus when its work starts stays
+  focused. It is `aria-disabled` and ignores presses, and is no longer `disabled`; without the focus it is `disabled` as
+  before. A test that focuses the button first (`userEvent.click` does) now checks `aria-busy` or `aria-disabled`.
+- Filled fields: a label too long for its box wraps and the box grows; it used to be cut with an ellipsis, so at 200 %
+  text on a phone its words were lost. Filled `UiMultiSelectField`: the chips sit below the small label, not against it.
+- `UiFileInput` and `formatBytes`: sizes follow the page's language (`<html lang>`): "1,5 кБ" in Ukrainian. English is
+  unchanged.
+
+### Fixed
+
+- `UiListState` and an info or success `UiBanner` added with its text: a screen reader hears them. The text goes through
+  one live region that is in the page first; many readers skip a region that arrives already filled.
+- Field errors from the app (`error`, `errors`) that arrive while the user is still in the field are said after a short
+  pause; they used to be silent until the field was left and entered again.
+- `.ui-field-row`: the button beside a field grows with large text, as the field does.
+- `UiFileInput`: a screen reader hears when an upload is done (text `fileUploaded`).
+- `UiSelectField` with `readonly`: Escape and shortcuts work again; only the keys that open or change the list are blocked.
+
+## [0.83.1] - 2026-12-27
+
+### Fixed
+
+- Static layer: `static/manifest.json` now lists `theme-init.js`, so a consumer that vendors the first-paint script can
+  check its copy like the other static files.
+
+## [0.83.0] - 2026-12-27
+
+### Added
+
+- `UiAboutDialog` passes a `logo` slot on to its panel, so an app can show an inline, animated mark without placing
+  `UiAboutPanel` in its own dialog. Without the slot the `logoSrc` image shows as before.
+- `UiTextField`: `variant="filled"` now animates its floating label smoothly (`--ui-motion-quick`, disabled under
+  `prefers-reduced-motion: reduce`); new `checked`, `checkRules` (opt-in, default `false`), and `checkedText` props
+  show a check mark (with screen-reader text) only for an explicit server answer or an opted-in `rules` validator that
+  ran and passed on a non-empty value, never for non-empty text, and clear when the value changes.
+- Static layer: colour presets for `<ui-appearance>`. The opt-in `static/appearance-presets.js` adds a `ui-preset`
+  control; the choice is the same one `UiThemePanel` reads and `theme-init.js` paints before the first paint. With the
+  control present, Reset forgets the presets too. Pages that do not load the file are unchanged.
+
+### Fixed
+
+- `UiAppShell`: the signed-out frame (`bare`) no longer keeps the 68 px icon column on a tablet-wide window (600 to
+  1023 px, also a phone's "Desktop site"), or on a desktop where the menu was left compact. The page, such as a
+  sign-in form, was squeezed into that column and could not be seen.
+
+## [0.82.0] - 2026-12-27
+
+### Added
+
 - Static layer (no framework): `static/prefs.js` and `static/prefs.css`, display preferences for generated pages that
   work from a file: clock (24 h by default), density and motion stored under `ui.display.v1`, `<time datetime>` shown
   day-month-year in Europe/Kyiv (`data-time-zone` on `<html>` changes it), and a `<ui-display>` popover that also holds
@@ -21,40 +115,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiUpdatePrompt`: optional `dismissible` prop shows a "Later" button (`laterLabel` prop or shell text `updateLater`)
   that emits `dismiss`; off by default, so existing behaviour is unchanged.
 
-### Changed
-
-- `UiActionButton`: a busy button is never `disabled`, with the focus or without it, also when `disabled` is set too. It
-  keeps the focus, is `aria-busy` and `aria-disabled`, ignores presses and is no longer faded. The Save button of
-  `UiPageForm` too. __Migration__: a test or style that looks for `disabled` on a busy button looks for `aria-busy`.
-- The "Choose files" button of `UiFileInput`: when it has the focus as its work starts it stays focused, `aria-disabled`
-  and deaf to presses; without the focus it is `disabled` as before.
-- Fields with `rules`: tabbing through a field that nobody changed shows no error, also with `validate-on="blur"`; a
-  change, `validate()` or a submit does. __Migration__: a test that only focuses and leaves an empty field types and
-  clears it first, or submits; an app that wants the old way calls the field's `validate()` on `focusout`.
-- A field with `required` shows "(required)" beside its label (shell text `fieldRequired`, `""` shows none). It is drawn
-  by CSS, so the label's text and accessible name are unchanged. __Migration__: add `required` to fields that only a rule
-  makes required, drop an asterisk of your own from the label, and add `fieldRequired` to a complete `ShellText` of your
-  own.
-- Filled fields: a label too long for its box wraps and the box grows; it used to be cut with an ellipsis, so at 200 %
-  text on a phone its words were lost. Filled `UiMultiSelectField`: the chips sit below the small label, not against it.
-- `UiFileInput` and `formatBytes`: sizes follow the page's language (`<html lang>`): "1,5 кБ" in Ukrainian. English is
-  unchanged.
-
 ### Fixed
 
-- Primary buttons, the confirm answer of `UiNativeConfirmDialog` and the "next page" link: under the pointer the fill moves
-  away from its text, so the contrast grows with any primary. It used to move toward the text: 3.7:1 in the light theme.
-  `--ui-primary-hover` sets the hover fill of the buttons and the link yourself.
-- `UiActionButton` and `UiIconButton`: a screen reader hears that the work runs ("Save: Working…").
-- `UiPageForm`: a submit with natively `required` fields shows every field's own message and focuses the first wrong one;
-  the browser's bubble used to stop it at one field.
-- `UiListState` and an info or success `UiBanner` added with its text: a screen reader hears them. The text goes through
-  one live region that is in the page first; many readers skip a region that arrives already filled.
-- Field errors from the app (`error`, `errors`) that arrive while the user is still in the field are said after a short
-  pause; they used to be silent until the field was left and entered again.
-- `.ui-field-row`: the button beside a field grows with large text, as the field does.
-- `UiFileInput`: a screen reader hears when an upload is done (text `fileUploaded`).
-- `UiSelectField` with `readonly`: Escape and shortcuts work again; only the keys that open or change the list are blocked.
+- `UiAuthCard` (sign-in, invitation, reset): on a phone the main button is as wide as the fields and 44 px high, without
+  the keyboard hint; it used to drop under the hint and stick out to the left. On a wide screen it ends with the fields.
 - `UiActionButton`: keyboard focus is on the button again when its work ends; it used to fall to the top of the page. A
   long label wraps inside the button instead of running past a narrow screen (`static/site.css` too).
 - `UiSelectField`: with an `id` of the app's own, the field had no label (a press on the label did nothing and a screen

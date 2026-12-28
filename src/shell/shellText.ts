@@ -349,6 +349,7 @@ export interface ShellText {
   fieldClear: string;
   /** The visible mark beside the label of a required field; `""` shows none. */
   fieldRequired: string;
+  fieldChecked: string;
   fieldCount: string;
   fieldCountOf: string;
   comboboxEmpty: string;
@@ -742,6 +743,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   credMethodIsSetUp: "Set up",
   fieldClear: "Clear {n}",
   fieldRequired: "required",
+  fieldChecked: "Checked",
   fieldCount: "{n} characters",
   fieldCountOf: "{n} of {max} characters",
   comboboxEmpty: "No matches.",

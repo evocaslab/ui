@@ -12,3 +12,5 @@ export type { PageConfig, PageText } from "./pageText";
 export { PAGE_TEXT_UK } from "./pageTextUk";
 // Its `working` text is what a screen reader hears from a busy `UiActionButton`.
 export { uiShellConfigKey } from "../shell/shellConfig";
+export { default as UiTextRow } from "../UiTextRow.vue";
+export { queryStatus } from "./queryStatus";

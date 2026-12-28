@@ -73,6 +73,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
         r"^src/testing/plainElements|^src/static/(tokens|parts|pages|site)\.css$|^demo/static-(home|reading)",
         ("plain-elements",),
     ),
+    (r"^src/testing/pageWalk", ("page-walk",)),
     (
         r"^src/(lists/|UiList|UiDataTable|UiFiltersPanel|UiSavedViewsMenu|UiManageViewsDialog|UiColumnsMenu|UiViewMenu)",
         (

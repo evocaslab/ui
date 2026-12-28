@@ -200,3 +200,15 @@ describe("look variables", () => {
     expect(css).toContain(".ui-material");
   });
 });
+
+describe("UiSummaryChips with several filters", () => {
+  it("toggles each chip on its own through update:selected", async () => {
+    const items = [{ key: "a", label: "A" }, { key: "b", label: "B" }];
+    const wrapper = mount(UiSummaryChips, { items, selected: ["a"] });
+    const buttons = wrapper.findAll("button");
+    expect(buttons.map((b) => b.attributes("aria-pressed"))).toEqual(["true", "false"]);
+    await buttons[1]?.trigger("click");
+    await buttons[0]?.trigger("click");
+    expect(wrapper.emitted("update:selected")).toEqual([[["a", "b"]], [[]]]);
+  });
+});

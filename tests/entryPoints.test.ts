@@ -81,6 +81,7 @@ const ENTRIES: Entry[] = [
   { name: "static/layout.css", file: "src/static/layout.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "static/code.css", file: "src/static/code.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "static/appearance.js", file: "src/static/appearance.js", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
+  { name: "static/appearance-presets.js", file: "src/static/appearance-presets.js", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "static/diagram.js", file: "src/static/diagram.js", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "static/diagram.css", file: "src/static/diagram.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "static/appearance.css", file: "src/static/appearance.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
@@ -90,6 +91,8 @@ const ENTRIES: Entry[] = [
   { name: "map", file: "src/map/index.ts", packages: ["vue", "leaflet"], forbidden: ["src/static/", "src/index.ts", "src/chart/"] },
   // The page templates for an app without Vuetify or vue-router.
   { name: "pages", file: "src/pages/index.ts", packages: ["vue"], forbidden: ["src/index.ts", "src/chart/", "src/dialogs/", "src/static/ui."] },
+  // The look rules run in the consumer's ESLint: plain JavaScript that pulls nothing.
+  { name: "lint", file: "src/lint/index.js", packages: [], forbidden: ["src/Ui", "src/static/", "src/index.ts", "src/chart/"] },
   // Leaflet is an optional peer: the root entry imports neither it nor the map files.
   { name: "root", file: "src/index.ts", packages: ["vue", "vue-router", "vuetify"], forbidden: ["src/static/ui.", "src/static/chart", "src/static/language-picker", "src/static/site.css", "src/map/", "src/UiMap", "src/UiPointPicker"] },
 ];

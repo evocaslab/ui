@@ -17,7 +17,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiAppShell, UiNavFooter](#uiappshell-uinavfooter) | One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens. | `UiAppShell`, `UiNavFooter` |
 | [UiTabBar](#uitabbar) | The bottom tab bar of a phone app: links with the current one marked, an optional raised centre action with its own name, 44 px targets and safe-area padding. UiAppShell shows it in its tabbar slot below its breakpoint. | `UiTabBar` |
 | [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle`, `PAGE_TEXT_UK` |
-| [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard) | Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageReading`, `UiPageBlock`, `UiPageSettings`, `UiSettingsCard` |
+| [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow](#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard-uitextrow) | Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them, UiTextRow a sentence with its buttons that never squeeze it. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageReading`, `UiPageBlock`, `UiPageSettings`, `UiSettingsCard`, `UiTextRow` |
 | [UiThemeSwitch, useTheme](#uithemeswitch-usetheme) | Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script. | `UiThemeSwitch`, `useTheme`, `themeInitScript` |
 | [UiAppearancePanel](#uiappearancepanel) | The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts. | `UiAppearancePanel` |
 | [UiThemePanel](#uithemepanel) | The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage. | `UiThemePanel` |
@@ -48,6 +48,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [DiscardDialog, useUnsavedGuard](#discarddialog-useunsavedguard) | Ask before a dialog form with unsaved edits is closed; also guards tab close and route changes. | `DiscardDialog`, `useUnsavedGuard` |
 | [useFormDraft, clearFormDrafts](#useformdraft-clearformdrafts) | Keep a form's draft in sessionStorage so a reload does not lose typed work; read back as untrusted data (bad JSON or shape is ignored), cleared when the form closes and on sign-out. | `useFormDraft` |
 | [useFormGuard, unsavedLeaveKey](#useformguard-unsavedleavekey) | The same guard for a form that is a page: leaving the page or the tab asks first, the typed values are kept as a draft, and any router plugs in. | `useFormGuard`, `unsavedLeaveKey` |
+| [UiShownOnceLink](#uishownoncelink) | A link or code the server gives only once: a read-only field, a copy button and the note that says what it opens and until when. | `UiShownOnceLink` |
 | [UiCredentialList](#uicredentiallist) | A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options. | `UiCredentialList`, `UiPasskeyEnrolButton`, `UiPasskeySignInButton`, `UiPasskeyReason`, `UiStepUpDialog`, `UiReadinessNotice` |
 | [UiSecondFactorBanner, UiSignInMethodSwitch](#uisecondfactorbanner-uisigninmethodswitch) | The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form. | `UiSecondFactorBanner`, `UiSignInMethodSwitch` |
 | [UiRecoveryCodes](#uirecoverycodes) | One-time recovery codes with Copy and Download, so the user can keep them before leaving the screen. | `UiRecoveryCodes` |
@@ -685,11 +686,11 @@ usePageTitle(title, { suffix: "Demo app" });
 </template>
 ```
 
-## UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard
+## UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow
 
-Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
+Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them, UiTextRow a sentence with its buttons that never squeeze it. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
 
-Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageReading`, `UiPageBlock`, `UiPageSettings`, `UiSettingsCard`
+Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageReading`, `UiPageBlock`, `UiPageSettings`, `UiSettingsCard`, `UiTextRow`
 
 Keyboard:
 
@@ -1221,6 +1222,30 @@ const reloaded = ref(false);
       <p>backup@example.com</p>
     </UiSettingsCard>
   </div>
+</template>
+```
+
+`demo/examples/TextRowExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiTextRow } from "@evocaslab/ui";
+
+const said = ref("");
+</script>
+
+<template>
+  <!-- On a narrow screen the buttons move under the text. -->
+  <UiTextRow>
+    A helper was invited to the workshop and has not answered yet.
+    <template #actions>
+      <button type="button" class="ui-btn" @click="said = 'Invitation sent again'">Send again</button>
+      <button type="button" class="ui-btn" @click="said = 'Invitation withdrawn'">Withdraw</button>
+    </template>
+  </UiTextRow>
+  <p role="status">{{ said }}</p>
 </template>
 ```
 
@@ -2125,7 +2150,9 @@ Accessibility:
 - The hint and the error are linked with aria-describedby; an error sets aria-invalid and is written as text, not only a colour.
 - The reveal button is a <button type="button"> of at least 44 px whose name changes (Show / Hide the password); the value hides again on Enter and on submit; paste is never blocked.
 - counter is read with the field (aria-describedby), not announced on each key; the class ui-reserve-errors on a form keeps a line free so a message never moves the control below.
-- Customize: props (label, kind, icon, hint, error, counter, clearable, autoGrow, maxRows), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, and texts through uiShellConfigKey (showPassword, hidePassword).
+- Customize: props (label, kind, icon, hint, error, checked, checkRules, checkedText, counter, clearable, autoGrow, maxRows), the end slot, any input attribute (name, required, autocomplete, inputmode, type), CSS variables --ui-field-height, --ui-field-radius, --ui-field-error, --ui-field-ok, and texts through uiShellConfigKey (showPassword, hidePassword, fieldChecked).
+- checked shows a check mark only for an explicit server answer (the parent sets checked to false when the value changes and to true when the answer for the current value arrives); checkRules (default false) opts in for a rules validator that ran on a non-empty value. Never show it just because a field is not empty, and do not use it on ordinary fields without a real check, such as free-text names or notes.
+- With variant="filled", the label floats smoothly and stops animating under prefers-reduced-motion: reduce.
 - kind sets the defaults: username, email, password, code (numeric, one-time-code), search, tel, url, text (no icon); pass autocomplete="new-password" when the user creates a password.
 
 `demo/examples/FormFieldsExample.vue`
@@ -2184,11 +2211,24 @@ const createdErrors = computed(() => [...(created.value.length < 12 ? ["Use at l
 
 ```vue
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 
 import { UiTextField } from "@evocaslab/ui";
 
 const title = ref("Weekly report");
+const handle = ref("alex-team");
+const handleChecked = ref(true);
+let handleTimer: ReturnType<typeof setTimeout> | undefined;
+function onHandleInput(value: string): void {
+  handleChecked.value = false;
+  clearTimeout(handleTimer);
+  if (value.length >= 3) {
+    handleTimer = setTimeout(() => {
+      if (handle.value === value) handleChecked.value = true;
+    }, 300);
+  }
+}
+onBeforeUnmount(() => clearTimeout(handleTimer));
 const notes = ref("The second line shows that the field grows with its text.\nSo does a third.");
 const reference = ref("");
 const referenceError = computed(() => (reference.value.length > 0 && reference.value.length < 3 ? "Use at least 3 characters." : undefined));
@@ -2197,6 +2237,7 @@ const referenceError = computed(() => (reference.value.length > 0 && reference.v
 <template>
   <form class="ui-reserve-errors" style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent>
     <UiTextField v-model="title" label="Title" maxlength="60" counter clearable />
+    <UiTextField v-model="handle" label="Handle (checked by server)" kind="username" :checked="handleChecked" checked-text="Available" hint="Edit to see the check mark clear and return after a check." @update:model-value="onHandleInput" />
     <UiTextField v-model="notes" label="Notes" multiline auto-grow :max-rows="8" :rows="2" icon="none" clearable />
     <UiTextField v-model="reference" label="Reference" :error="referenceError" />
     <button type="button" class="ui-btn">A button that must not move when the message appears</button>
@@ -3293,6 +3334,43 @@ function leave(): void {
   <button type="button" @click="leave">Simulate a route change</button>
   <p>{{ left ? "Left the page." : "Still here." }}</p>
   <DiscardDialog :guard="guard" />
+</template>
+```
+
+## UiShownOnceLink
+
+A link or code the server gives only once: a read-only field, a copy button and the note that says what it opens and until when.
+
+Exports: `UiShownOnceLink`
+
+Keyboard:
+
+- Tab reaches the field, which selects its whole value, then the copy button; Enter or Space copies.
+
+Accessibility:
+
+- The field is named by label and described by note; the copy button is named "Copy <label>" and a polite status says the result.
+- A refused clipboard is written next to the button; the value can still be copied from the selected field.
+
+`demo/examples/ShownOnceLinkExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiShownOnceLink } from "@evocaslab/ui";
+</script>
+
+<template>
+  <UiShownOnceLink
+    value="https://app.example.com/invite/9f2c"
+    label="Invitation link"
+    note="Shown only now. Anyone who has it can join, once, until 3 January."
+  />
+  <UiShownOnceLink
+    value="https://app.example.com/reset/41ab"
+    label="Посилання для зміни пароля"
+    note="Показується лише зараз. Хто має це посилання, може один раз змінити пароль для olena@example.com."
+    copy-text="Копіювати"
+  />
 </template>
 ```
 
@@ -8341,6 +8419,21 @@ const wait = (): Promise<void> => new Promise((done) => setTimeout(done, 1200));
       <UiIconButton :icon="TRASH" :name="`Delete ${item}`" tip="Delete" variant="danger" @click="remove(index)" />
     </li>
   </ul>
+</template>
+```
+
+`demo/examples/ActionButtonBusyExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiActionButton } from "@evocaslab/ui";
+</script>
+
+<template>
+  <!-- `busy` for work the button did not start itself, such as a form's submit: spinner, and no second press. -->
+  <p data-demo-state="button-busy">
+    <UiActionButton icon="save" busy>Publishing</UiActionButton>
+  </p>
 </template>
 ```
 

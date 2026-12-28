@@ -1,0 +1,4 @@
+/* The field's end pulls into the box padding; a copy button with words and a failure text needs to wrap inside it. */
+.ui-shown-once .ui-field__box { flex-wrap: wrap; }
+.ui-shown-once .ui-field__input { min-width: 8rem; }
+.ui-shown-once .ui-field__end { flex: 0 1 auto; margin-inline-start: auto; }
