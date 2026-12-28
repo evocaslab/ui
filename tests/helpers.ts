@@ -50,6 +50,11 @@ export function mountAttached(component: object, options: Record<string, unknown
   return wrapper;
 }
 
+/** Change props of a `mountAttached` wrapper: it takes any component, so its own `setProps` knows no prop names. */
+export async function setProps(wrapper: object, props: Record<string, unknown>): Promise<void> {
+  await (wrapper as { setProps: (props: Record<string, unknown>) => Promise<void> }).setProps(props);
+}
+
 /** Unmount everything `mountAttached` mounted (component listeners on `window` go with it) and clear the page. */
 export function cleanup(): void {
   for (const wrapper of mounted.splice(0)) wrapper.unmount();

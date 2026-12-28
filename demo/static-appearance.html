@@ -11,6 +11,7 @@
     <script src="../src/static/theme-init.js"></script>
     <script src="../src/static/ui.js" defer></script>
     <script src="../src/static/appearance.js" defer></script>
+    <script src="../src/static/appearance-presets.js" defer></script>
   </head>
   <body>
     <main>
@@ -29,6 +30,19 @@
           <label><input type="radio" name="ui-contrast" value="strong" />Strong</label>
           <label><input type="radio" name="ui-contrast" value="system" checked />System</label>
         </fieldset>
+        <label
+          >Colours
+          <select name="ui-preset">
+            <option value="" selected>This page</option>
+            <option value="lavender">Lavender</option>
+            <option value="cyber">Cyber</option>
+            <option value="mint">Mint</option>
+            <option value="purple-night">Purple night</option>
+            <option value="midnight">Midnight</option>
+            <option value="matrix">Matrix</option>
+            <option value="crimson">Crimson</option>
+          </select></label
+        >
         <label
           >Font size
           <select name="ui-font-size">

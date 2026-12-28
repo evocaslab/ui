@@ -7,7 +7,7 @@ import { defineComponent, effectScope, h, ref, type Component, type Ref } from "
 import { createMemoryHistory, createRouter } from "vue-router";
 
 import { defineList, UiListState, UiListToolbar, UiListView, useList, useListRefresh, UserFacingError, useSavedViews, type List, type UseListOptions } from "../src";
-import { axeOptions, cleanup, mountAttached } from "./helpers";
+import { axeOptions, cleanup, mountAttached, setProps } from "./helpers";
 
 interface Row {
   id: string;
@@ -36,6 +36,19 @@ const definition = defineList<Row>({
 
 const Toolbar: Component = UiListToolbar;
 const View: Component = UiListView;
+
+describe("UiListState focus", () => {
+  it("moves the focus from Try again to the skeleton, then to the rows", async () => {
+    const w = mountAttached(UiListState, { props: { status: "error" }, slots: { default: "<p>rows</p>" } });
+    w.find<HTMLElement>("button").element.focus();
+    await setProps(w, { status: "loading" });
+    await flushPromises();
+    expect(document.activeElement?.getAttribute("aria-busy")).toBe("true");
+    await setProps(w, { status: "ready" });
+    await flushPromises();
+    expect(document.activeElement?.textContent).toContain("rows");
+  });
+});
 
 interface SetupOptions {
   def?: typeof definition;

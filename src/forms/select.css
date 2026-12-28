@@ -6,6 +6,6 @@
 .ui-select__chevron { position: absolute; inset-inline-end: 0; width: 1.5rem; height: 1.5rem; fill: currentColor; pointer-events: none; }
 /* The filled label stays clear of the chevron, which sits before the end controls: 2 rem more than fields.css keeps
  * for one end control (the help or the end slot), or for two (both). */
-.ui-field--filled.ui-select:not(:has(.ui-field__end)) .ui-field__label { inset-inline-end: 2.75rem; }
-.ui-field--filled.ui-select:has(.ui-field__end) .ui-field__label { inset-inline-end: 5.5rem; }
-.ui-field--filled.ui-select:has(.ui-field__end > :nth-child(2), .ui-field__end ~ .ui-field__end) .ui-field__label { inset-inline-end: 8.25rem; }
+.ui-field--filled.ui-select:not(:has(.ui-field__end)) .ui-field__label { margin-inline-end: 2.75rem; }
+.ui-field--filled.ui-select:has(.ui-field__end) .ui-field__label { margin-inline-end: 5.5rem; }
+.ui-field--filled.ui-select:has(.ui-field__end > :nth-child(2), .ui-field__end ~ .ui-field__end) .ui-field__label { margin-inline-end: 8.25rem; }

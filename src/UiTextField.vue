@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, useAttrs, useId, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onMounted, ref, useAttrs, useId, useTemplateRef, watch } from "vue";
 
 import "./forms/fields.css";
 import { FIELD_KINDS } from "./forms/fieldKinds";
@@ -8,6 +8,7 @@ import { useFieldRules, useFieldState } from "./forms/useFieldRules";
 import type { UiFieldRule } from "./forms/useFieldRules";
 import { fmt } from "./lists/listText";
 import { useShellText } from "./shell/shellText";
+import { ICON_CHECK } from "./theme/icons";
 import UiHelpHint from "./UiHelpHint.vue";
 
 defineOptions({ inheritAttrs: false });
@@ -23,8 +24,8 @@ defineOptions({ inheritAttrs: false });
  * over the kind's defaults. `icon="none"` drops the icon, `icon="<svg path>"` swaps it (24x24 viewBox). The `end` slot
  * adds a control after the input; a decorative icon is hidden from assistive technology.
  * `variant="filled"` is the Material/Vuetify look: a tinted box with a bottom line and the label inside it, small above
- * the value while the field is focused or holds a value (it is still always visible); a long one is cut with an
- * ellipsis before the `end` controls. A host's global `input { … }` or `label { … }` rule restyles the field's own
+ * the value while the field is focused or holds a value (it is still always visible); a long one wraps before the
+ * `end` controls and the box grows with it. A host's global `input { … }` or `label { … }` rule restyles the field's own
  * parts: exclude `.ui-field__input` and `.ui-field__label` there, as for Vuetify's `.v-field__input`.
  * `multiline` renders a `<textarea>` (`rows`, default 3) with the same label, hint and errors; the kind's `type` is dropped.
  * `counter` writes the number of characters under the field ("12 / 64" with a `maxlength`), read with the field, not
@@ -41,6 +42,12 @@ defineOptions({ inheritAttrs: false });
  * rule's message shows after the value changed or the field lost focus (`validateOn`, else the form's `validate-on`).
  * Inside a `<v-form>` the field registers with it, so `validate()`, its `v-model` and `reset()` work; pass `[]` when the
  * rules come later. `error`/`errors` win over a rule's message. `validate()` and `resetValidation()` are exposed.
+ * `checked` shows a check mark only for an explicit checked state (a server answer); the parent sets `checked` to `false`
+ * when the value changes and to `true` when the answer for the current value arrives. `checkRules` (default `false`)
+ * opts in to showing the check mark when a `rules` validator ran and passed on a non-empty value. Never show a check
+ * mark just because a field is not empty, and do not use `checked` or `checkRules` on ordinary fields without a real
+ * check. The check mark carries screen-reader text (`checkedText`, default "Checked") and clears as soon as the value
+ * changes.
  * `density="compact"` is the table-cell height (44 px again on a touch screen) and `hideLabel` hides the label from
  * sight only, for a cell whose column header names it. A hint or error takes room only while there is one.
  */
@@ -56,6 +63,15 @@ const props = withDefaults(
     errors?: string[] | undefined;
     /** Mark the field wrong without a message. */
     invalid?: boolean;
+    /**
+     * Show a check mark for an explicit server answer; clears when the value changes. The parent sets `checked` to
+     * `false` when the value changes and to `true` when the answer for the current value arrives.
+     */
+    checked?: boolean;
+    /** Opt in to showing the check mark when a `rules` validator ran and passed on a non-empty value (default `false`). */
+    checkRules?: boolean;
+    /** Screen-reader text for the check mark (default: shell text `fieldChecked`, "Checked"). */
+    checkedText?: string | undefined;
     rules?: readonly UiFieldRule<string>[] | undefined;
     validateOn?: string | undefined;
     density?: "default" | "compact";
@@ -79,7 +95,7 @@ const id = typeof attrs.id === "string" ? attrs.id : generated;
 const spec = computed(() => FIELD_KINDS[props.kind]);
 const path = computed(() => (props.icon === "none" ? "" : (props.icon ?? spec.value.icon)));
 const given = computed(() => (props.errors !== undefined && props.errors.length > 0 ? props.errors : props.error ? [props.error] : []));
-const checked = useFieldRules(model, () => props.rules, {
+const fieldRules = useFieldRules(model, () => props.rules, {
   id,
   external: () => given.value,
   reset: () => {
@@ -88,10 +104,18 @@ const checked = useFieldRules(model, () => props.rules, {
   validateOn: () => props.validateOn,
   register: props.rules !== undefined,
 });
-const messages = checked.messages;
+const messages = fieldRules.messages;
 const state = useFieldState(attrs);
 const text = useShellText();
 const box = useTemplateRef<HTMLInputElement | HTMLTextAreaElement>("control");
+const staleCheck = ref(false);
+watch([() => props.checked, model], ([checkedNow, valueNow], [checkedBefore, valueBefore]) => {
+  if (checkedNow && !checkedBefore) {
+    staleCheck.value = false;
+    return;
+  }
+  if (valueNow !== valueBefore) staleCheck.value = true;
+});
 
 const limit = computed(() => (attrs.maxlength === undefined ? undefined : Number(attrs.maxlength)));
 const count = computed(() => String(model.value.length));
@@ -113,12 +137,15 @@ function grow(): void {
 }
 onMounted(grow);
 watch(model, () => void nextTick(grow));
-defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
+defineExpose({ validate: fieldRules.validate, resetValidation: fieldRules.resetValidation });
 const floated = computed(() => model.value !== "" || attrs.placeholder !== undefined);
-const isInvalid = computed(() => props.invalid || checked.invalid.value);
+const isInvalid = computed(() => props.invalid || fieldRules.invalid.value);
+const rulesChecked = computed(() => props.checkRules === true && model.value !== "" && fieldRules.passed.value);
+const isChecked = computed(() => !isInvalid.value && ((props.checked === true && !staleCheck.value) || rulesChecked.value));
+const checkLabel = computed(() => props.checkedText ?? text.fieldChecked);
 const describedBy = computed(() => {
   const own = typeof attrs["aria-describedby"] === "string" ? attrs["aria-describedby"] : "";
-  const ids = [props.hint ? `${id}-hint` : "", props.counter ? `${id}-count` : "", messages.value.length > 0 ? `${id}-error` : "", own].filter(Boolean);
+  const ids = [props.hint ? `${id}-hint` : "", props.counter ? `${id}-count` : "", isChecked.value ? `${id}-checked` : "", messages.value.length > 0 ? `${id}-error` : "", own].filter(Boolean);
   return ids.length > 0 ? ids.join(" ") : undefined;
 });
 const inputAttrs = computed<Record<string, unknown>>(() => {
@@ -142,9 +169,9 @@ const inputAttrs = computed<Record<string, unknown>>(() => {
       attrs.class,
     ]"
     :style="attrs.style as never"
-    @focusout="checked.onFocusout"
+    @focusout="fieldRules.onFocusout"
   >
-    <label :for="id" class="ui-field__label">{{ label }}</label>
+    <label :id="`${id}-label`" :for="id" class="ui-field__label">{{ label }}</label>
     <div class="ui-field__box">
       <svg v-if="path !== ''" class="ui-field__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="path" /></svg>
       <textarea
@@ -169,6 +196,10 @@ const inputAttrs = computed<Record<string, unknown>>(() => {
         :aria-invalid="isInvalid ? 'true' : undefined"
         :aria-describedby="describedBy"
       />
+      <span v-if="isChecked" class="ui-field__check" data-testid="field-check">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="ICON_CHECK" /></svg>
+        <span :id="`${id}-checked`" class="ui-field__sr">{{ checkLabel }}</span>
+      </span>
       <span v-if="canClear" class="ui-field__end">
         <button type="button" class="ui-field__toggle" :aria-label="fmt(text.fieldClear, { n: label })" data-testid="field-clear" @click="clear">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" /></svg>

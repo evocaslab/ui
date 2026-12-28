@@ -57,7 +57,3 @@ export const THEME_ACCENTS: readonly ThemeAccent[] = [
   { id: "teal", light: "#0F766E", dark: "#2DD4BF" },
   { id: "pink", light: "#BE185D", dark: "#F472B6" },
 ];
-
-export function presetById(id: string): ThemePreset | undefined {
-  return THEME_PRESETS.find((preset) => preset.id === id);
-}
