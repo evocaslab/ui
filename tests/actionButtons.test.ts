@@ -1,7 +1,7 @@
 // UiActionButton, UiIconButton, UiDragHandle, useReorder and the spacing scale.
 import { flushPromises } from "@vue/test-utils";
 import axe from "axe-core";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 
 import { moveItem, moveTarget, UiActionButton, UiDragHandle, UiIconButton, useReorder } from "../src";
@@ -88,6 +88,31 @@ describe("UiActionButton", () => {
     await setProps(wrapper, { busy: false });
     await flushPromises();
     expect(document.activeElement).toBe(other);
+  });
+
+  it("leaves the focus where it is after a press elsewhere, and never scrolls back to the button", async () => {
+    const wrapper = mountAttached(UiActionButton, { props: { busy: false }, slots: { default: "Save" } });
+    const button = wrapper.get("button").element as HTMLButtonElement; // reason: the selector names the element
+    const focus = vi.spyOn(button, "focus");
+    const work = async (during: () => void): Promise<void> => {
+      button.focus();
+      focus.mockClear();
+      await setProps(wrapper, { busy: true });
+      button.blur();
+      during();
+      await setProps(wrapper, { busy: false });
+      await flushPromises();
+    };
+
+    // On a text or an empty place: it takes no focus itself, so the focus is on the page as if it had been dropped.
+    await work(() => document.body.dispatchEvent(new Event("pointerdown", { bubbles: true })));
+    expect(focus).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(document.body);
+
+    // An impatient press on the button itself is not a move away, and the page stays where it was scrolled to.
+    await work(() => button.dispatchEvent(new Event("pointerdown", { bubbles: true })));
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+    expect(document.activeElement).toBe(button);
   });
 
   it("fades what is off, but not what works: its label must stay readable", () => {

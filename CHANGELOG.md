@@ -17,9 +17,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - A field with `required` shows "(required)" beside its label (shell text `fieldRequired`, `""` shows none). It is drawn
   by CSS, so the label's text and accessible name are unchanged. __Migration__: add `required` to fields that only a rule
   makes required, drop an asterisk of your own from the label, and add `fieldRequired` to a complete `ShellText` of your
-  own.
+  own (and `selectMissing` and `fileUploaded`, new in 0.84.0).
 
 ### Fixed
+
+- `UiActionButton`: the focus returns to the button after its work only when it was lost. A press elsewhere while the
+  button is busy means the user has moved on, so the focus stays away; the page does not scroll back.
 
 - Primary buttons, the confirm answer of `UiNativeConfirmDialog` and the "next page" link: under the pointer the fill
   moves away from its text, so the contrast grows with any primary. It used to move toward the text: 3.7:1 in the light
