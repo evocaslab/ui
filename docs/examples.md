@@ -17,7 +17,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiAppShell, UiNavFooter](#uiappshell-uinavfooter) | One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens. | `UiAppShell`, `UiNavFooter` |
 | [UiTabBar](#uitabbar) | The bottom tab bar of a phone app: links with the current one marked, an optional raised centre action with its own name, 44 px targets and safe-area padding. UiAppShell shows it in its tabbar slot below its breakpoint. | `UiTabBar` |
 | [UiPageHeader, usePageTitle](#uipageheader-usepagetitle) | The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help that remembers it was closed. usePageTitle keeps the tab title in step: a string or a list of parts, a count prefix and a loading flag. | `UiPageHeader`, `usePageTitle`, `PAGE_TEXT_UK` |
-| [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard](#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard) | Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageReading`, `UiPageBlock`, `UiPageSettings`, `UiSettingsCard` |
+| [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow](#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard-uitextrow) | Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them, UiTextRow a sentence with its buttons that never squeeze it. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form. | `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageReading`, `UiPageBlock`, `UiPageSettings`, `UiSettingsCard`, `UiTextRow` |
 | [UiThemeSwitch, useTheme](#uithemeswitch-usetheme) | Light, dark or follow the system, remembered per browser (and per account through save/load callbacks) and applied before the first paint with a tiny inline head script. | `UiThemeSwitch`, `useTheme`, `themeInitScript` |
 | [UiAppearancePanel](#uiappearancepanel) | The "Appearance" settings: theme, contrast and per-scheme colours (UiThemePanel), font and font size, and a collapsed Advanced settings section with reduce motion, the app's right-click menus, a screen reader hint and a slot for the app's own controls. One stored choice with <ui-appearance> and theme-init.js, painted before the app starts. | `UiAppearancePanel` |
 | [UiThemePanel](#uithemepanel) | The "Theme and colors" panel: light, dark or system mode; default, strong (AAA 7:1) or system contrast; separate Light and Dark theme sections (named presets, accent swatches, custom accent, background and foreground guarded at WCAG AA / AAA); an optional preview slot; Reset to the brand default. Defaults come from a plain config object an app fills from its brand config; the choice is remembered in localStorage (v2, migrating v1) and optionally synced via asyncStorage. | `UiThemePanel` |
@@ -686,11 +686,11 @@ usePageTitle(title, { suffix: "Demo app" });
 </template>
 ```
 
-## UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard
+## UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow
 
-Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
+Ready pages for home, list, detail, form and reading: the header with one main action, a layout, and built-in loading, empty, error and gone states driven by a status prop. Copy the example nearest to your page and change the words; UiPageBlock is the titled card inside them, UiTextRow a sentence with its buttons that never squeeze it. The same look without Vue is static/pages.css (demo/static-home.html, demo/static-reading.html). No data fetching; UiPageList with a useList list renders the whole list page by itself. Settings pages follow one saving rule: autosave cards with a visible Saved and Undo, an explicit Save only for a secret, or a page-level Unsaved changes bar for a long form.
 
-Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageReading`, `UiPageBlock`, `UiPageSettings`, `UiSettingsCard`
+Exports: `UiPageList`, `UiPageDetail`, `UiPageForm`, `UiPageDashboard`, `UiPageReading`, `UiPageBlock`, `UiPageSettings`, `UiSettingsCard`, `UiTextRow`
 
 Keyboard:
 
@@ -1221,6 +1221,30 @@ const reloaded = ref(false);
       <p>backup@example.com</p>
     </UiSettingsCard>
   </div>
+</template>
+```
+
+`demo/examples/TextRowExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiTextRow } from "@evocaslab/ui";
+
+const said = ref("");
+</script>
+
+<template>
+  <!-- On a narrow screen the buttons move under the text. -->
+  <UiTextRow>
+    A helper was invited to the workshop and has not answered yet.
+    <template #actions>
+      <button type="button" class="ui-btn" @click="said = 'Invitation sent again'">Send again</button>
+      <button type="button" class="ui-btn" @click="said = 'Invitation withdrawn'">Withdraw</button>
+    </template>
+  </UiTextRow>
+  <p role="status">{{ said }}</p>
 </template>
 ```
 

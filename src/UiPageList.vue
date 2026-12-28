@@ -15,8 +15,8 @@ import UiRefreshButton from "./UiRefreshButton.vue";
 /**
  * A list page. Give it the `list` of `useList` and it renders the whole page: `UiPageHeader`, `UiListToolbar`, a
  * `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the
- * paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `add-label` puts that
- * button into the empty state (`add`; the header's `action` then steps back, so there is one main action), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from
+ * paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `empty-text` is that state's sentence in the page's own words and `add-label` puts a
+ * button into it (`add`; the header's `action` then steps back, so there is one main action), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from
  * them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button
  * stays); `compact` folds the toolbar's views and layout groups into one "View" menu, and `search-submit` switches the
  * search box to Enter/button submit instead of debounced typing. A replacement slot that renders nothing shows the default again, so switch a part off with these props.
@@ -36,6 +36,7 @@ const props = defineProps<
     error?: string | undefined;
     name?: string | undefined;
     addLabel?: string | undefined;
+    emptyText?: string | undefined;
     confirm?: Confirm | undefined;
     noToolbar?: boolean | undefined;
     noPaging?: boolean | undefined;
@@ -93,6 +94,7 @@ const frame = computed(() => ({
   status: props.status ?? "ready",
   error: props.error,
   name: props.name,
+  emptyText: props.emptyText,
 }));
 </script>
 
@@ -128,7 +130,7 @@ const frame = computed(() => ({
       </div>
     </template>
     <slot :list="list">
-      <UiListView v-if="list !== undefined" :list="list" :label="title" :add-label="addLabel" :confirm="confirm" @row-click="emit('rowClick', $event)" @open="emit('open', $event)" @retry="emit('retry')" @add="emit('add')">
+      <UiListView v-if="list !== undefined" :list="list" :label="title" :add-label="addLabel" :empty-text="emptyText" :confirm="confirm" @row-click="emit('rowClick', $event)" @open="emit('open', $event)" @retry="emit('retry')" @add="emit('add')">
         <template v-if="$slots.cell" #cell="{ row, column }"><slot name="cell" :row="row" :column="column" /></template>
         <template v-for="cellSlot in cellSlots" :key="cellSlot" #[cellSlot]="scope"><slot :name="cellSlot" v-bind="scope" /></template>
         <template v-if="$slots.card" #card="{ row }"><slot name="card" :row="row" /></template>
