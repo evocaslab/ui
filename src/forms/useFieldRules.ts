@@ -8,6 +8,8 @@
 import { computed, getCurrentInstance, inject, onBeforeMount, onBeforeUnmount, onMounted, ref, shallowRef, toValue, useId, watch } from "vue";
 import type { ComponentInternalInstance, ComputedRef, MaybeRefOrGetter, Ref } from "vue";
 
+import { useAnnouncer } from "../shell/announce";
+
 /**
  * One rule: `true` passes, a string is the message, `false` fails without one. A bare string or boolean works too, and a
  * rule may answer with a promise (a server check).
@@ -152,7 +154,7 @@ function ruleRuns<T>(
 function ruleState<T>(
   value: MaybeRefOrGetter<T>,
   rules: MaybeRefOrGetter<readonly UiFieldRule<T>[] | undefined>,
-  state: { lazy: () => boolean; external: () => readonly string[]; blocking: () => readonly string[] },
+  state: { id: string; lazy: () => boolean; external: () => readonly string[]; blocking: () => readonly string[] },
 ) {
   /** `null` until the rules ran; a silent run (on mount) keeps the messages hidden. */
   const failures = shallowRef<string[]>([]);
@@ -160,6 +162,7 @@ function ruleState<T>(
   const verified = ref(false);
 
   const outside = computed(state.external);
+  sayLateErrors(state.id, () => outside.value);
   const isValid = computed<boolean | null>(() => {
     if (outside.value.length > 0) return false;
     if ((toValue(rules) ?? []).length === 0) return true;
@@ -219,6 +222,25 @@ export function useFieldState(attrs: Record<string, unknown>): UiFieldState {
   return { disabled, readonly, apply };
 }
 
+/**
+ * A message from outside (the server's answer) that arrives while the user is in the field: the reader has read the
+ * field's description already, so say the new words. Elsewhere, and after a move to another field, the description does
+ * it. The pause lets a message that changes with each key settle.
+ */
+function sayLateErrors(id: string, external: () => readonly string[]): void {
+  const control = (): HTMLElement | null => document.getElementById(id);
+  const inside = (): boolean => control()?.closest(".ui-field")?.contains(document.activeElement) === true;
+  const announce = useAnnouncer(control);
+  watch(
+    () => [...external()],
+    (now, before) => {
+      const fresh = now.filter((message) => !before.includes(message));
+      if (now.length === 0) announce("");
+      else if (fresh.length > 0 && inside()) announce(() => (inside() ? fresh.join(" ") : ""), 600);
+    },
+  );
+}
+
 export function useFieldRules<T>(
   value: MaybeRefOrGetter<T>,
   rules: MaybeRefOrGetter<readonly UiFieldRule<T>[] | undefined>,
@@ -229,7 +251,7 @@ export function useFieldRules<T>(
   const form = options.register === false ? null : inject<FormContext | null>(Symbol.for("vuetify:form"), null);
   const when = computed(() => validateWhen(toValue(options.validateOn) ?? form?.validateOn?.value ?? "input"));
   const { isValid, messages, error, invalid, passed, check, checkRules, forget } = ruleState(value, rules, {
-    lazy: () => when.value.lazy,
+    id, lazy: () => when.value.lazy,
     external: () => options.external?.() ?? [], blocking: () => options.blocking?.() ?? [],
   });
   const validate = (): Promise<string[]> => check(false);

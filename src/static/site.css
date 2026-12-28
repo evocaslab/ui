@@ -36,10 +36,10 @@
   padding: var(--ui-space-1) var(--ui-space-4); border: 1px solid currentColor; border-radius: var(--ui-button-radius, 6px); background: transparent; color: inherit;
   font: inherit; cursor: pointer;
 }
-.ui-action:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-action:hover:not(:disabled, [aria-disabled="true"]) { background: color-mix(in srgb, currentColor 10%, transparent); }
 .ui-action:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-action--primary { border-color: var(--ui-primary, ButtonBorder); background: var(--ui-primary, ButtonFace); color: var(--ui-on-primary, ButtonText); }
-.ui-action--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--ui-primary, ButtonFace) 85%, currentColor); }
+.ui-action--primary:hover:not(:disabled, [aria-disabled="true"]) { background: color-mix(in srgb, var(--ui-primary, ButtonFace) 85%, currentColor); }
 a.ui-action { text-decoration: none; }
 .ui-action__icon { width: 1.25rem; height: 1.25rem; flex: none; fill: currentColor; }
 /* END actions */
