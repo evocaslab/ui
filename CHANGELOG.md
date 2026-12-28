@@ -8,6 +8,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiShownOnceLink`: a link or code the server gives only once (an invitation, a password reset) as a read-only field
+  that selects itself, a copy button and a note; a refused clipboard is said next to the button.
 - `walkPages` (`@evocaslab/ui/testing/page-walk`): opens an app's pages in a Playwright test in every width, theme,
   language and amount of rows and names what looks wrong: weak contrast, sideways scroll, cut text or controls, a scroll
   bar inside a scrolling page, content under a bar, texts on each other, small touch targets, jumps while loading and
@@ -71,8 +73,6 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
-- `UiShownOnceLink`: a link or code the server gives only once (an invitation, a password reset) as a read-only field
-  that selects itself, a copy button and a note; a refused clipboard is said next to the button.
 - Static layer (no framework): `static/prefs.js` and `static/prefs.css`, display preferences for generated pages that
   work from a file: clock (24 h by default), density and motion stored under `ui.display.v1`, `<time datetime>` shown
   day-month-year in Europe/Kyiv (`data-time-zone` on `<html>` changes it), and a `<ui-display>` popover that also holds

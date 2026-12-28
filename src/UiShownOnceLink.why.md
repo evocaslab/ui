@@ -1,7 +1,7 @@
 ---
 component: UiShownOnceLink
 status: experimental
-since: "0.82.0"
+since: "0.84.0"
 why: >-
   Invitation and reset links are given by the server only once; each app assembles a field, a copy button and a warning
   differently, and a missed warning or a silent clipboard refusal loses the link.
