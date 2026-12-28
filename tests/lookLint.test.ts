@@ -6,6 +6,7 @@ import type { Linter } from "eslint";
 import { describe, expect, it } from "vitest";
 
 import { coloursFrom, lookConfig, stepsFrom } from "../src/lint/index.js";
+import { maskCss } from "../src/lint/scanCss.js";
 
 const vueParser = vue.configs["flat/base"].map((config) => (config as Linter.Config).languageOptions?.parser).find((parser) => parser !== undefined);
 if (vueParser === undefined) throw new Error("eslint-plugin-vue brings no parser");
@@ -16,6 +17,17 @@ async function lint(text: string, { file = "src/a.vue", tokens = "", fix = false
   return { rules: (result?.messages ?? []).map((m) => (m.ruleId ?? m.message).replace("ui-look/", "")), messages: (result?.messages ?? []).map((m) => m.message), output: result?.output ?? text };
 }
 const scoped = (css: string) => `<template><p>x</p></template>\n<style scoped>\n${css}\n</style>\n`;
+
+describe("the CSS mask", () => {
+  // Quadratic scanning takes minutes on these and fails the test's time limit.
+  it.each([`"${'\\"'.repeat(200_000)}`, `'${"\\'".repeat(200_000)}`, "url(".repeat(200_000)])("reads an open string or url in one pass (%#)", (css) => {
+    expect(maskCss(css)).toBe(" ".repeat(css.length));
+  });
+
+  it("keeps a quoted url's brackets and the offsets", () => {
+    expect(maskCss('a: url("x)") y')).toBe("a: url(    ) y");
+  });
+});
 
 describe("repairs", () => {
   const cases: [name: string, css: string, repaired: string][] = [

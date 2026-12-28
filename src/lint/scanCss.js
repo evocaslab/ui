@@ -3,11 +3,14 @@
 
 const blank = (match) => match.replace(/[^\n]/gu, " ");
 
-/** Comments, strings and `url(...)` become spaces of the same length, so every offset still fits the original. */
+/**
+ * Comments, strings and `url(...)` become spaces of the same length, so every offset still fits the original. The
+ * closing quote and bracket are optional: an open one runs to the end of its line, so no start is scanned twice.
+ */
 export function maskCss(css, { lineComments = false } = {}) {
   const pattern = lineComments
-    ? /\/\*[\s\S]*?(?:\*\/|$)|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\burl\([^)"']*\)|(?<![:\w])\/\/[^\n]*/gu
-    : /\/\*[\s\S]*?(?:\*\/|$)|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\burl\([^)"']*\)/gu;
+    ? /\/\*[\s\S]*?(?:\*\/|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|\burl\((?!\s*["'])[^)]*\)?|(?<![:\w])\/\/[^\n]*/gu
+    : /\/\*[\s\S]*?(?:\*\/|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|\burl\((?!\s*["'])[^)]*\)?/gu;
   return css.replace(pattern, blank);
 }
 
