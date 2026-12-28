@@ -23,6 +23,8 @@ for (const slug of ["form-fields", "select-field", "multi-select-field", "combob
 
   test(`${slug}: a filled label that wraps stays above the value`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
+    // The label moves up on focus; measure where it ends, not a frame on the way.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await openStyled(page, `/#/${slug}`);
     await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
     const fields = page.locator(".v-main .ui-field--filled:not(.ui-multiselect)");
