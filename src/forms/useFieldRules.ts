@@ -197,7 +197,13 @@ function ruleState<T>(
     return [...state.blocking(), ...failures.value];
   }
 
-  return { isValid, messages, error, invalid, passed, check: runs.check, checkRules, forget };
+  /** A run that shows no error: it only marks a value that passes. */
+  async function affirm(): Promise<void> {
+    await runs.check(true);
+    verified.value = (toValue(rules) ?? []).length > 0 && failures.value.length === 0;
+  }
+
+  return { isValid, messages, error, invalid, passed, check: runs.check, checkRules, affirm, forget };
 }
 
 export interface UiFieldState {
@@ -253,7 +259,7 @@ function sayLateErrors(id: string, external: () => readonly string[]): void {
 function ruleTriggers<T>(
   value: MaybeRefOrGetter<T>,
   when: ComputedRef<ReturnType<typeof validateWhen>>,
-  { isValid, check, checkRules, forget, empty }: Pick<ReturnType<typeof ruleState>, "isValid" | "check" | "checkRules" | "forget"> & { empty: () => unknown },
+  { isValid, check, checkRules, affirm, forget, empty }: Pick<ReturnType<typeof ruleState>, "isValid" | "check" | "checkRules" | "affirm" | "forget"> & { empty: () => unknown },
 ) {
   /** The value was changed or an attempt was made: before that, passing by shows no error. */
   let tried = false;
@@ -292,7 +298,7 @@ function ruleTriggers<T>(
   );
 
   function onFocusout(event: FocusEvent): void {
-    if (tried && when.value.blur && leavesField(event)) void validate();
+    if (when.value.blur && leavesField(event)) void (tried ? validate() : affirm());
   }
 
   return { validate, attempt, reset, resetValidation, onFocusout };
