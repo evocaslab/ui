@@ -35,14 +35,15 @@ const groups = computed(() => groupPages(shown.value));
     </div>
   </header>
 
-  <section class="mb-8" aria-labelledby="blocks-heading">
-    <h2 id="blocks-heading" class="text-title-large mb-3">Ready blocks</h2>
-    <ReadyBlocks />
-  </section>
-
+  <!-- Above the blocks: the install command is part of a phone's first screen. -->
   <section class="mb-8" aria-labelledby="install-heading">
     <h2 id="install-heading" class="text-title-large mb-2">Install</h2>
     <CodeBlock :code="install" label="install command" />
+  </section>
+
+  <section class="mb-8" aria-labelledby="blocks-heading">
+    <h2 id="blocks-heading" class="text-title-large mb-3">Ready blocks</h2>
+    <ReadyBlocks />
   </section>
 
   <section class="mb-8" aria-labelledby="features-heading">

@@ -17,6 +17,15 @@ const TABS: UiTabItem[] = [
   { id: "three", label: "Three" },
 ];
 
+describe("UiTabs with a selected id that no tab has", () => {
+  it("keeps the first tab in the Tab order, with none selected", () => {
+    const w = mountAttached(UiTabs, { props: { tabs: TABS, modelValue: "gone", label: "Sections" } });
+    const tabs = w.findAll('[role="tab"]');
+    expect(tabs.map((tab) => tab.attributes("tabindex"))).toEqual(["0", "-1", "-1"]);
+    expect(tabs.map((tab) => tab.attributes("aria-selected"))).toEqual(["false", "false", "false"]);
+  });
+});
+
 /** A host that owns the v-model, like a page does. */
 function make(props: { keep?: boolean } = {}) {
   const Host = defineComponent({

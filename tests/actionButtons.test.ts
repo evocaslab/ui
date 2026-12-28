@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 
 import { moveItem, moveTarget, UiActionButton, UiDragHandle, UiIconButton, useReorder } from "../src";
-import { axeOptions, cleanup, mountAttached } from "./helpers";
+import { axeOptions, cleanup, mountAttached, setProps } from "./helpers";
 
 afterEach(cleanup);
 const ICON = "M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12Z";
@@ -20,6 +20,25 @@ describe("UiIconButton", () => {
     await button.trigger("click");
     expect(clicks).toBe(1);
     expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+  });
+
+  it("while busy shows a spinner, keeps its name and the focus, and ignores presses", async () => {
+    let clicks = 0;
+    const wrapper = mountAttached(UiIconButton, { props: { icon: ICON, name: "Delete row 3", tip: "Delete", busy: true, onClick: () => (clicks += 1) } });
+    const button = wrapper.get<HTMLButtonElement>("button");
+    button.element.focus();
+    await button.trigger("click");
+    expect(clicks).toBe(0);
+    expect(document.activeElement).toBe(button.element);
+    expect(button.element.disabled).toBe(false);
+    expect(button.attributes("aria-label")).toBe("Delete row 3");
+    expect(button.attributes("aria-busy")).toBe("true");
+    expect(button.attributes("aria-disabled")).toBe("true");
+    expect(button.find(".ui-action__spinner").exists()).toBe(true);
+    expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+    await setProps(wrapper, { busy: false });
+    await button.trigger("click");
+    expect(clicks).toBe(1);
   });
 
   it("marks danger and disabled", () => {
@@ -48,6 +67,33 @@ describe("UiActionButton", () => {
     release();
     await flushPromises();
     expect(wrapper.get("button").attributes("aria-busy")).toBeUndefined();
+  });
+
+  it("has the focus again when the work ends, but never takes it from where the user went", async () => {
+    const wrapper = mountAttached(UiActionButton, { props: { busy: false }, slots: { default: "Save" } });
+    const button = wrapper.get("button").element as HTMLButtonElement; // reason: the selector names the element
+    const other = document.createElement("input");
+    document.body.append(other);
+
+    button.focus();
+    await setProps(wrapper, { busy: true });
+    // A browser drops the focus of a button that becomes disabled; jsdom does not.
+    button.blur();
+    await setProps(wrapper, { busy: false });
+    await flushPromises();
+    expect(document.activeElement).toBe(button);
+
+    await setProps(wrapper, { busy: true });
+    other.focus();
+    await setProps(wrapper, { busy: false });
+    await flushPromises();
+    expect(document.activeElement).toBe(other);
+  });
+
+  it("wraps a long label inside its box instead of running past it", () => {
+    const css = readFileSync(`${process.cwd()}/src/actions.css`, "utf8");
+    expect(/^\.ui-action \{[^}]*\}/mu.exec(css)?.[0]).toContain("max-width: 100%");
+    expect(/^\.ui-action__text \{[^}]*\}/mu.exec(css)?.[0]).toContain("overflow-wrap: break-word");
   });
 
   it("follows `busy`, names the key hint and passes axe", async () => {
