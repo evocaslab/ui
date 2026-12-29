@@ -322,6 +322,9 @@ Short binding versions of three HQ practices.
 - Never run a second Playwright command in a checkout while its gate runs: each run first does `vite build` into the
   same `demo/dist/` and writes `test-results/`, so the other run's pages render nothing for 30 s and its traces vanish
   (ENOENT). Run it in another worktree, or after the gate (B-261126-phone-width-unstyled-root-flaky).
+- A change to where focus is drawn (`focus.css`, `base.css`, a component's focus rule) can turn main red while the
+  landing is green: the keyboard walk (`e2e/a11y-audit.spec.ts`) is in the slow set. Before landing, run the full
+  suite on the branch (`gh workflow run check.yml --ref <branch>`); PR #324 broke main this way.
 - The visual baselines allow a 1 % pixel diff, and `--update-snapshots` rewrites only failing shots: a small text
   change on a page passes and keeps the old PNG. Regenerate a page you changed with
   `npx playwright test e2e/visual.spec.ts --grep='<slug> matches' --update-snapshots=all` (B-261127-list-text-demo-provide).
