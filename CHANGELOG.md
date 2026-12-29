@@ -11,6 +11,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - Licence: code is now `MIT OR Apache-2.0` (at your option; `LICENSE-MIT`, `LICENSE-APACHE`), the copyright holder is
   EvoCASLab, the name and logo terms are in `TRADEMARKS.md`, and `reuse lint` runs as a hook. Earlier releases keep
   the MIT licence they were published under.
+### Fixed
+
+- A focused Vuetify field shows one focus frame: `focus.css` and `base.css` no longer ring its inner input, also
+  against an app's plain `:focus-visible` rule. An outlined field thickens its border, the other variants get the ring
+  round their box.
 
 ## [0.85.0] - 2026-12-29
 
