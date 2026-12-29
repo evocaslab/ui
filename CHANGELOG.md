@@ -12,6 +12,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   EvoCASLab, the name and logo terms are in `TRADEMARKS.md`, and `reuse lint` runs as a hook. Earlier releases keep
   the MIT licence they were published under.
 
+## [0.85.1] - 2026-12-29
+
 ### Fixed
 
 - A focused Vuetify field shows one focus frame: `focus.css` and `base.css` no longer ring its inner input, also
