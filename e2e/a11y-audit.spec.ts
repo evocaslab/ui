@@ -154,14 +154,22 @@ test.describe("keyboard walk", () => {
         const info = await page.evaluate(() => {
           const node = document.activeElement as HTMLElement | null;
           if (!node || node === document.body) return null;
-          // The ring may sit on the control or on its wrapper (a field draws it on the box around the input).
-          const marked = [node, node.parentElement, node.parentElement?.parentElement, node.parentElement?.parentElement?.parentElement].some(
-            (item) => {
-              if (!item) return false;
-              const look = getComputedStyle(item);
-              return (look.outlineStyle !== "none" && Number.parseFloat(look.outlineWidth) > 0) || look.boxShadow !== "none";
-            },
-          );
+          // The ring may sit on the control or on its wrapper (a field draws it on the box around the input). A Vuetify
+          // field draws it on its frame, beside the input: a ring round the box, or the 3px border of an outlined one
+          // (e2e/vuetify-field-focus-ring.spec.ts holds that rule).
+          const ringed = (item: Element): boolean => {
+            const look = getComputedStyle(item);
+            return look.outlineStyle !== "none" && Number.parseFloat(look.outlineWidth) > 0;
+          };
+          const field = node.closest(".v-field.v-field--focused");
+          const frame = field?.querySelector(".v-field__outline");
+          const notch = field?.classList.contains("v-field--variant-outlined") ? frame?.querySelector(".v-field__outline__start") : null;
+          const framed = (!!frame && ringed(frame)) || (!!notch && getComputedStyle(notch).borderTopWidth === "3px");
+          const marked =
+            framed ||
+            [node, node.parentElement, node.parentElement?.parentElement, node.parentElement?.parentElement?.parentElement].some(
+              (item) => !!item && (ringed(item) || getComputedStyle(item).boxShadow !== "none"),
+            );
           const rect = node.getBoundingClientRect();
           return {
             key: `${node.tagName.toLowerCase()}${node.id ? `#${node.id}` : ""} "${(node.getAttribute("aria-label") ?? node.textContent ?? "").trim().slice(0, 30)}"`,
