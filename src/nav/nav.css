@@ -1,5 +1,32 @@
 @import "../motion.css";
 .ui-nav { display: flex; flex-direction: column; gap: 0.25rem; }
+/* Group colours: icons only, the text keeps its colour. No specificity, so an app's own value wins. */
+:where(:root) {
+  --ui-nav-color-blue: light-dark(#1d4ed8, #93c5fd);
+  --ui-nav-color-green: light-dark(#166534, #86efac);
+  --ui-nav-color-amber: light-dark(#92400e, #fcd34d);
+  --ui-nav-color-red: light-dark(#b91c1c, #fca5a5);
+  --ui-nav-color-violet: light-dark(#6d28d9, #c4b5fd);
+  --ui-nav-color-teal: light-dark(#115e59, #5eead4);
+  --ui-nav-color-pink: light-dark(#be185d, #f9a8d4);
+}
+.ui-nav__icon { flex: none; }
+.ui-nav__group[data-color="blue"] { --ui-nav-icon-color: var(--ui-nav-color-blue); }
+.ui-nav__group[data-color="green"] { --ui-nav-icon-color: var(--ui-nav-color-green); }
+.ui-nav__group[data-color="amber"] { --ui-nav-icon-color: var(--ui-nav-color-amber); }
+.ui-nav__group[data-color="red"] { --ui-nav-icon-color: var(--ui-nav-color-red); }
+.ui-nav__group[data-color="violet"] { --ui-nav-icon-color: var(--ui-nav-color-violet); }
+.ui-nav__group[data-color="teal"] { --ui-nav-icon-color: var(--ui-nav-color-teal); }
+.ui-nav__group[data-color="pink"] { --ui-nav-icon-color: var(--ui-nav-color-pink); }
+/* Whatever draws an icon, the menu itself or a slot: everything beside the label, the badge and the hidden text. */
+.ui-nav__group[data-color] :is(.ui-nav__link, .ui-nav__group-title, .ui-nav__group-mark) > :not(.ui-nav__label, .ui-nav__badge, .ui-nav__sr) {
+  color: var(--ui-nav-icon-color);
+}
+@media (forced-colors: active) {
+  .ui-nav__group[data-color] :is(.ui-nav__link, .ui-nav__group-title, .ui-nav__group-mark) > :not(.ui-nav__label, .ui-nav__badge, .ui-nav__sr) {
+    color: inherit;
+  }
+}
 .ui-nav__list { list-style: none; margin: 0; padding: 0; }
 .ui-nav__link {
   display: flex; align-items: center; gap: 0.75rem; min-height: 44px; padding: 0 0.75rem; border-radius: 6px;
