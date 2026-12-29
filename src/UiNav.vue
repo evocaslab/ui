@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, onUpdated, reactive, ref, useId, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, onUpdated, reactive, ref, useId, useSlots, watch } from "vue";
 
 import "./nav/nav.css";
 import UiCollapsible from "./UiCollapsible.vue";
+import UiNavIcon from "./nav/UiNavIcon.vue";
 import { fmt } from "./lists/listText";
 import { uiPlural } from "./locale/plural";
-import { activeNavGroupId, activeNavId, activeNavParentId, badgeKindOf, capBadge, rollUpBadges, visibleNav } from "./nav/navDefinition";
+import { activeNavGroupId, activeNavId, activeNavParentId, badgeKindOf, capBadge, isIconPath, rollUpBadges, visibleNav } from "./nav/navDefinition";
 import type { BadgeKind, NavChild, NavGroup, NavItem, RolledBadge } from "./nav/navDefinition";
 import { useShellText } from "./shell/shellText";
 
@@ -25,7 +26,10 @@ import { useShellText } from "./shell/shellText";
  * normal click; the `link` slot swaps in the router's own link. The menu is one Tab stop (the last focused entry, else the current one, else the first) with roving focus:
  * Up/Down/Home/End move between the visible links and group buttons, Right opens a closed group or entry (focus stays) or
  * moves into an open one, Left closes it or moves to the parent, and typing letters jumps to the next entry that starts with them.
- * Slots: `icon` (scoped `item`, also for children), `group-icon` (scoped `group`), `link` (scoped `item`, `current`, `href`).
+ * Icons: an `icon` that is an SVG path (`@mdi/js`) is drawn here, in the menu and in the rail; a group's `color` tints
+ * the icons of the group and its entries. In development an entry without one is warned about, unless a slot draws.
+ * Slots, for an app that draws its own: `icon` (scoped `item`, also for children), `group-icon` (scoped `group`),
+ * `link` (scoped `item`, `current`, `href`; it replaces the whole link, icon included).
  */
 const props = withDefaults(
   defineProps<{
@@ -41,6 +45,7 @@ const props = withDefaults(
   { can: () => true, collapsed: false, persistKey: undefined, initialOpen: "all" },
 );
 const emit = defineEmits<{ navigate: [item: NavItem] }>();
+const slots = useSlots();
 
 const text = useShellText();
 const uid = useId();
@@ -55,6 +60,17 @@ const groupIds = computed(() => new Set(shown.value.map((group) => group.id)));
 // Frozen at first sight: a group that stops being current must not fold by itself.
 const starts: Record<string, boolean> = {};
 const isOpen = (id: string): boolean => opened[id] ?? (starts[id] ??= props.initialOpen === "all" || currentGroup.value === id);
+
+// The rail shows an entry by its icon alone, so a forgotten one must not wait for a user to find it.
+if (import.meta.env.DEV) {
+  watch(
+    () => (slots["icon"] || slots["link"] ? "" : shown.value.flatMap((group) => group.items).filter((item) => !isIconPath(item.icon)).map((item) => item.id).join(", ")),
+    (missing) => {
+      if (missing !== "") console.warn(`[ui] menu entries without an icon: ${missing} (give each an SVG path, or fill the icon slot)`);
+    },
+    { immediate: true },
+  );
+}
 
 watch(
   () => activeNavParentId(shown.value, props.url),
@@ -195,9 +211,9 @@ function onKey(event: KeyboardEvent): void {
 
 <template>
   <nav ref="root" class="ui-nav" :class="{ 'ui-nav--collapsed': collapsed }" :aria-label="label" @keydown="onKey" @focusin="onFocusIn">
-    <section v-for="group in shown" :key="group.id" class="ui-nav__group" :aria-label="flat || collapsed ? groupName(group) : undefined">
+    <section v-for="group in shown" :key="group.id" class="ui-nav__group" :data-color="group.color" :aria-label="flat || collapsed ? groupName(group) : undefined">
       <div v-if="collapsed && (group.icon !== undefined || groupMark(group) !== undefined)" class="ui-nav__group-mark" :title="group.label" aria-hidden="true">
-        <slot name="group-icon" :group="group" />
+        <slot name="group-icon" :group="group"><UiNavIcon :icon="group.icon" /></slot>
         <span v-if="groupMark(group)" class="ui-nav__badge" :class="{ 'ui-nav__badge--dot': groupMark(group)?.kind === 'dot' }"><span aria-hidden="true">{{ groupMark(group)?.text }}</span></span>
       </div>
       <component
@@ -207,7 +223,7 @@ function onKey(event: KeyboardEvent): void {
       >
         <template v-if="!flat" #title>
           <span class="ui-nav__group-title">
-            <slot name="group-icon" :group="group" />
+            <slot name="group-icon" :group="group"><UiNavIcon :icon="group.icon" /></slot>
             <span class="ui-nav__label">{{ group.label }}</span>
             <template v-if="groupMark(group)">
               <span class="ui-nav__badge" :class="{ 'ui-nav__badge--dot': groupMark(group)?.kind === 'dot' }"><span aria-hidden="true">{{ groupMark(group)?.text }}</span></span>
@@ -227,7 +243,7 @@ function onKey(event: KeyboardEvent): void {
                   :aria-describedby="item.description === undefined ? undefined : descId(item)"
                   @click="onClick($event, item)"
                 >
-                  <slot name="icon" :item="item" />
+                  <slot name="icon" :item="item"><UiNavIcon :icon="item.icon" /></slot>
                   <span class="ui-nav__label">{{ item.label }}</span>
                   <template v-if="itemMark(item)">
                     <span class="ui-nav__badge" :class="{ 'ui-nav__badge--dot': itemMark(item)?.kind === 'dot' }">
@@ -254,7 +270,7 @@ function onKey(event: KeyboardEvent): void {
               <li v-for="child in item.items" :key="child.id">
                 <slot name="link" :item="child" :current="current === child.id" :href="child.to">
                   <a class="ui-nav__link" :href="child.to" :title="tip(child, false)" :aria-current="current === child.id ? 'page' : undefined" :aria-describedby="child.description === undefined ? undefined : descId(child)" @click="onClick($event, child)">
-                    <slot name="icon" :item="child" />
+                    <slot name="icon" :item="child"><UiNavIcon :icon="child.icon" /></slot>
                     <span class="ui-nav__label">{{ child.label }}</span>
                     <template v-if="ownMark(child)">
                       <span class="ui-nav__badge" :class="{ 'ui-nav__badge--dot': ownMark(child)?.kind === 'dot' }">

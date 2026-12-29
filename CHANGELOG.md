@@ -11,6 +11,20 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - Licence: code is now `MIT OR Apache-2.0` (at your option; `LICENSE-MIT`, `LICENSE-APACHE`), the copyright holder is
   EvoCASLab, the name and logo terms are in `TRADEMARKS.md`, and `reuse lint` runs as a hook. Earlier releases keep
   the MIT licence they were published under.
+
+## [0.85.0] - 2026-12-29
+
+### Added
+
+- `UiNav` draws icons itself: an `icon` of the definition that is an SVG path (as `@mdi/js` exports them) shows in the
+  menu and in the icon rail with no slot filled; the `icon` and `group-icon` slots still replace it. A group's optional
+  `color` (`NAV_COLORS`, `NavColor`; light and dark) tints the icons of the group and its entries, never the text.
+
+### Changed
+
+- In development `UiNav` warns about menu entries without an icon path when neither the `icon` nor the `link` slot is
+  filled. __Migration__: give each entry an `icon`, or keep drawing your own in the slot.
+
 - A busy `UiActionButton` is never `disabled` now, also without the focus or when `disabled` is set too. It keeps the
   focus, is `aria-busy` and `aria-disabled`, ignores presses and is no longer faded. The Save button of `UiPageForm`
   too. __Migration__: a test or style that looks for `disabled` on a busy button looks for `aria-busy`.
