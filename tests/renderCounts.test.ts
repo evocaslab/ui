@@ -3,7 +3,7 @@
 // than linear shows. Synthetic data.
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
-import { defineComponent, h, ref } from "vue";
+import { defineComponent, h, ref, type Component, type PropType } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
 import { defineList, defineNav, UiListView, UiNav, useClientList, type List } from "../src";
@@ -12,6 +12,8 @@ import { cleanup, mountAttached } from "./helpers";
 import { createCounter, report, type Counts } from "./renderCounter";
 
 const SIZES = [50, 200] as const;
+// Widened, as in tests/listTable.test.ts: `h()` cannot infer the generic row type of the component.
+const View: Component = UiListView;
 
 interface Row {
   id: string;
@@ -29,7 +31,7 @@ const definition = (size: number) =>
       { key: "name", label: "Name", pinned: true },
       { key: "city", label: "City" },
     ],
-    filters: [{ key: "city", label: "City", type: "select", options: [] }],
+    filters: [{ key: "city", label: "City", kind: "select" }],
     // A child component per row, as an app with a row menu has.
     rowActions: [{ key: "edit", label: "Edit", run: () => undefined }],
     table: { actionsMenu: true },
@@ -50,7 +52,7 @@ async function mountList(size: number) {
   const Host = defineComponent({
     setup() {
       list = useClientList(definition(size), data);
-      return () => h(UiListView, { list, label: "People" });
+      return () => h(View, { list, label: "People" });
     },
   });
   let wrapper!: ReturnType<typeof mountAttached>;
@@ -142,11 +144,8 @@ describe("planted activeId prop", () => {
     const counter = createCounter();
     const data = counter.rows(make(size));
     const RowChild = defineComponent({
-      props: { row: { type: Object, required: true }, active: { type: Boolean, default: false }, activeId: { type: String, default: null } },
-      setup: (props) => () => {
-        const row = props.row as Row;
-        return h("li", { "data-active": planted ? props.activeId === row.id : props.active }, row.name);
-      },
+      props: { row: { type: Object as PropType<Row>, required: true }, active: { type: Boolean, default: false }, activeId: { type: String as PropType<string | null>, default: null } },
+      setup: (props) => () => h("li", { "data-active": planted ? props.activeId === props.row.id : props.active }, props.row.name),
     });
     const activeId = ref<string | null>(null);
     const Parent = defineComponent({
