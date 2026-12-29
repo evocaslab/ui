@@ -1,7 +1,7 @@
 // A test page (not part of the public site) with one Vuetify field of every kind, for the focus ring specs: jsdom has
 // no cascade, so how many frames a focused field draws is only seen in a browser.
 // `?css=base` styles it with base.css alone instead of focus.css, `?theme=dark` turns on the dark theme.
-import { createApp, h } from "vue";
+import { createApp, h, type Component } from "vue";
 import { createVuetify } from "vuetify";
 import { VApp, VAutocomplete, VCombobox, VContainer, VMain, VSelect, VTextarea, VTextField } from "vuetify/components";
 import "vuetify/styles";
@@ -10,7 +10,8 @@ const params = new URLSearchParams(location.search);
 await (params.get("css") === "base" ? import("../../src/base.css") : import("../../src/focus.css"));
 await import("../../src/vuetify.css");
 
-const fields = { text: VTextField, select: VSelect, autocomplete: VAutocomplete, combobox: VCombobox, textarea: VTextarea };
+// Typed as plain components: h() has no overload for the union of five Vuetify field types.
+const fields: Record<string, Component> = { text: VTextField, select: VSelect, autocomplete: VAutocomplete, combobox: VCombobox, textarea: VTextarea };
 const items = ["Ada", "Grace"];
 
 const app = createApp({
