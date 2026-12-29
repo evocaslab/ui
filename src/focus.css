@@ -30,10 +30,40 @@
   outline-offset: var(--focus-offset);
 }
 
+/*
+ * A Vuetify field shows focus itself, so its inner input draws nothing: an autocomplete's input has no class of its own,
+ * and a ring there is a second box across the frame and the floating label. No :where() here: these must also beat an
+ * app's plain `:focus-visible` rule. An outlined field thickens its notched border (an outline would cross the label);
+ * the other variants get the ring round their box.
+ */
+.v-field :is(input, textarea, select):focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.v-field--focused:not(.v-field--variant-outlined) .v-field__outline {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.v-field.v-field--focused.v-field--variant-outlined .v-field__outline {
+  --v-field-border-width: 3px;
+  --v-field-border-opacity: 1;
+}
+
+/* An error field keeps its error colour. */
+.v-field.v-field--focused.v-field--variant-outlined:not(.v-field--error) .v-field__outline {
+  color: var(--color-focus, var(--ui-focus, currentColor));
+}
+
 @media (forced-colors: active) {
   /*
    * Highlight is the system colour users expect for focus. !important: the components' own, more specific focus rules
    * set the outline shorthand (and with it the colour), and this one must win over all of them.
    */
-  :focus-visible, .ui-focus-within:has(input:focus-visible) { outline-color: Highlight !important; }
+  :focus-visible,
+  .ui-focus-within:has(input:focus-visible),
+  .v-field--focused:not(.v-field--variant-outlined) .v-field__outline { outline-color: Highlight !important; }
+
+  .v-field.v-field--focused.v-field--variant-outlined .v-field__outline { color: Highlight !important; }
 }

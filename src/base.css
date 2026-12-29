@@ -106,10 +106,39 @@
   box-shadow: 0 0 0 var(--focus-offset) var(--ui-surface);
 }
 
+/*
+ * A Vuetify field shows focus itself and its inner input draws nothing (same rules as focus.css). The one exception to
+ * :where(): these must also beat an app's plain `:focus-visible` rule.
+ */
+.v-field :is(input, textarea, select):focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.v-field--focused:not(.v-field--variant-outlined) .v-field__outline {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.v-field.v-field--focused.v-field--variant-outlined .v-field__outline {
+  --v-field-border-width: 3px;
+  --v-field-border-opacity: 1;
+}
+
+/* An error field keeps its error colour. */
+.v-field.v-field--focused.v-field--variant-outlined:not(.v-field--error) .v-field__outline {
+  color: var(--color-focus, var(--ui-focus, currentColor));
+}
+
 /* Forced colours: system colours only; the ring is the user's Highlight. */
 @media (forced-colors: active) {
-  :focus-visible {
+  :focus-visible,
+  .v-field--focused:not(.v-field--variant-outlined) .v-field__outline {
     outline-color: Highlight !important;
+  }
+
+  .v-field.v-field--focused.v-field--variant-outlined .v-field__outline {
+    color: Highlight !important;
   }
 
   :where(a) {

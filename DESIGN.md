@@ -83,8 +83,9 @@ have their own `--ui-motion-loop-*` tokens; the slide deck has `--ui-motion-slid
 One ring for every control: import `@evocaslab/ui/focus.css` once in the app. It sets `--focus-ring` and
 `--focus-offset` (outline in the `focus` role, 2 px gap, a `surface` halo; `Highlight` in forced colours); the
 components read the same tokens, so change the ring there, not per control. Use `.ui-focus-inset` on a control inside a
-clipped or boxed parent and `.ui-focus-within` on a chip or card label whose input is hidden. Never write a focus
-outline of your own; a selected or active state is not focus and keeps its own style.
+clipped or boxed parent and `.ui-focus-within` on a chip or card label whose input is hidden. A Vuetify field rings
+once, on the field, never on its inner input, so an app adds no `:focus-visible` rule for all elements. Never write a
+focus outline of your own; a selected or active state is not focus and keeps its own style.
 
 ## Voice
 

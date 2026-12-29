@@ -6,6 +6,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- A focused Vuetify field shows one focus frame: `focus.css` and `base.css` no longer ring its inner input, also
+  against an app's plain `:focus-visible` rule. An outlined field thickens its border, the other variants get the ring
+  round their box.
+
 ## [0.85.0] - 2026-12-29
 
 ### Added
