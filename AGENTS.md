@@ -186,11 +186,11 @@ Playwright retries once, and `scripts/quality/e2e.py` holds the quarantine lane.
 
 ```bash
 git fetch origin
-git worktree add -b <type>/<short-name> .worktrees/<short-name> origin/main
+git worktree add -b <type>/<short-name> .claude/worktrees/<short-name> origin/main
 ```
 
 - Commits are Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`).
-- Branches: `feat/…`, `fix/…`, `chore/…`, `docs/…`. Worktrees stay in `.worktrees/` (gitignored).
+- Branches: `feat/…`, `fix/…`, `chore/…`, `docs/…`. Worktrees stay in `.claude/worktrees/` (gitignored).
 - Push every commit right away; work in progress goes to the work branch only. Never leave `main` ahead of
   `origin/main`.
 - Generated files (`docs/components.md`, `docs/examples.md`) are marked in `.gitattributes` with a keep-ours merge
