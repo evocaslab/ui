@@ -20,6 +20,9 @@ The public API is what `src/index.ts` exports. Tags are never moved or deleted.
 CI runs the gate (`.github/workflows/check.yml`, once a day through `nightly.yml`), a tag build
 (`.github/workflows/release.yml`, no publish step) and the docs site (`.github/workflows/pages.yml`).
 
+`just ci-setup` prepares a job of the organization's shared gate (pnpm, the Python environment, the web dependencies)
+before `just q-check`.
+
 ## Release version rule
 
 A release commit (`chore: release X.Y.Z`) changes three places together: the install line in the
