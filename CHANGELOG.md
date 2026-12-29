@@ -6,6 +6,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Changed
+
+- A large chart redraws faster: text with nothing to escape is no longer rewritten.
+
 ## [0.85.1] - 2026-12-29
 
 ### Fixed
