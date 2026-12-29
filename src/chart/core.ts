@@ -119,6 +119,8 @@ const TIME_STEPS = [HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 7 * DAY, 
 
 /** Escape text for an XML or HTML text node and for a double-quoted attribute. */
 export function esc(text: string): string {
+  // Most cells hold nothing to escape, and a large chart escapes three per row: skip the four passes then.
+  if (!/[&<>"]/.test(text)) return text;
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
