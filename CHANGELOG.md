@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.85.0] - 2026-12-29
+
 ### Added
 
 - `UiNav` draws icons itself: an `icon` of the definition that is an SVG path (as `@mdi/js` exports them) shows in the
