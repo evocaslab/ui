@@ -151,6 +151,8 @@ test.describe("keyboard walk", () => {
       const unmarked: string[] = [];
       for (let press = 0; press < MAX_TABS; press += 1) {
         await page.keyboard.press("Tab");
+        // A field's frame thickens with a transition; read it once it has arrived.
+        await settle(page);
         const info = await page.evaluate(() => {
           const node = document.activeElement as HTMLElement | null;
           if (!node || node === document.body) return null;
