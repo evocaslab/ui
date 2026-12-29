@@ -127,7 +127,7 @@
 
 /* An error field keeps its error colour. */
 .v-field.v-field--focused.v-field--variant-outlined:not(.v-field--error) .v-field__outline {
-  color: var(--color-focus, var(--ui-focus, currentColor));
+  color: var(--ui-focus);
 }
 
 /* Forced colours: system colours only; the ring is the user's Highlight. */
