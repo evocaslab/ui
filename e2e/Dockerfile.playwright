@@ -2,5 +2,5 @@
 # e2e/playwright-image.env and the CI job container (tests/playwrightImage.test.ts keeps the three equal).
 # Fonts come with the base (Liberation, Noto); the specs also carry their own (e2e/visual.css), so no host font matters.
 # `scripts/quality/pw-image.sh` runs this base image as is; build this file only to add something to it.
-FROM mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+FROM mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
 ENV TZ=UTC LANG=C.UTF-8
