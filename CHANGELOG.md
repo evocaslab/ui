@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.85.0] - 2026-12-29
+
 ### Added
 
 - `UiNav` draws icons itself: an `icon` of the definition that is an SVG path (as `@mdi/js` exports them) shows in the
@@ -39,6 +41,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiActionButton` and `UiIconButton`: a screen reader hears that the work runs ("Save: Working…").
 - `UiPageForm`: a submit with natively `required` fields shows every field's own message and focuses the first wrong
   one; the browser's bubble used to stop it at one field.
+
+### Added
+
+- busy buttons keep focus, readable primary hover, required fields are marked
+- UiNav draws SVG path icons itself and tints them by group colour
 
 ## [0.84.0] - 2026-12-28
 
