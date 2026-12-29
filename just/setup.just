@@ -20,6 +20,11 @@ setup-just *shell:
 setup-hooks:
     scripts/setup/setup-hooks.sh
 
+# Prepare a CI job for q-check: pnpm, the Python environment and the web dependencies (the shared gate runs it first)
+[group('setup')]
+ci-setup:
+    scripts/setup/ci-setup.sh
+
 # Add a ~/<repo> link and a command named after the repo that runs these recipes from anywhere; optional other command name
 [group('setup')]
 [positional-arguments]
