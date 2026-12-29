@@ -422,8 +422,8 @@ const entries: readonly DemoPage[] = [
     group: "App shell",
     title: "UiNav, UiNavDrawer",
     summary: "The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string.",
-    exports: ["UiNav", "UiNavDrawer", "defineNav", "visibleNav", "activeNavId", "activeNavGroupId", "activeNavParentId", "rollUpBadges", "capBadge", "navTabs", "pathOf", "useRailMode", "normalizeMode"],
-    advanced: ["activeNavGroupId", "activeNavParentId", "rollUpBadges", "navTabs", "capBadge", "pathOf", "useRailMode", "normalizeMode"],
+    exports: ["UiNav", "UiNavDrawer", "defineNav", "visibleNav", "activeNavId", "activeNavGroupId", "activeNavParentId", "rollUpBadges", "capBadge", "navTabs", "pathOf", "useRailMode", "normalizeMode", "NAV_COLORS"],
+    advanced: ["activeNavGroupId", "activeNavParentId", "rollUpBadges", "navTabs", "capBadge", "pathOf", "useRailMode", "normalizeMode", "NAV_COLORS"],
     examples: ["NavExample.vue"],
     keyboard: [
       "The menu is one Tab stop (the last focused entry, else the current one, else the first); Up/Down/Home/End move between group buttons and links.",

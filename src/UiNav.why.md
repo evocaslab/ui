@@ -33,6 +33,12 @@ requirements:
   - id: R9
     text: A menu can start with only the current page's group open; a remembered choice wins and no group folds by itself
     test: tests/navInitialOpen.test.ts
+  - id: R10
+    text: An SVG path icon of the definition is drawn with no slot filled, in the menu and the rail; an entry without one is a development warning
+    test: tests/navIcons.test.ts
+  - id: R11
+    text: A group colour tints icons only, at 3:1 or better in light and dark
+    test: tests/navIcons.test.ts
 a11y:
   pattern: Navigation landmark of links with disclosure buttons for groups and child entries, roving focus
   keyboard: One Tab stop; Up, Down, Home, End, Right, Left and typed letters move; Enter follows the link

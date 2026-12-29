@@ -7,7 +7,10 @@ export interface NavItem {
   to: string;
   /** A short summary of the page: the link's tooltip (`title`) and, for assistive tech, its description. */
   description?: string;
-  /** An icon key the app understands; `UiNav` hands the entry to its `icon` slot, which draws it. */
+  /**
+   * An SVG path on a 24 by 24 grid (as `@mdi/js` exports them), which `UiNav` draws itself; or a key of the app's own,
+   * which its `icon` slot draws. Every entry of a group has one (a child may): without it `UiNav` warns in development.
+   */
   icon?: string;
   /** One level of children (links under an expandable parent). A child has no children of its own. */
   items?: readonly NavChild[];
@@ -36,9 +39,20 @@ export type NavChild = Omit<NavItem, "items">;
 export interface NavGroup {
   id: string;
   label: string;
-  /** An icon key, handed to the `group-icon` slot; in the rail it is the only mark of the group. */
+  /** An SVG path or a key for the `group-icon` slot, as on an entry; in the rail it is the only mark of the group. */
   icon?: string;
+  /** Tints the icons of the group and its entries, never their text. A second cue beside the label, not a meaning. */
+  color?: NavColor;
   items: readonly NavItem[];
+}
+
+/** The icon colours of `nav.css` (`--ui-nav-color-<name>`), each at least 3:1 on the menu's backgrounds. */
+export const NAV_COLORS = ["blue", "green", "amber", "red", "violet", "teal", "pink"] as const;
+export type NavColor = (typeof NAV_COLORS)[number];
+
+/** Whether an `icon` is an SVG path `UiNav` can draw: a move command and a number, which no icon key is. */
+export function isIconPath(icon: string | undefined): icon is string {
+  return icon !== undefined && /^[Mm]\s*-?\.?\d/.test(icon);
 }
 
 /** Gives the definition its type; nothing else. */
