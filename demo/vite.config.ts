@@ -112,5 +112,12 @@ export default defineConfig({
   // Pre-bundle every bare import up front: a dependency found while a page loads makes Vite re-optimize and reload
   // the page, and a test that was waiting for `.v-main` then times out (the phone-width flake).
   optimizeDeps: { include: ["vue", "vue-router", "vuetify", "vuetify/components", "vuetify/directives", "leaflet"] },
-  build: { outDir: here("../dist-demo"), emptyOutDir: true },
+  build: {
+    outDir: here("../dist-demo"),
+    emptyOutDir: true,
+    // vuetify-fields.html is a browser-test page (e2e/vuetify-field-focus-ring.spec.ts): the public site leaves it out.
+    rollupOptions: {
+      input: siteUrl === "" ? [here("index.html"), here("vuetify-fields.html")] : [here("index.html")],
+    },
+  },
 });
