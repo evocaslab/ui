@@ -42,11 +42,6 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiPageForm`: a submit with natively `required` fields shows every field's own message and focuses the first wrong
   one; the browser's bubble used to stop it at one field.
 
-### Added
-
-- busy buttons keep focus, readable primary hover, required fields are marked
-- UiNav draws SVG path icons itself and tints them by group colour
-
 ## [0.84.0] - 2026-12-28
 
 ### Added
