@@ -78,4 +78,39 @@ describe("UiNewPasswordField", () => {
     await w.find("input").setValue("a".repeat(12));
     expect(w.emitted("valid")).toEqual([[true]]);
   });
+
+  it("forwards required and its label mark to the repeat field when set, and omits both when unset", async () => {
+    for (const value of [true, ""]) {
+      const w = mountAttached(UiNewPasswordField, {
+        props: { label: "New password", confirm: true },
+        attrs: { required: value },
+        global: { plugins: [vuetify()] },
+      });
+      const inputs = w.findAll("input");
+      const labels = w.findAll("label");
+      expect(inputs).toHaveLength(2);
+      expect(labels).toHaveLength(2);
+      expect(inputs.map((input) => input.element.required)).toEqual([true, true]);
+      expect(inputs.map((input) => input.attributes("required"))).toEqual(["", ""]);
+      expect(labels.map((label) => label.attributes("data-required"))).toEqual(["required", "required"]);
+      if (value === true) expect((await axe.run(w.element as HTMLElement, axeOptions)).violations).toEqual([]);
+      w.unmount();
+    }
+
+    for (const attrs of [{}, { required: false }]) {
+      const w = mountAttached(UiNewPasswordField, {
+        props: { label: "New password", confirm: true },
+        attrs,
+        global: { plugins: [vuetify()] },
+      });
+      const inputs = w.findAll("input");
+      const labels = w.findAll("label");
+      expect(inputs).toHaveLength(2);
+      expect(labels).toHaveLength(2);
+      expect(inputs.map((input) => input.element.required)).toEqual([false, false]);
+      expect(inputs.map((input) => input.attributes("required"))).toEqual([undefined, undefined]);
+      expect(labels.map((label) => label.attributes("data-required"))).toEqual([undefined, undefined]);
+      w.unmount();
+    }
+  });
 });
