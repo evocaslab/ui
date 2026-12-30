@@ -62,7 +62,13 @@ const toggleTip = computed(() => (frame?.fullscreen.value ? text.restoreTip : te
       <div v-if="subtitle" class="ui-dialog-title__subtitle text-medium-emphasis">{{ subtitle }}</div>
     </div>
     <slot name="actions" />
-    <v-tooltip v-if="frame?.canExpand.value" :text="toggleTip" :aria-label="toggleTip" location="bottom">
+    <!-- The label goes on the content: that element holds role="tooltip" since Vuetify 4.4.2. -->
+    <v-tooltip
+      v-if="frame?.canExpand.value"
+      :text="toggleTip"
+      :content-props="{ 'aria-label': toggleTip }"
+      location="bottom"
+    >
       <template #activator="{ props: tipProps }">
         <v-btn
           v-bind="tipProps"
