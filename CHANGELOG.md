@@ -10,6 +10,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - A large chart redraws faster: text with nothing to escape is no longer rewritten.
 
+### Fixed
+
+- `UiNewPasswordField`: `required` now reaches the repeat password field too, giving both inputs the native
+  `required` attribute and the "(required)" mark beside both labels.
+
 ## [0.85.1] - 2026-12-29
 
 ### Fixed

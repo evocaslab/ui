@@ -33,6 +33,7 @@ const emit = defineEmits<{ valid: [valid: boolean] }>();
 const attrs = useAttrs();
 const text = useShellText();
 const rulesId = `ui-newpw-${useId()}`;
+const required = computed(() => attrs.required !== undefined && attrs.required !== false && attrs.required !== null);
 
 const rules = computed(() => [
   { key: "length", label: fmt(text.passwordRuleLength, { n: props.minLength }), met: model.value.length >= props.minLength },
@@ -109,6 +110,6 @@ watch(valid, (value) => emit("valid", value), { flush: "sync" });
       <span>{{ text.passwordStrength }}: {{ strengthLabel }}<template v-if="weak"> ({{ text.passwordWeakNote }})</template></span>
       <progress max="4" :value="strength" :aria-label="text.passwordStrength" :aria-valuetext="strengthLabel"></progress>
     </div>
-    <UiPasswordField v-if="confirm" v-model="repeat" :label="text.passwordRepeat" autocomplete="new-password" :error="mismatch ? text.passwordMismatch : undefined" />
+    <UiPasswordField v-if="confirm" v-model="repeat" :label="text.passwordRepeat" autocomplete="new-password" :required="required" :error="mismatch ? text.passwordMismatch : undefined" />
   </div>
 </template>
