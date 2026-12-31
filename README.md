@@ -31,7 +31,7 @@ A git dependency pinned to an exact tag, never a range or a branch (the lockfile
 <!-- dossier:readme-install:start -->
 
 ```bash
-pnpm add github:evocaslab/ui#v0.85.1
+pnpm add github:evocaslab/ui#v0.85.2
 ```
 
 <!-- dossier:readme-install:end -->
