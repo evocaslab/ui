@@ -6,12 +6,16 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.85.2] - 2026-12-31
+
 ### Changed
 
 - A large chart redraws faster: text with nothing to escape is no longer rewritten.
 
 ### Fixed
 
+- `DialogTitle`: the full-screen button's tooltip sets `aria-label` on its content (`content-props`) rather than the
+  overlay wrapper, fixing an `aria-prohibited-attr` accessibility error on Vuetify 4.4.2.
 - `UiNewPasswordField`: `required` now reaches the repeat password field too, giving both inputs the native
   `required` attribute and the "(required)" mark beside both labels.
 
