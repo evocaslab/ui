@@ -8,16 +8,14 @@ the job: Vuetify, Nuxt UI, PrimeVue, shadcn-vue, Quasar and Element Plus.
 
 ## When not to use it
 
-- Standard Material Design Vue 3 app: use **Vuetify**, which provides the layout shell, data tables, command palette,
-  CSS Cascade Layers, and built-in locales under MIT.
-- Vue 3 or Nuxt app using Tailwind CSS: use **Nuxt UI** (MIT, built on Reka UI and Tailwind CSS), or **shadcn-vue** if
-  you want to copy editable component source files into your own repository.
-- Custom design system built on unstyled WAI-ARIA primitives: use **Reka UI** directly instead of overriding this
-  package's `--ui-*` tokens and CSS.
-- Data-heavy grids, trees and rich inputs: use **PrimeVue**. Its MIT repository now gets security fixes only, and new
-  major versions (5 and later) are under the PrimeUI license, so check which fits your organization.
-- One Vue codebase targeting web (SPA/PWA), Electron desktop, and Capacitor mobile: use **Quasar Framework**.
-- Standalone Vue 3 + TypeScript component kit with many built-in locales: use **Element Plus**.
+- Material Design Vue 3 app: use **Vuetify**.
+- Vue 3 or Nuxt app using Tailwind CSS: use **Nuxt UI**, or **shadcn-vue** if you want the component code in your own
+  repository.
+- Custom design system on unstyled primitives: use **Reka UI** directly instead of overriding this package's `--ui-*`
+  tokens and CSS.
+- Data-heavy grids and trees: use **PrimeVue**, after checking its license (see the table).
+- One Vue codebase for web, desktop and mobile: use **Quasar Framework**.
+- Standalone component kit with translations: use **Element Plus**.
 - Prebuilt `dist/` package, server-side rendering (SSR) guarantees, or a stable v1+ API: `@evocaslab/ui` is `v0.x`
   beta, ships raw `.vue`/TypeScript sources for the consumer's Vite build, and does not verify SSR beyond `useId`.
 
@@ -27,13 +25,13 @@ Checked on 2026-12-31.
 
 | Tool | What it does better | What it does not do of this job | Pick it instead when |
 | --- | --- | --- | --- |
-| [Vuetify](https://vuetifyjs.com/) | Material Design component catalog, app layout system, `v-data-table`, `v-command-palette`, CSS Cascade Layers, light and dark themes, built-in locales with a `vue-i18n` adapter (MIT). | Needs Vuetify itself and follows Material Design. | the app is a Material Design app |
-| [Nuxt UI](https://ui.nuxt.com/) | 125+ MIT components on Reka UI and Tailwind CSS; works in Nuxt and in plain Vue + Vite apps. | Requires Tailwind CSS; no Vuetify option. | the app already uses Tailwind CSS or Nuxt |
-| [PrimeVue](https://github.com/primefaces/primevue) | Broad component suite including `DataTable` and `Tree`, with an unstyled mode. | The MIT repository gets security fixes only; development continues under the PrimeUI license. No Vuetify option. | you need its grids and trees and its license terms fit |
-| [shadcn-vue](https://shadcn-vue.com/) | Copies editable component source (on Reka UI and Tailwind CSS) into your repo, with sidebar and TanStack Table data-table guides (MIT). | Copied files are maintained per app, not upgraded through one pinned package. | you want to own and edit the component code |
-| [Reka UI](https://reka-ui.com/) | Unstyled, accessible Vue 3 primitives for your own design system. | Ships no styles, app shell or page templates. | you bring your own styles and need only behaviour |
-| [Quasar](https://github.com/quasarframework/quasar) | One Vue codebase for SPA, PWA, Electron desktop and Capacitor mobile, with its own layout and language packs (MIT). | A full application framework, not an optional layer beside Vuetify. | one codebase must also build mobile apps |
-| [Element Plus](https://element-plus.org/) | Vue 3 and TypeScript component library with CSS-variable dark mode and many built-in locales (MIT). | A standalone kit that does not build on Vuetify. | you want a ready standalone kit in many languages |
+| [Vuetify](https://github.com/vuetifyjs/vuetify) | [Application layout system](https://vuetifyjs.com/en/features/application-layout/), [`v-data-table`](https://vuetifyjs.com/en/components/data-tables/basics/), [`v-command-palette`](https://vuetifyjs.com/en/components/command-palettes/), [CSS cascade layers](https://vuetifyjs.com/en/styles/layers/), [light and dark themes](https://vuetifyjs.com/en/features/theme/), [locales and `vue-i18n`](https://vuetifyjs.com/en/features/internationalization/) (MIT). | A [component framework](https://github.com/vuetifyjs/vuetify) of its own, tagged Material Design. | the app is a Material Design app |
+| [Nuxt UI](https://github.com/nuxt/ui) | [125+ accessible components](https://ui.nuxt.com/docs/getting-started) on Reka UI, in Nuxt and in [plain Vue + Vite](https://ui.nuxt.com/docs/getting-started/installation/vue) ([MIT](https://github.com/nuxt/ui)). | Its components are [Tailwind CSS components](https://ui.nuxt.com/docs/getting-started). | the app already uses Tailwind CSS or Nuxt |
+| [PrimeVue](https://github.com/primefaces/primevue) | [`DataTable`](https://primevue.org/datatable/), [`Tree`](https://primevue.org/tree/) and an [unstyled mode](https://primevue.org/theming/unstyled/). | Its MIT repository [gets security fixes only](https://github.com/primefaces/primevue); PrimeVue 5 and later are under the [PrimeUI license](https://primeui.dev/nextchapter). | you need its grids and trees and its license terms fit |
+| [shadcn-vue](https://github.com/unovue/shadcn-vue) | [Hands you the component code](https://www.shadcn-vue.com/docs/introduction), with a [sidebar](https://www.shadcn-vue.com/docs/components/sidebar) and a [TanStack Table guide](https://www.shadcn-vue.com/docs/components/data-table) ([MIT](https://github.com/unovue/shadcn-vue)). | Calls itself [not a component library](https://www.shadcn-vue.com/docs/introduction); setup [adds Tailwind CSS](https://www.shadcn-vue.com/docs/installation/vite). | you want to own and edit the component code |
+| [Reka UI](https://reka-ui.com/docs/overview/introduction) | [Accessible, WAI-ARIA-aligned Vue components](https://reka-ui.com/docs/overview/introduction) for your own design system. | Its components [come unstyled](https://reka-ui.com/docs/overview/introduction). | you bring your own styles and need only behaviour |
+| [Quasar](https://github.com/quasarframework/quasar) | One codebase for [SPA, PWA, Electron and Capacitor](https://quasar.dev/introduction-to-quasar/), with its own [layout](https://quasar.dev/layout/layout/) and [language packs](https://quasar.dev/options/quasar-language-packs/) ([MIT](https://quasar.dev/introduction-to-quasar/)). | A [framework with its own CLI](https://quasar.dev/introduction-to-quasar/), more than a component set. | one codebase must also build mobile apps |
+| [Element Plus](https://github.com/element-plus/element-plus) | [Vue 3, TypeScript, translations](https://github.com/element-plus/element-plus) (MIT), [locale settings](https://element-plus.org/en-US/guide/i18n) and [CSS-variable dark mode](https://element-plus.org/en-US/guide/dark-mode). | A [UI library of its own](https://github.com/element-plus/element-plus). | you want a ready standalone kit with translations |
 
 ## What stays out
 
@@ -53,10 +51,19 @@ Checked on 2026-12-31.
 
 ## Sources
 
-- Vuetify: <https://vuetifyjs.com/> and <https://github.com/vuetifyjs/vuetify>
-- Nuxt UI: <https://ui.nuxt.com/> and <https://github.com/nuxt/ui>
-- PrimeVue: <https://github.com/primefaces/primevue> and <https://primeui.dev/nextchapter>
-- shadcn-vue: <https://shadcn-vue.com/> and <https://github.com/unovue/shadcn-vue>
-- Reka UI: <https://reka-ui.com/> and <https://github.com/unovue/reka-ui>
-- Quasar Framework: <https://github.com/quasarframework/quasar>
-- Element Plus: <https://element-plus.org/> and <https://github.com/element-plus/element-plus>
+- Vuetify: <https://github.com/vuetifyjs/vuetify>, <https://vuetifyjs.com/en/features/application-layout/>,
+  <https://vuetifyjs.com/en/components/data-tables/basics/>, <https://vuetifyjs.com/en/components/command-palettes/>,
+  <https://vuetifyjs.com/en/styles/layers/>, <https://vuetifyjs.com/en/features/theme/>,
+  <https://vuetifyjs.com/en/features/internationalization/>
+- Nuxt UI: <https://github.com/nuxt/ui>, <https://ui.nuxt.com/docs/getting-started>,
+  <https://ui.nuxt.com/docs/getting-started/installation/vue>
+- PrimeVue: <https://github.com/primefaces/primevue>, <https://primeui.dev/nextchapter>,
+  <https://primevue.org/datatable/>, <https://primevue.org/tree/>, <https://primevue.org/theming/unstyled/>
+- shadcn-vue: <https://github.com/unovue/shadcn-vue>, <https://www.shadcn-vue.com/docs/introduction>,
+  <https://www.shadcn-vue.com/docs/installation/vite>, <https://www.shadcn-vue.com/docs/components/sidebar>,
+  <https://www.shadcn-vue.com/docs/components/data-table>
+- Reka UI: <https://reka-ui.com/docs/overview/introduction>
+- Quasar Framework: <https://github.com/quasarframework/quasar>, <https://quasar.dev/introduction-to-quasar/>,
+  <https://quasar.dev/layout/layout/>, <https://quasar.dev/options/quasar-language-packs/>
+- Element Plus: <https://github.com/element-plus/element-plus>, <https://element-plus.org/en-US/guide/i18n>,
+  <https://element-plus.org/en-US/guide/dark-mode>
