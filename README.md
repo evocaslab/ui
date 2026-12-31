@@ -24,6 +24,8 @@ EvocasLab apps, or any Vue 3 app, that want reliable interface parts without reb
 Status: beta. Releases are tagged `v0.x`, so a minor version may break the API; [CHANGELOG.md](CHANGELOG.md) gives a
 **Migration** line for a breaking change.
 
+Before adopting it, see [WHY.md](WHY.md) for why this package exists and when another Vue UI library is a better fit.
+
 ## Install
 
 A git dependency pinned to an exact tag, never a range or a branch (the lockfile diff is the upgrade):
