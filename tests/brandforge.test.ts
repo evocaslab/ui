@@ -80,7 +80,7 @@ describe("brand.css", () => {
 
   it("changes nothing for an app that does not import it", () => {
     const files = readdirSync(resolve(process.cwd(), "src"), { recursive: true, encoding: "utf8" }).filter((file) => /\.(css|vue|ts)$/.test(file));
-    expect(files.filter((file) => /import\s[^;\n]*brandforge\.css/.test(read(`src/${file}`)))).toEqual([]);
+    expect(files.filter((file) => /import\s[^;\n]*brand\.css/.test(read(`src/${file}`)))).toEqual([]);
   });
 });
 
