@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.86.0] - 2027-01-01
+
 ### Added
 
 - `UiRunSteps`: the steps of a run as a list, with each state as a word and an icon, duration, time, input, output,
