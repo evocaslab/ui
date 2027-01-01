@@ -1,12 +1,15 @@
 import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
-import { h } from "vue";
+import { h, nextTick } from "vue";
 
 import { UiSecurityPanel } from "../src";
 import SecurityPanelExample from "../demo/examples/SecurityPanelExample.vue";
 import { axeOptions, cleanup, mountAttached } from "./helpers";
 
 afterEach(cleanup);
+
+/** `mountAttached` types props as the component's own; these tests pass props by name. */
+type Settable = { setProps: (props: Record<string, unknown>) => Promise<void> };
 
 const full = {
   credentials: [{ id: "a", label: "Work laptop", created: "2026-10-01T10:00:00Z" }],
@@ -128,6 +131,47 @@ describe("UiSecurityPanel", () => {
     const busy = mountAttached(UiSecurityPanel, { props: { ...full, busy: true } });
     expect(busy.get("[data-testid=sessions-revoke-others]").attributes("disabled")).toBeDefined();
     expect(await axe.run(panel.element as HTMLElement, axeOptions).then((r) => r.violations)).toEqual([]);
+  });
+
+  it.each([
+    ["showFactors", "sec-factors"],
+    ["showSessions", "sec-sessions"],
+    ["showRecovery", "sec-recovery"],
+  ])("leaves one card out with %s false and keeps the other two", (prop, testid) => {
+    const panel = mountAttached(UiSecurityPanel, { props: { ...full, [prop]: false } });
+    expect(panel.find(`[data-testid=${testid}]`).exists()).toBe(false);
+    expect(panel.findAll(".ui-settings-card")).toHaveLength(2);
+  });
+
+  it("puts the before slot between the alert and the first card, and the after slot below the last", () => {
+    const panel = mountAttached(UiSecurityPanel, {
+      props: { ...full, error: "Not saved" },
+      slots: { before: () => h("p", { id: "b" }, "B"), after: () => h("p", { id: "a" }, "A") },
+    });
+    const order = [...panel.element.querySelectorAll("[role=alert], #b, .ui-settings-card, #a")].map((el) => el.id || el.getAttribute("data-testid") || el.getAttribute("role"));
+    expect(order).toEqual(["alert", "b", "sec-factors", "sec-sessions", "sec-recovery", "a"]);
+  });
+
+  it("offers I saved the codes only when asked and codes are on screen, then moves focus to Generate", async () => {
+    const button = "[data-testid=sec-codes-saved]";
+    expect(mountAttached(UiSecurityPanel, { props: full }).find(button).exists()).toBe(false);
+    expect(mountAttached(UiSecurityPanel, { props: { confirmCodesSaved: true } }).find(button).exists()).toBe(false);
+    const panel = mountAttached(UiSecurityPanel, { props: { ...full, confirmCodesSaved: true, recoveryCodesLeft: 2 } });
+    await panel.get(button).trigger("click");
+    expect(panel.emitted("codesSaved")).toHaveLength(1);
+    await (panel as unknown as Settable).setProps({ recoveryCodes: [] });
+    await nextTick();
+    expect(document.activeElement).toBe(panel.get("[data-testid=sec-generate]").element);
+    expect(panel.find("[data-testid=sec-recovery-empty]").exists()).toBe(false);
+    expect(await axe.run(panel.element as HTMLElement, axeOptions).then((r) => r.violations)).toEqual([]);
+  });
+
+  it("keeps focus in the recovery card when Generate is off after the codes are put away", async () => {
+    const panel = mountAttached(UiSecurityPanel, { props: { ...full, confirmCodesSaved: true, canGenerateCodes: false } });
+    await panel.get("[data-testid=sec-codes-saved]").trigger("click");
+    await (panel as unknown as Settable).setProps({ recoveryCodes: [] });
+    await nextTick();
+    expect(panel.get("[data-testid=sec-recovery]").element.contains(document.activeElement)).toBe(true);
   });
 
   it("passes axe, filled and empty", async () => {

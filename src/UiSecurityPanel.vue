@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useId } from "vue";
+import { computed, ref, useId, watch } from "vue";
 
 import "./shell/shell.css";
 import "./security.css";
@@ -25,8 +25,12 @@ import UiSettingsCard from "./UiSettingsCard.vue";
  * `recovery-codes-left` (a number) shows "Unused recovery codes: N" in the recovery card without the codes themselves
  * (leave it out to show nothing); `revoke-others` is emitted by a "Sign out all other devices" button under the sessions
  * list, which appears when at least one session is not the current one.
- * `show-sessions` (default `true`) set to `false` leaves the devices card out for an app without a sessions API. Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its
- * title stay).
+ * `show-factors`, `show-sessions` and `show-recovery` (default `true`) set to `false` leave that card out (an app with
+ * the second factor off, without a sessions API, or before the first factor). Slots `factors`, `sessions` and
+ * `recovery` replace a section's content (the card and its title stay); `before` (under the banner and the alert) and
+ * `after` hold the app's own blocks around the cards, such as a proof form, the password change or security activity.
+ * `confirm-codes-saved` adds "I saved the codes" under fresh codes: it emits `codes-saved`, the app then empties
+ * `recovery-codes`, and focus moves to "Generate new codes".
  * `add-passkey` puts `UiPasskeyEnrolButton` (the name field and "Add a passkey") under the factor list and emits
  * `enrol-passkey` with the name; `rp-id` and `passkey-status` go to it. `can-generate-codes` set to `false` disables
  * "Generate new codes" and says why (an account with no sign-in factor). `sessions-error` (the reason the devices could
@@ -39,9 +43,12 @@ const props = withDefaults(
     methods?: readonly UiMethod[];
     otherMethods?: number;
     renamable?: boolean;
+    showFactors?: boolean;
     showSessions?: boolean;
+    showRecovery?: boolean;
     sessions?: readonly UiSession[];
     recoveryCodes?: readonly string[];
+    confirmCodesSaved?: boolean;
     recoveryCodesLeft?: number | undefined;
     deadline?: Date | string | null | undefined;
     addPasskey?: boolean;
@@ -54,7 +61,7 @@ const props = withDefaults(
     error?: string | undefined;
     locale?: string | undefined;
   }>(),
-  { credentials: () => [], methods: () => [], otherMethods: 0, renamable: true, showSessions: true, sessions: () => [], recoveryCodes: () => [], recoveryCodesLeft: undefined, deadline: null, addPasskey: false, rpId: "", passkeyStatus: null, canGenerateCodes: true, sessionsError: undefined, mustEnrol: false, busy: false, error: undefined, locale: undefined },
+  { credentials: () => [], methods: () => [], otherMethods: 0, renamable: true, showFactors: true, showSessions: true, showRecovery: true, sessions: () => [], recoveryCodes: () => [], confirmCodesSaved: false,recoveryCodesLeft: undefined, deadline: null, addPasskey: false, rpId: "", passkeyStatus: null, canGenerateCodes: true, sessionsError: undefined, mustEnrol: false, busy: false, error: undefined, locale: undefined },
 );
 const emit = defineEmits<{
   rename: [id: string, label: string];
@@ -64,6 +71,7 @@ const emit = defineEmits<{
   revokeSession: [id: string];
   revokeOthers: [];
   generateCodes: [];
+  codesSaved: [];
   enrolPasskey: [name: string];
   retrySessions: [];
   copied: [];
@@ -76,6 +84,25 @@ const locale = computed(() => props.locale ?? (document.documentElement.lang || 
 const hasOthers = computed(() => props.sessions.some((session) => session.current !== true));
 const hasFactors = computed(() => props.credentials.length > 0 || props.methods.length > 0);
 
+// The button that puts the codes away is removed with them, so focus has to go somewhere in the same card.
+const saved = ref(false);
+const generate = ref<HTMLButtonElement | null>(null);
+const recoveryActions = ref<HTMLElement | null>(null);
+function putAway(): void {
+  saved.value = true;
+  emit("codesSaved");
+}
+watch(
+  () => props.recoveryCodes.length,
+  (length) => {
+    if (!saved.value || length > 0) return;
+    saved.value = false;
+    const target = generate.value?.disabled === false ? generate.value : recoveryActions.value;
+    target?.focus();
+  },
+  { flush: "post" },
+);
+
 function active(session: UiSession): string {
   if (session.lastActive === null || session.lastActive === undefined) return "";
   return fmt(text.secSessionActive, { n: formatCredentialDate(session.lastActive, locale.value) });
@@ -87,7 +114,9 @@ function active(session: UiSession): string {
     <UiSecondFactorBanner :deadline="deadline" :must-enrol="mustEnrol" :locale="locale" @enrol="emit('enrol')" />
     <p v-if="error !== undefined" class="ui-sec__error" role="alert">{{ error }}</p>
 
-    <UiSettingsCard :title="text.secFactorsTitle" :description="text.secFactorsNote" data-testid="sec-factors">
+    <slot name="before" />
+
+    <UiSettingsCard v-if="showFactors" :title="text.secFactorsTitle":description="text.secFactorsNote" data-testid="sec-factors">
       <slot name="factors">
         <UiCredentialList
           v-if="hasFactors"
@@ -135,16 +164,23 @@ function active(session: UiSession): string {
       </slot>
     </UiSettingsCard>
 
-    <UiSettingsCard :title="text.secRecoveryTitle" :description="text.secRecoveryNote" data-testid="sec-recovery">
+    <UiSettingsCard v-if="showRecovery" :title="text.secRecoveryTitle" :description="text.secRecoveryNote" data-testid="sec-recovery">
       <slot name="recovery">
-        <UiRecoveryCodes v-if="recoveryCodes.length > 0" :codes="recoveryCodes" @copied="emit('copied')" @downloaded="emit('downloaded')" />
-        <p v-else class="ui-sec__empty" data-testid="sec-recovery-empty">{{ text.secRecoveryEmpty }}</p>
+        <template v-if="recoveryCodes.length > 0">
+          <UiRecoveryCodes :codes="recoveryCodes" @copied="emit('copied')" @downloaded="emit('downloaded')" />
+          <div v-if="confirmCodesSaved" class="ui-sec__actions">
+            <button type="button" class="ui-btn" :disabled="busy" data-testid="sec-codes-saved" @click="putAway">{{ text.secRecoverySaved }}</button>
+          </div>
+        </template>
+        <p v-else-if="(recoveryCodesLeft ?? 0) === 0" class="ui-sec__empty" data-testid="sec-recovery-empty">{{ text.secRecoveryEmpty }}</p>
         <p v-if="recoveryCodesLeft !== undefined" class="ui-sec__when" data-testid="sec-recovery-left">{{ fmt(text.secRecoveryLeft, { n: String(recoveryCodesLeft) }) }}</p>
-        <div class="ui-sec__actions">
-          <button type="button" class="ui-btn" :disabled="busy || !canGenerateCodes" :aria-describedby="canGenerateCodes ? undefined : `${uid}-codes-why`" data-testid="sec-generate" @click="emit('generateCodes')">{{ text.secRecoveryGenerate }}</button>
+        <div ref="recoveryActions" class="ui-sec__actions" tabindex="-1">
+          <button ref="generate" type="button" class="ui-btn" :disabled="busy || !canGenerateCodes" :aria-describedby="canGenerateCodes ? undefined : `${uid}-codes-why`" data-testid="sec-generate" @click="emit('generateCodes')">{{ text.secRecoveryGenerate }}</button>
         </div>
         <p v-if="!canGenerateCodes" :id="`${uid}-codes-why`" class="ui-sec__when" data-testid="sec-recovery-why">{{ text.secRecoveryNeedsFactor }}</p>
       </slot>
     </UiSettingsCard>
+
+    <slot name="after" />
   </section>
 </template>

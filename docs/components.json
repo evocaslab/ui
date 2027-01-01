@@ -4586,7 +4586,7 @@
     },
     {
       "name": "UiSecurityPanel",
-      "purpose": "The account-security section of a settings page, laid out as three `UiSettingsCard`s in this order: sign-in factors (`UiCredentialList`), signed-in devices (a sessions list) and recovery codes (`UiRecoveryCodes`); the second-factor banner shows above them when `deadline` or `must-enrol` is set. It takes data as props and never fetches: `credentials`, `methods` and `other-methods` go to the factor list (same rules as `UiCredentialList`), `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen). A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`, `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol` (the banner's button). `renamable` (default `true`) goes to the factor list and hides Rename when `false`; `recovery-codes-left` (a number) shows \"Unused recovery codes: N\" in the recovery card without the codes themselves (leave it out to show nothing); `revoke-others` is emitted by a \"Sign out all other devices\" button under the sessions list, which appears when at least one session is not the current one. `show-sessions` (default `true`) set to `false` leaves the devices card out for an app without a sessions API. Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its title stay). `add-passkey` puts `UiPasskeyEnrolButton` (the name field and \"Add a passkey\") under the factor list and emits `enrol-passkey` with the name; `rp-id` and `passkey-status` go to it. `can-generate-codes` set to `false` disables \"Generate new codes\" and says why (an account with no sign-in factor). `sessions-error` (the reason the devices could not be loaded) shows in an alert with a \"Try again\" button that emits `retry-sessions`. `busy` disables the buttons; `error` shows in an alert under the banner. Texts come from `uiShellConfigKey` (`sec*`).",
+      "purpose": "The account-security section of a settings page, laid out as three `UiSettingsCard`s in this order: sign-in factors (`UiCredentialList`), signed-in devices (a sessions list) and recovery codes (`UiRecoveryCodes`); the second-factor banner shows above them when `deadline` or `must-enrol` is set. It takes data as props and never fetches: `credentials`, `methods` and `other-methods` go to the factor list (same rules as `UiCredentialList`), `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen). A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`, `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol` (the banner's button). `renamable` (default `true`) goes to the factor list and hides Rename when `false`; `recovery-codes-left` (a number) shows \"Unused recovery codes: N\" in the recovery card without the codes themselves (leave it out to show nothing); `revoke-others` is emitted by a \"Sign out all other devices\" button under the sessions list, which appears when at least one session is not the current one. `show-factors`, `show-sessions` and `show-recovery` (default `true`) set to `false` leave that card out (an app with the second factor off, without a sessions API, or before the first factor). Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its title stay); `before` (under the banner and the alert) and `after` hold the app's own blocks around the cards, such as a proof form, the password change or security activity. `confirm-codes-saved` adds \"I saved the codes\" under fresh codes: it emits `codes-saved`, the app then empties `recovery-codes`, and focus moves to \"Generate new codes\". `add-passkey` puts `UiPasskeyEnrolButton` (the name field and \"Add a passkey\") under the factor list and emits `enrol-passkey` with the name; `rp-id` and `passkey-status` go to it. `can-generate-codes` set to `false` disables \"Generate new codes\" and says why (an account with no sign-in factor). `sessions-error` (the reason the devices could not be loaded) shows in an alert with a \"Try again\" button that emits `retry-sessions`. `busy` disables the buttons; `error` shows in an alert under the banner. Texts come from `uiShellConfigKey` (`sec*`).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -4615,7 +4615,19 @@
           "required": false
         },
         {
+          "name": "show-factors",
+          "type": "boolean",
+          "default": "true",
+          "required": false
+        },
+        {
           "name": "show-sessions",
+          "type": "boolean",
+          "default": "true",
+          "required": false
+        },
+        {
+          "name": "show-recovery",
           "type": "boolean",
           "default": "true",
           "required": false
@@ -4630,6 +4642,12 @@
           "name": "recovery-codes",
           "type": "readonly string[]",
           "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "confirm-codes-saved",
+          "type": "boolean",
+          "default": "false",
           "required": false
         },
         {
@@ -4707,6 +4725,7 @@
         "revokeSession",
         "revokeOthers",
         "generateCodes",
+        "codesSaved",
         "enrolPasskey",
         "retrySessions",
         "copied",
@@ -4714,9 +4733,11 @@
         "enrol"
       ],
       "slots": [
+        "before",
         "factors",
         "sessions",
-        "recovery"
+        "recovery",
+        "after"
       ]
     },
     {
@@ -8047,6 +8068,46 @@
       "slots": [
         "default"
       ]
+    },
+    {
+      "name": "UiIcon",
+      "purpose": "One outline icon of the app's own set (24 by 24 grid): give the SVG `path`, or a `name` of the set provided once with `app.provide(uiIconSetKey, { copy: \"M8 8h12v12H8z\" })`. It draws in the text colour, `size` wide and high, with `stroke` units of line on the 24 grid. Decorative by default (hidden from assistive tech: the text or the control's name beside it says what it means); `label` makes it an image with that name. An unknown name draws an empty box of the same size. For the kit's own meanings (`save`, `delete`, ...) use `useUiIcons`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "path",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "string",
+          "default": "\"1.25rem\"",
+          "required": false
+        },
+        {
+          "name": "stroke",
+          "type": "number",
+          "default": "2",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": []
     },
     {
       "name": "UiActionButton",

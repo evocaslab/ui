@@ -108,6 +108,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiChipFilter](#uichipfilter) | Chips filtered by a row of tabs, with a line of detail for the chip that was tapped. | `UiChipFilter` |
 | [UiExternalLink](#uiexternallink) | A link to another site that opens in a new tab with noopener noreferrer, shows a ↗ indicator and says "(opens in a new tab)" to a screen reader. | `UiExternalLink` |
 | [UI_ICONS, uiIconsKey, useUiIcons](#ui_icons-uiiconskey-useuiicons) | One icon per meaning as inline SVG, so no icon font is needed; override single icons once for the whole app. | `UI_ICONS`, `useUiIcons` |
+| [UiIcon, uiIconSetKey](#uiicon-uiiconsetkey) | One outline icon of an app's own path set: a path or a provided name, size and stroke, decorative unless labelled. | `UiIcon` |
 | [uiPlural, pluralFormProblems, parseQuantity](#uiplural-pluralformproblems-parsequantity) | Pure helpers: the word for a count from two or three forms by the locale's rules, a test helper that fails when locales give a count message a different number of forms, and decimals typed with a comma or a dot kept as integer thousandths. | `uiPlural`, `parseQuantity`, `fromMilli`, `quantityStep` |
 | [UiActionButton, UiIconButton, UiDragHandle, useReorder](#uiactionbutton-uiiconbutton-uidraghandle-usereorder) | The buttons of a dense tool page: a labelled action button that is busy while its promise runs, an icon-only button with a tooltip for row actions, and a drag handle that reorders by pointer (useReorder) or by key (Up, Down, Home, End), on a shared spacing scale (spacing.css, --ui-space-1 to 8). | `UiActionButton`, `UiIconButton`, `UiDragHandle` |
 
@@ -8343,6 +8344,37 @@ const icon = useUiIcons();
       </li>
     </ul>
   </div>
+</template>
+```
+
+## UiIcon, uiIconSetKey
+
+One outline icon of an app's own path set: a path or a provided name, size and stroke, decorative unless labelled.
+
+Exports: `UiIcon`, `uiIconSetKey`
+
+Keyboard:
+
+- No interaction of its own: it is never focusable.
+
+Accessibility:
+
+- Decorative (aria-hidden) by default: the text or the control's name beside it says what it means.
+- With a label it is an image with that name; the line is drawn in currentColor, so it follows both themes and forced colours.
+
+`demo/examples/IconExample.vue`
+
+```vue
+<script setup lang="ts">
+import { UiIcon } from "@evocaslab/ui";
+
+// An app keeps its own set and gives a path, or provides the set once: app.provide(uiIconSetKey, ICONS) and `name`.
+const ICONS = { copy: "M8 8h12v12H8z M4 16V4h12", check: "M20 6 9 17l-5-5" };
+</script>
+
+<template>
+  <p><UiIcon :path="ICONS.copy" /> Beside a text the icon is decorative.</p>
+  <p>Alone it needs a name: <UiIcon :path="ICONS.check" label="Done" size="2rem" :stroke="1.5" /></p>
 </template>
 ```
 

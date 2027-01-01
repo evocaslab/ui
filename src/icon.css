@@ -1,0 +1,2 @@
+/* In a flex row (a button, a menu line) the icon keeps its size and the text gives way. */
+.ui-icon { flex: none; }
