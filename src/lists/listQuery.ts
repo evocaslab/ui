@@ -322,7 +322,8 @@ const VIEW_MAX_BYTES = 4096;
 
 /** What a saved view holds as a flat string map (`queryToUrl` without `page`), small enough for a server to keep as opaque data. */
 export function viewQuery<R>(definition: ListDefinition<R>, query: ListQuery): Record<string, string> {
-  const url = queryToUrl(definition, { ...savedPart(definition, query), page: 1 });
+  // A view holds no grouping: giving the default one writes no `group` key.
+  const url = queryToUrl(definition, { ...savedPart(definition, query), group: emptyQuery(definition).group, page: 1 });
   const keys = Object.keys(url).length;
   if (keys > VIEW_MAX_KEYS) throw new Error(`A saved view holds at most ${VIEW_MAX_KEYS} keys, this one has ${keys}.`);
   const bytes = new TextEncoder().encode(JSON.stringify(url)).length;

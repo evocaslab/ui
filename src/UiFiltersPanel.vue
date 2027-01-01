@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="R">
 import "./lists/lists.css";
-import { computed, useId, useTemplateRef } from "vue";
+import { computed, ref, useId, useTemplateRef } from "vue";
 
 import UiHelpHint from "./UiHelpHint.vue";
 import { filterOptions, filterOptionsState, loadFilterOptions, optionsPending, reloadFilterOptions } from "./lists/filterOptions";
@@ -127,8 +127,12 @@ function presetLabel(token: string): string {
   if (range === undefined || token.includes("..")) return words;
   return range.from === range.to ? `${words} (${range.from})` : `${words} (${range.from} – ${range.to})`;
 }
+/** A half of a custom range typed but not yet usable, by filter key; it belongs to the token it was typed over. */
+const drafts = ref<Record<string, { over: string; parts: [string, string] }>>({});
 function explicitPart(key: string, part: 0 | 1): string {
   const token = chosen(key)[0] ?? "";
+  const draft = drafts.value[key];
+  if (draft?.over === token) return draft.parts[part];
   return token.includes("..") ? (token.split("..")[part] ?? "") : "";
 }
 function valueOf(event: Event): string {
@@ -147,11 +151,15 @@ function pickDate(key: string, event: Event): void {
   }
 }
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/u;
-/** One side of a custom range; an incomplete, unparsable or reversed range is ignored until the other side fits. */
+/** One side of a custom range; an incomplete, unparsable or reversed range is kept in the field until the other side fits. */
 function setDatePart(key: string, part: 0 | 1, value: string): void {
   const from = part === 0 ? value : explicitPart(key, 0);
   const to = part === 1 ? value : explicitPart(key, 1);
-  if (ISO_DAY.test(from) && ISO_DAY.test(to) && from <= to) props.list.setFilter(key, [`${from}..${to}`]);
+  if (ISO_DAY.test(from) && ISO_DAY.test(to) && from <= to) {
+    const { [key]: _done, ...rest } = drafts.value;
+    drafts.value = rest;
+    props.list.setFilter(key, [`${from}..${to}`]);
+  } else drafts.value = { ...drafts.value, [key]: { over: chosen(key)[0] ?? "", parts: [from, to] } };
 }
 const DATE_PARTS = [0, 1] as const;
 // On a phone the panel is a bottom sheet (lists.css): Close, Escape and a tap on the backdrop (the `<details>` itself,

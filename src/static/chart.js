@@ -19,7 +19,7 @@
   const DASHES = ["", "6 3", "2 3", "8 3 2 3"];
   const HOUR = 3600000;
   const DAY = 24 * HOUR;
-  const TIME_STEPS = [HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 91 * DAY, 182 * DAY, 365 * DAY];
+  const TIME_STEPS = [...[1000, 60000].flatMap((unit) => [1, 2, 5, 10, 15, 30].map((n) => n * unit)), HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 91 * DAY, 182 * DAY, 365 * DAY];
   function esc(text) {
       if (!/[&<>"]/.test(text))
           return text;
@@ -35,10 +35,10 @@
   function pad(n) {
       return String(n).padStart(2, "0");
   }
-  function formatTime(ms, withClock) {
+  function formatTime(ms, withClock, withSeconds = false) {
       const d = new Date(ms);
       const date = `${String(d.getUTCFullYear())}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-      return withClock ? `${date} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}` : date;
+      return withClock ? `${date} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}${withSeconds ? `:${pad(d.getUTCSeconds())}` : ""}` : date;
   }
   function niceStep(raw) {
       const exp = 10 ** Math.floor(Math.log10(raw));
@@ -258,7 +258,7 @@
           legend: lay.items,
           px: (v) => (m.categorical ? left + ((v + 0.5) / Math.max(m.categories.length, 1)) * plotW : left + ((v - xs.lo) / (xs.hi - xs.lo)) * plotW),
           py: (v) => top + plotH - ((v - m.yScale.lo) / (m.yScale.hi - m.yScale.lo)) * plotH,
-          xLabel: (v) => (m.xType === "time" ? formatTime(v, clock) : formatNumber(v)),
+          xLabel: (v) => (m.xType === "time" ? formatTime(v, clock, xs.hi - xs.lo < 600000) : formatNumber(v)),
       };
   }
   function drawLegend(m, l) {

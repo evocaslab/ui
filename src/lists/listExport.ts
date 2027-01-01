@@ -143,13 +143,19 @@ async function pageThrough<R>(pager: Pager<R>): Promise<R[] | null> {
   const size = context.definition.pageSize ?? 25;
   const pages = Math.max(1, Math.ceil(pager.count / size));
   const ids = frozen.target?.mode === "ids" ? new Set(frozen.target.ids) : null;
+  const excluded = new Set(frozen.target?.mode === "matching" ? frozen.target.excluded : []);
+  // The rows the export will hold, so the progress matches its total.
+  const held = (row: R): boolean => {
+    const rowId = context.definition.rowId(row);
+    return ids === null ? !excluded.has(rowId) : ids.has(rowId);
+  };
   const rows: R[] = [];
   let found = 0;
   for (let page = 1; page <= pages; page += 1) {
     const chunk = await context.fetchPage({ ...frozen.query, page });
     if (pager.cancelled()) return null;
     rows.push(...chunk);
-    found += ids === null ? chunk.length : chunk.filter((row) => ids.has(context.definition.rowId(row))).length;
+    found += chunk.filter(held).length;
     pager.progress(found);
     // A short page is the last one; a selection by ids stops once every id is in.
     if (chunk.length < size || (ids !== null && found >= ids.size)) break;
@@ -176,7 +182,10 @@ function createJobs<R>(context: ListExportContext<R>, finishedHidden: Ref<number
   const poller = context.adapter === undefined ? undefined : createJobPoller(context.adapter, update);
   for (const job of jobs.value) if (isActiveJob(job.status)) poller?.watch(job.jobId);
   function add(job: ExportJob): void {
-    jobs.value = [job, ...jobs.value.filter((other) => other.jobId !== job.jobId)].slice(0, MAX_JOBS);
+    const all = [job, ...jobs.value.filter((other) => other.jobId !== job.jobId)];
+    jobs.value = all.slice(0, MAX_JOBS);
+    // A job no longer remembered is no longer polled either.
+    for (const cut of all.slice(MAX_JOBS)) poller?.stop(cut.jobId);
     persist();
     poller?.watch(job.jobId);
   }
@@ -264,7 +273,7 @@ async function routeStep<R>(engine: Engine<R>, step: Step<R>, limit: number | un
     run.value = { kind: "over-limit", count: wanted, limit };
   } else if (engine.canPage && (context.adapter === undefined || byIds || wanted <= engine.inlineLimit)) {
     await inlineStep(engine, step);
-  } else if (byIds && context.adapter !== undefined) {
+  } else if (context.adapter !== undefined && (byIds || (!engine.canPage && target?.mode === "matching" && target.excluded.length > 0))) {
     // A server job takes a query, not ids: it would export every match instead of the ticked rows.
     logTechnical(new Error("ticked rows need a list that can page"), "list export failed");
     run.value = { kind: "failed", error: "", final: true };

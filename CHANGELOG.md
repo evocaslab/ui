@@ -31,6 +31,24 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiSecurityPanel`: the recovery card no longer says "You have no recovery codes yet" while
   `recovery-codes-left` is above zero.
 - A chart whose fixed `y.min` or `y.max` lies beyond all the data draws a scale instead of `NaN` ticks.
+- Lists: a descending default sort can be toggled to ascending; a new search scope goes back to page 1; saved views
+  no longer write `group=none` over a default group, and keep the layout the URL shows; Reset is not offered for a
+  difference a view cannot hold; a failed save keeps its error when a later default write succeeds.
+- `UiListView` draws the `actions` slot without `rowActions`, and a card no longer repeats its first column.
+- `UiListToolbar` offers only the filters that apply to the layout; `UiFiltersPanel` keeps a reversed half of a
+  custom date range until the other half fits.
+- Export: excluded rows on a list that cannot page are no longer reported as over the limit; the progress does not
+  count excluded rows; a job dropped from the recent jobs is no longer polled.
+- `UiAppShell`: `userPlacement="menu"` leaves the user block in the bar on a tablet; a pending hover widening is
+  dropped with the page change. `UiNavFooter` lets Escape through while its chooser is closed. `UiUserMenu` draws no
+  empty preferences section.
+- `UiFileInput` names the file count limit for a folder too. `UiTextField`: a null or empty `maxlength` is no limit,
+  a null or empty `placeholder` does not float the label.
+- Charts: a time axis shorter than an hour has ticks; zooming out wider than the data shows the whole range; the
+  arrow keys leave a series that is zoomed out of view. `UiZoomBox`: double click zooms with `min` of 2 or more.
+- Theme: dropping an unreadable background also rechecks the custom text and accent colours; a stopped storage
+  watcher paints nothing.
+- Problem report: lowercase `basic` credentials are redacted; the cut never splits a surrogate pair.
 - `ariaKeyshortcuts` keeps a `+` key, and `brandKit` reads Windows paths.
 - Usage guide: reading `build.json` takes `useUpdateCheck({ current, fetchBuild })`, not `fetchVersion`.
 

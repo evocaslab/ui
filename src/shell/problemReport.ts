@@ -12,7 +12,8 @@ export const REDACTED = "[redacted]";
 
 const SECRET_PATTERNS: readonly [RegExp, string][] = [
   [/\bBearer\s+[\w.~+/=-]+/giu, `Bearer ${REDACTED}`],
-  [/\bBasic\s+[A-Za-z0-9+/=]{8,}/gu, `Basic ${REDACTED}`],
+  // Any case of "basic", but the value must look like base64 (a capital, a digit or `+/=`), so plain words stay.
+  [/\b([Bb][Aa][Ss][Ii][Cc])\s+(?=[a-z]*[A-Z0-9+/=])[A-Za-z0-9+/=]{8,}/gu, `$1 ${REDACTED}`],
   // `token=abc`, `password: abc`, `"api_key":"abc"`: keep the name, drop the value.
   [/\b((?:access[-_]?|refresh[-_]?|id[-_]?|auth[-_]?|api[-_]?|session[-_]?|csrf[-_]?|xsrf[-_]?)?(?:token|secret|password|passwd|pwd|api[-_]?key|apikey|authorization|credentials?|sessionid|sid|jwt|signature)["']?\s*[=:]\s*["']?)(?!(?:Bearer|Basic)\b)[^\s&"',;]+/giu, `$1${REDACTED}`],
   // A JWT: three base64url parts, the first two start with `eyJ`.
@@ -226,6 +227,9 @@ export function issueLink(issueUrl: string, content: { title: string; body: stri
     if (build(body.slice(0, middle) + CUT_NOTE).length <= maxLength) low = middle;
     else high = middle - 1;
   }
+  // Never end on the first half of a surrogate pair.
+  const last = body.charCodeAt(low - 1);
+  if (last >= 0xd800 && last <= 0xdbff) low -= 1;
   return { url: build(body.slice(0, low) + CUT_NOTE), cut: true };
 }
 

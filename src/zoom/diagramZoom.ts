@@ -266,7 +266,8 @@ function pointerHandlers(zoomer: Zoomer, dragging: Ref<boolean>): Omit<DiagramZo
         return;
       }
       const point = zoomer.local(event);
-      zoomer.zoomTo(DOUBLE_CLICK_ZOOM, point.x, point.y);
+      // With a minimum at or above the usual double-click scale, twice the minimum still zooms in.
+      zoomer.zoomTo(Math.max(DOUBLE_CLICK_ZOOM, zoomer.scale.value * DOUBLE_CLICK_ZOOM), point.x, point.y);
     },
     onPointerdown(event) {
       if (event.pointerType === "touch") pinch.down(event);
