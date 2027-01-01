@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId } from "vue";
+import { computed, nextTick, ref, useId, watch } from "vue";
 
 import "./runSteps.css";
 import { ICON_CHECK, ICON_ERROR } from "./activity/icons";
@@ -51,8 +51,17 @@ const rows = computed(() =>
 const baseId = useId();
 const asking = ref<string | null>(null);
 
-function keptText(index: number): string {
-  const names = props.steps.slice(0, index).filter((step) => step.state === "done").map((step) => step.name);
+// A step that left "failed" takes its question with it, so a later failure starts at Retry again.
+watch(
+  () => props.steps.some((step) => step.id === asking.value && step.state === "failed"),
+  (failed) => {
+    if (!failed) asking.value = null;
+  },
+);
+
+// Every done step, wherever it is listed: a parallel branch can finish below the failed one.
+function keptText(): string {
+  const names = props.steps.filter((step) => step.state === "done").map((step) => step.name);
   if (names.length === 0) return text.value.nothingKept;
   return fmt(text.value.kept, { n: new Intl.ListFormat(props.locale).format(names) });
 }
@@ -106,7 +115,7 @@ function confirm(event: Event, id: string): void {
       </dl>
       <template v-if="row.state === 'failed' && row.step.retry">
         <div v-if="asking === row.step.id" class="ui-run-steps__ask" @keydown.esc.stop.prevent="ask($event, null, '.ui-run-steps__retry')">
-          <p :id="`${baseId}-${String(index)}`" class="ui-run-steps__kept">{{ keptText(index) }}</p>
+          <p :id="`${baseId}-${String(index)}`" class="ui-run-steps__kept">{{ keptText() }}</p>
           <button type="button" class="ui-run-steps__button ui-run-steps__confirm" :aria-describedby="`${baseId}-${String(index)}`" @click="confirm($event, row.step.id)">
             {{ text.confirm }}
           </button>

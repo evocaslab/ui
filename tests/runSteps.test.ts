@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { UiRunSteps, type RunStep } from "../src";
 import { stepDuration, stepTime } from "../src/runSteps";
-import { cleanup, mountAttached, runAxe, settleAxe } from "./helpers";
+import { cleanup, mountAttached, runAxe, setProps, settleAxe } from "./helpers";
 
 afterEach(async () => {
   await settleAxe();
@@ -61,6 +61,16 @@ describe("UiRunSteps", () => {
       expect(document.activeElement).toBe(wrapper.get(".ui-run-steps__retry").element);
     }
     expect(wrapper.emitted("retry")).toBeUndefined();
+  });
+
+  it("counts a done step below the failed one, and drops the question when the step stops failing", async () => {
+    const failed: RunStep = { id: "c", name: "Send", state: "failed", retry: true };
+    const wrapper = mount([failed, { id: "p", name: "Parallel", state: "done" }]);
+    await wrapper.get("button").trigger("click");
+    expect(wrapper.text()).toContain("will not run again: Parallel.");
+    await setProps(wrapper, { steps: [{ ...failed, state: "running" }] });
+    await setProps(wrapper, { steps: [failed] });
+    expect(wrapper.find(".ui-run-steps__confirm").exists()).toBe(false);
   });
 
   it("formats durations and times, and leaves out what it cannot read", () => {
