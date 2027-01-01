@@ -182,6 +182,11 @@ interface Fixed {
 function niceScale(lo: number, hi: number, fixed: Fixed): NumericScale {
   let a = lo;
   let b = hi;
+  // a fixed end beyond all the data: the free end follows it
+  if (b < a) {
+    if (fixed.lo) b = a;
+    else a = b;
+  }
   if (b - a <= 0) {
     a -= 1;
     b += 1;

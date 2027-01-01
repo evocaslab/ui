@@ -27,6 +27,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - `UiSecurityPanel`: the recovery card no longer says "You have no recovery codes yet" while
   `recovery-codes-left` is above zero.
+- A chart whose fixed `y.min` or `y.max` lies beyond all the data draws a scale instead of `NaN` ticks.
+- `ariaKeyshortcuts` keeps a `+` key, and `brandKit` reads Windows paths.
 - Usage guide: reading `build.json` takes `useUpdateCheck({ current, fetchBuild })`, not `fetchVersion`.
 
 ## [0.85.2] - 2026-12-31

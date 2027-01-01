@@ -183,3 +183,10 @@ describe("POINT_BUDGET", () => {
     expect(over[0]).toMatch(/ECharts, uPlot/);
   });
 });
+
+describe("a fixed end beyond all the data", () => {
+  it.each([{ min: 10 }, { max: -10 }])("still draws a scale (%o)", (bound) => {
+    const spec: ChartSpec = { kind: "line", title: "T", x: { field: "x", label: "X" }, y: { field: "y", label: "Y", ...bound } };
+    expect(renderChart(spec, [{ x: 1, y: 1 }]).svg).not.toContain("NaN");
+  });
+});

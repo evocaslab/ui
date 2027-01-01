@@ -85,6 +85,8 @@ const ARIA_KEY: Record<string, string> = { ctrl: "Control", control: "Control", 
  */
 export function ariaKeyshortcuts(keys: string, mac: boolean = isMac()): string {
   const parts = keys.split(/[\s+]+/).filter(Boolean).map((part) => part.toLowerCase());
+  // "+" itself, alone or last (`mod++`), is a key and not a separator; ARIA names it "Plus".
+  if (keys === "+" || /[\s+]\+$/.test(keys)) parts.push("plus");
   return parts
     .map((part) => (part === "mod" ? (mac ? "Meta" : "Control") : (ARIA_KEY[part] ?? (part.length === 1 ? part.toUpperCase() : part.charAt(0).toUpperCase() + part.slice(1)))))
     .join("+");

@@ -54,6 +54,8 @@ describe("single-key shortcuts (WCAG 2.1.4)", () => {
     expect(ariaKeyshortcuts("mod+k", true)).toBe("Meta+K");
     expect(ariaKeyshortcuts("Ctrl K")).toBe("Control+K");
     expect(ariaKeyshortcuts("alt+n")).toBe("Alt+N");
+    expect(ariaKeyshortcuts("+")).toBe("Plus");
+    expect(ariaKeyshortcuts("mod++", false)).toBe("Control+Plus");
   });
 
   it("the help dialog lists keys as kbd and its switch turns single keys off", async () => {
