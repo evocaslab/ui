@@ -95,7 +95,9 @@ A choice sends the `ui-appearance` event on `document`.
   a release before this one holds one scheme when the mode was light or dark: switching the mode then drops the custom
   colours until the Vue app starts again.
 - Text set in `px` does not follow the font size; use `rem`.
-- A `<ui-theme-switch>` on the same page stays in step. Not here yet: per-scheme colour overrides.
+- A choice in a `<ui-theme-switch>` on the same page reaches `<ui-appearance>`. The other way does not work yet: after
+  a mode change in `<ui-appearance>` the switch shows its old choice until the page is loaded again.
+- Not here yet: per-scheme colour overrides.
 
 ### Colour presets
 

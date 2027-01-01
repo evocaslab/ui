@@ -42,6 +42,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `<ui-about>` (static): a click in the dialog's own padding no longer closes it; only the backdrop does.
 - `UiCollapsible`: wide content (a table) no longer stretches the section and the page; it scrolls in its own box.
 - `UiListView` on a phone, map or calendar tab: when the rows go away (no results, empty, error) the list pane and
   its message are shown.
