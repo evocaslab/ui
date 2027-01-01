@@ -3386,7 +3386,7 @@ The account-security section of a settings page: sign-in factors, signed-in devi
 
 ### UiSecurityPanel
 
-The account-security section of a settings page, laid out as three `UiSettingsCard`s in this order: sign-in factors (`UiCredentialList`), signed-in devices (a sessions list) and recovery codes (`UiRecoveryCodes`); the second-factor banner shows above them when `deadline` or `must-enrol` is set. It takes data as props and never fetches: `credentials`, `methods` and `other-methods` go to the factor list (same rules as `UiCredentialList`), `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen). A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`, `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol` (the banner's button). `renamable` (default `true`) goes to the factor list and hides Rename when `false`; `recovery-codes-left` (a number) shows "Unused recovery codes: N" in the recovery card without the codes themselves (leave it out to show nothing); `revoke-others` is emitted by a "Sign out all other devices" button under the sessions list, which appears when at least one session is not the current one. `show-sessions` (default `true`) set to `false` leaves the devices card out for an app without a sessions API. Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its title stay). `add-passkey` puts `UiPasskeyEnrolButton` (the name field and "Add a passkey") under the factor list and emits `enrol-passkey` with the name; `rp-id` and `passkey-status` go to it. `can-generate-codes` set to `false` disables "Generate new codes" and says why (an account with no sign-in factor). `sessions-error` (the reason the devices could not be loaded) shows in an alert with a "Try again" button that emits `retry-sessions`. `busy` disables the buttons; `error` shows in an alert under the banner. Texts come from `uiShellConfigKey` (`sec*`).
+The account-security section of a settings page, laid out as three `UiSettingsCard`s in this order: sign-in factors (`UiCredentialList`), signed-in devices (a sessions list) and recovery codes (`UiRecoveryCodes`); the second-factor banner shows above them when `deadline` or `must-enrol` is set. It takes data as props and never fetches: `credentials`, `methods` and `other-methods` go to the factor list (same rules as `UiCredentialList`), `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen). A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`, `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol` (the banner's button). `renamable` (default `true`) goes to the factor list and hides Rename when `false`; `recovery-codes-left` (a number) shows "Unused recovery codes: N" in the recovery card without the codes themselves (leave it out to show nothing); `revoke-others` is emitted by a "Sign out all other devices" button under the sessions list, which appears when at least one session is not the current one. `show-factors`, `show-sessions` and `show-recovery` (default `true`) set to `false` leave that card out (an app with the second factor off, without a sessions API, or before the first factor). Slots `factors`, `sessions` and `recovery` replace a section's content (the card and its title stay); `before` (under the banner and the alert) and `after` hold the app's own blocks around the cards, such as a proof form, the password change or security activity. `confirm-codes-saved` adds "I saved the codes" under fresh codes: it emits `codes-saved`, the app then empties `recovery-codes`, and focus moves to "Generate new codes". `add-passkey` puts `UiPasskeyEnrolButton` (the name field and "Add a passkey") under the factor list and emits `enrol-passkey` with the name; `rp-id` and `passkey-status` go to it. `can-generate-codes` set to `false` disables "Generate new codes" and says why (an account with no sign-in factor). `sessions-error` (the reason the devices could not be loaded) shows in an alert with a "Try again" button that emits `retry-sessions`. `busy` disables the buttons; `error` shows in an alert under the banner. Texts come from `uiShellConfigKey` (`sec*`).
 
 Usage: `<UiSecurityPanel>` (demo page: [UiSecurityPanel](examples.md#uisecuritypanel)).
 
@@ -3408,6 +3408,8 @@ Requirements (each proved by a test):
 - R4: Shows the second-factor banner above the cards only when required, and keeps the buttons in visual order. (`tests/securityPanel.test.ts`)
 - R5: Passes on the events of its parts, and the current device has no Sign out button while others name their device. (`tests/securityPanel.test.ts`)
 - R6: Shows how many recovery codes are unused without holding them, and offers Sign out all other devices when another device is listed. (`tests/securityPanel.test.ts`)
+- R7: Each card can be left out, and the `before` and `after` slots hold the app's own blocks around the cards. (`tests/securityPanel.test.ts`)
+- R8: With `confirm-codes-saved`, fresh codes can be put away and focus stays in the recovery card. (`tests/securityPanel.test.ts`)
 
 Accessibility: Labelled section of titled cards; row buttons name their device or credential; keyboard: Tab order follows the visual order.
 
@@ -3421,9 +3423,12 @@ Rejected alternatives:
 | `methods` | `readonly UiMethod[]` | (computed) |  |
 | `other-methods` | `number` | `0` |  |
 | `renamable` | `boolean` | `true` |  |
+| `show-factors` | `boolean` | `true` |  |
 | `show-sessions` | `boolean` | `true` |  |
+| `show-recovery` | `boolean` | `true` |  |
 | `sessions` | `readonly UiSession[]` | (computed) |  |
 | `recovery-codes` | `readonly string[]` | (computed) |  |
+| `confirm-codes-saved` | `boolean` | `false` |  |
 | `recovery-codes-left` | `number \| undefined` |  |  |
 | `deadline` | `Date \| string \| null \| undefined` | `null` |  |
 | `add-passkey` | `boolean` | `false` |  |
@@ -3436,9 +3441,9 @@ Rejected alternatives:
 | `error` | `string \| undefined` |  |  |
 | `locale` | `string \| undefined` |  |  |
 
-Events: `rename`, `remove`, `removeMethod`, `setupMethod`, `revokeSession`, `revokeOthers`, `generateCodes`, `enrolPasskey`, `retrySessions`, `copied`, `downloaded`, `enrol`
+Events: `rename`, `remove`, `removeMethod`, `setupMethod`, `revokeSession`, `revokeOthers`, `generateCodes`, `codesSaved`, `enrolPasskey`, `retrySessions`, `copied`, `downloaded`, `enrol`
 
-Slots: `factors`, `sessions`, `recovery`
+Slots: `before`, `factors`, `sessions`, `recovery`, `after`
 
 Keyboard:
 

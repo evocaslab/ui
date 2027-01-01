@@ -374,6 +374,7 @@ export interface ShellText {
   secRecoveryNote: string;
   secRecoveryEmpty: string;
   secRecoveryLeft: string;
+  secRecoverySaved: string;
   secSessionsRevokeOthers: string;
   secRecoveryGenerate: string;
   secRecoveryNeedsFactor: string;
@@ -768,6 +769,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   secRecoveryNote: "One-time codes for when you lose your other ways to sign in.",
   secRecoveryEmpty: "You have no recovery codes yet.",
   secRecoveryLeft: "Unused recovery codes: {n}",
+  secRecoverySaved: "I saved the codes",
   secSessionsRevokeOthers: "Sign out all other devices",
   secRecoveryGenerate: "Generate new codes",
   secRecoveryNeedsFactor: "Add a way to sign in before you make recovery codes.",

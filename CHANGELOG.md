@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiSecurityPanel`: `show-factors` and `show-recovery` leave those cards out (as `show-sessions` does); `before` and
+  `after` slots hold the app's own blocks around the cards; `confirm-codes-saved` adds "I saved the codes" under fresh
+  recovery codes and emits `codes-saved`.
 - `UiIcon`: one outline icon of an app's own path set, by `path` or by a `name` of the set provided with
   `uiIconSetKey`; `size`, `stroke`, and `label` when the icon alone carries the meaning.
 
@@ -20,6 +23,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiSecurityPanel`: the recovery card no longer says "You have no recovery codes yet" while
+  `recovery-codes-left` is above zero.
 - Usage guide: reading `build.json` takes `useUpdateCheck({ current, fetchBuild })`, not `fetchVersion`.
 
 ## [0.85.2] - 2026-12-31
