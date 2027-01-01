@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { flushPromises } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 
 import { browserShellPrefsStore, defineNav, normalizeMode, UiAppShell, UiNav, type ShellPrefs, type ShellPrefsStore } from "../src";
 import { REVEAL_DELAYS } from "../src/shell/navReveal";
@@ -509,5 +509,49 @@ describe("browserShellPrefsStore", () => {
     expect(browserShellPrefsStore("nav", storage({ "ui.rail.nav.v1": '"x"' })).read()).toBeUndefined();
     expect(browserShellPrefsStore("nav", storage({ "ui.shell.nav.v2": '{"mode":"sideways","side":"end"}' })).read()).toEqual({ side: "end" });
     expect(browserShellPrefsStore("nav", storage({ "ui.shell.nav.v2": '{"mode":"rail"}' })).read()).toEqual({ mode: "compact" });
+  });
+});
+
+describe("drawer and focus faults", () => {
+  it("turning bare while the drawer is open leaves nothing inert", async () => {
+    const bare = ref(false);
+    const wrapper = mountAttached(
+      defineComponent({
+        render: () =>
+          h(UiAppShell, { title: "T", path: "/a", menu: "hidden", bare: bare.value }, {
+            nav: () => h(UiNav, { groups, url: "/a", label: "Main" }),
+            default: () => h("p", "Content"),
+          }),
+      }),
+    );
+    await wrapper.get("[data-testid=shell-menu-open]").trigger("click");
+    expect(wrapper.get(".ui-shell__main").attributes("inert")).toBeUndefined();
+    expect(wrapper.get(".ui-shell").classes()).toContain("ui-shell--open");
+    bare.value = true;
+    await nextTick();
+    await nextTick();
+    expect(wrapper.get(".ui-shell").classes()).not.toContain("ui-shell--open");
+  });
+
+  it("Escape on a hover-opened hidden menu leaves the focus in the page", async () => {
+    const wrapper = mountAttached(
+      defineComponent({
+        render: () =>
+          h(UiAppShell, { title: "T", path: "/a", menu: "hidden" }, {
+            nav: () => h(UiNav, { groups, url: "/a", label: "Main" }),
+            default: () => h("button", { type: "button", "data-testid": "in-page" }, "In page"),
+          }),
+      }),
+    );
+    wrapper.get("[data-testid=shell-menu-open]").element.dispatchEvent(pointer("pointerenter"));
+    await vi.advanceTimersByTimeAsync(REVEAL_DELAYS.open);
+    expect(wrapper.get(".ui-shell").classes()).toContain("ui-shell--open");
+    const inPage = wrapper.get("[data-testid=in-page]").element as HTMLElement;
+    inPage.focus();
+    key({ key: "Escape" }, inPage);
+    await nextTick();
+    await nextTick();
+    expect(wrapper.get(".ui-shell").classes()).not.toContain("ui-shell--open");
+    expect(document.activeElement).toBe(inPage);
   });
 });

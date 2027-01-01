@@ -142,3 +142,27 @@ describe("UiChart", () => {
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 });
+
+describe("UiChart pointer and focus faults", () => {
+  it("a cancelled drag does not zoom", async () => {
+    const w = await mountChart();
+    const area = w.get('[data-testid="chart-area"]');
+    (area.element as HTMLElement).setPointerCapture = () => undefined;
+    const pointer = (type: string, clientX: number): Event => Object.assign(new Event(type, { bubbles: true }), { clientX, clientY: 50, button: 0, pointerId: 1, pointerType: "mouse" });
+    area.element.dispatchEvent(pointer("pointerdown", 100));
+    area.element.dispatchEvent(pointer("pointermove", 300));
+    area.element.dispatchEvent(pointer("pointercancel", 300));
+    await nextTick();
+    expect(w.find('[data-testid="chart-reset"]').exists()).toBe(false);
+  });
+
+  it("the focused row stays focused when a zoom drops points before it", async () => {
+    const w = await mountChart();
+    const area = w.get('[data-testid="chart-area"]');
+    for (let i = 0; i < 6; i += 1) await area.trigger("keydown", { key: "ArrowRight" });
+    const readout = w.get('[data-testid="chart-readout"]').text();
+    expect(readout).toContain("2026-11-06");
+    await area.trigger("keydown", { key: "+" });
+    expect(w.get('[data-testid="chart-readout"]').text()).toBe(readout);
+  });
+});

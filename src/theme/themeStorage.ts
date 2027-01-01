@@ -92,18 +92,14 @@ async function reconcileStores(
   const { key, defaults } = target;
   const readSync = (): ThemePanelValue | undefined => readPanelValue(key, defaults, stores.sync);
   if (stores.remote === undefined) return readSync();
-  try {
-    const raw = await stores.remote.getItem(key);
-    if (raw === null) return readSync();
-    const next = normalizeValue(JSON.parse(raw), defaults);
-    if (JSON.stringify(readSync()) !== JSON.stringify(next)) {
-      cache(stores, key, { value: next, defaults });
-      onUpdate?.(next);
-    }
-    return next;
-  } catch {
-    return readSync();
+  const raw = await stores.remote.getItem(key);
+  if (raw === null) return readSync();
+  const next = normalizeValue(JSON.parse(raw), defaults);
+  if (JSON.stringify(readSync()) !== JSON.stringify(next)) {
+    cache(stores, key, { value: next, defaults });
+    onUpdate?.(next);
   }
+  return next;
 }
 
 function subscribeStores(

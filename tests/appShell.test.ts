@@ -439,3 +439,26 @@ describe("UiAppShell drawer swipe (B-261206-polish-touch-gestures)", () => {
     expect(css).toMatch(/\.ui-shell--drawer \.ui-shell__rail \{ touch-action: pan-y; \}/);
   });
 });
+
+describe("UiAppShell bare while the drawer is open", () => {
+  it("gives the page back: nothing stays inert", async () => {
+    stubWidth(true);
+    const bare = ref(false);
+    const wrapper = mountAttached(
+      defineComponent({
+        render: () =>
+          h(UiAppShell, { title: "T", path: "/a", bare: bare.value }, {
+            nav: () => h(UiNav, { groups, url: "/a", label: "Main" }),
+            default: () => h("p", "Content"),
+          }),
+      }),
+    );
+    await wrapper.get("[data-testid=shell-menu-open]").trigger("click");
+    expect(wrapper.get(".ui-shell__main").attributes("inert")).toBeDefined();
+    bare.value = true;
+    await nextTick();
+    await nextTick();
+    expect(wrapper.get(".ui-shell__main").attributes("inert")).toBeUndefined();
+    expect(wrapper.get(".ui-shell__bar").attributes("inert")).toBeUndefined();
+  });
+});

@@ -74,3 +74,13 @@ describe("selectable list without bulk actions", () => {
     expect(selectedIds(list, more)).toEqual(["a", "c", "d", "e"]);
   });
 });
+
+describe("x on a list without selection", () => {
+  it("selects nothing and shows no bulk bar", async () => {
+    const { wrapper, list } = await setup(defineList<Place>({ id: "test.nox", rowId: (row) => row.id, columns }));
+    await wrapper.find(".ui-list").trigger("keydown", { key: "j" });
+    await wrapper.find(".ui-list").trigger("keydown", { key: "x" });
+    expect(selectedIds(list)).toEqual([]);
+    expect(wrapper.find(".ui-list__bulk").exists()).toBe(false);
+  });
+});

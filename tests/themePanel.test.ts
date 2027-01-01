@@ -2,11 +2,12 @@
 // preview slot, v1->v2 migration, asyncStorage sync, Reset, keyboard use, remembering and texts.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { flushPromises } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick } from "vue";
 
-import { applyStoredPanelValue, themePanelDefaultValue, UiThemePanel } from "../src";
+import { applyStoredPanelValue, createThemeSyncStore, themePanelDefaultValue, UiThemePanel } from "../src";
 import type { AsyncThemeStorage, ThemePanelDefaults, ThemePanelValue } from "../src";
 import { axeOptions, cleanup, mountAttached } from "./helpers";
 
@@ -391,5 +392,22 @@ describe("UiThemePanel keyboard, texts and a11y", () => {
     expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
     await hex(schemeSection(wrapper, "Light theme"), "Custom accent").setValue("#FFEE99");
     expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+  });
+});
+
+describe("an asyncStorage that fails", () => {
+  it.each([
+    ["rejects", async (): Promise<string | null> => Promise.reject(new Error("no storage"))],
+    ["returns bad JSON", async (): Promise<string | null> => Promise.resolve("{bad")],
+  ])("keeps the locally stored theme when getItem %s", async (_name, getItem) => {
+    const base = themePanelDefaultValue(defaults);
+    const local: ThemePanelValue = { ...base, mode: "dark" };
+    localStorage.setItem(KEY, JSON.stringify(local));
+    const store = createThemeSyncStore({ asyncStorage: { getItem, setItem: async () => Promise.resolve() } });
+    await expect(store.reconcile(KEY, defaults)).resolves.toMatchObject({ mode: "dark" });
+    const wrapper = panel({ asyncStorage: { getItem, setItem: async () => Promise.resolve() } });
+    await flushPromises();
+    expect(radio(wrapper, "Mode", "Dark").element.checked).toBe(true);
+    expect(stored()?.mode).toBe("dark");
   });
 });

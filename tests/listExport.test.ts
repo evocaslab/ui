@@ -431,3 +431,20 @@ describe("Copy rows", () => {
     expect(toTsv([{ key: "name", label: "Name" }], [{ name: "a\tb\nc" }])).toBe("Name\na b c\n");
   });
 });
+
+describe("a failed poll", () => {
+  it("keeps the job active and polls again after the next delay", async () => {
+    const query = { page: 1, q: "", sort: null, filters: {} };
+    const store = memoryStore([{ jobId: "r", createdAt: "2026-11-26T08:00:00Z", query, columns: ["name"], status: { state: "running", done: 1, total: 9 } }]);
+    const { adapter } = fakeAdapter(3000);
+    adapter.status.mockRejectedValueOnce(new Error("offline"));
+    const { wrapper } = await setup({ options: { exportAdapter: adapter, exportStore: store } });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(adapter.status).toHaveBeenCalledTimes(1);
+    expect(wrapper.find("[data-export-job]").attributes("data-state")).toBe("running");
+    await vi.advanceTimersByTimeAsync(1999);
+    expect(adapter.status).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(adapter.status).toHaveBeenCalledTimes(2);
+  });
+});
