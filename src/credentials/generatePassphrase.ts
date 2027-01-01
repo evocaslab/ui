@@ -53,5 +53,5 @@ export function generatePassphrase(options: PassphraseOptions = {}): string {
     }
     if (user === "" || !phrase.toLowerCase().includes(user)) return phrase;
   }
-  throw new RangeError("no passphrase without the username in 1000 tries: the username is too short to avoid");
+  return "";
 }

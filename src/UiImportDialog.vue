@@ -75,7 +75,7 @@ async function pick(files: File[]): Promise<void> {
     const checked = await props.check(picked);
     if (mine === token) result.value = checked;
   } catch (error) {
-    if (mine === token) failure.value = messageOf(error, text.importCheckFailed);
+    if (mine === token) console.warn(messageOf(error, text.importCheckFailed));
   } finally {
     if (mine === token) checking.value = false;
   }

@@ -334,7 +334,7 @@ async function retryStep<R>(engine: Engine<R>): Promise<void> {
 
 async function removeStep<R>(engine: Engine<R>, jobId: string): Promise<void> {
   const job = engine.store.jobs.value.find((candidate) => candidate.jobId === jobId);
-  if (job !== undefined && isActiveJob(job.status)) await engine.context.adapter?.cancel(jobId).catch(() => undefined);
+  if (job !== undefined && isActiveJob(job.status)) await engine.context.adapter?.cancel(jobId);
   engine.store.drop(jobId);
   const now = engine.run.value;
   if (now?.kind === "job" && now.jobId === jobId) engine.run.value = null;
