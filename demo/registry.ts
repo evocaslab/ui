@@ -1807,6 +1807,20 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "icon",
+    group: "Helpers",
+    title: "UiIcon, uiIconSetKey",
+    summary: "One outline icon of an app's own path set: a path or a provided name, size and stroke, decorative unless labelled.",
+    exports: ["UiIcon", "uiIconSetKey"],
+    advanced: ["uiIconSetKey"],
+    examples: ["IconExample.vue"],
+    keyboard: ["No interaction of its own: it is never focusable."],
+    a11y: [
+      "Decorative (aria-hidden) by default: the text or the control's name beside it says what it means.",
+      "With a label it is an image with that name; the line is drawn in currentColor, so it follows both themes and forced colours.",
+    ],
+  },
+  {
     slug: "dialogs",
     group: "Dialogs",
     title: "MovableDialog, DialogTitle",

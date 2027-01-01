@@ -337,6 +337,7 @@ export const SHELL_TEXT_UK: ShellText = {
   secRecoveryNote: "Одноразові коди на випадок, якщо ви втратите інші способи входу.",
   secRecoveryEmpty: "У вас ще немає кодів відновлення.",
   secRecoveryLeft: "Невикористаних кодів відновлення: {n}",
+  secRecoverySaved: "Коди збережено",
   secSessionsRevokeOthers: "Вийти на всіх інших пристроях",
   secRecoveryGenerate: "Згенерувати нові коди",
   secRecoveryNeedsFactor: "Додайте спосіб входу, перш ніж створювати коди відновлення.",

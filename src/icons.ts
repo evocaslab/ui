@@ -42,6 +42,9 @@ export type UiIconMap = Partial<Record<UiIconName, string>>;
 
 export const uiIconsKey: InjectionKey<UiIconMap> = Symbol("uiIcons");
 
+/** An app's own icon set for `UiIcon`, name to SVG path: `app.provide(uiIconSetKey, ICONS)`. */
+export const uiIconSetKey: InjectionKey<Readonly<Record<string, string>>> = Symbol("uiIconSet");
+
 const isUiIconName = (value: string): value is UiIconName => Object.hasOwn(UI_ICONS, value);
 
 /**
