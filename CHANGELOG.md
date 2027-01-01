@@ -10,6 +10,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - `UiIcon`: one outline icon of an app's own path set, by `path` or by a `name` of the set provided with
   `uiIconSetKey`; `size`, `stroke`, and `label` when the icon alone carries the meaning.
+### Fixed
+
+- Usage guide: reading `build.json` takes `useUpdateCheck({ current, fetchBuild })`, not `fetchVersion`.
 
 ## [0.85.2] - 2026-12-31
 
