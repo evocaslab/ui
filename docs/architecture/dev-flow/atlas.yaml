@@ -3,6 +3,7 @@
 # 2026-12-23: check.yml browser image moved to Playwright 1.66.0; no tier or step changed.
 # 2026-12-24: check.yml restored after temporary diagnostics landed by mistake (d7042f4); no tier or step changed.
 # 2026-12-27: check.yml masthead check moved to dossier 0.7.0; no tier or step changed.
+# 2026-12-27: a T0 hook `reuse` (licence of every file) added; no tier or step changed.
 # 2026-12-28: check.yml also checks the generated README block (dossier 0.8.1); no tier or step changed.
 # 2026-12-28: check.yml moved to dossier 0.9.0 (the Rust binary, same commands); no tier or step changed.
 # 2026-12-29: check.yml browser image moved to Playwright 1.66.1; no tier or step changed.

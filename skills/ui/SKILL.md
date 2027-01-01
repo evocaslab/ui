@@ -1,7 +1,7 @@
 ---
 name: ui
 description: Shared Vue 3 component library (@evocaslab/ui) with accessible, axe-tested components for forms, lists, dialogs, app shell and banners. Use when adding or changing a Vue screen, dialog, list, form field, navigation or notice in an app that depends on @evocaslab/ui, or when asked which Ui* component to use.
-license: MIT
+license: MIT OR Apache-2.0
 compatibility: Vue ^3.5, vue-router ^4.4 or ^5, optional Vuetify ^3.7 or ^4; package @evocaslab/ui 0.38 or newer.
 metadata:
   repo: evocaslab/ui

@@ -6,6 +6,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Changed
+
+- Licence: code is now `MIT OR Apache-2.0` (at your option; `LICENSE-MIT`, `LICENSE-APACHE`), the copyright holder is
+  EvoCASLab, the name and logo terms are in `TRADEMARKS.md`, and `reuse lint` runs as a hook. Earlier releases keep
+  the MIT licence they were published under.
+
 ### Fixed
 
 - `UiDiagram` and `ui-diagram`: an atlas C4 trunk with several targets (`data-to="b c"`) now lights them in the path
