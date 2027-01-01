@@ -4,6 +4,7 @@ Moved out of the README. The generated Needs table (tools, packages, network) st
 
 ```bash
 just setup-all && pnpm install --frozen-lockfile   # tools, hooks, JS dependencies (needs Node.js and pnpm)
+pnpm exec playwright install chromium   # the browser checks' warm-up starts one on this machine
 just q-fast      # edit loop
 just q-check     # landing gate: vue-tsc, ESLint smell rules, Vitest (with axe a11y checks), browser smoke, script checks
 just q-e2e       # only the browser smoke journeys and the specs mapped to your changed paths (browser in the pinned Docker image)

@@ -283,7 +283,7 @@ function pager(fetchPage: (cursor: string | null) => Promise<AuditLogPage>, reme
     if (next.value === null || loading.value || loadingMore.value) return;
     const mine = generation;
     loadingMore.value = true;
-    await take(next.value, (page) => (rows.value = [...rows.value, ...page.rows]), (failure) => (error.value = failure));
+    await take(next.value, (page) => (rows.value = [...rows.value, ...page.rows]), (failure) => ((error.value = failure), (rows.value = []), (next.value = null)));
     if (mine === generation) loadingMore.value = false;
   };
   return { rows, loading, loadingMore, error, next, reload, loadMore };
