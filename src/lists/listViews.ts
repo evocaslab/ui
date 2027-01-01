@@ -44,7 +44,7 @@ export interface ListViews {
 export const SHARED_VIEW_KEY = "sv";
 
 /** The layout a view keeps; with a layout registry also the values of the settings the layout declares. */
-function layoutOf<R>(definition: ListDefinition<R>, prefs: ListPrefs, autoRefresh?: number, shown?: ListQuery["view"]): SavedLayout {
+function layoutOf<R>(definition: ListDefinition<R>, prefs: ListPrefs, { autoRefresh, shown }: { autoRefresh?: number | undefined; shown?: ListQuery["view"] } = {}): SavedLayout {
   // The URL's layout (`urlView`) is the one on screen.
   const view = viewAllowed(definition, shown) ? shown : prefs.view;
   const layout: SavedLayout = { view, hidden: [...prefs.hidden], order: [...prefs.order] };
@@ -194,7 +194,7 @@ function guardedViews<R>(definition: ListDefinition<R>, views: SavedViews, own: 
     },
     save(name, next) {
       viewQuery(definition, next);
-      views.save(name, { ...savedPart(definition, next), page: 1 }, layoutOf(definition, own.prefs, own.autoRefresh?.value, next.view));
+      views.save(name, { ...savedPart(definition, next), page: 1 }, layoutOf(definition, own.prefs, { autoRefresh: own.autoRefresh?.value, shown: next.view }));
       if (name.trim() !== "") own.activeView.value = name.trim();
     },
     saveFilters(name, next) {
@@ -240,7 +240,7 @@ function changesFrom<R>(definition: ListDefinition<R>, views: SavedViews, curren
   if (differs([was.filters, was.exclude], [now.filters, now.exclude])) changes.push("filters");
   const layout = views.layout(name);
   if (layout !== undefined) {
-    const layoutNow = layoutOf(definition, current.prefs, current.autoRefresh?.value, current.query.view);
+    const layoutNow = layoutOf(definition, current.prefs, { autoRefresh: current.autoRefresh?.value, shown: current.query.view });
     // A view saved before its layout settings were kept compares without them.
     if (layout.options === undefined) delete layoutNow.options;
     // The interval is its own change, and a view saved without one never differs on it.
