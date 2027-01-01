@@ -1,5 +1,6 @@
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
+import { ref } from "vue";
 
 import { UiRunSteps, type RunStep } from "../src";
 import { stepDuration, stepTime } from "../src/runSteps";
@@ -142,6 +143,23 @@ describe("UiRunSteps", () => {
 
   it("rounds a duration as it is shown before it picks seconds or minutes", () => {
     expect([59.94, 59.97].map((seconds) => stepDuration(seconds, "en"))).toEqual(["59.9 sec", "1 min 0 sec"]);
+  });
+
+  it("writes a time with formatTime, redraws when what it reads changes, and keeps the machine form", async () => {
+    const clock = ref("h23");
+    const wrapper = mountAttached(UiRunSteps, {
+      props: {
+        steps: [
+          { id: "a", name: "Fetch", time: "2026-03-02T09:00:00Z" },
+          { id: "b", name: "Send", time: "soon" },
+        ],
+        formatTime: () => `on ${clock.value}`,
+      },
+    });
+    expect(wrapper.findAll("time").map((time) => [time.attributes("datetime"), time.text()])).toEqual([["2026-03-02T09:00:00.000Z", "on h23"]]);
+    clock.value = "h12";
+    await flushPromises();
+    expect(wrapper.get("time").text()).toBe("on h12");
   });
 
   it("shows a day-only time as that day, without a clock time", () => {

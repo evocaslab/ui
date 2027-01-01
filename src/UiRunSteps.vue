@@ -20,6 +20,8 @@ const props = defineProps<{
   steps: readonly RunStep[];
   labels?: Partial<RunStepsLabels> | undefined;
   locale?: string | undefined;
+  /** Writes a step's `time` on the app's own clock (time zone, 12 or 24 hours); the machine form in `<time datetime>` stays. */
+  formatTime?: ((time: Date | string | number) => string) | undefined;
 }>();
 const emit = defineEmits<{ retry: [id: string] }>();
 
@@ -35,12 +37,19 @@ const ICONS: Record<RunStepState, string> = {
 const stateOf = (step: RunStep): RunStepState => (step.state !== undefined && Object.hasOwn(ICONS, step.state) ? step.state : "unknown");
 
 const text = computed<RunStepsLabels>(() => ({ ...DEFAULT_RUN_STEPS_LABELS, ...props.labels }));
+// `formatTime` runs inside the computed rows, so a reactive preference it reads redraws them.
+function shownTime(value: RunStep["time"]): { iso: string; text: string } | undefined {
+  const time = stepTime(value, props.locale);
+  if (time === undefined || value === undefined || props.formatTime === undefined) return time;
+  return { iso: time.iso, text: props.formatTime(value) };
+}
+
 const rows = computed(() =>
   props.steps.map((step) => ({
     step,
     state: stateOf(step),
     duration: stepDuration(step.seconds, props.locale),
-    time: stepTime(step.time, props.locale),
+    time: shownTime(step.time),
     facts: [
       { key: "input", label: text.value.input, value: step.input },
       { key: "output", label: text.value.output, value: step.output },
