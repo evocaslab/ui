@@ -80,7 +80,7 @@ const resizable = computed(() => options.value.resize === true);
 const rowHeight = computed(() => (options.value.rowHeights === true && props.list.prefs.rowHeight !== "normal" ? props.list.prefs.rowHeight : undefined));
 const actionsMenu = computed(() => options.value.actionsMenu === true);
 const expandable = computed(() => slots.expand !== undefined);
-const hasActions = computed(() => (props.list.definition.rowActions ?? []).length > 0);
+const hasActions = computed(() => (props.list.definition.rowActions ?? []).length > 0 || slots.actions !== undefined);
 
 /** The width being dragged (not yet saved), else the width the user set; none keeps the content size. */
 const dragging = ref<{ key: string; width: number } | null>(null);
@@ -675,7 +675,7 @@ function onSelect(row: R, event: MouseEvent): void {
               </template>
               <template v-else>{{ name(row) }}</template>
             </strong>
-            <div v-for="column in columns.filter((c) => c.pinned !== true)" :key="column.key">
+            <div v-for="column in columns.filter((c) => c.pinned !== true && c.key !== primaryColumn?.key)" :key="column.key">
               {{ columnLabel(column) }}:
               <slot v-if="$slots[`cell-${column.key}`]" :name="`cell-${column.key}`" :row="row" :column="column" />
               <slot v-else name="cell" :row="row" :column="column">{{ cell(row, column) }}</slot>

@@ -121,11 +121,15 @@ function setSearchIn(event: Event): void {
 
 // "Shown filters": which filters the filters panel lists, in order (`prefs.filters`); one holding a value stays on.
 const holdsValue = (key: string): boolean => (props.list.query.filters[key]?.length ?? 0) > 0 || (props.list.query.exclude?.[key]?.length ?? 0) > 0;
-const filterChoices = computed(() => (props.list.definition.filters ?? []).map((filter) => ({ key: filter.key, label: filter.label, locked: holdsValue(filter.key) })));
+// Only the filters of the layout shown; the choice of the others is kept as it is.
+const filterChoices = computed(() =>
+  (props.list.definition.filters ?? []).filter((filter) => props.list.filterApplies(filter.key)).map((filter) => ({ key: filter.key, label: filter.label, locked: holdsValue(filter.key) })),
+);
 const shownKeys = computed({
   get: () => props.list.shownFilters.value.map((filter) => filter.key),
   set: (keys: string[]) => {
-    props.list.prefs.filters = keys;
+    const chosen = props.list.prefs.filters ?? (props.list.definition.filters ?? []).map((filter) => filter.key);
+    props.list.prefs.filters = [...keys, ...chosen.filter((key) => !props.list.filterApplies(key))];
   },
 });
 
