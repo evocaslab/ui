@@ -705,7 +705,7 @@ def _clone_identity(app_dir: Path) -> str:
 
 
 def _version_key(version: str) -> tuple[int, ...]:
-    return tuple(int(part) for part in _DIGITS_RE.findall(version))
+    return tuple(int(match.group(0)) for match in _DIGITS_RE.finditer(version))
 
 
 def _newest_clone_only(apps: Iterable[tuple[Path, str, str]]) -> list[tuple[Path, str, str]]:
