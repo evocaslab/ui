@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- `UiDiagram` and `ui-diagram`: an atlas C4 trunk with several targets (`data-to="b c"`) now lights them in the path
+  highlight, counts them in the steps and follows them with the arrow keys.
+
 ## [0.86.0] - 2027-01-01
 
 ### Added
