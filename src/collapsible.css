@@ -96,6 +96,8 @@
 .ui-collapsible__region {
   display: grid;
   grid-template-rows: 0fr;
+  /* A column as wide as the section, not as its widest content: a wide table scrolls in its own box, not the page. */
+  grid-template-columns: minmax(0, 1fr);
   transition: grid-template-rows var(--ui-motion-base) ease;
 }
 
