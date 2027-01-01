@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `UiSettingsCard` takes an `icon` (an MDI path) for its section heading.
+- In development, `UiTabs` warns once about tabs without an icon, as `UiNav` does for menu entries.
+
 ### Fixed
 
 - Usage guide: reading `build.json` takes `useUpdateCheck({ current, fetchBuild })`, not `fetchVersion`.
