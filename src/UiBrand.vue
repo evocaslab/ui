@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import "./brand.css";
 import { computed, inject } from "vue";
 
 import { uiBrandKitKey } from "./brandKit";

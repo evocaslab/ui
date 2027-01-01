@@ -98,7 +98,7 @@ function undoWith(state: NoticeState, reverse: () => unknown): () => Promise<voi
       await Promise.resolve(reverse());
       notice.value = { kind: "undone", message: text.changeUndone, failures: [] };
     } catch (error) {
-      notice.value = { kind: "failed", message: reasonOf(error, text, "undo"), failures: [] };
+      notice.value = { kind: "failed", message: fmt(text.undoFailed, { error: reasonOf(error, text, "undo") }), failures: [] };
     } finally {
       changeBusy.value = false;
     }
