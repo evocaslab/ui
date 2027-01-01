@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.87.0] - 2027-01-01
+
 ### Added
 
 - `UiEntityFields`: name, description, icon and colour of an entity in one group with a live preview.
