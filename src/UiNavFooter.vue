@@ -102,6 +102,12 @@ function closeChooser(): void {
   chooserOpen.value = false;
   chooserButton.value?.focus();
 }
+/** Escape is the chooser's only while it is open; otherwise it goes on to the shell (its overlay closes). */
+function onEscape(event: KeyboardEvent): void {
+  if (!chooserOpen.value) return;
+  event.stopPropagation();
+  closeChooser();
+}
 function toggleDirect(): void {
   chooserOpen.value = false;
   emit("update:mode", current.value === "full" ? "compact" : "full");
@@ -161,7 +167,7 @@ const toggleName = computed(() => (props.collapsed ? text.navExpand : text.navCo
       <span class="ui-nav-footer__icon"><ShellIcon name="info" /><span v-if="updateAvailable" class="ui-nav-footer__dot" data-testid="nav-update-dot" /></span>
       <span class="ui-nav-footer__label" :class="{ 'ui-sr': collapsed }">{{ shortVersion ?? aboutName }}</span>
     </button>
-    <div v-if="mode !== undefined" class="ui-nav-footer__modes" @keydown.esc.stop="chooserOpen && closeChooser()" @focusout="onFocusOut">
+    <div v-if="mode !== undefined" class="ui-nav-footer__modes" @keydown.esc="onEscape" @focusout="onFocusOut">
       <div class="ui-nav-footer__mode-bar">
         <button
           type="button"

@@ -39,6 +39,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   custom date range until the other half fits.
 - Export: excluded rows on a list that cannot page are no longer reported as over the limit; the progress does not
   count excluded rows; a job dropped from the recent jobs is no longer polled.
+- `UiAppShell`: `userPlacement="menu"` leaves the user block in the bar on a tablet; a pending hover widening is
+  dropped with the page change. `UiNavFooter` lets Escape through while its chooser is closed. `UiUserMenu` draws no
+  empty preferences section.
 - `ariaKeyshortcuts` keeps a `+` key, and `brandKit` reads Windows paths.
 - Usage guide: reading `build.json` takes `useUpdateCheck({ current, fetchBuild })`, not `fetchVersion`.
 

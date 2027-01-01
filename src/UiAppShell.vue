@@ -224,7 +224,7 @@ const peek = ref(false);
 /** What the menu shows now: icons only, unless the hover mode widened it. */
 const railCollapsed = computed(() => iconColumn.value && !peek.value);
 /** `userPlacement="menu"` puts the `user` slot in the menu foot, on desktop with the menu in the page only. */
-const userInMenu = computed(() => props.userPlacement === "menu" && !drawer.value && !props.bare);
+const userInMenu = computed(() => props.userPlacement === "menu" && !tablet.value && !drawer.value && !props.bare);
 const showAbout = computed(() => props.aboutButton ?? props.version !== undefined);
 /** While the modal drawer is open (narrow), everything outside it is inert, so Tab stays in the drawer. */
 const outside = computed(() => (open.value && !hiddenWide.value ? true : undefined));
@@ -238,6 +238,7 @@ const reveal = useNavReveal({
 });
 
 function hidePeek(): void {
+  peeker.cancel();
   peek.value = false;
   peeker.source.value = null;
 }

@@ -221,7 +221,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointer));
           </li>
         </ul>
       </div>
-      <div v-if="themeSwitch || locales !== undefined" class="ui-usermenu__section ui-usermenu__prefs">
+      <div v-if="themeSwitch || (locales?.length ?? 0) > 1" class="ui-usermenu__section ui-usermenu__prefs">
         <UiThemeSwitch v-if="themeSwitch" v-model="theme" />
         <UiLanguageSwitch v-if="locales !== undefined" v-model="locale" :locales="locales" />
       </div>
