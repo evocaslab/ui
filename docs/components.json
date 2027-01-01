@@ -6219,6 +6219,12 @@
           "type": "string | undefined",
           "default": "",
           "required": false
+        },
+        {
+          "name": "format-time",
+          "type": "((time: Date | string | number) => string) | undefined",
+          "default": "",
+          "required": false
         }
       ],
       "emits": [

@@ -4728,6 +4728,7 @@ Rejected alternatives:
 | `steps` | `readonly RunStep[]` |  | yes |
 | `labels` | `Partial<RunStepsLabels> \| undefined` |  |  |
 | `locale` | `string \| undefined` |  |  |
+| `format-time` | `((time: Date \| string \| number) => string) \| undefined` |  |  |
 
 Events: `retry`
 

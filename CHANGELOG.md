@@ -16,7 +16,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Added
 
 - `UiRunSteps`: the steps of a run as a list, with each state as a word and an icon, duration, time, input, output,
-  cause and branch in place, and a Retry that first names the finished steps that will not run again.
+  cause and branch in place, and a Retry that first names the finished steps that will not run again. `formatTime`
+  writes the times on an app's own clock.
 - `UiSecurityPanel`: each card heading carries an icon by default (`UI_ICONS` `security`, and the new `devices`
   and `key`); `uiIconsKey` swaps or hides one.
 - `UiPageSettings`: a section takes an `icon` (an MDI path), drawn in the "On this page" list and on its heading.
