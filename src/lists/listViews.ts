@@ -192,6 +192,19 @@ function guardedViews<R>(definition: ListDefinition<R>, views: SavedViews, own: 
       if (own.dropped.value?.view === name) own.dropped.value = { ...own.dropped.value, view: next };
       return true;
     },
+    remove(name) {
+      const restore = views.remove(name);
+      if (restore === null) return null;
+      const wasActive = own.activeView.value === name;
+      if (wasActive) own.activeView.value = null;
+      if (own.sharedView.value === name) own.sharedView.value = null;
+      if (own.dropped.value?.view === name) own.dropped.value = null;
+      return () => {
+        const restored = restore();
+        if (restored && wasActive && own.activeView.value === null) own.activeView.value = name;
+        return restored;
+      };
+    },
     save(name, next) {
       viewQuery(definition, next);
       views.save(name, { ...savedPart(definition, next), page: 1 }, layoutOf(definition, own.prefs, { autoRefresh: own.autoRefresh?.value, shown: next.view }));

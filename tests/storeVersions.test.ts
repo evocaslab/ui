@@ -94,3 +94,26 @@ describe("store versions", () => {
     expect(viewsSeen).toEqual([undefined, undefined]);
   });
 });
+
+describe("saved views after a refused write", () => {
+  it("does not send the writes queued behind it, so the server's list stays", async () => {
+    const server = versionedServer<SavedView>([]);
+    const views = useSavedViews("t.queued", { read: async () => server.read(), write: async (_id, list, version) => server.write(list, version) });
+    await flushPromises();
+    views.save("One", query);
+    await flushPromises();
+    server.state.list = [...server.state.list, { name: "Elsewhere", query }];
+    server.state.version += 1;
+    views.save("Two", query);
+    views.save("Three", query);
+    await flushPromises();
+    expect(server.state.list.map((view) => view.name)).toEqual(["One", "Elsewhere"]);
+    expect(views.views.value.map((view) => view.name)).toEqual(["One", "Elsewhere"]);
+    expect(views.error.value).toBeInstanceOf(Error);
+    // A change made after the re-read is sent again.
+    views.save("Four", query);
+    await flushPromises();
+    expect(server.state.list.map((view) => view.name)).toEqual(["One", "Elsewhere", "Four"]);
+    expect(views.error.value).toBeNull();
+  });
+});

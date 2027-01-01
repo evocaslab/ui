@@ -105,3 +105,30 @@ describe("map layouts", () => {
     expect(wrapper.find(".ui-list__map").exists()).toBe(false);
   });
 });
+
+describe("map layouts without rows", () => {
+  it("shows the list pane, with its message, when the side tab's rows are gone", async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: { render: () => null } }] });
+    await router.push("/");
+    localStorage.clear();
+    const rows = ref(places);
+    const total = ref(2);
+    let list!: List<Place>;
+    const Host = defineComponent({
+      setup() {
+        list = useList(definition, { rows, total });
+        list.prefs.view = "map";
+        return () => h(View, { list, label: "Places" });
+      },
+    });
+    const wrapper = mountAttached(Host, { global: { plugins: [router] } });
+    await flushPromises();
+    await wrapper.findAll(".ui-list__panetabs button")[1]?.trigger("click");
+    expect(wrapper.get(".ui-list").attributes("data-pane")).toBe("map");
+    rows.value = [];
+    total.value = 0;
+    await flushPromises();
+    expect(list.status.value).toBe("empty");
+    expect(wrapper.get(".ui-list").attributes("data-pane")).toBe("list");
+  });
+});

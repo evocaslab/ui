@@ -83,10 +83,16 @@
           b = Math.ceil(b / step - 1e-9) * step;
       return { lo: Number(a.toPrecision(12)), hi: Number(b.toPrecision(12)), ticks: multiples(a, b, step) };
   }
-  function timeScale(lo, hi) {
+  function timeScale(lo, hi, fixed) {
       var _a;
       let a = lo;
       let b = hi;
+      if (b < a) {
+          if (fixed.lo)
+              b = a;
+          else
+              a = b;
+      }
       if (b - a <= 0) {
           a -= DAY;
           b += DAY;
@@ -184,9 +190,8 @@
       const [from, to] = (_d = options.xRange) !== null && _d !== void 0 ? _d : domain;
       const lo = from <= domain[0] ? from - pad : from;
       const hi = to >= domain[1] ? to + pad : to;
-      if (xType === "time")
-          return { domain, scale: timeScale(lo, hi) };
-      return { domain, scale: niceScale(lo, hi, { lo: zoomed || spec.x.min !== undefined, hi: zoomed || spec.x.max !== undefined }) };
+      const fixed = { lo: zoomed || spec.x.min !== undefined, hi: zoomed || spec.x.max !== undefined };
+      return { domain, scale: xType === "time" ? timeScale(lo, hi, fixed) : niceScale(lo, hi, fixed) };
   }
   function buildModel(spec, rows, options) {
       var _a, _b, _c, _d;

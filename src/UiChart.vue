@@ -34,7 +34,8 @@ const fit = ref(false);
 const size = ref({ width: 0, height: 0 });
 const hidden = ref<string[]>([]);
 const xRange = ref<[number, number] | null>(null);
-const active = ref<{ series: string; i: number } | null>(null);
+// The focused point by its row, not its place among the visible points: zoom and pan change those.
+const active = ref<{ series: string; row: number } | null>(null);
 const hovered = ref(false);
 const drag = ref<{ from: number; to: number } | null>(null);
 const area = ref<HTMLElement | null>(null);
@@ -78,7 +79,7 @@ const bySeries = computed(() => {
 });
 const activePoint = computed(() => {
   const a = active.value;
-  return a === null ? undefined : bySeries.value.get(a.series)?.[a.i];
+  return a === null ? undefined : bySeries.value.get(a.series)?.find((p) => p.row === a.row);
 });
 const timeAxis = computed(() => props.spec.x.type === "time");
 const zoomed = computed(() => xRange.value !== null);
@@ -158,24 +159,28 @@ function step(dx: number, dy: number): void {
   const first = names[0];
   if (first === undefined) return;
   const cur = active.value;
-  // No point yet, or its series has none in view: start at the first series shown.
-  if (cur === null || !bySeries.value.has(cur.series)) {
-    active.value = { series: first, i: 0 };
+  const list = cur === null ? [] : (bySeries.value.get(cur.series) ?? []);
+  const at = list.findIndex((p) => p.row === cur?.row);
+  const from = list[at];
+  // No point yet, or it is out of view: start at the first series shown.
+  if (cur === null || from === undefined) {
+    focusPoint(first, bySeries.value.get(first)?.[0]);
     return;
   }
   if (dy !== 0) {
-    const from = bySeries.value.get(cur.series)?.[cur.i];
     const next = names[(names.indexOf(cur.series) + dy + names.length) % names.length] ?? first;
-    const list = bySeries.value.get(next) ?? [];
-    let best = 0;
-    list.forEach((p, i) => {
-      if (from !== undefined && Math.abs(p.px - from.px) < Math.abs((list[best]?.px ?? 0) - from.px)) best = i;
-    });
-    active.value = { series: next, i: best };
+    let best: ChartPoint | undefined;
+    for (const p of bySeries.value.get(next) ?? []) {
+      if (best === undefined || Math.abs(p.px - from.px) < Math.abs(best.px - from.px)) best = p;
+    }
+    focusPoint(next, best);
     return;
   }
-  const len = bySeries.value.get(cur.series)?.length ?? 1;
-  active.value = { series: cur.series, i: Math.min(Math.max(cur.i + dx, 0), len - 1) };
+  focusPoint(cur.series, list[Math.min(Math.max(at + dx, 0), list.length - 1)]);
+}
+
+function focusPoint(series: string, point: ChartPoint | undefined): void {
+  active.value = point === undefined ? null : { series, row: point.row };
 }
 
 const NAV: Record<string, readonly [number, number]> = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
@@ -183,7 +188,7 @@ const NAV: Record<string, readonly [number, number]> = { ArrowRight: [1, 0], Arr
 function jump(toEnd: boolean): void {
   const series = active.value?.series ?? [...bySeries.value.keys()][0];
   if (series === undefined) return;
-  active.value = { series, i: toEnd ? (bySeries.value.get(series)?.length ?? 1) - 1 : 0 };
+  focusPoint(series, bySeries.value.get(series)?.at(toEnd ? -1 : 0));
 }
 
 /** Run the chart key `k`; false when it is not one of ours, so the browser keeps it. */
@@ -216,17 +221,17 @@ function localY(event: PointerEvent): number {
   return event.clientY - (area.value?.getBoundingClientRect().top ?? 0);
 }
 
-function nearest(x: number, y: number): { series: string; i: number } | null {
-  let best: { series: string; i: number } | null = null;
+function nearest(x: number, y: number): { series: string; row: number } | null {
+  let best: { series: string; row: number } | null = null;
   let bestD = 24 * 24;
   for (const [series, list] of bySeries.value) {
-    list.forEach((p, i) => {
+    for (const p of list) {
       const d = (p.px - x) ** 2 + (p.py - y) ** 2;
       if (d <= bestD) {
         bestD = d;
-        best = { series, i };
+        best = { series, row: p.row };
       }
-    });
+    }
   }
   return best;
 }
@@ -305,7 +310,7 @@ const selection = computed(() => (drag.value === null ? null : { x: Math.min(dra
           @pointerleave="onLeave"
           @pointerdown="onDown"
           @pointerup="onUp"
-          @pointercancel="onUp"
+          @pointercancel="drag = null"
           @blur="active = hovered ? active : null"
         >
           <!-- omma:ignore vue-v-html the markup comes from renderChart, which escapes every title, label and cell -->

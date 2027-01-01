@@ -197,9 +197,14 @@ function niceScale(lo: number, hi: number, fixed: Fixed): NumericScale {
   return { lo: Number(a.toPrecision(12)), hi: Number(b.toPrecision(12)), ticks: multiples(a, b, step) };
 }
 
-function timeScale(lo: number, hi: number): NumericScale {
+function timeScale(lo: number, hi: number, fixed: Fixed): NumericScale {
   let a = lo;
   let b = hi;
+  // a fixed end beyond all the data: the free end follows it
+  if (b < a) {
+    if (fixed.lo) b = a;
+    else a = b;
+  }
   if (b - a <= 0) {
     a -= DAY;
     b += DAY;
@@ -338,8 +343,8 @@ function xScaleOf(model: Collected, spec: ChartSpec, options: ChartOptions): { d
   const [from, to] = options.xRange ?? domain;
   const lo = from <= domain[0] ? from - pad : from;
   const hi = to >= domain[1] ? to + pad : to;
-  if (xType === "time") return { domain, scale: timeScale(lo, hi) };
-  return { domain, scale: niceScale(lo, hi, { lo: zoomed || spec.x.min !== undefined, hi: zoomed || spec.x.max !== undefined }) };
+  const fixed = { lo: zoomed || spec.x.min !== undefined, hi: zoomed || spec.x.max !== undefined };
+  return { domain, scale: xType === "time" ? timeScale(lo, hi, fixed) : niceScale(lo, hi, fixed) };
 }
 
 function buildModel(spec: ChartSpec, rows: readonly ChartRow[], options: ChartOptions): Model {
