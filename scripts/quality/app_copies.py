@@ -110,6 +110,8 @@ _LINE_COMMENT_RE: Final[re.Pattern[str]] = re.compile(r"//[^\n]*")
 _TYPE_MODIFIER_RE: Final[re.Pattern[str]] = re.compile(r"^type\s+")
 _AS_ALIAS_RE: Final[re.Pattern[str]] = re.compile(r"\s+as\s+")
 _SEPARATORS_RE: Final[re.Pattern[str]] = re.compile(r"[ _-]+")
+_ORIGIN_RE: Final[re.Pattern[str]] = re.compile(r'\[remote "origin"\][^\[]*?\burl\s*=\s*(\S+)')
+_DIGITS_RE: Final[re.Pattern[str]] = re.compile(r"\d+")
 
 # Equivalent component families: importing any member satisfies a match against another member of the family.
 COMPONENT_FAMILIES: Final[tuple[frozenset[str], ...]] = (
@@ -517,7 +519,8 @@ def extract_ui_imports(source: str) -> set[str]:
         cleaned = _LINE_COMMENT_RE.sub("", _BLOCK_COMMENT_RE.sub("", clause)).strip()
         brace_start = cleaned.find("{")
         default_part = cleaned[:brace_start].strip().rstrip(",").strip() if brace_start >= 0 else cleaned
-        if default_part:
+        # A default import of a static asset (`static/ui.js?raw`) names the file, not a part of the kit.
+        if default_part and not (subpath or "").startswith("static/"):
             found.add("UiChart" if subpath == "chart" else default_part)
         if brace_start >= 0:
             brace_end = cleaned.rfind("}")
@@ -666,7 +669,8 @@ def _read_app_entry(dirpath: Path) -> tuple[Path, str, str] | None:
     if pkg is None or pkg.get("name") == _PACKAGE_NAME:
         return None
     spec = _ui_dep_spec(pkg)
-    if spec is None:
+    # A `__NAME__` package is a repository template's skeleton, not an app.
+    if spec is None or "__" in str(pkg.get("name", "")):
         return None
     resolved = dirpath.resolve()
     return (resolved, _derive_app_name(resolved, pkg.get("name")), parse_kit_version(spec))
@@ -685,7 +689,33 @@ def discover_apps(roots: Sequence[Path]) -> list[tuple[Path, str, str]]:
             entry = _read_app_entry(dirpath)
             if entry is not None and entry[0] not in found:
                 found[entry[0]] = entry
-    return sorted(found.values(), key=lambda item: (item[1].casefold(), str(item[0])))
+    return sorted(_newest_clone_only(found.values()), key=lambda item: (item[1].casefold(), str(item[0])))
+
+
+def _clone_identity(app_dir: Path) -> str:
+    """Name an app by its git origin and place in the repository, so that two clones of it are one app."""
+    for top in (app_dir, *app_dir.parents):
+        config = top / ".git" / "config"
+        if config.is_file():
+            origin = _ORIGIN_RE.search(config.read_text(encoding="utf-8", errors="replace"))
+            if origin is not None:
+                return f"{origin.group(1)}:{app_dir.relative_to(top).as_posix()}"
+            break
+    return str(app_dir)
+
+
+def _version_key(version: str) -> tuple[int, ...]:
+    return tuple(int(match.group(0)) for match in _DIGITS_RE.finditer(version))
+
+
+def _newest_clone_only(apps: Iterable[tuple[Path, str, str]]) -> list[tuple[Path, str, str]]:
+    """Keep one entry per app: the clone with the highest kit version (a stale clone of a renamed repo loses)."""
+    newest: dict[str, tuple[Path, str, str]] = {}
+    for entry in apps:
+        key = _clone_identity(entry[0])
+        if key not in newest or _version_key(entry[2]) > _version_key(newest[key][2]):
+            newest[key] = entry
+    return list(newest.values())
 
 
 def _fold(text: str) -> str:
@@ -760,6 +790,13 @@ def scan_app(app_dir: Path, name: str, kit_version: str, catalog: frozenset[str]
             if matched is not None:
                 copies.append(matched)
 
+    if "UiBrand" in shared_used:
+        # In an app that has the shared lockup, a brand component without any text is the art of its `logo` slot.
+        copies = [
+            copy
+            for copy in copies
+            if copy.shared != ("UiBrand",) or "{{" in (app_dir / copy.path).read_text(encoding="utf-8")
+        ]
     copies.sort(key=lambda item: (item.path, item.shared))
     return AppReport(
         name=name,

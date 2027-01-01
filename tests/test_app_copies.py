@@ -329,6 +329,39 @@ def test_discover_and_scan_workspace_with_anonymization(tmp_path: Path) -> None:
     assert parsed_apps[0]["kitVersion"] == "v0.84.0"
 
 
+def test_static_asset_default_import_is_not_a_shared_part() -> None:
+    assert extract_ui_imports('import script from "@evocaslab/ui/static/ui.js?raw";\n') == set()
+
+
+def test_template_skeletons_and_second_clones_are_not_counted(tmp_path: Path) -> None:
+    def manifest(name: str, version: str) -> str:
+        return json.dumps({"name": name, "dependencies": {"@evocaslab/ui": f"github:evocaslab/ui#{version}"}})
+
+    _write_file(tmp_path / "skeleton" / "package.json", manifest("__NAME__-web", "v0.85.2"))
+    for clone, version in (("old-name", "v0.9.0"), ("new-name", "v0.85.2")):
+        _write_file(tmp_path / clone / ".git" / "config", '[remote "origin"]\n\turl = https://example.com/o/r.git\n')
+        _write_file(tmp_path / clone / "web" / "package.json", manifest("r-web", version))
+
+    assert [(path.parent.name, version) for path, _, version in discover_apps([tmp_path])] == [("new-name", "v0.85.2")]
+
+
+@pytest.mark.parametrize(
+    ("app_source", "art", "counted"),
+    [
+        ('import { UiBrand } from "@evocaslab/ui";\n', "<template><svg /></template>\n", 0),
+        ('import { UiBrand } from "@evocaslab/ui";\n', "<template><b>{{ name }}</b></template>\n", 1),
+        ("", "<template><svg /></template>\n", 1),
+    ],
+)
+def test_logo_art_of_the_shared_lockup_is_not_a_copy(tmp_path: Path, app_source: str, art: str, counted: int) -> None:
+    _write_file(tmp_path / "src" / "app.ts", app_source)
+    _write_file(tmp_path / "src" / "components" / "BrandMark.vue", art)
+
+    report = scan_app(tmp_path, "app", "v0.85.2", load_catalog(DEFAULT_CATALOG))
+
+    assert len(report.copies) == counted
+
+
 def test_cli_outputs_valid_json_and_rejects_missing_root(tmp_path: Path) -> None:
     _build_workspace(tmp_path)
     _write_file(
