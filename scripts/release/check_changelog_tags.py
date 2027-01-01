@@ -10,7 +10,8 @@ Usage: scripts/release/check_changelog_tags.py [FILE]   (`just q-changelog-tags`
   (a section runs from its heading to the next `## [` heading, the compare-link footer or the end; trailing blank
   lines are ignored).
   A changed section or a section missing at its tag fails with exit 1, one line per section on stderr.
-  A version with no tag yet (a release branch before `just release` tags it) is skipped. A missing file passes.
+  A version with no tag yet is compared with the same section on `origin/main` when that has one (a release merged
+  but not yet tagged); a release branch's new section is not there, so it passes. A missing file passes.
 Why: a branch cut before a release can merge its entries into the released section; they belong under Unreleased.
 """
 
@@ -57,12 +58,18 @@ def sections(text: str) -> dict[str, str]:
     return found
 
 
-def problems(text: str, read_tag: TagReader) -> list[str]:
-    """Return one message per released section that differs from (or is missing at) its tag."""
+def problems(text: str, read_tag: TagReader, base_text: str | None = None) -> list[str]:
+    """Return one message per released section that differs from (or is missing at) its tag.
+
+    A version with no tag yet is compared with `base_text` (the base branch's changelog) when that has its section.
+    """
+    base = sections(base_text or "")
     found: list[str] = []
     for version, section in sections(text).items():
         tagged_text = read_tag(f"v{version}")
         if tagged_text is None:
+            if base.get(version, section) != section:
+                found.append(f"[{version}]: differs from the base branch; move the new entry under ## [Unreleased]")
             continue
         tagged = sections(tagged_text).get(version)
         if tagged is None:
@@ -96,6 +103,17 @@ def git_tag_reader(name: str) -> TagReader:
     return read
 
 
+def read_base(name: str) -> str | None:
+    """The changelog on origin/main, or None where there is no such ref or file."""
+    shown = subprocess.run(  # noqa: S603 - fixed git argv, no shell
+        ["git", "show", f"origin/main:{name}"],  # noqa: S607 - git from PATH
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return shown.stdout if shown.returncode == 0 else None
+
+
 def main(
     file: Annotated[str, typer.Argument(help="The changelog to check.")] = "CHANGELOG.md",
 ) -> None:
@@ -103,7 +121,8 @@ def main(
     path = Path(file)
     if not path.exists():
         return
-    messages = problems(path.read_text(encoding="utf-8"), git_tag_reader(path.as_posix()))
+    name = path.as_posix()
+    messages = problems(path.read_text(encoding="utf-8"), git_tag_reader(name), read_base(name))
     for message in messages:
         _ = sys.stderr.write(f"{path}: {message}\n")
     if messages:
