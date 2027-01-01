@@ -8,7 +8,7 @@ import UiLogoLoader from "./UiLogoLoader.vue";
 
 /**
  * The app's brand mark for the header or the menu: the `logo` slot (an SVG or image, decorative), the `name`, and an
- * optional `tagline` (a short line after the name, hidden visually when collapsed) and an optional `env` badge ("staging", "dev") that is text, not colour alone. `collapsed` shows the logo only (icon rail);
+ * optional `tagline` (a short line after the name, which wraps when there is no room, hidden visually when collapsed) and an optional `env` badge ("staging", "dev") that is text, not colour alone. `collapsed` shows the logo only (icon rail);
  * the name and the environment stay for assistive tech. The `name` slot draws the name itself (a wordmark in the brand
  * font); it keeps the same place and hiding. `busy` wraps the logo in `UiLogoLoader`, so the mark itself tells the app is
  * working. An app whose own mark already shows that sets `loader` to false: `busy` then only sets `aria-busy` on the
@@ -21,7 +21,8 @@ import UiLogoLoader from "./UiLogoLoader.vue";
  * `uiBrandKitKey`; a dark file, where the kit has one, is shown in the dark theme (`data-theme` on `<html>`, else the
  * system's). A lockup without a dark file gives way to the mark there.
  * The logo is decorative unless `logoLabel` names what it shows (a status mark): then it is an image with that name.
- * `stacked` puts the tagline under the name. An app whose mark animates on its own sets `loader` to false.
+ * `logoSize` is the side of the logo's square (the height of a wordmark); an `svg`, `img` or `<picture>` in the slot
+ * fills it. `stacked` puts the tagline under the name. An app whose mark animates on its own sets `loader` to false.
  */
 const props = withDefaults(
   defineProps<{
@@ -66,7 +67,7 @@ const art = computed(() => {
       v-else
       class="ui-brand__logo"
       :class="{ 'ui-brand__logo--busy': busy && loader }"
-      :style="wordmark ? { height: logoSize } : undefined"
+      :style="wordmark ? { height: logoSize } : { '--ui-brand-logo-size': logoSize }"
       :role="logoLabel === undefined ? undefined : 'img'"
       :aria-label="logoLabel"
       :aria-hidden="logoLabel === undefined ? 'true' : undefined"

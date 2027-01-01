@@ -33,6 +33,9 @@ requirements:
   - id: R9
     text: Without a logo slot it draws the app's Brandforge mark or lockup, with its dark twin
     test: tests/brandforge.test.ts
+  - id: R10
+    text: A plain logo is logoSize, and a long tagline wraps on a phone
+    test: e2e/brand.spec.ts
 a11y:
   pattern: Text name beside a decorative logo; the environment is text, not only colour
   keyboard: Not focusable; wrap it in your own home link

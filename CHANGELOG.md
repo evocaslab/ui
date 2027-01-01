@@ -11,6 +11,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - Licence: code is now `MIT OR Apache-2.0` (at your option; `LICENSE-MIT`, `LICENSE-APACHE`), the copyright holder is
   EvoCASLab, the name and logo terms are in `TRADEMARKS.md`, and `reuse lint` runs as a hook. Earlier releases keep
   the MIT licence they were published under.
+- `UiBrand`: `logoSize` now sizes the logo in every state, not only a wordmark or the busy ring; an `img` or
+  `<picture>` in the `logo` slot fills that square and keeps its ratio. The tagline wraps when there is no room.
+  __Migration:__ if you passed `logo-size` and relied on the idle logo staying 2rem, drop the prop. CSS that only
+  sized the logo or set `picture { display: contents }` can go.
 
 ### Fixed
 
