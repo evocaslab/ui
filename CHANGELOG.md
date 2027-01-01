@@ -42,6 +42,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiAppShell`: `userPlacement="menu"` leaves the user block in the bar on a tablet; a pending hover widening is
   dropped with the page change. `UiNavFooter` lets Escape through while its chooser is closed. `UiUserMenu` draws no
   empty preferences section.
+- `UiFileInput` names the file count limit for a folder too. `UiTextField`: a null or empty `maxlength` is no limit,
+  a null or empty `placeholder` does not float the label.
 - `ariaKeyshortcuts` keeps a `+` key, and `brandKit` reads Windows paths.
 - Usage guide: reading `build.json` takes `useUpdateCheck({ current, fetchBuild })`, not `fetchVersion`.
 

@@ -119,7 +119,9 @@ watch([() => props.checked, model], ([checkedNow, valueNow], [checkedBefore, val
   if (valueNow !== valueBefore) staleCheck.value = true;
 });
 
-const limit = computed(() => (attrs.maxlength === undefined ? undefined : Number(attrs.maxlength)));
+/** An attribute that says nothing: absent, null (`:maxlength="x ?? null"`) or empty. */
+const unset = (value: unknown): boolean => value === undefined || value === null || value === "";
+const limit = computed(() => (unset(attrs.maxlength) ? undefined : Number(attrs.maxlength)));
 const count = computed(() => String(model.value.length));
 const countShown = computed(() => (limit.value === undefined ? count.value : `${count.value} / ${String(limit.value)}`));
 const countRead = computed(() => (limit.value === undefined ? fmt(text.fieldCount, { n: count.value }) : fmt(text.fieldCountOf, { n: count.value, max: String(limit.value) })));
@@ -140,7 +142,7 @@ function grow(): void {
 onMounted(grow);
 watch(model, () => void nextTick(grow));
 defineExpose({ validate: fieldRules.validate, resetValidation: fieldRules.resetValidation });
-const floated = computed(() => model.value !== "" || attrs.placeholder !== undefined);
+const floated = computed(() => model.value !== "" || !unset(attrs.placeholder));
 const isInvalid = computed(() => props.invalid || fieldRules.invalid.value);
 const rulesChecked = computed(() => props.checkRules === true && model.value !== "" && fieldRules.passed.value);
 const isChecked = computed(() => !isInvalid.value && ((props.checked === true && !staleCheck.value) || rulesChecked.value));
