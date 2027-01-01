@@ -120,6 +120,9 @@
     "RowAction": "{ key: string; label: string; when?: (row: R) => boolean; destructive?: boolean; confirm?: boolean | string; run: (row: R) => void; }",
     "RowActionItem": "{ key: string; label: string; tooltip?: string; icon?: string; run?: () => void; href?: string; disabled?: boolean; destructive?: boolean; }",
     "RowHeight": "\"compact\" | \"normal\" | \"relaxed\"",
+    "RunStep": "{ id: string; name: string; state?: RunStepState | undefined; seconds?: number | undefined; time?: Date | string | number | undefined; input?: string | undefined; output?: string | undefined; cause?: string | undefined; branch?: string | undefined; retry?: boolean | undefined; }",
+    "RunStepsLabels": "{ region: string; waiting: string; running: string; done: string; failed: string; skipped: string; unknown: string; duration: string; time: string; input: string; output: string; cause: string; branch: string; retry: string; retryStep: string; kept: string; nothingKept: string; confirm: string; cancel: string; }",
+    "RunStepState": "\"waiting\" | \"running\" | \"done\" | \"failed\" | \"skipped\" | \"unknown\"",
     "SavedLayout": "{ view: ViewMode; hidden: string[]; order: string[]; widths?: Record<string, number>; options?: SavedLayoutOptions; filters?: string[]; autoRefresh?: number; }",
     "SavedLayoutOptions": "{ density?: Density; cardSize?: CardSize; rowHeight?: RowHeight; }",
     "SavedView": "{ name: string; kind?: SavedViewKind; layout?: SavedLayout; query: Omit<ListQuery, \"page\">; sharedWith?: string; owner?: string; }",
@@ -6190,6 +6193,36 @@
         "dismiss",
         "dismissAll",
         "clear"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiRunSteps",
+      "purpose": "The steps of a run, top to bottom: what ran, what runs, what failed and what is next. Each step shows its name, its state as a word and an icon, and what is known about it in place (duration, time, branch, input, output, cause). A failed step with `retry` gets a Retry button that first says which finished steps will not run again; `retry` is emitted only after that is confirmed, and the app then changes the states. Nothing animates and nothing is announced: pair it with a status line when a run is watched live. For a graph of boxes and arrows use `UiDiagram`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "steps",
+          "type": "readonly RunStep[]",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "labels",
+          "type": "Partial<RunStepsLabels> | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "locale",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "retry"
       ],
       "slots": []
     },
