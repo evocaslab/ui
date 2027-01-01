@@ -96,6 +96,31 @@ test(`keys: ${idOf("combobox-field:1")}`, async ({ page }) => {
   await expect(field).not.toBeFocused();
 });
 
+test(`keys: ${idOf("combobox-field:2")}`, async ({ page }) => {
+  await open(page, "combobox-field");
+  const main = example(page, "ComboboxSearchExample");
+  const field = main.getByRole("combobox", { name: "Owner" });
+  await expect(field).toHaveValue("Bohdan Kovalenko");
+  await field.focus();
+  await next(page, main.getByRole("button", { name: "Clear Owner" }));
+  await page.keyboard.press("Enter");
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue("");
+  const retry = page.getByRole("button", { name: "Try again" });
+  await page.keyboard.type("fail");
+  await expect(retry).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(retry).toBeVisible();
+  await tabTo(page, retry);
+  await page.keyboard.press("Enter");
+  await expect(field).toBeFocused();
+  await field.fill("nov");
+  await expect(page.getByRole("option")).toHaveText(["Ada Novak", "Emma Novotna"]);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(field).toHaveValue("Emma Novotna");
+});
+
 test(`keys: ${idOf("file-input:0")}`, async ({ page }) => {
   await page.clock.install();
   await open(page, "file-input");
