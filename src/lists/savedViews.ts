@@ -305,9 +305,9 @@ interface StoreSeen {
 }
 
 /** After a refused write: the store's list replaces the one in memory. */
-async function reread(id: string, store: SavedViewsStore, state: ViewsState, seen: StoreSeen): Promise<void> {
+async function reread(read: () => MaybePromise<SavedView[]>, state: ViewsState, seen: StoreSeen): Promise<void> {
   try {
-    const list = await store.read(id);
+    const list = await read();
     if (!Array.isArray(list)) return;
     state.views.value = list;
     seen.version = undefined;
@@ -345,7 +345,7 @@ function persister(id: string, store: SavedViewsStore, state: ViewsState): Persi
           return result;
         },
         // Only a refused versioned write re-reads; without versions the views stay in memory, as before.
-        () => (sent === undefined ? undefined : reread(id, store, state, seen)),
+        () => (sent === undefined ? undefined : reread(() => store.read(id), state, seen)),
       );
     },
     persistDefault(name) {
