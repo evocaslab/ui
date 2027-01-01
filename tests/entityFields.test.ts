@@ -1,0 +1,97 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { defineComponent, h, ref } from "vue";
+
+import { UiColorField, UiEntityFields, UiEntityMark, UiIconField } from "../src";
+import type { EntityValues } from "../src";
+import { cleanup, mountAttached, runAxe, settleAxe } from "./helpers";
+
+afterEach(async () => {
+  await settleAxe();
+  cleanup();
+});
+
+const icons = [
+  { value: "star", name: "Star", path: "M1 1h2" },
+  { value: "home", name: "Home", path: "M2 2h2" },
+];
+const values: EntityValues = { name: "bees", description: "", icon: "star", color: "#FFFF00" };
+
+describe("UiIconField", () => {
+  it("is a named radio group with no icon first, searchable by name, and passes axe", async () => {
+    const w = mountAttached(UiIconField, { props: { icons, modelValue: "star" } });
+    const radios = (): HTMLInputElement[] => w.findAll<HTMLInputElement>('input[type="radio"]').map((r) => r.element);
+    expect(w.find("legend").text()).toBe("Icon");
+    expect(radios().map((r) => r.value)).toEqual(["", "star", "home"]);
+    expect(radios().map((r) => r.checked)).toEqual([false, true, false]);
+    // One radio group: the browser's arrow keys move and choose inside it.
+    expect(new Set(radios().map((r) => r.name)).size).toBe(1);
+    await w.find('input[value="home"]').setValue(true);
+    expect(w.emitted("update:modelValue")).toEqual([["home"]]);
+    await w.find('input[type="search"]').setValue("ho");
+    expect(radios().map((r) => r.value)).toEqual(["", "home"]);
+    expect(w.find('[role="status"]').text()).toBe("Icons found: 1");
+    await w.find('input[type="search"]').setValue("zz");
+    expect(w.find('[role="status"]').text()).toBe("No icons match");
+    expect((await runAxe(document.body)).violations).toEqual([]);
+  });
+
+  it("does not submit the form with Enter in the search box", () => {
+    const w = mountAttached(UiIconField, { props: { icons } });
+    const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+    w.find('input[type="search"]').element.dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true);
+  });
+});
+
+describe("UiEntityMark", () => {
+  it("shows the icon or the first letter, in ink that reads on the colour", () => {
+    const icon = mountAttached(UiEntityMark, { props: { path: "M1 1h2", color: "#FFFF00" } });
+    expect(icon.find("path").attributes("d")).toBe("M1 1h2");
+    expect(icon.attributes("style")).toContain("color: rgb(0, 0, 0)");
+    expect(icon.attributes("aria-hidden")).toBe("true");
+    const letter = mountAttached(UiEntityMark, { props: { name: " bees", color: "#102040", label: "Bees" } });
+    expect(letter.text()).toBe("B");
+    expect(letter.attributes("style")).toContain("color: rgb(255, 255, 255)");
+    expect(letter.attributes("role")).toBe("img");
+  });
+});
+
+describe("UiEntityFields", () => {
+  it("edits the group with a preview, leaves fields out and passes axe", async () => {
+    const w = mountAttached(UiEntityFields, { props: { icons, modelValue: values, nameMaxlength: 64 } });
+    expect(w.find(".ui-entity__preview").text()).toContain("bees");
+    expect(w.find('input[name="name"]').attributes("maxlength")).toBe("64");
+    await w.find('textarea[name="description"]').setValue("Hives");
+    expect(w.emitted("update:modelValue")?.[0]).toEqual([{ ...values, description: "Hives" }]);
+    expect((await runAxe(document.body)).violations).toEqual([]);
+    const some = mountAttached(UiEntityFields, { props: { modelValue: values, fields: ["name"] } });
+    expect(some.find("textarea").exists()).toBe(false);
+    expect(some.find("fieldset").exists()).toBe(false);
+  });
+});
+
+describe("an invalid colour", () => {
+  it("shows an error and blocks the submit of a plain form until it is fixed", async () => {
+    let saves = 0;
+    const invalid: boolean[] = [];
+    const Host = defineComponent(() => {
+      const color = ref("#3D5A80");
+      const submit = (event: Event): void => {
+        event.preventDefault();
+        saves += 1;
+      };
+      return () => h("form", { novalidate: true, onSubmit: submit }, [h(UiColorField, { modelValue: color.value, "onUpdate:modelValue": (v: string | undefined) => (color.value = v ?? ""), "onUpdate:invalid": (v: boolean) => invalid.push(v) })]);
+    });
+    const w = mountAttached(Host);
+    const hex = w.find("input.ui-field__input");
+    await hex.setValue("#zzz");
+    await w.find("form").trigger("submit");
+    expect(w.find(".ui-field__error").text()).toBe("Enter a colour like #3D5A80.");
+    expect(saves).toBe(0);
+    expect(document.activeElement).toBe(hex.element);
+    await hex.setValue("#112233");
+    await w.find("form").trigger("submit");
+    expect(saves).toBe(1);
+    expect(invalid).toEqual([true, false]);
+  });
+});

@@ -1730,6 +1730,22 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "entity-fields",
+    group: "Forms and inputs",
+    title: "UiEntityFields, UiIconField, UiEntityMark",
+    summary: "Name, description, icon and colour of a named thing in one group with a live preview, a searchable icon picker, and the small mark (icon or first letter on the colour) for lists, menus and headings.",
+    exports: ["UiEntityFields", "UiIconField", "UiEntityMark"],
+    examples: ["EntityFieldsExample.vue"],
+    keyboard: [
+      "Icons: Tab to the search box, then into the grid (one Tab stop); the arrow keys move and choose; Enter in the search box does not submit the form.",
+      "The other fields are native inputs and the colour buttons of UiColorField.",
+    ],
+    a11y: [
+      "The icon grid is a radio group named by its legend; each icon is read by its name, \"No icon\" first; the number of search results is a polite status.",
+      "The mark is decorative unless it has a label: the name beside it carries the meaning, and its text is black or white by the colour's lightness.",
+    ],
+  },
+  {
     slug: "sign-in-flow",
     group: "Forms and inputs",
     title: "UiSignInFlow, UiStepUpHost",
