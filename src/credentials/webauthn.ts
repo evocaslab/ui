@@ -9,7 +9,7 @@
 export type PasskeyCredentialJSON = Record<string, unknown>;
 
 function isJsonObject(value: unknown): value is PasskeyCredentialJSON {
-  return typeof value === "object";
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function credentialJson(credential: Credential | null): PasskeyCredentialJSON {
