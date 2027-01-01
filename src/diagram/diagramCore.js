@@ -50,8 +50,11 @@ function edgeFrom(edge) {
   return edge.getAttribute("data-from") || edge.getAttribute("data-source");
 }
 
-function edgeTo(edge) {
-  return edge.getAttribute("data-to");
+/** The boxes a line points to: one, or for an atlas C4 trunk (`g.trunk`) a space-separated list. */
+function edgeTargets(edge) {
+  var to = edge.getAttribute("data-to");
+  if (!to) return [];
+  return edge.classList.contains("trunk") ? to.split(/\s+/).filter(Boolean) : [to];
 }
 
 /** The first direct child with this tag name. */
@@ -241,7 +244,7 @@ export function mountDiagram(host, options) {
     var starts = nodes.filter(function (n) {
       var i = nodeId(n);
       return n.classList.contains("atlas-initial") || !edges.some(function (e) {
-        return edgeTo(e) === i;
+        return edgeTargets(e).indexOf(i) >= 0;
       });
     });
     if (!starts.length && nodes.length) starts = [nodes[0]];
@@ -255,13 +258,15 @@ export function mountDiagram(host, options) {
       var arrows = [];
       out[k].n.forEach(function (n) {
         edges.forEach(function (e) {
-          var t = edgeTo(e);
-          if (edgeFrom(e) !== nodeId(n) || !byId[t]) return;
-          if (!seen[t]) {
-            seen[t] = 1;
-            next.push(byId[t]);
-          }
-          if (next.indexOf(byId[t]) >= 0) arrows.push(e);
+          if (edgeFrom(e) !== nodeId(n)) return;
+          edgeTargets(e).forEach(function (t) {
+            if (!byId[t]) return;
+            if (!seen[t]) {
+              seen[t] = 1;
+              next.push(byId[t]);
+            }
+            if (next.indexOf(byId[t]) >= 0) arrows.push(e);
+          });
         });
       });
       if (next.length) out.push({ n: next, e: arrows });
@@ -317,14 +322,15 @@ export function mountDiagram(host, options) {
     seen[id] = 1;
     var visit = function (i) {
       edges.forEach(function (e) {
-        var a = dir > 0 ? edgeFrom(e) : edgeTo(e);
-        var b = dir > 0 ? edgeTo(e) : edgeFrom(e);
-        if (a !== i) return;
+        var from = dir > 0 ? [edgeFrom(e)] : edgeTargets(e);
+        if (from.indexOf(i) < 0) return;
         if (lines.indexOf(e) < 0) lines.push(e);
-        if (!seen[b]) {
-          seen[b] = 1;
-          todo.push(b);
-        }
+        (dir > 0 ? edgeTargets(e) : [edgeFrom(e)]).forEach(function (b) {
+          if (!seen[b]) {
+            seen[b] = 1;
+            todo.push(b);
+          }
+        });
       });
     };
     while (todo.length) visit(todo.shift());
@@ -617,10 +623,15 @@ export function mountDiagram(host, options) {
     if (key === "ArrowUp" || key === "ArrowDown") return nodes[i + (key === "ArrowDown" ? 1 : -1)] || null;
     var out = key === "ArrowRight";
     var id = nodeId(from);
-    var hit = edges.filter(function (e) {
-      return (out ? edgeFrom(e) : edgeTo(e)) === id && byId[out ? edgeTo(e) : edgeFrom(e)];
+    var ends = [];
+    edges.forEach(function (e) {
+      if (out && edgeFrom(e) === id) ends = ends.concat(edgeTargets(e));
+      else if (!out && edgeTargets(e).indexOf(id) >= 0) ends.push(edgeFrom(e));
+    });
+    var hit = ends.filter(function (end) {
+      return byId[end];
     })[0];
-    return hit ? byId[out ? edgeTo(hit) : edgeFrom(hit)] : null;
+    return hit ? byId[hit] : null;
   }
   var ARROWS = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] };
   on(host, "keydown", function (ev) {
