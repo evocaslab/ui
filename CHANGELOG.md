@@ -11,6 +11,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiSecurityPanel`: `show-factors` and `show-recovery` leave those cards out (as `show-sessions` does); `before` and
   `after` slots hold the app's own blocks around the cards; `confirm-codes-saved` adds "I saved the codes" under fresh
   recovery codes and emits `codes-saved`.
+
 ### Changed
 
 - `UiBrand`: `logoSize` now sizes the logo in every state, not only a wordmark or the busy ring; an `img` or
