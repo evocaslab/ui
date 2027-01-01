@@ -113,6 +113,11 @@ q-metrics:
 q-integrity base='':
     scripts/quality/check_gate_integrity.py {{ base }}
 
+# List kit version, shared parts used and local copies per consumer app (weekly chore; pass app or repos paths)
+[group('quality')]
+q-app-copies *args:
+    uv run --script scripts/quality/app_copies.py {{ args }}
+
 # Scan the whole git history for leaked secrets (gitleaks; monthly and when adopting)
 [group('quality')]
 q-secrets:
