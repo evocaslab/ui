@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- Own picture (`file:<id>`): `UiIconField` emits the picked file, `UiEntityMark` draws it through `fileUrl`.
+  `UiTagsField` (also `tags` in `UiEntityFields`): chips with suggestions, and new tags when allowed.
+
 ## [0.87.0] - 2027-01-01
 
 ### Added
@@ -13,8 +18,6 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiEntityFields`: name, description, icon and colour of an entity in one group with a live preview.
   `UiIconField`: an app's icons (searchable) or an emoji, or no icon; stores `static:<name>` or `emoji:<emoji>`.
   `UiEntityMark`: the icon, emoji or first letter on the colour.
-- Own picture (`file:<id>`): `UiIconField` emits the picked file, `UiEntityMark` draws it through `fileUrl`.
-  `UiTagsField` (also `tags` in `UiEntityFields`): chips with suggestions, and new tags when allowed.
 
 ### Changed
 
