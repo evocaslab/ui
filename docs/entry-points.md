@@ -11,6 +11,9 @@ One package, separate `exports` entries; each is imported alone and pulls nothin
 | --- | --- | --- |
 | `@evocaslab/ui` | the Vue components and composables | `vue` (peer), `vuetify` and `vue-router` (optional peers) |
 | `@evocaslab/ui/pages` | `UiPageHeader`, `UiPageBlock`, `UiPageReading`, `UiPageDashboard`, `UiPageDetail` and their texts, for an app without Vuetify or vue-router | `vue` (peer) |
+| `@evocaslab/ui/activity` | the activity log, status bar, tabs, about panel, toasts, error snack and copy button, and their texts, for a desktop app or a plain Vue page; all are root exports too | `vue` (peer) |
+| `@evocaslab/ui/report` | the parts of a read-only report page (about panel, data table, summary chips, stale-tab notice, theme switch and `useTheme`), without the styles of the other parts; all are root exports too | `vue` (peer) |
+| `@evocaslab/ui/vite`, `/vite/client` | build-time helpers for `vite.config.ts` (brand kit plugin, build info) and the types of the virtual modules they make | Node, the app's Vite |
 | `@evocaslab/ui/chart` | `UiChart.vue` (inside `UiChartFrame`) | the root's peers, chart core |
 | `@evocaslab/ui/map` | `UiMap` and `UiPointPicker` over the app's own raster tiles ([choice of library](design/map-picker.md)) | the root's peers, `leaflet` (optional peer; `@types/leaflet` to type-check) |
 | `@evocaslab/ui/testing`, `/testing/plain-elements`, `/testing/page-walk` | helpers for an app's tests: locale parity, brand contrast, dialog stand-ins; the plain-element report and the page walk for Playwright (plain JavaScript) | the root's locale helpers; `plain-elements` and `page-walk` nothing |
@@ -20,11 +23,20 @@ One package, separate `exports` entries; each is imported alone and pulls nothin
 | `@evocaslab/ui/static/chart.js`, `/static/chart.css` | `<ui-chart>`: a server-drawn chart made interactive, no framework; time-range buttons, hidden text table, bar click lists a period | nothing |
 | `@evocaslab/ui/static/tokens.css`, `/static/parts.css`, `/static/parts.js` | framework-free design tokens, `.ui-card`, `<ui-badge>` with tooltip, `<ui-chips>` filter chips | nothing |
 | `@evocaslab/ui/static/prefs.js`, `/static/prefs.css` | `<ui-display>`: clock (24 h by default), density and motion for generated pages, also from `file://` | nothing |
+| `@evocaslab/ui/static/pages.css`, `/static/site.css` | the look of the page templates, and the site frame, button and loading bars for a page without Vue ([static-layer.md](static-layer.md#pagescss-and-sitecss)) | `static/tokens.css`, `static/parts.css` |
+| `@evocaslab/ui/static/layout.css`, `/static/code.css` | the docs sites' page layout and code blocks ([static-layer.md](static-layer.md#layoutcss)) | nothing |
+| `@evocaslab/ui/static/appearance.js`, `/static/appearance.css`, `/static/appearance-presets.js` | `<ui-appearance>`: mode, contrast, font size, reduced motion and colour presets for a static page ([static-layer.md](static-layer.md#ui-appearance)) | nothing |
+| `@evocaslab/ui/static/theme-init.js`, `/theme-panel-init.js` | the first-paint theme script as a file, for a page that forbids inline scripts (one file, two names) | nothing |
+| `@evocaslab/ui/static/diagram.js`, `/static/diagram.css` | `<ui-diagram>`: controls, lit path and tooltips over a diagram ([diagram.md](diagram.md)) | nothing |
+| `@evocaslab/ui/static/language-picker.js`, `/static/language-picker.css` | the framework-free language picker ([static-language-picker.md](static-language-picker.md)) | nothing |
+| `@evocaslab/ui/static/flags` | decorative flags as SVG strings, for a generator that inlines them (TypeScript) | nothing (no Vue) |
 | `@evocaslab/ui/focus.css` | the shared focus ring | nothing |
+| `@evocaslab/ui/motion.css`, `/spacing.css`, `/actions.css`, `/scrollbar.css` | motion tokens, the spacing scale, the action and icon buttons and drag handle, and the shared scrollbar | nothing (`actions.css` imports `motion.css`) |
 | `@evocaslab/ui/tokens.css`, `/tokens.json` | generated `--ui-*` design tokens (OKLCH colour scales and the roles over them, light and dark, fonts, radii, shadows, focus) and the same as W3C DTCG JSON; one source, `just release-tokens` regenerates both and `static/tokens.css` | nothing |
 | `@evocaslab/ui/brand.css` | the app's Brandforge kit on the `--ui-*` tokens: colours and fonts, light and dark ([Your brand](usage.md#your-brand-a-brandforge-kit)) | the app's `brand/generated/tokens.css` |
 | `@evocaslab/ui/vuetify.css` | the Vuetify theme on the `--ui-*` variables, light and dark ([Under Vuetify](usage.md#under-vuetify-one-import)) | a Vuetify app |
 | `@evocaslab/ui/base.css` | reset, typography, focus ring, forced colours and print rules; imports the tokens itself | tokens |
+| `@evocaslab/ui/package.json` | the package manifest, for a tool that reads the version | nothing |
 
 ## Where it runs
 

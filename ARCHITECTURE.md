@@ -1,6 +1,6 @@
 # Architecture
 
-Reviewed against the code on 2026-12-21.
+Reviewed against the code on 2027-01-01.
 
 `@evocaslab/ui` is the shared Vue/Vuetify component package of the evocaslab apps (HQ web and others). It
 ships TypeScript and `.vue` sources from a git tag; consumers compile them. A demo app shows every export; its build is the public docs site
@@ -127,7 +127,8 @@ flowchart TB
 - Every runtime export of `src/index.ts` has a demo page and an example file (`tests/demo.test.ts`).
 - `docs/examples.md` equals the example files (same test), so snippets cannot drift from the demo.
 - `vue`, `vuetify` and `vue-router` stay peer dependencies; the demo's own tooling (vite, @mdi/font) is dev-only.
-- The demo and `docs/` are not shipped: `package.json` `files` lists only `src` and `CHANGELOG.md`.
+- The demo is not shipped: `package.json` `files` lists `src`, `skills`, `DESIGN.md`, `CHANGELOG.md` and only the
+  consumer-facing files of `docs/`, each by name.
 
 ## Not drawn, and why
 

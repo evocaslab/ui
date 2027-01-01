@@ -50,6 +50,16 @@ describe("passkey ceremony helpers", () => {
     expect(passkeyPromptCancelled(error)).toBe(true);
   });
 
+  it.each([
+    ["null", null],
+    ["an array", ["cred-1"]],
+  ])("rejects with a TypeError when toJSON() returns %s", async (_name, json) => {
+    const credential = new FakePublicKeyCredential();
+    vi.spyOn(credential, "toJSON").mockReturnValue(json);
+    create.mockResolvedValue(credential);
+    await expect(createPasskey(creationOptions)).rejects.toThrow(TypeError);
+  });
+
   it("passkeyPromptCancelled is true for NotAllowedError and AbortError, false for other failures", () => {
     expect(passkeyPromptCancelled(new DOMException("closed", "NotAllowedError"))).toBe(true);
     expect(passkeyPromptCancelled(new DOMException("aborted", "AbortError"))).toBe(true);
