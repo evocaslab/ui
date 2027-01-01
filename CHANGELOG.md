@@ -11,6 +11,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiSecurityPanel`: `show-factors` and `show-recovery` leave those cards out (as `show-sessions` does); `before` and
   `after` slots hold the app's own blocks around the cards; `confirm-codes-saved` adds "I saved the codes" under fresh
   recovery codes and emits `codes-saved`.
+- `UiIcon`: one outline icon of an app's own path set, by `path` or by a `name` of the set provided with
+  `uiIconSetKey`; `size`, `stroke`, and `label` when the icon alone carries the meaning.
 
 ### Changed
 

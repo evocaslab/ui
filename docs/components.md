@@ -6743,6 +6743,52 @@ Accessibility:
 - The accessible name is the link text plus a visually hidden, translated "(opens in a new tab)" (shell text opensInNewTab); the ↗ is CSS content with an empty alternative.
 - Name the destination in the link text ("GitHub profile", not "here").
 
+## UiIcon, uiIconSetKey
+
+One outline icon of an app's own path set: a path or a provided name, size and stroke, decorative unless labelled.
+
+### UiIcon
+
+One outline icon of the app's own set (24 by 24 grid): give the SVG `path`, or a `name` of the set provided once with `app.provide(uiIconSetKey, { copy: "M8 8h12v12H8z" })`. It draws in the text colour, `size` wide and high, with `stroke` units of line on the 24 grid. Decorative by default (hidden from assistive tech: the text or the control's name beside it says what it means); `label` makes it an image with that name. An unknown name draws an empty box of the same size. For the kit's own meanings (`save`, `delete`, ...) use `useUiIcons`.
+
+Usage: `<UiIcon>` (demo page: [UiIcon, uiIconSetKey](examples.md#uiicon-uiiconsetkey)).
+
+**Why**
+
+Apps with their own icon set each wrote the same small component around a path: one part draws it, hidden from assistive tech unless it is given a name.
+
+Use it for an icon beside a text or inside a button that has its own name. Label it only when nothing else says what
+it means.
+
+Requirements (each proved by a test):
+
+- R1: It draws a given path, or a name of the provided set, and nothing for an unknown name (`tests/uiIcon.test.ts`)
+- R2: It is decorative by default and an image with a name when labelled (`tests/uiIcon.test.ts`)
+- R3: Size and stroke can be set (`tests/uiIcon.test.ts`)
+
+Accessibility: Decorative SVG (aria-hidden), or role=img with aria-label when it carries the meaning alone; keyboard: Never focusable.
+
+Rejected alternatives:
+
+- More names in the kit's UI_ICONS: An app's set is its own drawing, outline on a 24 grid, while the kit's icons are filled and named by meaning.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `path` | `string \| undefined` |  |  |
+| `name` | `string \| undefined` |  |  |
+| `size` | `string` | `"1.25rem"` |  |
+| `stroke` | `number` | `2` |  |
+| `label` | `string \| undefined` |  |  |
+
+Keyboard:
+
+- No interaction of its own: it is never focusable.
+
+Accessibility:
+
+- Decorative (aria-hidden) by default: the text or the control's name beside it says what it means.
+- With a label it is an image with that name; the line is drawn in currentColor, so it follows both themes and forced colours.
+
 ## UiActionButton, UiIconButton, UiDragHandle, useReorder
 
 The buttons of a dense tool page: a labelled action button that is busy while its promise runs, an icon-only button with a tooltip for row actions, and a drag handle that reorders by pointer (useReorder) or by key (Up, Down, Home, End), on a shared spacing scale (spacing.css, --ui-space-1 to 8).

@@ -8070,6 +8070,46 @@
       ]
     },
     {
+      "name": "UiIcon",
+      "purpose": "One outline icon of the app's own set (24 by 24 grid): give the SVG `path`, or a `name` of the set provided once with `app.provide(uiIconSetKey, { copy: \"M8 8h12v12H8z\" })`. It draws in the text colour, `size` wide and high, with `stroke` units of line on the 24 grid. Decorative by default (hidden from assistive tech: the text or the control's name beside it says what it means); `label` makes it an image with that name. An unknown name draws an empty box of the same size. For the kit's own meanings (`save`, `delete`, ...) use `useUiIcons`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "path",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "string",
+          "default": "\"1.25rem\"",
+          "required": false
+        },
+        {
+          "name": "stroke",
+          "type": "number",
+          "default": "2",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": []
+    },
+    {
       "name": "UiActionButton",
       "purpose": "A button with an optional icon (a meaning such as `\"save\"`, or an SVG path) and a text label (the default slot). It is busy, shows a spinner and cannot be clicked again while the promise that `onClick` returns is pending, or while `busy` says so (a form's submit button): a double click never starts the work twice. A busy button is never `disabled`, also when `disabled` is set too: it keeps the focus, is `aria-busy` and `aria-disabled`, ignores presses, and a screen reader hears \"Save: Working…\" (or the new label, when the app changes it to \"Saving\"). A label wider than the screen wraps. `variant` is `primary` (the theme accent fill) or `danger`. `hint` names the key that does the same (`Esc`) and sets `aria-keyshortcuts`. `focus()` is exposed. Other attributes go to the button.",
       "useInsteadOf": [],
