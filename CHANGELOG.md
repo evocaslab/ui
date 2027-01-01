@@ -46,6 +46,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   a null or empty `placeholder` does not float the label.
 - Charts: a time axis shorter than an hour has ticks; zooming out wider than the data shows the whole range; the
   arrow keys leave a series that is zoomed out of view. `UiZoomBox`: double click zooms with `min` of 2 or more.
+- Theme: dropping an unreadable background also rechecks the custom text and accent colours; a stopped storage
+  watcher paints nothing.
+- Problem report: lowercase `basic` credentials are redacted; the cut never splits a surrogate pair.
 - `ariaKeyshortcuts` keeps a `+` key, and `brandKit` reads Windows paths.
 - Usage guide: reading `build.json` takes `useUpdateCheck({ current, fetchBuild })`, not `fetchVersion`.
 

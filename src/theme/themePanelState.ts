@@ -204,7 +204,8 @@ function sanitizeScheme(scheme: ThemeSchemeValue, preset: ThemePreset): ThemeSch
   const activeInk = next.foreground === "" ? preset.ink : next.foreground;
   const activeAccent = next.accent === "" ? preset.accent : next.accent;
   if (next.background !== "" && !checkBackground(next.background, { ink: activeInk, accent: activeAccent }).ok) {
-    next = { ...next, background: "" };
+    // The custom colours passed against the dropped background: check them again against the preset paper.
+    return sanitizeScheme({ ...next, background: "" }, preset);
   }
   return next;
 }
@@ -508,10 +509,12 @@ export interface WatchPanelOptions extends Partial<PanelTarget> {
 export function watchStoredPanelValue(key: string, defaults: ThemePanelDefaults, options: WatchPanelOptions = {}): () => void {
   const { extensionStorage: area, ...target } = options;
   const paint = (): void => void applyStoredPanelValue(key, defaults, target);
+  let stopped = false;
   // At start an empty area keeps the page's own value; after a change in another window, empty means Reset.
   const pull = (forget: boolean): void => {
     if (area === undefined) return;
     void readExtensionPanelValue(area, key, defaults).then((value) => {
+      if (stopped) return;
       if (value !== undefined || forget) adoptPanelValue(key, value, defaults);
       paint();
     });
@@ -537,6 +540,7 @@ export function watchStoredPanelValue(key: string, defaults: ThemePanelDefaults,
   globalThis.addEventListener("storage", onStorage);
   area?.onChanged?.addListener(onChanged);
   return () => {
+    stopped = true;
     for (const query of queries) query.removeEventListener("change", paint);
     globalThis.removeEventListener("storage", onStorage);
     area?.onChanged?.removeListener(onChanged);
