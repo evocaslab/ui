@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.88.0] - 2027-01-01
+
 ### Added
 
 - Own picture (`file:<id>`): `UiIconField` emits the picked file, `UiEntityMark` draws it through `fileUrl`.
