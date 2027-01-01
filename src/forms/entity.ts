@@ -10,6 +10,15 @@ export interface IconOption {
 /** The prefix of a stored emoji icon, `emoji:<one emoji>`; a preset keeps the value the app gave it (`static:<name>`). */
 export const EMOJI_PREFIX = "emoji:";
 
+/** The prefix of a stored own picture, `file:<id>`; the app uploads the file and resolves the id to a URL. */
+export const FILE_PREFIX = "file:";
+
+/** The id of a stored own picture, `undefined` for any other value. */
+export function fileIdOf(icon: string): string | undefined {
+  const id = icon.startsWith(FILE_PREFIX) ? icon.slice(FILE_PREFIX.length) : "";
+  return id === "" ? undefined : id;
+}
+
 /** The emoji offered as tiles; any other one can be typed into the box under them. */
 export const EMOJI_CHOICES: readonly string[] = [..."⭐🔥💡🎯🚀📌📁📄📚📝📅⏰💬📣🔔🔒🔑🔧🧰🧪💻📱🌐📊💰🛒🏠🏢🚚🌱🌳🌸🐝🐶🐱🍎☕🎨🎵🎮⚽🏆🎁🧩👤👥🤖🧠"];
 
@@ -32,6 +41,7 @@ export interface EntityValues {
   description: string;
   icon: string;
   color: string;
+  tags?: string[];
 }
 
 export type EntityField = keyof EntityValues;

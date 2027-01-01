@@ -2555,15 +2555,15 @@ Accessibility:
 - A missing current password is an error text on its field (aria-invalid).
 - current-password and new-password autocomplete, and the account name in a hidden field, let password managers update the saved password.
 
-## UiEntityFields, UiIconField, UiEntityMark
+## UiEntityFields, UiIconField, UiEntityMark, UiTagsField
 
-Name, description, icon and colour of a named thing in one group with a live preview, a searchable icon picker, and the small mark (icon or first letter on the colour) for lists, menus and headings.
+Name, description, tags, icon and colour of a named thing in one group with a live preview, a searchable icon picker with an own picture, a tags field, and the small mark (icon or first letter on the colour) for lists, menus and headings.
 
 ### UiEntityFields
 
-Name, description, icon and colour of one entity, with a live preview of its mark. `fields` picks which to show (the values of the others stay as they are); the length limits come from the app's API contract; `errors` holds the server's messages by field. A colour or emoji typed wrong shows an error, blocks the form's submit and emits `update:invalid`.
+Name, description, tags, icon and colour of one entity, with a live preview of its mark. `fields` picks which to show (the values of the others stay as they are; `tags` only when listed there); the length limits come from the app's API contract; `errors` holds the server's messages by field. A colour or emoji typed wrong shows an error, blocks the form's submit and emits `update:invalid`. `ownPicture`, `pick`, `fileUrl`, `pictureBusy` and `pictureMaxSize` work as on `UiIconField`; `tagSuggestions` and `tagCreate` as on `UiTagsField`.
 
-Usage: `<UiEntityFields>` (demo page: [UiEntityFields, UiIconField, UiEntityMark](examples.md#uientityfields-uiiconfield-uientitymark)).
+Usage: `<UiEntityFields>` (demo page: [UiEntityFields, UiIconField, UiEntityMark, UiTagsField](examples.md#uientityfields-uiiconfield-uientitymark-uitagsfield)).
 
 **Why**
 
@@ -2587,27 +2587,35 @@ Accessibility: labelled fields, the fieldsets of the icon and colour fields; key
 | `errors` | `Partial<Record<EntityField, string>>` | (computed) |  |
 | `disabled` | `boolean \| undefined` |  |  |
 | `readonly` | `boolean \| undefined` |  |  |
+| `own-picture` | `boolean` | `false` |  |
+| `file-url` | `((id: string) => string \| undefined) \| undefined` |  |  |
+| `picture-max-size` | `number \| undefined` |  |  |
+| `picture-busy` | `boolean` | `false` |  |
+| `tag-suggestions` | `readonly string[]` | (computed) |  |
+| `tag-create` | `boolean` | `false` |  |
+| `tag-maxlength` | `number \| undefined` |  |  |
 | `model-value` | `object` |  | yes |
 
-Events: `update:invalid`, `update:modelValue`
+Events: `update:invalid`, `pick`, `update:modelValue`
 
 ### UiIconField
 
-Pick one icon, or none (`""`), from two tabs: the app's preset list (a search box over a grid of native radio buttons, each with its icon and name) and emoji (a grid, and a box for any other one). The model is the stored text: a preset's `value` (`static:<name>`) or `emoji:<one emoji>`. Without `icons` only the emoji are offered. Text in the box that is not one emoji shows an error, blocks the form's submit and emits `update:invalid`. The app passes `icons` with names in its language; the other texts come from `uiShellConfigKey`; `label` replaces the legend.
+Pick one icon, or none (`""`), from up to three tabs: the app's preset list (a search box over a grid of native radio buttons, each with its icon and name) and emoji (a grid, and a box for any other one). The model is the stored text: a preset's `value` (`static:<name>`) or `emoji:<one emoji>`. Without `icons` there is no preset tab. With `ownPicture` a third tab takes a picture file: the field only emits `pick`; the app uploads it (`pictureBusy` meanwhile) and sets the model to `file:<id>`, drawn through `fileUrl(id)`. Text in the box that is not one emoji shows an error, blocks the form's submit and emits `update:invalid`. The app passes `icons` with names in its language; the other texts come from `uiShellConfigKey`; `label` replaces the legend.
 
-Usage: `<UiIconField>` (demo page: [UiEntityFields, UiIconField, UiEntityMark](examples.md#uientityfields-uiiconfield-uientitymark)).
+Usage: `<UiIconField>` (demo page: [UiEntityFields, UiIconField, UiEntityMark, UiTagsField](examples.md#uientityfields-uiiconfield-uientitymark-uitagsfield)).
 
 **Why**
 
 An app that lets a person give a thing an icon had only a list of names in a select; the person cannot see what they choose, and each app would build its own grid with its own keyboard behaviour.
 
-Use it to pick one icon from a short list that the app owns, or an emoji. It draws no icon set of its own.
+Use it to pick one icon from a short list that the app owns, an emoji or an own picture. It draws no icon set of its own.
 
 Requirements (each proved by a test):
 
 - R1: A named radio group with No icon first; each icon is shown and read by its name in the app's language. (`tests/entityFields.test.ts`)
 - R2: Search narrows the grid by name and says how many are left; Enter in it does not submit the form. (`tests/entityFields.test.ts`)
 - R3: An emoji can be chosen from tiles or typed; text that is not one emoji blocks the submit. (`tests/entityFields.test.ts`)
+- R4: When the app allows it, an own picture file is emitted to the app, and the chosen one is shown and can be removed. (`tests/entityFields.test.ts`)
 
 Accessibility: fieldset with legend, native radio buttons; keyboard: arrows switch the tabs; one Tab stop for a grid, arrows move and choose.
 
@@ -2622,15 +2630,19 @@ Rejected alternatives:
 | `error` | `string \| undefined` |  |  |
 | `disabled` | `boolean \| undefined` |  |  |
 | `readonly` | `boolean \| undefined` |  |  |
+| `own-picture` | `boolean` | `false` |  |
+| `file-url` | `((id: string) => string \| undefined) \| undefined` |  |  |
+| `picture-max-size` | `number \| undefined` |  |  |
+| `picture-busy` | `boolean` | `false` |  |
 | `model-value` | `string` | `""` |  |
 
-Events: `update:invalid`, `update:modelValue`
+Events: `update:invalid`, `pick`, `update:modelValue`
 
 ### UiEntityMark
 
-The small mark of an entity in lists, menus and headings: its icon on its colour, else the first letter of `name`. `icon` is the stored value: `emoji:<one emoji>`, or the value of one of `icons` (pass the same list as to `UiIconField`); any other value (an unknown name, `file:<id>`) shows the letter. `path` is an app's own SVG path and wins over `icon`. The text on the colour is black or white, whichever reads better, and a ring in the text colour keeps the edge visible in both themes. Decorative by default (the name beside it says which entity it is, so colour never stands alone); `label` makes it an image with that name.
+The small mark of an entity in lists, menus and headings: its icon on its colour, else the first letter of `name`. `icon` is the stored value: `emoji:<one emoji>`, or the value of one of `icons` (pass the same list as to `UiIconField`); `file:<id>` is the picture at `fileUrl(id)`. Any other value (an unknown name, no URL yet, a picture that fails to load) shows the letter. `path` is an app's own SVG path and wins over `icon`. The text on the colour is black or white, whichever reads better, and a ring in the text colour keeps the edge visible in both themes. Decorative by default (the name beside it says which entity it is, so colour never stands alone); `label` makes it an image with that name.
 
-Usage: `<UiEntityMark>` (demo page: [UiEntityFields, UiIconField, UiEntityMark](examples.md#uientityfields-uiiconfield-uientitymark)).
+Usage: `<UiEntityMark>` (demo page: [UiEntityFields, UiIconField, UiEntityMark, UiTagsField](examples.md#uientityfields-uiiconfield-uientitymark-uitagsfield)).
 
 **Why**
 
@@ -2650,19 +2662,56 @@ Accessibility: decorative span, or an image with a name; keyboard: none: it is n
 | `icon` | `string` | `""` |  |
 | `icons` | `readonly IconOption[]` | (computed) |  |
 | `path` | `string \| undefined` |  |  |
+| `file-url` | `((id: string) => string \| undefined) \| undefined` |  |  |
 | `color` | `string` | `""` |  |
 | `size` | `string` | `"1.5rem"` |  |
 | `label` | `string \| undefined` |  |  |
 
+### UiTagsField
+
+The tags of one thing: a chip per tag with its remove button, and a `UiComboboxField` over the `suggestions` not yet chosen. With `create`, typed text that is no tag yet is offered as a new one (the app learns it from the model). Enter takes the marked choice; tags that differ only in case are one. Other attributes (`disabled`, `readonly`, `maxlength`, …) go to the combobox; `label` replaces "Tags".
+
+Usage: `<UiTagsField>` (demo page: [UiEntityFields, UiIconField, UiEntityMark, UiTagsField](examples.md#uientityfields-uiiconfield-uientitymark-uitagsfield)).
+
+**Why**
+
+Things in several apps need free tags; a multi-select lists every option at once and cannot add a new one, so each app would build its own chips and suggestion list.
+
+Use it for short free labels. For several choices from a fixed list use `UiMultiSelectField`.
+
+Requirements (each proved by a test):
+
+- R1: Suggestions not yet chosen are found by typing and added with Enter; each tag has a named remove button. (`tests/entityFields.test.ts`)
+- R2: A new tag is offered only when the app allows it and no tag has that text. (`tests/entityFields.test.ts`)
+
+Accessibility: list of chips with remove buttons and an ARIA combobox; keyboard: Enter takes a suggestion; Tab reaches each remove button; focus stays near after a removal.
+
+Rejected alternatives:
+
+- UiMultiSelectField: it shows a fixed list and cannot create a value
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `suggestions` | `readonly string[]` | (computed) |  |
+| `create` | `boolean` | `false` |  |
+| `label` | `string \| undefined` |  |  |
+| `hint` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `model-value` | `array` | (computed) |  |
+
+Events: `update:modelValue`
+
 Keyboard:
 
 - Icons: Tab to the search box, then into the grid (one Tab stop); the arrow keys move and choose; Enter in the search box does not submit the form.
+- Tags: type, the arrow keys mark a suggestion, Enter adds it; Tab reaches each chip's remove button.
 - The other fields are native inputs and the colour buttons of UiColorField.
 
 Accessibility:
 
 - The icon grid is a radio group named by its legend; each icon is read by its name, "No icon" first; the number of search results is a polite status.
 - The mark is decorative unless it has a label: the name beside it carries the meaning, and its text is black or white by the colour's lightness.
+- Tags are a named list with a named remove button each; adding and removing is announced politely.
 
 ## UiSignInFlow, UiStepUpHost
 

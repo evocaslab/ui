@@ -49,7 +49,7 @@
     "DroppedNotice": "{ view: string; count: number; }",
     "EnrolKind": "\"totp\" | \"passkey\" | \"securityKey\"",
     "EntityField": "keyof EntityValues",
-    "EntityValues": "{ name: string; description: string; icon: string; color: string; }",
+    "EntityValues": "{ name: string; description: string; icon: string; color: string; tags?: string[]; }",
     "EnumCellEdit": "{ kind: \"enum\"; options: readonly FilterOption[]; value?: (row: R) => string; save: (row: R, value: string) => Promise<void>; }",
     "ErrorPageKind": "\"not-found\" | \"offline\" | \"error\" | \"forbidden\"",
     "ExportJob": "{ jobId: string; createdAt: string; query: ListQuery; columns: string[]; status: ExportJobStatus; }",
@@ -3689,7 +3689,7 @@
     },
     {
       "name": "UiEntityFields",
-      "purpose": "Name, description, icon and colour of one entity, with a live preview of its mark. `fields` picks which to show (the values of the others stay as they are); the length limits come from the app's API contract; `errors` holds the server's messages by field. A colour or emoji typed wrong shows an error, blocks the form's submit and emits `update:invalid`.",
+      "purpose": "Name, description, tags, icon and colour of one entity, with a live preview of its mark. `fields` picks which to show (the values of the others stay as they are; `tags` only when listed there); the length limits come from the app's API contract; `errors` holds the server's messages by field. A colour or emoji typed wrong shows an error, blocks the form's submit and emits `update:invalid`. `ownPicture`, `pick`, `fileUrl`, `pictureBusy` and `pictureMaxSize` work as on `UiIconField`; `tagSuggestions` and `tagCreate` as on `UiTagsField`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -3742,6 +3742,48 @@
           "required": false
         },
         {
+          "name": "own-picture",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "file-url",
+          "type": "((id: string) => string | undefined) | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "picture-max-size",
+          "type": "number | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "picture-busy",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "tag-suggestions",
+          "type": "readonly string[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "tag-create",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "tag-maxlength",
+          "type": "number | undefined",
+          "default": "",
+          "required": false
+        },
+        {
           "name": "model-value",
           "type": "object",
           "default": "",
@@ -3750,13 +3792,14 @@
       ],
       "emits": [
         "update:invalid",
+        "pick",
         "update:modelValue"
       ],
       "slots": []
     },
     {
       "name": "UiIconField",
-      "purpose": "Pick one icon, or none (`\"\"`), from two tabs: the app's preset list (a search box over a grid of native radio buttons, each with its icon and name) and emoji (a grid, and a box for any other one). The model is the stored text: a preset's `value` (`static:<name>`) or `emoji:<one emoji>`. Without `icons` only the emoji are offered. Text in the box that is not one emoji shows an error, blocks the form's submit and emits `update:invalid`. The app passes `icons` with names in its language; the other texts come from `uiShellConfigKey`; `label` replaces the legend.",
+      "purpose": "Pick one icon, or none (`\"\"`), from up to three tabs: the app's preset list (a search box over a grid of native radio buttons, each with its icon and name) and emoji (a grid, and a box for any other one). The model is the stored text: a preset's `value` (`static:<name>`) or `emoji:<one emoji>`. Without `icons` there is no preset tab. With `ownPicture` a third tab takes a picture file: the field only emits `pick`; the app uploads it (`pictureBusy` meanwhile) and sets the model to `file:<id>`, drawn through `fileUrl(id)`. Text in the box that is not one emoji shows an error, blocks the form's submit and emits `update:invalid`. The app passes `icons` with names in its language; the other texts come from `uiShellConfigKey`; `label` replaces the legend.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -3791,6 +3834,30 @@
           "required": false
         },
         {
+          "name": "own-picture",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "file-url",
+          "type": "((id: string) => string | undefined) | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "picture-max-size",
+          "type": "number | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "picture-busy",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
           "name": "model-value",
           "type": "string",
           "default": "\"\"",
@@ -3799,13 +3866,14 @@
       ],
       "emits": [
         "update:invalid",
+        "pick",
         "update:modelValue"
       ],
       "slots": []
     },
     {
       "name": "UiEntityMark",
-      "purpose": "The small mark of an entity in lists, menus and headings: its icon on its colour, else the first letter of `name`. `icon` is the stored value: `emoji:<one emoji>`, or the value of one of `icons` (pass the same list as to `UiIconField`); any other value (an unknown name, `file:<id>`) shows the letter. `path` is an app's own SVG path and wins over `icon`. The text on the colour is black or white, whichever reads better, and a ring in the text colour keeps the edge visible in both themes. Decorative by default (the name beside it says which entity it is, so colour never stands alone); `label` makes it an image with that name.",
+      "purpose": "The small mark of an entity in lists, menus and headings: its icon on its colour, else the first letter of `name`. `icon` is the stored value: `emoji:<one emoji>`, or the value of one of `icons` (pass the same list as to `UiIconField`); `file:<id>` is the picture at `fileUrl(id)`. Any other value (an unknown name, no URL yet, a picture that fails to load) shows the letter. `path` is an app's own SVG path and wins over `icon`. The text on the colour is black or white, whichever reads better, and a ring in the text colour keeps the edge visible in both themes. Decorative by default (the name beside it says which entity it is, so colour never stands alone); `label` makes it an image with that name.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -3834,6 +3902,12 @@
           "required": false
         },
         {
+          "name": "file-url",
+          "type": "((id: string) => string | undefined) | undefined",
+          "default": "",
+          "required": false
+        },
+        {
           "name": "color",
           "type": "string",
           "default": "\"\"",
@@ -3853,6 +3927,54 @@
         }
       ],
       "emits": [],
+      "slots": []
+    },
+    {
+      "name": "UiTagsField",
+      "purpose": "The tags of one thing: a chip per tag with its remove button, and a `UiComboboxField` over the `suggestions` not yet chosen. With `create`, typed text that is no tag yet is offered as a new one (the app learns it from the model). Enter takes the marked choice; tags that differ only in case are one. Other attributes (`disabled`, `readonly`, `maxlength`, …) go to the combobox; `label` replaces \"Tags\".",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "suggestions",
+          "type": "readonly string[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "create",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "hint",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "array",
+          "default": "(computed)",
+          "required": false
+        }
+      ],
+      "emits": [
+        "update:modelValue"
+      ],
       "slots": []
     },
     {

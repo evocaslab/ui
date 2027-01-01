@@ -389,6 +389,7 @@ export type { ColorSwatch } from "./forms/colorField";
 export { default as UiIconField } from "./UiIconField.vue";
 export { default as UiEntityFields } from "./UiEntityFields.vue";
 export { default as UiEntityMark } from "./UiEntityMark.vue";
+export { default as UiTagsField } from "./UiTagsField.vue";
 export type { EntityField, EntityValues, IconOption } from "./forms/entity";
 export { default as UiColumnsMenu } from "./UiColumnsMenu.vue";
 export type { ColumnsMenuColumn } from "./UiColumnsMenu.vue";
