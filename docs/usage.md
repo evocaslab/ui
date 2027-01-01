@@ -86,7 +86,7 @@ const { plugin, define } = buildInfo({ name: "app-build-info", envCommit: ["APP_
 export default defineConfig({ plugins: [plugin], define });
 ```
 
-The page reads `build.json` (`version`, `commit`, `built_at`, `dirty`) in `useUpdateCheck({ fetchVersion })`.
+The page reads `build.json` (`version`, `commit`, `built_at`, `dirty`) in `useUpdateCheck({ current, fetchBuild })`.
 
 ## Test helpers (`@evocaslab/ui/testing`)
 
