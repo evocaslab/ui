@@ -115,7 +115,9 @@ const PALETTE = ["#0072b2", "#c44e00", "#00875f", "#b5499c", "#6f55c0", "#8a6d00
 const DASHES = ["", "6 3", "2 3", "8 3 2 3"] as const;
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
-const TIME_STEPS = [HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 91 * DAY, 182 * DAY, 365 * DAY] as const;
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+const TIME_STEPS = [SECOND, 2 * SECOND, 5 * SECOND, 10 * SECOND, 15 * SECOND, 30 * SECOND, MINUTE, 2 * MINUTE, 5 * MINUTE, 10 * MINUTE, 15 * MINUTE, 30 * MINUTE, HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 91 * DAY, 182 * DAY, 365 * DAY] as const;
 
 /** Escape text for an XML or HTML text node and for a double-quoted attribute. */
 export function esc(text: string): string {
@@ -139,10 +141,12 @@ function pad(n: number): string {
 }
 
 /** UTC, so the same instant draws the same label on every machine. */
-export function formatTime(ms: number, withClock: boolean): string {
+export function formatTime(ms: number, withClock: boolean, withSeconds = false): string {
   const d = new Date(ms);
   const date = `${String(d.getUTCFullYear())}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-  return withClock ? `${date} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}` : date;
+  if (!withClock) return date;
+  const clock = `${date} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+  return withSeconds ? `${clock}:${pad(d.getUTCSeconds())}` : clock;
 }
 
 function niceStep(raw: number): number {
@@ -419,6 +423,8 @@ function buildLayout(m: Model, options: ChartOptions): Layout {
   const plotH = Math.max(height - top - bottom, 10);
   const xs = m.xScale ?? { lo: 0, hi: 1, ticks: [] };
   const clock = xs.hi - xs.lo < 3 * DAY;
+  // Ticks closer than a minute need the seconds to differ.
+  const seconds = (xs.ticks[1] ?? Number.POSITIVE_INFINITY) - (xs.ticks[0] ?? 0) < MINUTE;
   return {
     width,
     height,
@@ -431,7 +437,7 @@ function buildLayout(m: Model, options: ChartOptions): Layout {
     legend: lay.items,
     px: (v) => (m.categorical ? left + ((v + 0.5) / Math.max(m.categories.length, 1)) * plotW : left + ((v - xs.lo) / (xs.hi - xs.lo)) * plotW),
     py: (v) => top + plotH - ((v - m.yScale.lo) / (m.yScale.hi - m.yScale.lo)) * plotH,
-    xLabel: (v) => (m.xType === "time" ? formatTime(v, clock) : formatNumber(v)),
+    xLabel: (v) => (m.xType === "time" ? formatTime(v, clock, seconds) : formatNumber(v)),
   };
 }
 

@@ -44,6 +44,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   empty preferences section.
 - `UiFileInput` names the file count limit for a folder too. `UiTextField`: a null or empty `maxlength` is no limit,
   a null or empty `placeholder` does not float the label.
+- Charts: a time axis shorter than an hour has ticks; zooming out wider than the data shows the whole range; the
+  arrow keys leave a series that is zoomed out of view. `UiZoomBox`: double click zooms with `min` of 2 or more.
 - `ariaKeyshortcuts` keeps a `+` key, and `brandKit` reads Windows paths.
 - Usage guide: reading `build.json` takes `useUpdateCheck({ current, fetchBuild })`, not `fetchVersion`.
 
