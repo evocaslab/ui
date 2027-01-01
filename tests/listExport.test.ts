@@ -341,6 +341,21 @@ describe("server export (path 2)", () => {
     expect(wrapper.find("[data-exports-menu]").exists()).toBe(false);
   });
 
+  it("deleting a running job removes it and stops polling it even when cancel rejects", async () => {
+    const query = { page: 1, q: "", sort: null, filters: {} };
+    const store = memoryStore([{ jobId: "r", createdAt: "2026-11-26T08:00:00Z", query, columns: ["name"], status: { state: "running", done: 1, total: 9 } }]);
+    const { adapter } = fakeAdapter(3000);
+    adapter.cancel.mockRejectedValue(new Error("offline"));
+    const { wrapper } = await setup({ options: { exportAdapter: adapter, exportStore: store } });
+    await wrapper.find("[data-job-delete]").trigger("click");
+    await flushPromises();
+    expect(adapter.cancel).toHaveBeenCalledWith("r");
+    expect(store.saved).toEqual([]);
+    expect(wrapper.find("[data-exports-menu]").exists()).toBe(false);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(adapter.status).not.toHaveBeenCalled();
+  });
+
   it("puts (n) in the title and announces a job that finished in a hidden tab", async () => {
     document.title = "Orders";
     const { adapter, answers } = fakeAdapter(3000);

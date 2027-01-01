@@ -81,6 +81,22 @@ describe("UiImportDialog", () => {
     expect(open.value).toBe(false);
   });
 
+  it("shows a rejecting check in an alert and turns Import off", async () => {
+    const check = vi
+      .fn<(file: File) => Promise<ImportCheck>>()
+      .mockResolvedValueOnce({ rows: 1, errors: [] })
+      .mockRejectedValueOnce(new Error("The file could not be read."));
+    mountDialog(check);
+    await flushPromises();
+    await pickFile();
+    expect(runButton().disabled).toBe(false);
+    await pickFile();
+    expect(document.querySelector("[data-testid=import-failure]")?.getAttribute("role")).toBe("alert");
+    expect(text("[data-testid=import-failure]")).toBe("The file could not be read.");
+    expect(text("[data-testid=import-status]")).toBe("");
+    expect(runButton().disabled).toBe(true);
+  });
+
   it("shows a failing import in an alert and stays open", async () => {
     const { open } = mountDialog(
       () => Promise.resolve({ rows: 1, errors: [] }),
