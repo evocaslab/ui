@@ -6,6 +6,17 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `UiSecurityPanel`: `show-factors` and `show-recovery` leave those cards out (as `show-sessions` does); `before` and
+  `after` slots hold the app's own blocks around the cards; `confirm-codes-saved` adds "I saved the codes" under fresh
+  recovery codes and emits `codes-saved`.
+
+### Fixed
+
+- `UiSecurityPanel`: the recovery card no longer says "You have no recovery codes yet" while
+  `recovery-codes-left` is above zero.
+
 ## [0.85.2] - 2026-12-31
 
 ### Changed

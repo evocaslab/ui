@@ -24,6 +24,12 @@ requirements:
   - id: R6
     text: Shows how many recovery codes are unused without holding them, and offers Sign out all other devices when another device is listed.
     test: tests/securityPanel.test.ts
+  - id: R7
+    text: Each card can be left out, and the `before` and `after` slots hold the app's own blocks around the cards.
+    test: tests/securityPanel.test.ts
+  - id: R8
+    text: With `confirm-codes-saved`, fresh codes can be put away and focus stays in the recovery card.
+    test: tests/securityPanel.test.ts
 a11y:
   pattern: Labelled section of titled cards; row buttons name their device or credential
   keyboard: Tab order follows the visual order
