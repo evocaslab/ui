@@ -48,6 +48,9 @@ upgrading): [getting started](https://docs.evocaslab.com/ui/#/getting-started).
 ```vue
 <script setup lang="ts">
 import { UiAccordion, UiCollapsible } from "@evocaslab/ui";
+import { ref } from "vue";
+
+const current = ref<string | null>("a");
 </script>
 
 <template>
