@@ -68,7 +68,7 @@ while IFS= read -r row; do
     *)
         # A comment line that shows how to import something is documentation, not an import.
         line="${row#*:}"
-        if ! sed -n "${line%%:*}p" "${file}" | grep -qE '^[[:space:]]*(//|\*|/\*)'; then
+        if ! grep -qE '^[[:space:]]*(//|\*|/\*)' < <(sed -n "${line%%:*}p" "${file}"); then
             report "peers: ${row} (not a peer: vue, vue-router, vuetify)"
         fi
         ;;
