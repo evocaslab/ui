@@ -99,7 +99,7 @@
     "PageHelp": "{ summary: string; href?: string; label?: string; }",
     "PageHelpDefinition": "{ title: string; intro?: string | undefined; sections?: readonly PageHelpSection[] | undefined; }",
     "PageHelpSection": "{ heading: string; items: readonly string[]; }",
-    "PageSection": "{ id: string; label: string; description?: string; }",
+    "PageSection": "{ id: string; label: string; description?: string; icon?: string; }",
     "PageStatus": "\"loading\" | \"ready\" | \"empty\" | \"error\" | \"forbidden\"",
     "PagingMode": "\"pages\" | \"more\"",
     "PasskeyCredentialJSON": "Record<string, unknown>",
@@ -1349,7 +1349,7 @@
     },
     {
       "name": "UiPageSettings",
-      "purpose": "A settings page: `UiPageHeader`, an \"On this page\" list of `sections` (anchor links that scroll to and focus the section) and each section in a `<section>` labelled by its heading. Fill section `id` through the slot `section-<id>`; a section may carry a `description`. Layout and states only. One saving rule per page: build the sections from `UiSettingsCard` (autosave on change with a visible \"Saved\", or one explicit Save for a secret); for a long form that saves as a whole set `dirty` instead, which shows an \"Unsaved changes\" bar with Save and Discard (events `save`, `discard`). The cards of a section sit in two columns above 1000 px; the section list wraps long labels instead of cutting them. Slots: `actions`, `footer`, `link`, `section-<id>`, `loading`, `empty`, `error`.",
+      "purpose": "A settings page: `UiPageHeader`, an \"On this page\" list of `sections` (anchor links that scroll to and focus the section) and each section in a `<section>` labelled by its heading. Fill section `id` through the slot `section-<id>`; a section may carry a `description` and an `icon` (an MDI path, drawn in the list and on the heading, hidden from screen readers). Layout and states only. One saving rule per page: build the sections from `UiSettingsCard` (autosave on change with a visible \"Saved\", or one explicit Save for a secret); for a long form that saves as a whole set `dirty` instead, which shows an \"Unsaved changes\" bar with Save and Discard (events `save`, `discard`). The cards of a section sit in two columns above 1000 px; the section list wraps long labels instead of cutting them. Slots: `actions`, `footer`, `link`, `section-<id>`, `loading`, `empty`, `error`.",
       "useInsteadOf": [
         "a hand-built settings page with its own section list and headings."
       ],
