@@ -141,6 +141,37 @@ describe("UiComboboxField", () => {
     expect(hidden.value).toBe("de");
   });
 
+  it("shows the rule's message when leaving the emptied field is what clears the choice", async () => {
+    const rules = [(value: string) => value !== "" || "Pick a country."];
+    const { w, input, picked } = field({ modelValue: "de", rules, validateOn: "blur" });
+    await input.setValue("");
+    await input.trigger("focusout");
+    await flushPromises();
+    expect(picked()).toEqual([""]);
+    expect(w.text()).toContain("Pick a country.");
+  });
+
+  it("drops typed text and closes the list on a form reset, also with nothing chosen", async () => {
+    let reset: () => Promise<void> = () => Promise.resolve();
+    const form = {
+      register: (item: { reset: () => Promise<void> }) => {
+        reset = item.reset;
+      },
+      unregister: () => undefined,
+      update: () => undefined,
+    };
+    const w = mountAttached(UiComboboxField, {
+      props: { label: "Country", options, rules: [true] },
+      global: { provide: { [Symbol.for("vuetify:form")]: form } },
+    });
+    const input = w.get<HTMLInputElement>("input[role=combobox]");
+    await input.setValue("Ger");
+    await reset();
+    await nextTick();
+    expect(input.element.value).toBe("");
+    expect(input.attributes("aria-expanded")).toBe("false");
+  });
+
   it("leaves the Enter that ends an input method composition to the input method", async () => {
     const { input, picked } = field();
     await input.trigger("keydown", { key: "ArrowDown" });
@@ -298,6 +329,19 @@ describe("UiComboboxField search", () => {
     await call(0).answer([{ value: "ua", title: "Ukraine" }]);
     await input.trigger("focusout");
     expect(picked()).toEqual(["ua"]);
+  });
+
+  it("does not bring back a cleared choice that the search no longer offers", async () => {
+    const { w, input, element, picked, call } = remote({ clearable: true });
+    await input.trigger("click");
+    await call(0).answer([{ value: "ua", title: "Ukraine" }]);
+    await w.get("[role=option]").trigger("click");
+    await w.get("[data-testid=field-clear]").trigger("click");
+    await input.setValue("ukraine");
+    await call(1).answer([{ value: "ua", title: "Ukraine", disabled: true }]);
+    await input.trigger("focusout");
+    expect(picked()).toEqual([""]);
+    expect(element.value).toBe("");
   });
 
   it("says when nothing is found, with the list passing axe", async () => {

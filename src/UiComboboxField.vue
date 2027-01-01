@@ -68,6 +68,9 @@ const checked = useFieldRules<V | "">(model, () => props.rules, {
   external: () => given.value,
   reset: () => {
     model.value = "";
+    // With nothing chosen the model does not change, so the typed text and the list are dropped here.
+    typed.value = null;
+    close();
   },
   validateOn: () => props.validateOn,
   register: props.rules !== undefined,
@@ -180,13 +183,32 @@ function markFirst(): void {
   active.value = matches.value.findIndex(typed.value ? (option) => option.disabled !== true : (option) => option.value === model.value);
 }
 
-/** Settle the typed text when the field is left (see the doc above). */
-function settle(): void {
-  if (typed.value === null) return;
+/**
+ * What typed text may be taken as when the field is left. With `search`, the taken option counts only while it is still
+ * the choice: after a clear it may have been removed or disabled on the server.
+ */
+function takeable(): readonly UiSelectOption<V>[] {
+  if (!remote.value) return props.options;
+  const kept = taken.value !== undefined && taken.value.value === model.value ? [taken.value] : [];
+  return [...props.options, ...found.value, ...kept];
+}
+
+/** Settle the typed text when the field is left (see the doc above); true when that changes the choice. */
+function settle(): boolean {
+  if (typed.value === null) return false;
+  const before = model.value;
   const wanted = fold(typed.value);
-  if (wanted === "") model.value = "";
-  else take(known.value.find((option) => option.disabled !== true && fold(option.title) === wanted));
+  let after = before;
+  if (wanted === "") {
+    model.value = "";
+    after = "";
+  } else {
+    const option = takeable().find((one) => one.disabled !== true && fold(one.title) === wanted);
+    take(option);
+    after = option?.value ?? before;
+  }
   typed.value = null;
+  return after !== before;
 }
 
 function onInput(event: Event): void {
@@ -252,11 +274,15 @@ function onKey(event: KeyboardEvent): void {
 }
 
 function onFocusout(event: FocusEvent): void {
-  checked.onFocusout(event);
-  const root = event.currentTarget;
-  if (root instanceof Node && event.relatedTarget instanceof Node && root.contains(event.relatedTarget)) return;
-  settle();
+  // Read now: the event forgets its `currentTarget` once it is dispatched.
+  const left = { currentTarget: event.currentTarget, relatedTarget: event.relatedTarget };
+  const root = left.currentTarget;
+  if (root instanceof Node && left.relatedTarget instanceof Node && root.contains(left.relatedTarget)) return;
+  const changed = settle();
   close();
+  // The rules check the value the field is left with: a new choice is in the model only after the next update.
+  if (changed) void nextTick(() => checked.onFocusout(left));
+  else checked.onFocusout(left);
 }
 
 watch(model, () => {
