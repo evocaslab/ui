@@ -26,6 +26,7 @@ const definition = defineList<Task>({
   id: "test.tasks",
   rowId: (row) => row.id,
   pageSize: 2,
+  selectable: true,
   defaultSort: { key: "title", direction: "asc" },
   columns: [
     { key: "title", label: "Title", sortable: true, pinned: true },

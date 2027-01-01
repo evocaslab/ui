@@ -46,6 +46,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - Saved views: after a refused versioned write, the writes queued behind it are dropped instead of overwriting the
   store. Deleting the active view also drops it from the share link.
 - Lists: `x` selects nothing on a list without selection; changing the searched field clears the selection.
+  If your own UI reads `selectedIds` of such a list, set `selectable: true` on its definition.
 - `UiChart`: a time axis with `min` past the data keeps its ticks, a cancelled drag does not zoom, and zoom and pan
   keep the same point focused.
 - `UiSecurityPanel`: the recovery card no longer says "You have no recovery codes yet" while
