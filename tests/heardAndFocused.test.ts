@@ -65,6 +65,9 @@ describe("a busy control keeps the focus", () => {
     );
     const button = wrapper.get<HTMLButtonElement>("button").element;
     button.focus();
+    // Vue drops a click in the same millisecond its listener was attached, once another listener on the button saw it.
+    const mounted = Date.now();
+    await vi.waitUntil(() => Date.now() > mounted);
     button.click();
     expect([clicks, sent]).toEqual([1, 1]);
     await setProps(wrapper, { busy: true });
