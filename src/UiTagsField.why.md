@@ -1,7 +1,7 @@
 ---
 component: UiTagsField
 status: experimental
-since: "0.87.0"
+since: "0.88.0"
 why: >-
   Things in several apps need free tags; a multi-select lists every option at once and cannot add a new one, so each app
   would build its own chips and suggestion list.
