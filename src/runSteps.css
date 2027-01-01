@@ -1,0 +1,33 @@
+/* UiRunSteps. Every state has its own word and icon shape, so colour only repeats it. Nothing moves.
+ * A failed step's bar and icon are --ui-run-steps-error (default --ui-danger). */
+.ui-run-steps { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.ui-run-steps__item {
+  min-width: 0; padding: 0.5rem 0.75rem; border: 1px solid var(--color-border-strong, currentColor);
+  border-inline-start-width: 4px; border-radius: var(--ui-control-radius, 0.5rem); overflow-wrap: anywhere;
+}
+.ui-run-steps__item--skipped, .ui-run-steps__item--waiting { border-style: dashed; }
+.ui-run-steps__item--failed { border-color: var(--ui-run-steps-error, var(--ui-danger, currentColor)); border-inline-start-width: 8px; }
+.ui-run-steps__item:focus-visible, .ui-run-steps__button:focus-visible {
+  outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px);
+}
+.ui-run-steps__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
+.ui-run-steps__icon { flex: none; width: 1.25rem; height: 1.25rem; fill: currentColor; }
+.ui-run-steps__item--failed .ui-run-steps__icon { color: var(--ui-run-steps-error, var(--ui-danger, currentColor)); }
+.ui-run-steps__name { flex: 1 1 10rem; min-width: 0; font-weight: 600; }
+.ui-run-steps__facts { display: flex; flex-direction: column; gap: 0.25rem; margin: 0.25rem 0 0; }
+.ui-run-steps__fact { display: flex; flex-wrap: wrap; gap: 0 0.5rem; min-width: 0; }
+.ui-run-steps__fact dt { font-weight: 600; }
+.ui-run-steps__fact dt::after { content: ":"; }
+.ui-run-steps__fact dd { flex: 1 1 10rem; min-width: 0; margin: 0; white-space: pre-wrap; }
+.ui-run-steps__ask { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.ui-run-steps__kept { flex-basis: 100%; margin: 0; }
+.ui-run-steps__button {
+  min-width: 44px; min-height: 44px; padding: 0 0.875rem; border: 1px solid var(--color-border-strong, currentColor);
+  border-radius: var(--ui-control-radius, 0.5rem); background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.ui-run-steps__retry { margin-top: 0.5rem; }
+.ui-run-steps__button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+
+@media (forced-colors: active) {
+  .ui-run-steps__item--failed { border-color: CanvasText; }
+}
