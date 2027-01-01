@@ -1015,6 +1015,22 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "run-steps",
+    group: "Notices and status",
+    title: "UiRunSteps",
+    summary: "The steps of a run as a list: state as a word and an icon, duration, input, output and cause in place, branch labels and a retry that says what will not run again.",
+    exports: ["UiRunSteps", "DEFAULT_RUN_STEPS_LABELS"],
+    advanced: ["DEFAULT_RUN_STEPS_LABELS"],
+    examples: ["RunStepsExample.vue"],
+    keyboard: ["Tab reaches each Retry button; Enter or Space opens the question and Escape cancels it, back to Retry."],
+    a11y: [
+      "An ordered list named Steps (labels.region); the running step has aria-current=\"step\".",
+      "Each state is a word and an icon of its own shape, never colour alone; a missing or unrecognised state reads Unknown.",
+      "Retry is named \"Retry: <step>\"; the question names the finished steps and describes the Retry now button. Targets are at least 44 px.",
+      "Nothing animates and nothing is announced: pair it with a status line when a run is watched live.",
+    ],
+  },
+  {
     slug: "error-pages",
     group: "Notices and status",
     title: "UiErrorPage, UiOfflineBanner, useOnline",

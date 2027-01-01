@@ -6,8 +6,18 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Changed
+
+- Licence: code is now `MIT OR Apache-2.0` (at your option; `LICENSE-MIT`, `LICENSE-APACHE`), the copyright holder is
+  EvoCASLab, the name and logo terms are in `TRADEMARKS.md`, and `reuse lint` runs as a hook. Earlier releases keep
+  the MIT licence they were published under.
+
+## [0.86.0] - 2027-01-01
+
 ### Added
 
+- `UiRunSteps`: the steps of a run as a list, with each state as a word and an icon, duration, time, input, output,
+  cause and branch in place, and a Retry that first names the finished steps that will not run again.
 - `UiSecurityPanel`: each card heading carries an icon by default (`UI_ICONS` `security`, and the new `devices`
   and `key`); `uiIconsKey` swaps or hides one.
 - `UiPageSettings`: a section takes an `icon` (an MDI path), drawn in the "On this page" list and on its heading.
@@ -28,9 +38,6 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Changed
 
-- Licence: code is now `MIT OR Apache-2.0` (at your option; `LICENSE-MIT`, `LICENSE-APACHE`), the copyright holder is
-  EvoCASLab, the name and logo terms are in `TRADEMARKS.md`, and `reuse lint` runs as a hook. Earlier releases keep
-  the MIT licence they were published under.
 - Floating panels and sticky table cells take the theme's surface and ink (`--ui-surface`, `--ui-ink` or
   `--ui-on-surface`) instead of the browser's own: toasts and their history, the user menu, the filters, columns and
   compact toolbar menus, the shortcut list, `UiHotkeyHelp`, the navigation drawer and the busy cover. The refresh

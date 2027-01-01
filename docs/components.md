@@ -4693,6 +4693,55 @@ Accessibility:
 - Times are <time datetime> in ISO; the filter is a fieldset with a legend; Dismiss buttons are named "Dismiss: <message>". Targets are at least 44 px, rows wrap at 320 px, a long status value is cut with its full text in title and the accessible text.
 - The busy spinner stops under prefers-reduced-motion; forced colours keep borders, icons and the checked filter.
 
+## UiRunSteps
+
+The steps of a run as a list: state as a word and an icon, duration, input, output and cause in place, branch labels and a retry that says what will not run again.
+
+### UiRunSteps
+
+The steps of a run, top to bottom: what ran, what runs, what failed and what is next. Each step shows its name, its state as a word and an icon, and what is known about it in place (duration, time, branch, input, output, cause). A failed step with `retry` gets a Retry button that first says which finished steps will not run again; `retry` is emitted only after that is confirmed, and the app then changes the states. Nothing animates and nothing is announced: pair it with a status line when a run is watched live. Step ids must be unique within the list: they key the rows and name the step in `retry`. For a graph of boxes and arrows use `UiDiagram`.
+
+Usage: `<UiRunSteps>` (demo page: [UiRunSteps](examples.md#uirunsteps)).
+
+**Why**
+
+Apps show what ran, what runs, what failed and what is next, and each drew its own list. One list keeps the state words, the facts of a step and a retry that says what it will not repeat.
+
+Use it for the steps of one run, in order. For a graph of boxes and arrows use UiDiagram, and for a log of what the app
+did use UiActivityLog.
+
+Requirements (each proved by a test):
+
+- R1: Every state is a word and an icon shape, and a missing or unrecognised state is unknown, never done (`tests/runSteps.test.ts`)
+- R2: Retry first names the finished steps that will not run again and emits only after that is confirmed (`tests/runSteps.test.ts`)
+- R3: Focus stays in the step when the question opens, is cancelled or is confirmed (`tests/runSteps.test.ts`)
+
+Accessibility: An ordered list with a name; the running step is aria-current="step"; keyboard: Tab reaches each Retry button, Enter or Space opens the question, Escape cancels it.
+
+Rejected alternatives:
+
+- a node canvas: a vertical list is readable on a phone and by a screen reader; UiDiagram draws graphs
+- a dialog to confirm a retry: the question belongs beside the step it is about
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `steps` | `readonly RunStep[]` |  | yes |
+| `labels` | `Partial<RunStepsLabels> \| undefined` |  |  |
+| `locale` | `string \| undefined` |  |  |
+
+Events: `retry`
+
+Keyboard:
+
+- Tab reaches each Retry button; Enter or Space opens the question and Escape cancels it, back to Retry.
+
+Accessibility:
+
+- An ordered list named Steps (labels.region); the running step has aria-current="step".
+- Each state is a word and an icon of its own shape, never colour alone; a missing or unrecognised state reads Unknown.
+- Retry is named "Retry: <step>"; the question names the finished steps and describes the Retry now button. Targets are at least 44 px.
+- Nothing animates and nothing is announced: pair it with a status line when a run is watched live.
+
 ## UiErrorPage, UiOfflineBanner, useOnline
 
 Full-page states for not found, offline, error and forbidden with plain words and retry/home actions, a banner while offline, and the online/offline state as a composable.
