@@ -39,7 +39,7 @@
 .ui-columns__row > label { flex: 1; }
 /* The column chooser floats over the page wherever it stands; `data-align="end"` keeps it inside the window. */
 .ui-columns.ui-list__pop > div { position: absolute; inset-inline-start: 0; top: 100%; z-index: 5; width: max-content; max-width: min(20rem, 90vw); max-height: 60vh; overflow: auto;
-  margin-block-start: 0.25rem; background: Canvas; color: CanvasText; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--ui-control-radius, 0.5rem); }
+  margin-block-start: 0.25rem; background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText)); border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--ui-control-radius, 0.5rem); }
 .ui-columns.ui-list__pop:not([open]) > div { display: none; }
 .ui-columns.ui-list__pop[data-align="end"] > div { inset-inline: auto 0; }
 .ui-rowactions.ui-list__pop > div { width: max-content; max-width: min(20rem, 90vw); }
@@ -157,7 +157,7 @@
 .ui-filters { display: contents; }
 .ui-filters__pop { position: relative; }
 .ui-filters__panel { position: absolute; inset-inline-start: 0; top: 100%; z-index: 5; display: grid; gap: var(--ui-list-gap); min-width: 16rem; max-width: 90vw;
-  margin-block-start: 0.25rem; padding: var(--ui-list-gap); background: Canvas; color: CanvasText; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 8px; }
+  margin-block-start: 0.25rem; padding: var(--ui-list-gap); background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText)); border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 8px; }
 .ui-filters__field { display: grid; gap: 0.25rem; margin: 0; padding: 0; border: 0; }
 .ui-filters__field legend { padding: 0; font-weight: 600; }
 .ui-filters__facet { display: flex; gap: 0.5rem; align-items: center; min-height: 36px; padding: 0.25rem 0.5rem; font: inherit; color: inherit;
@@ -193,7 +193,7 @@
 /* The compact toolbar's one menu, at the end of its row; below 820 px the groups take a row each, so it opens in place. */
 .ui-toolbar__compact { margin-inline-start: auto; }
 .ui-toolbar__menubody { position: absolute; inset-inline-end: 0; top: 100%; z-index: 5; width: max-content; max-width: min(28rem, 90vw);
-  margin-block-start: 0.25rem; background: Canvas; color: CanvasText; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--ui-control-radius, 0.5rem); }
+  margin-block-start: 0.25rem; background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText)); border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--ui-control-radius, 0.5rem); }
 .ui-toolbar__menu:not([open]) > .ui-toolbar__menubody { display: none; }
 @media (max-width: 819.98px) {
   .ui-toolbar__menubody { position: static; width: auto; max-width: none; }
@@ -214,7 +214,7 @@
 /* The shortcut list (`?`): a dialog over the list, on the filters panel's surface. */
 .ui-list__help { position: fixed; inset-block-start: 50%; inset-inline-start: 50%; transform: translate(-50%, -50%); z-index: 30; display: grid; gap: 0.75rem;
   width: min(28rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 1rem;
-  background: Canvas; color: CanvasText; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 8px;
+  background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText)); border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 8px;
   box-shadow: 0 8px 24px color-mix(in srgb, CanvasText 25%, transparent); }
 .ui-list__help-title { margin: 0; font-size: 1.125rem; }
 .ui-list__help-keys { display: grid; gap: 0.5rem; margin: 0; }
@@ -224,7 +224,7 @@
   border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 4px; }
 .ui-list__help .ui-list__btn { justify-self: end; min-height: 44px; }
 .ui-list__mark { background: var(--ui-mark-bg, color-mix(in srgb, currentColor 18%, transparent)); color: inherit; border-radius: 2px; }
-/* Export: the dialog and the Exports menu reuse the filters panel's surface (Canvas, border, radius, gap). */
+/* Export: the dialog and the Exports menu reuse the filters panel's surface (colours, border, radius, gap). */
 .ui-export { position: relative; flex-wrap: wrap; }
 .ui-export__menu { position: relative; }
 .ui-export__jobs { list-style: none; margin: 0; min-width: 20rem; }
@@ -242,11 +242,11 @@
 .ui-list__hscroll { position: relative; max-width: 100%; overflow-x: auto; }
 
 /* Table features (definition.table): a scroll box with a sticky header, stuck and pinned columns, resize handles,
-   row heights, row details. Stuck cells need an opaque background (Canvas) so rows scroll under them. */
+   row heights, row details. Stuck cells need an opaque background (the surface) so rows scroll under them. */
 .ui-list__scroll { max-height: var(--ui-list-table-max-h, 70vh); overflow: auto; overscroll-behavior: contain; }
 .ui-list__scroll > table { border-collapse: separate; border-spacing: 0; }
-.ui-list__scroll thead th { position: sticky; top: 0; z-index: 2; background: Canvas; }
-.ui-list__scroll [data-stick] { position: sticky; z-index: 1; background: Canvas; }
+.ui-list__scroll thead th { position: sticky; top: 0; z-index: 2; background: var(--ui-surface, Canvas); }
+.ui-list__scroll [data-stick] { position: sticky; z-index: 1; background: var(--ui-surface, Canvas); }
 .ui-list__scroll thead th[data-stick] { z-index: 3; }
 .ui-list__scroll [data-stick="start"] { box-shadow: inset -1px 0 0 color-mix(in srgb, currentColor 20%, transparent); }
 .ui-list__scroll [data-stick="end"] { box-shadow: inset 1px 0 0 color-mix(in srgb, currentColor 20%, transparent); }
@@ -306,6 +306,6 @@
 .ui-manage-views__rename p { flex: 1 1 100%; margin: 0; color: var(--ui-list-danger, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); }
 .ui-manage-views input, .ui-manage-views select { min-height: 44px; max-width: 100%; padding: 0.25rem 0.5rem; font: inherit; color: inherit; background: transparent;
   border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 6px; }
-.ui-manage-views select option { background: Canvas; color: CanvasText; }
+.ui-manage-views select option { background: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText); }
 .ui-manage-views .ui-list__btn { min-width: 44px; min-height: 44px; }
 .ui-manage-views :focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }

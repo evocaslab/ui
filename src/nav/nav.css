@@ -98,7 +98,7 @@
 .ui-nav-drawer__scrim { display: none; }
 @media (max-width: 767px) {
   .ui-nav-drawer__panel {
-    position: fixed; inset: 0 auto 0 0; z-index: 1100; width: min(20rem, 85vw); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; background: Canvas; color: CanvasText;
+    position: fixed; inset: 0 auto 0 0; z-index: 1100; width: min(20rem, 85vw); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText));
     transform: translateX(-100%); visibility: hidden; transition: transform var(--ui-motion-base), visibility var(--ui-motion-base);
   }
   /* Visibility animates only on the way out: an opening drawer is visible at once, so it can take the focus. */

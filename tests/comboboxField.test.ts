@@ -1,7 +1,9 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { flushPromises } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, reactive } from "vue";
 
 import { UiComboboxField } from "../src";
+import type { UiComboboxSearch, UiSelectOption } from "../src";
 import { cleanup, mountAttached, runAxe, settleAxe } from "./helpers";
 
 afterEach(async () => {
@@ -155,5 +157,186 @@ describe("UiComboboxField", () => {
     expect((await runAxe(w.element)).violations).toEqual([]);
     await input.trigger("click");
     expect((await runAxe(w.element)).violations).toEqual([]);
+  });
+});
+
+describe("UiComboboxField clearable", () => {
+  const button = (w: ReturnType<typeof field>["w"]) => w.find<HTMLButtonElement>("[data-testid=field-clear]");
+
+  it("clears the choice with a named button and gives the focus back to the input", async () => {
+    const { w, element, picked } = field({ clearable: true, modelValue: "de" });
+    expect(button(w).attributes("aria-label")).toBe("Clear Country");
+    expect(button(w).attributes("type")).toBe("button");
+    expect((await runAxe(w.element)).violations).toEqual([]);
+    button(w).element.focus();
+    await button(w).trigger("click");
+    expect(picked()).toEqual([""]);
+    expect(element.value).toBe("");
+    expect(document.activeElement).toBe(element);
+    expect(button(w).exists()).toBe(false);
+  });
+
+  it("drops text that is not a choice yet and closes the list", async () => {
+    const { w, input, element } = field({ clearable: true });
+    await input.setValue("zz");
+    await button(w).trigger("click");
+    expect(element.value).toBe("");
+    expect(input.attributes("aria-expanded")).toBe("false");
+  });
+
+  it("has no button by default, when empty, readonly or disabled", () => {
+    for (const props of [{ modelValue: "de" }, { clearable: true }, { clearable: true, modelValue: "de", readonly: true }, { clearable: true, modelValue: "de", disabled: true }])
+      expect(button(field(props).w).exists()).toBe(false);
+  });
+});
+
+describe("UiComboboxField search", () => {
+  interface Call {
+    query: string;
+    signal: AbortSignal;
+    answer: (found: UiSelectOption[]) => Promise<void>;
+    fail: () => Promise<void>;
+  }
+
+  /** A field over a search the test answers by hand. */
+  function remote(props: Record<string, unknown> = {}) {
+    const calls: Call[] = [];
+    const search: UiComboboxSearch = async (query, signal) =>
+      new Promise((done, failed) => {
+        calls.push({
+          query,
+          signal,
+          answer: async (found) => {
+            done(found);
+            await flushPromises();
+          },
+          fail: async () => {
+            failed(new Error("offline"));
+            await flushPromises();
+          },
+        });
+      });
+    const made = field({ options: [], search, ...props });
+    const call = (at: number): Call => {
+      const one = calls.at(at);
+      if (one === undefined) throw new Error(`no search call ${String(at)}`);
+      return one;
+    };
+    const status = () => made.w.get("[role=status]").text();
+    return { ...made, calls, call, status };
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("asks at once on opening and after a pause in typing, and shows the results as they come", async () => {
+    const { w, input, titles, picked, calls, call, status } = remote();
+    await input.trigger("click");
+    expect(calls.map((one) => one.query)).toEqual([""]);
+    expect(status()).toBe("Searching…");
+    expect(w.get("[role=listbox]").attributes("aria-busy")).toBe("true");
+    await call(0).answer([{ value: "at", title: "Austria" }]);
+    expect(titles()).toEqual(["Austria"]);
+    expect(w.get("[role=listbox]").attributes("aria-busy")).toBeUndefined();
+    expect(input.attributes("aria-activedescendant")).toBeUndefined();
+
+    await input.setValue("u");
+    await input.setValue("uk");
+    await vi.advanceTimersByTimeAsync(249);
+    expect(calls).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(calls.map((one) => one.query)).toEqual(["", "uk"]);
+    // Not filtered again: a server may match on more than the title.
+    await call(1).answer([
+      { value: "is", title: "Iceland", disabled: true },
+      { value: "gb", title: "Great Britain" },
+    ]);
+    expect(titles()).toEqual(["Iceland", "Great Britain"]);
+    expect(status()).toBe("2 choices");
+    expect(w.get("[role=option][aria-selected=true]").text()).toBe("Great Britain");
+    await input.trigger("keydown", { key: "Enter" });
+    expect(picked()).toEqual(["gb"]);
+  });
+
+  it("drops an answer that a newer search has overtaken, and aborts on close", async () => {
+    const { input, titles, call } = remote({ searchDelay: 0 });
+    await input.setValue("a");
+    await input.setValue("au");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(call(0).signal.aborted).toBe(true);
+    await call(1).answer([{ value: "at", title: "Austria" }]);
+    await call(0).answer([{ value: "de", title: "Germany" }]);
+    expect(titles()).toEqual(["Austria"]);
+    await input.setValue("aus");
+    await vi.advanceTimersByTimeAsync(0);
+    await input.trigger("keydown", { key: "Escape" });
+    expect(call(-1).signal.aborted).toBe(true);
+  });
+
+  it("keeps the title and the posted value of the taken option when later results lack it", async () => {
+    const { w, input, element, call } = remote({ name: "country" });
+    await input.trigger("click");
+    await call(0).answer([{ value: "ua", title: "Ukraine" }]);
+    await w.get("[role=option]").trigger("click");
+    await input.trigger("click");
+    await call(1).answer([{ value: "at", title: "Austria" }]);
+    expect(element.value).toBe("Ukraine");
+    expect(w.get<HTMLInputElement>("input[type=hidden]").element.value).toBe("ua");
+  });
+
+  it("shows the title of a model set from outside through options", () => {
+    expect(remote({ modelValue: "de", options }).element.value).toBe("Germany");
+  });
+
+  it("takes a fully typed title from the results when the field is left", async () => {
+    const { input, picked, call } = remote();
+    await input.setValue("ukraine");
+    await call(0).answer([{ value: "ua", title: "Ukraine" }]);
+    await input.trigger("focusout");
+    expect(picked()).toEqual(["ua"]);
+  });
+
+  it("says when nothing is found, with the list passing axe", async () => {
+    const { w, input, status, call } = remote();
+    await input.trigger("click");
+    await call(0).answer([]);
+    expect(status()).toBe("No matches.");
+    vi.useRealTimers();
+    expect((await runAxe(w.element)).violations).toEqual([]);
+  });
+
+  it("offers a retry after a failure: a button that returns the focus, and Enter", async () => {
+    const { w, input, element, titles, status, calls, call } = remote();
+    const again = () => w.find<HTMLButtonElement>(".ui-combobox__retry");
+    element.focus();
+    await input.setValue("uk");
+    await call(0).fail();
+    expect(status()).toBe("The search did not work.");
+    expect(again().text()).toBe("Try again");
+    again().element.focus();
+    await again().trigger("click");
+    expect(document.activeElement).toBe(element);
+    expect(calls.map((one) => one.query)).toEqual(["uk", "uk"]);
+    await call(1).fail();
+    await input.trigger("keydown", { key: "Enter" });
+    await call(2).answer([{ value: "ua", title: "Ukraine" }]);
+    expect(titles()).toEqual(["Ukraine"]);
+    expect(again().exists()).toBe(false);
+  });
+
+  it("closes on Escape from the retry button, the focus back in the input", async () => {
+    const { w, input, element, call } = remote();
+    element.focus();
+    await input.trigger("click");
+    await call(0).fail();
+    const again = w.get<HTMLButtonElement>(".ui-combobox__retry");
+    again.element.focus();
+    await again.trigger("keydown", { key: "Escape" });
+    expect(input.attributes("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(element);
   });
 });

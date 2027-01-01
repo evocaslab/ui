@@ -38,7 +38,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiMultiSelectField](#uimultiselectfield) | Several choices from a short list as chips in the text field's box; the panel is a list of native checkboxes and the model is an array of values. | `UiMultiSelectField` |
 | [useFieldRules](#usefieldrules) | Vuetify-style rules on the shared fields: they join a v-form, so validate(), v-model validity and reset() work; useFieldRules does the same for any other input. | `useFieldRules` |
 | [UiSelectField](#uiselectfield) | A labelled choice from a short list: a native select in the text field's box, with the same label, hint, help, errors, icon and filled variant; options are { value, title, disabled? } and the model is the chosen value. | `UiSelectField` |
-| [UiComboboxField](#uicomboboxfield) | One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty. | `UiComboboxField` |
+| [UiComboboxField](#uicomboboxfield) | One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty. The options are a list, or an async search on the server. | `UiComboboxField` |
 | [UiAddressSearch](#uiaddresssearch) | An address or place search field over the app's async search: a result list with loading, empty and error states and a slot for the geocoder's credit. | `UiAddressSearch` |
 | [Map and point picker](#map-and-point-picker) | From @evocaslab/ui/map (needs the leaflet peer): a themed map base over the app's tiles with its credit, and a picker that sets one point by click or keyboard. | `UiPointPicker`, `UiMap` |
 | [UiFileInput](#uifileinput) | Add files by picker, drag and drop or paste with one set of checks (type, size, count, duplicates), a reason for each refused file, and an optional list with progress, cancel, retry and a preview slot; compact or zone layout, busy and disabled states. | `UiFileInput` |
@@ -2667,7 +2667,7 @@ const tags = [
 
 ## UiComboboxField
 
-One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty.
+One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty. The options are a list, or an async search on the server.
 
 Exports: `UiComboboxField`
 
@@ -2675,12 +2675,14 @@ Keyboard:
 
 - Type to filter; Down and Up move through the matches, Alt+Down only opens the list, Enter takes the marked option.
 - Escape closes the list and restores the chosen title; a second Escape clears the choice. Tab leaves the field.
+- With clearable, Tab reaches the clear button; after a failed search Enter in the field, or the retry button, searches again.
 
 Accessibility:
 
 - The ARIA combobox pattern: role=combobox with aria-expanded, aria-controls and aria-activedescendant over a listbox; focus stays in the input and the number of matches is announced.
 - Text that is not an option is never kept: leaving the field takes a fully typed title, clears on empty text, else restores the choice.
-- Customize: the props and end slot of UiSelectField, CSS variables --ui-combobox-height, --ui-field-* and texts comboboxEmpty, comboboxResults, comboboxResultsOne through uiShellConfigKey.
+- With search, the list is aria-busy while it loads; loading, no matches and a failure are announced, and the focus returns to the input from the clear and retry buttons.
+- Customize: the props and end slot of UiSelectField, clearable, search and searchDelay, CSS variables --ui-combobox-height, --ui-field-* and texts comboboxEmpty, comboboxResults, comboboxResultsOne, fieldClear, searchLoading, searchFailed, retry through uiShellConfigKey.
 
 `demo/examples/ComboboxFieldExample.vue`
 
@@ -2717,6 +2719,41 @@ const second = ref("ua");
     <UiComboboxField data-demo-state="combobox-disabled" model-value="ua" label="Country of the company" :options="countries" disabled />
     <p role="status">{{ country || "no country" }}, {{ second || "no country" }}</p>
   </form>
+</template>
+```
+
+`demo/examples/ComboboxSearchExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiComboboxField } from "@evocaslab/ui";
+import type { UiComboboxSearch, UiSelectOption } from "@evocaslab/ui";
+
+const PEOPLE: UiSelectOption<number>[] = [
+  { value: 1, title: "Ada Novak" },
+  { value: 2, title: "Bohdan Kovalenko" },
+  { value: 3, title: "Clara Jensen" },
+  { value: 4, title: "Dmytro Shevchenko" },
+  { value: 5, title: "Emma Novotna" },
+];
+// A stand-in for the app's own endpoint; a real one passes `signal` to fetch.
+const findPeople: UiComboboxSearch<number> = async (query, _signal) => {
+  if (query.toLowerCase() === "fail") throw new Error("offline");
+  return PEOPLE.filter((person) => person.title.toLowerCase().includes(query.toLowerCase()));
+};
+
+const owner = ref<number | "">(2);
+// The title of a value the page loads with: the field cannot know it before a search.
+const known: UiSelectOption<number>[] = [{ value: 2, title: "Bohdan Kovalenko" }];
+</script>
+
+<template>
+  <div style="display: grid; gap: 0.75rem; max-width: 28rem" data-demo-state="combobox-search">
+    <UiComboboxField v-model="owner" label="Owner" :options="known" :search="findPeople" clearable hint="Try “nov”; “fail” shows the error." />
+    <p>{{ owner === "" ? "No owner." : `Owner: person ${owner}` }}</p>
+  </div>
 </template>
 ```
 

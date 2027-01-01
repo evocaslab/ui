@@ -1,4 +1,4 @@
-// The search behind `UiAddressSearch`: waits for a pause in typing, calls the app's `search`, and drops an answer that a
+// The search behind `UiAddressSearch` and `UiComboboxField`'s `search`: waits for a pause in typing, calls the app's `search`, and drops an answer that a
 // newer query has overtaken.
 import { onScopeDispose, shallowRef, type ShallowRef } from "vue";
 
@@ -13,23 +13,23 @@ export type UiAddressSearchFn<R extends UiAddressResult = UiAddressResult> = (qu
 
 export type AddressSearchState<R> = { kind: "idle" } | { kind: "loading" } | { kind: "done"; results: readonly R[] } | { kind: "error" };
 
-export interface AddressSearchOptions<R extends UiAddressResult> {
-  search: () => UiAddressSearchFn<R>;
+export interface AddressSearchOptions<R> {
+  search: () => (query: string, signal: AbortSignal) => Promise<readonly R[]>;
   delay: () => number;
   minLength: () => number;
 }
 
 export interface AddressSearch<R> {
   state: ShallowRef<AddressSearchState<R>>;
-  /** Search for `query` after the delay; a short query clears the state. */
-  run: (query: string) => void;
+  /** Search for `query` after the delay, or `atOnce`; a short query clears the state. */
+  run: (query: string, atOnce?: boolean) => void;
   /** Search again for the last query, at once. */
   retry: () => void;
   /** Stop waiting for an answer. */
   cancel: () => void;
 }
 
-export function useAddressSearch<R extends UiAddressResult>(options: AddressSearchOptions<R>): AddressSearch<R> {
+export function useAddressSearch<R>(options: AddressSearchOptions<R>): AddressSearch<R> {
   const state = shallowRef<AddressSearchState<R>>({ kind: "idle" });
   let timer: ReturnType<typeof setTimeout> | undefined;
   let controller: AbortController | undefined;
@@ -53,14 +53,15 @@ export function useAddressSearch<R extends UiAddressResult>(options: AddressSear
     }
   }
 
-  function run(query: string): void {
+  function run(query: string, atOnce = false): void {
     cancel();
     last = query.trim();
     if (last.length < options.minLength()) {
       state.value = { kind: "idle" };
       return;
     }
-    timer = setTimeout(() => void ask(), options.delay());
+    if (atOnce) void ask();
+    else timer = setTimeout(() => void ask(), options.delay());
   }
 
   function retry(): void {

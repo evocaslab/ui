@@ -7,8 +7,8 @@
   padding: 1rem;
   border: 1px solid currentColor;
   border-radius: var(--ui-control-radius, 0.5rem);
-  background: Canvas;
-  color: CanvasText;
+  background: var(--ui-surface, Canvas);
+  color: var(--ui-ink, var(--ui-on-surface, CanvasText));
   box-shadow: var(--ui-shadow-overlay, 0 4px 16px rgb(0 0 0 / 25%));
   user-select: text;
 }

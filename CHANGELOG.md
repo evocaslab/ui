@@ -18,12 +18,23 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   recovery codes and emits `codes-saved`.
 - `UiIcon`: one outline icon of an app's own path set, by `path` or by a `name` of the set provided with
   `uiIconSetKey`; `size`, `stroke`, and `label` when the icon alone carries the meaning.
+- `UiComboboxField` finds its options on a server: `search(query, signal)` with `search-delay` (250 ms). An overtaken
+  call is aborted; loading, no matches and a failure with a retry are shown and announced; the chosen title stays.
+  Type `UiComboboxSearch`. Without `search`, `options` is a list as before.
+- `UiComboboxField`: `clearable` adds a button that clears the field, for a phone or a mouse.
 
 ### Changed
 
 - Licence: code is now `MIT OR Apache-2.0` (at your option; `LICENSE-MIT`, `LICENSE-APACHE`), the copyright holder is
   EvoCASLab, the name and logo terms are in `TRADEMARKS.md`, and `reuse lint` runs as a hook. Earlier releases keep
   the MIT licence they were published under.
+- Floating panels and sticky table cells take the theme's surface and ink (`--ui-surface`, `--ui-ink` or
+  `--ui-on-surface`) instead of the browser's own: toasts and their history, the user menu, the filters, columns and
+  compact toolbar menus, the shortcut list, `UiHotkeyHelp`, the navigation drawer and the busy cover. The refresh
+  interval choice takes `--ui-field-bg` and `--ui-field-fg`. With none of these set, nothing changes.
+  __Migration:__ if you set `--ui-surface` alone, set `--ui-ink` (or `--ui-on-surface`) with it, so the text stays
+  readable. CSS that only repainted these panels can go.
+
 - `UiBrand`: `logoSize` now sizes the logo in every state, not only a wordmark or the busy ring; an `img` or
   `<picture>` in the `logo` slot fills that square and keeps its ratio. The tagline wraps when there is no room.
   __Migration:__ if you passed `logo-size` and relied on the idle logo staying 2rem, drop the prop. CSS that only
