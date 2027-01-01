@@ -6,7 +6,6 @@ import {
   defineNav,
   issueLink,
   redactSecrets,
-  sanitizeValue,
   themePanelDefaultValue,
   UiAppShell,
   UiChart,
@@ -24,7 +23,7 @@ import {
 } from "../src";
 import { renderChart } from "../src/chart/core";
 import { REVEAL_DELAYS } from "../src/shell/navReveal";
-import { clearPanelVars } from "../src/theme/themePanelState";
+import { clearPanelVars, sanitizeValue } from "../src/theme/themePanelState";
 import { cleanup, mountAttached } from "./helpers";
 
 beforeEach(() => {

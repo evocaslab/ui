@@ -4,7 +4,6 @@ import { defineComponent, h, ref, watch, type Component } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
 import {
-  defineList,
   emptyQuery,
   UiListToolbar,
   UiListView,
