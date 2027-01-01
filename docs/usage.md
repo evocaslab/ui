@@ -368,6 +368,11 @@ An `icon` prop of a button or dialog takes a meaning (`icon="save"`), an SVG pat
 name of your icon set (`mdi-bell`). An explicit prop wins over the override. `uiDialogConfigKey`'s `icons` wins over
 `uiIconsKey` for the dialog title bar.
 
+The icons of the action buttons and of `UiTabs` are drawn filled, as MDI paths are. An app whose paths are outlines sets,
+once on `:root`, `--ui-icon-fill: none` and `--ui-icon-stroke: currentColor` (`--ui-icon-stroke-width`, default 2, in
+units of the 24 grid). That covers the kit's own icons in those places too, so swap them for outlines with `uiIconsKey`.
+The drag handle's grip stays filled.
+
 ## Look: `--ui-*` variables
 
 No Vuetify dependency; fields, stat cards and load-section errors follow variables: `--ui-field-border`,
