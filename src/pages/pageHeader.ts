@@ -137,4 +137,6 @@ export interface PageSection {
   id: string;
   label: string;
   description?: string;
+  /** An MDI path, drawn before the label in the list and on the heading; give one to every section of a page with four or more. */
+  icon?: string;
 }

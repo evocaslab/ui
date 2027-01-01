@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiSecurityPanel`: each card heading carries an icon by default (`UI_ICONS` `security`, and the new `devices`
+  and `key`); `uiIconsKey` swaps or hides one.
+- `UiPageSettings`: a section takes an `icon` (an MDI path), drawn in the "On this page" list and on its heading.
 - `UiSettingsCard` takes an `icon` (an MDI path) for its section heading.
 - In development, `UiTabs` warns once about tabs without an icon, as `UiNav` does for menu entries.
 - `UiSecurityPanel`: `show-factors` and `show-recovery` leave those cards out (as `show-sessions` does); `before` and

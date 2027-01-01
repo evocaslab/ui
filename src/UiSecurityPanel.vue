@@ -6,6 +6,7 @@ import "./security.css";
 import { formatCredentialDate } from "./credentials/credentials";
 import type { PasskeyStatus, UiCredential, UiMethod, UiSession } from "./credentials/credentials";
 import { fmt } from "./lists/listText";
+import { useUiIcons } from "./icons";
 import { useShellText } from "./shell/shellText";
 import UiCredentialList from "./UiCredentialList.vue";
 import UiPasskeyEnrolButton from "./UiPasskeyEnrolButton.vue";
@@ -19,6 +20,7 @@ import UiSettingsCard from "./UiSettingsCard.vue";
  * second-factor banner shows above them when `deadline` or `must-enrol` is set. It takes data as props and never
  * fetches: `credentials`, `methods` and `other-methods` go to the factor list (same rules as `UiCredentialList`),
  * `sessions` to the devices list, `recovery-codes` to the codes (shown once; leave it empty when none are on screen).
+ * Each card heading carries the kit's icon (`security`, `devices`, `key`; `uiIconsKey` swaps or hides one).
  * A section without data shows a sentence, not a blank card. Events: `rename`, `remove`, `remove-method`,
  * `setup-method` (from the factor list), `revoke-session` (id), `generate-codes`, `copied`, `downloaded` and `enrol`
  * (the banner's button). `renamable` (default `true`) goes to the factor list and hides Rename when `false`;
@@ -79,6 +81,7 @@ const emit = defineEmits<{
   enrol: [];
 }>();
 const text = useShellText();
+const icon = useUiIcons();
 const uid = useId();
 const locale = computed(() => props.locale ?? (document.documentElement.lang || undefined));
 const hasOthers = computed(() => props.sessions.some((session) => session.current !== true));
@@ -116,7 +119,7 @@ function active(session: UiSession): string {
 
     <slot name="before" />
 
-    <UiSettingsCard v-if="showFactors" :title="text.secFactorsTitle":description="text.secFactorsNote" data-testid="sec-factors">
+    <UiSettingsCard v-if="showFactors" :icon="icon('security')" :title="text.secFactorsTitle" :description="text.secFactorsNote" data-testid="sec-factors">
       <slot name="factors">
         <UiCredentialList
           v-if="hasFactors"
@@ -136,7 +139,7 @@ function active(session: UiSession): string {
       </slot>
     </UiSettingsCard>
 
-    <UiSettingsCard v-if="showSessions" :title="text.secSessionsTitle" :description="text.secSessionsNote" data-testid="sec-sessions">
+    <UiSettingsCard v-if="showSessions" :icon="icon('devices')" :title="text.secSessionsTitle" :description="text.secSessionsNote" data-testid="sec-sessions">
       <slot name="sessions">
         <div v-if="sessionsError !== undefined" class="ui-sec__failed" data-testid="sec-sessions-failed">
           <p class="ui-sec__error" role="alert">{{ sessionsError }}</p>
@@ -164,7 +167,7 @@ function active(session: UiSession): string {
       </slot>
     </UiSettingsCard>
 
-    <UiSettingsCard v-if="showRecovery" :title="text.secRecoveryTitle" :description="text.secRecoveryNote" data-testid="sec-recovery">
+    <UiSettingsCard v-if="showRecovery" :icon="icon('key')" :title="text.secRecoveryTitle" :description="text.secRecoveryNote" data-testid="sec-recovery">
       <slot name="recovery">
         <template v-if="recoveryCodes.length > 0">
           <UiRecoveryCodes :codes="recoveryCodes" @copied="emit('copied')" @downloaded="emit('downloaded')" />
