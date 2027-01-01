@@ -2555,6 +2555,112 @@ Accessibility:
 - A missing current password is an error text on its field (aria-invalid).
 - current-password and new-password autocomplete, and the account name in a hidden field, let password managers update the saved password.
 
+## UiEntityFields, UiIconField, UiEntityMark
+
+Name, description, icon and colour of a named thing in one group with a live preview, a searchable icon picker, and the small mark (icon or first letter on the colour) for lists, menus and headings.
+
+### UiEntityFields
+
+Name, description, icon and colour of one entity, with a live preview of its mark. `fields` picks which to show (the values of the others stay as they are); the length limits come from the app's API contract; `errors` holds the server's messages by field. A colour typed wrong shows an error, blocks the form's submit and emits `update:invalid`.
+
+Usage: `<UiEntityFields>` (demo page: [UiEntityFields, UiIconField, UiEntityMark](examples.md#uientityfields-uiiconfield-uientitymark)).
+
+**Why**
+
+Several kinds of entity in an app carry the same name, description, icon and colour, and the form for them was written by hand each time, where a wrong colour could be saved without an error.
+
+Use it inside the app's own form. It saves nothing and holds no rules of the domain.
+
+Requirements (each proved by a test):
+
+- R1: One group with a live preview; each field can be left out and the length limits are props. (`tests/entityFields.test.ts`)
+
+Accessibility: labelled fields, the fieldsets of the icon and colour fields; keyboard: that of each field.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `fields` | `readonly EntityField[]` | (computed) |  |
+| `icons` | `readonly IconOption[]` | (computed) |  |
+| `palette` | `readonly ColorSwatch[]` | (computed) |  |
+| `name-maxlength` | `number \| undefined` |  |  |
+| `description-maxlength` | `number \| undefined` |  |  |
+| `errors` | `Partial<Record<EntityField, string>>` | (computed) |  |
+| `disabled` | `boolean \| undefined` |  |  |
+| `readonly` | `boolean \| undefined` |  |  |
+| `model-value` | `object` |  | yes |
+
+Events: `update:invalid`, `update:modelValue`
+
+### UiIconField
+
+Pick one icon of the app's list, or none (`""`): a search box over a grid of native radio buttons, each with its icon and its name, so the keyboard and screen readers work as in any radio group. The app passes `icons` with names in its language; the other texts come from `uiShellConfigKey`; `label` replaces the legend.
+
+Usage: `<UiIconField>` (demo page: [UiEntityFields, UiIconField, UiEntityMark](examples.md#uientityfields-uiiconfield-uientitymark)).
+
+**Why**
+
+An app that lets a person give a thing an icon had only a list of names in a select; the person cannot see what they choose, and each app would build its own grid with its own keyboard behaviour.
+
+Use it to pick one icon from a short list that the app owns. It draws no icon set of its own.
+
+Requirements (each proved by a test):
+
+- R1: A named radio group with No icon first; each icon is shown and read by its name in the app's language. (`tests/entityFields.test.ts`)
+- R2: Search narrows the grid by name and says how many are left; Enter in it does not submit the form. (`tests/entityFields.test.ts`)
+
+Accessibility: fieldset with legend, native radio buttons; keyboard: one Tab stop for the grid, arrows move and choose.
+
+Rejected alternatives:
+
+- a custom ARIA grid with roving tabindex: native radios already give the keyboard and screen reader behaviour
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `icons` | `readonly IconOption[]` |  | yes |
+| `label` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `disabled` | `boolean \| undefined` |  |  |
+| `readonly` | `boolean \| undefined` |  |  |
+| `model-value` | `string` | `""` |  |
+
+Events: `update:modelValue`
+
+### UiEntityMark
+
+The small mark of an entity in lists, menus and headings: its icon on its colour, else the first letter of `name`. The text on the colour is black or white, whichever reads better, and a ring in the text colour keeps the edge visible in both themes. Decorative by default (the name beside it says which entity it is, so colour never stands alone); `label` makes it an image with that name.
+
+Usage: `<UiEntityMark>` (demo page: [UiEntityFields, UiIconField, UiEntityMark](examples.md#uientityfields-uiiconfield-uientitymark)).
+
+**Why**
+
+Lists, menus and headings show an entity's icon on its colour, and each app had to pick a readable ink and an edge for light and dark themes by itself.
+
+Use it beside a name. It never stands alone as the only way to tell which entity it is.
+
+Requirements (each proved by a test):
+
+- R1: The icon, else the first letter of the name, in black or white by the colour's lightness; decorative unless labelled. (`tests/entityFields.test.ts`)
+
+Accessibility: decorative span, or an image with a name; keyboard: none: it is not interactive.
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `name` | `string` | `""` |  |
+| `path` | `string \| undefined` |  |  |
+| `color` | `string` | `""` |  |
+| `size` | `string` | `"1.5rem"` |  |
+| `label` | `string \| undefined` |  |  |
+
+Keyboard:
+
+- Icons: Tab to the search box, then into the grid (one Tab stop); the arrow keys move and choose; Enter in the search box does not submit the form.
+- The other fields are native inputs and the colour buttons of UiColorField.
+
+Accessibility:
+
+- The icon grid is a radio group named by its legend; each icon is read by its name, "No icon" first; the number of search results is a polite status.
+- The mark is decorative unless it has a label: the name beside it carries the meaning, and its text is black or white by the colour's lightness.
+
 ## UiSignInFlow, UiStepUpHost
 
 The whole sign-in on one page (password or passkey, second step or first enrolment of a second factor, recovery codes) and the step-up dialog an app's request layer waits for. The app passes the calls and the error sentences; nothing is fetched here.
@@ -2912,7 +3018,7 @@ Accessibility: fieldset with legend, toggle buttons with aria-pressed; keyboard:
 | `readonly` | `boolean \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
 
-Events: `update:modelValue`
+Events: `update:invalid`, `update:modelValue`
 
 Keyboard:
 
