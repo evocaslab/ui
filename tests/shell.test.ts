@@ -49,6 +49,12 @@ describe("UiBrand", () => {
     await clean();
   });
 
+  it("gives a plain logo the size of logoSize", async () => {
+    const brand = mountAttached(UiBrand, { props: { name: "Lab App", logoSize: "4.5rem" }, slots: { logo } });
+    expect(brand.find(".ui-brand__logo").attributes("style")).toContain("--ui-brand-logo-size: 4.5rem");
+    await clean();
+  });
+
   it("collapses to the logo while the name and environment stay for assistive tech", async () => {
     const brand = mountAttached(UiBrand, { props: { name: "Lab App", env: "dev", collapsed: true }, slots: { logo } });
     expect(brand.find(".ui-brand__name").classes()).toContain("ui-sr");

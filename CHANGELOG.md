@@ -10,6 +10,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 - `UiSettingsCard` takes an `icon` (an MDI path) for its section heading.
 - In development, `UiTabs` warns once about tabs without an icon, as `UiNav` does for menu entries.
+### Changed
+
+- `UiBrand`: `logoSize` now sizes the logo in every state, not only a wordmark or the busy ring; an `img` or
+  `<picture>` in the `logo` slot fills that square and keeps its ratio. The tagline wraps when there is no room.
+  __Migration:__ if you passed `logo-size` and relied on the idle logo staying 2rem, drop the prop. CSS that only
+  sized the logo or set `picture { display: contents }` can go.
 
 ### Fixed
 
