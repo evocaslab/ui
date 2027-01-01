@@ -13,7 +13,15 @@ const palette = [
   { color: "#3D5A80", name: "Blue" },
   { color: "#FFD54F", name: "Yellow" },
 ];
-const entity = ref<EntityValues>({ name: "Beehives", description: "Bees and their hives.", icon: "star", color: "#FFD54F" });
+const entity = ref<EntityValues>({ name: "Beehives", description: "Bees and their hives.", icon: "star", color: "#FFD54F", tags: ["outdoor"] });
+// An app uploads the file and answers with an id; this page keeps it in memory.
+const pictures = new Map<string, string>();
+const fileUrl = (id: string): string | undefined => pictures.get(id);
+function upload(file: File): void {
+  const id = String(pictures.size + 1);
+  pictures.set(id, URL.createObjectURL(file));
+  entity.value = { ...entity.value, icon: `file:${id}` };
+}
 const invalid = ref(false);
 const saved = ref("");
 const folder = ref("");
@@ -21,7 +29,7 @@ const folder = ref("");
 
 <template>
   <form style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent="saved = JSON.stringify(entity)">
-    <UiEntityFields v-model="entity" :icons="icons" :palette="palette" :name-maxlength="64" :description-maxlength="2000" @update:invalid="invalid = $event" />
+    <UiEntityFields v-model="entity" :icons="icons" :palette="palette" :name-maxlength="64" :description-maxlength="2000" :fields="['name', 'description', 'tags', 'icon', 'color']" :tag-suggestions="['outdoor', 'spring', 'urgent']" tag-create own-picture :file-url="fileUrl" @pick="upload" @update:invalid="invalid = $event" />
     <button type="submit" class="ui-btn">Save</button>
     <p role="status">{{ invalid ? "Fix the colour or emoji before saving." : saved }}</p>
   </form>

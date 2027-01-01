@@ -2,7 +2,7 @@ import { flushPromises } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent, h, ref } from "vue";
 
-import { UiColorField, UiEntityFields, UiEntityMark, UiIconField, UiPageForm } from "../src";
+import { UiColorField, UiEntityFields, UiEntityMark, UiIconField, UiPageForm, UiTagsField } from "../src";
 import type { EntityValues } from "../src";
 import { cleanup, mountAttached, runAxe, settleAxe } from "./helpers";
 
@@ -109,9 +109,80 @@ describe("UiEntityMark", () => {
     expect(letter.attributes("role")).toBe("img");
     expect(mountAttached(UiEntityMark, { props: { icon: "emoji:🐝", name: "bees" } }).text()).toBe("🐝");
     expect(mountAttached(UiEntityMark, { props: { icon: "home", icons } }).find("path").attributes("d")).toBe("M2 2h2");
-    for (const unknown of ["file:7", "static:gone", "emoji:ab"]) {
+    for (const unknown of ["file:7", "file:", "static:gone", "emoji:ab"]) {
       expect(mountAttached(UiEntityMark, { props: { icon: unknown, icons, name: "bees" } }).text()).toBe("B");
     }
+  });
+});
+
+describe("own picture", () => {
+  const fileUrl = (id: string): string => `/files/${id}`;
+
+  it("is offered only when allowed, emits the picked file and passes axe", async () => {
+    expect(mountAttached(UiIconField, { props: { icons } }).text()).not.toContain("Own picture");
+    const w = mountAttached(UiEntityFields, { props: { modelValue: { ...values, icon: "file:7" }, ownPicture: true, fileUrl } });
+    expect(w.find('[role="tab"][aria-selected="true"]').text()).toBe("Own picture");
+    expect(w.findAll("img.ui-mark__picture").map((img) => img.attributes("src"))).toEqual(["/files/7", "/files/7"]);
+    const file = new File(["x"], "hive.png", { type: "image/png" });
+    const input = w.find<HTMLInputElement>('input[type="file"]');
+    Object.defineProperty(input.element, "files", { value: [file], configurable: true });
+    await input.trigger("change");
+    expect(w.emitted("pick")).toEqual([[file]]);
+    expect((await runAxe(document.body)).violations).toEqual([]);
+    await w.findAll("button").find((b) => b.text() === "Remove picture")?.trigger("click");
+    expect(w.emitted("update:modelValue")?.at(-1)).toEqual([{ ...values, icon: "" }]);
+  });
+
+  it("falls back to the letter when the picture fails to load", async () => {
+    const w = mountAttached(UiEntityMark, { props: { icon: "file:7", name: "bees", fileUrl } });
+    await w.find("img").trigger("error");
+    expect(w.text()).toBe("B");
+    await w.setProps({ icon: "file:8" });
+    expect(w.find("img").attributes("src")).toBe("/files/8");
+  });
+});
+
+describe("UiTagsField", () => {
+  const Host = defineComponent((props: { create?: boolean }) => {
+    const tags = ref(["outdoor"]);
+    return () => h(UiTagsField, { modelValue: tags.value, "onUpdate:modelValue": (v: string[]) => (tags.value = v), suggestions: ["outdoor", "spring", "urgent"], create: props.create === true });
+  }, { props: ["create"] });
+  const chips = (root: Element): string[] => [...root.querySelectorAll(".ui-tags__chip > span")].map((chip) => chip.textContent ?? "");
+  const offered = (): string[] => [...document.querySelectorAll('[role="option"]')].map((option) => option.textContent?.trim() ?? "");
+  const type = async (w: ReturnType<typeof mountAttached>, value: string): Promise<void> => {
+    await w.find('input[role="combobox"]').setValue(value);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await flushPromises();
+  };
+
+  it("adds a suggestion with Enter, offers no new tag unless allowed, and passes axe", async () => {
+    const w = mountAttached(Host);
+    await type(w, "zz");
+    expect(offered()).toEqual([]);
+    await type(w, "r");
+    expect(offered()).toEqual(["spring", "urgent"]);
+    expect((await runAxe(document.body)).violations).toEqual([]);
+    await w.find('input[role="combobox"]').trigger("keydown", { key: "Enter" });
+    expect(chips(w.element)).toEqual(["outdoor", "spring"]);
+    expect(w.find<HTMLInputElement>('input[role="combobox"]').element.value).toBe("");
+  });
+
+  it("creates a new tag, and keeps the focus near after a removal", async () => {
+    const w = mountAttached(Host, { props: { create: true } });
+    await type(w, "Outdoor");
+    expect(offered()).toEqual([]);
+    await type(w, " hives ");
+    expect(offered()).toEqual(["Create “hives”"]);
+    await w.find('input[role="combobox"]').trigger("keydown", { key: "Enter" });
+    expect(chips(w.element)).toEqual(["outdoor", "hives"]);
+    const first = w.find<HTMLButtonElement>('button[aria-label="Remove tag outdoor"]');
+    first.element.focus();
+    await first.trigger("click");
+    await flushPromises();
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Remove tag hives");
+    await w.find('button[aria-label="Remove tag hives"]').trigger("click");
+    await flushPromises();
+    expect(document.activeElement).toBe(w.find('input[role="combobox"]').element);
   });
 });
 

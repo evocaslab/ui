@@ -8,12 +8,15 @@ import { useShellText } from "./shell/shellText";
 import UiColorField from "./UiColorField.vue";
 import UiEntityMark from "./UiEntityMark.vue";
 import UiIconField from "./UiIconField.vue";
+import UiTagsField from "./UiTagsField.vue";
 import UiTextField from "./UiTextField.vue";
 
 /**
- * Name, description, icon and colour of one entity, with a live preview of its mark. `fields` picks which to show (the
- * values of the others stay as they are); the length limits come from the app's API contract; `errors` holds the
- * server's messages by field. A colour or emoji typed wrong shows an error, blocks the form's submit and emits `update:invalid`.
+ * Name, description, tags, icon and colour of one entity, with a live preview of its mark. `fields` picks which to show
+ * (the values of the others stay as they are; `tags` only when listed there); the length limits come from the app's API
+ * contract; `errors` holds the server's messages by field. A colour or emoji typed wrong shows an error, blocks the
+ * form's submit and emits `update:invalid`. `ownPicture`, `pick`, `fileUrl`, `pictureBusy` and `pictureMaxSize` work as
+ * on `UiIconField`; `tagSuggestions` and `tagCreate` as on `UiTagsField`.
  */
 const props = withDefaults(
   defineProps<{
@@ -25,6 +28,13 @@ const props = withDefaults(
     errors?: Partial<Record<EntityField, string>>;
     disabled?: boolean | undefined;
     readonly?: boolean | undefined;
+    ownPicture?: boolean;
+    fileUrl?: ((id: string) => string | undefined) | undefined;
+    pictureMaxSize?: number | undefined;
+    pictureBusy?: boolean;
+    tagSuggestions?: readonly string[];
+    tagCreate?: boolean;
+    tagMaxlength?: number | undefined;
   }>(),
   {
     fields: () => ["name", "description", "icon", "color"],
@@ -35,9 +45,13 @@ const props = withDefaults(
     errors: () => ({}),
     disabled: undefined,
     readonly: undefined,
+    fileUrl: undefined,
+    pictureMaxSize: undefined,
+    tagSuggestions: () => [],
+    tagMaxlength: undefined,
   },
 );
-const emit = defineEmits<{ "update:invalid": [invalid: boolean] }>();
+const emit = defineEmits<{ "update:invalid": [invalid: boolean]; pick: [file: File] }>();
 const model = defineModel<EntityValues>({ required: true });
 const text = useShellText();
 
@@ -54,7 +68,7 @@ const state = computed(() => ({
   ...(props.readonly === undefined ? {} : { readonly: props.readonly }),
 }));
 
-function set(field: EntityField, value: string): void {
+function set(field: Exclude<EntityField, "tags">, value: string): void {
   model.value = { ...model.value, [field]: value };
 }
 </script>
@@ -62,7 +76,7 @@ function set(field: EntityField, value: string): void {
 <template>
   <div class="ui-entity">
     <p class="ui-entity__preview">
-      <UiEntityMark :name="model.name" :icon="model.icon" :icons="icons" :color="model.color" size="2.5rem" />
+      <UiEntityMark :name="model.name" :icon="model.icon" :icons="icons" :file-url="fileUrl" :color="model.color" size="2.5rem" />
       <span><span class="ui-field__sr">{{ text.entityPreview }} </span>{{ model.name }}</span>
     </p>
     <UiTextField
@@ -92,7 +106,29 @@ function set(field: EntityField, value: string): void {
       :error="errors.description"
       @update:model-value="set('description', $event)"
     />
-    <UiIconField v-if="fields.includes('icon')" v-bind="state" :model-value="model.icon" :icons="icons" :error="errors.icon" @update:model-value="set('icon', $event)" @update:invalid="report('icon', $event)" />
+    <UiTagsField
+      v-if="fields.includes('tags')"
+      v-bind="{ ...state, ...(tagMaxlength === undefined ? {} : { maxlength: tagMaxlength }) }"
+      :model-value="model.tags ?? []"
+      :suggestions="tagSuggestions"
+      :create="tagCreate"
+      :error="errors.tags"
+      @update:model-value="model = { ...model, tags: $event }"
+    />
+    <UiIconField
+      v-if="fields.includes('icon')"
+      v-bind="state"
+      :model-value="model.icon"
+      :icons="icons"
+      :error="errors.icon"
+      :own-picture="ownPicture"
+      :file-url="fileUrl"
+      :picture-max-size="pictureMaxSize"
+      :picture-busy="pictureBusy"
+      @pick="emit('pick', $event)"
+      @update:model-value="set('icon', $event)"
+      @update:invalid="report('icon', $event)"
+    />
     <UiColorField
       v-if="fields.includes('color')"
       v-bind="state"

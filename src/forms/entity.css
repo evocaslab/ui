@@ -4,6 +4,7 @@
   border: 1px solid var(--ui-field-fg, CanvasText); border-radius: 50%;
   font-size: calc(var(--ui-mark-size, 1.5rem) * 0.55); font-weight: 700; line-height: 1;
 }
+.ui-mark__picture { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 /* Forced colours drop the background, so the letter or icon takes the system ink again. */
 @media (forced-colors: active) {
   .ui-mark { color: CanvasText !important; }
@@ -27,3 +28,14 @@
 
 .ui-entity { display: grid; gap: 1rem; }
 .ui-entity__preview { display: flex; align-items: center; gap: 0.5rem; margin: 0; overflow-wrap: anywhere; }
+
+.ui-picture { display: grid; gap: 0.5rem; margin-top: 0.5rem; }
+.ui-picture__current { display: flex; align-items: center; gap: 0.5rem; margin: 0; }
+
+.ui-tags { display: grid; gap: 0.5rem; }
+.ui-tags__list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.ui-tags__chip {
+  display: inline-flex; align-items: center; gap: 0.25rem; padding-inline-start: 0.75rem; overflow-wrap: anywhere;
+  border: 1px solid currentColor; border-radius: var(--ui-control-radius, 0.5rem);
+}
+.ui-tags__chip button { min-width: 44px; min-height: 44px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; cursor: pointer; }

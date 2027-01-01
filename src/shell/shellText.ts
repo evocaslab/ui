@@ -253,6 +253,15 @@ export interface ShellText {
   entityName: string;
   entityDescription: string;
   entityPreview: string;
+  /** Own picture in `UiIconField` and `UiTagsField`; `{n}` is the tag. */
+  iconTabPicture: string;
+  pictureCurrent: string;
+  pictureRemove: string;
+  tagsLabel: string;
+  tagRemove: string;
+  tagCreate: string;
+  tagAdded: string;
+  tagRemoved: string;
   aboutTitle: string;
   /** `UiAboutPanel`: the replay button, the copy button and the heading of the staff rows. */
   aboutReplay: string;
@@ -672,6 +681,14 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   entityName: "Name",
   entityDescription: "Description",
   entityPreview: "Preview:",
+  iconTabPicture: "Own picture",
+  pictureCurrent: "Current picture",
+  pictureRemove: "Remove picture",
+  tagsLabel: "Tags",
+  tagRemove: "Remove tag {n}",
+  tagCreate: "Create “{n}”",
+  tagAdded: "Added {n}",
+  tagRemoved: "Removed {n}",
   aboutTitle: "About",
   aboutReplay: "Replay the logo animation",
   aboutCopy: "Copy diagnostic info",

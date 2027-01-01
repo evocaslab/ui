@@ -15,6 +15,9 @@ requirements:
   - id: R3
     text: "An emoji can be chosen from tiles or typed; text that is not one emoji blocks the submit."
     test: tests/entityFields.test.ts
+  - id: R4
+    text: "When the app allows it, an own picture file is emitted to the app, and the chosen one is shown and can be removed."
+    test: tests/entityFields.test.ts
 a11y:
   pattern: "fieldset with legend, native radio buttons"
   keyboard: "arrows switch the tabs; one Tab stop for a grid, arrows move and choose"
@@ -27,4 +30,4 @@ alternatives_rejected:
 sources: []
 ---
 
-Use it to pick one icon from a short list that the app owns, or an emoji. It draws no icon set of its own.
+Use it to pick one icon from a short list that the app owns, an emoji or an own picture. It draws no icon set of its own.
