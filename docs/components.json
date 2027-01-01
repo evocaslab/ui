@@ -48,6 +48,8 @@
     "DragMove": "\"up\" | \"down\" | \"first\" | \"last\"",
     "DroppedNotice": "{ view: string; count: number; }",
     "EnrolKind": "\"totp\" | \"passkey\" | \"securityKey\"",
+    "EntityField": "keyof EntityValues",
+    "EntityValues": "{ name: string; description: string; icon: string; color: string; }",
     "EnumCellEdit": "{ kind: \"enum\"; options: readonly FilterOption[]; value?: (row: R) => string; save: (row: R, value: string) => Promise<void>; }",
     "ErrorPageKind": "\"not-found\" | \"offline\" | \"error\" | \"forbidden\"",
     "ExportJob": "{ jobId: string; createdAt: string; query: ListQuery; columns: string[]; status: ExportJobStatus; }",
@@ -64,6 +66,7 @@
     "FilterOptionsLoader": "() => Promise<readonly FilterOption[]>",
     "HelpMedia": "{ description: string; poster: string; src?: string; }",
     "HourCycle": "\"h23\" | \"h12\"",
+    "IconOption": "{ value: string; name: string; path: string; }",
     "ImportCheck": "{ rows: number; errors: readonly ImportRowError[]; }",
     "ImportRowError": "{ row: number; message: string; }",
     "KeyValueStorage": "Pick<Storage, \"getItem\" | \"setItem\">",
@@ -3685,6 +3688,161 @@
       "slots": []
     },
     {
+      "name": "UiEntityFields",
+      "purpose": "Name, description, icon and colour of one entity, with a live preview of its mark. `fields` picks which to show (the values of the others stay as they are); the length limits come from the app's API contract; `errors` holds the server's messages by field. A colour typed wrong shows an error, blocks the form's submit and emits `update:invalid`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "fields",
+          "type": "readonly EntityField[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "icons",
+          "type": "readonly IconOption[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "palette",
+          "type": "readonly ColorSwatch[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "name-maxlength",
+          "type": "number | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "description-maxlength",
+          "type": "number | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "errors",
+          "type": "Partial<Record<EntityField, string>>",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "readonly",
+          "type": "boolean | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "object",
+          "default": "",
+          "required": true
+        }
+      ],
+      "emits": [
+        "update:invalid",
+        "update:modelValue"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiIconField",
+      "purpose": "Pick one icon of the app's list, or none (`\"\"`): a search box over a grid of native radio buttons, each with its icon and its name, so the keyboard and screen readers work as in any radio group. The app passes `icons` with names in its language; the other texts come from `uiShellConfigKey`; `label` replaces the legend.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "icons",
+          "type": "readonly IconOption[]",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "boolean | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "readonly",
+          "type": "boolean | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        }
+      ],
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiEntityMark",
+      "purpose": "The small mark of an entity in lists, menus and headings: its icon on its colour, else the first letter of `name`. The text on the colour is black or white, whichever reads better, and a ring in the text colour keeps the edge visible in both themes. Decorative by default (the name beside it says which entity it is, so colour never stands alone); `label` makes it an image with that name.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "path",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "color",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "size",
+          "type": "string",
+          "default": "\"1.5rem\"",
+          "required": false
+        },
+        {
+          "name": "label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": []
+    },
+    {
       "name": "UiSignInFlow",
       "purpose": "The sign-in page as one flow on one route: the password (or a passkey), then the second step or the first enrolment of a second factor, then the recovery codes, then `done` with the app's session. The calls are `api` (see `SignInApi`); `errorText` turns what a call threw into a sentence and `isExpired` says that the unfinished sign-in is gone, which starts over. The pending token stays in memory, never in the address. The page title, the `v-main` around the flow, the redirect after `done` and the translations stay with the app (`uiShellConfigKey`: `signIn*`, `second*`, `enrol*`, `codes*`). Slot `brand`: a logo above every step.",
       "useInsteadOf": [],
@@ -4162,6 +4320,7 @@
         }
       ],
       "emits": [
+        "update:invalid",
         "update:modelValue"
       ],
       "slots": []
