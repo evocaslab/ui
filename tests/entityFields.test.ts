@@ -106,12 +106,11 @@ describe("an invalid colour", () => {
   });
 
   it("holds back a UiPageForm, and an emptied box means no colour", async () => {
-    const Host = defineComponent(() => () => h(UiPageForm, { title: "Edit" }, { default: () => h(UiColorField, { modelValue: "#3D5A80" }) }));
-    const w = mountAttached(Host);
+    const w = mountAttached(UiPageForm, { props: { title: "Edit" }, slots: { default: () => h(UiColorField, { modelValue: "#3D5A80" }) } });
     await w.find("input.ui-field__input").setValue("#zzz");
     await w.find("form").trigger("submit");
     await flushPromises();
-    expect(w.findComponent(UiPageForm).emitted("submit")).toBeUndefined();
+    expect(w.emitted("submit")).toBeUndefined();
     await w.find("input.ui-field__input").setValue("");
     expect(w.findComponent(UiColorField).emitted("update:modelValue")?.at(-1)).toEqual([""]);
   });
