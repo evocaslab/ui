@@ -12,6 +12,7 @@ const INK = "color: var(--ui-ink, var(--ui-on-surface, CanvasText))";
 const ALLOWED: Record<string, string> = {
   "base.css :where(html, body)": "printed paper is white whatever the theme",
   "forms/calendar.css .ui-calendar__day": "inside the forced-colours rule, where only system colours count",
+  "map/map.css .ui-map__credit": "the credit lies on the map's own picture, not on a page surface",
   "shell/appShell.css .ui-shell__skip": "the skip link stands on any bar, in the system pair",
   "nav/nav.css .ui-nav-footer__chooser": "the menu switcher's chooser has its own change",
 };
