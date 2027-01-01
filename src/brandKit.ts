@@ -19,7 +19,7 @@ export const uiBrandKitKey: InjectionKey<UiBrandKit> = Symbol("uiBrandKit");
  * The mark is `mark.svg`, else `favicon.svg`.
  */
 export function brandKit(files: Readonly<Record<string, unknown>>): UiBrandKit {
-  const byName = new Map(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf("/") + 1), url]));
+  const byName = new Map(Object.entries(files).map(([path, url]) => [path.slice(Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")) + 1), url]));
   const found = (...names: string[]): string | undefined => names.map((name) => byName.get(name)).find((url): url is string => typeof url === "string");
   const kit: UiBrandKit = {};
   const mark = found("mark.svg", "favicon.svg");

@@ -256,7 +256,10 @@ app.provide(uiBrandKitKey, brandKit({ "mark.svg": markUrl }));
 
   createVuetify({ theme: { themes: brandVuetifyThemes(tokens) } });
 
-  // In the root component:
+  // In the root component (`useTheme` is Vuetify's here, not the one of this package):
+  import { watch } from "vue";
+  import { useTheme } from "vuetify";
+
   const theme = useTheme();
   watch(() => theme.global.current.value.dark, (dark) => (document.documentElement.dataset.theme = dark ? "dark" : "light"), { immediate: true });
   ```

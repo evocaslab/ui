@@ -66,6 +66,12 @@
   function niceScale(lo, hi, fixed) {
       let a = lo;
       let b = hi;
+      if (b < a) {
+          if (fixed.lo)
+              b = a;
+          else
+              a = b;
+      }
       if (b - a <= 0) {
           a -= 1;
           b += 1;
