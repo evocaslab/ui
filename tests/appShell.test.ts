@@ -106,6 +106,16 @@ async function chooseMode(wrapper: ReturnType<typeof shell>, mode: string): Prom
   await wrapper.get(`[data-testid=nav-mode-${mode}]`).trigger("click");
 }
 
+describe("UiAppShell landmarks", () => {
+  it("names the menu rail as a region, so its brand and foot are inside a landmark", async () => {
+    const wrapper = shell();
+    expect(wrapper.get(".ui-shell__rail").attributes()).toMatchObject({ role: "region", "aria-label": expect.any(String) });
+    const result = await axe.run(document.body, { runOnly: { type: "rule", values: ["region"] } });
+    const inMenu = result.violations.flatMap((v) => v.nodes).filter((node) => node.html.includes("ui-shell__nav"));
+    expect(inMenu).toEqual([]);
+  });
+});
+
 describe("UiAppShell userPlacement", () => {
   it("keeps the user block in the bar by default", () => {
     const wrapper = shell();
