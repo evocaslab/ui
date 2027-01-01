@@ -8,6 +8,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiPageSettings`: a section takes an `icon` (an MDI path), drawn in the "On this page" list and on its heading.
 - `UiSecurityPanel`: `show-factors` and `show-recovery` leave those cards out (as `show-sessions` does); `before` and
   `after` slots hold the app's own blocks around the cards; `confirm-codes-saved` adds "I saved the codes" under fresh
   recovery codes and emits `codes-saved`.
