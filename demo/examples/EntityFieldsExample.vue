@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { UiEntityFields, UiEntityMark, UiIconField } from "@evocaslab/ui";
+import { UiEntityFields, UiEntityMark, UiIconField, UiTagsField } from "@evocaslab/ui";
 import type { EntityValues } from "@evocaslab/ui";
 
 const icons = [
@@ -25,6 +25,7 @@ function upload(file: File): void {
 const invalid = ref(false);
 const saved = ref("");
 const folder = ref("");
+const labels = ref<string[]>([]);
 </script>
 
 <template>
@@ -39,4 +40,5 @@ const folder = ref("");
     <li><UiEntityMark name="Orchard" /> Orchard</li>
   </ul>
   <UiIconField v-model="folder" :icons="icons" label="Folder icon" />
+  <UiTagsField v-model="labels" label="Folder tags" :suggestions="['archive', 'shared']" create />
 </template>

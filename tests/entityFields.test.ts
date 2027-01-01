@@ -162,8 +162,9 @@ describe("UiTagsField", () => {
     await type(w, "r");
     expect(offered()).toEqual(["spring", "urgent"]);
     expect((await runAxe(document.body)).violations).toEqual([]);
+    await w.find('input[role="combobox"]').trigger("keydown", { key: "ArrowDown" });
     await w.find('input[role="combobox"]').trigger("keydown", { key: "Enter" });
-    expect(chips(w.element)).toEqual(["outdoor", "spring"]);
+    expect(chips(w.element)).toEqual(["outdoor", "urgent"]);
     expect(w.find<HTMLInputElement>('input[role="combobox"]').element.value).toBe("");
   });
 
