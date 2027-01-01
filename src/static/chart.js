@@ -19,9 +19,7 @@
   const DASHES = ["", "6 3", "2 3", "8 3 2 3"];
   const HOUR = 3600000;
   const DAY = 24 * HOUR;
-  const SECOND = 1000;
-  const MINUTE = 60 * SECOND;
-  const TIME_STEPS = [SECOND, 2 * SECOND, 5 * SECOND, 10 * SECOND, 15 * SECOND, 30 * SECOND, MINUTE, 2 * MINUTE, 5 * MINUTE, 10 * MINUTE, 15 * MINUTE, 30 * MINUTE, HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 91 * DAY, 182 * DAY, 365 * DAY];
+  const TIME_STEPS = [...[1000, 60000].flatMap((unit) => [1, 2, 5, 10, 15, 30].map((n) => n * unit)), HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 7 * DAY, 14 * DAY, 30 * DAY, 91 * DAY, 182 * DAY, 365 * DAY];
   function esc(text) {
       if (!/[&<>"]/.test(text))
           return text;
@@ -40,10 +38,7 @@
   function formatTime(ms, withClock, withSeconds = false) {
       const d = new Date(ms);
       const date = `${String(d.getUTCFullYear())}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-      if (!withClock)
-          return date;
-      const clock = `${date} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
-      return withSeconds ? `${clock}:${pad(d.getUTCSeconds())}` : clock;
+      return withClock ? `${date} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}${withSeconds ? `:${pad(d.getUTCSeconds())}` : ""}` : date;
   }
   function niceStep(raw) {
       const exp = 10 ** Math.floor(Math.log10(raw));
@@ -237,7 +232,7 @@
       return fits.length === 0 ? 0 : Math.max(...fits) + LABEL_GAP;
   }
   function buildLayout(m, options) {
-      var _a, _b, _c, _d, _e, _f, _g, _h, _j;
+      var _a, _b, _c, _d, _e, _f, _g;
       const width = (_b = (_a = options.width) !== null && _a !== void 0 ? _a : m.spec.width) !== null && _b !== void 0 ? _b : DEFAULT_WIDTH;
       const height = (_d = (_c = options.height) !== null && _c !== void 0 ? _c : m.spec.height) !== null && _d !== void 0 ? _d : DEFAULT_HEIGHT;
       const legendOn = ((_e = options.legend) !== null && _e !== void 0 ? _e : "svg") === "svg" && m.seriesNames.length > 1;
@@ -251,11 +246,10 @@
       const plotH = Math.max(height - top - bottom, 10);
       const xs = (_f = m.xScale) !== null && _f !== void 0 ? _f : { lo: 0, hi: 1, ticks: [] };
       const clock = xs.hi - xs.lo < 3 * DAY;
-      const seconds = ((_g = xs.ticks[1]) !== null && _g !== void 0 ? _g : Number.POSITIVE_INFINITY) - ((_h = xs.ticks[0]) !== null && _h !== void 0 ? _h : 0) < MINUTE;
       return {
           width,
           height,
-          prefix: (_j = options.idPrefix) !== null && _j !== void 0 ? _j : "ui-chart",
+          prefix: (_g = options.idPrefix) !== null && _g !== void 0 ? _g : "ui-chart",
           left,
           top,
           plotW,
@@ -264,7 +258,7 @@
           legend: lay.items,
           px: (v) => (m.categorical ? left + ((v + 0.5) / Math.max(m.categories.length, 1)) * plotW : left + ((v - xs.lo) / (xs.hi - xs.lo)) * plotW),
           py: (v) => top + plotH - ((v - m.yScale.lo) / (m.yScale.hi - m.yScale.lo)) * plotH,
-          xLabel: (v) => (m.xType === "time" ? formatTime(v, clock, seconds) : formatNumber(v)),
+          xLabel: (v) => (m.xType === "time" ? formatTime(v, clock, xs.hi - xs.lo < 600000) : formatNumber(v)),
       };
   }
   function drawLegend(m, l) {

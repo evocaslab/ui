@@ -141,7 +141,7 @@ async function dragZoom(wrapper: Awaited<ReturnType<typeof chart>>, from: number
 
 describe("chart", () => {
   it.each([
-    ["ten minutes", "2026-11-01T10:10:00Z", /<text [^>]*>2026-11-01 10:0\d<\/text>/u],
+    ["ten minutes", "2026-11-01T10:10:00Z", /<text [^>]*>2026-11-01 10:0[1-9]<\/text>/u],
     ["thirty seconds", "2026-11-01T10:00:30Z", /<text [^>]*>2026-11-01 10:00:\d\d<\/text>/u],
   ])("puts time ticks on a span of %s", (_name, end, label) => {
     const result = renderChart(spec, [
