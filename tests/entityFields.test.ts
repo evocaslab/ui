@@ -1,7 +1,8 @@
+import { flushPromises } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent, h, ref } from "vue";
 
-import { UiColorField, UiEntityFields, UiEntityMark, UiIconField } from "../src";
+import { UiColorField, UiEntityFields, UiEntityMark, UiIconField, UiPageForm } from "../src";
 import type { EntityValues } from "../src";
 import { cleanup, mountAttached, runAxe, settleAxe } from "./helpers";
 
@@ -33,6 +34,13 @@ describe("UiIconField", () => {
     await w.find('input[type="search"]').setValue("zz");
     expect(w.find('[role="status"]').text()).toBe("No icons match");
     expect((await runAxe(document.body)).violations).toEqual([]);
+  });
+
+  it("keeps the choice when readonly", async () => {
+    const w = mountAttached(UiIconField, { props: { icons, modelValue: "star", readonly: true } });
+    await w.find('input[value="home"]').trigger("click");
+    expect(w.find<HTMLInputElement>('input[value="star"]').element.checked).toBe(true);
+    expect(w.emitted("update:modelValue")).toBeUndefined();
   });
 
   it("does not submit the form with Enter in the search box", () => {
@@ -93,5 +101,18 @@ describe("an invalid colour", () => {
     await w.find("form").trigger("submit");
     expect(saves).toBe(1);
     expect(invalid).toEqual([true, false]);
+    await hex.setValue("");
+    expect((hex.element as HTMLInputElement).value).toBe("");
+  });
+
+  it("holds back a UiPageForm, and an emptied box means no colour", async () => {
+    const Host = defineComponent(() => () => h(UiPageForm, { title: "Edit" }, { default: () => h(UiColorField, { modelValue: "#3D5A80" }) }));
+    const w = mountAttached(Host);
+    await w.find("input.ui-field__input").setValue("#zzz");
+    await w.find("form").trigger("submit");
+    await flushPromises();
+    expect(w.findComponent(UiPageForm).emitted("submit")).toBeUndefined();
+    await w.find("input.ui-field__input").setValue("");
+    expect(w.findComponent(UiColorField).emitted("update:modelValue")?.at(-1)).toEqual([""]);
   });
 });

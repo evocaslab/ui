@@ -32,10 +32,9 @@ const status = computed(() => {
   return found.value.length === 0 ? text.iconNoMatches : fmt(text.iconFound, { n: String(found.value.length) });
 });
 
-function pick(value: string, event: Event): void {
-  if (!state.readonly.value) model.value = value;
-  // A readonly group keeps its choice: a radio has no `readonly` of its own.
-  else if (event.target instanceof HTMLInputElement) event.target.checked = false;
+/** A radio has no `readonly`: cancelling its click (arrow keys click too) keeps the choice. */
+function hold(event: Event): void {
+  if (state.readonly.value) event.preventDefault();
 }
 </script>
 
@@ -47,7 +46,7 @@ function pick(value: string, event: Event): void {
     <p class="ui-iconfield__status" role="status">{{ status }}</p>
     <div class="ui-iconfield__grid">
       <label v-for="option in options" :key="option.value" class="ui-iconfield__tile">
-        <input type="radio" class="ui-iconfield__radio" :name="id" :value="option.value" :checked="model === option.value" @change="pick(option.value, $event)" />
+        <input type="radio" class="ui-iconfield__radio" :name="id" :value="option.value" :checked="model === option.value" @click="hold" @change="model = option.value" />
         <UiIcon :path="option.path" size="1.5rem" />
         <span>{{ option.name }}</span>
       </label>

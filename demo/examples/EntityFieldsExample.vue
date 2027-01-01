@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { UiEntityFields, UiEntityMark } from "@evocaslab/ui";
+import { UiEntityFields, UiEntityMark, UiIconField } from "@evocaslab/ui";
 import type { EntityValues } from "@evocaslab/ui";
 
 const icons = [
@@ -16,6 +16,7 @@ const palette = [
 const entity = ref<EntityValues>({ name: "Beehives", description: "Bees and their hives.", icon: "star", color: "#FFD54F" });
 const invalid = ref(false);
 const saved = ref("");
+const folder = ref("");
 </script>
 
 <template>
@@ -28,4 +29,5 @@ const saved = ref("");
     <li><UiEntityMark name="Beehives" :color="entity.color" /> Beehives</li>
     <li><UiEntityMark name="Orchard" /> Orchard</li>
   </ul>
+  <UiIconField v-model="folder" :icons="icons" label="Folder icon" />
 </template>

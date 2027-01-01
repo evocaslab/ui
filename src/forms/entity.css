@@ -22,7 +22,7 @@
 .ui-iconfield__tile:has(:focus-visible) { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-iconfield__tile:has(:disabled) { opacity: 0.5; cursor: default; }
 .ui-iconfield__status { margin: 0.25rem 0 0; }
-.ui-iconfield__error { margin: 0.25rem 0 0; color: var(--ui-field-error, #b3261e); }
+.ui-iconfield__error { margin: 0.25rem 0 0; color: var(--ui-field-error, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); }
 
 .ui-entity { display: grid; gap: 1rem; }
 .ui-entity__preview { display: flex; align-items: center; gap: 0.5rem; margin: 0; overflow-wrap: anywhere; }

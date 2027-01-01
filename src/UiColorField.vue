@@ -46,7 +46,8 @@ function onSubmit(event: Event): void {
   document.getElementById(hexId)?.focus();
 }
 onMounted(() => {
-  form = root.value?.closest("form") ?? null;
+  // `UiPageForm` asks its fields itself and then shows every field's error, so it is left alone.
+  form = root.value?.closest("form:not(.ui-page__form)") ?? null;
   form?.addEventListener("submit", onSubmit, true);
 });
 onBeforeUnmount(() => {
@@ -64,7 +65,8 @@ function pick(color: string): void {
 function onHex(value: string): void {
   if (state.readonly.value) return;
   hex.value = value;
-  const color = normalizeHex(value);
+  // An emptied box means no colour: keeping the old one would save it silently.
+  const color = value.trim() === "" ? "" : normalizeHex(value);
   if (color !== null) model.value = color;
 }
 function onNative(event: Event): void {
