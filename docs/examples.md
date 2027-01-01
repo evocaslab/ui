@@ -43,6 +43,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [Map and point picker](#map-and-point-picker) | From @evocaslab/ui/map (needs the leaflet peer): a themed map base over the app's tiles with its credit, and a picker that sets one point by click or keyboard. | `UiPointPicker`, `UiMap` |
 | [UiFileInput](#uifileinput) | Add files by picker, drag and drop or paste with one set of checks (type, size, count, duplicates), a reason for each refused file, and an optional list with progress, cancel, retry and a preview slot; compact or zone layout, busy and disabled states. | `UiFileInput` |
 | [UiChangePasswordForm](#uichangepasswordform) | Change a password: the current one, the new one with its rules and a repeat, and the result of the app's call. | `UiChangePasswordForm` |
+| [UiEntityFields, UiIconField, UiEntityMark](#uientityfields-uiiconfield-uientitymark) | Name, description, icon and colour of a named thing in one group with a live preview, a searchable icon picker, and the small mark (icon or first letter on the colour) for lists, menus and headings. | `UiEntityFields`, `UiIconField`, `UiEntityMark` |
 | [UiSignInFlow, UiStepUpHost](#uisigninflow-uistepuphost) | The whole sign-in on one page (password or passkey, second step or first enrolment of a second factor, recovery codes) and the step-up dialog an app's request layer waits for. The app passes the calls and the error sentences; nothing is fetched here. | `UiSignInFlow`, `UiTotpEnrol`, `UiPasskeyEnrol`, `UiRecoveryCodesStep`, `UiStepUpHost`, `createStepUp` |
 | [UiDateField, UiTimeField, UiDateTimeField, UiColorField](#uidatefield-uitimefield-uidatetimefield-uicolorfield) | A native date input, time and date-time fields that follow the user's hour cycle (24h by default, AM/PM on request, `native` for the browser's), with the label, hint and error text of the text field, and a colour picker of palette swatches, any colour (native picker and hex) or none. formatTime, formatDate, formatDateTime and parseTime take the same setting. | `UiDateField`, `UiTimeField`, `UiDateTimeField`, `UiColorField`, `formatTime`, `formatDate`, `formatDateTime`, `parseTime` |
 | [DiscardDialog, useUnsavedGuard](#discarddialog-useunsavedguard) | Ask before a dialog form with unsaved edits is closed; also guards tab close and route changes. | `DiscardDialog`, `useUnsavedGuard` |
@@ -2988,6 +2989,61 @@ const errorText = (error: unknown): string => (error instanceof Error ? error.me
 <template>
   <p data-demo-state="password-refused">Enter "wrong" as the current password to see the app's refusal.</p>
   <UiChangePasswordForm style="max-width: 32rem" :change="change" :error-text="errorText" username="ann@example.org" meter />
+</template>
+```
+
+## UiEntityFields, UiIconField, UiEntityMark
+
+Name, description, icon and colour of a named thing in one group with a live preview, a searchable icon picker, and the small mark (icon or first letter on the colour) for lists, menus and headings.
+
+Exports: `UiEntityFields`, `UiIconField`, `UiEntityMark`
+
+Keyboard:
+
+- Icons: Tab to the search box, then into the grid (one Tab stop); the arrow keys move and choose; Enter in the search box does not submit the form.
+- The other fields are native inputs and the colour buttons of UiColorField.
+
+Accessibility:
+
+- The icon grid is a radio group named by its legend; each icon is read by its name, "No icon" first; the number of search results is a polite status.
+- The mark is decorative unless it has a label: the name beside it carries the meaning, and its text is black or white by the colour's lightness.
+
+`demo/examples/EntityFieldsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiEntityFields, UiEntityMark, UiIconField } from "@evocaslab/ui";
+import type { EntityValues } from "@evocaslab/ui";
+
+const icons = [
+  { value: "star", name: "Star", path: "M12 3l2.7 5.6 6.3.9-4.5 4.4 1 6.1-5.5-3-5.5 3 1-6.1L3 9.5l6.3-.9z" },
+  { value: "home", name: "Home", path: "M3 11l9-8 9 8M5 10v10h14V10" },
+  { value: "bell", name: "Bell", path: "M6 17V11a6 6 0 0112 0v6H4h16M10 20h4" },
+];
+const palette = [
+  { color: "#3D5A80", name: "Blue" },
+  { color: "#FFD54F", name: "Yellow" },
+];
+const entity = ref<EntityValues>({ name: "Beehives", description: "Bees and their hives.", icon: "star", color: "#FFD54F" });
+const invalid = ref(false);
+const saved = ref("");
+const folder = ref("");
+</script>
+
+<template>
+  <form style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent="saved = JSON.stringify(entity)">
+    <UiEntityFields v-model="entity" :icons="icons" :palette="palette" :name-maxlength="64" :description-maxlength="2000" @update:invalid="invalid = $event" />
+    <button type="submit" class="ui-btn">Save</button>
+    <p role="status">{{ invalid ? "Fix the colour or emoji before saving." : saved }}</p>
+  </form>
+  <ul style="display: flex; gap: 1rem; list-style: none; padding: 0">
+    <li><UiEntityMark name="Beehives" :color="entity.color" /> Beehives</li>
+    <li><UiEntityMark name="Garden" icon="emoji:🌱" /> Garden</li>
+    <li><UiEntityMark name="Orchard" /> Orchard</li>
+  </ul>
+  <UiIconField v-model="folder" :icons="icons" label="Folder icon" />
 </template>
 ```
 

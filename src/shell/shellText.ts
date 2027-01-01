@@ -240,6 +240,19 @@ export interface ShellText {
   colorHex: string;
   colorNone: string;
   colorInvalid: string;
+  /** `UiIconField` and `UiEntityFields`; `{n}` is the number of icons found. */
+  iconLabel: string;
+  iconTabPresets: string;
+  iconTabEmoji: string;
+  emojiCustom: string;
+  emojiInvalid: string;
+  iconSearch: string;
+  iconNone: string;
+  iconNoMatches: string;
+  iconFound: string;
+  entityName: string;
+  entityDescription: string;
+  entityPreview: string;
   aboutTitle: string;
   /** `UiAboutPanel`: the replay button, the copy button and the heading of the staff rows. */
   aboutReplay: string;
@@ -647,6 +660,18 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   colorHex: "Hex code, like #3D5A80",
   colorNone: "No colour",
   colorInvalid: "Enter a colour like #3D5A80.",
+  iconLabel: "Icon",
+  iconTabPresets: "Icons",
+  iconTabEmoji: "Emoji",
+  emojiCustom: "Another emoji",
+  emojiInvalid: "Enter one emoji.",
+  iconSearch: "Search icons",
+  iconNone: "No icon",
+  iconNoMatches: "No icons match",
+  iconFound: "Icons found: {n}",
+  entityName: "Name",
+  entityDescription: "Description",
+  entityPreview: "Preview:",
   aboutTitle: "About",
   aboutReplay: "Replay the logo animation",
   aboutCopy: "Copy diagnostic info",

@@ -6,6 +6,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `UiEntityFields`: name, description, icon and colour of an entity in one group with a live preview.
+  `UiIconField`: an app's icons (searchable) or an emoji, or no icon; stores `static:<name>` or `emoji:<emoji>`.
+  `UiEntityMark`: the icon, emoji or first letter on the colour.
+
 ### Changed
 
 - Licence: code is now `MIT OR Apache-2.0` (at your option; `LICENSE-MIT`, `LICENSE-APACHE`), the copyright holder is
@@ -14,6 +20,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiColorField`: a hex code typed wrong now blocks the form's submit (it showed an error but a save stored the old
+  colour) and emits `update:invalid`.
 - `UiDiagram` and `ui-diagram`: an atlas C4 trunk with several targets (`data-to="b c"`) now lights them in the path
   highlight, counts them in the steps and follows them with the arrow keys.
 
