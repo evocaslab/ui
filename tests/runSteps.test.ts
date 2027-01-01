@@ -73,9 +73,78 @@ describe("UiRunSteps", () => {
     expect(wrapper.find(".ui-run-steps__confirm").exists()).toBe(false);
   });
 
+  it("moves the focus from a dropped question to its step, and leaves focus elsewhere alone", async () => {
+    const failed: RunStep = { id: "c", name: "Send", state: "failed", retry: true };
+    const wrapper = mount([{ id: "a", name: "Fetch", state: "done" }, failed]);
+    await wrapper.get(".ui-run-steps__retry").trigger("click");
+    await flushPromises();
+    expect(document.activeElement?.textContent.trim()).toBe("Retry now");
+    await setProps(wrapper, { steps: [{ id: "a", name: "Fetch", state: "done" }, { ...failed, state: "running" }] });
+    await flushPromises();
+    expect(document.activeElement).toBe(wrapper.findAll("li")[1]?.element);
+
+    await setProps(wrapper, { steps: [{ id: "a", name: "Fetch", state: "done" }, failed] });
+    await wrapper.get(".ui-run-steps__retry").trigger("click");
+    await flushPromises();
+    const outside = document.createElement("button");
+    document.body.append(outside);
+    outside.focus();
+    await setProps(wrapper, { steps: [{ id: "a", name: "Fetch", state: "done" }, { ...failed, state: "running" }] });
+    await flushPromises();
+    expect(document.activeElement).toBe(outside);
+  });
+
+  it("drops the question when the step loses retry, so it does not come back open", async () => {
+    const failed: RunStep = { id: "c", name: "Send", state: "failed", retry: true };
+    const wrapper = mount([failed]);
+    await wrapper.get(".ui-run-steps__retry").trigger("click");
+    await flushPromises();
+    await setProps(wrapper, { steps: [{ ...failed, retry: false }] });
+    expect(wrapper.find("button").exists()).toBe(false);
+    await setProps(wrapper, { steps: [failed] });
+    expect(wrapper.find(".ui-run-steps__confirm").exists()).toBe(false);
+    expect(wrapper.find(".ui-run-steps__retry").exists()).toBe(true);
+  });
+
+  it("draws a state string it does not know as unknown", () => {
+    const wrapper = mountAttached(UiRunSteps, { props: { steps: [{ id: "x", name: "Paused", state: "paused" }], locale: "en" } });
+    const item = wrapper.get("li");
+    expect(item.get(".ui-run-steps__state").text()).toBe("Unknown");
+    expect(item.classes()).toContain("ui-run-steps__item--unknown");
+  });
+
+  it("offers Retry only on a failed step", () => {
+    const wrapper = mount([
+      { id: "a", name: "Fetch", state: "done", retry: true },
+      { id: "b", name: "Build", state: "running", retry: true },
+    ]);
+    expect(wrapper.find("button").exists()).toBe(false);
+  });
+
+  it("marks the running step as the current one", async () => {
+    const wrapper = mount([
+      { id: "a", name: "Fetch", state: "done" },
+      { id: "b", name: "Build", state: "running", seconds: 3 },
+      { id: "c", name: "Send", state: "waiting" },
+    ]);
+    const items = wrapper.findAll("li");
+    expect(items.map((item) => item.attributes("aria-current"))).toEqual([undefined, "step", undefined]);
+    expect(items[1]?.get(".ui-run-steps__state").text()).toBe("Running");
+    expect(items[1]?.text()).toContain("3 sec");
+    expect((await runAxe(wrapper.element)).violations).toEqual([]);
+  });
+
   it("formats durations and times, and leaves out what it cannot read", () => {
     expect([0.5, 125, 3780, -1, undefined].map((seconds) => stepDuration(seconds, "en"))).toEqual(["0.5 sec", "2 min 5 sec", "1 hr 3 min", "", ""]);
     expect(stepTime("2026-03-02T09:00:00", "en")?.iso).toBe("2026-03-02T09:00:00.000Z");
     expect(stepTime("soon", "en")).toBeUndefined();
+  });
+
+  it("rounds a duration as it is shown before it picks seconds or minutes", () => {
+    expect([59.94, 59.97].map((seconds) => stepDuration(seconds, "en"))).toEqual(["59.9 sec", "1 min 0 sec"]);
+  });
+
+  it("shows a day-only time as that day, without a clock time", () => {
+    expect(stepTime("2026-03-02", "en")).toEqual({ iso: "2026-03-02", text: "Mar 2, 2026" });
   });
 });

@@ -13,7 +13,8 @@ import type { RunStep, RunStepState, RunStepsLabels } from "./runSteps";
  * state as a word and an icon, and what is known about it in place (duration, time, branch, input, output, cause). A
  * failed step with `retry` gets a Retry button that first says which finished steps will not run again; `retry` is
  * emitted only after that is confirmed, and the app then changes the states. Nothing animates and nothing is announced:
- * pair it with a status line when a run is watched live. For a graph of boxes and arrows use `UiDiagram`.
+ * pair it with a status line when a run is watched live. Step ids must be unique within the list: they key the rows
+ * and name the step in `retry`. For a graph of boxes and arrows use `UiDiagram`.
  */
 const props = defineProps<{
   steps: readonly RunStep[];
@@ -50,12 +51,20 @@ const rows = computed(() =>
 
 const baseId = useId();
 const asking = ref<string | null>(null);
+const list = ref<HTMLOListElement | null>(null);
 
-// A step that left "failed" takes its question with it, so a later failure starts at Retry again.
+// A step that left "failed" (or lost `retry`) takes its question with it, so a later failure starts at Retry again.
+// Focus inside the question goes to the step's row instead of falling to the page; focus elsewhere stays.
 watch(
-  () => props.steps.some((step) => step.id === asking.value && step.state === "failed"),
-  (failed) => {
-    if (!failed) asking.value = null;
+  () => props.steps.some((step) => step.id === asking.value && step.state === "failed" && step.retry === true),
+  async (open) => {
+    if (open || asking.value === null) return;
+    const question = list.value?.querySelector<HTMLElement>(".ui-run-steps__ask");
+    const item = question?.closest<HTMLElement>(".ui-run-steps__item");
+    const hadFocus = question?.contains(document.activeElement) === true;
+    asking.value = null;
+    await nextTick();
+    if (hadFocus && item?.isConnected === true) item.focus();
   },
 );
 
@@ -81,7 +90,7 @@ function confirm(event: Event, id: string): void {
 </script>
 
 <template>
-  <ol class="ui-run-steps" :aria-label="text.region">
+  <ol ref="list" class="ui-run-steps" :aria-label="text.region">
     <li
       v-for="(row, index) in rows"
       :key="row.step.id"

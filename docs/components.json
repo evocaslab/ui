@@ -6198,7 +6198,7 @@
     },
     {
       "name": "UiRunSteps",
-      "purpose": "The steps of a run, top to bottom: what ran, what runs, what failed and what is next. Each step shows its name, its state as a word and an icon, and what is known about it in place (duration, time, branch, input, output, cause). A failed step with `retry` gets a Retry button that first says which finished steps will not run again; `retry` is emitted only after that is confirmed, and the app then changes the states. Nothing animates and nothing is announced: pair it with a status line when a run is watched live. For a graph of boxes and arrows use `UiDiagram`.",
+      "purpose": "The steps of a run, top to bottom: what ran, what runs, what failed and what is next. Each step shows its name, its state as a word and an icon, and what is known about it in place (duration, time, branch, input, output, cause). A failed step with `retry` gets a Retry button that first says which finished steps will not run again; `retry` is emitted only after that is confirmed, and the app then changes the states. Nothing animates and nothing is announced: pair it with a status line when a run is watched live. Step ids must be unique within the list: they key the rows and name the step in `retry`. For a graph of boxes and arrows use `UiDiagram`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
