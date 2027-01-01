@@ -190,3 +190,13 @@ describe("a fixed end beyond all the data", () => {
     expect(renderChart(spec, [{ x: 1, y: 1 }]).svg).not.toContain("NaN");
   });
 });
+
+describe("a time axis whose min is past the data", () => {
+  it("still has ticks", () => {
+    const spec: ChartSpec = { kind: "line", title: "T", x: { field: "at", label: "At", type: "time", min: Date.parse("2026-12-01") }, y: { field: "y", label: "Y" } };
+    const result = renderChart(spec, [{ at: "2026-11-01", y: 1 }]);
+    const [lo, hi] = result.xShown ?? [0, 0];
+    expect(lo).toBeLessThan(hi);
+    expect(result.svg).toMatch(/>2026-1[12]-\d\d[ <]/);
+  });
+});

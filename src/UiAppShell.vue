@@ -306,7 +306,8 @@ async function onMenuButton(): Promise<void> {
 function onKey(event: KeyboardEvent): void {
   if (event.key === "Escape" && open.value) {
     event.stopPropagation();
-    closeDrawer();
+    // A hidden menu opened by hover never took the focus, so it does not move it.
+    closeDrawer(!hiddenWide.value || panel.value?.contains(document.activeElement) === true);
   }
 }
 // A move to another page and a wider window close the drawer (without taking the focus from the new page).
@@ -326,9 +327,13 @@ watch(
     if (value !== undefined) prefs.set({ mode: normalizeMode(value) });
   },
 );
-watch(drawer, (isDrawer) => {
-  if (!isDrawer) open.value = false;
-});
+// A drawer that is gone (a wider window, or `bare`, which draws no menu) must not stay open: the page would stay inert.
+watch(
+  () => drawer.value && !props.bare,
+  (shows) => {
+    if (!shows) closeDrawer(false);
+  },
+);
 
 function focusMain(): void {
   main.value?.focus({ preventScroll: true });

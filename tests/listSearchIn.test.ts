@@ -148,3 +148,15 @@ describe("debounced search", () => {
     expect(box.element.value).toBe("");
   });
 });
+
+describe("search scope and selection", () => {
+  it("another search field clears the selection", async () => {
+    const { list } = await setup("/?q=a");
+    list.selection.toggle("1");
+    await flushPromises();
+    expect(list.selection.any.value).toBe(true);
+    list.query.qIn = "email";
+    await flushPromises();
+    expect(list.selection.any.value).toBe(false);
+  });
+});

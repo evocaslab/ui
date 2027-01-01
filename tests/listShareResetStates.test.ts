@@ -387,3 +387,16 @@ describe("auto-refresh", () => {
     expect(list.paused.value).toBe(false);
   });
 });
+
+describe("deleting the active view", () => {
+  it("drops it as the active view and from the share link", async () => {
+    const { list } = await setup();
+    list.views.save("Gone", list.query);
+    await flushPromises();
+    expect(list.activeView.value).toBe("Gone");
+    list.views.remove("Gone");
+    await flushPromises();
+    expect(list.activeView.value).toBeNull();
+    expect(new URL(list.shareUrl()).searchParams.has("sv")).toBe(false);
+  });
+});

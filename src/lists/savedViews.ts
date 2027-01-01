@@ -212,8 +212,8 @@ function filtersPart(query: Omit<ListQuery, "page">): Omit<ListQuery, "page"> {
  * Runs the store's writes. A synchronous store is called directly, as before (a throw reaches the caller); once a
  * write returned a promise, later writes wait for the earlier ones, so they land in order, and failures go to `error`.
  */
-function writer(error: Ref<unknown>): (kind: WriteKind, call: () => MaybePromise<unknown>, refused?: () => void) => void {
-  let chain: Promise<void> | null = null;
+function writer(error: Ref<unknown>): (kind: WriteKind, call: () => MaybePromise<unknown>, refused?: () => MaybePromise<void>) => void {
+  let chain: Promise<unknown> | null = null;
   // Each kind keeps its own failure: a good default write says nothing about a failed save of the list.
   const failures = new Map<WriteKind, unknown>();
   return (kind, call, refused) => {
@@ -221,14 +221,18 @@ function writer(error: Ref<unknown>): (kind: WriteKind, call: () => MaybePromise
       failures.delete(kind);
       error.value = [...failures.values()].at(-1) ?? null;
     };
-    const failed = (reason: unknown): void => {
+    // The chain waits for what `refused` does, so the next write sees its result.
+    const failed = (reason: unknown): MaybePromise<void> => {
       failures.delete(kind);
       failures.set(kind, reason);
       error.value = reason;
-      refused?.();
+      return refused?.();
     };
     if (chain !== null) {
-      chain = chain.then(call).then(done, failed);
+      // A dropped write says nothing about the store: the earlier failure stays.
+      chain = chain.then(call).then((result) => {
+        if (result !== DROPPED) done();
+      }, failed);
       return;
     }
     const result = call();
@@ -237,6 +241,9 @@ function writer(error: Ref<unknown>): (kind: WriteKind, call: () => MaybePromise
 }
 
 type WriteKind = "views" | "default";
+
+/** What a queued write answers when it was not sent. */
+const DROPPED = Symbol("dropped");
 
 /** `next` over `old` under the same name: the sharing stays. */
 function keepScope(old: SavedView | undefined, next: SavedView): SavedView {
@@ -289,19 +296,33 @@ interface Persist {
   persistDefault: (name: string | null) => void;
 }
 
+/** What the writes know of the store's list. */
+interface StoreSeen {
+  /** The version the store's last write returned; passed back on the next write, dropped by a re-read. */
+  version: string | undefined;
+  /** Counts the re-reads: a write queued from a list that a re-read has replaced is not sent over the store. */
+  generation: number;
+}
+
+/** After a refused write: the store's list replaces the one in memory. */
+async function reread(read: () => MaybePromise<SavedView[]>, state: ViewsState, seen: StoreSeen): Promise<void> {
+  try {
+    const list = await read();
+    if (!Array.isArray(list)) return;
+    state.views.value = list;
+    seen.version = undefined;
+    seen.generation += 1;
+  } catch {
+    // The old version stays, so a stale write is refused again and reads again.
+  }
+}
+
 /** Writes to the store: at once when it has read, after the read while it reads, never after a failed read. */
 function persister(id: string, store: SavedViewsStore, state: ViewsState): Persist {
   const write = writer(state.error);
-  // The version the store's last write returned; passed back on the next write, dropped when a write is refused.
-  let version: string | undefined;
+  const seen: StoreSeen = { version: undefined, generation: 0 };
   const keep = (result: StoreWriteResult): void => {
-    version = versionOf(result) ?? version;
-  };
-  const reread = (): void => {
-    version = undefined;
-    void Promise.resolve(store.read(id)).then((list) => {
-      if (Array.isArray(list)) state.views.value = list;
-    }, () => undefined);
+    seen.version = versionOf(result) ?? seen.version;
   };
   return {
     persist() {
@@ -311,20 +332,20 @@ function persister(id: string, store: SavedViewsStore, state: ViewsState): Persi
         return;
       }
       const snapshot = state.views.value;
+      const queuedAt = seen.generation;
       let sent: string | undefined;
       write(
         "views",
         () => {
-          sent = version;
-          const result = store.write(id, snapshot, version);
+          if (queuedAt !== seen.generation) return DROPPED;
+          sent = seen.version;
+          const result = store.write(id, snapshot, sent);
           if (isPromiseLike(result)) return Promise.resolve(result).then(keep);
           keep(result);
           return result;
         },
-        () => {
-          // Only a refused versioned write re-reads; without versions the views stay in memory, as before.
-          if (sent !== undefined) reread();
-        },
+        // Only a refused versioned write re-reads; without versions the views stay in memory, as before.
+        () => (sent === undefined ? undefined : reread(() => store.read(id), state, seen)),
       );
     },
     persistDefault(name) {
