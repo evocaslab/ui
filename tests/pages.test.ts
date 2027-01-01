@@ -422,4 +422,17 @@ describe("UiPageSettings", () => {
     expect(page.find("section").exists()).toBe(false);
     expect(page.find(".ui-page__sections").exists()).toBe(false);
   });
+
+  it("draws a section's icon in the list and on its heading, hidden from screen readers", async () => {
+    const withIcon = [{ id: "profile", label: "Profile", icon: "M1 1h2v2z" }, sections[1]];
+    const page = mountAttached(UiPageSettings, { props: { title: "Settings", status: "ready", sections: withIcon }, slots });
+    for (const selector of [".ui-page__sections a", ".ui-page__section-title"]) {
+      const [marked, plain] = page.findAll(selector);
+      expect(marked?.get("svg").attributes("aria-hidden")).toBe("true");
+      expect(marked?.get("path").attributes("d")).toBe("M1 1h2v2z");
+      expect(marked?.text()).toBe("Profile");
+      expect(plain?.find("svg").exists()).toBe(false);
+    }
+    expect(await clean()).toEqual([]);
+  });
 });

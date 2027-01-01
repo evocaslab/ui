@@ -2,7 +2,7 @@ import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { h, nextTick } from "vue";
 
-import { UiSecurityPanel } from "../src";
+import { UI_ICONS, uiIconsKey, UiSecurityPanel } from "../src";
 import SecurityPanelExample from "../demo/examples/SecurityPanelExample.vue";
 import { axeOptions, cleanup, mountAttached } from "./helpers";
 
@@ -30,6 +30,13 @@ describe("UiSecurityPanel", () => {
     expect(panel.find(".ui-creds").exists()).toBe(true);
     expect(panel.findAll("[data-testid=session-row]")).toHaveLength(2);
     expect(panel.findAll(".ui-codes__code")).toHaveLength(2);
+  });
+
+  it("puts an icon on every card heading, which an app can swap or hide", () => {
+    const paths = (panel: ReturnType<typeof mountAttached>) => panel.findAll(".ui-settings-card__title").map((title) => title.find("path").exists() && title.find("path").attributes("d"));
+    expect(paths(mountAttached(UiSecurityPanel, { props: full }))).toEqual([UI_ICONS.security, UI_ICONS.devices, UI_ICONS.key]);
+    const custom = mountAttached(UiSecurityPanel, { props: full, global: { provide: { [uiIconsKey as symbol]: { key: "M0 0h1", devices: "" } } } });
+    expect(paths(custom)).toEqual([UI_ICONS.security, false, "M0 0h1"]);
   });
 
   it("leaves the sessions card out with show-sessions false, and Rename out with renamable false", () => {

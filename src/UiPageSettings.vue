@@ -8,7 +8,8 @@ import { usePageText } from "./pages/pageText";
 /**
  * A settings page: `UiPageHeader`, an "On this page" list of `sections` (anchor links that scroll to and focus the
  * section) and each section in a `<section>` labelled by its heading. Fill section `id` through the slot
- * `section-<id>`; a section may carry a `description`. Layout and states only. One saving rule per page: build the
+ * `section-<id>`; a section may carry a `description` and an `icon` (an MDI path, drawn in the list and on the heading,
+ * hidden from screen readers). Layout and states only. One saving rule per page: build the
  * sections from `UiSettingsCard` (autosave on change with a visible "Saved", or one explicit Save for a secret); for a
  * long form that saves as a whole set `dirty` instead, which shows an "Unsaved changes" bar with Save and Discard
  * (events `save`, `discard`). The cards of a section sit in two columns above 1000 px; the section list wraps long
@@ -44,7 +45,7 @@ function go(event: MouseEvent, id: string): void {
     <div class="ui-page__settings">
       <nav class="ui-page__sections" :aria-label="text.sections">
         <ul>
-          <li v-for="section in sections" :key="section.id"><a :href="`#${base}-${section.id}`" @click="go($event, section.id)">{{ section.label }}</a></li>
+          <li v-for="section in sections" :key="section.id"><a :href="`#${base}-${section.id}`" @click="go($event, section.id)"><svg v-if="section.icon" class="ui-page__section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="section.icon" fill="currentColor" /></svg>{{ section.label }}</a></li>
         </ul>
       </nav>
       <div>
@@ -56,7 +57,9 @@ function go(event: MouseEvent, id: string): void {
           tabindex="-1"
           :aria-labelledby="`${base}-${section.id}-h`"
         >
-          <h2 :id="`${base}-${section.id}-h`" class="ui-page__section-title">{{ section.label }}</h2>
+          <h2 :id="`${base}-${section.id}-h`" class="ui-page__section-title">
+            <svg v-if="section.icon" class="ui-page__section-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="section.icon" fill="currentColor" /></svg>{{ section.label }}
+          </h2>
           <p v-if="section.description !== undefined" class="ui-page__section-note">{{ section.description }}</p>
           <div class="ui-page__cards"><slot :name="`section-${section.id}`" /></div>
         </section>
