@@ -93,16 +93,14 @@ describe("shell", () => {
     expect(wrapper.find(".ui-shell__rail-foot .ui-usermenu").exists()).toBe(false);
   });
 
-  it("drops a pending hover widening when hover mode ends", async () => {
+  it("drops a pending hover widening when the page changes", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    const menu = ref("hover");
-    const wrapper = shell(() => ({ menu: menu.value }));
+    const path = ref("/a");
+    const wrapper = shell(() => ({ menu: "hover", path: path.value }));
     wrapper.get(".ui-shell__rail").element.dispatchEvent(Object.assign(new Event("pointerenter"), { pointerType: "mouse" }));
-    menu.value = "full";
+    path.value = "/b";
     await nextTick();
     await vi.advanceTimersByTimeAsync(REVEAL_DELAYS.open);
-    menu.value = "hover";
-    await nextTick();
     expect(wrapper.get(".ui-shell").classes()).not.toContain("ui-shell--peek");
   });
 
@@ -143,8 +141,8 @@ async function dragZoom(wrapper: Awaited<ReturnType<typeof chart>>, from: number
 
 describe("chart", () => {
   it.each([
-    ["ten minutes", "2026-11-01T10:10:00Z", /2026-11-01 10:0\d</u],
-    ["thirty seconds", "2026-11-01T10:00:30Z", /2026-11-01 10:00:\d\d</u],
+    ["ten minutes", "2026-11-01T10:10:00Z", /<text [^>]*>2026-11-01 10:0\d<\/text>/u],
+    ["thirty seconds", "2026-11-01T10:00:30Z", /<text [^>]*>2026-11-01 10:00:\d\d<\/text>/u],
   ])("puts time ticks on a span of %s", (_name, end, label) => {
     const result = renderChart(spec, [
       { at: "2026-11-01T10:00:00Z", queue: "a", jobs: 1 },
