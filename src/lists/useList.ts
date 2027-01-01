@@ -459,12 +459,12 @@ function clampPage<R>(source: ListSource<R>, query: ListQuery, paging: { pageSiz
 function resetOnQueryChange(query: ListQuery, selection: ListSelection, focusIndex: Ref<number>): void {
   // "All matching" and exclusions mean nothing for another search or filter set.
   watch(
-    () => [query.q, query.filters, query.exclude],
+    () => [query.q, query.qIn, query.filters, query.exclude],
     () => selection.clear(),
   );
   // A new page or result set starts without a stale keyboard position.
   watch(
-    () => [query.page, query.q, query.filters, query.exclude, query.sort, query.then],
+    () => [query.page, query.q, query.qIn, query.filters, query.exclude, query.sort, query.then],
     () => {
       focusIndex.value = -1;
     },
@@ -520,7 +520,7 @@ function keydownHandler<R>(context: KeydownContext<R>): (event: KeyboardEvent) =
   function run(action: ListKeyAction, event: KeyboardEvent): boolean {
     const row = rows.value[focusIndex.value];
     if (action === "next" || action === "previous") move(action === "next" ? 1 : -1);
-    else if (action === "toggle" && row !== undefined) selection.toggle(definition.rowId(row));
+    else if (action === "toggle" && row !== undefined && hasSelection(definition)) selection.toggle(definition.rowId(row));
     else if (action === "open" && row !== undefined) options.onOpen?.(row);
     else if (action === "search") (options.onSearch ?? (() => focusSearchBox(definition.id)))();
     else if (action === "help") helpOpen.value = true;

@@ -138,7 +138,11 @@ export function createJobPoller(adapter: ExportAdapter, onStatus: (jobId: string
       watcher.waiting = true;
       return;
     }
-    onStatus(jobId, await adapter.status(jobId));
+    try {
+      onStatus(jobId, await adapter.status(jobId));
+    } catch {
+      // A failed poll is tried again on the next delay.
+    }
     if (watchers.get(jobId) === watcher) schedule(jobId, watcher);
   }
   function stop(jobId: string): void {

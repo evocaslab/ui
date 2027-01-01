@@ -408,6 +408,8 @@ const asCards = computed(() => view.value === "cards" || view.value === "map" ||
 const activeId = ref<string | null>(null);
 const hoveredId = ref<string | null>(null);
 const pane = ref<"list" | "side">("list");
+// Without rows the side is not drawn, so the list pane (with the state and its message) is the one shown.
+const shownPane = computed(() => (showRows.value ? pane.value : "list"));
 const select = (rowId: string | null): void => {
   activeId.value = rowId;
 };
@@ -479,7 +481,7 @@ function onSelect(row: R, event: MouseEvent): void {
     ref="root"
     :class="['ui-list', { 'ui-list--split': split, 'ui-list--map': isMap }]"
     :data-layout="view"
-    :data-pane="pane === 'side' ? side : 'list'"
+    :data-pane="shownPane === 'side' ? side : 'list'"
     :data-density="list.prefs.density"
     :data-card-size="list.prefs.cardSize"
     :data-row-height="rowHeight"
@@ -489,8 +491,8 @@ function onSelect(row: R, event: MouseEvent): void {
     @keydown="onKeydown"
   >
     <div v-if="split" class="ui-list__panetabs" role="group" :aria-label="text.layout">
-      <button type="button" class="ui-list__btn" :aria-pressed="pane === 'list'" @click="pane = 'list'">{{ text.paneList }}</button>
-      <button type="button" class="ui-list__btn" :aria-pressed="pane === 'side'" @click="pane = 'side'">{{ sideLabel }}</button>
+      <button type="button" class="ui-list__btn" :aria-pressed="shownPane === 'list'" @click="pane = 'list'">{{ text.paneList }}</button>
+      <button type="button" class="ui-list__btn" :aria-pressed="shownPane === 'side'" @click="pane = 'side'">{{ sideLabel }}</button>
     </div>
     <div class="ui-list__pane">
     <UiListState
