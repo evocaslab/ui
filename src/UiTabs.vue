@@ -66,6 +66,17 @@ function keepActiveVisible(): void {
   else if (tab.right > box.right) container.scrollLeft += tab.right - box.right;
 }
 
+// Advisory, as `UiNav` does for the menu: a tab without an icon is easy to forget and hard to see in review.
+if (import.meta.env.DEV) {
+  watch(
+    () => props.tabs.filter((tab) => !tab.icon).map((tab) => tab.id).join(", "),
+    (missing) => {
+      if (missing !== "") console.warn(`[ui] tabs without an icon: ${missing} (give each an MDI path as \`icon\`)`);
+    },
+    { immediate: true },
+  );
+}
+
 onMounted(keepActiveVisible);
 watch(model, () => {
   void nextTick(keepActiveVisible);
