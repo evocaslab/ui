@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `UiIcon`: one outline icon of an app's own path set, by `path` or by a `name` of the set provided with
+  `uiIconSetKey`; `size`, `stroke`, and `label` when the icon alone carries the meaning.
+
 ### Changed
 
 - `UiBrand`: `logoSize` now sizes the logo in every state, not only a wordmark or the busy ring; an `img` or
