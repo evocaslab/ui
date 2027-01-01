@@ -42,6 +42,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `<ui-about>` (static): a click in the dialog's own padding no longer closes it; only the backdrop does.
 - `UiComboboxField`: leaving the emptied field shows the rule's message also with `validate-on="blur"`; a choice that
   was cleared is no longer brought back by typing its title when the search stops offering it; a form reset drops the
   typed text and closes the list also when nothing was chosen.

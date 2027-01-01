@@ -159,6 +159,7 @@ describe("UiAppShell wide", () => {
   it("is controlled when collapsed is given, and emits the change", async () => {
     const wrapper = shell({ collapsed: false });
     await chooseMode(wrapper, "compact");
+    expect(wrapper.findComponent(UiAppShell).emitted("update:collapsed")).toEqual([[true]]);
     expect(wrapper.get(".ui-shell").classes()).not.toContain("ui-shell--collapsed");
   });
 
