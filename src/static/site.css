@@ -44,7 +44,10 @@
   .ui-action--primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--ui-primary-hover, color-mix(in srgb, var(--ui-primary, ButtonFace) 85%, color(from var(--ui-on-primary, ButtonText) srgb calc(1 - r) calc(1 - g) calc(1 - b)))); }
 }
 a.ui-action { text-decoration: none; }
-.ui-action__icon { width: 1.25rem; height: 1.25rem; flex: none; fill: currentColor; }
+.ui-action__icon {
+  width: 1.25rem; height: 1.25rem; flex: none; fill: var(--ui-icon-fill, currentColor); stroke: var(--ui-icon-stroke, none);
+  stroke-width: var(--ui-icon-stroke-width, 2); stroke-linecap: round; stroke-linejoin: round;
+}
 /* END actions */
 /* BEGIN skeleton: the same rules as src/lists/lists.css. */
 .ui-list__skeleton { display: grid; gap: 0.5rem; }

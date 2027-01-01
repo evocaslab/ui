@@ -22,6 +22,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   call is aborted; loading, no matches and a failure with a retry are shown and announced; the chosen title stays.
   Type `UiComboboxSearch`. Without `search`, `options` is a list as before.
 - `UiComboboxField`: `clearable` adds a button that clears the field, for a phone or a mouse.
+- The icons of the action buttons and `UiTabs` can be outlines: `--ui-icon-fill`, `--ui-icon-stroke` and
+  `--ui-icon-stroke-width`. With none set they are filled, as before. CSS that only restyled `.ui-action__icon` or
+  `.ui-tabs__icon` can go.
 
 ### Changed
 
@@ -42,6 +45,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiCollapsible`: wide content (a table) no longer stretches the section and the page; it scrolls in its own box.
 - `UiListView` on a phone, map or calendar tab: when the rows go away (no results, empty, error) the list pane and
   its message are shown.
 - `UiAppShell`: turning `bare` with the drawer open no longer leaves the page inert. Escape on a hover-opened hidden

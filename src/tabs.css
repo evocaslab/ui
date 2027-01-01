@@ -50,6 +50,14 @@
   outline: var(--focus-ring, 2px solid currentColor);
   outline-offset: calc(var(--focus-offset, 2px) * -1);
 }
+/* The same three properties as the action buttons (actions.css): filled by default, outline when the app says so. */
+.ui-tabs__icon path {
+  fill: var(--ui-icon-fill, currentColor);
+  stroke: var(--ui-icon-stroke, none);
+  stroke-width: var(--ui-icon-stroke-width, 2);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 /* Readable without colour: bold text and a thick underline as well as the accent. */
 .ui-tabs__tab[aria-selected="true"] {
   font-weight: 700;
