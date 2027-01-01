@@ -1811,6 +1811,14 @@ const env = ref(true);
     </template>
     <template #name><span style="font-family: serif; letter-spacing: 0.15em">LAB APP</span></template>
   </UiBrand>
+  <p>A bigger logo with <code>logo-size</code> (a <code>&lt;picture&gt;</code> is sized like an image) and a long tagline that wraps.</p>
+  <UiBrand class="brand-sized" name="Lab App" logo-size="3rem" tagline="Version 12.4.1, built on Friday from the release branch of the lab" :collapsed="collapsed" :busy="busy">
+    <template #logo>
+      <picture>
+        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%23888'/%3E%3C/svg%3E" alt="" />
+      </picture>
+    </template>
+  </UiBrand>
   <p>A wide logo that already spells the name: <code>wordmark</code> shows the logo only.</p>
   <UiBrand name="Lab App" wordmark :collapsed="collapsed" :busy="busy">
     <template #logo>
