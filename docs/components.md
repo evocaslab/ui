@@ -2198,11 +2198,11 @@ Accessibility:
 
 ## UiComboboxField
 
-One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty.
+One choice from a long list, found by typing: a text input with a list of the matching options, in the text field's box, with the same label, hint, errors and rules as UiSelectField; the model is always one option's value or empty. The options are a list, or an async search on the server.
 
 ### UiComboboxField
 
-One choice from a long list, found by typing: a text input with a list of the matching options (the ARIA combobox pattern). The model, `options`, `placeholder`, `hint`, `help`, `error`/`errors`, `invalid`, `rules`, `validateOn`, `density`, `hideLabel`, `icon`, `variant`, the `end` slot and the exposed `validate()` and `resetValidation()` are those of `UiSelectField`. Typing keeps the options whose title contains the text (any case). Up and Down move through them, Enter takes one, Escape closes the list and restores the chosen title, a second Escape clears the choice. Leaving the field takes an option whose title was typed in full, clears the choice when the text is empty, and otherwise puts the chosen title back. `name` posts the value in a hidden input, `""` while the model is not one of the options (say, the chosen one was removed); `required` then stops the form, as it does for an empty field. Options that come from a server belong in `UiAddressSearch`'s pattern, not here.
+One choice from a long list, found by typing: a text input with a list of the matching options (the ARIA combobox pattern). The model, `options`, `placeholder`, `hint`, `help`, `error`/`errors`, `invalid`, `rules`, `validateOn`, `density`, `hideLabel`, `icon`, `variant`, the `end` slot and the exposed `validate()` and `resetValidation()` are those of `UiSelectField`. Typing keeps the options whose title contains the text (any case). Up and Down move through them, Enter takes one, Escape closes the list and restores the chosen title, a second Escape clears the choice. Leaving the field takes an option whose title was typed in full, clears the choice when the text is empty, and otherwise puts the chosen title back. `name` posts the value in a hidden input, `""` while the model is not one of the options (say, the chosen one was removed); `required` then stops the form, as it does for an empty field. `clearable` adds a button that clears the field, for a phone or a mouse. Options from a server: pass `search(query, signal)`. It is called with `""` when the list opens and `searchDelay` ms (250) after typing; an older call is aborted, and its results are shown as they come, not filtered again. Loading, no matches and a failed search (with a retry button; Enter retries too) are written in the list and announced. `options` then holds what is known beforehand: give it at least the option of a model set from outside, or its title is unknown.
 
 Use instead of: `UiSelectField` when the list is too long to scroll (countries, users, products).
 
@@ -2214,8 +2214,9 @@ A consumer app had a long list to pick from: a native select makes it scroll, an
 
 Use it when a person picks one value from a list too long to scroll.
 
-A short list is `UiSelectField`, several values are `UiMultiSelectField`, and options fetched from a server while the
-person types are the pattern of `UiAddressSearch`.
+A short list is `UiSelectField`, several values are `UiMultiSelectField`, and a place whose typed text is itself the
+value is `UiAddressSearch`. Options too many to load at once come from `search`; the consumer apps had each built that
+with their own timer, race check and lost titles.
 
 Requirements (each proved by a test):
 
@@ -2223,8 +2224,10 @@ Requirements (each proved by a test):
 - R2: The model is always an option's value or empty, never free text. (`tests/comboboxField.test.ts`)
 - R3: Escape closes the list first and only then clears the choice, and a dialog around the field stays open. (`tests/comboboxField.test.ts`)
 - R4: The hint and errors are described on the input, and the number of matches is announced. (`tests/comboboxField.test.ts`)
+- R5: With clearable, a named button clears the field without a keyboard and returns the focus to the input. (`tests/comboboxField.test.ts`)
+- R6: With search, the options come from the app's async call: an overtaken call is aborted, and loading, no matches and a failure with a retry are announced. (`tests/comboboxField.test.ts`)
 
-Accessibility: ARIA 1.2 editable combobox with list autocomplete; keyboard: Down and Up move, Alt+Down opens, Enter takes, Escape closes then clears, Tab leaves.
+Accessibility: ARIA 1.2 editable combobox with list autocomplete; keyboard: Down and Up move, Alt+Down opens, Enter takes (or retries a failed search), Escape closes then clears, Tab leaves.
 
 Rejected alternatives:
 
@@ -2234,7 +2237,10 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
-| `options` | `readonly UiSelectOption<V>[]` |  | yes |
+| `options` | `readonly UiSelectOption<V>[]` | (computed) |  |
+| `search` | `UiComboboxSearch<V> \| undefined` |  |  |
+| `search-delay` | `number` | `250` |  |
+| `clearable` | `boolean` | `false` |  |
 | `placeholder` | `string \| undefined` |  |  |
 | `icon` | `string \| undefined` |  |  |
 | `hint` | `string \| undefined` |  |  |
@@ -2257,12 +2263,14 @@ Keyboard:
 
 - Type to filter; Down and Up move through the matches, Alt+Down only opens the list, Enter takes the marked option.
 - Escape closes the list and restores the chosen title; a second Escape clears the choice. Tab leaves the field.
+- With clearable, Tab reaches the clear button; after a failed search Enter in the field, or the retry button, searches again.
 
 Accessibility:
 
 - The ARIA combobox pattern: role=combobox with aria-expanded, aria-controls and aria-activedescendant over a listbox; focus stays in the input and the number of matches is announced.
 - Text that is not an option is never kept: leaving the field takes a fully typed title, clears on empty text, else restores the choice.
-- Customize: the props and end slot of UiSelectField, CSS variables --ui-combobox-height, --ui-field-* and texts comboboxEmpty, comboboxResults, comboboxResultsOne through uiShellConfigKey.
+- With search, the list is aria-busy while it loads; loading, no matches and a failure are announced, and the focus returns to the input from the clear and retry buttons.
+- Customize: the props and end slot of UiSelectField, clearable, search and searchDelay, CSS variables --ui-combobox-height, --ui-field-* and texts comboboxEmpty, comboboxResults, comboboxResultsOne, fieldClear, searchLoading, searchFailed, retry through uiShellConfigKey.
 
 ## UiAddressSearch
 
