@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from "vue";
+import { computed, ref, useId, useTemplateRef, watch } from "vue";
 
 import "./forms/colorField.css";
 import { normalizeHex } from "./forms/colorField";
 import type { ColorSwatch } from "./forms/colorField";
-import { useFieldRules, useFieldState } from "./forms/useFieldRules";
+import { useFieldState } from "./forms/useFieldRules";
+import { useSubmitBlock } from "./forms/useSubmitBlock";
 import { useShellText } from "./shell/shellText";
 import UiTextField from "./UiTextField.vue";
 
@@ -31,29 +32,10 @@ watch(model, (value) => {
 /** Typed text that is not a colour: the model still holds the old one, so a save now would store that silently. */
 const typedBad = computed(() => !state.disabled.value && !state.readonly.value && hex.value.trim() !== "" && normalizeHex(hex.value) === null);
 const hexError = computed(() => (typedBad.value ? text.colorInvalid : props.error));
-watch(typedBad, (bad) => emit("update:invalid", bad));
 
-// Block the submit: a `<v-form>` or `UiPageForm` asks its fields; a plain form is stopped before its own handler runs.
 const hexId = `ui-color-hex-${useId()}`;
-const blocking = (): string[] => (typedBad.value ? [text.colorInvalid] : []);
-useFieldRules(model, () => undefined, { id: hexId, external: blocking, blocking });
 const root = useTemplateRef<HTMLFieldSetElement>("root");
-let form: HTMLFormElement | null = null;
-function onSubmit(event: Event): void {
-  if (!typedBad.value) return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  document.getElementById(hexId)?.focus();
-}
-onMounted(() => {
-  // `UiPageForm` asks its fields itself and then shows every field's error, so it is left alone.
-  form = root.value?.closest("form:not(.ui-page__form)") ?? null;
-  form?.addEventListener("submit", onSubmit, true);
-});
-onBeforeUnmount(() => {
-  form?.removeEventListener("submit", onSubmit, true);
-  emit("update:invalid", false);
-});
+useSubmitBlock({ model, inputId: hexId, root, message: () => (typedBad.value ? text.colorInvalid : undefined), invalid: (bad) => emit("update:invalid", bad) });
 const chosen = computed(() => model.value.toUpperCase());
 const nativeValue = computed(() => (normalizeHex(model.value) ?? "#3D5A80").toLowerCase());
 

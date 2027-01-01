@@ -7,7 +7,7 @@ why: >-
   for light and dark themes by itself.
 requirements:
   - id: R1
-    text: "The icon, else the first letter of the name, in black or white by the colour's lightness; decorative unless labelled."
+    text: "The icon or emoji, else the first letter of the name, in black or white by the colour's lightness; decorative unless labelled."
     test: tests/entityFields.test.ts
 a11y:
   pattern: "decorative span, or an image with a name"

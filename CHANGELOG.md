@@ -9,7 +9,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Added
 
 - `UiEntityFields`: name, description, icon and colour of an entity in one group with a live preview.
-  `UiIconField`: a searchable icon grid with "No icon". `UiEntityMark`: the icon or first letter on the colour.
+  `UiIconField`: an app's icons (searchable) or an emoji, or no icon; stores `static:<name>` or `emoji:<emoji>`.
+  `UiEntityMark`: the icon, emoji or first letter on the colour.
 
 ### Changed
 

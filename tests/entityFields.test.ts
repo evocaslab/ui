@@ -26,6 +26,7 @@ describe("UiIconField", () => {
     expect(radios().map((r) => r.checked)).toEqual([false, true, false]);
     // One radio group: the browser's arrow keys move and choose inside it.
     expect(new Set(radios().map((r) => r.name)).size).toBe(1);
+    expect(w.findAll('[role="tab"]').map((t) => t.text())).toEqual(["Icons", "Emoji"]);
     await w.find('input[value="home"]').setValue(true);
     expect(w.emitted("update:modelValue")).toEqual([["home"]]);
     await w.find('input[type="search"]').setValue("ho");
@@ -51,6 +52,51 @@ describe("UiIconField", () => {
   });
 });
 
+describe("UiIconField emoji", () => {
+  it("offers emoji tiles and a box, stores `emoji:…` and passes axe", async () => {
+    const w = mountAttached(UiIconField, { props: { icons, modelValue: "emoji:🐝" } });
+    expect(w.find('[role="tab"][aria-selected="true"]').text()).toBe("Emoji");
+    expect(w.find<HTMLInputElement>('input[value="emoji:🐝"]').element.checked).toBe(true);
+    await w.find('input[value="emoji:🌱"]').setValue(true);
+    await w.find("input.ui-field__input").setValue("🇺🇦");
+    expect(w.emitted("update:modelValue")).toEqual([["emoji:🌱"], ["emoji:🇺🇦"]]);
+    expect((await runAxe(document.body)).violations).toEqual([]);
+    await w.find('[role="tab"][aria-selected="true"]').trigger("keydown", { key: "ArrowLeft" });
+    expect(w.find('input[type="search"]').exists()).toBe(true);
+  });
+
+  it("offers only emoji without an app list", () => {
+    const w = mountAttached(UiIconField, { props: { icons: [] } });
+    expect(w.findAll('[role="tab"]').map((t) => t.text())).toEqual(["Emoji"]);
+    expect(w.find('input[value="emoji:🐝"]').exists()).toBe(true);
+  });
+
+  it("blocks the submit while the box holds something that is not one emoji", async () => {
+    let saves = 0;
+    const invalid: boolean[] = [];
+    const Host = defineComponent(() => {
+      const submit = (event: Event): void => {
+        event.preventDefault();
+        saves += 1;
+      };
+      return () => h("form", { novalidate: true, onSubmit: submit }, [h(UiEntityFields, { modelValue: { ...values, icon: "emoji:⭐" }, fields: ["icon"], "onUpdate:invalid": (v: boolean) => invalid.push(v) })]);
+    });
+    const w = mountAttached(Host);
+    const box = w.find("input.ui-field__input");
+    await box.setValue("ab");
+    await w.find("form").trigger("submit");
+    expect(w.find(".ui-field__error").text()).toBe("Enter one emoji.");
+    expect(saves).toBe(0);
+    await box.setValue("🐝🐝");
+    await w.find("form").trigger("submit");
+    expect(saves).toBe(0);
+    await box.setValue("👩‍🌾");
+    await w.find("form").trigger("submit");
+    expect(saves).toBe(1);
+    expect(invalid).toEqual([true, false]);
+  });
+});
+
 describe("UiEntityMark", () => {
   it("shows the icon or the first letter, in ink that reads on the colour", () => {
     const icon = mountAttached(UiEntityMark, { props: { path: "M1 1h2", color: "#FFFF00" } });
@@ -61,6 +107,11 @@ describe("UiEntityMark", () => {
     expect(letter.text()).toBe("B");
     expect(letter.attributes("style")).toContain("color: rgb(255, 255, 255)");
     expect(letter.attributes("role")).toBe("img");
+    expect(mountAttached(UiEntityMark, { props: { icon: "emoji:🐝", name: "bees" } }).text()).toBe("🐝");
+    expect(mountAttached(UiEntityMark, { props: { icon: "home", icons } }).find("path").attributes("d")).toBe("M2 2h2");
+    for (const unknown of ["file:7", "static:gone", "emoji:ab"]) {
+      expect(mountAttached(UiEntityMark, { props: { icon: unknown, icons, name: "bees" } }).text()).toBe("B");
+    }
   });
 });
 

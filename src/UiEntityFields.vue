@@ -13,7 +13,7 @@ import UiTextField from "./UiTextField.vue";
 /**
  * Name, description, icon and colour of one entity, with a live preview of its mark. `fields` picks which to show (the
  * values of the others stay as they are); the length limits come from the app's API contract; `errors` holds the
- * server's messages by field. A colour typed wrong shows an error, blocks the form's submit and emits `update:invalid`.
+ * server's messages by field. A colour or emoji typed wrong shows an error, blocks the form's submit and emits `update:invalid`.
  */
 const props = withDefaults(
   defineProps<{
@@ -41,7 +41,13 @@ const emit = defineEmits<{ "update:invalid": [invalid: boolean] }>();
 const model = defineModel<EntityValues>({ required: true });
 const text = useShellText();
 
-const path = computed(() => props.icons.find((icon) => icon.value === model.value.icon)?.path);
+const bad = { icon: false, color: false };
+function report(field: keyof typeof bad, invalid: boolean): void {
+  const before = bad.icon || bad.color;
+  bad[field] = invalid;
+  const after = bad.icon || bad.color;
+  if (before !== after) emit("update:invalid", after);
+}
 /** Only what the app set: an unset attribute lets the field follow a surrounding `<v-form>`. */
 const state = computed(() => ({
   ...(props.disabled === undefined ? {} : { disabled: props.disabled }),
@@ -56,7 +62,7 @@ function set(field: EntityField, value: string): void {
 <template>
   <div class="ui-entity">
     <p class="ui-entity__preview">
-      <UiEntityMark :name="model.name" :path="path" :color="model.color" size="2.5rem" />
+      <UiEntityMark :name="model.name" :icon="model.icon" :icons="icons" :color="model.color" size="2.5rem" />
       <span><span class="ui-field__sr">{{ text.entityPreview }} </span>{{ model.name }}</span>
     </p>
     <UiTextField
@@ -86,7 +92,7 @@ function set(field: EntityField, value: string): void {
       :error="errors.description"
       @update:model-value="set('description', $event)"
     />
-    <UiIconField v-if="fields.includes('icon')" v-bind="state" :model-value="model.icon" :icons="icons" :error="errors.icon" @update:model-value="set('icon', $event)" />
+    <UiIconField v-if="fields.includes('icon')" v-bind="state" :model-value="model.icon" :icons="icons" :error="errors.icon" @update:model-value="set('icon', $event)" @update:invalid="report('icon', $event)" />
     <UiColorField
       v-if="fields.includes('color')"
       v-bind="state"
@@ -94,7 +100,7 @@ function set(field: EntityField, value: string): void {
       :palette="palette"
       :error="errors.color"
       @update:model-value="set('color', $event)"
-      @update:invalid="emit('update:invalid', $event)"
+      @update:invalid="report('color', $event)"
     />
   </div>
 </template>

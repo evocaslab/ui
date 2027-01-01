@@ -1,24 +1,30 @@
 <script setup lang="ts">
-import { computed, ref, useId } from "vue";
+import { computed, ref, useId, useTemplateRef, watch } from "vue";
 
 import "./forms/entity.css";
+import { EMOJI_CHOICES, EMOJI_PREFIX, emojiOf, isOneEmoji } from "./forms/entity";
 import type { IconOption } from "./forms/entity";
 import { useFieldState } from "./forms/useFieldRules";
+import { useSubmitBlock } from "./forms/useSubmitBlock";
 import { fmt } from "./lists/listText";
 import { useShellText } from "./shell/shellText";
 import UiIcon from "./UiIcon.vue";
+import UiTabs from "./UiTabs.vue";
 import UiTextField from "./UiTextField.vue";
 
 /**
- * Pick one icon of the app's list, or none (`""`): a search box over a grid of native radio buttons, each with its icon
- * and its name, so the keyboard and screen readers work as in any radio group. The app passes `icons` with names in its
- * language; the other texts come from `uiShellConfigKey`; `label` replaces the legend.
+ * Pick one icon, or none (`""`), from two tabs: the app's preset list (a search box over a grid of native radio
+ * buttons, each with its icon and name) and emoji (a grid, and a box for any other one). The model is the stored text:
+ * a preset's `value` (`static:<name>`) or `emoji:<one emoji>`. Without `icons` only the emoji are offered. Text in the
+ * box that is not one emoji shows an error, blocks the form's submit and emits `update:invalid`. The app passes `icons`
+ * with names in its language; the other texts come from `uiShellConfigKey`; `label` replaces the legend.
  */
 const props = withDefaults(
   defineProps<{ icons: readonly IconOption[]; label?: string | undefined; error?: string | undefined; disabled?: boolean | undefined; readonly?: boolean | undefined }>(),
   { label: undefined, error: undefined, disabled: undefined, readonly: undefined },
 );
 const model = defineModel<string>({ default: "" });
+const emit = defineEmits<{ "update:invalid": [invalid: boolean] }>();
 const text = useShellText();
 const state = useFieldState(props);
 const id = `ui-icons-${useId()}`;
@@ -32,6 +38,46 @@ const status = computed(() => {
   return found.value.length === 0 ? text.iconNoMatches : fmt(text.iconFound, { n: String(found.value.length) });
 });
 
+// Material Design Icons (@mdi/js, Apache 2.0): `mdiShapeOutline` and `mdiEmoticonOutline`.
+const tabs = computed(() => [
+  { id: "preset", label: text.iconTabPresets, icon: "M11,13.5V21.5H3V13.5H11M9,15.5H5V19.5H9V15.5M12,2L17.5,11H6.5L12,2M12,5.86L10.08,9H13.92L12,5.86M17.5,13C20,13 22,15 22,17.5C22,20 20,22 17.5,22C15,22 13,20 13,17.5C13,15 15,13 17.5,13M17.5,15A2.5,2.5 0 0,0 15,17.5A2.5,2.5 0 0,0 17.5,20A2.5,2.5 0 0,0 20,17.5A2.5,2.5 0 0,0 17.5,15Z" },
+  { id: "emoji", label: text.iconTabEmoji, icon: "M12,2C6.48,2 2,6.48 2,12C2,17.52 6.48,22 12,22C17.52,22 22,17.52 22,12C22,6.48 17.52,2 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M15.5,11A1.5,1.5 0 0,0 17,9.5A1.5,1.5 0 0,0 15.5,8A1.5,1.5 0 0,0 14,9.5A1.5,1.5 0 0,0 15.5,11M8.5,11A1.5,1.5 0 0,0 10,9.5A1.5,1.5 0 0,0 8.5,8A1.5,1.5 0 0,0 7,9.5A1.5,1.5 0 0,0 8.5,11M12,17.5C14.33,17.5 16.31,16.04 17.11,14H6.89C7.69,16.04 9.67,17.5 12,17.5Z" },
+]);
+const chosenTab = ref<string>();
+const tab = computed({
+  get: () => (props.icons.length === 0 ? "emoji" : (chosenTab.value ?? (emojiOf(model.value) === undefined ? "preset" : "emoji"))),
+  set: (value: string) => {
+    chosenTab.value = value;
+  },
+});
+
+const typed = ref("");
+/** The box shows the chosen emoji that has no tile, and forgets its text once the choice changes elsewhere. */
+watch(
+  model,
+  (value) => {
+    const emoji = emojiOf(value);
+    if (emoji !== typed.value.trim()) typed.value = emoji === undefined || EMOJI_CHOICES.includes(emoji) ? "" : emoji;
+  },
+  { immediate: true },
+);
+watch(tab, () => {
+  if (!isOneEmoji(typed.value.trim())) typed.value = "";
+});
+const typedBad = computed(() => !state.disabled.value && !state.readonly.value && typed.value.trim() !== "" && !isOneEmoji(typed.value.trim()));
+const emojiId = `ui-emoji-${useId()}`;
+const root = useTemplateRef<HTMLFieldSetElement>("root");
+useSubmitBlock({ model, inputId: emojiId, root, message: () => (typedBad.value ? text.emojiInvalid : undefined), invalid: (bad) => emit("update:invalid", bad) });
+
+function onEmoji(value: string): void {
+  if (state.readonly.value) return;
+  typed.value = value;
+  const emoji = value.trim();
+  if (isOneEmoji(emoji)) model.value = EMOJI_PREFIX + emoji;
+  // An emptied box drops the emoji it set, never a tile's or a preset.
+  else if (emoji === "" && emojiOf(model.value) !== undefined && !EMOJI_CHOICES.includes(emojiOf(model.value) ?? "")) model.value = "";
+}
+
 /** A radio has no `readonly`: cancelling its click (arrow keys click too) keeps the choice. */
 function hold(event: Event): void {
   if (state.readonly.value) event.preventDefault();
@@ -39,18 +85,46 @@ function hold(event: Event): void {
 </script>
 
 <template>
-  <fieldset class="ui-iconfield" :disabled="state.disabled.value" :aria-describedby="error ? `${id}-error` : undefined">
+  <fieldset ref="root" class="ui-iconfield" :disabled="state.disabled.value" :aria-describedby="error ? `${id}-error` : undefined">
     <legend class="ui-iconfield__legend">{{ label ?? text.iconLabel }}</legend>
-    <!-- Enter in the search box must not submit the surrounding form. -->
-    <UiTextField v-model="query" kind="search" :label="text.iconSearch" :readonly="false" clearable autocomplete="off" @keydown.enter.prevent />
-    <p class="ui-iconfield__status" role="status">{{ status }}</p>
-    <div class="ui-iconfield__grid">
-      <label v-for="option in options" :key="option.value" class="ui-iconfield__tile">
-        <input type="radio" class="ui-iconfield__radio" :name="id" :value="option.value" :checked="model === option.value" @click="hold" @change="model = option.value" />
-        <UiIcon :path="option.path" size="1.5rem" />
-        <span>{{ option.name }}</span>
-      </label>
-    </div>
+    <UiTabs v-model="tab" :tabs="icons.length === 0 ? tabs.slice(1) : tabs" :label="label ?? text.iconLabel">
+      <template #preset>
+        <!-- Enter in the search box must not submit the surrounding form. -->
+        <UiTextField v-model="query" kind="search" :label="text.iconSearch" :readonly="false" clearable autocomplete="off" @keydown.enter.prevent />
+        <p class="ui-iconfield__status" role="status">{{ status }}</p>
+        <div class="ui-iconfield__grid">
+          <label v-for="option in options" :key="option.value" class="ui-iconfield__tile">
+            <input type="radio" class="ui-iconfield__radio" :name="id" :value="option.value" :checked="model === option.value" @click="hold" @change="model = option.value" />
+            <UiIcon :path="option.path" size="1.5rem" />
+            <span>{{ option.name }}</span>
+          </label>
+        </div>
+      </template>
+      <template #emoji>
+        <div class="ui-iconfield__grid">
+          <label class="ui-iconfield__tile">
+            <input type="radio" class="ui-iconfield__radio" :name="id" value="" :checked="model === ''" @click="hold" @change="model = ''" />
+            <span>{{ text.iconNone }}</span>
+          </label>
+          <!-- The emoji itself is the radio's name: screen readers say it in their own language. -->
+          <label v-for="emoji in EMOJI_CHOICES" :key="emoji" class="ui-iconfield__tile ui-iconfield__tile--emoji">
+            <input type="radio" class="ui-iconfield__radio" :name="id" :value="EMOJI_PREFIX + emoji" :checked="model === EMOJI_PREFIX + emoji" @click="hold" @change="model = EMOJI_PREFIX + emoji" />
+            <span>{{ emoji }}</span>
+          </label>
+        </div>
+        <UiTextField
+          :id="emojiId"
+          :model-value="typed"
+          :label="text.emojiCustom"
+          :readonly="state.readonly.value"
+          icon="none"
+          autocomplete="off"
+          :error="typedBad ? text.emojiInvalid : undefined"
+          @update:model-value="onEmoji"
+          @keydown.enter.prevent
+        />
+      </template>
+    </UiTabs>
     <p v-if="error" :id="`${id}-error`" class="ui-iconfield__error">{{ error }}</p>
   </fieldset>
 </template>
