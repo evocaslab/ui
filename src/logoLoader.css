@@ -7,7 +7,8 @@
   animation: ui-logo-spin var(--ui-motion-loop-logo) linear infinite;
 }
 .ui-logo-loader__logo { display: grid; width: var(--ui-logo-size); height: var(--ui-logo-size); animation: ui-logo-pulse var(--ui-motion-loop-pulse) ease-in-out infinite; }
-.ui-logo-loader__logo > :is(svg, img) { width: 100%; height: 100%; }
+.ui-logo-loader__logo > picture { display: contents; }
+.ui-logo-loader__logo > :is(svg, img), .ui-logo-loader__logo > picture > img { width: 100%; height: 100%; }
 .ui-logo-loader__label { grid-row: 2; font-size: 0.875rem; }
 @keyframes ui-logo-spin { to { transform: rotate(360deg); } }
 @keyframes ui-logo-pulse { 50% { transform: scale(0.88); opacity: 0.7; } }
