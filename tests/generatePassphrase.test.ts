@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { generatePassphrase, generatePassword, randomIndex } from "../src";
 import { WORDLIST } from "../src/credentials/wordlist";
@@ -57,6 +57,12 @@ describe("generatePassphrase", () => {
     for (let i = 0; i < 100; i += 1) {
       expect(generatePassphrase({ username: "an" }).toLowerCase()).not.toContain("an");
     }
+  });
+  it("throws a RangeError after 1000 tries when every phrase contains the username", () => {
+    // A stream of zeros draws the first word every time, so no try can avoid it.
+    const fill = vi.fn(stream([0, 0]));
+    expect(() => generatePassphrase({ words: 3, minLength: 1, username: WORDLIST[0], fill })).toThrow(RangeError);
+    expect(fill).toHaveBeenCalledTimes(3000);
   });
   it("is reachable through generatePassword with kind passphrase", () => {
     expect(generatePassword({ kind: "passphrase", words: 3, separator: " ", minLength: 1, fill: stream([0, 0]) })).toBe(
