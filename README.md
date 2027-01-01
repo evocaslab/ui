@@ -18,7 +18,8 @@
 
 Ready-made screen parts for web and desktop apps built with Vue 3: dialogs, forms, fields, lists and tables,
 navigation and an app shell. Keyboard and screen-reader behaviour is tested on every component, with light and dark
-themes and a phone-width layout. Works with or without Vuetify (a peer dependency). It is for teams building
+themes and a phone-width layout. The main entry needs Vuetify and vue-router (peer dependencies); the
+`@evocaslab/ui/activity` and `/report` entries [work without them](docs/usage.md#without-vuetify-evocaslabuiactivity). It is for teams building
 EvocasLab apps, or any Vue 3 app, that want reliable interface parts without rebuilding the plumbing.
 
 Status: beta. Releases are tagged `v0.x`, so a minor version may break the API; [CHANGELOG.md](CHANGELOG.md) gives a

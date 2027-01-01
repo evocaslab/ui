@@ -314,6 +314,19 @@ describe("bulk actions", () => {
     expect(wrapper.get("[data-list-notice]").text()).toBe("");
   });
 
+  it("names why an Undo failed and is free again", async () => {
+    const undo = vi.fn(() => Promise.reject(new UserFacingError("Server down")));
+    const { wrapper, list } = await setup({ extra: runBulk({ done: 1 }, undo) });
+    list.selection.toggle("1");
+    await flushPromises();
+    await wrapper.get("[data-bulk-action=close]").trigger("click");
+    await flushPromises();
+    await wrapper.get("[data-list-undo]").trigger("click");
+    await flushPromises();
+    expect(wrapper.get("[data-list-notice]").text()).toContain("Undo failed: Server down");
+    expect(list.changeBusy.value).toBe(false);
+  });
+
   it("disables the bulk buttons while the action runs and names a rejected run", async () => {
     let finish: (value: unknown) => void = () => undefined;
     const pending = new Promise((resolve) => {
