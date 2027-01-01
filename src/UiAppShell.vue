@@ -262,7 +262,7 @@ function setMenu(next: MenuMode): void {
   const value = normalizeMode(next);
   prefs.set({ mode: value });
   emit("update:menu", value);
-  if (value !== "hidden") emit("update:collapsed", value !== "full");
+  if (value === "hidden") emit("update:collapsed", true);
 }
 function setSide(next: ShellSide): void {
   prefs.set({ side: next });

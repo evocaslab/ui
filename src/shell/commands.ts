@@ -64,7 +64,7 @@ export interface RecentsOptions {
 /** The recent-commands list the palette shows first. */
 export function createRecents(options: RecentsOptions = {}): CommandRecents {
   const limit = options.limit ?? 5;
-  const key = options.storageKey;
+  const key = options.storageKey ?? "ui.recents";
   const stored = key === undefined ? undefined : readJson(key, options.storage);
   const initial = Array.isArray(stored) ? stored.filter((id): id is string => typeof id === "string").slice(0, limit) : [];
   const ids = shallowRef<readonly string[]>(initial);
