@@ -1,7 +1,7 @@
 {
   "name": "@evocaslab/ui",
   "version": "0.86.0",
-  "license": "MIT",
+  "license": "(MIT OR Apache-2.0)",
   "description": "evocaslab shared Vue components: ui",
   "repository": {
     "type": "git",
@@ -132,7 +132,10 @@
     "docs/stale-page.md",
     "skills",
     "DESIGN.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
   ],
   "scripts": {
     "typecheck": "vue-tsc --noEmit",

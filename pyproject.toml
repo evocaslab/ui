@@ -1,5 +1,5 @@
 # Workspace root: shared tooling only (no installable [project]).
-# License: MIT, see LICENSE (the same as package.json).
+# License: MIT OR Apache-2.0, see LICENSE (the same as package.json).
 # Members live in packages/* (libraries and apps alike).
 
 [tool.uv.workspace]
