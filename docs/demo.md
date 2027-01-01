@@ -50,7 +50,8 @@ Content-Security-Policy, the canonical link and the referrer policy to the page,
 - runs axe (contrast and heading order included) on every page in light and dark;
 - compares the first screen of every page with a committed screenshot (`e2e/visual.spec.ts-snapshots/`, Linux +
   Chromium, light, dark and the `uk-UA` browser locale, plus the three long-label dialogs open in the `uk` pass;
-  regenerate with `pnpm e2e:update` and review the PNG diff in the same commit);
+  regenerate with `just q-shots --update-snapshots`, which runs in the pinned browser image
+  ([browser-tests.md](browser-tests.md)), and review the PNG diff in the same commit);
 - opens the confirm, form, details and discard dialogs with about 35-character Ukrainian labels at 360, 480 and 768 px
   and fails when any element in them is wider than its box (`e2e/dialog-fit.spec.ts`);
 - opens every page with the worst-case data at 320 px and at 200 % text and fails on sideways scroll, a cut-off

@@ -84,7 +84,11 @@ describe("ui-about", () => {
     const { dialog, close } = mountAbout();
     dialog.querySelector("h3")?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(close).not.toHaveBeenCalled();
-    dialog.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    dialog.getBoundingClientRect = () => new DOMRect(100, 100, 200, 100);
+    // A click in the dialog's own padding also has the dialog as its target.
+    dialog.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 105, clientY: 105 }));
+    expect(close).not.toHaveBeenCalled();
+    dialog.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 10, clientY: 10 }));
     expect(close).toHaveBeenCalledOnce();
   });
 });
