@@ -15,14 +15,14 @@ For each Vue app that depends on `@evocaslab/ui`, reports:
   without importing that shared component.
 
 No model or network access is used. Pass `--generic` to replace every app name with `app-1`, `app-2`, ...
-for output written into this public repository.
+and every local file name with `copy-1.vue`, ... for output written into this public repository.
 """
 
 import json
 import os
 import re
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Final, cast
@@ -99,11 +99,13 @@ _TOKEN_RE: Final[re.Pattern[str]] = re.compile(r"[A-Z]+(?=[A-Z][a-z]|\d|\b)|[A-Z
 _TAG_VERSION_RE: Final[re.Pattern[str]] = re.compile(r"#(v\d+\.\d+\.\d+(?:[-+][\w.-]+)?)\b")
 _SEMVER_RE: Final[re.Pattern[str]] = re.compile(r"^[~^=]?v?(\d+\.\d+\.\d+(?:[-+][\w.-]+)?)$")
 _IMPORT_RE: Final[re.Pattern[str]] = re.compile(
-    r"(?m)^[ \t]*(?:import|export)[ \t]+(type\b[ \t]+)?"
-    r"(\{[^}]*\}|[A-Za-z_$][\w$]*(?:[ \t]*,[ \t]*\{[^}]*\})?)[ \t]+from[ \t]+"
+    r"(?m)^[ \t]*(?:import|export)\s+(type\b\s+)?"
+    r"(\{[^}]*\}|[A-Za-z_$][\w$]*(?:\s*,\s*\{[^}]*\})?)\s*from\s*"
     r"""["']@evocaslab/ui(?:/([^"']+))?["']""",
 )
 _BLOCK_COMMENT_RE: Final[re.Pattern[str]] = re.compile(r"/\*[\s\S]*?\*/")
+# Only a comment that starts its line: a glob string such as "src/**/*.ts" must not open one.
+_LEADING_BLOCK_COMMENT_RE: Final[re.Pattern[str]] = re.compile(r"(?m)^[ \t]*/\*[\s\S]*?\*/")
 _LINE_COMMENT_RE: Final[re.Pattern[str]] = re.compile(r"//[^\n]*")
 _TYPE_MODIFIER_RE: Final[re.Pattern[str]] = re.compile(r"^type\s+")
 _AS_ALIAS_RE: Final[re.Pattern[str]] = re.compile(r"\s+as\s+")
@@ -508,7 +510,7 @@ def _parse_named_imports(inside: str) -> Iterable[str]:
 def extract_ui_imports(source: str) -> set[str]:
     """Extract runtime symbol names imported or re-exported from `@evocaslab/ui`."""
     found: set[str] = set()
-    for match in _IMPORT_RE.finditer(source):
+    for match in _IMPORT_RE.finditer(_LEADING_BLOCK_COMMENT_RE.sub("", source)):
         type_only, clause, subpath = match.group(1), match.group(2), match.group(3)
         if type_only is not None:
             continue
@@ -890,6 +892,15 @@ def default_roots() -> list[Path]:
     return [Path.cwd().parent]
 
 
+def _mask_copies(report: AppReport) -> AppReport:
+    """Hide file names: a name like `<Product>ConfirmDialog.vue` tells which app it is."""
+    masked = tuple(
+        replace(copy, path=f"copy-{number}.vue", component=f"copy-{number}")
+        for number, copy in enumerate(report.copies, start=1)
+    )
+    return replace(report, copies=masked)
+
+
 def scan_roots(
     roots: Sequence[Path],
     *,
@@ -900,7 +911,7 @@ def scan_roots(
     """Discover and scan all consumer apps under `roots`."""
     catalog = load_catalog(catalog_path)
     apps = discover_apps(roots)
-    return [
+    reports = [
         scan_app(
             app_dir,
             anonymize_name(raw_name, app_dir, index, generic=generic, private_names=private_names),
@@ -909,6 +920,7 @@ def scan_roots(
         )
         for index, (app_dir, raw_name, kit_version) in enumerate(apps, start=1)
     ]
+    return [_mask_copies(report) for report in reports] if generic else reports
 
 
 def main(
@@ -923,7 +935,7 @@ def main(
     ] = OutputFormat.TEXT,
     generic: Annotated[
         bool,
-        typer.Option("--generic", help="Replace every app name with app-1, app-2, ... (safe for public docs)."),
+        typer.Option("--generic", help="Replace every app and file name with a number (for public docs)."),
     ] = False,
     catalog: Annotated[
         Path,

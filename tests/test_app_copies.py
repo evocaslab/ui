@@ -89,6 +89,18 @@ export { UiCopyButton } from "@evocaslab/ui";
     }
 
 
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("/*\nimport { UiNav } from '@evocaslab/ui'\n*/\n", set[str]()),
+        ("import { UiNav }\n  from '@evocaslab/ui'\n", {"UiNav"}),
+        ("const a = 'src/**/*.ts'\nimport { UiNav } from '@evocaslab/ui'\nconst b = 'x/**/*.ts'\n", {"UiNav"}),
+    ],
+)
+def test_extract_ui_imports_reads_only_real_imports(source: str, expected: set[str]) -> None:
+    assert extract_ui_imports(source) == expected
+
+
 def test_all_rules_reference_real_catalog_components() -> None:
     catalog = load_catalog(DEFAULT_CATALOG)
     assert len(catalog) > 50
@@ -319,6 +331,10 @@ def test_discover_and_scan_workspace_with_anonymization(tmp_path: Path) -> None:
 
 def test_cli_outputs_valid_json_and_rejects_missing_root(tmp_path: Path) -> None:
     _build_workspace(tmp_path)
+    _write_file(
+        tmp_path / "example-alpha" / "src" / "components" / "SecretNameConfirmDialog.vue",
+        "<template><div /></template>\n",
+    )
     run = subprocess.run(  # noqa: S603 - the script under test, no shell
         [sys.executable, str(_SCRIPT), "--generic", "--format", "json", str(tmp_path)],
         capture_output=True,
@@ -330,6 +346,8 @@ def test_cli_outputs_valid_json_and_rejects_missing_root(tmp_path: Path) -> None
     assert [app["name"] for app in cli_apps] == ["app-1", "app-2"]
     assert "example-beta" not in run.stdout
     assert "example/alpha" not in run.stdout
+    assert "SecretName" not in run.stdout
+    assert "copy-2.vue" in run.stdout
 
     missing = subprocess.run(  # noqa: S603 - the script under test, no shell
         [sys.executable, str(_SCRIPT), str(tmp_path / "does-not-exist")],
