@@ -34,6 +34,19 @@ def test_untagged_version_is_skipped() -> None:
     assert _problems(text, {"v0.1.0": _TAGGED, "v0.2.0": _TAGGED}) == []
 
 
+def test_entry_slid_into_a_released_but_untagged_section_fails() -> None:
+    # The release merged into the base branch, its tag not made yet: a union merge put the entry under it.
+    text = _TAGGED.replace("- Added B.\n", "- Added B.\n- Added C.\n")
+    assert problems(text, {"v0.1.0": _TAGGED}.get, _TAGGED) == [
+        "[0.2.0]: differs from the base branch; move the new entry under ## [Unreleased]",
+    ]
+
+
+def test_release_in_preparation_is_not_on_the_base_yet() -> None:
+    text = _TAGGED.replace("## [Unreleased]\n", "## [Unreleased]\n\n## [0.3.0] - 2026-11-27\n\n- Added C.\n")
+    assert problems(text, {"v0.1.0": _TAGGED, "v0.2.0": _TAGGED}.get, _TAGGED) == []
+
+
 def test_section_missing_at_tag_fails() -> None:
     assert _problems(_TAGGED, {"v0.1.0": _TAGGED, "v0.2.0": "# Changelog\n"}) == [
         "[0.2.0]: tag v0.2.0 has no such section in its CHANGELOG.md",
