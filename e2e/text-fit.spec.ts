@@ -5,6 +5,9 @@ import { expect, test } from "@playwright/test";
 import { openStyled } from "./styled";
 
 const WORDS = ".v-main :is(.ui-field__label, .ui-files__label, .ui-action, .ui-btn)";
+// Only pages that render a non-multiselect `.ui-field--filled` (`multi-select-field` uses a stretched button whose
+// chips sit at the bottom via flexbox; `file-input` and `action-buttons` have no filled fields).
+const FILLED_FIELD_SLUGS = ["form-fields", "select-field", "combobox-field", "quantity-field"] as const;
 
 for (const slug of ["form-fields", "select-field", "multi-select-field", "combobox-field", "quantity-field", "file-input", "action-buttons"]) {
   test(`${slug}: labels and buttons are whole at 320 px with 200 % text`, async ({ page }) => {
@@ -20,7 +23,9 @@ for (const slug of ["form-fields", "select-field", "multi-select-field", "combob
     );
     expect(cut).toEqual([]);
   });
+}
 
+for (const slug of FILLED_FIELD_SLUGS) {
   test(`${slug}: a filled label that wraps stays above the value`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     // The label moves up on focus; measure where it ends, not a frame on the way.
@@ -28,6 +33,8 @@ for (const slug of ["form-fields", "select-field", "multi-select-field", "combob
     await openStyled(page, `/#/${slug}`);
     await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
     const fields = page.locator(".v-main .ui-field--filled:not(.ui-multiselect)");
+    await expect(fields.first()).toBeAttached();
+    expect(await fields.count()).toBeGreaterThan(0);
     for (const field of await fields.all()) {
       const control = field.locator(".ui-field__input").first();
       await control.focus();
