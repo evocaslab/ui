@@ -18,9 +18,15 @@ requirements:
   - id: R4
     text: "The hint and errors are described on the input, and the number of matches is announced."
     test: tests/comboboxField.test.ts
+  - id: R5
+    text: "With clearable, a named button clears the field without a keyboard and returns the focus to the input."
+    test: tests/comboboxField.test.ts
+  - id: R6
+    text: "With search, the options come from the app's async call: an overtaken call is aborted, and loading, no matches and a failure with a retry are announced."
+    test: tests/comboboxField.test.ts
 a11y:
   pattern: "ARIA 1.2 editable combobox with list autocomplete"
-  keyboard: "Down and Up move, Alt+Down opens, Enter takes, Escape closes then clears, Tab leaves"
+  keyboard: "Down and Up move, Alt+Down opens, Enter takes (or retries a failed search), Escape closes then clears, Tab leaves"
 consumers:
   - demo/examples/ComboboxFieldExample.vue
 static_twin: none
@@ -33,5 +39,6 @@ sources:
 
 Use it when a person picks one value from a list too long to scroll.
 
-A short list is `UiSelectField`, several values are `UiMultiSelectField`, and options fetched from a server while the
-person types are the pattern of `UiAddressSearch`.
+A short list is `UiSelectField`, several values are `UiMultiSelectField`, and a place whose typed text is itself the
+value is `UiAddressSearch`. Options too many to load at once come from `search`; the consumer apps had each built that
+with their own timer, race check and lost titles.

@@ -137,8 +137,8 @@ describe("sticky header and pinned columns", () => {
 
   it("the stylesheet makes headers and stuck cells sticky on an opaque background", () => {
     const css = readFileSync(resolve(process.cwd(), "src/lists/lists.css"), "utf8");
-    expect(css).toMatch(/\.ui-list__scroll thead th \{ position: sticky; top: 0;[^}]*background: Canvas;/);
-    expect(css).toMatch(/\.ui-list__scroll \[data-stick\] \{ position: sticky;[^}]*background: Canvas;/);
+    expect(css).toMatch(/\.ui-list__scroll thead th \{ position: sticky; top: 0;[^}]*background: var\(--ui-surface, Canvas\);/);
+    expect(css).toMatch(/\.ui-list__scroll \[data-stick\] \{ position: sticky;[^}]*background: var\(--ui-surface, Canvas\);/);
     expect(css).toMatch(/\.ui-list__resize \{[^}]*min-height: 44px;/);
   });
 });

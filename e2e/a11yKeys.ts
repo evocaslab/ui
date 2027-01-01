@@ -132,6 +132,7 @@ export const COVERED: Readonly<Record<string, Cover>> = {
   "select-field:0": { e2e: "select-field:0 does what its note says" },
   "combobox-field:0": { e2e: "combobox-field:0 does what its note says" },
   "combobox-field:1": { e2e: "combobox-field:1 does what its note says" },
+  "combobox-field:2": { e2e: "combobox-field:2 does what its note says" },
   "file-input:0": { e2e: "file-input:0 does what its note says" },
   "file-input:1": { e2e: "file-input:1 does what its note says" },
   "date-color-fields:0": { e2e: "date-color-fields:0 does what its note says" },

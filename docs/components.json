@@ -166,6 +166,7 @@
     "TotpStart": "{ secret: string; qrSvg: string; }",
     "UiAddressResult": "{ id: string; label: string; detail?: string | undefined; }",
     "UiAddressSearchFn": "UiAddressResult> = (query: string, signal: AbortSignal) => Promise<readonly R[]>; export type AddressSearchState<R> = { kind: \"idle\" } | { kind: \"loading\" } | { kind: \"done\"",
+    "UiComboboxSearch": "string | number> = (query: string, signal: AbortSignal) => Promise<readonly UiSelectOption<T>[]>;",
     "UiCredential": "{ id: string; label: string; created: Date | string | number; lastUsed?: Date | string | number | null; detail?: string | undefined; }",
     "UiFieldRule": "unknown> = ((value: T) => boolean | string | PromiseLike<boolean | string>) | boolean | string; export interface UseFieldRulesOptions { id?: string | undefined",
     "UiFileEntry": "{ id: string | number; file: File; state?: \"queued\" | \"uploading\" | \"done\" | \"error\"; progress?: number; error?: string; }",
@@ -3176,7 +3177,7 @@
     },
     {
       "name": "UiComboboxField",
-      "purpose": "One choice from a long list, found by typing: a text input with a list of the matching options (the ARIA combobox pattern). The model, `options`, `placeholder`, `hint`, `help`, `error`/`errors`, `invalid`, `rules`, `validateOn`, `density`, `hideLabel`, `icon`, `variant`, the `end` slot and the exposed `validate()` and `resetValidation()` are those of `UiSelectField`. Typing keeps the options whose title contains the text (any case). Up and Down move through them, Enter takes one, Escape closes the list and restores the chosen title, a second Escape clears the choice. Leaving the field takes an option whose title was typed in full, clears the choice when the text is empty, and otherwise puts the chosen title back. `name` posts the value in a hidden input, `\"\"` while the model is not one of the options (say, the chosen one was removed); `required` then stops the form, as it does for an empty field. Options that come from a server belong in `UiAddressSearch`'s pattern, not here.",
+      "purpose": "One choice from a long list, found by typing: a text input with a list of the matching options (the ARIA combobox pattern). The model, `options`, `placeholder`, `hint`, `help`, `error`/`errors`, `invalid`, `rules`, `validateOn`, `density`, `hideLabel`, `icon`, `variant`, the `end` slot and the exposed `validate()` and `resetValidation()` are those of `UiSelectField`. Typing keeps the options whose title contains the text (any case). Up and Down move through them, Enter takes one, Escape closes the list and restores the chosen title, a second Escape clears the choice. Leaving the field takes an option whose title was typed in full, clears the choice when the text is empty, and otherwise puts the chosen title back. `name` posts the value in a hidden input, `\"\"` while the model is not one of the options (say, the chosen one was removed); `required` then stops the form, as it does for an empty field. `clearable` adds a button that clears the field, for a phone or a mouse. Options from a server: pass `search(query, signal)`. It is called with `\"\"` when the list opens and `searchDelay` ms (250) after typing; an older call is aborted, and its results are shown as they come, not filtered again. Loading, no matches and a failed search (with a retry button; Enter retries too) are written in the list and announced. `options` then holds what is known beforehand: give it at least the option of a model set from outside, or its title is unknown.",
       "useInsteadOf": [
         "`UiSelectField` when the list is too long to scroll (countries, users, products)."
       ],
@@ -3191,8 +3192,26 @@
         {
           "name": "options",
           "type": "readonly UiSelectOption<V>[]",
+          "default": "(computed)",
+          "required": false
+        },
+        {
+          "name": "search",
+          "type": "UiComboboxSearch<V> | undefined",
           "default": "",
-          "required": true
+          "required": false
+        },
+        {
+          "name": "search-delay",
+          "type": "number",
+          "default": "250",
+          "required": false
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "default": "false",
+          "required": false
         },
         {
           "name": "placeholder",

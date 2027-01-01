@@ -74,7 +74,7 @@
 .ui-toasts__list { display: flex; flex-direction: column; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .ui-toast {
   display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.5rem 0.5rem 0.5rem 0.75rem; border: 2px solid currentColor; border-radius: 6px;
-  background: Canvas; color: CanvasText; box-shadow: var(--ui-shadow-raised, 0 2px 8px rgb(0 0 0 / 25%)); animation: ui-toast-in var(--ui-motion-quick) var(--ui-motion-ease-enter);
+  background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText)); box-shadow: var(--ui-shadow-raised, 0 2px 8px rgb(0 0 0 / 25%)); animation: ui-toast-in var(--ui-motion-quick) var(--ui-motion-ease-enter);
 }
 .ui-toast--error { border-style: double; border-width: 4px; }
 .ui-toast__kind { font-weight: 700; margin-right: 0.35rem; }
@@ -96,7 +96,7 @@
 .ui-toast-history__panel {
   position: absolute; z-index: 2400; inset-block-start: 100%; inset-inline-start: 0; margin-top: 0.25rem; display: grid; gap: 0.5rem; padding: 0.75rem;
   width: max-content; min-width: 14rem; max-width: min(24rem, calc(100vw - 2rem)); border: 2px solid currentColor; border-radius: 6px;
-  background: Canvas; color: CanvasText; box-shadow: var(--ui-shadow-overlay, 0 4px 16px rgb(0 0 0 / 30%));
+  background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText)); box-shadow: var(--ui-shadow-overlay, 0 4px 16px rgb(0 0 0 / 30%));
 }
 .ui-toast-history__list { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; max-height: 20rem; overflow-y: auto; overscroll-behavior: contain; }
 .ui-toast-history__item { overflow-wrap: anywhere; }
@@ -164,12 +164,12 @@
 .ui-usermenu__avatar { width: var(--ui-usermenu-avatar, 36px); height: var(--ui-usermenu-avatar, 36px); border-radius: 50%; object-fit: cover; }
 .ui-usermenu__initials { display: inline-flex; align-items: center; justify-content: center; border: 2px solid currentColor; font-size: 0.875rem; font-weight: 700; }
 .ui-usermenu__dot {
-  position: absolute; inset-block-start: 4px; inset-inline-end: 4px; width: 10px; height: 10px; border: 2px solid Canvas; border-radius: 50%;
+  position: absolute; inset-block-start: 4px; inset-inline-end: 4px; width: 10px; height: 10px; border: 2px solid var(--ui-surface, Canvas); border-radius: 50%;
   background: var(--ui-usermenu-dot, #d32f2f);
 }
 .ui-usermenu__panel {
   position: absolute; z-index: 1200; inset-block-start: 100%; inset-inline-end: 0; box-sizing: border-box; width: min(var(--ui-usermenu-width, 22rem), calc(100vw - 3rem));
-  max-height: calc(100vh - 4rem); overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem 0; border: 1px solid currentColor; border-radius: 8px; background: Canvas; color: CanvasText;
+  max-height: calc(100vh - 4rem); overflow-y: auto; overscroll-behavior: contain; padding: 0.5rem 0; border: 1px solid currentColor; border-radius: 8px; background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText));
   box-shadow: var(--ui-shadow-overlay, 0 4px 16px rgb(0 0 0 / 25%));
 }
 .ui-usermenu__who { display: flex; flex-direction: column; padding: 0.5rem 1rem; overflow-wrap: anywhere; }
@@ -227,7 +227,7 @@
 .ui-refresh__updated { opacity: 0.8; font-size: 0.875rem; }
 .ui-refresh__live { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ui-refresh__label { display: inline-flex; align-items: center; gap: 0.35rem; }
-.ui-refresh__select { min-height: 44px; padding: 0 0.5rem; border: 1px solid currentColor; border-radius: 6px; background: Canvas; color: CanvasText; font: inherit; }
+.ui-refresh__select { min-height: 44px; padding: 0 0.5rem; border: 1px solid currentColor; border-radius: 6px; background: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText); font: inherit; }
 .ui-refresh__select:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-copy-wrap { position: relative; display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: 0.5rem; max-width: 100%; }
 .ui-copy.ui-copy--text { gap: 0.5rem; padding-inline: 0.75rem; border: 1px solid currentColor; font: inherit; }
@@ -250,9 +250,9 @@
 .ui-chips__count { font-variant-numeric: tabular-nums; opacity: 0.85; }
 
 .ui-busy { position: relative; }
-.ui-busy__cover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, Canvas 75%, transparent); color: CanvasText; font-weight: 600; }
+.ui-busy__cover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--ui-surface, Canvas) 75%, transparent); color: var(--ui-ink, var(--ui-on-surface, CanvasText)); font-weight: 600; }
 /* A solid backing: on a short region the label sits on the content's own line. */
-.ui-busy__label { padding: 0.125rem 0.75rem; border: 1px solid GrayText; border-radius: var(--ui-control-radius, 0.375rem); background: Canvas; }
+.ui-busy__label { padding: 0.125rem 0.75rem; border: 1px solid GrayText; border-radius: var(--ui-control-radius, 0.375rem); background: var(--ui-surface, Canvas); }
 
 .ui-newpw { display: grid; gap: 0.75rem; }
 .ui-newpw__rules { font-size: 0.875rem; }
@@ -306,7 +306,7 @@
 .ui-avatar { position: relative; display: inline-flex; flex: none; width: var(--ui-avatar-size, 40px); height: var(--ui-avatar-size, 40px); border-radius: 50%; background: var(--ui-avatar-color, #555); color: var(--ui-avatar-fg, #fff); }
 .ui-avatar__img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .ui-avatar__initials { display: flex; align-items: center; justify-content: center; width: 100%; font-weight: 500; font-size: calc(var(--ui-avatar-size, 40px) * 0.4); }
-.ui-avatar__badge { position: absolute; inset-block-end: -4px; inset-inline-end: -4px; box-sizing: border-box; width: 45%; height: 45%; padding: 2px; border-radius: 50%; background: Canvas; fill: CanvasText; }
+.ui-avatar__badge { position: absolute; inset-block-end: -4px; inset-inline-end: -4px; box-sizing: border-box; width: 45%; height: 45%; padding: 2px; border-radius: 50%; background: var(--ui-surface, Canvas); fill: var(--ui-ink, var(--ui-on-surface, CanvasText)); }
 
 .ui-load { position: relative; }
 .ui-load__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
