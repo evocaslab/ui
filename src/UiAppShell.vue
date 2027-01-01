@@ -396,7 +396,7 @@ defineExpose({ focusMain, focusMenu, closeDrawer, setMenu });
         :id="railId"
         ref="panel"
         class="ui-shell__rail"
-        role="group"
+        role="region"
         :aria-label="menuLabel ?? text.navMenu"
         :inert="drawer && !open ? true : undefined"
         :style="swipeStyle"

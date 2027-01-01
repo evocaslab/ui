@@ -46,7 +46,7 @@ export interface UiFieldRules {
   /** Forget the messages, as on a fresh form. */
   resetValidation: () => Promise<void>;
   /** `@focusout` of the field's root: validates when focus leaves it (not into its own popup), once the value was changed or an attempt made. */
-  onFocusout: (event: FocusEvent) => void;
+  onFocusout: (event: Pick<FocusEvent, "currentTarget" | "relatedTarget">) => void;
 }
 
 /** What Vuetify's `VForm` provides to its inputs (the same in Vuetify 3 and 4). */
@@ -87,7 +87,7 @@ async function firstFailure<T>(rules: readonly UiFieldRule<T>[], subject: T): Pr
 }
 
 /** Whether focus left the field: not for another of its parts or its own popup. */
-function leavesField(event: FocusEvent): boolean {
+function leavesField(event: Pick<FocusEvent, "currentTarget" | "relatedTarget">): boolean {
   // Bound to the field's root or to its input: either way the whole field (its own buttons too) is "inside".
   const current = event.currentTarget;
   const root = current instanceof Element ? (current.closest(".ui-field") ?? current) : null;
@@ -294,7 +294,7 @@ function ruleTriggers<T>(
     { deep: true },
   );
 
-  function onFocusout(event: FocusEvent): void {
+  function onFocusout(event: Pick<FocusEvent, "currentTarget" | "relatedTarget">): void {
     if (when.value.blur && leavesField(event)) void (tried ? validate() : affirm());
   }
 

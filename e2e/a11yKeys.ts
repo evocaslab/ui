@@ -36,6 +36,7 @@ export const COVERED: Readonly<Record<string, Cover>> = {
   "slide-deck:2": { vitest: "tests/slideDeck.test.ts" },
   "hotkey-help:1": { vitest: "tests/hotkeyHelp.test.ts" },
   "link-chip:0": { vitest: "tests/linkChip.test.ts" },
+  "run-steps:0": { vitest: "tests/runSteps.test.ts" },
   "chip-filter:0": { vitest: "tests/chipFilter.test.ts" },
   "chip-filter:1": { vitest: "tests/chipFilter.test.ts" },
   "sign-in-flow:0":{ vitest: "tests/signInFlow.test.ts" },

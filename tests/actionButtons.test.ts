@@ -10,6 +10,27 @@ import { axeOptions, cleanup, mountAttached, setProps } from "./helpers";
 afterEach(cleanup);
 const ICON = "M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12Z";
 
+describe("icon style", () => {
+  const rule = (file: string, selector: string): string => {
+    const css = readFileSync(`src/${file}`, "utf8");
+    return css.slice(css.indexOf(`${selector} {`)).split("}")[0] ?? "";
+  };
+
+  it.each([
+    ["actions.css", ".ui-action__icon"],
+    ["tabs.css", ".ui-tabs__icon path"],
+  ])("%s draws %s filled, and outlined when the app sets the variables", (file, selector) => {
+    const body = rule(file, selector);
+    expect(body).toContain("fill: var(--ui-icon-fill, currentColor)");
+    expect(body).toContain("stroke: var(--ui-icon-stroke, none)");
+    expect(body).toContain("stroke-width: var(--ui-icon-stroke-width, 2)");
+  });
+
+  it("keeps the drag handle's grip filled", () => {
+    expect(rule("actions.css", ".ui-action--handle .ui-action__icon")).toContain("fill: currentColor; stroke: none");
+  });
+});
+
 describe("UiIconButton", () => {
   it("is named by `name` and described by the tooltip, and passes click through", async () => {
     let clicks = 0;

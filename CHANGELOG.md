@@ -6,8 +6,18 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- `UiDiagram` and `ui-diagram`: an atlas C4 trunk with several targets (`data-to="b c"`) now lights them in the path
+  highlight, counts them in the steps and follows them with the arrow keys.
+
+## [0.86.0] - 2027-01-01
+
 ### Added
 
+- `UiRunSteps`: the steps of a run as a list, with each state as a word and an icon, duration, time, input, output,
+  cause and branch in place, and a Retry that first names the finished steps that will not run again. `formatTime`
+  writes the times on an app's own clock.
 - `UiSecurityPanel`: each card heading carries an icon by default (`UI_ICONS` `security`, and the new `devices`
   and `key`); `uiIconsKey` swaps or hides one.
 - `UiPageSettings`: a section takes an `icon` (an MDI path), drawn in the "On this page" list and on its heading.
@@ -22,6 +32,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   call is aborted; loading, no matches and a failure with a retry are shown and announced; the chosen title stays.
   Type `UiComboboxSearch`. Without `search`, `options` is a list as before.
 - `UiComboboxField`: `clearable` adds a button that clears the field, for a phone or a mouse.
+- The icons of the action buttons and `UiTabs` can be outlines: `--ui-icon-fill`, `--ui-icon-stroke` and
+  `--ui-icon-stroke-width`. With none set they are filled, as before. CSS that only restyled `.ui-action__icon` or
+  `.ui-tabs__icon` can go.
 
 ### Changed
 
@@ -39,6 +52,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiAppShell`: the menu rail is a named `region` landmark, not a `group`, so its brand and foot are no longer outside
+  every landmark (axe `region`). __Migration:__ a test or CSS that found it by `role="group"` uses `role="region"`.
+- `<ui-about>` (static): a click in the dialog's own padding no longer closes it; only the backdrop does.
+- `UiComboboxField`: leaving the emptied field shows the rule's message also with `validate-on="blur"`; a choice that
+  was cleared is no longer brought back by typing its title when the search stops offering it; a form reset drops the
+  typed text and closes the list also when nothing was chosen.
+- `UiCollapsible`: wide content (a table) no longer stretches the section and the page; it scrolls in its own box.
 - `UiListView` on a phone, map or calendar tab: when the rows go away (no results, empty, error) the list pane and
   its message are shown.
 - `UiAppShell`: turning `bare` with the drawer open no longer leaves the page inert. Escape on a hover-opened hidden

@@ -69,6 +69,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiListSkeleton, UiLogoLoader](#uilistskeleton-uilogoloader) | Skeletons shaped like the table, cards or board, and an animated loader around the app's own SVG logo. | `UiListSkeleton`, `UiLogoLoader` |
 | [UiToastHost, useToasts](#uitoasthost-usetoasts) | A queue of short notices: info, success and warning disappear, errors stay until closed; identical ones are counted, at most five show. | `UiToastHost`, `UiToastHistory`, `useToasts` |
 | [UiStatusBar, UiActivityLog](#uistatusbar-uiactivitylog) | Tell the user what the app is doing: a status bar of "label: value" items with tone icons and two live regions, and a log of what happened with a level filter, details and Copy log. No Vuetify: also at @evocaslab/ui/activity. | `UiStatusBar`, `UiActivityLog`, `createActivityLog` |
+| [UiRunSteps](#uirunsteps) | The steps of a run as a list: state as a word and an icon, duration, input, output and cause in place, branch labels and a retry that says what will not run again. | `UiRunSteps` |
 | [UiErrorPage, UiOfflineBanner, useOnline](#uierrorpage-uiofflinebanner-useonline) | Full-page states for not found, offline, error and forbidden with plain words and retry/home actions, a banner while offline, and the online/offline state as a composable. | `UiErrorPage`, `UiOfflineBanner`, `useOnline` |
 | [UiBanner](#uibanner) | A notice with a tone and its icon, a title, an action, retry and an optional dismissal that is remembered between visits. | `UiBanner` |
 | [UiStaleTabNotice](#uistaletabnotice) | A polite notice that this tab's data is older than the server's, with Refresh and Dismiss; it never fetches, and a new stale cycle shows it again. | `UiStaleTabNotice` |
@@ -5240,6 +5241,51 @@ function fail(): void {
   <div v-show="logOpen" id="activity-log">
     <UiActivityLog :entries="log.entries" clearable @dismiss="log.dismiss" @dismiss-all="log.dismissAll()" @clear="log.clear()" />
   </div>
+</template>
+```
+
+## UiRunSteps
+
+The steps of a run as a list: state as a word and an icon, duration, input, output and cause in place, branch labels and a retry that says what will not run again.
+
+Exports: `UiRunSteps`, `DEFAULT_RUN_STEPS_LABELS`
+
+Keyboard:
+
+- Tab reaches each Retry button; Enter or Space opens the question and Escape cancels it, back to Retry.
+
+Accessibility:
+
+- An ordered list named Steps (labels.region); the running step has aria-current="step".
+- Each state is a word and an icon of its own shape, never colour alone; a missing or unrecognised state reads Unknown.
+- Retry is named "Retry: <step>"; the question names the finished steps and describes the Retry now button. Targets are at least 44 px.
+- Nothing animates and nothing is announced: pair it with a status line when a run is watched live.
+
+`demo/examples/RunStepsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiRunSteps, type RunStep } from "@evocaslab/ui";
+
+const steps = ref<RunStep[]>([
+  { id: "check", name: "Check the request", state: "done", seconds: 0.8, time: "2026-03-02T09:00:00Z", input: "12 returned books" },
+  { id: "update", name: "Update the catalog", state: "done", seconds: 74, output: "12 records updated" },
+  { id: "notify", name: "Notify the next readers", state: "failed", seconds: 3, cause: "The mail server did not answer.", retry: true },
+  { id: "fine", name: "Charge late fees", state: "skipped", branch: "No book was late" },
+  { id: "shelve", name: "Print shelving slips", state: "running", branch: "Books to shelve" },
+  { id: "report", name: "Send the daily report", state: "waiting" },
+  { id: "archive", name: "Archive the run", state: "unknown" },
+]);
+
+function retry(id: string): void {
+  steps.value = steps.value.map((step) => (step.id === id ? { ...step, state: "running", cause: undefined, seconds: undefined } : step));
+}
+</script>
+
+<template>
+  <UiRunSteps :steps="steps" locale="en" @retry="retry" />
 </template>
 ```
 

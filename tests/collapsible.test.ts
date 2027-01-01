@@ -26,6 +26,11 @@ it("rounds the trigger no more than a control, so its text and chevron never mee
   expect(trigger).toContain("border-radius: min(var(--ui-chip-radius, 0px), var(--ui-control-radius, 0.5rem));");
 });
 
+it("gives the content a column no wider than the section, so a wide table does not stretch the page", () => {
+  const region = /\n\.ui-collapsible__region \{[^}]*\}/u.exec(css)?.[0] ?? "";
+  expect(region).toContain("grid-template-columns: minmax(0, 1fr);");
+});
+
 it("leaves room for the focus ring of a full-width control, only while open", () => {
   expect(css).toMatch(/\.ui-collapsible--open > \.ui-collapsible__region > \.ui-collapsible__clip \{\s*overflow-clip-margin: 6px;/u);
   expect(css.match(/overflow-clip-margin/gu)).toHaveLength(1);

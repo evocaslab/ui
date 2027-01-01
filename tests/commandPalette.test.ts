@@ -75,8 +75,9 @@ describe("recent commands", () => {
     expect(recents.ids.value).toEqual(["c", "a"]);
     expect(createRecents({ storageKey: "r", limit: 2 }).ids.value).toEqual(["c", "a"]);
     const memory = createRecents();
+    const stored = localStorage.length;
     memory.remember("x");
-    expect(localStorage.getItem("x")).toBeNull();
+    expect(localStorage.length).toBe(stored);
     expect(createRecents({ storageKey: "bad" }).ids.value).toEqual([]);
   });
 

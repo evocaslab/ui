@@ -291,6 +291,21 @@ describe("UiAuditLog paging", () => {
     void log.loadMore();
     expect(requests.at(-1)?.cursor).toBe("new");
   });
+
+  it("keeps the rows and the cursor when an older page fails", async () => {
+    let calls = 0;
+    const { log, requests } = await setup(() => {
+      calls += 1;
+      return calls === 1 ? Promise.resolve(pageOf(entries.slice(0, 1), "old")) : Promise.reject(new Error("offline"));
+    });
+    await log.loadMore();
+    await flushPromises();
+    expect(log.list.rows.value.map((row) => row.id)).toEqual(["e1"]);
+    expect(log.list.error.value).toBeInstanceOf(Error);
+    expect(log.loadingMore.value).toBe(false);
+    await log.loadMore();
+    expect(requests.at(-1)?.cursor).toBe("old");
+  });
 });
 
 describe("UiAuditLog states", () => {
