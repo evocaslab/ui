@@ -6,6 +6,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- Usage guide: reading `build.json` takes `useUpdateCheck({ current, fetchBuild })`, not `fetchVersion`.
+
 ## [0.85.2] - 2026-12-31
 
 ### Changed
