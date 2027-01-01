@@ -392,7 +392,11 @@ function toggleSortIn<R>(definition: ListDefinition<R>, query: ListQuery, key: s
   const current = query.sort;
   if (current?.key !== key) query.sort = { key, direction: "asc" };
   else if (current.direction === "asc") query.sort = { key, direction: "desc" };
-  else query.sort = emptyQuery(definition).sort;
+  else {
+    // A descending default on this column cannot be "back to": ascending is the other state.
+    const base = emptyQuery(definition).sort;
+    query.sort = base?.key === key && base.direction === "desc" ? { key, direction: "asc" } : base;
+  }
   query.then = undefined;
 }
 
@@ -582,7 +586,7 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
     (url) => queryFromUrl(definition, url),
     (state) => queryToUrl(definition, state),
     {
-      resetKeys: ["q", "filters", "exclude", "sort", "then"],
+      resetKeys: ["q", "qIn", "filters", "exclude", "sort", "then"],
       // The page's own keys (`view`, `tab`) stay; a shared view's name goes on the first change, as before.
       owns: (key) => key === listUrlKey(definition, SHARED_VIEW_KEY) || isListUrlKey(definition, key),
     },

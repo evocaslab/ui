@@ -119,7 +119,8 @@ function setRange(lo: number, hi: number): void {
     a = mid - minSpan / 2;
     b = mid + minSpan / 2;
   }
-  if (a <= whole[0] && b >= whole[1]) {
+  // As wide as the data or wider is the whole range, wherever it is centred.
+  if (b - a >= whole[1] - whole[0]) {
     xRange.value = null;
     return;
   }
@@ -157,7 +158,8 @@ function step(dx: number, dy: number): void {
   const first = names[0];
   if (first === undefined) return;
   const cur = active.value;
-  if (cur === null) {
+  // No point yet, or its series has none in view: start at the first series shown.
+  if (cur === null || !bySeries.value.has(cur.series)) {
     active.value = { series: first, i: 0 };
     return;
   }

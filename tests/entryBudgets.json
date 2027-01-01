@@ -23,9 +23,9 @@
   "static/diagram.css": 4500,
   "static/prefs.js": 3072,
   "static/prefs.css": 3600,
-  "chart": 86500,
+  "chart": 87200,
   "map": 72900,
   "lint": 36000,
   "pages": 178000,
-  "root": 1950000
+  "root": 1956000
 }

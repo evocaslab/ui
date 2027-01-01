@@ -44,13 +44,15 @@ export interface ListViews {
 export const SHARED_VIEW_KEY = "sv";
 
 /** The layout a view keeps; with a layout registry also the values of the settings the layout declares. */
-function layoutOf<R>(definition: ListDefinition<R>, prefs: ListPrefs, autoRefresh?: number): SavedLayout {
-  const layout: SavedLayout = { view: prefs.view, hidden: [...prefs.hidden], order: [...prefs.order] };
+function layoutOf<R>(definition: ListDefinition<R>, prefs: ListPrefs, { autoRefresh, shown }: { autoRefresh?: number | undefined; shown?: ListQuery["view"] } = {}): SavedLayout {
+  // The URL's layout (`urlView`) is the one on screen.
+  const view = viewAllowed(definition, shown) ? shown : prefs.view;
+  const layout: SavedLayout = { view, hidden: [...prefs.hidden], order: [...prefs.order] };
   // Only when the list has an interval, so a list without one saves and compares as before.
   if (autoRefresh !== undefined) layout.autoRefresh = autoRefresh;
   // Only when set, so a view saved before widths existed does not show as modified.
   if (Object.keys(prefs.widths).length > 0) layout.widths = { ...prefs.widths };
-  if (definition.layouts !== undefined) layout.options = savedOptionsOf(definition.layouts, prefs.view, prefs);
+  if (definition.layouts !== undefined) layout.options = savedOptionsOf(definition.layouts, view, prefs);
   if (prefs.filters !== null) layout.filters = [...prefs.filters];
   return layout;
 }
@@ -106,9 +108,9 @@ function sharedViewFrom<R>(url: Record<string, unknown>, context: SharedContext<
   return shared;
 }
 
-function sameView(a: ListQuery, b: ListQuery): boolean {
-  return JSON.stringify([a.q, a.qIn ?? null, a.sort, a.then ?? [], a.filters, a.exclude ?? {}]) ===
-    JSON.stringify([b.q, b.qIn ?? null, b.sort, b.then ?? [], b.filters, b.exclude ?? {}]);
+/** Same saved part: filters a view never holds do not count, nor does the order of the filter keys. */
+function sameView<R>(definition: ListDefinition<R>, a: ListQuery, b: ListQuery): boolean {
+  return JSON.stringify(savedPart(definition, a)) === JSON.stringify(savedPart(definition, b));
 }
 
 /** Filters a view never holds keep their current value when a view is applied. */
@@ -192,7 +194,7 @@ function guardedViews<R>(definition: ListDefinition<R>, views: SavedViews, own: 
     },
     save(name, next) {
       viewQuery(definition, next);
-      views.save(name, { ...savedPart(definition, next), page: 1 }, layoutOf(definition, own.prefs, own.autoRefresh?.value));
+      views.save(name, { ...savedPart(definition, next), page: 1 }, layoutOf(definition, own.prefs, { autoRefresh: own.autoRefresh?.value, shown: next.view }));
       if (name.trim() !== "") own.activeView.value = name.trim();
     },
     saveFilters(name, next) {
@@ -238,7 +240,7 @@ function changesFrom<R>(definition: ListDefinition<R>, views: SavedViews, curren
   if (differs([was.filters, was.exclude], [now.filters, now.exclude])) changes.push("filters");
   const layout = views.layout(name);
   if (layout !== undefined) {
-    const layoutNow = layoutOf(definition, current.prefs, current.autoRefresh?.value);
+    const layoutNow = layoutOf(definition, current.prefs, { autoRefresh: current.autoRefresh?.value, shown: current.query.view });
     // A view saved before its layout settings were kept compares without them.
     if (layout.options === undefined) delete layoutNow.options;
     // The interval is its own change, and a view saved without one never differs on it.
@@ -271,7 +273,7 @@ function awayFromDefault<R>(context: Omit<SharedContext<R>, "activeView">, targe
   const hasDefault = views.defaultName.value !== null || definition.defaultSort !== undefined || definition.defaultQuery !== undefined;
   const expected = targetPrefs(definition, views);
   return (
-    (hasDefault && !sameView(query, target)) ||
+    (hasDefault && !sameView(definition, query, target)) ||
     JSON.stringify(layoutOf(definition, prefs)) !== JSON.stringify(layoutOf(definition, expected)) ||
     prefs.cardSize !== expected.cardSize ||
     (query.view !== undefined && query.view !== expected.view) ||

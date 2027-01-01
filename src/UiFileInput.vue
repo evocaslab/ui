@@ -119,7 +119,7 @@ const size = (bytes: number): string => formatSize(bytes, props.sizeUnits);
 const limits = computed(() => {
   const parts: string[] = [];
   if (props.maxSize !== undefined) parts.push(fmt(props.sizeLimitText ?? text.fileLimitSize, { n: size(props.maxSize) }));
-  if (props.multiple && props.maxFiles !== undefined) parts.push(fmt(text.fileLimitCount, { n: props.maxFiles }));
+  if (several.value && props.maxFiles !== undefined) parts.push(fmt(text.fileLimitCount, { n: props.maxFiles }));
   return parts.filter((part) => part !== "").join(", ");
 });
 const hintText = computed(() => [props.hint, limits.value].filter((part) => part !== undefined && part !== "").join(" · "));

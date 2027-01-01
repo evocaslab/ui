@@ -212,13 +212,18 @@ function filtersPart(query: Omit<ListQuery, "page">): Omit<ListQuery, "page"> {
  * Runs the store's writes. A synchronous store is called directly, as before (a throw reaches the caller); once a
  * write returned a promise, later writes wait for the earlier ones, so they land in order, and failures go to `error`.
  */
-function writer(error: Ref<unknown>): (call: () => MaybePromise<unknown>, refused?: () => void) => void {
+function writer(error: Ref<unknown>): (kind: WriteKind, call: () => MaybePromise<unknown>, refused?: () => void) => void {
   let chain: Promise<void> | null = null;
-  const done = (): void => {
-    error.value = null;
-  };
-  return (call, refused) => {
+  // Each kind keeps its own failure: a good default write says nothing about a failed save of the list.
+  const failures = new Map<WriteKind, unknown>();
+  return (kind, call, refused) => {
+    const done = (): void => {
+      failures.delete(kind);
+      error.value = [...failures.values()].at(-1) ?? null;
+    };
     const failed = (reason: unknown): void => {
+      failures.delete(kind);
+      failures.set(kind, reason);
       error.value = reason;
       refused?.();
     };
@@ -230,6 +235,8 @@ function writer(error: Ref<unknown>): (call: () => MaybePromise<unknown>, refuse
     if (isPromiseLike(result)) chain = Promise.resolve(result).then(done, failed);
   };
 }
+
+type WriteKind = "views" | "default";
 
 /** `next` over `old` under the same name: the sharing stays. */
 function keepScope(old: SavedView | undefined, next: SavedView): SavedView {
@@ -306,6 +313,7 @@ function persister(id: string, store: SavedViewsStore, state: ViewsState): Persi
       const snapshot = state.views.value;
       let sent: string | undefined;
       write(
+        "views",
         () => {
           sent = version;
           const result = store.write(id, snapshot, version);
@@ -326,7 +334,7 @@ function persister(id: string, store: SavedViewsStore, state: ViewsState): Persi
         return;
       }
       const save = store.writeDefault;
-      if (save !== undefined) write(() => save(id, name));
+      if (save !== undefined) write("default", () => save(id, name));
     },
   };
 }
