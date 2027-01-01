@@ -12,6 +12,7 @@ just q-shots     # every screenshot spec in the pinned image; `just q-shots --up
 just q-changelog-tags     # released CHANGELOG sections equal their tags (new entries go under Unreleased)
 just q-release-version    # README install line, package.json version and the newest tag agree
 just q-perf      # list performance: the 10 000-row demo's scroll fps and filter re-render ms (not in the gate)
+just q-app-copies         # count kit version, shared parts used and local copies per consumer app (weekly chore)
 just release 0.2.0        # clean main, gate pass, green full browser suite: tag v0.2.0 (add `push` to push it)
 ```
 
