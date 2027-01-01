@@ -907,7 +907,7 @@ Slots: ``section-${section.id}``
 
 ### UiSettingsCard
 
-One card of a settings page and the page's one saving rule (see `UiPageSettings`). `mode="auto"` (the default) has no Save button: the app saves when a value changes and sets `status` to `saving`, then `saved` (a visible "Saved" line, with an "Undo" button when `undoable`; Undo emits `undo`) or `error`. `mode="explicit"` is for a card that needs a secret (a password, an email change): a `<form autocomplete="off">` with one Save button that emits `save`, so the browser does not fill the fields and a stray click saves nothing. A card is one mode or the other, never both, and the card draws a Save button in explicit mode only. The title is an h3 that labels the card; a `description` is read with it. `wide` spans both columns of the two-column layout (above 1000 px). Slots: default (the fields). Texts come from `uiPageConfigKey`.
+One card of a settings page and the page's one saving rule (see `UiPageSettings`). `mode="auto"` (the default) has no Save button: the app saves when a value changes and sets `status` to `saving`, then `saved` (a visible "Saved" line, with an "Undo" button when `undoable`; Undo emits `undo`) or `error`. `mode="explicit"` is for a card that needs a secret (a password, an email change): a `<form autocomplete="off">` with one Save button that emits `save`, so the browser does not fill the fields and a stray click saves nothing. A card is one mode or the other, never both, and the card draws a Save button in explicit mode only. The title is an h3 that labels the card; a `description` is read with it. `icon` (an MDI path) is drawn before the title, hidden from screen readers; give one to each card of a page with four or more sections. `wide` spans both columns of the two-column layout (above 1000 px). Slots: default (the fields). Texts come from `uiPageConfigKey`.
 
 Use instead of: a hand-built card with its own Save button and "Saved" line on a settings page.
 
@@ -943,6 +943,7 @@ Rejected alternatives:
 | `error` | `string \| undefined` |  |  |
 | `undoable` | `boolean` | `false` |  |
 | `wide` | `boolean` | `false` |  |
+| `icon` | `string \| undefined` |  |  |
 
 Events: `save`, `undo`
 

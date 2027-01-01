@@ -8,6 +8,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiSettingsCard` takes an `icon` (an MDI path) for its section heading.
+- In development, `UiTabs` warns once about tabs without an icon, as `UiNav` does for menu entries.
 - `UiSecurityPanel`: `show-factors` and `show-recovery` leave those cards out (as `show-sessions` does); `before` and
   `after` slots hold the app's own blocks around the cards; `confirm-codes-saved` adds "I saved the codes" under fresh
   recovery codes and emits `codes-saved`.
