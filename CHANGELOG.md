@@ -12,6 +12,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `<picture>` in the `logo` slot fills that square and keeps its ratio. The tagline wraps when there is no room.
   __Migration:__ if you passed `logo-size` and relied on the idle logo staying 2rem, drop the prop. CSS that only
   sized the logo or set `picture { display: contents }` can go.
+### Fixed
+
+- Usage guide: reading `build.json` takes `useUpdateCheck({ current, fetchBuild })`, not `fetchVersion`.
 
 ## [0.85.2] - 2026-12-31
 

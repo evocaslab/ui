@@ -1,34 +1,28 @@
 # What to improve next, ranked
 
-Written 2026-12-07 from the demo registry (`demo/registry.ts`, 8 groups, 78 pages), `docs/assortment-gaps.md`, the open
-backlog and the changelog. Nothing here was run in a browser; each entry is a claim to check when its item is built.
+Updated 2027-01-01 from `just q-app-copies`, the adoption of five local copies in three apps, and the changelog.
 Value is for the apps that consume the kit; cost is s (under a day), m (a day or two), l (more).
 A **breaking** entry changes the public API and needs a Migration line.
 
 ## Ranked
 
-| # | Improvement | Value | Cost | Breaking | Item |
+| # | Improvement | Apps that need it | Cost | Breaking | Item |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Generated `tokens.css`, `tokens.json` and `base.css` entries: the one gap in the modular entry points, and what a generated page or a Rust tool needs | high | m | no | `B-261206-ui-tokens-and-base-entries` |
-| 2 | Split the demo's "Feedback" group (13 pages) into notices and status vs help and guidance, so a reader finds a banner without scanning tooltips and error pages | medium | s | no | `B-261207-demo-groups-regroup` |
-| 3 | Give the account-security pieces their own group: `credentials`, `second-factor`, `recovery-codes`, `totp-setup`, `new-password` and `security-panel` sit under "Forms and inputs" (13 pages) next to plain fields | medium | s | no | `B-261207-demo-groups-regroup` (same change) |
-| 4 | Decide `UiCollapsible`, `UiAccordion` and `UiDisclosure`: three Layout pages for one pattern. Either state in each "Why" record when to pick which, or merge two | medium | m | merge: yes | `B-261207-collapsible-accordion-disclosure` |
-| 5 | Lists and data holds 17 pages, 11 of them `list-*`: add an index page that orders them by task (show rows, filter, save a view, export) | medium | s | no | `B-261207-list-pages-index` |
-| 6 | Touch gestures and the phone pass (already filed) | medium | m | no | `B-261206-polish-touch-gestures` |
-| 7 | Static chart element and list filter builder (already filed) | medium | m | no | `B-261206-ui-chart-static-element`, `B-261126-list-filter-builder` |
-| 8 | Demo-page alignment pass at 1280 and 360 px (already filed) | low | m | no | `B-261206-polish-demo-pages-pass` |
+| 1 | `UiBrand` sizes its logo, wraps the tagline and stacks on a phone, so apps drop their CSS overrides | 2 | s | no | `B-270101-brand-lockup-logo-size-and-wrapping` |
+| 2 | `UiSecurityPanel` hides any card and takes app blocks in slots; one app could not use it without this | 2 | s | no | `B-270101-security-panel-optional-cards-and-slots` |
+| 3 | `UiIcon` for an app's own SVG path set | 3 | s | no | `B-270101-ui-icon-for-app-path-sets` |
+| 4 | List filter builder (filed earlier, set to later) | none recorded | m | no | `B-261126-list-filter-builder` |
 
-## Grouping, in one place
+The app names are in the items. Rank 3 is last of the three although three apps need it: their own wrappers work, while
+ranks 1 and 2 block or bend an adoption.
 
-- "App shell" (17 pages) mixes the frame (`app-shell`, `nav`, `tab-bar`, `page-header`), look (`theme`, `theme-panel`,
-  `locale`) and app state (`start-page`, `pins`, `version`, `choice-storage`). A split into "Frame", "Look" and "App
-  state" would help, but the shell v2 adoption is in flight in the apps, so leave it until that lands.
-- "Helpers" (3) and "Layout" (3) are small and fine.
-- Removing a component needs a second signal (an app that has not used it in a release); none is recorded, so nothing
-  is proposed for removal.
+## Done since 2026-12-07
+
+Token and base stylesheet entries, the demo's group split, the choice between `UiCollapsible`, `UiAccordion` and
+`useDisclosure`, the "Lists by task" page, drawer swipe, the static chart element and the demo alignment pass.
 
 ## Not proposed
 
-- Adding components: `docs/assortment-gaps.md` already decides each seen need (stale-tab notice and security panel are
-  built).
+- Components without a second app: see [assortment-gaps.md](assortment-gaps.md).
+- Removing a component: it needs a second signal (an app that has not used it in a release); none is recorded.
 - Renaming demo slugs: the visual baselines and e2e specs key on them.
