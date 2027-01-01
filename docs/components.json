@@ -3689,7 +3689,7 @@
     },
     {
       "name": "UiEntityFields",
-      "purpose": "Name, description, icon and colour of one entity, with a live preview of its mark. `fields` picks which to show (the values of the others stay as they are); the length limits come from the app's API contract; `errors` holds the server's messages by field. A colour typed wrong shows an error, blocks the form's submit and emits `update:invalid`.",
+      "purpose": "Name, description, icon and colour of one entity, with a live preview of its mark. `fields` picks which to show (the values of the others stay as they are); the length limits come from the app's API contract; `errors` holds the server's messages by field. A colour or emoji typed wrong shows an error, blocks the form's submit and emits `update:invalid`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -3756,7 +3756,7 @@
     },
     {
       "name": "UiIconField",
-      "purpose": "Pick one icon of the app's list, or none (`\"\"`): a search box over a grid of native radio buttons, each with its icon and its name, so the keyboard and screen readers work as in any radio group. The app passes `icons` with names in its language; the other texts come from `uiShellConfigKey`; `label` replaces the legend.",
+      "purpose": "Pick one icon, or none (`\"\"`), from two tabs: the app's preset list (a search box over a grid of native radio buttons, each with its icon and name) and emoji (a grid, and a box for any other one). The model is the stored text: a preset's `value` (`static:<name>`) or `emoji:<one emoji>`. Without `icons` only the emoji are offered. Text in the box that is not one emoji shows an error, blocks the form's submit and emits `update:invalid`. The app passes `icons` with names in its language; the other texts come from `uiShellConfigKey`; `label` replaces the legend.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -3798,13 +3798,14 @@
         }
       ],
       "emits": [
+        "update:invalid",
         "update:modelValue"
       ],
       "slots": []
     },
     {
       "name": "UiEntityMark",
-      "purpose": "The small mark of an entity in lists, menus and headings: its icon on its colour, else the first letter of `name`. The text on the colour is black or white, whichever reads better, and a ring in the text colour keeps the edge visible in both themes. Decorative by default (the name beside it says which entity it is, so colour never stands alone); `label` makes it an image with that name.",
+      "purpose": "The small mark of an entity in lists, menus and headings: its icon on its colour, else the first letter of `name`. `icon` is the stored value: `emoji:<one emoji>`, or the value of one of `icons` (pass the same list as to `UiIconField`); any other value (an unknown name, `file:<id>`) shows the letter. `path` is an app's own SVG path and wins over `icon`. The text on the colour is black or white, whichever reads better, and a ring in the text colour keeps the edge visible in both themes. Decorative by default (the name beside it says which entity it is, so colour never stands alone); `label` makes it an image with that name.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -3812,6 +3813,18 @@
           "name": "name",
           "type": "string",
           "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        },
+        {
+          "name": "icons",
+          "type": "readonly IconOption[]",
+          "default": "(computed)",
           "required": false
         },
         {

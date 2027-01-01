@@ -3036,10 +3036,11 @@ const folder = ref("");
   <form style="display: grid; gap: 1rem; max-width: 28rem" @submit.prevent="saved = JSON.stringify(entity)">
     <UiEntityFields v-model="entity" :icons="icons" :palette="palette" :name-maxlength="64" :description-maxlength="2000" @update:invalid="invalid = $event" />
     <button type="submit" class="ui-btn">Save</button>
-    <p role="status">{{ invalid ? "Fix the colour before saving." : saved }}</p>
+    <p role="status">{{ invalid ? "Fix the colour or emoji before saving." : saved }}</p>
   </form>
   <ul style="display: flex; gap: 1rem; list-style: none; padding: 0">
     <li><UiEntityMark name="Beehives" :color="entity.color" /> Beehives</li>
+    <li><UiEntityMark name="Garden" icon="emoji:🌱" /> Garden</li>
     <li><UiEntityMark name="Orchard" /> Orchard</li>
   </ul>
   <UiIconField v-model="folder" :icons="icons" label="Folder icon" />
