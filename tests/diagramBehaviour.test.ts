@@ -30,13 +30,18 @@ interface Mounted {
 const mounts: Mounted[] = [];
 let defined = false;
 
-function mountStatic(): Mounted {
+// An atlas C4 trunk: one line from `a` that ends at both `b` and `c`.
+const trunk = `<svg data-atlas="c4" viewBox="0 0 100 100" role="img" aria-label="Demo">
+  <g class="trunk" data-source="a" data-to="b c"><path d="M0,0 L1,1"/></g>
+  ${box("a", "Alpha")}${box("b", "Beta")}${box("c", "Gamma")}</svg>`;
+
+function mountStatic(markup = svg): Mounted {
   if (!defined) {
     (0, eval)(source);
     defined = true;
   }
   const root = document.createElement("ui-diagram");
-  root.innerHTML = svg;
+  root.innerHTML = markup;
   document.body.append(root);
   return {
     root,
@@ -46,8 +51,8 @@ function mountStatic(): Mounted {
   };
 }
 
-function mountVue(): Mounted {
-  const Fixture = defineComponent({ render: () => h(UiDiagram, null, { default: () => h("div", { innerHTML: svg }) }) });
+function mountVue(markup = svg): Mounted {
+  const Fixture = defineComponent({ render: () => h(UiDiagram, null, { default: () => h("div", { innerHTML: markup }) }) });
   const wrapper = mount(Fixture, { attachTo: document.body });
   return {
     root: wrapper.element as HTMLElement, // reason: the component's root element
@@ -67,8 +72,8 @@ for (const [name, make] of [
   ["UiDiagram.vue", mountVue],
 ] as const) {
   describe(name, () => {
-    const start = (): { root: HTMLElement; node: (id: string) => SVGElement; button: (dg: string) => HTMLButtonElement } => {
-      const m = make();
+    const start = (markup?: string): { root: HTMLElement; node: (id: string) => SVGElement; button: (dg: string) => HTMLButtonElement } => {
+      const m = make(markup);
       mounts.push(m);
       const find = <T extends Element>(selector: string): T => {
         const found = m.root.querySelector<T>(selector);
@@ -147,6 +152,26 @@ for (const [name, make] of [
       expect(status(root)).toBe("Hover or select a box to trace its path. Escape clears.");
       button("back").click();
       expect(status(root)).toBe("Step 3 of 3: Gamma");
+    });
+
+    it("lights, steps and walks to both targets of a trunk", () => {
+      const { root, node, button } = start(trunk);
+      button("next").click();
+      expect(status(root)).toBe("Step 1 of 2: Alpha");
+      button("next").click();
+      expect(status(root)).toBe("Step 2 of 2: Beta, Gamma");
+      const a = node("a");
+      press(a, "Escape");
+      press(a, "Enter");
+      expect(classes(node("b"))).toContain("ui-dg-down");
+      expect(classes(node("c"))).toContain("ui-dg-down");
+      expect(status(root)).toBe("Alpha: 0 before it, 2 after it. Escape clears.");
+      press(a, "ArrowRight");
+      expect(node("b").getAttribute("aria-pressed")).toBe("true");
+      press(node("b"), "ArrowLeft");
+      expect(a.getAttribute("aria-pressed")).toBe("true");
+      press(node("c"), "ArrowLeft");
+      expect(document.activeElement).toBe(a);
     });
 
     it("zooms with + and -, resets with 0 and toggles fit with f", () => {

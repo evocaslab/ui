@@ -30,6 +30,7 @@ Draw the SVG without Atlas's own `--interactive` script: `render <view> --format
 | `data-atlas="<view>"` on the `<svg>` | the picture `ui-diagram` enhances (the first one in the element) |
 | `data-id`, `data-n` or class `atlas-node` / `node` on a box | a box; its id is `data-atlas-id`, else `data-id`, else `data-n` |
 | `data-from` and `data-to` on a `<g>` holding the line's `<path>` | a line between two box ids |
+| `data-source` and `data-to="b c"` on a `<g class="trunk">` | one line with several targets (atlas C4) |
 | a `<title>` or `aria-label` in the box | its name |
 | a `<desc>` in the box, or `boxes.<id>.text` in the JSON block | the tooltip text (the JSON wins) |
 | class `atlas-initial` on a box | where the step-through starts; without one, the boxes no line points to |
