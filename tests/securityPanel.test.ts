@@ -8,6 +8,9 @@ import { axeOptions, cleanup, mountAttached } from "./helpers";
 
 afterEach(cleanup);
 
+/** `mountAttached` types props as the component's own; these tests pass props by name. */
+type Settable = { setProps: (props: Record<string, unknown>) => Promise<void> };
+
 const full = {
   credentials: [{ id: "a", label: "Work laptop", created: "2026-10-01T10:00:00Z" }],
   methods: [{ id: "totp", label: "Authenticator app", created: null }],
@@ -156,7 +159,7 @@ describe("UiSecurityPanel", () => {
     const panel = mountAttached(UiSecurityPanel, { props: { ...full, confirmCodesSaved: true, recoveryCodesLeft: 2 } });
     await panel.get(button).trigger("click");
     expect(panel.emitted("codesSaved")).toHaveLength(1);
-    await panel.setProps({ recoveryCodes: [] });
+    await (panel as unknown as Settable).setProps({ recoveryCodes: [] });
     await nextTick();
     expect(document.activeElement).toBe(panel.get("[data-testid=sec-generate]").element);
     expect(panel.find("[data-testid=sec-recovery-empty]").exists()).toBe(false);
@@ -166,7 +169,7 @@ describe("UiSecurityPanel", () => {
   it("keeps focus in the recovery card when Generate is off after the codes are put away", async () => {
     const panel = mountAttached(UiSecurityPanel, { props: { ...full, confirmCodesSaved: true, canGenerateCodes: false } });
     await panel.get("[data-testid=sec-codes-saved]").trigger("click");
-    await panel.setProps({ recoveryCodes: [] });
+    await (panel as unknown as Settable).setProps({ recoveryCodes: [] });
     await nextTick();
     expect(panel.get("[data-testid=sec-recovery]").element.contains(document.activeElement)).toBe(true);
   });
