@@ -137,7 +137,7 @@ describe("own picture", () => {
     const w = mountAttached(UiEntityMark, { props: { icon: "file:7", name: "bees", fileUrl } });
     await w.find("img").trigger("error");
     expect(w.text()).toBe("B");
-    await w.setProps({ icon: "file:8" });
+    await (w as unknown as { setProps: (props: Record<string, unknown>) => Promise<void> }).setProps({ icon: "file:8" });
     expect(w.find("img").attributes("src")).toBe("/files/8");
   });
 });
