@@ -6,6 +6,10 @@ Binding rules for agents, part of [AGENTS.md](../AGENTS.md) "Component notes".
   screenshot baselines from CI: push the branch, `gh workflow run check.yml --ref <branch>`, `gh run download <run>
   -n test-results-rest-<n>` and copy each `*-actual.png` to `e2e/visual.spec.ts-snapshots/<name>-linux.png`. Look at
   the pictures before committing them.
+- `mountAttached` drops the component's prop types, so `wrapper.setProps` fails `vue-tsc` (seen only on CI where local
+  checks are refused): cast to a `Settable` type as `tests/dashboardParts.test.ts` does.
+- A new shell text or component part grows the `map` and `root` entries past `tests/entryBudgets.json`: expect to raise
+  the budget, in a commit with a `Gate-change:` line that gives the measured size.
 - After a change to `demo/src/DemoPage.vue`, run `e2e/shell-matrix.spec.ts` and `e2e/pins-phone.spec.ts` (through
   `scripts/quality/pw-image.sh`): their element shots sit on the demo page. They pin the font (`e2e/visual.css`) and
   snap the element to a whole pixel (`snapToWholePixel`), so extra content above it should not move them.

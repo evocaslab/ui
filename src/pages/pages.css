@@ -51,4 +51,5 @@
 .ui-page__section { padding-block-end: 1.5rem; scroll-margin-block-start: 1rem; }
 .ui-page__section:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-page__section-title { margin: 0 0 0.25rem; font-size: 1.15rem; }
+.ui-page__section-icon { flex: none; width: 1.15em; height: 1.15em; margin-inline-end: 0.4em; vertical-align: -0.2em; }
 .ui-page__section-note { margin: 0 0 0.75rem; font-size: 0.875rem; color: var(--ui-muted, color-mix(in srgb, currentColor 80%, Canvas)); }
