@@ -114,6 +114,8 @@ describe("rowHref links", () => {
 
 describe("UiListDetail following open", () => {
   it("keeps focus in the list when open is called with focus: false", async () => {
+    // Side by side: with one pane the list is hidden once an item is open, so there is no focus to keep.
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(1200);
     const id = ref<string | undefined>("1");
     const opens: Array<{ id: string; replace: boolean }> = [];
     const wrapper = mountAttached(
