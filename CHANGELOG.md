@@ -8,6 +8,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `brand/generated/DESIGN.md` in the package: the brand's colour and type tokens, voice and do's and don'ts for coding
+  agents, generated from `brand/brand.yaml`; `DESIGN.md` links to it.
 - `Command` takes an optional `icon` (an SVG path) and `color` (the menu's group colours): `UiCommandPalette` draws the
   icon before the label, and `builtinCommands` gives each go-to command its entry's icon and group colour.
 - `UiAuthCard` slot `after`: other buttons under the form, outside it.

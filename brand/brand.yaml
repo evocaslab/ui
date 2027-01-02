@@ -21,6 +21,32 @@ vision:
   uk: Нова вимога до екрана (доступність, мова, клавіатура) виправляється в одному місці й доходить до кожного застосунку.
   en: A new requirement for a screen (accessibility, language, keyboard) is fixed in one place and reaches every app.
 
+# Opt-in outputs under generated/: DESIGN.md for coding agents and the Vale style.
+exports: [design-md, vale]
+
+# The words of the voice; BRAND.md explains it. Banned words reach the Vale style from here only.
+voice:
+  personality:
+    - {is: {en: plain, uk: простий}, not: {en: bland, uk: прісний}}
+    - {is: {en: exact, uk: точний}, not: {en: pedantic, uk: прискіпливий}}
+    - {is: {en: short, uk: короткий}, not: {en: curt, uk: уривчастий}}
+  do_dont:
+    - do: {en: "`UiBanner` shows a dismissible notice.", uk: "`UiBanner` показує повідомлення, яке можна закрити."}
+      dont: {en: "A powerful, flexible notice solution!", uk: "Потужне й гнучке рішення для повідомлень!"}
+    - do: {en: Delete 3 rows, uk: Видалити 3 рядки}
+      dont: {en: OK, uk: Гаразд}
+    - do: {en: Name the prop and its default., uk: Назвіть проп і його значення за замовчуванням.}
+      dont: {en: The component is configurable., uk: Компонент налаштовуваний.}
+  banned:
+    en:
+      - {word: powerful}
+      - {word: flexible}
+      - {word: configurable}
+    uk:
+      - {word: потужний}
+      - {word: гнучкий}
+  spellings: [EvoCASLab, Vuetify, Brandforge]
+
 # One saturated primary and a contrast-tested pair in light and dark (colours are remapped by value).
 roles:
   paper:          {light: "#F6F7FB", dark: "#111219", meaning: {uk: Тло сторінки, en: Page background}}

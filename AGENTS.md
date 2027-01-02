@@ -148,6 +148,8 @@ fix the test or file a backlog item.
 - `just q-changelog-tags` (prek hook `changelog-tags`, `scripts/release/check_changelog_tags.py`): every released
   `## [X.Y.Z]` section of `CHANGELOG.md` equals the same section at tag `vX.Y.Z`; a new entry goes under Unreleased.
 - `just q-lint`: ruff with unsafe fixes, then the type-hatch check; review `git diff` after it.
+- `just q-brand` (prek hook `brand-current`): `brand/generated/` is what `brand/brand.yaml` gives;
+  `just q-brand-build` rewrites it. `scripts/quality/brandforge.sh` pins the brandforge release and its checksums.
 - `just q-integrity`: flag a branch diff that weakens a gate unless a commit has a `Gate-change:` line.
 - `just q-secrets`: gitleaks over the whole history (the commit hook scans staged changes); a real hit is
   rotated, never allowlisted.
