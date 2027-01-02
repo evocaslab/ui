@@ -95,7 +95,10 @@ function insert(name: string): void {
   write(box, props.insertion?.(rest, start, name) ?? `{{ ${name} }}`);
 }
 
-function insertFirst(): void {
+function insertFirst(event: KeyboardEvent): void {
+  // Enter that ends a word of an input method (Japanese, Chinese) belongs to the search text.
+  if (event.isComposing) return;
+  event.preventDefault();
   const first = shown.value[0];
   if (first !== undefined) insert(first.name);
 }
@@ -144,7 +147,7 @@ function goTo(index: number): void {
         class="ui-template__search"
         :placeholder="words.search"
         autocomplete="off"
-        @keydown.enter.prevent="insertFirst"
+        @keydown.enter="insertFirst"
       />
       <ul v-if="shown.length > 0" class="ui-template__list">
         <li v-for="field in shown" :key="field.name">

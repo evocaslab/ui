@@ -99,6 +99,14 @@ describe("inserting a placeholder", () => {
     expect(made.template.value).toBe("x");
   });
 
+  it("inserts nothing on the Enter that ends a word of an input method", async () => {
+    const made = host("");
+    const search = made.wrapper.get('input[type="search"]');
+    await search.setValue("note");
+    await search.trigger("keydown", { key: "Enter", isComposing: true });
+    expect(made.template.value).toBe("");
+  });
+
   it("brings the loop of a list's item with it", async () => {
     const made = host("");
     await button(made, "items[].name").trigger("click");
