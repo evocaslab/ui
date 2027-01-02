@@ -140,6 +140,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/(dashboard/|UiDashboard)|^demo/examples/Dashboard", ("dashboard",)),
     (r"^src/(UiSplit|UiListDetail|layouts/)", ("full-pages", "full-pages-keys")),
     (r"^src/(UiBrand|shell/shell\.css$)|^demo/examples/BrandExample", ("brand",)),
+    (r"^src/(brand|tokens|lists/lists)\.css$|^demo/(brandKits|src/BrandKitsPage|src/brand/)", ("brand-list",)),
     (r"^src/(UiCommandPalette|shell/shell\.css$)", ("palette-phone", "palette-look", "menus-pass")),
     (r"^src/(nav/|UiNav)", ("nav-labels",)),
     (r"^src/(UiContext|contextActions)", ("context-actions",)),

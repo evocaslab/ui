@@ -14,7 +14,7 @@
 .ui-list__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-block-end: 0.5rem; }
 .ui-list__toolbar input, .ui-list__toolbar select, .ui-list__btn {
   min-height: 36px; padding: 0.25rem 0.5rem; font: inherit; color: inherit;
-  background: transparent; border: 1px solid var(--ui-list-border-strong); border-radius: var(--ui-inner-radius-min, 0.25rem);
+  background: transparent; border: 1px solid var(--ui-list-border-strong); border-radius: var(--ui-button-radius, 4px);
 }
 .ui-list__btn { cursor: pointer; }
 .ui-list__btn[aria-pressed="true"] { background: color-mix(in srgb, currentColor 15%, transparent); }
@@ -34,7 +34,7 @@
 .ui-list__quick-help { align-self: center; margin-inline-start: -0.125rem; }
 .ui-list__th-help { margin-inline-start: 0.125rem; }
 .ui-list__chips { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
-.ui-list__chip { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0 0.5rem; border-radius: 999px;
+.ui-list__chip { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0 0.5rem; border-radius: var(--ui-chip-radius, 999px);
   border: 1px solid var(--ui-list-border-strong); }
 .ui-list__chip--not { color: var(--ui-list-danger, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); border-color: currentColor; }
 .ui-list__chip button { border: 0; background: none; color: inherit; cursor: pointer; min-width: 24px; min-height: 24px; }
@@ -222,7 +222,7 @@
 .ui-filters { display: contents; }
 .ui-filters__pop { position: relative; }
 .ui-filters__panel { position: absolute; inset-inline-start: 0; top: 100%; z-index: 5; display: grid; gap: var(--ui-list-gap); min-width: 16rem; max-width: 90vw;
-  margin-block-start: 0.25rem; padding: var(--ui-list-gap); background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText)); border: 1px solid var(--ui-list-border-strong); border-radius: var(--ui-control-radius, 0.5rem); }
+  margin-block-start: 0.25rem; padding: var(--ui-list-gap); background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText)); border: 1px solid var(--ui-list-border-strong); border-radius: var(--ui-card-radius, 8px); }
 .ui-filters__field { display: grid; gap: 0.25rem; margin: 0; padding: 0; border: 0; }
 .ui-filters__field legend { padding: 0; font-weight: 600; }
 /* A choice is one row: its box or dot, then its words, level with each other. */

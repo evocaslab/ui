@@ -49,9 +49,9 @@
   --ui-on-primary: var(--ui-white);
   --ui-primary-text: var(--ui-brand-700);
   --ui-focus: var(--ui-neutral-900);
-  --ui-card-radius: 8px;
-  --ui-chip-radius: 999px;
-  --ui-control-radius: 0.5rem;
+  --ui-card-radius: var(--kit-radius-card, 8px);
+  --ui-chip-radius: var(--kit-radius-chip, 999px);
+  --ui-control-radius: var(--kit-radius-control, 0.5rem);
   --ui-inner-radius-min: 0.25rem;
   --ui-card-padding: 0.75rem;
   --ui-card-border-width: 1px;
