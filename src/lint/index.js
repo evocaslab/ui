@@ -4,6 +4,8 @@
 // Two promises every repair of a value keeps: it is made only where one answer is right, and it carries the old value as
 // the `var()` fallback, so a page looks the same when a token file is not imported. One repair changes the look on
 // purpose: `no-app-wide-style` moves an element rule into `@layer app-base`, where the kit's parts win over it.
+import { readFileSync } from "node:fs";
+
 import { maskCalls, scanCss } from "./scanCss.js";
 
 /** `/* look-ok: why *\/` (or `<!-- look-ok: why -->`) on the line or the line above; without a reason it does not count. */
@@ -462,7 +464,7 @@ function saysOneWord(node, sourceCode) {
 const ownControl = {
   meta: {
     type: "suggestion",
-    docs: { description: "use the kit's button, select and dialog instead of a native one with an own style" },
+    docs: { description: "use the kit's button, select, table and dialog instead of a native one with an own style" },
     schema: [],
     messages: { own: "Own <{{ tag }}>: use {{ instead }} from @evocaslab/ui, or give it the kit's `ui-…` class." },
   },
@@ -473,7 +475,8 @@ const ownControl = {
     const instead = {
       button: "`UiActionButton`",
       select: "`UiSelectField`",
-      dialog: "`UiFormDialog` or `UiConfirmDialog`",
+      table: "`UiDataTable` or `UiListView`",
+      dialog: "`UiFormDialog`, `UiConfirmDialog` or `UiNativeConfirmDialog`",
     };
     return define({
       VElement(node) {
@@ -487,6 +490,78 @@ const ownControl = {
         context.report({ loc: node.startTag.loc, messageId: "own", data: { tag, instead: instead[tag] } });
       },
     });
+  },
+};
+
+// ---- local copies of kit exports -------------------------------------------------------------------------------------
+
+let cachedKitExports;
+function parseExports(source) {
+  const names = new Set();
+  for (const match of source.matchAll(/\bexport\s+(?!type\b)\{([^}]+)\}/gu)) {
+    for (const raw of match[1].split(",")) {
+      const part = raw.trim();
+      if (part === "" || part.startsWith("type ")) continue;
+      const alias = /\bas\s+(\w+)$/u.exec(part);
+      names.add(alias ? alias[1] : part);
+    }
+  }
+  return [...names].sort();
+}
+
+/** Runtime export names of `@evocaslab/ui`, read from `src/index.ts`. */
+export function kitExports() {
+  if (cachedKitExports !== undefined) return cachedKitExports;
+  try {
+    cachedKitExports = parseExports(readFileSync(new URL("../index.ts", import.meta.url), "utf8"));
+  } catch {
+    cachedKitExports = [];
+  }
+  return cachedKitExports;
+}
+
+const IMPORTS_KIT = /\b(?:import|export)\b[^"';]*\bfrom\s*["']@evocaslab\/ui(?:\/[^"']*)?["']|\bimport\s*\(\s*["']@evocaslab\/ui(?:\/[^"']*)?["']\s*\)/u;
+const LOCAL_FN = /^\s*(?:export\s+(?:default\s+)?)?(?:(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\b|const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:function\b|\([^)]*\)\s*(?::[^=]+)?=>|[A-Za-z_$][\w$]*\s*=>))/gmu;
+
+const noLocalTwin = {
+  meta: {
+    type: "suggestion",
+    docs: { description: "do not keep a local component or function with the same name as a kit export" },
+    schema: [{ type: "object", properties: { exports: { type: "array", items: { type: "string" } } }, additionalProperties: false }],
+    messages: {
+      component: "Local component `{{ name }}` has the same name as a @evocaslab/ui export: import it from @evocaslab/ui, rename it, or add `look-ok: why`.",
+      fn: "Local function `{{ name }}` has the same name as a @evocaslab/ui export: import it from @evocaslab/ui, rename it, or add `look-ok: why`.",
+    },
+  },
+  create(context) {
+    const { sourceCode } = context;
+    const names = new Set(context.options[0]?.exports ?? kitExports());
+    if (names.size === 0 || IMPORTS_KIT.test(sourceCode.text)) return {};
+    return {
+      Program() {
+        const file = context.filename.split(/[\\/]/u).at(-1) ?? "";
+        const isVue = /\.vue$/iu.test(file);
+        if (isVue) {
+          const name = file.slice(0, -4);
+          if (names.has(name) && !sourceCode.lines.slice(0, 3).some((line) => excuses(line, false))) {
+            context.report({ loc: { start: { line: 1, column: 0 }, end: { line: 1, column: 0 } }, messageId: "component", data: { name } });
+          }
+        }
+        const blocks = isVue
+          ? [...sourceCode.text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/giu)].map((m) => ({ text: m[1], offset: m.index + m[0].indexOf(m[1]) }))
+          : [{ text: sourceCode.text, offset: 0 }];
+        for (const block of blocks) {
+          for (const match of block.text.matchAll(LOCAL_FN)) {
+            const name = match[1] ?? match[2];
+            if (!names.has(name)) continue;
+            const at = block.offset + match.index + match[0].indexOf(name);
+            if (excused(sourceCode, at)) continue;
+            const loc = { start: sourceCode.getLocFromIndex(at), end: sourceCode.getLocFromIndex(at + name.length) };
+            context.report({ loc, messageId: "fn", data: { name } });
+          }
+        }
+      },
+    };
   },
 };
 
@@ -641,6 +716,7 @@ const rules = {
   }),
   "no-dropped-text-class": noDroppedTextClass,
   "no-own-control": ownControl,
+  "no-local-twin": noLocalTwin,
   "no-autofocus": autofocus,
 };
 
@@ -678,9 +754,9 @@ export function lookConfig({ vueParser, tokens = "", spacingImported = false, ig
   const shared = { plugins: { "ui-look": plugin }, linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: "off" } };
   return [
     { ignores: ["**/dist/**", "**/generated/**", ...ignores] },
-    { ...shared, files: ["**/*.vue"], languageOptions: { parser: vueParser, parserOptions: { parser: false } }, rules: { ...on, ...dropped, "ui-look/no-own-control": "error", "ui-look/no-autofocus": "error" } },
+    { ...shared, files: ["**/*.vue"], languageOptions: { parser: vueParser, parserOptions: { parser: false } }, rules: { ...on, ...dropped, "ui-look/no-own-control": "error", "ui-look/no-autofocus": "error", "ui-look/no-local-twin": "error" } },
     { ...shared, files: ["**/*.css", "**/*.scss"], languageOptions: { parser: cssParser }, rules: on },
-    // Class names also sit in scripts (Vuetify defaults, column lists): the text is read as it is, never parsed.
-    ...(vuetify === 3 ? [] : [{ ...shared, files: ["**/*.{js,ts}"], languageOptions: { parser: cssParser }, rules: dropped }]),
+    // Class names and local twins also sit in scripts (Vuetify defaults, column lists): the text is read as it is, never parsed.
+    { ...shared, files: ["**/*.{js,ts}"], languageOptions: { parser: cssParser }, rules: { ...dropped, "ui-look/no-local-twin": "error" } },
   ];
 }
