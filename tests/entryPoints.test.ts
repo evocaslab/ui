@@ -92,6 +92,8 @@ const ENTRIES: Entry[] = [
   { name: "map", file: "src/map/index.ts", packages: ["vue", "leaflet"], forbidden: ["src/static/", "src/index.ts", "src/chart/"] },
   // Page arrangement that needs only Vue.
   { name: "layouts", file: "src/layouts/index.ts", packages: ["vue"], forbidden: ["src/index.ts", "src/chart/", "src/map/", "src/static/"] },
+  // Not an entry of its own: a dashboard that shows a few rows must not load the list page or its engine.
+  { name: "list widget", file: "src/UiListWidget.vue", packages: ["vue", "vue-router"], forbidden: ["src/index.ts", "src/UiListView", "src/UiListToolbar", "src/UiPageList", "src/lists/useList.ts", "src/lists/useUrlState", "src/lists/listViews", "src/chart/", "src/static/"] },
   // The page templates for an app without Vuetify or vue-router.
   { name: "pages", file: "src/pages/index.ts", packages: ["vue"], forbidden: ["src/index.ts", "src/chart/", "src/dialogs/", "src/static/ui."] },
   // The look rules run in the consumer's ESLint: plain JavaScript that pulls nothing.

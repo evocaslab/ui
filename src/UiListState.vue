@@ -6,7 +6,7 @@ import type { ActiveFilter } from "./lists/listQuery";
 import { fmt, useListText } from "./lists/listText";
 import type { ViewMode } from "./lists/listPrefs";
 import { logTechnical, userCause } from "./lists/userError";
-import type { ListStatus } from "./lists/useList";
+import type { ListStatus } from "./lists/listSource";
 import { spokenText, useAnnouncer } from "./shell/announce";
 import { useFocusAfterSwap } from "./shell/keepFocus";
 import UiBusyOverlay from "./UiBusyOverlay.vue";
