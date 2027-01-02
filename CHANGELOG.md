@@ -19,6 +19,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - Shared account forms (`UiSignInFlow`, `UiChangePasswordForm`, `UiNewPasswordField`, `UiTotpSetup`, `UiStepUpDialog`)
   now use fixed `id` and `name` attributes alongside their `autocomplete` tokens instead of generated `ui-field-*` ids.
   A `UiNewPasswordField` or `UiTotpSetup` used on its own keeps a unique id (pass `id` or the new `code-id` to fix it).
+### Changed
+
+- The filters, columns, "View", user menu and command palette panels look finished like the saved views menu, with no
+  app CSS: choices and column rows line up, the layout controls of the compact "View" menu are rows, the user menu's
+  buttons are quiet and its versions stand in two columns, and a palette row on a phone centres its words beside the
+  icon.
+- Escape closes an open column chooser and gives the focus back to its button, before it closes a menu around it.
 
 ### Fixed
 

@@ -92,11 +92,12 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
             "saved-view-auto-refresh",
             "saved-views-menu",
             "a11y-keys-data",
+            "menus-pass",
         ),
     ),
     (
         r"^src/(app/|nav/|shell/appShell\.css$|UiAppShell|UiNav|UiUserMenu)",
-        ("app-shell", "shell-footer-inside", "shell-matrix", "user-panel"),
+        ("app-shell", "shell-footer-inside", "shell-matrix", "user-panel", "menus-pass"),
     ),
     # The current menu entry's colours: the menu's CSS and what the theme presets feed into it.
     (r"^src/(nav/|theme/|UiNav)", ("nav-current-contrast",)),
@@ -131,7 +132,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/UiZoomBox", ("zoom-box",)),
     (r"^src/(UiSplit|UiListDetail|layouts/)", ("full-pages", "full-pages-keys")),
     (r"^src/(UiBrand|shell/shell\.css$)|^demo/examples/BrandExample", ("brand",)),
-    (r"^src/(UiCommandPalette|shell/shell\.css$)", ("palette-phone", "palette-look")),
+    (r"^src/(UiCommandPalette|shell/shell\.css$)", ("palette-phone", "palette-look", "menus-pass")),
     (r"^src/(nav/|UiNav)", ("nav-labels",)),
     (r"^src/(UiContext|contextActions)", ("context-actions",)),
     (r"^src/(UiAppearance|UiThemePanel|UiContext|contextActions|theme/appearance)", ("appearance",)),
