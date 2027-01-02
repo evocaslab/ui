@@ -257,6 +257,51 @@
       ]
     },
     {
+      "name": "UiSplit",
+      "purpose": "Two panes, `main` and `side`, side by side only when both minimums fit the component's own box; otherwise one of them shows (`show`), and the other stays mounted, so it keeps its state. A separator between them is dragged, or focused and moved with the arrow keys (Shift: bigger steps), Home and End (the limits) and Delete (the default size). The size is the main pane's share of the room; with `persistKey` it is kept as `ui.split.<key>.v1` in `storage` (default: the browser's). When a narrower box hides the pane that had focus, focus moves to the first heading of the pane that stays. `persistKey` and `storage` are read once at setup. Both slots get `{ split }`, and `split` is emitted when it changes. Texts: `splitResize`, `splitResizeHint` from `uiShellConfigKey`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "main-min",
+          "type": "number",
+          "default": "360",
+          "required": false
+        },
+        {
+          "name": "side-min",
+          "type": "number",
+          "default": "400",
+          "required": false
+        },
+        {
+          "name": "show",
+          "type": "\"main\" | \"side\"",
+          "default": "\"main\"",
+          "required": false
+        },
+        {
+          "name": "persist-key",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "storage",
+          "type": "(Pick<Storage, \"getItem\" | \"setItem\"> & Partial<Pick<Storage, \"removeItem\">>) | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "split"
+      ],
+      "slots": [
+        "main",
+        "side"
+      ]
+    },
+    {
       "name": "UiAccordion",
       "purpose": "Exclusive accordion (the org's `collapsibles` practice, \"One or many\"): at most one `UiCollapsible` with a `name` is open. `v-model` is the open name or `null`. Sections that open independently go in `UiCollapsibleGroup`, which looks the same.",
       "useInsteadOf": [],

@@ -9,6 +9,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | Page | What it is | Exports |
 | --- | --- | --- |
 | [UiCollapsible](#uicollapsible) | A disclosure section: a real button, the region it controls, optional heading, lazy body and memory. | `UiCollapsible` |
+| [UiSplit, useRoom](#uisplit-useroom) | Two panes side by side only when both fit their own box, with a size people drag and keep; from @evocaslab/ui/layouts. | `UiSplit`, `useRoom` |
 | [UiAccordion](#uiaccordion) | An exclusive group of collapsibles: opening one closes the others; v-model is the open name. | `UiAccordion` |
 | [UiCollapsibleGroup](#uicollapsiblegroup) | Sections as one list: one frame, a line between the rows, any number open. | `UiCollapsibleGroup` |
 | [useDisclosure](#usedisclosure) | The state and ARIA wiring alone, for a custom shell such as a table row that expands. | `useDisclosure` |
@@ -208,6 +209,65 @@ const added = ref(0);
     The form below has a problem.
   </UiCollapsible>
   <button type="button" @click="hasError = !hasError">Toggle error (reveal={{ hasError }})</button>
+</template>
+```
+
+## UiSplit, useRoom
+
+Two panes side by side only when both fit their own box, with a size people drag and keep; from @evocaslab/ui/layouts.
+
+Exports: `UiSplit`, `useRoom`
+
+Keyboard:
+
+- The separator is one Tab stop, present only when both panes show.
+- Left and Right move it (Shift: bigger steps), Home and End go to the limits, Delete goes back to the default size.
+
+Accessibility:
+
+- The separator is a focusable separator with its value in percent of the main pane, and names that pane (aria-controls).
+- A pane that is not shown is hidden from everyone but stays mounted; focus that was in it moves to the shown pane's heading.
+
+`demo/examples/SplitExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref, useTemplateRef } from "vue";
+
+import { UiSplit, useRoom } from "@evocaslab/ui/layouts";
+
+// With room for one pane only, the app says which: here a choice opens the item and a button goes back.
+const orders = ["Garden chairs", "Desk lamps", "Tea crates"];
+const chosen = ref("Garden chairs");
+const show = ref<"main" | "side">("main");
+const open = (order: string): void => {
+  chosen.value = order;
+  show.value = "side";
+};
+
+const box = useTemplateRef<HTMLElement>("box");
+const width = useRoom(box);
+</script>
+
+<template>
+  <div ref="box">
+    <p>This box is {{ width ?? "…" }} px wide; two panes need 524 px here.</p>
+    <UiSplit :main-min="200" :side-min="300" :show="show" persist-key="demo.split">
+      <template #main>
+        <h3>Orders</h3>
+        <div style="display: grid; justify-items: start; gap: 0.5rem">
+          <button v-for="order in orders" :key="order" type="button" :aria-pressed="order === chosen" @click="open(order)">
+            {{ order }}
+          </button>
+        </div>
+      </template>
+      <template #side="{ split }">
+        <h3>{{ chosen }}</h3>
+        <button v-if="!split" type="button" @click="show = 'main'">Back to the orders</button>
+        <p>An invented order of a demo shop.</p>
+      </template>
+    </UiSplit>
+  </div>
 </template>
 ```
 
