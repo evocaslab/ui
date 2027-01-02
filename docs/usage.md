@@ -116,9 +116,28 @@ parts.
 
 An app with plain Vue 3 (no Vuetify, no vue-router), such as a Tauri desktop app, imports from this entry:
 `UiStatusBar`, `UiActivityLog`, `createActivityLog`, `activityText`, `DEFAULT_ACTIVITY_LABELS`, `UiToastHost`,
-`createToasts`, `useToasts`, `UiCopyButton`, `copyText`, `UiTabs`, `UiAboutPanel`, `UiLoadSection`, `UiErrorSnack`
-and their types. Bind `UiTabs` to a local ref with `v-model`. `tests/activityEntry.test.ts` fails when any
-file it reaches imports `vuetify` or `vue-router`.
+`createToasts`, `useToasts`, `UiCopyButton`, `copyText`, `UiTabs`, `UiAboutPanel`, `UiLoadSection`, `UiErrorSnack`,
+the buttons (`UiActionButton`, `UiIconButton`), the fields (`UiTextField`, `UiPasswordField`, `UiSelectField`,
+`UiCheckboxField`, `UiNumberField`, `UiDateField`, `UiTimeField`) and their types (`UiFieldRule`, `UiSelectOption`).
+Bind `UiTabs` to a local ref with `v-model`. The fields support `rules` arrays and `validate()` / `resetValidation()` on
+their own; inside a `<v-form>` they join it through `Symbol.for("vuetify:form")` with no Vuetify import.
+`tests/activityEntry.test.ts` fails when any file this entry reaches imports `vuetify` or `vue-router`.
+
+```vue
+<script setup lang="ts">
+import { UiActionButton, UiCheckboxField, UiTextField } from "@evocaslab/ui/activity";
+import { ref } from "vue";
+
+const email = ref("");
+const remember = ref(false);
+</script>
+
+<template>
+  <UiTextField v-model="email" kind="email" label="Email" :rules="[(v) => v.includes('@') || 'Enter an email']" />
+  <UiCheckboxField v-model="remember" label="Keep me signed in" />
+  <UiActionButton type="submit" variant="primary">Continue</UiActionButton>
+</template>
+```
 
 ```ts
 import { createActivityLog, UiActivityLog, UiStatusBar } from "@evocaslab/ui/activity";

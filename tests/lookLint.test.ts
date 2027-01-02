@@ -2,6 +2,7 @@
 // quiet on the repaired text. The cases are faults that apps really shipped.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -148,6 +149,49 @@ describe("reports without a repair", () => {
     expect((await lint(template)).rules).toEqual(["no-own-control", "no-own-control"]);
   });
 
+  it("reports own table and dialog with the kit parts to use instead", async () => {
+    const bad = `<template><div><table><tr><td>x</td></tr></table><dialog><p>x</p></dialog></div></template>`;
+    const { rules, messages } = await lint(bad);
+    expect(rules).toEqual(["no-own-control", "no-own-control"]);
+    expect(messages[0]).toContain("UiDataTable");
+    expect(messages[0]).toContain("UiListView");
+    expect(messages[1]).toContain("UiFormDialog");
+    expect(messages[1]).toContain("UiConfirmDialog");
+    expect(messages[1]).toContain("UiNativeConfirmDialog");
+
+    const good = `<template><div><table class="ui-table"><tr><td>x</td></tr></table>\n<!-- look-ok: native popover demo -->\n<dialog><p>x</p></dialog></div></template>`;
+    expect((await lint(good)).rules).toEqual([]);
+  });
+
+  it("reports local components and functions named like kit exports, unless they import the kit or give a reason", async () => {
+    const badComponent = await lint(`<template><p>own</p></template>\n`, { file: "src/components/UiDataTable.vue" });
+    expect(badComponent.rules).toEqual(["no-local-twin"]);
+    expect(badComponent.messages[0]).toContain("`UiDataTable`");
+
+    const badFn = await lint(`export function copyText(s: string) { return s; }\nconst formatDate = (d: string) => d;\n`, { file: "src/helpers.ts" });
+    expect(badFn.rules).toEqual(["no-local-twin", "no-local-twin"]);
+    expect(badFn.messages[0]).toContain("`copyText`");
+    expect(badFn.messages[1]).toContain("`formatDate`");
+
+    const badVueFn = await lint(`<script setup lang="ts">\nfunction useTheme() { return null; }\n</script>\n<template><p>x</p></template>\n`, { file: "src/AppView.vue" });
+    expect(badVueFn.rules).toEqual(["no-local-twin"]);
+    expect(badVueFn.messages[0]).toContain("`useTheme`");
+    // HTML allows a space in the end tag.
+    expect((await lint(`<script setup lang="ts">\nfunction useTheme() { return null; }\n</script >\n<template><p>x</p></template>\n`, { file: "src/AppView.vue" })).rules).toEqual(["no-local-twin"]);
+
+    // Green: imports the kit
+    expect((await lint(`<script setup lang="ts">\nimport { UiDataTable as Base } from "@evocaslab/ui";\n</script>\n<template><Base /></template>\n`, { file: "src/components/UiDataTable.vue" })).rules).toEqual([]);
+    expect((await lint(`import { copyText as baseCopy } from "@evocaslab/ui/activity";\nexport function copyText(s: string) { return baseCopy(s); }\n`, { file: "src/helpers.ts" })).rules).toEqual([]);
+
+    // Green: one-line reason
+    expect((await lint(`<!-- look-ok: app-specific wrapper for print view -->\n<template><p>own</p></template>\n`, { file: "src/components/UiDataTable.vue" })).rules).toEqual([]);
+    expect((await lint(`// look-ok: local helper without kit\nexport function copyText(s: string) { return s; }\n`, { file: "src/helpers.ts" })).rules).toEqual([]);
+    expect((await lint(`export function copyText(s: string) { return s; } // look-ok: \n`, { file: "src/helpers.ts" })).rules).toEqual(["no-local-twin"]);
+
+    // Green: unrelated name
+    expect((await lint(`export function formatOrderCode(s: string) { return s; }\n`, { file: "src/helpers.ts" })).rules).toEqual([]);
+  });
+
   it("autofocus beside other fields, not on the only field of a dialog", async () => {
     expect((await lint(`<template><v-dialog><v-text-field autofocus /><v-textarea /></v-dialog></template>`)).rules).toEqual(["no-autofocus"]);
     expect((await lint(`<template><v-dialog><v-text-field autofocus /></v-dialog></template>`)).rules).toEqual([]);
@@ -212,6 +256,31 @@ describe("painting over a part of the kit", () => {
       expect(run().status).toBe(0);
       writeFileSync(join(root, "app.css"), `${override}\n.ui-menu { color: red; } /* look-ok: ui#12 until then */\n${override}\n`);
       expect(run().status).toBe(1);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("debt file lets existing own-control and local-twin findings pass, fails new ones, and only goes down", () => {
+    const root = mkdtempSync(join(tmpdir(), "look-twin-debt-"));
+    const config = pathToFileURL(resolve("src/lint/index.js")).href;
+    const vueParserPath = pathToFileURL(createRequire(resolve("node_modules/eslint-plugin-vue/package.json")).resolve("vue-eslint-parser")).href;
+    writeFileSync(join(root, "eslint.config.mjs"), `import vueParser from "${vueParserPath}";\nimport { lookConfig } from "${config}";\nexport default lookConfig({ vueParser });\n`);
+    writeFileSync(join(root, "helpers.ts"), "export function copyText(s: string) { return s; }\n");
+    writeFileSync(join(root, "Old.vue"), "<template><table><tr><td>x</td></tr></table></template>\n");
+    const run = (...args: string[]) =>
+      spawnSync(process.execPath, [resolve("node_modules/eslint/bin/eslint.js"), "--suppressions-location", "look-debt.json", ...args, "helpers.ts", "Old.vue"], { cwd: root, encoding: "utf8" });
+    try {
+      expect(run("--suppress-all").status).toBe(0);
+      expect(run().status).toBe(0);
+      // A new finding fails.
+      writeFileSync(join(root, "Old.vue"), "<template><div><table><tr><td>x</td></tr></table><dialog><p>y</p></dialog></div></template>\n");
+      expect(run().status).toBe(1);
+      // Fixing one finding also fails until the debt file is pruned lower.
+      writeFileSync(join(root, "Old.vue"), "<template><p>clean</p></template>\n");
+      expect(run().status).toBe(2);
+      expect(run("--prune-suppressions").status).toBe(0);
+      expect(run().status).toBe(0);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

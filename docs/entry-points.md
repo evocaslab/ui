@@ -11,7 +11,7 @@ One package, separate `exports` entries; each is imported alone and pulls nothin
 | --- | --- | --- |
 | `@evocaslab/ui` | the Vue components and composables | `vue` (peer), `vuetify` and `vue-router` (optional peers) |
 | `@evocaslab/ui/pages` | `UiPageHeader`, `UiPageBlock`, `UiPageReading`, `UiPageDashboard`, `UiPageDetail` and their texts, for an app without Vuetify or vue-router | `vue` (peer) |
-| `@evocaslab/ui/activity` | the activity log, status bar, tabs, about panel, toasts, error snack and copy button, and their texts, for a desktop app or a plain Vue page; all are root exports too | `vue` (peer) |
+| `@evocaslab/ui/activity` | the activity log, status bar, tabs, about panel, toasts, error snack, copy button, buttons (`UiActionButton`, `UiIconButton`), fields (`UiTextField`, `UiPasswordField`, `UiSelectField`, `UiCheckboxField`, `UiNumberField`, `UiDateField`, `UiTimeField`) and their texts, for a desktop app or a plain Vue page; all are root exports too | `vue` (peer) |
 | `@evocaslab/ui/report` | the parts of a read-only report page (about panel, data table, summary chips, stale-tab notice, theme switch and `useTheme`), without the styles of the other parts; all are root exports too | `vue` (peer) |
 | `@evocaslab/ui/vite`, `/vite/client` | build-time helpers for `vite.config.ts` (brand kit plugin, build info) and the types of the virtual modules they make | Node, the app's Vite |
 | `@evocaslab/ui/chart` | `UiChart.vue` (inside `UiChartFrame`) | the root's peers, chart core |
