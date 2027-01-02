@@ -5,6 +5,7 @@ import { guides } from "../site";
 import BrandKitsPage from "./BrandKitsPage.vue";
 import ChangelogPage from "./ChangelogPage.vue";
 import DemoPage from "./DemoPage.vue";
+import { fullPages } from "./fullPages";
 import GettingStartedPage from "./GettingStartedPage.vue";
 import HomePage from "./HomePage.vue";
 import NotFoundPage from "./NotFoundPage.vue";
@@ -43,6 +44,7 @@ export function createDemoRouter(history: RouterHistory = createWebHashHistory()
         props: { page },
         meta: { title: page.title },
       })),
+      ...fullPages.map((page) => ({ path: `/full/${page.slug}`, component: page.load, meta: { title: page.title, bare: true } })),
       // omma:ignore web-regex-nested-quantifier a vue-router catch-all path pattern, not a regular expression run on input
       { path: "/:rest(.*)*", component: NotFoundPage, meta: { title: "Page not found" } },
     ],

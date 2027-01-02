@@ -6,6 +6,7 @@ import { pages } from "../registry";
 import { filterGuides, filterPages, groupPages } from "../search";
 import { DOCS_ROOT_URL, features, guides } from "../site";
 import CodeBlock from "./CodeBlock.vue";
+import { fullPages } from "./fullPages";
 import ReadyBlocks from "./ReadyBlocks.vue";
 
 // The install line pins the tag of the build the reader is looking at (as the Getting started page does).
@@ -44,6 +45,15 @@ const groups = computed(() => groupPages(shown.value));
   <section class="mb-8" aria-labelledby="blocks-heading">
     <h2 id="blocks-heading" class="text-title-large mb-3">Ready blocks</h2>
     <ReadyBlocks />
+  </section>
+
+  <section class="mb-8" aria-labelledby="full-heading">
+    <h2 id="full-heading" class="text-title-large mb-2">Full pages</h2>
+    <ul class="links">
+      <li v-for="full in fullPages" :key="full.slug">
+        <RouterLink :to="`/full/${full.slug}`" class="link">{{ full.title }}</RouterLink>
+      </li>
+    </ul>
   </section>
 
   <section class="mb-8" aria-labelledby="features-heading">
