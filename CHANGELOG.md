@@ -14,6 +14,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   in `.ts` and `.js`. __Migration:__ replace them with the `ui-text-*` classes, or suppress the old count as
   docs/look-lint.md shows; an app on Vuetify 3 passes `vuetify: 3`.
 - Demo site: whole-page examples without the demo frame, first a list page at `#/full/list`.
+- `@evocaslab/ui/layouts`: `UiSplit`, two panes side by side only when both fit their own box, with a separator that
+  is dragged or moved by keys and a size kept by `persistKey`; `useRoom`, the width of a box.
 
 ## [0.88.0] - 2027-01-01
 

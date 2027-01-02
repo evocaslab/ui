@@ -76,6 +76,10 @@
       "types": "./src/UiChart.vue",
       "default": "./src/UiChart.vue"
     },
+    "./layouts": {
+      "types": "./src/layouts/index.ts",
+      "default": "./src/layouts/index.ts"
+    },
     "./map": {
       "types": "./src/map/index.ts",
       "default": "./src/map/index.ts"

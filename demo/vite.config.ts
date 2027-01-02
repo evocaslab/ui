@@ -105,7 +105,7 @@ export default defineConfig({
   // The `?data=worst|empty|one` switch (demo/data/index.ts) is a dev and test aid: the public site is built without it.
   define: { ...stamp.define, __DEMO_DATA_SWITCH__: JSON.stringify(siteUrl === "") },
   // The longer name first: an alias also matches the paths under it.
-  resolve: { alias: { "@evocaslab/ui/map": here("../src/map/index.ts"), "@evocaslab/ui": here("../src/index.ts") } },
+  resolve: { alias: { "@evocaslab/ui/layouts": here("../src/layouts/index.ts"), "@evocaslab/ui/map": here("../src/map/index.ts"), "@evocaslab/ui": here("../src/index.ts") } },
   // A worktree's node_modules may be a link into another checkout: let the dev server serve the real path
   // (the icon font is a file there), or Vite answers 403 and every icon is blank.
   server: { fs: { allow: [here(".."), realpathSync(here("../node_modules"))] } },

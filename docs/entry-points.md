@@ -15,6 +15,7 @@ One package, separate `exports` entries; each is imported alone and pulls nothin
 | `@evocaslab/ui/report` | the parts of a read-only report page (about panel, data table, summary chips, stale-tab notice, theme switch and `useTheme`), without the styles of the other parts; all are root exports too | `vue` (peer) |
 | `@evocaslab/ui/vite`, `/vite/client` | build-time helpers for `vite.config.ts` (brand kit plugin, build info) and the types of the virtual modules they make | Node, the app's Vite |
 | `@evocaslab/ui/chart` | `UiChart.vue` (inside `UiChartFrame`) | the root's peers, chart core |
+| `@evocaslab/ui/layouts` | `UiSplit` (two panes side by side only when both fit) and `useRoom` (the width of a box) | `vue` |
 | `@evocaslab/ui/map` | `UiMap` and `UiPointPicker` over the app's own raster tiles ([choice of library](design/map-picker.md)) | the root's peers, `leaflet` (optional peer; `@types/leaflet` to type-check) |
 | `@evocaslab/ui/testing`, `/testing/plain-elements`, `/testing/page-walk` | helpers for an app's tests: locale parity, brand contrast, dialog stand-ins; the plain-element report and the page walk for Playwright (plain JavaScript) | the root's locale helpers; `plain-elements` and `page-walk` nothing |
 | `@evocaslab/ui/lint` | ESLint rules that keep an app's own files on the shared look, with repairs ([look-lint.md](look-lint.md)) | nothing (the app's ESLint and Vue parser run it) |
