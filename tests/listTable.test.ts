@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, ref, type Component } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
-import { defineList, UiListPaging, UiListView, UiViewMenu, useList, useListPrefs, type List, type ListDefinition } from "../src";
+import { defineList, UiDataTable, UiListPaging, UiListView, UiRelativeTime, UiViewMenu, useList, useListPrefs, type List, type ListDefinition } from "../src";
 import { createConfirm, type Confirm } from "../src/shell/confirm";
 import { axeOptions, cleanup, mountAttached } from "./helpers";
 
@@ -44,6 +44,7 @@ function tableList(id: string, extra: Partial<ListDefinition<Row>> = {}): ListDe
 }
 
 const View: Component = UiListView;
+const Table: Component = UiDataTable;
 const Menu: Component = UiViewMenu;
 const Paging: Component = UiListPaging;
 
@@ -140,6 +141,8 @@ describe("sticky header and pinned columns", () => {
     expect(css).toMatch(/\.ui-list__scroll thead th \{ position: sticky; top: 0;[^}]*background: var\(--ui-surface, Canvas\);/);
     expect(css).toMatch(/\.ui-list__scroll \[data-stick\] \{ position: sticky;[^}]*background: var\(--ui-surface, Canvas\);/);
     expect(css).toMatch(/\.ui-list__resize \{[^}]*min-height: 44px;/);
+    expect(css).toMatch(/@media \(pointer: coarse\)[\s\S]*--ui-list-control-h:\s*2\.75rem;/);
+    expect(css).toMatch(/@media \(pointer: coarse\)[\s\S]*\.ui-list__resize\s*\{\s*width:\s*44px;/);
   });
 });
 
@@ -199,6 +202,95 @@ describe("column resize", () => {
     expect(wrapper.findAll("thead th")[1]?.attributes("style")).toContain("width: 140px");
     handle.dispatchEvent(new MouseEvent("pointerup", { clientX: 180 }));
     expect(list.prefs.widths.city).toBe(140);
+  });
+
+  it("tapping the handle opens narrow/auto/widen buttons and Escape returns focus", async () => {
+    localStorage.clear();
+    const { wrapper, list } = await setup(tableList("test.table.resizetap"));
+    const handle = wrapper.findAll("[data-resize]")[1];
+    expect(wrapper.find("[data-resize-controls]").exists()).toBe(false);
+    await handle?.trigger("click");
+    expect(wrapper.find("[data-resize-controls]").exists()).toBe(true);
+    await wrapper.get("[data-resize-widen]").trigger("click");
+    expect(list.prefs.widths.city).toBe(100);
+    await wrapper.get("[data-resize-narrow]").trigger("click");
+    expect(list.prefs.widths.city).toBe(60);
+    await wrapper.get("[data-resize-reset]").trigger("click");
+    expect(list.prefs.widths.city).toBeUndefined();
+    await wrapper.get("[data-resize-widen]").trigger("keydown", { key: "Escape" });
+    expect(wrapper.find("[data-resize-controls]").exists()).toBe(false);
+    expect(document.activeElement).toBe(handle?.element);
+  });
+
+  it("Enter on a focused row emits rowClick and open", async () => {
+    localStorage.clear();
+    const { wrapper, list } = await setup(tableList("test.table.enter"), make(2));
+    const root = wrapper.get(".ui-list");
+    await root.trigger("keydown", { key: "j" });
+    expect(list.focusedId.value).toBe("1");
+    await root.trigger("keydown", { key: "Enter" });
+    const view = wrapper.findComponent(UiListView);
+    expect(view.emitted("rowClick")?.[0]?.[0]).toMatchObject({ id: "1" });
+    expect(view.emitted("open")?.[0]?.[0]).toMatchObject({ id: "1" });
+  });
+
+  it("a relative time inside table rows is not a Tab stop in every row", async () => {
+    localStorage.clear();
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: { render: () => null } }] });
+    await router.push("/");
+    const definition = tableList("test.table.time", { table: {} });
+    let list!: List<Row>;
+    const Host = defineComponent({
+      setup() {
+        list = useList(definition, { rows: ref(make(3)), total: ref(3), error: ref<unknown>(null) });
+        return () =>
+          h(View, { list, label: "People" }, {
+            "cell-note": () => h(UiRelativeTime, { value: "2026-11-02T12:00:00Z", locale: "en-GB" }),
+          });
+      },
+    });
+    const wrapper = mountAttached(Host, { global: { plugins: [router] } });
+    await flushPromises();
+    const times = wrapper.findAll<HTMLElement>("tbody tr.ui-list__row time.ui-time");
+    expect(times).toHaveLength(3);
+    expect(times.filter((node) => node.element.tabIndex === 0)).toHaveLength(1);
+    expect(times.filter((node) => node.element.tabIndex === -1)).toHaveLength(2);
+
+    list.prefs.view = "rows";
+    await flushPromises();
+    const inRows = wrapper.findAll<HTMLElement>("li.ui-list__line time.ui-time");
+    expect(inRows).toHaveLength(3);
+    expect(inRows.filter((node) => node.element.tabIndex === 0)).toHaveLength(1);
+  });
+
+  it("a relative time inside UiDataTable rows shares one roving Tab stop", async () => {
+    const columns = [
+      { key: "name", label: "Name" },
+      { key: "note", label: "Note" },
+    ];
+    const rows = make(3);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            Table,
+            { columns, rows, rowKey: (row: Row) => row.id, caption: "People" },
+            { "cell-note": () => h(UiRelativeTime, { value: "2026-11-02T12:00:00Z", locale: "en-GB" }) },
+          );
+      },
+    });
+    const wrapper = mountAttached(Host);
+    await flushPromises();
+    const times = wrapper.findAll<HTMLElement>(".ui-datatable tbody tr time.ui-time");
+    expect(times).toHaveLength(3);
+    expect(times.filter((node) => node.element.tabIndex === 0)).toHaveLength(1);
+    expect(times.filter((node) => node.element.tabIndex === -1)).toHaveLength(2);
+    // ArrowRight moves the roving stop to the next row's relative time.
+    times[0]?.element.focus();
+    await times[0]?.trigger("keydown", { key: "ArrowRight" });
+    expect(document.activeElement).toBe(times[1]?.element);
+    expect(times.filter((node) => node.element.tabIndex === 0)).toHaveLength(1);
+    expect(times[1]?.element.tabIndex).toBe(0);
   });
 });
 

@@ -23,7 +23,7 @@ import { dayOnlyDate, daysFromToday, isDayOnly, relativeTime, shortDate, toInsta
  * opens the link). Set `locale`, `timeZone`, `absoluteAfterDays` and `empty` once for the whole app with
  * `provide(uiRelativeTimeDefaultsKey, {...})`.
  */
-const props = defineProps<{ value?: Date | string | number | null | undefined; locale?: string | undefined; absoluteAfterDays?: number | undefined; empty?: string | undefined; timeZone?: string | undefined }>();
+const props = withDefaults(defineProps<{ value?: Date | string | number | null | undefined; locale?: string | undefined; absoluteAfterDays?: number | undefined; empty?: string | undefined; timeZone?: string | undefined; focusable?: boolean }>(), { focusable: true });
 const now = useNow();
 const dayOnly = computed(() => props.value !== null && props.value !== undefined && isDayOnly(props.value));
 const date = computed(() => (props.value === null || props.value === undefined || props.value === "" ? new Date(Number.NaN) : dayOnly.value ? dayOnlyDate(props.value as string) : toInstant(props.value)));
@@ -131,7 +131,7 @@ onBeforeUnmount(() => { listen(false); });
   >
     <time
       class="ui-time"
-      tabindex="0"
+      :tabindex="focusable === false ? undefined : 0"
       :datetime="datetime"
       :aria-label="label"
       :aria-describedby="open ? tipId : undefined"

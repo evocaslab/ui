@@ -155,6 +155,13 @@ function keepsArrows(element: HTMLElement): boolean {
   return element.tagName === "SUMMARY" && element.parentElement instanceof HTMLDetailsElement && element.parentElement.open;
 }
 
+/** Options for `useRovingRowControls`. Defaults match `UiListView`'s table rows and controls. */
+export interface RovingRowOptions {
+  rowSelector?: string;
+  containerSelector?: string;
+  itemSelector?: string;
+}
+
 /**
  * Roving tabindex over the controls inside a table's body rows (`table tbody tr.ui-list__row`): one control stays in
  * the Tab order (the last one focused, at first the first one), so Tab leaves a long table in one press instead of
@@ -162,18 +169,23 @@ function keepsArrows(element: HTMLElement): boolean {
  * Up/Down, j/k, x and Enter are left to the list's row shortcuts. Controls inside an open disclosure (`<details>` menu)
  * or inline editor (`[data-cell-editor]`) keep their natural Tab order and keys.
  */
-export function useRovingRowControls(root: Ref<HTMLElement | null>): void {
+export function useRovingRowControls(root: Ref<HTMLElement | null>, options: RovingRowOptions = {}): void {
+  const selectors: Required<RovingRowOptions> = {
+    rowSelector: options.rowSelector ?? "table tbody tr.ui-list__row",
+    containerSelector: options.containerSelector ?? ".ui-list",
+    itemSelector: options.itemSelector ?? FOCUSABLE,
+  };
   let stop: (() => void) | undefined;
   onMounted(() => {
-    if (root.value !== null) stop = listenRows(root.value);
+    if (root.value !== null) stop = listenRows(root.value, selectors);
   });
   onBeforeUnmount(() => stop?.());
 }
 
-function listenRows(root: HTMLElement): () => void {
+function listenRows(root: HTMLElement, selectors: Required<RovingRowOptions>): () => void {
   let last: HTMLElement | undefined;
   const applyRows = (): void => {
-    const items = rowControlItems(root);
+    const items = rowControlItems(root, selectors);
     const movable = items.filter((item) => !takesArrows(item));
     const active = last !== undefined && movable.includes(last) ? last : movable[0];
     for (const item of items) {
@@ -185,9 +197,9 @@ function listenRows(root: HTMLElement): () => void {
   const onFocusIn = (event: FocusEvent): void => {
     const target = event.target;
     if (!(target instanceof HTMLElement)) return;
-    const row = rowOf(root, target);
+    const row = rowOf(root, target, selectors);
     if (row === undefined) return;
-    const items = rowControlItems(root);
+    const items = rowControlItems(root, selectors);
     // Focus on the row itself (j/k, Up/Down): its first control becomes the stop, so Tab goes into this row.
     last = items.find((item) => (target === row ? row.contains(item) : item === target) && !takesArrows(item)) ?? last;
     applyRows();
@@ -196,9 +208,9 @@ function listenRows(root: HTMLElement): () => void {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const target = event.target;
     if (!(target instanceof HTMLElement) || keepsArrows(target)) return;
-    const row = rowOf(root, target);
+    const row = rowOf(root, target, selectors);
     if (row === undefined) return;
-    const items = rowControlItems(root);
+    const items = rowControlItems(root, selectors);
     const to = targetIndex(event.key, items.indexOf(target), { count: items.length, rtl: getComputedStyle(row).direction === "rtl" });
     const next = to === undefined ? undefined : items[to];
     if (next === undefined) return;
@@ -221,16 +233,16 @@ function listenRows(root: HTMLElement): () => void {
   };
 }
 
-function rowOf(root: HTMLElement, element: HTMLElement): HTMLElement | undefined {
-  const row = element.closest<HTMLElement>("table tbody tr.ui-list__row");
+function rowOf(root: HTMLElement, element: HTMLElement, { rowSelector, containerSelector }: Required<RovingRowOptions>): HTMLElement | undefined {
+  const row = element.closest<HTMLElement>(rowSelector);
   if (row === null || !root.contains(row)) return undefined;
-  return row.closest("table")?.closest(".ui-list") === root ? row : undefined;
+  return row.closest(containerSelector) === root ? row : undefined;
 }
 
-function rowControlItems(root: HTMLElement): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>("table tbody tr.ui-list__row")].flatMap((row) => {
-    if (row.closest("table")?.closest(".ui-list") !== root) return [];
-    return [...row.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+function rowControlItems(root: HTMLElement, { rowSelector, containerSelector, itemSelector }: Required<RovingRowOptions>): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>(rowSelector)].flatMap((row) => {
+    if (row.closest(containerSelector) !== root) return [];
+    return [...row.querySelectorAll<HTMLElement>(itemSelector)].filter(
       (element) =>
         (element.tabIndex >= 0 || managed.has(element)) &&
         !element.matches(":disabled, [type=hidden]") &&

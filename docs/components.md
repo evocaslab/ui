@@ -183,7 +183,7 @@ Two panes side by side only when both fit their own box, with a size people drag
 
 Status: experimental. Needs: only `vue`.
 
-Two panes, `main` and `side`, side by side only when both minimums fit the component's own box; otherwise one of them shows (`show`), and the other stays mounted, so it keeps its state. A separator between them is dragged, or focused and moved with the arrow keys (Shift: bigger steps), Home and End (the limits) and Delete (the default size). The size is the main pane's share of the room; with `persistKey` it is kept as `ui.split.<key>.v1` in `storage` (default: the browser's). When a narrower box hides the pane that had focus, focus moves to the first heading of the pane that stays. `persistKey` and `storage` are read once at setup. Both slots get `{ split }`, and `split` is emitted when it changes. With `single` there is no side pane for now: the main pane takes the room and keeps its state, so a page can add and drop the side without remounting. Texts: `splitResize`, `splitResizeHint` from `uiShellConfigKey`.
+Two panes, `main` and `side`, side by side only when both minimums fit the component's own box; otherwise one of them shows (`show`), and the other stays mounted, so it keeps its state. A separator between them is dragged, tapped to open buttons (narrow, reset, widen) as the single-pointer twin (WCAG 2.5.7), or focused and moved with the arrow keys (Shift: bigger steps), Home and End (the limits) and Delete (the default size). The size is the main pane's share of the room; with `persistKey` it is kept as `ui.split.<key>.v1` in `storage` (default: the browser's). When a narrower box hides the pane that had focus, focus moves to the first heading of the pane that stays. `persistKey` and `storage` are read once at setup. Both slots get `{ split }`, and `split` is emitted when it changes. With `single` there is no side pane for now: the main pane takes the room and keeps its state, so a page can add and drop the side without remounting. Texts: `splitResize`, `splitResizeHint` from `uiShellConfigKey`.
 
 Usage: `<UiSplit>` (demo page: [UiSplit, useRoom](examples.md#uisplit-useroom)).
 
@@ -7390,6 +7390,7 @@ Rejected alternatives:
 | `absolute-after-days` | `number \| undefined` |  |  |
 | `empty` | `string \| undefined` |  |  |
 | `time-zone` | `string \| undefined` |  |  |
+| `focusable` | `boolean` | `true` |  |
 
 Keyboard:
 
@@ -7737,7 +7738,7 @@ Rejected alternatives:
 
 Status: stable. Needs: only `vue`.
 
-The grip of a row that can be put in another place. With a pointer it is dragged: bind `useReorder().handle(index)` to it (`v-bind`) and the row with `row(index)`. Without one it is a button: Up and Down move the row one place, Home and End to the ends, and the component emits `move` with `up`, `down`, `first` or `last`; the app changes its list (`moveItem`) and the handle takes focus back when the list has been redrawn. `label` is the accessible name (name the row: "Move pattern 3"); `hint` is read with it ("Press Up or Down to move"). The target is 44 px.
+The grip of a row that can be put in another place. With a pointer it is dragged: bind `useReorder().handle(index)` to it (`v-bind`) and the row with `row(index)`. A single tap opens move buttons (first, up, down, last) as the non-drag twin (WCAG 2.5.7); Escape or a tap outside closes them. With a keyboard it is a button: Up and Down move the row one place, Home and End to the ends, and the component emits `move` with `up`, `down`, `first` or `last`; the app changes its list (`moveItem`) and the handle takes focus back when the list has been redrawn. `label` is the accessible name (name the row: "Move pattern 3"); `hint` is read with it ("Press Up or Down to move"). The target is 44 px.
 
 Usage: `<UiDragHandle>` (demo page: [UiActionButton, UiIconButton, UiDragHandle, useReorder](examples.md#uiactionbutton-uiiconbutton-uidraghandle-usereorder)).
 

@@ -30,6 +30,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `UiDateTimeField` are marked wrong; `UiNewPasswordField` keeps the caller's `aria-describedby`.
   __Migration__: attributes on `UiAddressSearch` other than `class` and `style` now go to its `<input>`, not to the root
   element.
+- Tap twins (WCAG 2.5.7) for `UiDragHandle` (move buttons: first, up, down, last), `UiSplit` (narrow, reset, widen)
+  and column resizing in `UiListView` (narrow, auto, widen); Escape or a tap outside closes them and returns focus.
+- `UiRelativeTime`: optional `focusable` prop (default `true`) so rows can opt a timestamp out of the Tab order when
+  needed; `UiDataTable` now also roves `time.ui-time` into one Tab stop per table.
 - A brand kit sets corners and density too: `--kit-radius-control`, `--kit-radius-card`, `--kit-radius-chip`,
   `--kit-control-height` (never under 44 px) and `--kit-row-height` on `:root`, all optional; a kit without them looks
   as before. What a kit may and may not set: `docs/usage.md`. The "Use your brand" page shows one list screen in three
@@ -92,6 +96,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- Touch screens (`pointer: coarse`): list controls, chips, inline edit buttons, filter rows, `--ui-list-control-h`
+  and the column resize handle are now at least 44 px.
+- Forced colours (`forced-colors: active`): selected and active list rows draw outlines, search matches paint
+  `Mark` / `MarkText`, included facet options and pressed toolbar/default-star/stat buttons paint `SelectedItem` /
+  `SelectedItemText`.
+- `UiListView`: Enter on a focused row now emits `open` as well as `rowClick`.
 - `UiListWidget` names a yes/no filter without a stray colon after it.
 - `@evocaslab/ui/layers.css`: the order of the cascade layers, with `app-base` for an app's own element rules, so they
   no longer repaint the library's buttons and fields. A property outside the usual paint that a part does not declare
