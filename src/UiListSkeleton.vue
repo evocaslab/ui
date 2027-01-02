@@ -17,6 +17,11 @@ withDefaults(defineProps<{ view?: ViewMode; rows?: number; columns?: number }>()
         <span v-for="column in columns" :key="column" class="ui-list__bone" />
       </div>
     </template>
+    <template v-else-if="view === 'rows'">
+      <div v-for="row in rows" :key="row" class="ui-list__skeleton-line">
+        <span class="ui-list__bone" />
+      </div>
+    </template>
     <template v-else-if="view === 'board'">
       <div v-for="lane in Math.min(columns, 4)" :key="lane" class="ui-list__skeleton">
         <span class="ui-list__bone" />

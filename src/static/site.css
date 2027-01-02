@@ -53,7 +53,7 @@ a.ui-action { text-decoration: none; }
 .ui-list__skeleton { display: grid; gap: 0.5rem; }
 .ui-list__skeleton--cards { grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
 .ui-list__bone {
-  height: 1rem; border-radius: 4px;
+  height: 1rem; border-radius: var(--ui-inner-radius-min, 0.25rem);
   background: linear-gradient(90deg, color-mix(in srgb, currentColor 10%, transparent) 25%, color-mix(in srgb, currentColor 20%, transparent) 50%, color-mix(in srgb, currentColor 10%, transparent) 75%);
   background-size: 200% 100%; animation: ui-list-shimmer var(--ui-motion-loop-shimmer) linear infinite;
 }

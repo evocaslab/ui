@@ -298,7 +298,7 @@ export interface ListDefinition<R> {
    * the list and never while typing in a field. `false` turns them all off, for a page that binds those keys itself.
    */
   shortcuts?: boolean;
-  /** On a phone (under 600 px) `UiListView` shows the `table` layout as cards; `false` keeps the table there. */
+  /** On a phone (under 600 px) `UiListView` shows the `table` layout as rows (as cards when the app fills only the `card` slot); `false` keeps the table there. */
   phoneCards?: boolean;
   rowActions?: readonly RowAction<R>[];
   /**

@@ -92,6 +92,17 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Changed
 
+- `UiListView`, `UiViewMenu`, `UiListSkeleton` and `lists.css`: added the `rows` layout (hairlines, no box per row,
+  44 px one-line and 56 px two-line rows, muted secondary line, quiet row actions, optional `row` slot, exported
+  `rowsLayout` helper; `defaultListLayouts` stays `[tableLayout, cardsLayout]`). On a phone or box narrower than
+  600 px, `table` now falls back to `rows` instead of `cards` (unless `phoneCards: false`); there several row actions
+  become one menu. An app that fills the `card` slot and not `row` keeps its cards. `UiPageList` passes `row` on.
+  __Migration__: tests or styles targeting `.ui-list__card` on a narrow `table` list should expect `.ui-list__rows`
+  / `.ui-list__line` (`data-layout="rows"`). To show your own content in the rows, fill the `row` slot.
+- `src/lists/lists.css`: consolidated borders into two roles (`--ui-list-border` and `--ui-list-border-strong`),
+  replaced literal `border-radius` lengths with `--ui-*-radius` tokens, replaced opacity on secondary text with
+  `var(--ui-muted, CanvasText)`, and set interactive row targets to 32 px minimum for fine pointers and 44 px for
+  coarse pointers (`@media (pointer: coarse)`).
 - `@evocaslab/ui/lint` is stricter. `no-app-wide-style` also reports element rules such as `button:not(.v-btn)`,
   `input[type="checkbox"]` or `nav a`, passes a rule inside any cascade layer, and `--fix` moves an element rule into
   `@layer app-base`. `no-kit-override` reports every rule on a `.ui-*` class that sets more than variables, not only
