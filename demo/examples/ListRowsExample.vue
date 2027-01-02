@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { provide, ref } from "vue";
 
-import { defineList, rowsLayout, tableLayout, UiPageList, useClientList } from "@evocaslab/ui";
+import { defineList, rowsLayout, tableLayout, uiListConfigKey, UiPageList, useClientList } from "@evocaslab/ui";
 
 interface Recipe {
   id: string;
@@ -15,6 +15,9 @@ const titles = [
 ];
 const recipes = ref<Recipe[]>(titles.map((title, index) => ({ id: String(index + 1), title })));
 const said = ref("Open a recipe or pin it.");
+
+// Two lists on one page: name this one's search area, so a screen reader can tell them apart.
+provide(uiListConfigKey, { text: { groupFind: "Find a recipe" } });
 
 // Rows are a title, a quiet second line for the other columns (none here) and quiet actions. A table list shows as these
 // rows on a phone by itself; `urlView.default` starts with them on a wide screen too.

@@ -41,7 +41,7 @@ describe("lists.css rows layout and visual rules", () => {
     const roles = blockOf(':where([class^="ui-"], [class*=" ui-"])');
     expect(roles).toContain("--ui-list-border:");
     expect(roles).toContain("--ui-list-border-strong:");
-    const borderMix = [...css.matchAll(/border(?:-[a-z-]+)?\s*:\s*[^;{}]*color-mix\(/gu)];
+    const borderMix = [...css.matchAll(/(?<![\w-])border(?:-[a-z-]+)?\s*:\s*[^;{}]*color-mix\(/gu)];
     expect(borderMix).toEqual([]);
   });
 
