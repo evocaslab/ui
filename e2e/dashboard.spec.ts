@@ -1,0 +1,78 @@
+// The editable demo dashboard in a real browser: edit, save, reload, reset by mouse and by keyboard; widths and axe.
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+import { settledViolations } from "./axeRun";
+import { openStyled } from "./styled";
+
+const board = (page: Page): Locator => page.locator(".ui-dashboard").filter({ has: page.getByRole("list", { name: "My shop" }) });
+const order = (page: Page): Promise<(string | null)[]> => board(page).locator("li[data-widget]").evaluateAll((items) => items.map((item) => item.getAttribute("data-widget")));
+
+const DEFAULT = ["orders", "returns", "delivery", "team"];
+
+test("the dashboard is edited, saved, reopened and reset by mouse", async ({ page }) => {
+  await openStyled(page, "/#/dashboard");
+  const own = board(page);
+  await own.getByRole("button", { name: "Edit dashboard" }).click();
+  await own.getByRole("button", { name: "Move Returns earlier" }).click();
+  await own.getByRole("button", { name: "Hide Team" }).click();
+  await own.getByRole("button", { name: "Save" }).click();
+  expect(await order(page)).toEqual(["returns", "orders", "delivery"]);
+
+  await page.reload();
+  await expect.poll(() => order(page)).toEqual(["returns", "orders", "delivery"]);
+
+  await own.getByRole("button", { name: "Edit dashboard" }).click();
+  await own.getByRole("button", { name: "Reset to default" }).click();
+  await own.getByRole("button", { name: "Save" }).click();
+  expect(await order(page)).toEqual(DEFAULT);
+});
+
+test("the dashboard is edited, saved and reset by keyboard alone", async ({ page }) => {
+  await openStyled(page, "/#/dashboard");
+  const own = board(page);
+  const press = async (name: string): Promise<void> => {
+    await own.getByRole("button", { name }).focus();
+    await page.keyboard.press("Enter");
+  };
+  await press("Edit dashboard");
+  await expect(own.getByRole("button", { name: "Save" })).toBeFocused();
+  await press("Move Returns earlier");
+  await expect(own.getByRole("button", { name: "Move Returns earlier" })).toBeFocused();
+  await own.getByRole("group", { name: "Size of Delivery" }).getByRole("radio", { name: "Large" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(own.getByRole("radio", { name: "Full width" }).and(own.locator(":checked"))).toHaveCount(1);
+  await press("Add Ideas");
+  await press("Save");
+  await expect(own.getByRole("button", { name: "Edit dashboard" })).toBeFocused();
+  expect(await order(page)).toEqual(["returns", "orders", "delivery", "team", "ideas"]);
+
+  await page.reload();
+  await expect.poll(() => order(page)).toEqual(["returns", "orders", "delivery", "team", "ideas"]);
+  await press("Edit dashboard");
+  await press("Reset to default");
+  await press("Save");
+  expect(await order(page)).toEqual(DEFAULT);
+});
+
+for (const scheme of ["light", "dark"] as const) {
+  test(`reading and editing fit 390 and 1920 px and pass axe, ${scheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    for (const width of [390, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await openStyled(page, "/#/dashboard");
+      const own = board(page);
+      for (const editing of [false, true]) {
+        if (editing) await own.getByRole("button", { name: "Edit dashboard" }).click();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+        // Every row fills the dashboard: each widget that ends a row reaches its right edge.
+        const gap = await own.getByRole("list", { name: "My shop" }).evaluate((list) => {
+          const right = list.getBoundingClientRect().right;
+          const boxes = [...list.children].map((child) => child.getBoundingClientRect());
+          return Math.max(...boxes.filter((box, i) => boxes[i + 1]?.top !== box.top).map((box) => right - box.right));
+        });
+        expect(gap).toBeLessThanOrEqual(1);
+        expect(await settledViolations(page)).toEqual([]);
+      }
+    }
+  });
+}

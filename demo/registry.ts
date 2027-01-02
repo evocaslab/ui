@@ -542,10 +542,16 @@ const entries: readonly DemoPage[] = [
     title: "UiDashboard",
     summary:
       "A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note.",
-    exports: ["UiDashboard"],
-    examples: ["DashboardExample.vue"],
-    keyboard: ["The dashboard adds no keys: Tab goes through the widgets' controls in the order shown."],
-    a11y: ["The widgets are a list with the dashboard's label; the note about unknown widgets is a status region."],
+    exports: ["UiDashboard", "useDashboard", "browserDashboardStore"],
+    examples: ["DashboardExample.vue", "DashboardEditExample.vue"],
+    keyboard: [
+      "The dashboard adds no keys: Tab goes through the buttons and the widgets' controls in the order shown.",
+      "While editing, every change is a button or a radio group (arrows): Earlier, Later, the size, Hide, Add, Reset, Cancel, Save.",
+    ],
+    a11y: [
+      "The widgets are a list with the dashboard's label; the note about unknown widgets is a status region.",
+      "While editing, widget bodies are inert, a move or a size change is announced, and focus stays on the control or goes to the next widget after Hide.",
+    ],
   },
   {
     slug: "page-templates",

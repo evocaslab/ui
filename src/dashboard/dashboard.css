@@ -3,3 +3,14 @@
 .ui-dashboard__grid { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .ui-dashboard__item { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .ui-dashboard__note { margin: 0 0 1rem; }
+.ui-dashboard__bar, .ui-dashboard__hidden, .ui-dashboard__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.ui-dashboard__bar { justify-content: flex-end; margin: 0 0 1rem; }
+.ui-dashboard__hidden { margin: 1rem 0 0; }
+.ui-dashboard__hidden p { margin: 0; }
+.ui-dashboard__item--editing { grid-template-rows: auto 1fr; gap: 0.5rem; align-content: start; padding: 0.5rem; border: 1px dashed currentColor; border-radius: 8px; }
+.ui-dashboard__title { margin: 0; font-weight: 600; flex: 1 0 100%; overflow-wrap: anywhere; }
+.ui-dashboard__sizes { display: flex; flex-wrap: wrap; gap: 0 0.75rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.ui-dashboard__sizes legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ui-dashboard__sizes label { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 44px; }
+.ui-dashboard__body { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.ui-dashboard__said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

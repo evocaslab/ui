@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `useDashboard` with `<UiDashboard :dashboard>`: a person edits a dashboard on the page (Earlier, Later, size, Hide,
+  Add, Reset, Cancel, Save, all without dragging) and it is saved in the browser or in the app's store
+  (`browserDashboardStore`, the shape of a saved-views store).
 - `@evocaslab/ui/layers.css`: the order of the cascade layers, with `app-base` for an app's own element rules, so they
   no longer repaint the library's buttons and fields. A property outside the usual paint that a part does not declare
   (`margin`, `width`, `outline`) is still the element rule's. How to write global CSS: `docs/global-css.md`. To turn it
