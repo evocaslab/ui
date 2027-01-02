@@ -85,3 +85,15 @@ test("a cut label in the phone drawer shows its tooltip inside the window", asyn
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(360);
 });
+
+// TEMPORARY: takes a picture from CI (no baseline); removed in the next commit.
+test("probe picture of wrapped labels", async ({ page }) => {
+  await openStyled(page, "/#/nav");
+  await measure(page.locator(".ui-nav .ui-nav__link").nth(0), TWO_LINES);
+  await measure(page.locator(".ui-nav .ui-collapsible__trigger").nth(0), TOO_LONG);
+  const row = page.locator(".ui-nav .ui-nav__link").nth(1);
+  await measure(row, TOO_LONG);
+  await row.focus();
+  await expect(page.locator(".ui-nav__tip")).toBeVisible();
+  await expect(page).toHaveScreenshot("probe-nav.png");
+});

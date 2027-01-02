@@ -34,7 +34,13 @@ function takeTitle(row: HTMLElement, name: Element): { full: string; restore: ()
 }
 
 /** Escape and the moves of the row, watched only while the bubble is open. */
-function watchWindow(onEscape: (event: KeyboardEvent) => void, onMove: () => void): () => void {
+function watchWindow(onDismiss: () => void, onMove: () => void): () => void {
+  // Capture phase on the window: the first Escape closes the bubble only, not a drawer or a dialog around the menu.
+  const onEscape = (event: KeyboardEvent): void => {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    onDismiss();
+  };
   window.addEventListener("keydown", onEscape, true);
   window.addEventListener("scroll", onMove, true);
   window.addEventListener("resize", onMove);
@@ -60,12 +66,6 @@ export function useCutLabelTip(rows: string, label: string, enabled: () => boole
   const reposition = (): void => {
     if (row !== null && bubble.value !== null) place(row, bubble.value);
   };
-  function onEscape(event: KeyboardEvent): void {
-    if (event.key !== "Escape") return;
-    // Capture phase on the window: the first Escape closes the bubble only, not a drawer or a dialog around the menu.
-    event.stopPropagation();
-    hide();
-  }
   function hide(): void {
     for (const undo of close) undo();
     close = [];
@@ -84,11 +84,10 @@ export function useCutLabelTip(rows: string, label: string, enabled: () => boole
     row = found;
     const { full, restore } = takeTitle(found, name);
     text.value = full;
-    close = [restore, watchWindow(onEscape, reposition)];
+    close = [restore, watchWindow(hide, reposition)];
     // After the DOM update, so the bubble has its size; without the Popover API it stays a fixed-position bubble.
     void nextTick(() => {
-      if (bubble.value === null) return;
-      if (typeof bubble.value.showPopover === "function") bubble.value.showPopover();
+      bubble.value?.showPopover?.();
       reposition();
     });
   }

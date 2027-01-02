@@ -59,6 +59,12 @@ for (const forcedColors of ["none", "active"] as const) {
   });
 }
 
+// TEMPORARY: takes a picture from CI (no baseline); removed in the next commit.
+test("probe picture of the palette", async ({ page }) => {
+  await openPalette(page);
+  await expect(page).toHaveScreenshot("probe-palette.png");
+});
+
 test("End and Home highlight the last and first row, and the list scrolls to it", async ({ page }) => {
   await openPalette(page);
   const rows = page.getByRole("dialog").getByRole("option");
