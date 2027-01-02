@@ -178,7 +178,7 @@ test("ui-chart: the words of the shaded bands show in the same box", async ({ pa
   await expect(host.locator(".ui-chart-tip")).toHaveText("no data");
   await expect(area.locator("title")).toHaveCount(0);
   const last = await hoverPoint(page, host, "last");
-  await expect(host.locator(".ui-chart-tip")).toHaveText("2026-12-27: 1462, unfinished");
+  await expect(host.locator(".ui-chart-tip")).toHaveText("2026-12-27: 1462, not finished");
   await checkBox(host, last);
 });
 
