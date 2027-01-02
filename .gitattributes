@@ -2,6 +2,7 @@
 # The driver is repo-local git config, installed by `just setup-hooks`; see AGENTS.md "Git flow".
 docs/components.md merge=generated-keep-ours
 docs/components.json merge=generated-keep-ours
+docs/components.index.json merge=generated-keep-ours
 docs/examples.md merge=generated-keep-ours
 # Parallel branches each add an entry under [Unreleased]: keep both sides' lines, no conflict (git's built-in driver,
 # nothing to install). The changelog-tags hook catches an entry that lands in a released section.

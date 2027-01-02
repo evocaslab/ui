@@ -12,6 +12,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   and column resizing in `UiListView` (narrow, auto, widen); Escape or a tap outside closes them and returns focus.
 - `UiRelativeTime`: optional `focusable` prop (default `true`) so rows can opt a timestamp out of the Tab order when
   needed; `UiDataTable` now also roves `time.ui-time` into one Tab stop per table.
+- `docs/components.index.json` (under 20 KB, shipped in the package): the job of every component by family, and which
+  need `vuetify`, `vue-router` or `leaflet` or are experimental. `docs/components.json` records gain `requires`,
+  `status`, `since` and `family`, and `docs/components.md` shows status and needs. Parts that need Vuetify are now
+  listed as such; the guide no longer says every component works without it.
+- [docs/lifecycle.md](docs/lifecycle.md): how a shared part is proposed, tried, released, deprecated and removed. A
+  release prints the parts no app uses and the experiments past their end date.
+
 - Every field takes the same props with the same meaning, from one exported type `UiFieldProps<T>`: `label`, `hint`,
   `error`, `errors`, `invalid`, `rules` and `validateOn`; every field exposes `validate()` and `resetValidation()`. New
   on `UiColorField`, `UiIconField` and `UiTagsField` (`errors`, `invalid`, `rules`, `validateOn`; `hint` on the first
