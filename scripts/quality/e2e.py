@@ -118,6 +118,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     ),
     (r"^src/(UiHelpHint|helpHint|helpMedia)", ("help-hint-media",)),
     (r"^src/(UiAuditLog|auditLog)", ("audit-log-phone",)),
+    (r"^src/(signIn/|UiAuthCard|UiSignInFlow|UiTotpSetup|UiTextField|UiPasswordField)", ("sign-in-auto-submit",)),
     (r"^src/(UiPin|pin)", ("pins-phone",)),
     (r"^src/UiZoomBox", ("zoom-box",)),
     (r"^src/(UiSplit|UiListDetail|layouts/)", ("full-pages", "full-pages-keys")),
