@@ -32,6 +32,8 @@ export function defineListLayout(layout: ListLayout): ListLayout {
 export const tableLayout = defineListLayout({ id: "table", options: ["columns", "density", "rowHeight", "groupBy"] });
 /** The cards: card size, a sort field (cards have no column headers) and group by. */
 export const cardsLayout = defineListLayout({ id: "cards", options: ["cardSize", "sort", "groupBy"] });
+/** The rows: hairlines, no box per row, density, a sort field and group by. */
+export const rowsLayout = defineListLayout({ id: "rows", options: ["density", "sort", "groupBy"] });
 /** The default registry: table and cards. */
 export const defaultListLayouts: readonly ListLayout[] = [tableLayout, cardsLayout];
 

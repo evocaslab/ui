@@ -67,7 +67,7 @@ async function setup(url = "/", rows: Task[] = tasks, total = rows.length) {
 afterEach(cleanup);
 
 describe("list views", () => {
-  for (const view of ["table", "cards", "board"] as const) {
+  for (const view of ["table", "rows", "cards", "board"] as const) {
     it(`renders the ${view} view without axe violations`, async () => {
       const { wrapper, list } = await setup();
       list.prefs.view = view;
@@ -76,6 +76,25 @@ describe("list views", () => {
       expect((await axe.run(document.body, axeOptions)).violations).toEqual([]);
     });
   }
+
+  it("renders hairline rows with quiet actions and sets data-lines from secondary columns", async () => {
+    const { wrapper, list } = await setup();
+    list.prefs.view = "rows";
+    await flushPromises();
+    expect(wrapper.find(".ui-list__rows").exists()).toBe(true);
+    expect(wrapper.find(".ui-list__card").exists()).toBe(false);
+    const lines = wrapper.findAll("li.ui-list__line");
+    expect(lines).toHaveLength(2);
+    expect(lines[0]?.attributes("data-lines")).toBe("2");
+    expect(lines[0]?.find(".ui-list__line-sub").text()).toBe("open");
+    expect(lines[0]?.find(".ui-list__line-actions button").classes()).toContain("ui-list__btn--quiet");
+
+    // Hiding the only secondary column collapses to a single-line row.
+    list.prefs.hidden = ["status"];
+    await flushPromises();
+    expect(wrapper.findAll("li.ui-list__line")[0]?.attributes("data-lines")).toBe("1");
+    expect(wrapper.find(".ui-list__line-sub").exists()).toBe(false);
+  });
 
   it("groups the board into lanes by the boardBy column", async () => {
     const { wrapper, list } = await setup();

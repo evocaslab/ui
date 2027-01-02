@@ -32,6 +32,7 @@ export const LIST_TEXT_RU: ListText = {
   columns: "Столбцы",
   viewTable: "Таблица",
   viewCards: "Карточки",
+  viewRows: "Строки",
   viewBoard: "Доска",
   viewMap: "Карта",
   viewTableMap: "Таблица и карта",

@@ -10,7 +10,7 @@ export type Density = "comfortable" | "compact";
  * `map` is a compact list beside a map, `table+map` a table beside it (need `definition.map`); `calendar` is the
  * consumer's calendar alone, `list+calendar` a compact list beside it (need `definition.calendar`). A fixed set of hybrids.
  */
-export type BuiltinViewMode = "table" | "cards" | "board" | "map" | "table+map" | "calendar" | "list+calendar";
+export type BuiltinViewMode = "table" | "cards" | "rows" | "board" | "map" | "table+map" | "calendar" | "list+calendar";
 /** A built-in layout, or the `id` of one of the app's `definition.views` (`string & {}` keeps the built-ins suggested). */
 export type ViewMode = BuiltinViewMode | (string & {});
 
@@ -107,7 +107,7 @@ export function cleanWidths(widths: unknown, known: ReadonlySet<string>): Record
 }
 
 const DENSITIES: readonly Density[] = ["comfortable", "compact"];
-const VIEWS: readonly BuiltinViewMode[] = ["table", "cards", "board", "map", "table+map", "calendar", "list+calendar"];
+const VIEWS: readonly BuiltinViewMode[] = ["table", "cards", "rows", "board", "map", "table+map", "calendar", "list+calendar"];
 
 /** Is `view` one of the built-in layouts (as opposed to an app view from `definition.views`)? */
 export function isBuiltinView(view: unknown): view is BuiltinViewMode {

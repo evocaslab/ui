@@ -33,6 +33,7 @@ export interface ListText {
   columns: string;
   viewTable: string;
   viewCards: string;
+  viewRows: string;
   viewBoard: string;
   viewMap: string;
   viewTableMap: string;
@@ -318,6 +319,7 @@ export const DEFAULT_LIST_TEXT: ListText = {
   columns: "Columns",
   viewTable: "Table",
   viewCards: "Cards",
+  viewRows: "Rows",
   viewBoard: "Board",
   viewMap: "Map",
   viewTableMap: "Table and map",
