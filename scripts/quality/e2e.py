@@ -118,7 +118,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/(UiAuditLog|auditLog)", ("audit-log-phone",)),
     (r"^src/(UiPin|pin)", ("pins-phone",)),
     (r"^src/UiZoomBox", ("zoom-box",)),
-    (r"^src/(UiSplit|layouts/)", ("full-pages",)),
+    (r"^src/(UiSplit|UiListDetail|layouts/)", ("full-pages", "full-pages-keys")),
     (r"^src/(UiBrand|shell/shell\.css$)|^demo/examples/BrandExample", ("brand",)),
     (r"^src/(UiContext|contextActions)", ("context-actions",)),
     (r"^src/(UiAppearance|UiThemePanel|UiContext|contextActions|theme/appearance)", ("appearance",)),
@@ -126,7 +126,10 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/(UiTooltip|tooltip)|^demo/examples/TooltipExample", ("tooltip-placement",)),
     (r"^demo/(highlight|src/CodeBlock)", ("code-highlight",)),
     (r"^demo/(src/|registry|search|catalog)", ("docs-nav", "site-header", "example-popups")),
-    (r"^demo/(full/|src/(App\.vue|HomePage\.vue|fullPages\.ts|router\.ts)$)|^e2e/axeRun\.ts$", ("full-pages",)),
+    (
+        r"^demo/(full/|src/(App\.vue|HomePage\.vue|fullPages\.ts|router\.ts)$)|^e2e/axeRun\.ts$",
+        ("full-pages", "full-pages-keys"),
+    ),
     (r"^demo/(src/App\.vue|examples/(FieldRules|ListEngine|Theme|UrlState)Example)", ("demo-plain-inputs",)),
     (r"^demo/(src/App|examples/)|^src/(lists/lists|shell/shell|forms/fields|theme/theme)\.css$", ("demo-spacing",)),
     # shell-matrix shoots the demo's frame: the demo's global styles and the shell's and theme's CSS move it.
