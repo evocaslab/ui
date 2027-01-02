@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, ref, type Component } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
-import { defineList, UiListPaging, UiListView, UiRelativeTime, UiViewMenu, useList, useListPrefs, type List, type ListDefinition } from "../src";
+import { defineList, UiDataTable, UiListPaging, UiListView, UiRelativeTime, UiViewMenu, useList, useListPrefs, type List, type ListDefinition } from "../src";
 import { createConfirm, type Confirm } from "../src/shell/confirm";
 import { axeOptions, cleanup, mountAttached } from "./helpers";
 
@@ -44,6 +44,7 @@ function tableList(id: string, extra: Partial<ListDefinition<Row>> = {}): ListDe
 }
 
 const View: Component = UiListView;
+const Table: Component = UiDataTable;
 const Menu: Component = UiViewMenu;
 const Paging: Component = UiListPaging;
 
@@ -260,6 +261,36 @@ describe("column resize", () => {
     const inRows = wrapper.findAll<HTMLElement>("li.ui-list__line time.ui-time");
     expect(inRows).toHaveLength(3);
     expect(inRows.filter((node) => node.element.tabIndex === 0)).toHaveLength(1);
+  });
+
+  it("a relative time inside UiDataTable rows shares one roving Tab stop", async () => {
+    const columns = [
+      { key: "name", label: "Name" },
+      { key: "note", label: "Note" },
+    ];
+    const rows = make(3);
+    const Host = defineComponent({
+      setup() {
+        return () =>
+          h(
+            Table,
+            { columns, rows, rowKey: (row: Row) => row.id, caption: "People" },
+            { "cell-note": () => h(UiRelativeTime, { value: "2026-11-02T12:00:00Z", locale: "en-GB" }) },
+          );
+      },
+    });
+    const wrapper = mountAttached(Host);
+    await flushPromises();
+    const times = wrapper.findAll<HTMLElement>(".ui-datatable tbody tr time.ui-time");
+    expect(times).toHaveLength(3);
+    expect(times.filter((node) => node.element.tabIndex === 0)).toHaveLength(1);
+    expect(times.filter((node) => node.element.tabIndex === -1)).toHaveLength(2);
+    // ArrowRight moves the roving stop to the next row's relative time.
+    times[0]?.element.focus();
+    await times[0]?.trigger("keydown", { key: "ArrowRight" });
+    expect(document.activeElement).toBe(times[1]?.element);
+    expect(times.filter((node) => node.element.tabIndex === 0)).toHaveLength(1);
+    expect(times[1]?.element.tabIndex).toBe(0);
   });
 });
 
