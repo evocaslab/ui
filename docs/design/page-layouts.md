@@ -72,7 +72,7 @@ Timings follow machine load, so they stay in `*.perf.ts` (`just q-perf`) and pri
 | Case | Limit | Test |
 | --- | --- | --- |
 | Table, 10,000 rows | existing: 60 fps, filter under 100 ms, under 200 rows drawn | `list-perf.perf.ts`; row count also in the gate |
-| Cards, 10,000 rows, phone | proposed: 200 cards, then a "Show 200 more" button; filter under 200 ms | gate: card count; new perf case |
+| Cards, 10,000 rows, phone | 200 cards, then a "Show 200 more" button; filter under 200 ms. Measured 2027-01-02 (hosted Linux runner, load 1.6): first 200 cards 1.3 s after opening the page, 200 more in 118 ms, filter 162 ms | gate: card count; `list-perf.perf.ts` |
 | Map, 5,000 points | proposed: at most 400 markers (80 px groups); regroup under 50 ms, phone 200 ms; pan at 60 fps | gate: marker count at three zooms; new `map-points.perf.ts` |
 | Chart | 1,000 marks (chart-core.md); above it, group on the server or draw a canvas chart in `UiChartFrame` | existing |
 | Diagram, 200 boxes, phone | to measure | new perf case |
