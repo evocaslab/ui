@@ -83,21 +83,22 @@ function readQuery<T, K>(query: SectionQuery<T>, key: MaybeRefOrGetter<K>, seed:
   };
 }
 
-/** Says whether a reading's data is for its key: by `keyOf`, else by what was on screen when a key last settled. */
+/** Says whether a reading's data is for its key: by `keyOf`, else by what was last on screen for a key. */
 function keyOwnership<T, K>(keyOf: ((data: T) => K) | undefined): (reading: Reading<T, K>) => boolean {
-  let settled: { readonly key: K; readonly data: T } | undefined;
+  let shown: { readonly key: K; readonly data: T } | undefined;
 
-  const owns = ({ key, data, pending, fetching, placeholder }: Reading<T, K>): boolean => {
+  const owns = ({ key, data, pending, fetching, failed, placeholder }: Reading<T, K>): boolean => {
     if (data === undefined || placeholder) return false;
     if (keyOf !== undefined) return Object.is(keyOf(data), key);
-    const carriedOver = settled !== undefined && !Object.is(key, settled.key) && Object.is(data, settled.data);
-    return !(carriedOver && (fetching || pending));
+    const carriedOver = shown !== undefined && !Object.is(key, shown.key) && Object.is(data, shown.data);
+    // Another key's data stays another key's while the new request runs, and after it fails.
+    return !(carriedOver && (fetching || pending || failed));
   };
 
   return (reading) => {
     const owned = owns(reading);
-    const { key, data, pending, fetching, failed } = reading;
-    if (owned && data !== undefined && !pending && !fetching && !failed) settled = { key, data };
+    const { key, data, pending } = reading;
+    if (owned && data !== undefined && !pending) shown = { key, data };
     return owned;
   };
 }

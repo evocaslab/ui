@@ -18,6 +18,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   filters `decimals` and `percent`, comments), with no dependency and no code made from text. `render` works within
   limits of steps and length, `check` says which of the app's fields a template uses, misses or has mistakes with, and
   `layOut` centres and pads lines. The cases it passes are in `src/template/cases.json`.
+- `docs/components.index.json` (under 20 KB, shipped in the package): the job of every component by family, and which
+  need `vuetify`, `vue-router` or `leaflet` or are experimental. `docs/components.json` records gain `requires`,
+  `status`, `since` and `family`, and `docs/components.md` shows status and needs. Parts that need Vuetify are now
+  listed as such; the guide no longer says every component works without it.
+- [docs/lifecycle.md](docs/lifecycle.md): how a shared part is proposed, tried, released, deprecated and removed. A
+  release prints the parts no app uses and the experiments past their end date.
+
 - Every field takes the same props with the same meaning, from one exported type `UiFieldProps<T>`: `label`, `hint`,
   `error`, `errors`, `invalid`, `rules` and `validateOn`; every field exposes `validate()` and `resetValidation()`. New
   on `UiColorField`, `UiIconField` and `UiTagsField` (`errors`, `invalid`, `rules`, `validateOn`; `hint` on the first

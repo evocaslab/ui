@@ -8,6 +8,10 @@ export interface WhyRecord {
   component: string;
   status: string;
   replacement?: string;
+  /** The release that removes a deprecated part. */
+  remove_in?: string;
+  /** When an experiment ends, if not 60 days after its `since` release (docs/lifecycle.md). */
+  ends?: string;
   since: string;
   why: string;
   requirements: { id: string; text: string; test: string }[];

@@ -133,6 +133,7 @@
     "src",
     "docs/components.md",
     "docs/components.json",
+    "docs/components.index.json",
     "docs/entry-points.md",
     "docs/examples.md",
     "docs/usage.md",
