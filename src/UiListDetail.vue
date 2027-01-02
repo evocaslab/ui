@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useFocusWhenRemoved } from "./shell/keepFocus";
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 
 import UiSplit from "./UiSplit.vue";
@@ -108,6 +109,9 @@ function onSideKeydown(event: KeyboardEvent): void {
   event.preventDefault();
   close();
 }
+
+// A pane that was never opened from the list (a direct link) has no opener to return to once it closes.
+useFocusWhenRemoved(currentId, () => sideEl.value);
 
 watch(currentId, async (next, previous) => {
   if (next === undefined) {

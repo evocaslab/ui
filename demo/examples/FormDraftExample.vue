@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, reactive, ref } from "vue";
+import { nextTick, onBeforeUnmount, reactive, ref, useTemplateRef } from "vue";
 import { clearFormDrafts, useFormDraft } from "@evocaslab/ui";
 
 interface Person {
@@ -20,17 +20,24 @@ function changed(): void {
   timer = setTimeout(() => draft.save({ ...form }), 300);
 }
 onBeforeUnmount(() => clearTimeout(timer));
+// Closing takes the buttons away: the line that says so takes the focus.
+const closed = useTemplateRef<HTMLElement>("closed");
+async function close(): Promise<void> {
+  open.value = false;
+  await nextTick();
+  closed.value?.focus();
+}
 </script>
 
 <template>
-  <form v-if="open" @submit.prevent="open = false">
+  <form v-if="open" @submit.prevent="close">
     <p v-if="restored">Your earlier draft was restored. Reload the page: typed text stays until you close the form.</p>
     <v-text-field v-model="form.name" label="Name" @update:model-value="changed" />
     <v-text-field v-model="form.note" label="Note" @update:model-value="changed" />
     <v-btn type="submit" color="primary" variant="flat" class="me-2">Save and close</v-btn>
-    <v-btn @click="open = false">Cancel</v-btn>
+    <v-btn @click="close">Cancel</v-btn>
   </form>
-  <p v-else>Closed: the draft is gone.</p>
+  <p v-else ref="closed" tabindex="-1">Closed: the draft is gone.</p>
   <!-- On sign-out call clearFormDrafts() so the next person never sees the last one's work. -->
   <div class="mt-2"><v-btn variant="text" @click="clearFormDrafts()">Simulate sign-out</v-btn></div>
 </template>

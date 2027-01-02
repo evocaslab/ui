@@ -36,13 +36,19 @@ async function losesFocus(page: Page, button: Locator): Promise<boolean> {
   await page.evaluate(() => void ((window as unknown as { walked: boolean }).walked = true)); // reason: a mark that a reload removes
   await page.keyboard.press("Enter");
   let waited = 0;
+  const pressed = await button.elementHandle();
   for (const look of LOOKS_MS) {
     await page.waitForTimeout(look - waited);
     waited = look;
-    const lost = await page.evaluate(() => {
-      const active = document.activeElement;
-      return (window as unknown as { walked?: boolean }).walked === true && (active === null || active === document.body); // reason: as above
-    });
+    const lost = await page.evaluate(
+      ({ node, early }) => {
+        const active = document.activeElement;
+        // Early on, an opening dialog has made the page inert and has not taken the focus yet; the later look still asks.
+        if (early && node !== null && (node as HTMLElement).closest("[inert]") !== null) return false;
+        return (window as unknown as { walked?: boolean }).walked === true && (active === null || active === document.body); // reason: as above
+      },
+      { node: pressed, early: look !== LOOKS_MS.at(-1) },
+    );
     if (lost) return true;
   }
   return false;

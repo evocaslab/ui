@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useFocusWhenRemoved } from "./shell/keepFocus";
 import "./shell/shell.css";
-import { ref, watch } from "vue";
+import { ref, watch, useTemplateRef } from "vue";
 
 import { keepFocusAfterRemoval } from "./shell/focusAfterRemove";
 import { useShellText } from "./shell/shellText";
@@ -35,6 +36,10 @@ watch(
   },
 );
 
+// The app answers `refresh` by taking the notice away, its button with it.
+const notice = useTemplateRef<HTMLElement>("notice");
+useFocusWhenRemoved(() => props.stale, () => notice.value);
+
 function dismiss(event: Event): void {
   keepFocusAfterRemoval(event.currentTarget instanceof Element ? event.currentTarget.closest(".ui-stale-tab") : null);
   dismissed.value = true;
@@ -44,7 +49,7 @@ function dismiss(event: Event): void {
 
 <template>
   <div class="ui-banner-region" role="status">
-    <div v-if="stale && !dismissed" v-bind="$attrs" class="ui-banner ui-banner--warning ui-stale-tab">
+    <div v-if="stale && !dismissed" ref="notice" v-bind="$attrs" class="ui-banner ui-banner--warning ui-stale-tab">
       <div class="ui-banner__body">
         <span class="ui-banner__text">{{ message ?? text.staleTabMessage }}</span>
       </div>

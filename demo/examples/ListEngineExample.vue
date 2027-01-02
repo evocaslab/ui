@@ -71,6 +71,7 @@ watchEffect(() => {
     <button type="button" @click="list.setFilter('status', ['open'])">Only open</button>
     <button type="button" @click="list.clearFilters()">Clear filters</button>
     <button type="button" @click="list.query.sort = { key: 'newest', direction: 'asc' }">Newest first</button>
+    <button type="button" @click="list.toggleSort('title')">Sort by title</button>
     <p v-if="list.active.value.length > 0">
       Filtered by: <span v-for="chip in list.active.value" :key="chip.key">{{ chip.label }}: {{ chip.text }}; </span>
     </p>
@@ -78,7 +79,6 @@ watchEffect(() => {
     <ul>
       <li v-for="row in pageRows" :key="row.id" :aria-current="list.focusedId.value === row.id">
         <input type="checkbox" :aria-label="`Select ${row.title}`" :checked="list.selection.isSelected(row.id)" @change="list.selection.toggle(row.id)" />
-        <button type="button" @click="list.toggleSort('title')">sort</button>
         {{ row.title }} ({{ row.status }})
       </li>
     </ul>

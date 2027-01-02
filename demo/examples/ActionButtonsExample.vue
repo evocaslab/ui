@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { nextTick, ref, useTemplateRef } from "vue";
 import { moveItem, moveTarget, UiActionButton, UiDragHandle, UiIconButton, useReorder } from "@evocaslab/ui";
 import type { DragMove } from "@evocaslab/ui";
 
@@ -10,7 +10,14 @@ const items = ref(["Header", "Footer", "Page number", "Watermark"]);
 const move = (from: number, to: number): void => moveItem(items.value, from, to);
 const { handle, row, over } = useReorder(move);
 const onKey = (index: number, to: DragMove): void => move(index, moveTarget(index, to, items.value.length));
-const remove = (index: number): void => void items.value.splice(index, 1);
+// The pressed button goes with its row: the row now in that place takes the focus, or the list when none is left.
+const list = useTemplateRef<HTMLUListElement>("list");
+async function remove(index: number): Promise<void> {
+  items.value.splice(index, 1);
+  await nextTick();
+  const buttons = list.value?.querySelectorAll<HTMLElement>("li > button:last-child") ?? [];
+  (buttons[Math.min(index, buttons.length - 1)] ?? list.value)?.focus();
+}
 const wait = (): Promise<void> => new Promise((done) => setTimeout(done, 1200));
 </script>
 
@@ -22,7 +29,7 @@ const wait = (): Promise<void> => new Promise((done) => setTimeout(done, 1200));
     <UiActionButton data-demo-state="button-disabled" :icon="SAVE" disabled>Save draft</UiActionButton>
     <UiIconButton data-demo-state="icon-button-disabled" :icon="TRASH" name="Delete the cover page" tip="Delete" variant="danger" disabled />
   </p>
-  <ul style="list-style: none; padding: 0; max-width: 28rem; display: grid; gap: 0.5rem">
+  <ul ref="list" tabindex="-1" style="list-style: none; padding: 0; max-width: 28rem; display: grid; gap: 0.5rem">
     <li
       v-for="(item, index) in items"
       :key="item"

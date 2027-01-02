@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, useId } from "vue";
+import { useFocusWhenRemoved } from "./shell/keepFocus";
+import { ref, useId, useTemplateRef } from "vue";
 
 import "./pages/pages.css";
 import { isHelpClosed, isPlainClick, rememberHelpClosed } from "./pages/pageHeader";
@@ -24,6 +25,10 @@ const text = usePageText();
 const panelId = useId();
 const open = ref(props.help !== undefined && (props.helpKey === undefined || !isHelpClosed(props.helpKey)));
 
+// The main action goes once it is done (`Mark as ready`): the next control takes the focus.
+const bar = useTemplateRef<HTMLElement>("bar");
+useFocusWhenRemoved(() => props.action === undefined, () => bar.value);
+
 function toggle(): void {
   open.value = !open.value;
   if (props.helpKey !== undefined) rememberHelpClosed(props.helpKey, !open.value);
@@ -37,7 +42,7 @@ function onClick(event: MouseEvent, crumb: PageCrumb): void {
 </script>
 
 <template>
-  <header class="ui-page__header">
+  <header ref="bar" class="ui-page__header">
     <nav v-if="crumbs !== undefined && crumbs.length > 0" :aria-label="text.breadcrumbs">
       <ol class="ui-page__crumbs">
         <li v-for="(crumb, index) in crumbs" :key="index">
