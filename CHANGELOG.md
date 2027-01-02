@@ -16,6 +16,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiPageForm`, `UiPageDetail`, `UiPageReading`, `UiPageSettings`, `UiPageDashboard`, `UiPageList`, `UiListView` and
+  `UiZoomBox`: a slot that appears after the first render (`<template v-if="loaded" #actions>`) is now shown.
 - `UiNav`: a long label in an open group no longer runs past its highlight. Entry and group labels wrap to two lines,
   then end with "…", and a cut label shows its full text in a tooltip on hover and focus.
 - `UiCommandPalette`: the focused search field shows one frame instead of two, End and Home follow the rows on screen,

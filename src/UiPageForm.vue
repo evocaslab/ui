@@ -61,7 +61,10 @@ const frame = computed(() => ({
   error: props.error,
   name: props.name,
 }));
-const passed = computed(() => Object.keys(slots).filter((slot) => ["actions", "meta", "footer", "link", "loading", "empty", "error", "forbidden", "gone"].includes(slot)));
+/** A function, not a `computed`: slots are not reactive, and one may appear after the first render. */
+function passed(): string[] {
+  return Object.keys(slots).filter((slot) => ["actions", "meta", "footer", "link", "loading", "empty", "error", "forbidden", "gone"].includes(slot));
+}
 
 const fields = providePageForm(() => props.busy === true);
 const form = useTemplateRef<HTMLFormElement>("form");
@@ -195,7 +198,7 @@ defineExpose({ saved: clean, focusInvalid });
 
 <template>
   <PageFrame v-bind="frame" :skeleton="{ view: 'table', rows: 5, columns: 1 }" @navigate="emit('navigate', $event)" @retry="emit('retry')" @action="emit('action')">
-    <template v-for="slot in passed" :key="slot" #[slot]="scope"><slot :name="slot" v-bind="scope ?? {}" /></template>
+    <template v-for="slot in passed()" :key="slot" #[slot]="scope"><slot :name="slot" v-bind="scope ?? {}" /></template>
     <form ref="form" class="ui-page__form" :aria-busy="busy ? 'true' : undefined" :aria-label="formLabel" :novalidate="novalidate" @submit.prevent="submit" @invalid.capture="refuse" @keydown="onFormKeydown">
       <fieldset class="ui-page__fields" :disabled="busy">
         <slot />
