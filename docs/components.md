@@ -4662,7 +4662,7 @@ Slots: `logo`, `actions`
 
 ### UiAuthCard
 
-The card of a public page (sign-in, invitation, reset): a heading `h1` with an icon, an inline error, the fields (default slot) and one primary action. Enter in a field and Ctrl/Cmd+Enter submit; a submit is dropped while `busy` or not `valid`, and fields with `rules` show their messages first (a submit with errors focuses the first field in error); the first field has the focus when the card appears (give each step its own `key`). Slots: `brand` (centred above the card: a logo), `actions` (before the primary button: a secondary link). The page title and the `v-main` around it stay with the app.
+The card of a public page (sign-in, invitation, reset): a heading `h1` with an icon, an inline error, the fields (default slot) and one primary action. Enter in a field and Ctrl/Cmd+Enter submit; a submit is dropped while `busy` or not `valid`, and fields with `rules` show their messages first (a submit with errors focuses the first field in error); the first field has the focus when the card appears (give each step its own `key`). Slots: `brand` (centred above the card: a logo), `actions` (before the primary button: a secondary link), `after` (under the form, outside it: other buttons, such as another way to sign in or "Start again"). The page title and the `v-main` around it stay with the app. Password managers: a submit reads what the fields really show, also when they were filled with no `input` event and submitted at once, so the primary button is only `aria-disabled` while not `valid` (a click on it still does nothing then). A native `form.submit()` never loads the page again or puts a value in the address; where the browser has the Navigation API it submits the card. Keep other buttons out of the form (slot `after`), where an automatic click cannot pick them.
 
 Usage: `<UiAuthCard>` (demo page: [UiFormDialog, UiDetailsDialog, UiAboutDialog, UiAboutPanel, UiAuthCard](examples.md#uiformdialog-uidetailsdialog-uiaboutdialog-uiaboutpanel-uiauthcard)).
 
@@ -4681,6 +4681,7 @@ Requirements (each proved by a test):
 - R1: Is a group named by its `h1`, shows an error as an alert, renders the brand and actions slots and prints the submit hint. (`tests/formDialogs.test.ts`)
 - R2: Focuses the first field, submits on Ctrl+Enter, and drops a submit that is busy or not valid. (`tests/formDialogs.test.ts`)
 - R3: A submit with field errors focuses the first field in error and emits nothing. (`tests/formDialogs.test.ts`)
+- R4: A password manager's fill and submit, native `form.submit()` included, signs in or does nothing, and never reloads the page or puts a value in the address. (`tests/autoSubmit.test.ts`)
 
 Accessibility: Form in a group named by a level 1 heading, with an alert for the error; keyboard: Enter in a field or Ctrl/Cmd+Enter submits; Tab moves over fields and actions.
 
@@ -4696,7 +4697,7 @@ Accessibility: Form in a group named by a level 1 heading, with an alert for the
 
 Events: `submit`
 
-Slots: `brand`, `default`, `actions`
+Slots: `brand`, `default`, `actions`, `after`
 
 Keyboard:
 
