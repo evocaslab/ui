@@ -14,6 +14,7 @@ export interface UiFieldProps<T = unknown> {
   errors?: string[] | undefined;
   /** Mark the field wrong without a message. */
   invalid?: boolean;
+  /** With rules (`[]` counts) the field joins the surrounding `<v-form>`; without them it stays out of it. */
   rules?: readonly UiFieldRule<T>[] | undefined;
   /** When the rules run: Vuetify's `validate-on` words; default: the surrounding form's, else `input`. */
   validateOn?: string | undefined;

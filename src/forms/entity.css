@@ -12,7 +12,7 @@
 
 .ui-iconfield, .ui-entity { min-width: 0; margin: 0; padding: 0; border: 0; }
 .ui-iconfield__legend { padding: 0; font-weight: 600; }
-.ui-iconfield__grid[aria-invalid="true"] { outline: 1px solid var(--ui-field-error, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); border-radius: 6px; }
+.ui-iconfield__grid[aria-invalid="true"] { outline: 1px solid var(--ui-field-error, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); border-radius: var(--ui-control-radius, 0.5rem); }
 .ui-iconfield__grid { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; max-height: 16rem; overflow-y: auto; padding: 4px; }
 .ui-iconfield__tile {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;

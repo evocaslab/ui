@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import "./lists/lists.css";
-import { computed, onMounted, useTemplateRef, watch } from "vue";
+import { computed, onMounted, onScopeDispose, ref, useTemplateRef, watch } from "vue";
 
 import type { ActiveFilter } from "./lists/listQuery";
 import { fmt, useListText } from "./lists/listText";
@@ -54,6 +54,31 @@ watch(
   (error) => logTechnical(error, "list could not be loaded"),
   { immediate: true },
 );
+const RELOAD_DELAY_MS = 300;
+const showReloading = ref(false);
+let reloadTimer: ReturnType<typeof setTimeout> | undefined;
+const clearReloadTimer = (): void => {
+  if (reloadTimer !== undefined) {
+    clearTimeout(reloadTimer);
+    reloadTimer = undefined;
+  }
+};
+watch(
+  () => props.reloading === true,
+  (reloading) => {
+    clearReloadTimer();
+    if (!reloading) {
+      showReloading.value = false;
+      return;
+    }
+    reloadTimer = setTimeout(() => {
+      reloadTimer = undefined;
+      showReloading.value = true;
+    }, RELOAD_DELAY_MS);
+  },
+  { immediate: true },
+);
+onScopeDispose(clearReloadTimer);
 </script>
 
 <template>
@@ -81,7 +106,7 @@ watch(
       <button v-if="addLabel" type="button" class="ui-list__btn" data-list-add @click="emit('add')">{{ addLabel }}</button>
     </slot>
   </div>
-  <UiBusyOverlay v-else-if="$slots.default" :busy="reloading === true" :label="text.refreshing">
+  <UiBusyOverlay v-else-if="$slots.default" :busy="showReloading" :label="text.refreshing">
     <slot />
   </UiBusyOverlay>
 </template>

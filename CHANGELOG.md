@@ -22,8 +22,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   Fixed on the way: `UiTimeField`, `UiDateTimeField` and `UiQuantityField` ignored `invalid`; both parts of a split
   `UiDateTimeField` are marked wrong; `UiNewPasswordField` keeps the caller's `aria-describedby`.
   __Migration__: attributes on `UiAddressSearch` other than `class` and `style` now go to its `<input>`, not to the root
-  element. Inside a `<v-form>`, an `error` on `UiColorField`, `UiIconField`, `UiTagsField` or `UiAddressSearch` now
-  fails the form as on every other field, and `form.reset()` empties them.
+  element.
 - A brand kit sets corners and density too: `--kit-radius-control`, `--kit-radius-card`, `--kit-radius-chip`,
   `--kit-control-height` (never under 44 px) and `--kit-row-height` on `:root`, all optional; a kit without them looks
   as before. What a kit may and may not set: `docs/usage.md`. The "Use your brand" page shows one list screen in three
@@ -38,6 +37,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `@evocaslab/ui/activity` also exports the Vuetify-free buttons and fields (`UiActionButton`, `UiIconButton`,
   `UiTextField`, `UiPasswordField`, `UiSelectField`, `UiCheckboxField`, `UiNumberField`, `UiDateField`,
   `UiTimeField`, `UiFieldRule`, `UiSelectOption`), documented in `docs/usage.md`.
+- `useSectionLoad(query, key, { seed?, keyOf? })` and `usePageLoad(sections)` (`src/shell/loadState.ts`): derive honest section loading states (`fresh`, `seed`, `previous`, `pending`, `failed`), keep `data` undefined while `previous` (old rows are read via `previousData`), emit one announcement per switch, and gate write controls with `canWrite`. Typed by shape with no query library dependency.
+- `UiLoadSection` accepts `load` from `useSectionLoad`: marks `previous` data `inert` and `aria-busy="true"`, and keeps fresh data on screen with one quiet status line and Retry when a refresh fails.
+- `UiListState` delays the `reloading` busy overlay by 300 ms so fast refreshes never flash.
+- `queryStatus` also takes `{ empty, hasData }` as its third argument, to keep good data on screen (`"ready"`) when a refresh fails or runs.
+- `@evocaslab/ui/testing` adds `gateRequests()`, `expectNoStale()`, and `staleTextFindings()` for testing out-of-order responses and unmarked stale text.
+- `@evocaslab/ui/lint` adds `no-unchecked-previous-data` to flag `.previousData` reads that lack `isPrevious`, `isPlaceholderData`, `UiLoadSection`, `inert`, or `aria-busy`.
+
 - `definition.controls` gives `<UiDashboard>` one period and comparison for all widgets: the date filter's presets or
   chosen dates, and "compare with the previous period" (the same number of days just before). Every slot gets `period`
   (`token`, `from`, `to`, `compare`). With vue-router they are in the address (`?d=<name>&d.period=…&d.cmp=prev|none`,

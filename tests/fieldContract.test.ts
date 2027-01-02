@@ -99,7 +99,7 @@ for (const [name, { props = {}, control = "input" }] of Object.entries(FIELDS)) 
       expect(wrong()).toBe("true");
     });
 
-    it("fails a surrounding form while it has an `error`", async () => {
+    it("fails a surrounding form it joined (`rules`, `[]` too) while it has an `error`", async () => {
       const component = components[name];
       if (component === undefined) throw new Error(`${name} is not exported`);
       const fields: { validate: () => Promise<string[]> }[] = [];
@@ -107,7 +107,7 @@ for (const [name, { props = {}, control = "input" }] of Object.entries(FIELDS)) 
       const Form = defineComponent({
         setup() {
           provide(Symbol.for("vuetify:form"), { register: (field: (typeof fields)[number]) => fields.push(field), unregister: nothing, update: nothing });
-          return () => h(component, { label: "Colour of the door", ...props, error: "Not known here" });
+          return () => h(component, { label: "Colour of the door", ...props, rules: [], error: "Not known here" });
         },
       });
       mountAttached(Form);

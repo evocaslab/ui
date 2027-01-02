@@ -146,6 +146,8 @@
     "SavedView": "extends SavedEntry { kind?: SavedViewKind; layout?: SavedLayout; query: Omit<ListQuery, \"page\">; }",
     "SavedViewKind": "\"filters\" | \"view\"",
     "SavedViews": "{ views: Ref<SavedView[]>; save: (name: string, query: ListQuery, layout?: SavedLayout) => void; saveFilters: (name: string, query: ListQuery) => void; remove: (name: string) => RestoreView | null; rename: (name: string, next: string) => boolean; move: (name: string, direction: \"up\" | \"down\") => void; duplicate: (name: string, copyName: string) => string | null; setScope: (name: string, target: string | null) => void; readOnly: (name: string) => boolean; defaultName: Ref<string | null>; setDefault: (name: string | null) => void; defaultChange: Ref<DefaultChange | null>; dismissDefaultChange: () => void; defaultQuery: () => ListQuery | undefined; query: (name: string) => ListQuery | undefined; layout: (name: string) => SavedLayout | undefined; kind: (name: string) => SavedViewKind | undefined; ready: Ref<boolean>; error: Ref<unknown>; }",
+    "SectionLoad": "{ readonly state: Readonly<Ref<SectionLoadState>>; readonly data: Readonly<Ref<T | undefined>>; readonly previousData: Readonly<Ref<T | undefined>>; readonly isFresh: Readonly<Ref<boolean>>; readonly isSeed: Readonly<Ref<boolean>>; readonly isPrevious: Readonly<Ref<boolean>>; readonly isPending: Readonly<Ref<boolean>>; readonly isFailed: Readonly<Ref<boolean>>; readonly isRefreshing: Readonly<Ref<boolean>>; readonly refreshFailed: Readonly<Ref<boolean>>; readonly error: Readonly<Ref<unknown>>; readonly key: Readonly<Ref<unknown>>; }",
+    "SectionLoadState": "\"fresh\" | \"seed\" | \"previous\" | \"pending\" | \"failed\"",
     "SelectionTarget": "| { mode: \"ids\"; ids: string[] } | { mode: \"matching\"; query: ListQuery; excluded: string[] }",
     "ShellBands": "{ tablet?: number; desktop?: number; }",
     "ShellMode": "\"full\" | \"compact\" | \"hover\" | \"hidden\"",
@@ -189,6 +191,7 @@
     "UiAddressSearchFn": "UiAddressResult> = (query: string, signal: AbortSignal) => Promise<readonly R[]>; export type AddressSearchState<R> = { kind: \"idle\" } | { kind: \"loading\" } | { kind: \"done\"",
     "UiComboboxSearch": "string | number> = (query: string, signal: AbortSignal) => Promise<readonly UiSelectOption<T>[]>;",
     "UiCredential": "{ id: string; label: string; created: Date | string | number; lastUsed?: Date | string | number | null; detail?: string | undefined; }",
+    "UiFieldProps": "{ unknown> { label: string; hint?: string | undefined; error?: string | undefined; errors?: string[] | undefined; invalid?: boolean; rules?: readonly UiFieldRule<T>[] | undefined; validateOn?: string | undefined; }",
     "UiFieldRule": "unknown> = ((value: T) => boolean | string | PromiseLike<boolean | string>) | boolean | string; export interface UseFieldRulesOptions { id?: string | undefined",
     "UiFileEntry": "{ id: string | number; file: File; state?: \"queued\" | \"uploading\" | \"done\" | \"error\"; progress?: number; error?: string; }",
     "UiFont": "\"default\" | \"system\" | \"sans\" | \"serif\" | \"mono\"",
@@ -2666,25 +2669,7 @@
           "required": true
         },
         {
-          "name": "kind",
-          "type": "FieldKind",
-          "default": "\"text\"",
-          "required": false
-        },
-        {
-          "name": "icon",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
           "name": "hint",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "help",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -2708,6 +2693,36 @@
           "required": false
         },
         {
+          "name": "rules",
+          "type": "readonly UiFieldRule<T>[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "validate-on",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "kind",
+          "type": "FieldKind",
+          "default": "\"text\"",
+          "required": false
+        },
+        {
+          "name": "icon",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "help",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
           "name": "checked",
           "type": "boolean",
           "default": "false",
@@ -2721,18 +2736,6 @@
         },
         {
           "name": "checked-text",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "rules",
-          "type": "readonly UiFieldRule<string>[] | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "validate-on",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -2836,19 +2839,25 @@
           "required": false
         },
         {
-          "name": "icon",
-          "type": "string | undefined",
-          "default": "",
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
           "required": false
         },
         {
           "name": "rules",
-          "type": "readonly UiFieldRule<string>[] | undefined",
+          "type": "readonly UiFieldRule<T>[] | undefined",
           "default": "",
           "required": false
         },
         {
           "name": "validate-on",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "icon",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -2878,31 +2887,7 @@
           "required": true
         },
         {
-          "name": "variant",
-          "type": "\"checkbox\" | \"switch\"",
-          "default": "\"checkbox\"",
-          "required": false
-        },
-        {
-          "name": "value",
-          "type": "string | number | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "indeterminate",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
           "name": "hint",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "help",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -2927,12 +2912,36 @@
         },
         {
           "name": "rules",
-          "type": "readonly UiFieldRule<boolean | readonly (string | number)[]>[] | undefined",
+          "type": "readonly UiFieldRule<T>[] | undefined",
           "default": "",
           "required": false
         },
         {
           "name": "validate-on",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "\"checkbox\" | \"switch\"",
+          "default": "\"checkbox\"",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "string | number | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "indeterminate",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "help",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -2970,10 +2979,85 @@
           "required": true
         },
         {
+          "name": "hint",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "errors",
+          "type": "string[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "rules",
+          "type": "readonly UiFieldRule<T>[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "validate-on",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
           "name": "unit",
           "type": "string",
           "default": "\"\"",
           "required": false
+        },
+        {
+          "name": "separator",
+          "type": "\".\" | \"",
+          "default": "\".\"",
+          "required": false
+        },
+        {
+          "name": "variant",
+          "type": "\"outlined\" | \"filled\"",
+          "default": "\"outlined\"",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "number | any",
+          "default": "null",
+          "required": false
+        }
+      ],
+      "emits": [
+        "update:invalid",
+        "update:modelValue"
+      ],
+      "slots": []
+    },
+    {
+      "name": "UiNumberField",
+      "purpose": "A labelled plain number (a count, a weight, a rate): type it with a comma or a dot, or step it with the − and + buttons or the keys (Up and Down by `step`, PageUp and PageDown by ten steps, Home and End to `min` and `max`). The model is a `number`, `null` when the field is empty. `decimals` is the most decimal places it takes (`0` for whole numbers; default: any). Text that is not such a number, or one outside `min`..`max`, is shown as the field's error, keeps the model as it was, sets `v-model:invalid` and fails `validate()` and a surrounding `<v-form>`; `error` and `errors` win over that message. A step stays inside `min`..`max` and does not drift (`0.1 + 0.2` is `0.3`). `rules` (they get the model), `validateOn`, `density` and `hideLabel` work as on `UiTextField`; `steppers: false` leaves the two buttons out (a narrow table cell; the keys still step). Other attributes (`name`, `required`, `disabled`, `readonly`, `placeholder`) go to the `<input>`, which is a `spinbutton`. For an amount with a unit kept as integer thousandths use `UiQuantityField`.",
+      "useInsteadOf": [
+        "`UiTextField` with `type=\"number\"` for a count, weight or rate."
+      ],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": true
         },
         {
           "name": "hint",
@@ -2994,8 +3078,14 @@
           "required": false
         },
         {
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
           "name": "rules",
-          "type": "readonly UiFieldRule<number | null>[] | undefined",
+          "type": "readonly UiFieldRule<T>[] | undefined",
           "default": "",
           "required": false
         },
@@ -3004,51 +3094,6 @@
           "type": "string | undefined",
           "default": "",
           "required": false
-        },
-        {
-          "name": "separator",
-          "type": "\".\" | \"",
-          "default": "\".\"",
-          "required": false
-        },
-        {
-          "name": "variant",
-          "type": "\"outlined\" | \"filled\"",
-          "default": "\"outlined\"",
-          "required": false
-        },
-        {
-          "name": "model-value",
-          "type": "number | any",
-          "default": "null",
-          "required": false
-        },
-        {
-          "name": "invalid",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        }
-      ],
-      "emits": [
-        "update:modelValue",
-        "update:invalid"
-      ],
-      "slots": []
-    },
-    {
-      "name": "UiNumberField",
-      "purpose": "A labelled plain number (a count, a weight, a rate): type it with a comma or a dot, or step it with the − and + buttons or the keys (Up and Down by `step`, PageUp and PageDown by ten steps, Home and End to `min` and `max`). The model is a `number`, `null` when the field is empty. `decimals` is the most decimal places it takes (`0` for whole numbers; default: any). Text that is not such a number, or one outside `min`..`max`, is shown as the field's error, keeps the model as it was, sets `v-model:invalid` and fails `validate()` and a surrounding `<v-form>`; `error` and `errors` win over that message. A step stays inside `min`..`max` and does not drift (`0.1 + 0.2` is `0.3`). `rules` (they get the model), `validateOn`, `density` and `hideLabel` work as on `UiTextField`; `steppers: false` leaves the two buttons out (a narrow table cell; the keys still step). Other attributes (`name`, `required`, `disabled`, `readonly`, `placeholder`) go to the `<input>`, which is a `spinbutton`. For an amount with a unit kept as integer thousandths use `UiQuantityField`.",
-      "useInsteadOf": [
-        "`UiTextField` with `type=\"number\"` for a count, weight or rate."
-      ],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "label",
-          "type": "string",
-          "default": "",
-          "required": true
         },
         {
           "name": "min",
@@ -3087,37 +3132,7 @@
           "required": false
         },
         {
-          "name": "hint",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
           "name": "help",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "error",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "errors",
-          "type": "string[] | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "rules",
-          "type": "readonly UiFieldRule<number | null>[] | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "validate-on",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -3145,17 +3160,11 @@
           "type": "number | any",
           "default": "null",
           "required": false
-        },
-        {
-          "name": "invalid",
-          "type": "boolean",
-          "default": "false",
-          "required": false
         }
       ],
       "emits": [
-        "update:modelValue",
-        "update:invalid"
+        "update:invalid",
+        "update:modelValue"
       ],
       "slots": []
     },
@@ -3174,31 +3183,7 @@
           "required": true
         },
         {
-          "name": "options",
-          "type": "readonly UiSelectOption<V>[]",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "placeholder",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "icon",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
           "name": "hint",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "help",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -3223,12 +3208,36 @@
         },
         {
           "name": "rules",
-          "type": "readonly UiFieldRule<V[]>[] | undefined",
+          "type": "readonly UiFieldRule<T>[] | undefined",
           "default": "",
           "required": false
         },
         {
           "name": "validate-on",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "options",
+          "type": "readonly UiSelectOption<V>[]",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "placeholder",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "icon",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "help",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -3278,37 +3287,7 @@
           "required": true
         },
         {
-          "name": "options",
-          "type": "readonly UiSelectOption<V>[]",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "placeholder",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "missing-label",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "icon",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
           "name": "hint",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "help",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -3333,12 +3312,42 @@
         },
         {
           "name": "rules",
-          "type": "readonly UiFieldRule<V | \"\">[] | undefined",
+          "type": "readonly UiFieldRule<T>[] | undefined",
           "default": "",
           "required": false
         },
         {
           "name": "validate-on",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "options",
+          "type": "readonly UiSelectOption<V>[]",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "placeholder",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "missing-label",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "icon",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "help",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -3390,6 +3399,42 @@
           "required": true
         },
         {
+          "name": "hint",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "errors",
+          "type": "string[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "rules",
+          "type": "readonly UiFieldRule<T>[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "validate-on",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
           "name": "options",
           "type": "readonly UiSelectOption<V>[]",
           "default": "(computed)",
@@ -3426,43 +3471,7 @@
           "required": false
         },
         {
-          "name": "hint",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
           "name": "help",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "error",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "errors",
-          "type": "string[] | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "invalid",
-          "type": "boolean",
-          "default": "false",
-          "required": false
-        },
-        {
-          "name": "rules",
-          "type": "readonly UiFieldRule<V | \"\">[] | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "validate-on",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -3501,7 +3510,7 @@
     },
     {
       "name": "UiAddressSearch",
-      "purpose": "An address (or place) search field over the app's async `search(query, signal)`: a combobox with a list of results. Typing waits `delay` ms (400) and needs `min-length` characters (3) before it calls; an older call is aborted. Arrow Up and Down move through the results, Enter takes one (`select`, with the app's whole result object), Escape closes the list, then clears the field. Loading, nothing found and a failed search (with a retry button; Enter retries too) are written in the list and announced. `v-model` is the typed text. The `credit` slot is under the results, for what the app's geocoder asks to show; the `result` slot draws one result. No map and no geocoder are built in.",
+      "purpose": "An address (or place) search field over the app's async `search(query, signal)`: a combobox with a list of results. Typing waits `delay` ms (400) and needs `min-length` characters (3) before it calls; an older call is aborted. Arrow Up and Down move through the results, Enter takes one (`select`, with the app's whole result object), Escape closes the list, then clears the field. Loading, nothing found and a failed search (with a retry button; Enter retries too) are written in the list and announced. `v-model` is the typed text. The `credit` slot is under the results, for what the app's geocoder asks to show; the `result` slot draws one result. No map and no geocoder are built in. `error`, `errors`, `invalid`, `rules` (they get the typed text) and `validateOn` work as on `UiTextField`; `validate()` and `resetValidation()` are exposed. `class` and `style` stay on the field, other attributes (`id`, `name`, `disabled`, `readonly`, `required`) go to the input.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -3512,16 +3521,46 @@
           "required": true
         },
         {
+          "name": "hint",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "errors",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "rules",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "validate-on",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
           "name": "search",
           "type": "UiAddressSearchFn<R>",
           "default": "",
           "required": true
-        },
-        {
-          "name": "hint",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
         },
         {
           "name": "placeholder",
@@ -4019,10 +4058,46 @@
     },
     {
       "name": "UiIconField",
-      "purpose": "Pick one icon, or none (`\"\"`), from up to three tabs: the app's preset list (a search box over a grid of native radio buttons, each with its icon and name) and emoji (a grid, and a box for any other one). The model is the stored text: a preset's `value` (`static:<name>`) or `emoji:<one emoji>`. Without `icons` there is no preset tab. With `ownPicture` a third tab takes a picture file: the field only emits `pick`; the app uploads it (`pictureBusy` meanwhile) and sets the model to `file:<id>`, drawn through `fileUrl(id)`. Text in the box that is not one emoji shows an error, blocks the form's submit and emits `update:invalid`. The app passes `icons` with names in its language; the other texts come from `uiShellConfigKey`; `label` replaces the legend.",
+      "purpose": "Pick one icon, or none (`\"\"`), from up to three tabs: the app's preset list (a search box over a grid of native radio buttons, each with its icon and name) and emoji (a grid, and a box for any other one). The model is the stored text: a preset's `value` (`static:<name>`) or `emoji:<one emoji>`. Without `icons` there is no preset tab. With `ownPicture` a third tab takes a picture file: the field only emits `pick`; the app uploads it (`pictureBusy` meanwhile) and sets the model to `file:<id>`, drawn through `fileUrl(id)`. Text in the box that is not one emoji shows an error, blocks the form's submit and emits `update:invalid`. The app passes `icons` with names in its language; the other texts come from `uiShellConfigKey`; `label` replaces the legend. `hint`, `error`, `errors`, `invalid`, `rules` (they get the model) and `validateOn` work as on `UiTextField`; `validate()` and `resetValidation()` are exposed.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
+        {
+          "name": "hint",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "errors",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "rules",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "validate-on",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
         {
           "name": "icons",
           "type": "readonly IconOption[]",
@@ -4031,12 +4106,6 @@
         },
         {
           "name": "label",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "error",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -4151,10 +4220,46 @@
     },
     {
       "name": "UiTagsField",
-      "purpose": "The tags of one thing: a chip per tag with its remove button, and a `UiComboboxField` over the `suggestions` not yet chosen. With `create`, typed text that is no tag yet is offered as a new one (the app learns it from the model). Enter takes the marked choice; tags that differ only in case are one. Other attributes (`disabled`, `readonly`, `maxlength`, …) go to the combobox; `label` replaces \"Tags\".",
+      "purpose": "The tags of one thing: a chip per tag with its remove button, and a `UiComboboxField` over the `suggestions` not yet chosen. With `create`, typed text that is no tag yet is offered as a new one (the app learns it from the model). Enter takes the marked choice; tags that differ only in case are one. Other attributes (`disabled`, `readonly`, `maxlength`, …) go to the combobox; `label` replaces \"Tags\". `error`, `errors`, `invalid`, `rules` (they get the list of tags) and `validateOn` work as on `UiTextField`; `validate()` and `resetValidation()` are exposed.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
+        {
+          "name": "hint",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "errors",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "rules",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "validate-on",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
         {
           "name": "suggestions",
           "type": "readonly string[]",
@@ -4169,18 +4274,6 @@
         },
         {
           "name": "label",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "hint",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "error",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -4458,8 +4551,14 @@
           "required": false
         },
         {
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
           "name": "rules",
-          "type": "readonly UiFieldRule<string>[] | undefined",
+          "type": "readonly UiFieldRule<T>[] | undefined",
           "default": "",
           "required": false
         },
@@ -4536,6 +4635,24 @@
           "required": false
         },
         {
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "rules",
+          "type": "readonly UiFieldRule<T>[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "validate-on",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
           "name": "hour-cycle",
           "type": "HourCycle | \"native\"",
           "default": "\"h23\"",
@@ -4543,18 +4660,6 @@
         },
         {
           "name": "invalid-text",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "rules",
-          "type": "readonly UiFieldRule<string>[] | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "validate-on",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -4573,7 +4678,7 @@
     },
     {
       "name": "UiDateTimeField",
-      "purpose": "A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `\"\"` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle=\"native\"` keeps one browser `<input type=\"datetime-local\">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step` and `name` go to the native input only; `disabled` and `required` also reach both parts of the split field. `rules` (they get the combined value, `\"\"` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.",
+      "purpose": "A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `\"\"` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle=\"native\"` keeps one browser `<input type=\"datetime-local\">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step` and `name` go to the native input only; `disabled` and `required` also reach both parts of the split field. `rules` (they get the combined value, `\"\"` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part and both parts are marked wrong. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -4602,14 +4707,14 @@
           "required": false
         },
         {
-          "name": "hour-cycle",
-          "type": "HourCycle | \"native\"",
-          "default": "\"h23\"",
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
           "required": false
         },
         {
           "name": "rules",
-          "type": "readonly UiFieldRule<string>[] | undefined",
+          "type": "readonly UiFieldRule<T>[] | undefined",
           "default": "",
           "required": false
         },
@@ -4617,6 +4722,12 @@
           "name": "validate-on",
           "type": "string | undefined",
           "default": "",
+          "required": false
+        },
+        {
+          "name": "hour-cycle",
+          "type": "HourCycle | \"native\"",
+          "default": "\"h23\"",
           "required": false
         },
         {
@@ -4633,10 +4744,46 @@
     },
     {
       "name": "UiColorField",
-      "purpose": "Pick a colour: palette swatches (real buttons named by `swatch.name`, `aria-pressed` on the chosen one), any colour (a native colour input plus a hex field) or none. The model is `#RRGGBB` uppercase, `\"\"` for none. The chosen swatch carries a check mark and a ring, so the state is never only a colour. Pick swatch colours with 3:1 contrast against the page. Texts come from `uiShellConfigKey`; `label` replaces the legend.",
+      "purpose": "Pick a colour: palette swatches (real buttons named by `swatch.name`, `aria-pressed` on the chosen one), any colour (a native colour input plus a hex field) or none. The model is `#RRGGBB` uppercase, `\"\"` for none. The chosen swatch carries a check mark and a ring, so the state is never only a colour. Pick swatch colours with 3:1 contrast against the page. Texts come from `uiShellConfigKey`; `label` replaces the legend. `hint`, `error`, `errors`, `invalid`, `rules` (they get the model) and `validateOn` work as on `UiTextField`; typed text that is not a colour wins over them. `validate()` and `resetValidation()` are exposed.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
+        {
+          "name": "hint",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "errors",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "rules",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "validate-on",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
         {
           "name": "palette",
           "type": "readonly ColorSwatch[]",
@@ -4645,12 +4792,6 @@
         },
         {
           "name": "label",
-          "type": "string | undefined",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "error",
           "type": "string | undefined",
           "default": "",
           "required": false
@@ -5284,7 +5425,7 @@
     },
     {
       "name": "UiNewPasswordField",
-      "purpose": "A \"choose a password\" pair: the new password, its rules as a checklist and a repeat field. Every rule says `met` or `not met` in text (never only a tick or a colour) and the checklist is linked to the field with `aria-describedby`. The mismatch message appears once the repeat field has a value. `valid` is emitted whenever the pair becomes valid or invalid; the server stays the judge of the password. `minLength` defaults to 12; `requireDigit` adds a digit rule; `confirm=false` drops the repeat field. `hint`, `name` and other attributes go to the first field. `username` (the account's name or e-mail) adds a visually hidden, read-only `autocomplete=\"username\"` input before the password, so a password manager saves the new password for that account. `meter` adds a strength hint (a `progress` plus its level in text, never colour alone); it is a rough guide, not a rule. `generate` (opt in) adds a \"Generate a password\" button: it fills both fields with a random password (`generatePassword`: CSPRNG, at least `minLength`, never containing `username`), shows it in a labelled box with a \"Copy\" button until the user edits the field, and announces the result in a polite live region (the password itself is never announced). The rules, meter and `valid` event stay honest because the fields hold the value. `generateKind=\"passphrase\"` makes the button fill a passphrase of EFF words instead (`generatePassword` kind `passphrase`, with a digit when `requireDigit` is set); the default `random` keeps the random characters. Both fields use `autocomplete=\"new-password\"`. Texts come from `uiShellConfigKey`.",
+      "purpose": "A \"choose a password\" pair: the new password, its rules as a checklist and a repeat field. Every rule says `met` or `not met` in text (never only a tick or a colour) and the checklist is linked to the field with `aria-describedby`. The mismatch message appears once the repeat field has a value. `valid` is emitted whenever the pair becomes valid or invalid; the server stays the judge of the password. `minLength` defaults to 12; `requireDigit` adds a digit rule; `confirm=false` drops the repeat field. `hint`, `error`, `errors`, `invalid`, `rules`, `validateOn`, `name` and other attributes go to the first field; `validate()` and `resetValidation()` are exposed. `username` (the account's name or e-mail) adds a visually hidden, read-only `autocomplete=\"username\"` input before the password, so a password manager saves the new password for that account. `meter` adds a strength hint (a `progress` plus its level in text, never colour alone); it is a rough guide, not a rule. `generate` (opt in) adds a \"Generate a password\" button: it fills both fields with a random password (`generatePassword`: CSPRNG, at least `minLength`, never containing `username`), shows it in a labelled box with a \"Copy\" button until the user edits the field, and announces the result in a polite live region (the password itself is never announced). The rules, meter and `valid` event stay honest because the fields hold the value. `generateKind=\"passphrase\"` makes the button fill a passphrase of EFF words instead (`generatePassword` kind `passphrase`, with a digit when `requireDigit` is set); the default `random` keeps the random characters. Both fields use `autocomplete=\"new-password\"`. Texts come from `uiShellConfigKey`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -5293,6 +5434,42 @@
           "type": "string",
           "default": "",
           "required": true
+        },
+        {
+          "name": "hint",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "errors",
+          "type": "string[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "rules",
+          "type": "readonly UiFieldRule<T>[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "validate-on",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
         },
         {
           "name": "min-length",
@@ -7753,7 +7930,7 @@
     },
     {
       "name": "UiLoadSection",
-      "purpose": "One section of a page that loads on its own: a placeholder of about the content's size while the first answer is pending (a labelled spinner joins it after 200 ms, so a fast load never flashes it), an error with a retry button when there is none, else the default slot. After a retry by keyboard the focus follows: to the placeholder, then to the content. Data already on screen stays while it renews: pass `pending` only for a section without data. `error` is a message or an `Error`; the `error` slot (scope `{ message }`) replaces its text and the `hint` slot adds help under it; the `icon` slot puts an icon before the error text. `testid` sets `data-testid` to `<testid>-skeleton` on the placeholder and `<testid>-error` on the error box (it wins over a `data-testid` attribute). The wrapper is `aria-busy` and announces `label` as a polite status. Replace the placeholder with the `skeleton` slot. Attributes (a `data-testid`, a class) go on the placeholder and on the error box, not on the content.",
+      "purpose": "One section of a page that loads on its own: a placeholder of about the content's size while the first answer is pending (a labelled spinner joins it after 200 ms, so a fast load never flashes it), an error with a retry button when there is none, else the default slot. Pass `load` from `useSectionLoad` to drive all five states (`fresh`, `seed`, `previous`, `pending`, `failed`) automatically: `previous` marks old content `inert` and `aria-busy=\"true\"`, and a failed refresh keeps the current data on screen with one quiet line and Retry. After a retry by keyboard the focus follows: to the placeholder, then to the content. Data already on screen stays while it renews: pass `pending` only for a section without data. `error` is a message or an `Error`; the `error` slot (scope `{ message }`) replaces its text and the `hint` slot adds help under it; the `icon` slot puts an icon before the error text. `testid` sets `data-testid` to `<testid>-skeleton` on the placeholder, `<testid>-error` on the error box, `<testid>-previous` on previous content, and `<testid>-refresh-error` on the quiet failed-refresh line (it wins over a `data-testid` attribute). The wrapper is `aria-busy` and announces `label` as a polite status. Replace the placeholder with the `skeleton` slot. Attributes (a `data-testid`, a class) go on the placeholder, previous, and error boxes, not on the content.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -7761,7 +7938,7 @@
           "name": "pending",
           "type": "boolean",
           "default": "false",
-          "required": true
+          "required": false
         },
         {
           "name": "error",
@@ -7784,6 +7961,12 @@
         {
           "name": "testid",
           "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "load",
+          "type": "SectionLoad<unknown> | undefined",
           "default": "",
           "required": false
         }
