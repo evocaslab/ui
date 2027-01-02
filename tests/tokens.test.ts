@@ -37,7 +37,8 @@ describe("tokens.css and tokens.json", () => {
   it("carry the radii of the JSON in the CSS", () => {
     const light = declarations(css);
     for (const [name, token] of Object.entries(json.radius)) {
-      expect(light.get(`--ui-${name}-radius`)).toBe(`${String(token.$value.value)}${token.$value.unit}`);
+      // The JSON value is the default; a brand kit may set `--kit-radius-<name>`.
+      expect(light.get(`--ui-${name}-radius`)).toBe(`var(--kit-radius-${name}, ${String(token.$value.value)}${token.$value.unit})`);
     }
   });
 

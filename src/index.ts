@@ -382,6 +382,8 @@ export { default as UiTotpSetup } from "./UiTotpSetup.vue";
 export { default as UiTotpReplaceDialog } from "./UiTotpReplaceDialog.vue";
 export { default as UiSelectionBar } from "./UiSelectionBar.vue";
 export { default as UiLoadSection } from "./UiLoadSection.vue";
+export { usePageLoad, useSectionLoad } from "./shell/loadState";
+export type { PageLoad, PageLoadOptions, SectionLoad, SectionLoadOptions, SectionLoadState, SectionQuery } from "./shell/loadState";
 export { default as UiListPager } from "./UiListPager.vue";
 export { default as UiAvatar } from "./UiAvatar.vue";
 export { default as UiErrorSnack } from "./UiErrorSnack.vue";
