@@ -3,8 +3,8 @@ component: UiLanguageSwitch
 status: stable
 since: "0.65.0"
 why: >-
-  A language is chosen by its own name, not by a flag, and the control must scale from two languages to dozens without
-  each app redesigning it.
+  A language is chosen by its own native name, not by a flag, and the control must scale from two languages to dozens
+  without each app redesigning it.
 requirements:
   - id: R1
     text: Offers the languages by native name with the current one marked, and hides itself below two languages.
@@ -22,14 +22,18 @@ requirements:
     text: Every option keeps its own `lang`, and right-to-left ones get `dir`.
     test: tests/languagePicker.test.ts
 a11y:
-  pattern: WAI-ARIA APG menu button (menu) or radio group (segmented)
-  keyboard: Arrows move, Enter or Space selects, Escape closes the menu
+  pattern: WAI-ARIA APG menu button with menuitemradio items (`variant="menu"`, default) or native fieldset radio group (`variant="segmented"`); `variant="auto"` switches by count
+  keyboard: Menu: ArrowDown/ArrowUp open and move (with optional filter field), Home/End jump, Enter/Space selects, Escape/Tab/outside click close; Segmented: native radio group arrows
 consumers:
   - UiUserMenu
 static_twin: static language picker (src/static/language-picker.js)
 alternatives_rejected:
-  - { option: flags as the language, reason: a language is not a country; flags stay an opt-in decoration }
-  - { option: a native select, reason: no right-to-left or `lang` per item and no filter for long lists }
+  - { option: flags as the language, reason: "a language is not a country; flags stay an opt-in decoration" }
+  - { option: a native select, reason: "no right-to-left or `lang` per item and no filter for long lists" }
+evidence:
+  - "`docs/decisions/0001-language-picker.md` documents the count bands (2-4 segmented, 5-11 menu, 12+ filtered menu) and the opt-in flag policy"
+  - "`src/UiLanguageSwitch.vue` passes `lang`, `dir` and `shortLocaleName` to `ChoiceControl.vue`, and hides itself when `locales.length <= 1`"
+reopen_when: an app needs a flag as the only label, or a picker shape the three count bands cannot cover
 sources: ["docs/decisions/0001-language-picker.md", "docs/static-language-picker.md"]
 ---
 

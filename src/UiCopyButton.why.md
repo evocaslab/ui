@@ -3,7 +3,7 @@ component: UiCopyButton
 status: stable
 since: "0.62.0"
 why: >-
-  Tokens, URLs and ids are copied all the time; a bare icon gives no name and no result, so a screen reader user cannot
+  Tokens, URLs and ids are copied constantly; a bare icon gives no name and no result, so screen reader users cannot
   tell what was copied or whether it worked.
 requirements:
   - id: R1
@@ -19,14 +19,18 @@ requirements:
     text: Takes the value from a function called on click; a throw or rejection is a failed copy.
     test: tests/utilities.test.ts
 a11y:
-  pattern: Button with a polite live status; at least 44 px
+  pattern: Native button with a polite `role="status"` region; at least 44 px
   keyboard: Enter or Space activates
 consumers:
   - UiTotpSetup
 static_twin: ui-copy
 alternatives_rejected:
-  - { option: an icon with a title only, reason: no result message and a poor name for assistive technology }
-  - { option: select the text and ask the user to press Ctrl+C, reason: fails on touch screens and for long tokens }
+  - { option: an icon with a title only, reason: "no result message and a poor name for assistive technology" }
+  - { option: select the text and ask the user to press Ctrl+C, reason: "fails on touch screens and for long tokens" }
+evidence:
+  - "`src/UiCopyButton.vue` resets `state` to `\"idle\"` before writing so repeated results are re-announced, and keeps `showError` visible instead of clearing after 1.5 s"
+  - "`src/UiCopyButton.vue` prepends `text` to the accessible name when missing so it satisfies WCAG 2.5.3 (label in name)"
+reopen_when: consumers need rich-text (HTML) clipboard writes or a shared copy-with-preview dialog rather than plain text
 sources: ["docs/static-layer.md"]
 ---
 

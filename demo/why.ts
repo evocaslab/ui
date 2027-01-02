@@ -15,6 +15,8 @@ export interface WhyRecord {
   consumers: string[];
   static_twin: string;
   alternatives_rejected: { option: string; reason: string }[];
+  evidence?: string[];
+  reopen_when?: string;
   sources: string[];
 }
 
@@ -60,6 +62,16 @@ export function whyBlocks({ record, body }: WhyFile): WhyBlock[] {
       intro: "Rejected alternatives:",
       items: record.alternatives_rejected.map((a) => `${a.option}: ${a.reason}`),
     });
+  }
+  if (record.evidence !== undefined && record.evidence.length > 0) {
+    blocks.push({
+      kind: "list",
+      intro: "Evidence:",
+      items: record.evidence,
+    });
+  }
+  if (record.reopen_when !== undefined && record.reopen_when.trim() !== "") {
+    blocks.push(text(`Reopen when: ${record.reopen_when.trim()}`));
   }
   return blocks;
 }

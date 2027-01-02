@@ -111,6 +111,17 @@ export function whyProblems(root: string, component: string, text: string): stri
   return problems;
 }
 
+/** Whether a record still uses the old form (missing a rejected alternative, evidence, or reopen_when). */
+export function isOldForm(record: WhyRecord): boolean {
+  return (
+    record.alternatives_rejected.length === 0 ||
+    record.evidence === undefined ||
+    record.evidence.length === 0 ||
+    record.reopen_when === undefined ||
+    record.reopen_when.trim() === ""
+  );
+}
+
 /** The components that have no record file. */
 export function withoutRecord(root: string, components: string[]): string[] {
   return components.filter((name) => !existsSync(whyPath(root, name)));

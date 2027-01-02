@@ -15,5 +15,6 @@
 | [changelog/](changelog/README.md) | what landed, one file per landed branch |
 | [design/](design/) | design notes, for example [the next API changes](design/next-api-changes.md) |
 | [decisions/](decisions/README.md) | decisions and their reasons |
+| [why-format.md](why-format.md) | the `.why.md` component rationale format, checks and ratchet |
 | Maintainer questions | GitHub issues with the label `maintainer-question` (`gh issue list --label maintainer-question`) |
 | Manual actions | GitHub issues with the label `manual-action` (`gh issue list --label manual-action`) |

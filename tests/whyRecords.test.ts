@@ -5,8 +5,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { parseWhy, type WhyRecord } from "../demo/why";
 import { library } from "../demo/library";
-import { whyProblems, whyPath, withoutRecord } from "./whyRecords";
+import { isOldForm, whyProblems, whyPath, withoutRecord } from "./whyRecords";
+
+// Ratchet (B-270102-decision-records-that-can-be-wrong): the count of records in the old form may only fall.
+const OLD_FORM_LIMIT = 143;
 
 const root = process.cwd();
 const exported = Object.entries(library)
@@ -94,5 +98,26 @@ describe("component rationale records", () => {
     expect(whyProblems(dir, "UiFixture", readFileSync(join(dir, "src/UiFixture.why.md"), "utf8"))).toContain(
       "R1: tests/utilities.test.ts does not exist",
     );
+  });
+
+  it("caps the number of records still in the old form (ratchet)", () => {
+    const oldForm = exported.filter((name) => {
+      const parsed = parseWhy(readFileSync(whyPath(root, name), "utf8"));
+      return parsed === undefined || isOldForm(parsed.data as WhyRecord);
+    });
+    expect(
+      oldForm.length,
+      `${String(oldForm.length)} records still in the old form (limit ${String(OLD_FORM_LIMIT)}): add alternatives_rejected, evidence and reopen_when (docs/why-format.md)`,
+    ).toBeLessThanOrEqual(OLD_FORM_LIMIT);
+  });
+
+  it("detects old-form records missing alternatives, evidence or reopen_when", () => {
+    const parsed = parseWhy(readFileSync(whyPath(root, "UiColumnsMenu"), "utf8"));
+    expect(parsed).toBeDefined();
+    const record = parsed?.data as WhyRecord;
+    expect(isOldForm(record)).toBe(false);
+    expect(isOldForm({ ...record, alternatives_rejected: [] })).toBe(true);
+    expect(isOldForm({ ...record, evidence: [] })).toBe(true);
+    expect(isOldForm({ ...record, reopen_when: "" })).toBe(true);
   });
 });
