@@ -419,7 +419,8 @@ body { margin: 0; padding: 1rem; font-family: system-ui, sans-serif; color: #111
 </script>
 
 <template>
-  <iframe title="A page that follows the text and gap rules" :srcdoc="page" class="text-rules-frame" />
+  <!-- A picture made of text, with nothing to press: out of the Tab order, where a frame would show no focus ring. -->
+  <iframe title="A page that follows the text and gap rules" :srcdoc="page" tabindex="-1" class="text-rules-frame" />
 </template>
 
 <style scoped>
