@@ -52,7 +52,8 @@ import UiSplit from "./UiSplit.vue";
  * `retry`; `emptyText` is the empty state's sentence, and with `addLabel` it offers that button, which emits `add`.
  * `row-click` (row) is emitted when the user clicks a row or card (not one of its buttons, links or fields, and not at
  * the end of a text selection) or presses Enter on the focused row: the event for a page that picks a row; both also
- * set `activeId` for a side pane. With `definition.rowHref`, the primary cell renders as a real `<a>` so
+ * set `activeId` for a side pane. Cards are not virtual: they draw 200 rows and a "Show 200 more" button adds the next
+ * 200 (it keeps focus; after the last batch the first new card takes it). With `definition.rowHref`,the primary cell renders as a real `<a>` so
  * Ctrl/Cmd+click, middle-click and the browser menu open the row in a new tab, while a plain click emits `row-click`
  * without reloading; Ctrl/Cmd+click elsewhere on the row opens the same address in a new tab.
  * Table features from `definition.table` (all opt-in): `sticky` (own scroll box, sticky header and first column, pinned
@@ -468,6 +469,50 @@ function toggleGroup(value: string): void {
 const groupId = (at: number): string => `${uid}-group-${String(at)}`;
 const groupTitle = (group: RowGroup<R>): string => `${group.value === "" ? text.noLane : group.value} (${String(group.rows.length)})`;
 
+// Cards are not virtual, so a long list draws one batch and a button adds the next.
+const CARD_BATCH = 200;
+const cardLimit = ref(CARD_BATCH);
+// `page` is left out: with "Load more" it grows the rows, and the cards already drawn must stay.
+watch(
+  () => JSON.stringify({ ...props.list.query, page: 0 }),
+  () => {
+    cardLimit.value = CARD_BATCH;
+  },
+);
+/** The rows of the unfolded groups, in the order the cards show them. */
+const openRows = computed(() => groups.value.filter((group) => !isCollapsed(group.value)).flatMap((group) => group.rows));
+const cardsLeft = computed(() => Math.max(0, openRows.value.length - cardLimit.value));
+/** Each group with the cards it draws; a group wholly past the limit waits, its heading too. */
+const cardGroups = computed(() => {
+  let left = cardLimit.value;
+  return groups.value
+    .map((group) => {
+      const shown = isCollapsed(group.value) ? [] : group.rows.slice(0, left);
+      left -= shown.length;
+      return { ...group, shown };
+    })
+    .filter((group) => !grouped.value || group.shown.length > 0 || isCollapsed(group.value));
+});
+// A row reached by j/k or picked on the map gets its card drawn.
+watch([() => props.list.focusedId.value, activeId, asCards], ([focused, active, cards]) => {
+  if (!cards) return;
+  for (const rowId of [focused, active]) {
+    const at = openRows.value.findIndex((row) => id(row) === rowId);
+    if (at >= cardLimit.value) cardLimit.value = Math.ceil((at + 1) / CARD_BATCH) * CARD_BATCH;
+  }
+});
+/** The button keeps focus while it stays; after the last batch the first new card takes it. */
+async function showMore(): Promise<void> {
+  const first = cardLimit.value;
+  cardLimit.value += CARD_BATCH;
+  if (cardsLeft.value > 0) return;
+  const next = openRows.value[first];
+  await nextTick();
+  rowsPane.value?.querySelectorAll<HTMLElement>(".ui-list__card")[first]?.focus();
+  // The list's own cursor follows, so Enter, `x` and `j` act on this card.
+  props.list.focusIndex.value = props.list.rows.value.findIndex((row) => row === next);
+}
+
 // The notice after a change (inline edit, bulk action): Undo, then focus stays in the notice (its Dismiss button).
 const noticeBox = useTemplateRef<HTMLDivElement>("notice");
 async function undoChange(): Promise<void> {
@@ -710,7 +755,7 @@ function onSelect(row: R, event: MouseEvent): void {
       </div>
 
       <template v-else-if="asCards">
-      <template v-for="(group, groupAt) in groups" :key="group.value">
+      <template v-for="(group, groupAt) in cardGroups" :key="group.value">
       <h3 v-if="grouped" class="ui-list__grouphead" :data-group="group.value">
         <button type="button" class="ui-list__grouptoggle" data-group-toggle :aria-expanded="!isCollapsed(group.value)" :aria-controls="groupId(groupAt)" @click="toggleGroup(group.value)">
           <span aria-hidden="true">{{ isCollapsed(group.value) ? "▸" : "▾" }}</span> {{ groupTitle(group) }}
@@ -719,7 +764,7 @@ function onSelect(row: R, event: MouseEvent): void {
       </h3>
       <ul v-show="!isCollapsed(group.value)" :id="grouped ? groupId(groupAt) : undefined" class="ui-list__cards">
         <li
-          v-for="row in group.rows"
+          v-for="row in group.shown"
           :key="id(row)"
           class="ui-list__card ui-list__row"
           tabindex="-1"
@@ -760,6 +805,7 @@ function onSelect(row: R, event: MouseEvent): void {
         </li>
       </ul>
       </template>
+      <button v-if="cardsLeft > 0" type="button" class="ui-list__btn" data-show-more @click="showMore">{{ fmt(text.showMore, { n: Math.min(CARD_BATCH, cardsLeft) }) }}</button>
       </template>
 
       <div v-else class="ui-list__board">

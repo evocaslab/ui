@@ -7221,8 +7221,9 @@ const definition = defineList<Ticket>({
   // Every row on one page in a sticky table: above 500 rows only the rows in view render (virtual rows).
   table: { sticky: true },
   pageSize: 10_000,
-  // The table on a phone too: 10 000 cards would render every row (cards are not virtual).
+  // The table on a phone too, to show virtual rows there; `?view=cards` shows the cards, 200 at a time.
   phoneCards: false,
+  urlView: { key: "view" },
 });
 
 // A local in-memory source: the page filters the rows itself (a server would do it for a real list).

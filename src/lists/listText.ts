@@ -226,6 +226,8 @@ export interface ListText {
   paging: string;
   pagingPages: string;
   loadMore: string;
+  /** The button under a long list of cards; `{n}` is how many more it draws. */
+  showMore: string;
   rowsShown: string;
   rowsShownNoTotal: string;
   /** Phone toolbar: the button that shows the controls folded away beside search and Filters. */
@@ -471,6 +473,7 @@ export const DEFAULT_LIST_TEXT: ListText = {
   paging: "Paging",
   pagingPages: "Pages",
   loadMore: "Load more",
+  showMore: "Show {n} more",
   rowsShown: "{n} of {total} rows shown",
   rowsShownNoTotal: "{n} rows shown",
   moreControls: "More",

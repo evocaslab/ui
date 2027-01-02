@@ -120,3 +120,50 @@ test("10 000 rows: scroll frame times and filter re-render time", async ({ page 
   expect(median).toBeLessThan(50);
   expect(filterMedian).toBeLessThan(1000);
 });
+
+/** Press "Show 200 more" or a quick filter and time it until the cards show the result and a frame is painted. */
+function timeCards(page: Page, act: "more" | "filter"): Promise<number> {
+  return page.evaluate(async (kind) => {
+    const button = document.querySelector<HTMLButtonElement>(kind === "more" ? "[data-show-more]" : '[data-testid="quick-open"]');
+    if (button === null) throw new Error(`no ${kind} button`);
+    const cards = (): Element[] => [...document.querySelectorAll(".ui-list__card")];
+    const done = (): boolean => (kind === "more" ? cards().length === 400 : cards().every((card) => !/closed|waiting/.test(card.textContent)));
+    const painted = (): Promise<void> =>
+      new Promise((next) => {
+        requestAnimationFrame(() => setTimeout(next, 0));
+      });
+    const start = performance.now();
+    button.click();
+    await painted();
+    while (!done()) {
+      if (performance.now() - start > 10_000) throw new Error(`${kind}: ${String(cards().length)} cards`);
+      await painted();
+    }
+    return performance.now() - start;
+  }, act);
+}
+
+test("10 000 rows as cards: first cards, Show 200 more and filter (phone, 4x slower CPU)", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  const start = Date.now();
+  await page.goto("/#/list-performance?view=cards");
+  const cards = page.locator(".ui-list__card");
+  await expect(cards).toHaveCount(200, { timeout: 60_000 });
+  const first = Date.now() - start;
+  await page.waitForLoadState("networkidle");
+  const more = await timeCards(page, "more");
+  const filter = await timeCards(page, "filter");
+  await expect(cards).toHaveCount(200);
+
+  const load = loadavg()[0] ?? Number.NaN;
+  const budget = filter < 200 ? "within budget" : "OVER BUDGET";
+  console.log(
+    `PERF cards-10000-phone: first-200=${first.toFixed(0)}ms more-200=${more.toFixed(0)}ms ` +
+      `filter=${filter.toFixed(0)}ms load=${load.toFixed(1)} (${budget})`,
+  );
+
+  expect(filter).toBeLessThan(2000);
+});

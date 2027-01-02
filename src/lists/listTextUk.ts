@@ -193,6 +193,7 @@ export const LIST_TEXT_UK: ListText = {
   paging: "Сторінки",
   pagingPages: "Сторінки",
   loadMore: "Завантажити ще",
+  showMore: "Показати ще {n}",
   rowsShown: "Показано {n} з {total} рядків",
   rowsShownNoTotal: "Показано рядків: {n}",
   moreControls: "Більше",
