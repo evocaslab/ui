@@ -69,7 +69,8 @@ function submit(): void {
       <p v-else class="ui-creds__note">{{ text.credStepPasskeyHint }}</p>
     </template>
     <UiSignInMethodSwitch v-model="method" class="ui-signin__more" :methods="offered" :disabled="busy" />
-    <template #actions>
+    <!-- Outside the form: an automatic click must not start again. -->
+    <template #after>
       <v-btn variant="text" data-testid="sign-in-restart" @click="emit('restart')">{{ text.signInStartAgain }}</v-btn>
     </template>
   </UiAuthCard>
