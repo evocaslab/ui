@@ -88,6 +88,7 @@
     "ListUrlView": "{ key: string; default?: (width: number) => ViewMode; }",
     "ListViewOption": "{ id: string; label: string; icon?: string; pane?: boolean; }",
     "LocaleOption": "{ code: string; label: string; short?: string; flag?: string; dir?: \"ltr\" | \"rtl\"; }",
+    "MapMarker": "{ id: string; lat: number; lng: number; name: string; }",
     "MapPoint": "{ lat: number; lng: number; }",
     "MaybePromise": "T | PromiseLike<T>",
     "MenuMode": "\"full\" | \"compact\" | \"hover\" | \"hidden\" | \"expanded\" | \"rail\"",
@@ -3580,7 +3581,7 @@
     },
     {
       "name": "UiMap",
-      "purpose": "A themed map base (`@evocaslab/ui/map`, needs the `leaflet` peer): raster tiles from the app's `tile-url` template (`{z}`, `{x}`, `{y}`) with the app's `credit` shown on the map (the `credit` slot when it needs links); no provider is built in. The keyboard works on the focused map (arrows move it, `+` and `-` zoom), and `hint` says so under it. In a dark page (`data-theme`, or the `dark` prop) it takes `dark-tile-url`, or darkens the given tiles. It measures itself again when its size changes; the height is `--ui-map-height`. `ready` gives the Leaflet map for the app's own layers; the `overlay` slot lies over the map. Other attributes go to the focusable map element.",
+      "purpose": "A themed map base (`@evocaslab/ui/map`, needs the `leaflet` peer): raster tiles from the app's `tile-url` template (`{z}`, `{x}`, `{y}`) with the app's `credit` shown on the map (the `credit` slot when it needs links); no provider is built in. The keyboard works on the focused map (arrows move it, `+` and `-` zoom), and `hint` says so under it. In a dark page (`data-theme`, or the `dark` prop) it takes `dark-tile-url`, or darkens the given tiles. It measures itself again when its size changes; the height is `--ui-map-height`. Pass `points` to draw grouped markers (at most `max-markers` in `cell-size` px grid cells); `selected` marks one point (or the group that holds it), `select` emits a clicked point id and `select-group` emits the ids of a group that cannot open further. `ready` gives the Leaflet map for the app's own layers; the `overlay` slot lies over the map. Other attributes go to the focusable map element.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -3637,10 +3638,36 @@
           "type": "string | undefined",
           "default": "",
           "required": false
+        },
+        {
+          "name": "points",
+          "type": "readonly MapMarker[] | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "selected",
+          "type": "string | null | undefined",
+          "default": "null",
+          "required": false
+        },
+        {
+          "name": "cell-size",
+          "type": "number",
+          "default": "80",
+          "required": false
+        },
+        {
+          "name": "max-markers",
+          "type": "number",
+          "default": "400",
+          "required": false
         }
       ],
       "emits": [
-        "ready"
+        "ready",
+        "select",
+        "selectGroup"
       ],
       "slots": [
         "overlay",

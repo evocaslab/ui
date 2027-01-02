@@ -14,6 +14,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiListView`: Enter on a focused row now also sets `activeId` for a side pane.
 - `UiListDetail`: `open(id, { focus: false })` updates the open item without moving focus out of the list (and exposes
   `open` and `close`), used by `#/full/listdetail` so `j`/`k` moves the row and the detail pane follows after 150 ms.
+- `UiMap` (`@evocaslab/ui/map`): `points`, `selected`, `cell-size`, and `max-markers` props with `select` and
+  `select-group` events, grouping points in Web Mercator grid cells so 5,000 points draw at most 400 markers.
+- Demo site: whole-page list-and-map example at `#/full/listmap` with 5,000 points kept in step with the list.
 - `@evocaslab/ui/layouts`: `UiListDetail`, list and detail that share one address per item (two views on a phone, two
   panes side by side when both fit). Opening pushes the first item and replaces the next so one Back returns to the
   list; closing emits `back` for list opens or returns to the list after a direct link; Escape closes the pane and

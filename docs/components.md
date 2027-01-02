@@ -2498,7 +2498,7 @@ Slots: `credit`
 
 ### UiMap
 
-A themed map base (`@evocaslab/ui/map`, needs the `leaflet` peer): raster tiles from the app's `tile-url` template (`{z}`, `{x}`, `{y}`) with the app's `credit` shown on the map (the `credit` slot when it needs links); no provider is built in. The keyboard works on the focused map (arrows move it, `+` and `-` zoom), and `hint` says so under it. In a dark page (`data-theme`, or the `dark` prop) it takes `dark-tile-url`, or darkens the given tiles. It measures itself again when its size changes; the height is `--ui-map-height`. `ready` gives the Leaflet map for the app's own layers; the `overlay` slot lies over the map. Other attributes go to the focusable map element.
+A themed map base (`@evocaslab/ui/map`, needs the `leaflet` peer): raster tiles from the app's `tile-url` template (`{z}`, `{x}`, `{y}`) with the app's `credit` shown on the map (the `credit` slot when it needs links); no provider is built in. The keyboard works on the focused map (arrows move it, `+` and `-` zoom), and `hint` says so under it. In a dark page (`data-theme`, or the `dark` prop) it takes `dark-tile-url`, or darkens the given tiles. It measures itself again when its size changes; the height is `--ui-map-height`. Pass `points` to draw grouped markers (at most `max-markers` in `cell-size` px grid cells); `selected` marks one point (or the group that holds it), `select` emits a clicked point id and `select-group` emits the ids of a group that cannot open further. `ready` gives the Leaflet map for the app's own layers; the `overlay` slot lies over the map. Other attributes go to the focusable map element.
 
 Usage: `<UiMap>` (demo page: [Map and point picker](examples.md#map-and-point-picker)).
 
@@ -2534,8 +2534,12 @@ Rejected alternatives:
 | `max-zoom` | `number` | `19` |  |
 | `dark` | `boolean \| undefined` |  |  |
 | `hint` | `string \| undefined` |  |  |
+| `points` | `readonly MapMarker[] \| undefined` |  |  |
+| `selected` | `string \| null \| undefined` | `null` |  |
+| `cell-size` | `number` | `80` |  |
+| `max-markers` | `number` | `400` |  |
 
-Events: `ready`
+Events: `ready`, `select`, `selectGroup`
 
 Slots: `overlay`, `credit`
 
