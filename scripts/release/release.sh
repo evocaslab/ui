@@ -38,6 +38,9 @@ if [[ -x scripts/release/pre-tag.sh ]]; then
     scripts/release/pre-tag.sh "${version}"
 fi
 
+# Printed for the person releasing (docs/lifecycle.md); it changes nothing and deprecates nothing.
+uv run --script scripts/release/part_report.py
+
 git tag -a "${tag}" -m "Release ${tag}"
 echo "release: created tag ${tag} on $(git rev-parse --short HEAD)"
 if [[ "${push}" == push ]]; then
