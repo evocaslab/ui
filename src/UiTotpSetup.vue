@@ -14,9 +14,10 @@ import UiTextField from "./UiTextField.vue";
  * HTML) on a white quiet zone in every theme. `busy` disables the button and marks the form `aria-busy`; `error` shows
  * under the code. `bare` leaves out the `<form>` and the button (a plain `div` with the QR, the secret and the code field),
  * so it can sit inside a host form such as `UiAuthCard` or `UiFormDialog`: that form's own submit button sends it, and
- * `v-model:code` still holds the code (the field is named `otp`). Texts come from `uiShellConfigKey`.
+ * `v-model:code` still holds the code (the field is named `otp`). The code field's id is unique by default; a page with
+ * one such form passes `code-id` to fix it. Texts come from `uiShellConfigKey`.
  */
-const props = defineProps<{ qrSvg: string; secret: string; busy?: boolean; error?: string | undefined; bare?: boolean }>();
+const props = defineProps<{ qrSvg: string; secret: string; busy?: boolean; error?: string | undefined; bare?: boolean; codeId?: string | undefined }>();
 const code = defineModel<string>("code", { default: "" });
 const emit = defineEmits<{ submit: [] }>();
 const text = useShellText();
@@ -46,7 +47,7 @@ const onFormSubmit = (event: Event) => {
       <code>{{ secret }}</code>
       <UiCopyButton :value="secret" :label="text.totpSecret" />
     </div>
-    <UiTextField id="totp-code" v-model="code" kind="code" name="otp" maxlength="6" :label="text.totpCode" :error="error" />
+    <UiTextField :id="codeId ?? `totp-code-${id}`" v-model="code" kind="code" name="otp" maxlength="6" :label="text.totpCode" :error="error" />
     <button v-if="bare !== true" type="submit" class="ui-btn" :disabled="!valid || busy === true">{{ text.totpConfirm }}</button>
     <input v-if="bare !== true" type="hidden" :name="SUBMIT_MARKER" :value="id" />
   </component>

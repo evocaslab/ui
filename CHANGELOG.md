@@ -6,6 +6,20 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `UiSignInFlow`: passkey autofill in the account name field (`autocomplete="username webauthn"` with WebAuthn
+  conditional mediation), cancelled cleanly when the user submits a password, clicks the passkey button, or leaves the
+  step. The passkey button stays as before, and autofill is offered again after a refused or cancelled attempt. The
+  app's `passkey.options` is now called each time the password step shows (one server challenge per view; a server
+  error there stays quiet).
+
+### Changed
+
+- Shared account forms (`UiSignInFlow`, `UiChangePasswordForm`, `UiNewPasswordField`, `UiTotpSetup`, `UiStepUpDialog`)
+  now use fixed `id` and `name` attributes alongside their `autocomplete` tokens instead of generated `ui-field-*` ids.
+  A `UiNewPasswordField` or `UiTotpSetup` used on its own keeps a unique id (pass `id` or the new `code-id` to fix it).
+
 ### Fixed
 
 - A diagram's step-through starts at the boxes marked `atlas-initial` only, not also at the boxes no line points to, in
@@ -15,9 +29,6 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
-- `UiSignInFlow`: passkey autofill in the account name field (`autocomplete="username webauthn"` with WebAuthn
-  conditional mediation), cancelled cleanly when the user submits a password, clicks the passkey button, or leaves the
-  step. The passkey button stays as before.
 - `UiSparkline`: a small trend line for a `UiStatCard` caption, with gaps for missing values and a hidden data table.
   __Migration__: an app with its own full `ShellText` adds `sparklineNoData`.
 - `UiDashboard`: a dashboard drawn from a list of widgets and a saved layout of ids and sizes, with rows that always
@@ -39,8 +50,6 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Changed
 
-- Shared account forms (`UiSignInFlow`, `UiChangePasswordForm`, `UiNewPasswordField`, `UiTotpSetup`, `UiStepUpDialog`)
-  now use fixed `id` and `name` attributes alongside their `autocomplete` tokens instead of generated `ui-field-*` ids.
 - The saved views menu is a plain list: the name applies a view, a check marks the current one (`aria-current`), and
   star, pin and remove line up at the row's end (shown on hover and focus, always on a touch screen). Views others share
   stand under "Shared by <owner>". It opens as a floating panel, in place inside the compact "View" menu and on a phone.

@@ -269,8 +269,35 @@ describe("UiSignInFlow passkey autofill (conditional mediation)", () => {
     expect(calls.passkey?.options).not.toHaveBeenCalled();
   });
 
+  it("offers autofill again after a refused password", async () => {
+    const signals: (AbortSignal | undefined)[] = [];
+    stubConditional((options) => {
+      signals.push(options?.signal);
+      return new Promise(() => undefined);
+    });
+    const w = flow(api({ password: vi.fn(() => Promise.reject(new Error("Wrong password."))) }));
+    await flushPromises();
+    await password(w);
+    expect(signals.map((signal) => signal?.aborted)).toEqual([true, false]);
+    expect(w.get('[role="alert"]').text()).toBe("Wrong password.");
+  });
+
+  it("does not start autofill when a password is sent before the browser has answered", async () => {
+    stubConditional(() => new Promise(() => undefined));
+    let answer: (available: boolean) => void = () => undefined;
+    Object.assign(PublicKeyCredential, { isConditionalMediationAvailable: () => new Promise<boolean>((resolve) => (answer = resolve)) });
+    const calls = api();
+    const w = flow(calls);
+    await password(w);
+    answer(true);
+    await flushPromises();
+    expect(calls.passkey?.options).not.toHaveBeenCalled();
+  });
+
   it("shows an alert if the server rejects a passkey picked from autofill", async () => {
-    stubConditional(() => Promise.resolve(new FakeCredential()));
+    // The person picks once; the request offered after the refusal waits for the next pick.
+    let picks = 0;
+    stubConditional(() => (picks++ === 0 ? Promise.resolve(new FakeCredential()) : new Promise(() => undefined)));
     const calls = api({
       passkey: {
         options: vi.fn(() => Promise.resolve(OPTIONS)),

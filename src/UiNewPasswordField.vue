@@ -31,7 +31,9 @@ const model = defineModel<string>({ default: "" });
 const repeat = defineModel<string>("repeat", { default: "" });
 const emit = defineEmits<{ valid: [valid: boolean] }>();
 const attrs = useAttrs();
-const fieldId = computed(() => (typeof attrs.id === "string" ? attrs.id : "new-password"));
+// The default id is unique, so that two of these on a page keep their own labels; the name stays fixed for password managers.
+const ownId = `new-password-${useId()}`;
+const fieldId = computed(() => (typeof attrs.id === "string" ? attrs.id : ownId));
 const fieldName = computed(() => (typeof attrs.name === "string" ? attrs.name : "new-password"));
 const repeatId = computed(() => `${fieldId.value}-repeat`);
 const repeatName = computed(() => `${fieldName.value}-repeat`);
@@ -98,7 +100,7 @@ watch(valid, (value) => emit("valid", value), { flush: "sync" });
 
 <template>
   <div class="ui-newpw">
-    <input v-if="username !== undefined" id="new-password-username" class="ui-sr" type="text" name="username" autocomplete="username" :value="username" readonly tabindex="-1" aria-hidden="true" />
+    <input v-if="username !== undefined" :id="`${fieldId}-username`" class="ui-sr" type="text" name="username" autocomplete="username" :value="username" readonly tabindex="-1" aria-hidden="true" />
     <UiPasswordField :id="fieldId" v-model="model" :name="fieldName" :label="label" autocomplete="new-password" v-bind="restAttrs" :aria-describedby="rulesId" />
     <div v-if="generate" class="ui-newpw__generate">
       <button type="button" class="ui-btn" @click="makePassword">{{ text.passwordGenerate }}</button>

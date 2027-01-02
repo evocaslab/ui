@@ -48,16 +48,24 @@ function cancelConditional(): void {
   conditional = null;
 }
 
+/** One way of signing in at a time. A refused or cancelled one leaves the step, so autofill is offered again. */
+async function attempt(work: () => Promise<void>): Promise<void> {
+  await run(work);
+  if (error.value !== undefined || cancelled.value) void startConditional();
+}
+
 async function startConditional(): Promise<void> {
   const way = props.api.passkey;
-  if (way === undefined || !conditionalAllowed.value) return;
-  if (!(await conditionalPasskeyAvailable()) || !alive) return;
+  if (!alive || way === undefined || !conditionalAllowed.value) return;
+  cancelConditional();
+  // Set before the first await, so that another way of signing in can cancel a request that has not started yet.
   const controller = new AbortController();
   conditional = controller;
   let credential: PasskeyCredentialJSON;
   try {
+    if (!(await conditionalPasskeyAvailable()) || controller.signal.aborted) return;
     const options = await way.options(filled());
-    if (!alive || controller.signal.aborted) return;
+    if (controller.signal.aborted) return;
     credential = await getPasskey(options, controller.signal, "conditional");
   } catch {
     // Cancelled because the user chose another way, or background autofill is unavailable: stay quiet.
@@ -65,8 +73,8 @@ async function startConditional(): Promise<void> {
   } finally {
     if (conditional === controller) conditional = null;
   }
-  if (!alive || controller.signal.aborted) return;
-  void run(async () => {
+  if (controller.signal.aborted) return;
+  void attempt(async () => {
     emit("signedIn", await way.signIn(credential, filled()));
   });
 }
@@ -80,9 +88,10 @@ onBeforeUnmount(() => {
 });
 
 function submit(): void {
+  if (busy.value) return;
   asked.value = false;
   cancelConditional();
-  void run(async () => {
+  void attempt(async () => {
     emit("password", await props.api.password({ identifier: identifier.value.trim(), password: password.value, fields: filled() }));
   });
 }
@@ -90,9 +99,9 @@ function submit(): void {
 function passkey(): void {
   const way = props.api.passkey;
   asked.value = true;
-  if (way === undefined || props.fields.some(missing)) return;
+  if (busy.value || way === undefined || props.fields.some(missing)) return;
   cancelConditional();
-  void run(async () => {
+  void attempt(async () => {
     waiting.value = true;
     try {
       const fields = filled();

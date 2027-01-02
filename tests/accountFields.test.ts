@@ -1,5 +1,6 @@
 import { flushPromises, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { defineComponent, h } from "vue";
 
 import { UiChangePasswordForm, UiNewPasswordField, UiSignInFlow, UiStepUpDialog, UiTotpSetup } from "../src";
 import type { PasskeyEnvironment, SignInApi } from "../src";
@@ -117,15 +118,18 @@ describe("fixed id, name and autocomplete across shared account forms", () => {
       global: global(),
     }) as VueWrapper;
     expectFixedIdsAndLabels(both.element);
+    const own = fieldSpecs(both.element)[1]?.id ?? "";
+    expect(own).toMatch(/^new-password-/u);
     expect(fieldSpecs(both.element)).toEqual([
-      { id: "new-password-username", name: "username", autocomplete: "username" },
-      { id: "new-password", name: "new-password", autocomplete: "new-password" },
-      { id: "new-password-repeat", name: "new-password-repeat", autocomplete: "new-password" },
+      { id: `${own}-username`, name: "username", autocomplete: "username" },
+      { id: own, name: "new-password", autocomplete: "new-password" },
+      { id: `${own}-repeat`, name: "new-password-repeat", autocomplete: "new-password" },
     ]);
     both.unmount();
 
     const single = mountAttached(UiNewPasswordField, {
       props: { label: "New password", confirm: false },
+      attrs: { id: "new-password" },
       global: global(),
     }) as VueWrapper;
     expectFixedIdsAndLabels(single.element);
@@ -134,11 +138,27 @@ describe("fixed id, name and autocomplete across shared account forms", () => {
 
   it("UiTotpSetup", () => {
     const w = mountAttached(UiTotpSetup, {
-      props: { qrSvg: "<svg/>", secret: "SECRET" },
+      props: { qrSvg: "<svg/>", secret: "SECRET", codeId: "totp-code" },
       global: global(),
     }) as VueWrapper;
     expectFixedIdsAndLabels(w.element);
     expect(fieldSpecs(w.element)).toEqual([{ id: "totp-code", name: "otp", autocomplete: "one-time-code" }]);
+  });
+
+  it("two of each on one page keep their own ids", () => {
+    const two = defineComponent({
+      render: () =>
+        h("div", [
+          h(UiNewPasswordField, { label: "First", username: "ada@example.test" }),
+          h(UiNewPasswordField, { label: "Second", username: "ada@example.test" }),
+          h(UiTotpSetup, { qrSvg: "<svg/>", secret: "SECRET" }),
+          h(UiTotpSetup, { qrSvg: "<svg/>", secret: "SECRET", bare: true }),
+        ]),
+    });
+    const w = mountAttached(two, { global: global() }) as VueWrapper;
+    expectFixedIdsAndLabels(w.element);
+    const ids = [...w.element.querySelectorAll("[id]")].map((el) => el.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it("UiStepUpDialog (password and totp)", async () => {
