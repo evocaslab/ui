@@ -8,12 +8,24 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- Sign-in with a password manager's automatic fill and submit: a submit reads what the fields really show (also with no
+  `input` event, in the same tick), and a native `form.submit()` on `UiAuthCard` or `UiTotpSetup` no longer loads the
+  page again with the values in the address; where the browser has the Navigation API it submits the form. "Start
+  again" and the passkey button are outside the form, so an automatic click cannot pick them.
 - `UiNav`: the focus ring on the current menu entry (`aria-current="page"`) no longer falls back to `currentColor`
   (`on-primary`) when `tokens.css` and `brand.css` are not loaded. It falls back to `--color-focus`, then `--ui-focus`,
   then `--ui-primary`, then `CanvasText`, and `focus.css` now defaults `--focus-ring` to
   `var(--color-focus, var(--ui-focus, currentColor))` so an app's `--color-focus` and `--focus-ring` still apply.
 
+### Added
+
+- `UiAuthCard` slot `after`: other buttons under the form, outside it.
+
 ### Changed
+
+- `UiAuthCard`: while not `valid` the primary button is `aria-disabled` and looks off, but is not natively `disabled`
+  (a click still submits nothing once checked). A test that expected the `disabled` attribute reads `aria-disabled`.
+- `UiSignInFlow`: "Sign in with a passkey" and "Start again" now stand below the primary button.
 
 - `UiNav`: the current menu entry (`aria-current="page"`) is now coloured with the theme's `primary` and `on-primary`
   roles instead of a grey tint, keeps its fill on hover, moves its focus ring outside, and matches its icon and badge

@@ -77,14 +77,9 @@ function passkey(): void {
     />
     <UiTextField v-model="identifier" kind="username" :type="identifierType" :label="text.signInIdentifier" name="username" required />
     <UiPasswordField v-model="password" :label="text.signInPassword" name="password" autocomplete="current-password" required />
-    <UiPasskeySignInButton
-      v-if="api.passkey"
-      class="ui-signin__more"
-      :rp-id="rpId"
-      :env="env"
-      :busy="busy"
-      :status="waiting ? 'waiting' : cancelled ? 'cancelled' : null"
-      @sign-in="passkey"
-    />
+    <!-- Outside the form: an automatic click cannot pick it. -->
+    <template v-if="api.passkey" #after>
+      <UiPasskeySignInButton :rp-id="rpId" :env="env" :busy="busy" :status="waiting ? 'waiting' : cancelled ? 'cancelled' : null" @sign-in="passkey" />
+    </template>
   </UiAuthCard>
 </template>
