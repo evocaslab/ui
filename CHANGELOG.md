@@ -15,6 +15,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - [docs/lifecycle.md](docs/lifecycle.md): how a shared part is proposed, tried, released, deprecated and removed. A
   release prints the parts no app uses and the experiments past their end date.
 
+- A brand kit sets corners and density too: `--kit-radius-control`, `--kit-radius-card`, `--kit-radius-chip`,
+  `--kit-control-height` (never under 44 px) and `--kit-row-height` on `:root`, all optional; a kit without them looks
+  as before. What a kit may and may not set: `docs/usage.md`. The "Use your brand" page shows one list screen in three
+  kits. The list's toolbar controls and framed groups now follow `--ui-button-radius` and `--ui-card-radius`.
+- `brandContrastProblems` also checks a kit's success and warning colours (3:1) and the dark colours of a kit that
+  switches by `prefers-color-scheme` alone. __Migration__: a kit test can now fail on those; change the colour.
 - `@evocaslab/ui/lint`: `no-own-control` also reports native `<table>` and `<dialog>` and names the kit parts to use
   instead (`UiDataTable` / `UiListView`, `UiFormDialog` / `UiConfirmDialog` / `UiNativeConfirmDialog`).
 - `@evocaslab/ui/lint`: new rule `no-local-twin` reports a local `.vue` component or function (in `.vue`, `.ts`, `.js`)

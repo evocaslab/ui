@@ -6,7 +6,7 @@
 .ui-list__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-block-end: 0.5rem; }
 .ui-list__toolbar input, .ui-list__toolbar select, .ui-list__btn {
   min-height: 36px; padding: 0.25rem 0.5rem; font: inherit; color: inherit;
-  background: transparent; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 4px;
+  background: transparent; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--ui-button-radius, 4px);
 }
 .ui-list__btn { cursor: pointer; }
 .ui-list__btn[aria-pressed="true"] { background: color-mix(in srgb, currentColor 15%, transparent); }
@@ -26,7 +26,7 @@
 .ui-list__quick-help { align-self: center; margin-inline-start: -0.125rem; }
 .ui-list__th-help { margin-inline-start: 0.125rem; }
 .ui-list__chips { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
-.ui-list__chip { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0 0.5rem; border-radius: 999px;
+.ui-list__chip { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0 0.5rem; border-radius: var(--ui-chip-radius, 999px);
   border: 1px solid color-mix(in srgb, currentColor 40%, transparent); }
 .ui-list__chip--not { color: var(--ui-list-danger, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); border-color: currentColor; }
 .ui-list__chip button { border: 0; background: none; color: inherit; cursor: pointer; min-width: 24px; min-height: 24px; }
@@ -53,7 +53,7 @@
 .ui-columns.ui-list__pop[data-align="end"] > div { inset-inline: auto 0; }
 .ui-rowactions.ui-list__pop > div { width: max-content; max-width: min(20rem, 90vw); }
 .ui-list__bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem;
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; margin-block-end: 0.5rem; }
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: var(--ui-card-radius, 8px); margin-block-end: 0.5rem; }
 .ui-list__bulk .ui-list__btn { min-height: 2.5rem; margin: 0; }
 /* Theme hooks for the table (named in UiListView's doc comment); each fallback is the plain look. */
 .ui-list table { width: 100%; border-collapse: collapse; font: var(--ui-list-font, inherit); }
@@ -86,11 +86,11 @@
 /* Concentric corners (DESIGN.md "Elevation and shapes"): a button inside the card follows its padding. */
 .ui-list__card .ui-list__btn { border-radius: max(var(--ui-inner-radius-min, 0.25rem), calc(var(--ui-card-radius, 8px) - var(--ui-card-padding, 0.75rem) - var(--ui-card-border-width, 1px))); }
 .ui-list__board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(14rem, 1fr); gap: 0.75rem; overflow-x: auto; }
-.ui-list__lane { padding: 0.5rem; border-radius: 8px; background: color-mix(in srgb, currentColor 6%, transparent); }
+.ui-list__lane { padding: 0.5rem; border-radius: var(--ui-card-radius, 8px); background: color-mix(in srgb, currentColor 6%, transparent); }
 .ui-list__lane h3 { margin: 0 0 0.5rem; font-size: 1rem; }
 .ui-list__state { padding: 1.5rem; text-align: center; }
 .ui-list__dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.75rem; }
-.ui-list__widget { padding: 0.75rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 8px; }
+.ui-list__widget { padding: 0.75rem; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: var(--ui-card-radius, 8px); }
 .ui-list__widget h3 { margin: 0 0 0.25rem; font-size: 1rem; }
 .ui-list__widget-note { margin: 0 0 0.5rem; font-size: 0.85em; opacity: 0.8; }
 .ui-list__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -142,7 +142,7 @@
 .ui-toolbar { --ui-list-gap: 0.5rem; display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--ui-list-gap); }
 /* The fallbacks are for a part used on its own (UiViewMenu in an app's toolbar): there is no `.ui-toolbar` to set the gap. */
 .ui-toolbar__group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-list-gap, 0.5rem); padding: 0.25rem var(--ui-list-gap, 0.5rem) var(--ui-list-gap, 0.5rem);
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; position: relative;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: var(--ui-card-radius, 8px); position: relative;
   /* Stretched to the row's tallest zone, lines stay at the top (stretch spread them: Find's label sat away from its search). */
   align-content: flex-start; }
 .ui-toolbar__find { flex: 1 1 24rem; }
@@ -186,7 +186,7 @@
 .ui-filters { display: contents; }
 .ui-filters__pop { position: relative; }
 .ui-filters__panel { position: absolute; inset-inline-start: 0; top: 100%; z-index: 5; display: grid; gap: var(--ui-list-gap); min-width: 16rem; max-width: 90vw;
-  margin-block-start: 0.25rem; padding: var(--ui-list-gap); background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText)); border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 8px; }
+  margin-block-start: 0.25rem; padding: var(--ui-list-gap); background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText)); border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--ui-card-radius, 8px); }
 .ui-filters__field { display: grid; gap: 0.25rem; margin: 0; padding: 0; border: 0; }
 .ui-filters__field legend { padding: 0; font-weight: 600; }
 /* A choice is one row: its box or dot, then its words, level with each other. */
