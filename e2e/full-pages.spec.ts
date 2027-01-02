@@ -39,3 +39,46 @@ test("the list page has cards, filters and a tab bar on a phone, and the home pa
   await expect(page.locator(".ui-list__card").first()).toBeVisible();
   await expect(page.getByTestId("filters-button")).toBeVisible();
 });
+
+test("the dashboard page is one column on a phone and uses full width with a two-column chart at 1920 px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/full/dashboard");
+  const grid = page.locator(".ui-page__grid");
+  await expect(grid).toBeVisible();
+
+  const phoneColumns = await grid.evaluate((el) => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
+  expect(phoneColumns).toBe(1);
+
+  const firstStat = page.getByRole("group", { name: "Open orders" });
+  const chartBlock = page.getByRole("region", { name: "Orders per weekday" });
+  const firstBox = await firstStat.boundingBox();
+  const chartBox = await chartBlock.boundingBox();
+  expect(firstBox).not.toBeNull();
+  expect(chartBox).not.toBeNull();
+  expect(firstBox?.y ?? 0).toBeLessThan(chartBox?.y ?? 0);
+
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.waitForLoadState("networkidle");
+
+  const wideMetrics = await page.evaluate(() => {
+    const g = document.querySelector(".ui-page__grid");
+    const main = document.querySelector(".ui-shell__main");
+    if (!g || !main) return null;
+    const cols = getComputedStyle(g).gridTemplateColumns.trim().split(/\s+/).length;
+    const mainStyle = getComputedStyle(main);
+    const available = main.clientWidth - parseFloat(mainStyle.paddingLeft) - parseFloat(mainStyle.paddingRight);
+    return { cols, gridWidth: g.getBoundingClientRect().width, available };
+  });
+  expect(wideMetrics).not.toBeNull();
+  expect(wideMetrics?.cols ?? 0).toBeGreaterThanOrEqual(4);
+  expect(Math.abs((wideMetrics?.gridWidth ?? 0) - (wideMetrics?.available ?? 0))).toBeLessThanOrEqual(2);
+
+  const spanBoxes = await page.evaluate(() => {
+    const stat = document.querySelector(".ui-stat");
+    const two = document.querySelector(".ui-page__block--two");
+    if (!stat || !two) return null;
+    return { statWidth: stat.getBoundingClientRect().width, twoWidth: two.getBoundingClientRect().width };
+  });
+  expect(spanBoxes).not.toBeNull();
+  expect(spanBoxes?.twoWidth ?? 0).toBeGreaterThan((spanBoxes?.statWidth ?? 0) * 1.8);
+});
