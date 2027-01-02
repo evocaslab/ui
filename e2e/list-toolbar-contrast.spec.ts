@@ -56,7 +56,7 @@ test.describe("list toolbar, dark theme, 1280 px", () => {
     await page.getByRole("button", { name: "Save current view" }).click();
     await page.getByLabel("View name").fill("Alpha");
     await page.getByRole("button", { name: "Save current view" }).click();
-    const star = page.locator("[data-view-default]:disabled").first();
+    const star = page.locator('[data-view-default][aria-disabled="true"]').first();
     await expect(star).toBeVisible();
     await expect(star).toHaveCSS("opacity", "1");
     await expect(star).toHaveCSS("color", await star.evaluate((element) => getComputedStyle(element.closest("li") ?? document.body).color));

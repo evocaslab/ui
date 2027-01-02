@@ -21,7 +21,7 @@ describe("UiPasskeyReason", () => {
     expect(reason.attributes("role")).toBe("status");
     expect(reason.text()).toContain("https");
     const button = w.find("button");
-    expect(button.attributes("aria-disabled")).toBe("true");
+    expect(button.attributes("disabled")).toBeDefined();
     expect(button.attributes("aria-describedby")).toBe(reason.attributes("id"));
     expect((await axe.run(w.element as HTMLElement, axeOptions)).violations).toEqual([]);
   });
