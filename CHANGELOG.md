@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `@evocaslab/ui/template`: one template language for apps, a small part of Jinja (`{{ field }}`, `for`, `if`, the
+  filters `decimals` and `percent`, comments), with no dependency and no code made from text. `render` works within
+  limits of steps and length, `check` says which of the app's fields a template uses, misses or has mistakes with, and
+  `layOut` centres and pads lines. The cases it passes are in `src/template/cases.json`.
 - `useDashboard` with `<UiDashboard :dashboard>`: a person edits a dashboard on the page (Earlier, Later, size, Hide,
   Add, Reset, Cancel, Save, all without dragging) and it is saved in the browser or in the app's store
   (`browserDashboardStore`, the shape of a saved-views store).
