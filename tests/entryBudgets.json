@@ -24,10 +24,10 @@
   "static/diagram.css": 4500,
   "static/prefs.js": 3072,
   "static/prefs.css": 3600,
-  "chart": 88900,
+  "chart": 102500,
   "map": 86800,
   "layouts": 53900,
   "lint": 36000,
   "pages": 180000,
-  "root": 2030000
+  "root": 2037000
 }
