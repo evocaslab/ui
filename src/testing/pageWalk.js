@@ -367,6 +367,71 @@ function read(task) {
     if (ratio < need - 0.05) report("low-contrast", text.element, `contrast ${ratio.toFixed(1)}, needs ${String(need)}`);
   }
 
+  // repainted: an element rule outside every cascade layer changes the colours of a library control. Each such rule that
+  // matches the control is switched off for a moment: what differs then is not the library's own look.
+  const splitList = (selector) => {
+    const parts = [""];
+    let depth = 0;
+    for (const char of selector) {
+      if (char === "(" || char === "[") depth += 1;
+      else if (char === ")" || char === "]") depth -= 1;
+      if (char === "," && depth === 0) parts.push("");
+      else parts[parts.length - 1] += char;
+    }
+    return parts.map((part) => part.trim());
+  };
+  // An element rule: the styled thing is named by its tag, with no class or id of its own. The library's rules and
+  // Vuetify's name theirs (`.ui-`, `.v-`), also where the last step is a bare tag.
+  const byTag = (part) => {
+    const open = part.replace(/\[[^\]]*\]/gu, "").replace(/:(?:not|where)\((?:[^()]|\([^()]*\))*\)/gu, "");
+    const subject = open.replace(/\((?:[^()]|\([^()]*\))*\)/gu, "").trim().split(/[\s>+~]+/u).at(-1);
+    return /^[a-z]/iu.test(subject) && !/[.#]/u.test(subject) && !/\.(?:ui|v)-/u.test(open);
+  };
+  const suspects = [];
+  const collect = (rules) => {
+    for (const rule of rules) {
+      if (window.CSSLayerBlockRule !== undefined && rule instanceof CSSLayerBlockRule) continue;
+      if (rule instanceof CSSStyleRule) {
+        const parts = splitList(rule.selectorText).filter(byTag);
+        if (parts.length > 0) suspects.push({ rule, parts });
+      } else if (rule instanceof CSSImportRule) {
+        if (typeof rule.layerName !== "string" && rule.styleSheet !== null) collectSheet(rule.styleSheet);
+      } else if (rule instanceof CSSMediaRule) {
+        if (matchMedia(rule.conditionText).matches) collect(rule.cssRules);
+      } else if (rule.cssRules !== undefined) {
+        collect(rule.cssRules);
+      }
+    }
+  };
+  const collectSheet = (sheet) => {
+    try {
+      collect(sheet.cssRules);
+    } catch (error) {
+      // A stylesheet from another origin may not be read.
+      if (error.name !== "SecurityError") throw error;
+    }
+  };
+  for (const sheet of [...document.styleSheets, ...document.adoptedStyleSheets]) {
+    if (!sheet.disabled) collectSheet(sheet);
+  }
+  const paint = (control) => {
+    const style = getComputedStyle(control);
+    const border = style.borderTopStyle === "none" && style.borderBottomStyle === "none" ? "none" : `${style.borderTopStyle} ${style.borderTopColor} ${style.borderBottomColor}`;
+    return { "text colour": style.color, background: style.backgroundColor, "background image": style.backgroundImage, border };
+  };
+  for (const control of controls) {
+    if (![...control.classList].some((name) => name.startsWith("ui-"))) continue;
+    const matching = suspects.filter(({ parts }) => parts.some((part) => !part.includes("::") && control.matches(part)));
+    if (matching.length === 0) continue;
+    const seen = paint(control);
+    const selectors = matching.map(({ rule }) => rule.selectorText);
+    for (const { rule } of matching) rule.selectorText = ":not(*)";
+    const own = paint(control);
+    for (const [index, { rule }] of matching.entries()) rule.selectorText = selectors[index];
+    const changed = Object.keys(own).filter((name) => own[name] !== seen[name]);
+    if (changed.length > 0) report("repainted", control, `${changed.map((name) => `${name} ${seen[name]} instead of ${own[name]}`).join(", ")}, from ${selectors.join(" and ")}`);
+  }
+
   // small-target: a finger needs 44 px. Only where the page is used with one.
   if (matchMedia("(pointer: coarse)").matches) {
     const at = [window.scrollX, window.scrollY];

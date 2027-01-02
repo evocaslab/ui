@@ -55,6 +55,7 @@ SLOW: Final[frozenset[str]] = frozenset(
         "forced-colors",
         "phone-width",
         "reduced-motion",
+        "repainted",
         "visual",
         "worst-case",
     },
@@ -73,6 +74,10 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
         ("plain-elements",),
     ),
     (r"^src/testing/pageWalk", ("page-walk",)),
+    (
+        r"^src/(layers|actions|lists/lists|forms/fields|tabs|collapsible)\.css$|^demo/(app-styles|fixtures/)",
+        ("app-styles",),
+    ),
     (
         r"^src/(lists/|UiList|UiDataTable|UiFiltersPanel|UiSavedViewsMenu|UiManageViewsDialog|UiColumnsMenu|UiViewMenu)",
         (

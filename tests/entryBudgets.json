@@ -3,6 +3,7 @@
   "tokens.json": 17000,
   "base.css": 8600,
   "look.css": 3500,
+  "layers.css": 2200,
   "brand.css": 3200,
   "vuetify.css": 2900,
   "chart/core": 39100,
@@ -27,7 +28,7 @@
   "chart": 114600,
   "map": 87200,
   "layouts": 54600,
-  "lint": 36000,
+  "lint": 40500,
   "pages": 193500,
   "root": 2115000
 }

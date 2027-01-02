@@ -1,0 +1,41 @@
+/*
+ * The order of the cascade layers (`@evocaslab/ui/layers.css`): import it first, before Vuetify's styles and any other
+ * stylesheet, because a layer's place is set where it is first named.
+ *
+ * `app-base` is for the app's own element rules (`button`, `input`, `a`, `h1`). The library's CSS sits outside every
+ * layer and an unlayered rule beats a layered one whatever the specificity, so nothing written in `app-base` repaints a
+ * part of the library. The other names are Vuetify 4's, in the order of its own stylesheet: an app rule beats Vuetify's
+ * reset and base, and loses to its components, overrides and utility classes. Without Vuetify they stay empty.
+ */
+@layer vuetify-core {
+  @layer reset, base;
+}
+@layer app-base;
+@layer vuetify-components, vuetify-overrides, vuetify-utilities, vuetify-final;
+
+/*
+ * A layer only loses where the part declares something. What a part's own rule leaves unset is held at the browser's
+ * default here: unlayered, so it beats `app-base`, with no specificity and first in the order, so every rule of the
+ * library and of the app outside a layer beats it. Elements that carry a Vuetify class keep Vuetify's look.
+ */
+:where(button, input, select, textarea, summary, a):where([class*="ui-"]):where(:not([class^="v-"], [class*=" v-"])),
+:where([class*="ui-"]) :where(input:not([class]), summary:not([class])),
+:where([class*="ui-"]) > :where(button:not([class]), a:not([class])) {
+  box-shadow: revert;
+  min-height: revert;
+  text-shadow: revert;
+  text-transform: revert;
+  letter-spacing: revert;
+}
+
+:where([class*="ui-"]) :where(input[type="checkbox"], input[type="radio"]) {
+  background: revert;
+}
+
+:where(a[class*="ui-"]:not([class^="v-"], [class*=" v-"])) {
+  background: revert;
+  padding: revert;
+  border: revert;
+  border-radius: revert;
+  font: revert;
+}

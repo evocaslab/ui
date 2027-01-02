@@ -36,7 +36,8 @@ export function maskCalls(value, names) {
 /**
  * Every declaration of a stylesheet: `{ prop, value, start, end, lead, first, selectors, atRules, siblings }`. `value`
  * is masked (see `maskCss`), `start` and `end` are the value's offsets, `lead` the line break and indent before the
- * property, `first` marks a block's first real property, `siblings` are the declarations of the same block.
+ * property, `first` marks a block's first real property, `siblings` are the declarations of the same block. `block.start`
+ * is where its rule begins (the selector), `block.end` the offset after its `}`, absent when it is never closed.
  */
 export function scanCss(css, options) {
   const text = maskCss(css, options);
@@ -63,6 +64,7 @@ export function scanCss(css, options) {
       selectors: preludes.filter((prelude) => !prelude.startsWith("@")),
       atRules: preludes.filter((prelude) => prelude.startsWith("@")),
       siblings: block.declarations,
+      block,
     };
     block.declarations.push(declaration);
     found.push(declaration);
@@ -74,14 +76,15 @@ export function scanCss(css, options) {
     else if (char === ")") depth = Math.max(0, depth - 1);
     else if (depth > 0) continue;
     else if (char === "{") {
-      stack.push({ prelude: text.slice(from, at).trim().replace(/\s+/gu, " "), declarations: [] });
+      const head = text.slice(from, at);
+      stack.push({ prelude: head.trim().replace(/\s+/gu, " "), declarations: [], start: from + head.length - head.trimStart().length });
       from = at + 1;
     } else if (char === ";") {
       declare(at);
       from = at + 1;
     } else if (char === "}") {
       declare(at);
-      if (stack.length > 1) stack.pop();
+      if (stack.length > 1) stack.pop().end = at + 1;
       from = at + 1;
     }
   }
