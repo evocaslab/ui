@@ -21,6 +21,9 @@ requirements:
   - id: R5
     text: Saved dashboards use the saved views' store and menu, and an unknown saved widget does not break the page.
     test: tests/dashboardEdit.test.ts
+  - id: R6
+    text: With definition.controls one period and comparison drives all widgets, is in the address and is saved.
+    test: tests/dashboardPeriod.test.ts
 a11y:
   pattern: A labelled list of widgets; notes are status regions; while editing, buttons and radio groups, widget bodies inert
   keyboard: Tab through the buttons and the widgets' controls in the order shown; arrows in a size radio group

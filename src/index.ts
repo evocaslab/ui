@@ -243,6 +243,7 @@ export { default as UiPageForm } from "./UiPageForm.vue";
 export { default as UiPageDashboard } from "./UiPageDashboard.vue";
 export { default as UiDashboard } from "./UiDashboard.vue";
 export type { DashboardDefinition, DashboardLayout, DashboardWidget, WidgetSize } from "./dashboard/layout";
+export type { DashboardCompare, DashboardControls, DashboardControlsDefinition, DashboardPeriod } from "./dashboard/period";
 export { browserDashboardStore, useDashboard } from "./dashboard/useDashboard";
 export type { Dashboard, DashboardStore, SavedDashboard } from "./dashboard/useDashboard";
 export { default as UiPageReading } from "./UiPageReading.vue";

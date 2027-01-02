@@ -14,6 +14,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   kits. The list's toolbar controls and framed groups now follow `--ui-button-radius` and `--ui-card-radius`.
 - `brandContrastProblems` also checks a kit's success and warning colours (3:1) and the dark colours of a kit that
   switches by `prefers-color-scheme` alone. __Migration__: a kit test can now fail on those; change the colour.
+- `definition.controls` gives `<UiDashboard>` one period and comparison for all widgets: the date filter's presets or
+  chosen dates, and "compare with the previous period" (the same number of days just before). Every slot gets `period`
+  (`token`, `from`, `to`, `compare`). With vue-router they are in the address (`?d=<name>&d.period=…&d.cmp=prev|none`,
+  only what differs; other keys stay), and saved dashboards keep them. Without `controls` nothing changes. New types
+  `DashboardControlsDefinition`, `DashboardControls`, `DashboardPeriod` and `DashboardCompare`; `Dashboard` gains
+  `ready`, `controls` and `storedControls`. Shell text keys `dashboardPeriod`, `dashboardCompare`,
+  `dashboardComparedWith` and `dashboardNoSuchName` (en, uk). __Migration__: an app with its own full `ShellText` adds
+  them.
+
 - `useDashboard` with `<UiDashboard :dashboard>`: a person edits a dashboard on the page (Earlier, Later, size, Hide,
   Add, Reset, Cancel, Save, all without dragging) and it is saved in the browser or in the app's store
   (`browserDashboardStore`, the shape of a saved-views store).

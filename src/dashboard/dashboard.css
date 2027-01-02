@@ -3,6 +3,10 @@
 .ui-dashboard__grid { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .ui-dashboard__item { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .ui-dashboard__note { margin: 0 0 1rem; }
+.ui-dashboard__period { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin: 0 0 1rem; min-width: 0; }
+.ui-dashboard__period label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-height: 44px; max-width: 100%; }
+.ui-dashboard__period select, .ui-dashboard__period input[type="date"] { font: inherit; min-height: 44px; max-width: 100%; }
+.ui-dashboard__days { margin: 0; overflow-wrap: anywhere; }
 .ui-dashboard__bar, .ui-dashboard__hidden, .ui-dashboard__tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .ui-dashboard__bar { justify-content: flex-end; margin: 0 0 1rem; }
 .ui-dashboard__hidden { margin: 1rem 0 0; }
