@@ -47,7 +47,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("a password manager's fill and submit", () => {
+describe("a password manager's fill and submit on UiAuthCard", () => {
   it("signs in on both steps when filled with no input event and clicked at once", async () => {
     const calls = api();
     const w = mountAttached(UiSignInFlow, { props: { api: calls, errorText }, global: global() }) as VueWrapper;

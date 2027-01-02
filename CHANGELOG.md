@@ -11,9 +11,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - Sign-in with a password manager's automatic fill and submit: a submit reads what the fields really show (also with no
   `input` event, in the same tick), and a native `form.submit()` on `UiAuthCard` or `UiTotpSetup` no longer loads the
   page again with the values in the address; where the browser has the Navigation API it submits the form. "Start
-  again" and the passkey button are outside the form, so an automatic click cannot pick them. An app with a
-  Content-Security-Policy needs `form-action 'self'` for `form.submit()` to sign in.
-
+  again" and the passkey button are outside the form, so an automatic click cannot pick them.
 ### Added
 
 - `UiAuthCard` slot `after`: other buttons under the form, outside it.

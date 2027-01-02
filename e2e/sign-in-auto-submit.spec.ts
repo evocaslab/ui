@@ -43,6 +43,11 @@ async function expectNoLeak(page: Page, addresses: readonly string[]): Promise<v
 const codeField = (page: Page) => page.locator('input[name="otp"]');
 const signedIn = (page: Page) => page.getByText("Signed in: demo.");
 
+// After a cancelled `navigate` event Playwright keeps waiting for the navigation it saw requested, so its locators
+// never answer again on that page: these checks read the DOM.
+const reachesCodeStep = (page: Page) => expect.poll(() => page.evaluate(() => document.querySelector('input[name="otp"]') !== null)).toBe(true);
+const reachesSignedIn = (page: Page) => expect.poll(() => page.evaluate(() => document.body.innerText.includes("Signed in: demo."))).toBe(true);
+
 async function toCodeStep(page: Page): Promise<void> {
   await page.locator('input[name="username"]').fill(USER);
   await page.locator('input[name="password"]').fill(PHRASE);
@@ -51,10 +56,13 @@ async function toCodeStep(page: Page): Promise<void> {
 }
 
 test.describe("way 1: a native form.submit()", () => {
-  test("signs in on the password step", async ({ page }) => {
+  test("signs in on the password step, and the page still takes the code by hand", async ({ page }) => {
     const addresses = await open(page);
     await asExtension(page, `${credentials()} ${form("password")}.submit();`);
-    await expect(codeField(page)).toBeVisible();
+    await reachesCodeStep(page);
+    await page.keyboard.type("123456");
+    await page.keyboard.press("Enter");
+    await reachesSignedIn(page);
     await expectNoLeak(page, addresses);
   });
 
@@ -62,14 +70,14 @@ test.describe("way 1: a native form.submit()", () => {
     const addresses = await open(page);
     await toCodeStep(page);
     await asExtension(page, `${fill("otp", "123456")} ${form("otp")}.submit();`);
-    await expect(signedIn(page)).toBeVisible();
+    await reachesSignedIn(page);
     await expectNoLeak(page, addresses);
   });
 
   test("signs in with no input event", async ({ page }) => {
     const addresses = await open(page);
     await asExtension(page, `${credentials(false)} ${form("password")}.submit();`);
-    await expect(codeField(page)).toBeVisible();
+    await reachesCodeStep(page);
     await expectNoLeak(page, addresses);
   });
 
@@ -86,11 +94,9 @@ test.describe("way 1: a native form.submit()", () => {
     await expect(codeField(page)).toBeVisible();
   });
 
-  for (const [policy, signsIn] of [
-    ["form-action 'self'", true],
-    ["form-action 'none'", false],
-  ] as const) {
-    test(`under a Content-Security-Policy with ${policy}`, async ({ page }) => {
+  // The submission of an extension's world is a `navigate` event before the policy is applied to it.
+  for (const policy of ["form-action 'self'", "form-action 'none'"]) {
+    test(`signs in under a Content-Security-Policy with ${policy}`, async ({ page }) => {
       await page.route(
         (url) => url.pathname === "/",
         async (route) => {
@@ -100,8 +106,7 @@ test.describe("way 1: a native form.submit()", () => {
       );
       const addresses = await open(page);
       await asExtension(page, `${credentials()} ${form("password")}.submit();`);
-      if (signsIn) await expect(codeField(page)).toBeVisible();
-      else await expect(page.locator('input[name="password"]')).toHaveValue(PHRASE);
+      await reachesCodeStep(page);
       await expectNoLeak(page, addresses);
     });
   }
@@ -188,7 +193,8 @@ test.describe("by hand", () => {
     await page.locator('input[name="password"]').focus();
     await page.keyboard.press("ControlOrMeta+v");
     await page.keyboard.press("Enter");
-    await page.getByTestId("auth-submit").click();
+    // A second submit right behind the first. The button is `aria-disabled` by then, which Playwright waits out.
+    await page.getByTestId("auth-submit").click({ force: true });
     await expect(codeField(page)).toBeVisible();
     await expect(page.getByTestId("auth-submit")).toHaveAttribute("aria-disabled", "true");
     await codeField(page).pressSequentially("123456");

@@ -22,8 +22,7 @@ import { SUBMIT_MARKER, readFields, useNativeSubmit } from "./signIn/autoSubmit"
  * submitted at once, so the primary button is only `aria-disabled` while not `valid` (a click on it still does
  * nothing then). A native `form.submit()` never loads the page again or puts a value in the address; where the browser
  * has the Navigation API it submits the card. Keep other buttons out of the form (slot `after`), where an automatic
- * click cannot pick them. An app's Content-Security-Policy needs `form-action 'self'` for `form.submit()` to sign in
- * (`'none'` blocks it, and nothing happens).
+ * click cannot pick them.
  */
 const props = withDefaults(
   defineProps<{ title: string; icon?: string | undefined; submitLabel: string; busy?: boolean; valid?: boolean; error?: string | undefined; submitIcon?: string | undefined }>(),
@@ -63,7 +62,6 @@ onMounted(() => {
     <div v-if="$slots['brand']" class="ui-auth__brand" data-testid="auth-brand"><slot name="brand" /></div>
     <v-card max-width="460" class="mx-auto" role="group" :aria-labelledby="titleId" data-testid="auth-card">
       <v-form ref="formEl" :method="method" @submit.prevent="submit" @keydown="onKeydown">
-        <input type="hidden" :name="SUBMIT_MARKER" :value="titleId" />
         <v-card-title class="d-flex align-center ga-2 text-wrap">
           <v-icon v-if="icon && draw(icon)" :icon="draw(icon)" color="primary" aria-hidden="true" />
           <h1 :id="titleId" class="ui-auth__title">{{ title }}</h1>
@@ -88,6 +86,8 @@ onMounted(() => {
             data-testid="auth-submit"
           >{{ submitLabel }}</v-btn>
         </v-card-actions>
+        <!-- After the fields: the form's first input stays the first field. -->
+        <input type="hidden" :name="SUBMIT_MARKER" :value="titleId" />
       </v-form>
       <v-card-text v-if="$slots['after']" class="pt-0" data-testid="auth-after"><slot name="after" /></v-card-text>
     </v-card>

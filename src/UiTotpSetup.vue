@@ -39,7 +39,6 @@ const onFormSubmit = (event: Event) => {
 
 <template>
   <component :is="bare === true ? 'div' : 'form'" ref="root" class="ui-totp" :aria-busy="busy === true" v-bind="bare === true ? {} : { method, onSubmit: onFormSubmit }">
-    <input v-if="bare !== true" type="hidden" :name="SUBMIT_MARKER" :value="id" />
     <p>{{ text.totpIntro }}</p>
     <img class="ui-totp__qr" :src="qrSrc" :alt="text.totpQrAlt" width="200" height="200" />
     <div class="ui-totp__secret">
@@ -49,5 +48,6 @@ const onFormSubmit = (event: Event) => {
     </div>
     <UiTextField v-model="code" kind="code" name="otp" maxlength="6" :label="text.totpCode" :error="error" />
     <button v-if="bare !== true" type="submit" class="ui-btn" :disabled="!valid || busy === true">{{ text.totpConfirm }}</button>
+    <input v-if="bare !== true" type="hidden" :name="SUBMIT_MARKER" :value="id" />
   </component>
 </template>
