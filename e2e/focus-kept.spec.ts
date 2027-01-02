@@ -12,22 +12,20 @@ const LOOKS_MS = [60, 900];
 const MARK = "data-focus-walk";
 
 /** Number the page's own buttons that can be pressed and return their names. */
-function markButtons(scope: string): (limits: { mark: string; max: number }) => string[] {
-  return ({ mark, max }) => {
-    const seen = new Set<string>();
-    const names: string[] = [];
-    for (const node of document.querySelectorAll<HTMLElement>(`${scope} button, ${scope} [role=button]`)) {
-      const shown = node.checkVisibility({ visibilityProperty: true }) && node.getBoundingClientRect().width > 0;
-      if (!shown || node.closest("[inert]") !== null || node.matches(":disabled") || node.tabIndex < 0 && node.getAttribute("role") === null) continue;
-      const name = (node.getAttribute("aria-label") ?? node.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 60);
-      const key = `${node.className}|${name.replace(/\d+/g, "#")}`;
-      if (seen.has(key) || names.length >= max) continue;
-      seen.add(key);
-      node.setAttribute(mark, String(names.length));
-      names.push(name);
-    }
-    return names;
-  };
+function markButtons({ mark, max }: { mark: string; max: number }): string[] {
+  const seen = new Set<string>();
+  const names: string[] = [];
+  for (const node of document.querySelectorAll<HTMLElement>(".v-main button, .v-main [role=button]")) {
+    const shown = node.checkVisibility({ visibilityProperty: true }) && node.getBoundingClientRect().width > 0;
+    if (!shown || node.closest("[inert]") !== null || node.matches(":disabled") || node.tabIndex < 0 && node.getAttribute("role") === null) continue;
+    const name = (node.getAttribute("aria-label") ?? node.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 60);
+    const key = `${node.className}|${name.replace(/\d+/g, "#")}`;
+    if (seen.has(key) || names.length >= max) continue;
+    seen.add(key);
+    node.setAttribute(mark, String(names.length));
+    names.push(name);
+  }
+  return names;
 }
 
 /** Press `button` with the keyboard; true when the focus then fell to the page (and the page was not left). */
@@ -66,7 +64,7 @@ test("the walk sees a button that disables itself and one that removes itself", 
       <button onclick="this.remove()">Removes</button>
       <button>Stays</button>
     </div>`);
-  const names = await page.evaluate(markButtons(".v-main"), { mark: MARK, max: MAX_BUTTONS });
+  const names = await page.evaluate(markButtons, { mark: MARK, max: MAX_BUTTONS });
   expect(names).toEqual(["Disables", "Removes", "Stays"]);
   const lost: boolean[] = [];
   for (const index of names.keys()) lost.push(await losesFocus(page, page.locator(`[${MARK}="${String(index)}"]`)));
@@ -77,12 +75,12 @@ for (const entry of pages) {
   test(`${entry.slug}: no button press leaves the focus on the page`, async ({ page }) => {
     test.setTimeout(300_000);
     await open(page, entry.slug);
-    const names = await page.evaluate(markButtons(".v-main"), { mark: MARK, max: MAX_BUTTONS });
+    const names = await page.evaluate(markButtons, { mark: MARK, max: MAX_BUTTONS });
     const lost: string[] = [];
     for (const [index, name] of names.entries()) {
       if (index > 0) {
         await open(page, entry.slug);
-        await page.evaluate(markButtons(".v-main"), { mark: MARK, max: MAX_BUTTONS });
+        await page.evaluate(markButtons, { mark: MARK, max: MAX_BUTTONS });
       }
       const button = page.locator(`[${MARK}="${String(index)}"]`);
       if ((await button.count()) === 0) continue;
