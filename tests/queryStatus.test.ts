@@ -13,4 +13,11 @@ describe("queryStatus", () => {
   ] as const)("pending %s, failed %s, empty %s is %s", (pending, failed, empty, status) => {
     expect(queryStatus(pending, failed, empty)).toBe(status);
   });
+
+  it("keeps good data on screen when a refresh fails or is pending", () => {
+    expect(queryStatus(false, true, false, true)).toBe("ready");
+    expect(queryStatus(true, true, false, true)).toBe("ready");
+    expect(queryStatus(true, false, false, true)).toBe("ready");
+    expect(queryStatus(false, true, false, false)).toBe("error");
+  });
 });

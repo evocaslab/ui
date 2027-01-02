@@ -1,11 +1,12 @@
 import type { PageStatus } from "./pageHeader";
 
 /**
- * The `status` of a page template or `UiListState` for a page that loads by one query: a failure wins over loading, and
+ * The `status` of a page template or `UiListState` for a page that loads by one query: a failure wins over loading
+ * when there is no data yet, good data already on screen (`hasData`) stays `"ready"` when a refresh fails or runs, and
  * `empty` counts only once the data is here. A list made with `useList` has its own status and needs none of this.
  */
-export function queryStatus(pending: boolean, failed: boolean, empty = false): Exclude<PageStatus, "forbidden"> {
-  if (failed) return "error";
-  if (pending) return "loading";
+export function queryStatus(pending: boolean, failed: boolean, empty = false, hasData = false): Exclude<PageStatus, "forbidden"> {
+  if (failed) return hasData ? "ready" : "error";
+  if (pending) return hasData ? "ready" : "loading";
   return empty ? "empty" : "ready";
 }

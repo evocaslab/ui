@@ -560,6 +560,35 @@ const noDroppedTextClass = {
   },
 };
 
+/** Readers of `.previousData` that never check `isPrevious` / `state` / `UiLoadSection` / `inert` / `aria-busy`. */
+const PREVIOUS_DATA_READ = /\.previousData\b/gu;
+const PREVIOUS_DATA_GUARD = /\b(?:isPrevious|isPlaceholderData|UiLoadSection|inert)\b|aria-busy/u;
+
+const noUncheckedPreviousData = {
+  meta: {
+    type: "problem",
+    docs: { description: "previousData must only be read behind its flag or inside an inert/busy region" },
+    schema: [],
+    messages: {
+      unchecked:
+        "`.previousData` is read without checking `isPrevious` or wrapping in `UiLoadSection`, `inert` or `aria-busy`: mark old data so it cannot look current.",
+    },
+  },
+  create(context) {
+    const { sourceCode } = context;
+    return {
+      Program() {
+        if (PREVIOUS_DATA_GUARD.test(sourceCode.text)) return;
+        for (const match of sourceCode.text.matchAll(PREVIOUS_DATA_READ)) {
+          if (excused(sourceCode, match.index)) continue;
+          const loc = { start: sourceCode.getLocFromIndex(match.index), end: sourceCode.getLocFromIndex(match.index + match[0].length) };
+          context.report({ loc, messageId: "unchecked" });
+        }
+      },
+    };
+  },
+};
+
 // ---- the plugin ------------------------------------------------------------------------------------------------------
 
 const rules = {
@@ -640,6 +669,7 @@ const rules = {
     suggests: true,
   }),
   "no-dropped-text-class": noDroppedTextClass,
+  "no-unchecked-previous-data": noUncheckedPreviousData,
   "no-own-control": ownControl,
   "no-autofocus": autofocus,
 };
@@ -678,9 +708,9 @@ export function lookConfig({ vueParser, tokens = "", spacingImported = false, ig
   const shared = { plugins: { "ui-look": plugin }, linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: "off" } };
   return [
     { ignores: ["**/dist/**", "**/generated/**", ...ignores] },
-    { ...shared, files: ["**/*.vue"], languageOptions: { parser: vueParser, parserOptions: { parser: false } }, rules: { ...on, ...dropped, "ui-look/no-own-control": "error", "ui-look/no-autofocus": "error" } },
+    { ...shared, files: ["**/*.vue"], languageOptions: { parser: vueParser, parserOptions: { parser: false } }, rules: { ...on, ...dropped, "ui-look/no-own-control": "error", "ui-look/no-autofocus": "error", "ui-look/no-unchecked-previous-data": "error" } },
     { ...shared, files: ["**/*.css", "**/*.scss"], languageOptions: { parser: cssParser }, rules: on },
     // Class names also sit in scripts (Vuetify defaults, column lists): the text is read as it is, never parsed.
-    ...(vuetify === 3 ? [] : [{ ...shared, files: ["**/*.{js,ts}"], languageOptions: { parser: cssParser }, rules: dropped }]),
+    { ...shared, files: ["**/*.{js,ts}"], languageOptions: { parser: cssParser }, rules: { ...dropped, "ui-look/no-unchecked-previous-data": "error" } },
   ];
 }
