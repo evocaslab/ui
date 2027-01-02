@@ -429,15 +429,17 @@
       return { out, points };
   }
   function stackRuns(m) {
-      var _a;
-      const runs = [[]];
-      for (const x of m.positions) {
-          if (m.broken.has(x))
-              runs.push([]);
-          else
-              (_a = runs.at(-1)) === null || _a === void 0 ? void 0 : _a.push(x);
+      const runs = [];
+      let run = [];
+      for (const x of [...m.positions, undefined]) {
+          if (x !== undefined && !m.broken.has(x))
+              run.push(x);
+          else if (run.length > 0) {
+              runs.push(run);
+              run = [];
+          }
       }
-      return runs.filter((run) => run.length > 0);
+      return runs;
   }
   function drawAreas(m, l) {
       const out = [];

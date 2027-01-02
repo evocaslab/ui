@@ -153,7 +153,7 @@ are hidden, so the information is still on the page. Give the dialog `aria-label
 ## `ui-chart`
 
 A chart drawn on the server, made interactive. It is a separate opt-in file pair, so a page without charts does not
-pay for it: `chart.js` (about 37.5 KB raw, under the 38 KB number in `tests/staticChart.test.ts`; most of it is the chart
+pay for it: `chart.js` (about 46 KB raw, under the 48 KB number in `tests/staticChart.test.ts`; most of it is the chart
 core, compiled from `src/chart/core.ts` by `just release-chart-build`) and `chart.css`.
 
 ```html
@@ -196,8 +196,8 @@ More on `<ui-chart>` (all optional, all by attribute or markup, no script of you
   passes a strict CSP (`style-src 'self'`, no `style-src-attr`); `<ui-chart>` itself redraws in class mode, and
   `demo/static-parts.html` has no inline style at all. The default stays `colours: "style"` (inline
   `style="fill:var(--ui-chart-N, …)"`), which needs `style-src-attr 'unsafe-inline'`; `UiChart` (Vue) keeps it.
-- `chart.js` is now about 37.5 KB raw (38 KB number in `tests/staticChart.test.ts` and `tests/entryBudgets.json`; the
-  last raise paid for bars on a number or time axis and for blank cells).
+- `chart.js` is now about 46 KB raw (48 KB number in `tests/staticChart.test.ts` and `tests/entryBudgets.json`; the
+  last raise paid for stacked bars and areas, gaps for missing values and the unfinished day).
 
 ## Tokens, card, badge with tooltip and filter chips
 

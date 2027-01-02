@@ -617,12 +617,16 @@ function drawBars(m: Model, l: Layout): { out: string[]; points: ChartPoint[] } 
 
 /** The positions in view, split where a stack is broken: each run is drawn as one area. */
 function stackRuns(m: Model): number[][] {
-  const runs: number[][] = [[]];
-  for (const x of m.positions) {
-    if (m.broken.has(x)) runs.push([]);
-    else runs.at(-1)?.push(x);
+  const runs: number[][] = [];
+  let run: number[] = [];
+  for (const x of [...m.positions, undefined]) {
+    if (x !== undefined && !m.broken.has(x)) run.push(x);
+    else if (run.length > 0) {
+      runs.push(run);
+      run = [];
+    }
   }
-  return runs.filter((run) => run.length > 0);
+  return runs;
 }
 
 function drawAreas(m: Model, l: Layout): { out: string[]; points: ChartPoint[] } {
