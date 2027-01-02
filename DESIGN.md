@@ -16,6 +16,9 @@ Read this before any UI edit in an app that uses `@evocaslab/ui`. Token values a
 (light and dark pairs, contrast-tested) live in `brand/brand.yaml`; component variables are the `--ui-*` names in
 `docs/components.md`.
 
+The tokens, voice words and do's and don'ts as one machine-readable file, generated from `brand.yaml`:
+[brand/generated/DESIGN.md](brand/generated/DESIGN.md). This page keeps the design rules.
+
 ## Overview
 
 - **Product.** Shared screen parts for evocaslab apps: a screen that works in one app is never written twice.

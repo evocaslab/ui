@@ -8,6 +8,7 @@
 # 2026-12-28: check.yml moved to dossier 0.9.0 (the Rust binary, same commands); no tier or step changed.
 # 2026-12-29: check.yml browser image moved to Playwright 1.66.1; no tier or step changed.
 # 2027-01-01: the shellcheck hook moved to 0.12.0.1; no tier or step changed.
+# 2027-01-02: a T0 hook `brand-current` (brand/generated/ against brand.yaml) added; no tier or step changed.
 format: atlas/0
 workspace: ui-dev-flow
 title: "ui dev flow: commit to release"
