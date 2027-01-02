@@ -15,7 +15,9 @@ Do not install or upgrade the package yourself: tell the user the exact tag to s
 
 ## Before you write a screen part
 
-1. Look for an existing component first: `docs/components.json` is the same catalog as data (one record per component:
+1. Look for an existing component first: read `docs/components.index.json` whole (under 20 KB: the job of each
+   component by family, and which need `vuetify`, `vue-router` or `leaflet`), then only the record you picked.
+   `docs/components.json` is the same catalog as data (one record per component: `status`, `requires`, `family`,
    `purpose`, `props`, `emits`, `slots`, and the hints `useInsteadOf` and `neverCombineWith`; the docs site's
    `llms.txt` links to it), and the package's `docs/components.md` is the catalog (what each component is for,
    props with type and default, events, slots, keyboard and accessibility notes). `docs/examples.md` has a usage
@@ -28,8 +30,8 @@ Do not install or upgrade the package yourself: tell the user the exact tag to s
 
 ## Rules
 
-- `vue` and `vuetify` are peers: use the app's single copy. Components are plain HTML and CSS and work with or without
-  Vuetify.
+- `vue` and `vuetify` are peers: use the app's single copy. Most components are plain HTML and CSS; those listed under
+  `requires.vuetify` in `docs/components.index.json` (dialogs on `v-dialog` and the parts that open one) need Vuetify.
 - Style through the `--ui-*` CSS variables listed in the catalog and in `DESIGN.md`; do not override component classes.
 - Keep accessibility: every control keeps a visible focus, a 44 px target on coarse pointers, a label, and motion that
   respects `prefers-reduced-motion`. Do not remove an `aria-*` attribute a component sets.

@@ -8,6 +8,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `docs/components.index.json` (under 20 KB, shipped in the package): the job of every component by family, and which
+  need `vuetify`, `vue-router` or `leaflet` or are experimental. `docs/components.json` records gain `requires`,
+  `status`, `since` and `family`, and `docs/components.md` shows status and needs. Parts that need Vuetify are now
+  listed as such; the guide no longer says every component works without it.
+- [docs/lifecycle.md](docs/lifecycle.md): how a shared part is proposed, tried, released, deprecated and removed. A
+  release prints the parts no app uses and the experiments past their end date.
+
 - `@evocaslab/ui/lint`: `no-own-control` also reports native `<table>` and `<dialog>` and names the kit parts to use
   instead (`UiDataTable` / `UiListView`, `UiFormDialog` / `UiConfirmDialog` / `UiNativeConfirmDialog`).
 - `@evocaslab/ui/lint`: new rule `no-local-twin` reports a local `.vue` component or function (in `.vue`, `.ts`, `.js`)
