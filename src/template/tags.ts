@@ -43,8 +43,8 @@ function afterString(source: string, at: number): number {
 }
 
 /** Where the closing mark begins; -1 when there is none. A mark inside a quoted text does not close. */
-function closeAt(source: string, from: number, close: string, quoted: boolean): number {
-  if (!quoted) return source.indexOf(close, from);
+function closeAt(source: string, from: number, { kind, close }: { kind: Kind; close: string }): number {
+  if (kind === "comment") return source.indexOf(close, from);
   for (let i = from; i < source.length; ) {
     if (source.startsWith(close, i)) return i;
     i = source[i] === '"' || source[i] === "'" ? afterString(source, i) : i + 1;
@@ -55,12 +55,12 @@ function closeAt(source: string, from: number, close: string, quoted: boolean): 
 function readTag(source: string, start: number): Tag | undefined {
   const known = KINDS[source.slice(start, start + 2)];
   if (known === undefined) return undefined;
-  const { kind, close } = known;
+  const { kind } = known;
   const mark = source[start + 2] ?? "";
   // `{{+` is not Jinja: a plus there is a part of the expression, and refused with it.
   const left = mark === "-" || (mark === "+" && kind !== "output") ? mark : "";
   const innerStart = start + 2 + left.length;
-  const found = closeAt(source, innerStart, close, kind !== "comment");
+  const found = closeAt(source, innerStart, known);
   if (found === -1) return undefined;
   const last = found > innerStart ? (source[found - 1] ?? "") : "";
   const right = last === "-" || (last === "+" && kind !== "output") ? last : "";

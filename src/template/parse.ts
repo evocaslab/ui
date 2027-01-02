@@ -36,7 +36,7 @@ const put = (parser: Parser, node: Node): void => {
   (parser.open.at(-1)?.body ?? parser.nodes).push(node);
 };
 
-function mistake(parser: Parser, key: MistakeKey, name: string, index: number): void {
+function mistake(parser: Parser, { key, name }: { key: MistakeKey; name: string }, index: number): void {
   parser.mistakes.push({ key, name, ...placeAt(parser.source, index) });
 }
 
@@ -45,7 +45,7 @@ function readingOf(parser: Parser, piece: Statement): Reading {
 }
 
 /** A block with a mistake in its first tag is still a block: its end tag must not be reported as well. */
-function openBlock(parser: Parser, word: "for" | "if", start: number, read: () => void): void {
+function openBlock(parser: Parser, { word, start }: Pick<Open, "word" | "start">, read: () => void): void {
   if (parser.open.length >= MOST_DEEP) throw new Stop("tooDeep", word, start);
   const before = parser.open.length;
   try {
@@ -99,10 +99,10 @@ function statement(parser: Parser, piece: Statement): void {
   const word = take(reading);
   switch (word.text) {
     case "for":
-      openBlock(parser, "for", piece.start, () => openFor(parser, reading, piece.start));
+      openBlock(parser, { word: "for", start: piece.start }, () => openFor(parser, reading, piece.start));
       return;
     case "if":
-      openBlock(parser, "if", piece.start, () => openIf(parser, reading, piece.start));
+      openBlock(parser, { word: "if", start: piece.start }, () => openIf(parser, reading, piece.start));
       return;
     case "elif":
     case "else":
@@ -126,7 +126,7 @@ function output(parser: Parser, piece: Statement): void {
 
 function add(parser: Parser, piece: Piece): void {
   if (piece.type === "text") put(parser, { type: "text", text: piece.text });
-  else if (piece.type === "unclosed") mistake(parser, "unclosed", piece.open, piece.start);
+  else if (piece.type === "unclosed") mistake(parser, { key: "unclosed", name: piece.open }, piece.start);
   else if (piece.type === "statement") statement(parser, piece);
   else output(parser, piece);
 }
@@ -142,13 +142,13 @@ export function parse(text: string, options: ParseOptions = {}): Template {
       add(parser, piece);
     } catch (error) {
       if (!(error instanceof Stop)) throw error;
-      mistake(parser, error.key, error.word, error.index ?? 0);
+      mistake(parser, { key: error.key, name: error.word }, error.index ?? 0);
       if (error.key === "tooDeep") return { source, nodes: parser.nodes, mistakes: parser.mistakes };
     }
   }
   // A tag with no end has swallowed the rest of the text, the end tags with it.
   if (!parser.mistakes.some((found) => found.key === "unclosed")) {
-    for (const open of parser.open) mistake(parser, "noEnd", open.word, open.start);
+    for (const open of parser.open) mistake(parser, { key: "noEnd", name: open.word }, open.start);
   }
   return { source, nodes: parser.nodes, mistakes: parser.mistakes };
 }
