@@ -92,7 +92,6 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
             "saved-view-auto-refresh",
             "saved-views-menu",
             "a11y-keys-data",
-            "a11y-keys-lists",
         ),
     ),
     (
