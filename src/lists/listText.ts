@@ -145,6 +145,8 @@ export interface ListText {
   moveColumnUp: string;
   moveColumnDown: string;
   columnWidth: string;
+  /** What an empty width field shows. */
+  columnWidthAuto: string;
   dismiss: string;
   exportCsv: string;
   exporting: string;
@@ -422,6 +424,7 @@ export const DEFAULT_LIST_TEXT: ListText = {
   moveColumnUp: "Move {n} up",
   moveColumnDown: "Move {n} down",
   columnWidth: "Width of {n} in pixels (empty: automatic)",
+  columnWidthAuto: "auto",
   dismiss: "Dismiss",
   exportCsv: "Export CSV",
   exporting: "Exporting…",
@@ -582,8 +585,12 @@ export interface ListConfig {
 /** `app.provide(uiListConfigKey, { text: { search: "Пошук" } })` translates every list component. */
 export const uiListConfigKey: InjectionKey<ListConfig> = Symbol("uiListConfig");
 
+/** Each text is read when used, so a reactive config changes the language of mounted components. */
 export function useListText(): ListText {
-  return { ...DEFAULT_LIST_TEXT, ...inject(uiListConfigKey, {}).text };
+  const config = inject(uiListConfigKey, {});
+  return new Proxy(DEFAULT_LIST_TEXT, {
+    get: (defaults, key: keyof ListText) => config.text?.[key] ?? defaults[key],
+  });
 }
 
 /** Fill `{name}` placeholders. */

@@ -56,7 +56,8 @@ const failed = computed(() => {
   if (props.load !== undefined) return props.load.state.value === "failed";
   return message.value !== "" || props.error instanceof Error;
 });
-const refreshMessage = computed(() => (message.value !== "" ? message.value : text.errorText));
+// A failure may carry no message (`isError` without an error value): the box still says something.
+const shownMessage = computed(() => (message.value !== "" ? message.value : text.errorText));
 const box = useTemplateRef<HTMLElement>("box");
 useFocusAfterSwap(
   () => (failed.value ? "error" : isPending.value ? "pending" : isPrevious.value ? "previous" : "ready"),
@@ -71,7 +72,7 @@ useFocusAfterSwap(
     <slot name="skeleton"><div class="ui-load__block" :style="{ height: `${height}px` }" /></slot>
   </div>
   <div v-else-if="failed" ref="box" v-bind="$attrs" :data-testid="testid === undefined ? $attrs['data-testid'] : `${testid}-error`" class="ui-load__error" role="alert">
-    <div><slot name="icon" /><slot name="error" :message="message"><p>{{ message }}</p></slot><slot name="hint" /></div>
+    <div><slot name="icon" /><slot name="error" :message="shownMessage"><p>{{ shownMessage }}</p></slot><slot name="hint" /></div>
     <button type="button" class="ui-load__retry" @click="emit('retry')">{{ text.retry }}</button>
   </div>
   <div v-else-if="isPrevious" ref="box" v-bind="$attrs" :data-testid="testid === undefined ? $attrs['data-testid'] : `${testid}-previous`" class="ui-load ui-load__previous" aria-busy="true" inert data-load-state="previous">
@@ -82,7 +83,7 @@ useFocusAfterSwap(
   <div v-else-if="refreshFailed" class="ui-load__ready" data-load-state="fresh">
     <slot />
     <div :data-testid="testid === undefined ? undefined : `${testid}-refresh-error`" class="ui-load__refresh-error" role="status">
-      <slot name="error" :message="refreshMessage"><span>{{ refreshMessage }}</span></slot>
+      <slot name="error" :message="shownMessage"><span>{{ shownMessage }}</span></slot>
       <button type="button" class="ui-load__retry" @click="emit('retry')">{{ text.retry }}</button>
     </div>
   </div>

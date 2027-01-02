@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
+import { computed, inject, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
 
 import { APPEARANCE_KEY } from "./theme/appearanceCore";
 import { applyAppearance, DEFAULT_APPEARANCE, readAppearance, UI_FONT_SIZES, UI_FONTS, writeAppearance } from "./theme/appearanceState";
@@ -10,6 +10,7 @@ import { DEFAULT_THEME_PANEL_KEY } from "./theme/themePanelState";
 import type { ExtensionStorageArea, ThemePanelDefaults, ThemePanelValue } from "./theme/themePanelState";
 import type { ThemePanelLocale, ThemePanelText } from "./theme/themePanelText";
 import type { AsyncThemeStorage } from "./theme/themeStorage";
+import { uiThemeConfigKey } from "./theme/themeText";
 import UiCollapsible from "./UiCollapsible.vue";
 import UiThemePanel from "./UiThemePanel.vue";
 
@@ -59,7 +60,8 @@ const emit = defineEmits<{ reset: []; export: [json: string] }>();
 const fontId = useId();
 const sizeId = useId();
 const hintId = useId();
-const t = computed<AppearanceText>(() => ({ ...APPEARANCE_TEXT[props.locale], ...props.text }));
+const injected = inject(uiThemeConfigKey, {});
+const t = computed<AppearanceText>(() => ({ ...APPEARANCE_TEXT[props.locale], ...injected.appearanceText, ...props.text }));
 const stored = ref<AppearanceValue>(readAppearance());
 const value = computed(() => appearance.value ?? stored.value);
 // A stored size another control wrote (`<ui-appearance>`, an older release) stays visible as its own option.

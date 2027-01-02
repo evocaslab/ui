@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 
+import { usePartsText } from "./partsText";
 import { decodeStartPage, encodeStartPage } from "./shell/startPage";
 import "./setAsStartPage.css";
 
@@ -12,7 +13,8 @@ import "./setAsStartPage.css";
  * this page with the same filters the button reads `activeLabel` and is pressed (`aria-pressed`), and the action
  * becomes an undo: `save(null)` clears it. `save(value)` stores per user on the server; while it runs the button is
  * busy, when it throws `errorText` shows as an alert and `error` is emitted, after a save `saved` is emitted and
- * `savedText` / `clearedText` is announced in a polite live region. Texts come from the app's own i18n.
+ * `savedText` / `clearedText` is announced in a polite live region. `label` and
+ * `activeLabel` come from the app; the rest defaults to `provideUiText({ parts })`.
  */
 const props = withDefaults(
   defineProps<{
@@ -23,12 +25,13 @@ const props = withDefaults(
     query?: Record<string, unknown> | undefined;
     queryKeys?: readonly string[];
     save: (value: string | null) => void | Promise<void>;
-    savedText?: string;
-    clearedText?: string;
-    errorText?: string;
+    savedText?: string | undefined;
+    clearedText?: string | undefined;
+    errorText?: string | undefined;
   }>(),
-  { query: undefined, queryKeys: () => [], savedText: "Saved as your start page.", clearedText: "Start page cleared.", errorText: "Could not save the start page." },
+  { query: undefined, queryKeys: () => [], savedText: undefined, clearedText: undefined, errorText: undefined },
 );
+const text = usePartsText();
 const emit = defineEmits<{ saved: [value: string | null]; error: [error: unknown] }>();
 
 const mine = computed(() => encodeStartPage(props.page, props.query, props.queryKeys));
@@ -49,7 +52,7 @@ async function toggle(): Promise<void> {
   message.value = "";
   try {
     await props.save(next);
-    message.value = next === null ? props.clearedText : props.savedText;
+    message.value = next === null ? (props.clearedText ?? text.startCleared) : (props.savedText ?? text.startSaved);
     emit("saved", next);
   } catch (error) {
     failed.value = true;
@@ -66,6 +69,6 @@ async function toggle(): Promise<void> {
       {{ active ? activeLabel : label }}
     </button>
     <span class="ui-setstart__live" role="status">{{ message }}</span>
-    <span v-if="failed" class="ui-setstart__error" role="alert">{{ errorText }}</span>
+    <span v-if="failed" class="ui-setstart__error" role="alert">{{ errorText ?? text.startFailed }}</span>
   </span>
 </template>

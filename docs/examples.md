@@ -33,6 +33,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [browserStorage, readChoice, writeChoice](#browserstorage-readchoice-writechoice) | A remembered choice (page size, density) that survives private mode: localStorage with an in-memory fallback, a key prefix the app passes in, and a value checked against the allowed list. | `readChoice`, `writeChoice` |
 | [createBackendCall, useFileDrop, usePersistedRef, createTranslator](#createbackendcall-usefiledrop-usepersistedref-createtranslator) | Building blocks for an app that runs both in a desktop shell (Tauri) and in a browser: one typed backend call (shell invoke or HTTP POST, a BackendError with a kind), file drop and pick (browser files or shell paths, checked by the file rules), a remembered ref that drops bad stored values, and texts typed by the default locale with a parity check. | `createBackendCall`, `BackendError`, `useFileDrop`, `usePersistedRef`, `createTranslator` |
 | [UiUserMenu](#uiusermenu) | The account button of the app bar (or the menu foot): avatar or initials, an update dot, and a panel with the account, an access summary, theme, language, Help rows, build versions, the update prompt and Sign out. | `UiUserMenu` |
+| [provideUiText, UI_TEXT_UK](#provideuitext-ui_text_uk) | Every text of the kit through one call at the app's root, in the language of the moment; the whole Ukrainian set ships with it. | `provideUiText`, `UI_TEXT_UK` |
 | [uiShellConfigKey, useShellText](#uishellconfigkey-useshelltext) | Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults; a Ukrainian set ships opt-in. | `uiShellConfigKey`, `useShellText`, `DEFAULT_SHELL_TEXT`, `SHELL_TEXT_UK` |
 | [UiTextField, UiPasswordField](#uitextfield-uipasswordfield) | Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button. | `UiTextField`, `UiPasswordField` |
 | [UiCheckboxField](#uicheckboxfield) | A yes/no choice as a native checkbox or, with variant="switch", a switch: label, hint, errors and the same rules as the text fields; a boolean or a list model, and a mixed state for select all. | `UiCheckboxField` |
@@ -2385,6 +2386,43 @@ import { UiUserMenu } from "@evocaslab/ui";
 </template>
 ```
 
+## provideUiText, UI_TEXT_UK
+
+Every text of the kit through one call at the app's root, in the language of the moment; the whole Ukrainian set ships with it.
+
+Exports: `provideUiText`, `UI_TEXT_UK`, `DEFAULT_PARTS_TEXT`, `uiPartsConfigKey`
+
+Keyboard:
+
+- No interaction of its own.
+
+Accessibility:
+
+- The texts include the names only a screen reader says. Set `lang` on the page to the same language.
+
+`demo/examples/UiTextExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provideUiText, UI_TEXT_UK, UiChipFilter, UiListPager } from "@evocaslab/ui";
+import { ref } from "vue";
+
+// An app does this once, at its root: `provideUiText(UI_TEXT_UK, app)`. A getter follows the language as it changes.
+const ukrainian = ref(true);
+provideUiText(() => (ukrainian.value ? UI_TEXT_UK : {}));
+const page = ref(1);
+const size = ref(10);
+</script>
+
+<template>
+  <label><input v-model="ukrainian" type="checkbox" /> Українська</label>
+  <div :lang="ukrainian ? 'uk' : 'en'">
+    <UiChipFilter label="Vue" :groups="[{ id: 'web', label: 'Web' }]" :items="[{ id: 'vue', label: 'Vue', group: 'web' }]" />
+    <UiListPager v-model:page="page" v-model:size="size" :total="30" :sizes="[10, 25]" />
+  </div>
+</template>
+```
+
 ## uiShellConfigKey, useShellText
 
 Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults; a Ukrainian set ships opt-in.
@@ -3860,13 +3898,11 @@ function remove(id: string): void {
 
 ```vue
 <script setup lang="ts">
-import { provide } from "vue";
-
-import { UiCredentialList, uiShellConfigKey } from "@evocaslab/ui";
+import { provideUiText, UiCredentialList } from "@evocaslab/ui";
 import type { UiCredential } from "@evocaslab/ui";
 
 // The page has a second list, and two regions must not share a name.
-provide(uiShellConfigKey, { text: { credList: "Passkeys of the old account" } });
+provideUiText({ shell: { credList: "Passkeys of the old account" } });
 
 const keys: UiCredential[] = [{ id: "a", label: "Old laptop", created: "2026-10-01T10:00:00Z", lastUsed: null }];
 </script>
@@ -3883,13 +3919,11 @@ const keys: UiCredential[] = [{ id: "a", label: "Old laptop", created: "2026-10-
 
 ```vue
 <script setup lang="ts">
-import { provide } from "vue";
-
-import { UiCredentialList, uiShellConfigKey } from "@evocaslab/ui";
+import { provideUiText, UiCredentialList } from "@evocaslab/ui";
 import type { UiCredential } from "@evocaslab/ui";
 
 // Another list on the page: its region and buttons need their own names.
-provide(uiShellConfigKey, { text: { credList: "Passkeys being changed" } });
+provideUiText({ shell: { credList: "Passkeys being changed" } });
 
 const keys: UiCredential[] = [{ id: "b", label: "Work phone", created: "2026-10-01T10:00:00Z", lastUsed: null }];
 </script>
@@ -4130,13 +4164,13 @@ function generate(): void {
 
 ```vue
 <script setup lang="ts">
-import { provide, ref } from "vue";
+import { ref } from "vue";
 
-import { UiSecurityPanel, uiShellConfigKey } from "@evocaslab/ui";
+import { provideUiText, UiSecurityPanel } from "@evocaslab/ui";
 
 // The page has a second panel, and two regions must not share a name.
-provide(uiShellConfigKey, {
-  text: {
+provideUiText({
+  shell: {
     secPanel: "Security of the old account",
     credList: "Passkeys of the old account",
     secFactorsTitle: "Sign-in ways of the old account",
@@ -4164,13 +4198,11 @@ const reason = ref("The server did not answer.");
 
 ```vue
 <script setup lang="ts">
-import { provide } from "vue";
-
-import { UiSecurityPanel, uiShellConfigKey } from "@evocaslab/ui";
+import { provideUiText, UiSecurityPanel } from "@evocaslab/ui";
 
 // The page has other panels, and two regions must not share a name.
-provide(uiShellConfigKey, {
-  text: {
+provideUiText({
+  shell: {
     secPanel: "Security of the new account",
     secFactorsTitle: "Sign-in ways of the new account",
     secSessionsTitle: "Devices of the new account",
@@ -6598,9 +6630,9 @@ const list = useList(definition, { rows, total: ref(3), error: ref<unknown>(null
 
 ```vue
 <script setup lang="ts">
-import { provide, ref } from "vue";
+import { ref } from "vue";
 
-import { defineList, rowsLayout, tableLayout, uiListConfigKey, UiPageList, useClientList } from "@evocaslab/ui";
+import { defineList, provideUiText, rowsLayout, tableLayout, UiPageList, useClientList } from "@evocaslab/ui";
 
 interface Recipe {
   id: string;
@@ -6616,7 +6648,7 @@ const recipes = ref<Recipe[]>(titles.map((title, index) => ({ id: String(index +
 const said = ref("Open a recipe or pin it.");
 
 // Two lists on one page: name this one's search area, so a screen reader can tell them apart.
-provide(uiListConfigKey, { text: { groupFind: "Find a recipe" } });
+provideUiText({ list: { groupFind: "Find a recipe" } });
 
 // Rows are a title, a quiet second line for the other columns (none here) and quiet actions. A table list shows as these
 // rows on a phone by itself; `urlView.default` starts with them on a wide screen too.
@@ -6922,9 +6954,7 @@ const nextInKyiv = computed(() =>
 
 ```vue
 <script setup lang="ts">
-import { provide } from "vue";
-
-import { defineList, uiListConfigKey, UiListToolbar, UiListView, useClientList } from "@evocaslab/ui";
+import { defineList, provideUiText, UiListToolbar, UiListView, useClientList } from "@evocaslab/ui";
 
 interface Ticket {
   id: string;
@@ -6969,7 +6999,7 @@ const definition = defineList<Ticket>({
 });
 const list = useClientList(definition, tickets);
 // Two lists on one page: each toolbar's search landmark needs its own name (axe `landmark-unique`).
-provide(uiListConfigKey, { text: { groupFind: "Find tickets" } });
+provideUiText({ list: { groupFind: "Find tickets" } });
 const groups = [
   { key: "status", label: "Status", options: statuses },
   { key: "team", label: "Team", options: teams },
@@ -7977,12 +8007,10 @@ const shown = ref(3);
 
 ```vue
 <script setup lang="ts">
-import { provide } from "vue";
-
-import { UiListPager, UiLoadSection, uiShellConfigKey } from "@evocaslab/ui";
+import { provideUiText, UiListPager, UiLoadSection } from "@evocaslab/ui";
 
 // The page has a second pager, and two navigation landmarks must not share a name.
-provide(uiShellConfigKey, { text: { pagerNav: "Pages of the report" } });
+provideUiText({ shell: { pagerNav: "Pages of the report" } });
 </script>
 
 <template>

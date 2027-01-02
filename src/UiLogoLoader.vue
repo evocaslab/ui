@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 
+import { usePartsText } from "./partsText";
 import "./logoLoader.css";
 
 /**
@@ -10,7 +11,8 @@ import "./logoLoader.css";
  * may skip a live region inserted together with its text (a loader is usually mounted by a `v-if`); `size` is the logo
  * box in CSS length.
  */
-withDefaults(defineProps<{ label?: string; size?: string }>(), { label: "Loading", size: "4rem" });
+withDefaults(defineProps<{ label?: string | undefined; size?: string }>(), { label: undefined, size: "4rem" });
+const text = usePartsText();
 const filled = ref(false);
 onMounted(() => {
   filled.value = true;
@@ -21,6 +23,6 @@ onMounted(() => {
   <div class="ui-logo-loader" role="status" :style="{ '--ui-logo-size': size }">
     <span class="ui-logo-loader__ring" aria-hidden="true" />
     <span class="ui-logo-loader__logo" aria-hidden="true"><slot /></span>
-    <span class="ui-logo-loader__label">{{ filled ? label : "" }}</span>
+    <span class="ui-logo-loader__label">{{ filled ? (label ?? text.loading) : "" }}</span>
   </div>
 </template>

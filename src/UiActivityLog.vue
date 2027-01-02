@@ -8,6 +8,7 @@ import { activityText } from "./activity/activityLog";
 import type { ActivityEntry, ActivityLevel } from "./activity/activityLog";
 import { ICON_CHECK, ICON_ERROR, ICON_INFO, ICON_WARNING } from "./activity/icons";
 import { fmt } from "./lists/listText";
+import { usePartsText } from "./partsText";
 import { copyText } from "./shell/clipboard";
 
 /**
@@ -27,7 +28,8 @@ const emit = defineEmits<{ dismiss: [id: string]; dismissAll: []; clear: [] }>()
 
 type Filter = "all" | "error" | "warning" | "info";
 
-const text = computed<ActivityLogLabels>(() => ({ ...DEFAULT_ACTIVITY_LABELS, ...props.labels }));
+const parts = usePartsText();
+const text = computed<ActivityLogLabels>(() => ({ ...DEFAULT_ACTIVITY_LABELS, ...parts.activity, ...props.labels }));
 const filter = ref<Filter>("all");
 const groupName = `ui-activity-filter-${useId()}`;
 

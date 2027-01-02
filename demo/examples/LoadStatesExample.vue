@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { provide } from "vue";
-
-import { UiListPager, UiLoadSection, uiShellConfigKey } from "@evocaslab/ui";
+import { provideUiText, UiListPager, UiLoadSection } from "@evocaslab/ui";
 
 // The page has a second pager, and two navigation landmarks must not share a name.
-provide(uiShellConfigKey, { text: { pagerNav: "Pages of the report" } });
+provideUiText({ shell: { pagerNav: "Pages of the report" } });
 </script>
 
 <template>

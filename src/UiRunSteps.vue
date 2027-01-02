@@ -4,6 +4,7 @@ import { computed, nextTick, ref, useId, watch } from "vue";
 import "./runSteps.css";
 import { ICON_CHECK, ICON_ERROR } from "./activity/icons";
 import { UI_ICONS } from "./icons";
+import { usePartsText } from "./partsText";
 import { fmt } from "./lists/listText";
 import { DEFAULT_RUN_STEPS_LABELS, stepDuration, stepTime } from "./runSteps";
 import type { RunStep, RunStepState, RunStepsLabels } from "./runSteps";
@@ -36,7 +37,8 @@ const ICONS: Record<RunStepState, string> = {
 // The state comes from an API: anything unrecognised is unknown.
 const stateOf = (step: RunStep): RunStepState => (step.state !== undefined && Object.hasOwn(ICONS, step.state) ? step.state : "unknown");
 
-const text = computed<RunStepsLabels>(() => ({ ...DEFAULT_RUN_STEPS_LABELS, ...props.labels }));
+const parts = usePartsText();
+const text = computed<RunStepsLabels>(() => ({ ...DEFAULT_RUN_STEPS_LABELS, ...parts.runSteps, ...props.labels }));
 // `formatTime` runs inside the computed rows, so a reactive preference it reads redraws them.
 function shownTime(value: RunStep["time"]): { iso: string; text: string } | undefined {
   const time = stepTime(value, props.locale);
