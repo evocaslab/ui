@@ -76,61 +76,6 @@ Accessibility:
 - A collapsed region is inert, so its fields are out of the tab order but keep typed values (unless lazy).
 - The trigger is at least 44 px high; the height transition is off under prefers-reduced-motion.
 
-## UiSplit, useRoom
-
-Two panes side by side only when both fit their own box, with a size people drag and keep; from @evocaslab/ui/layouts.
-
-### UiSplit
-
-Two panes, `main` and `side`, side by side only when both minimums fit the component's own box; otherwise one of them shows (`show`), and the other stays mounted, so it keeps its state. A separator between them is dragged, or focused and moved with the arrow keys (Shift: bigger steps), Home and End (the limits) and Delete (the default size). The size is the main pane's share of the room; with `persistKey` it is kept as `ui.split.<key>.v1` in `storage` (default: the browser's). When a narrower box hides the pane that had focus, focus moves to the first heading of the pane that stays. `persistKey` and `storage` are read once at setup. Both slots get `{ split }`, and `split` is emitted when it changes. Texts: `splitResize`, `splitResizeHint` from `uiShellConfigKey`.
-
-Usage: `<UiSplit>` (demo page: [UiSplit, useRoom](examples.md#uisplit-useroom)).
-
-**Why**
-
-A list beside its item or its map needs two panes that appear only when both fit their own box, keep the size a person chose and stay usable by keyboard; width rules that read the window get this wrong inside a narrow pane.
-
-Use it for a main part with a companion: a list beside its item, a list beside a map or a chart. Do not use it for a
-dashboard grid or for columns of one form, which wrap by themselves.
-
-The app decides which pane shows when there is room for one, with `show`; the component never navigates.
-
-Requirements (each proved by a test):
-
-- R1: Both panes show only when both minimums and the separator fit the component's own box (`tests/split.test.ts`)
-- R2: The separator is one Tab stop with a value, moved by pointer and by arrows, Home, End and Delete (`tests/split.test.ts`)
-- R3: The size survives a reload under the persist key (`e2e/full-pages.spec.ts`)
-- R4: A pane that is not shown stays mounted, and focus that was in it moves to the shown pane (`tests/split.test.ts`)
-
-Accessibility: WAI-ARIA window splitter (a focusable separator with a value); keyboard: Tab reaches the separator; Left and Right move it (Shift, bigger steps), Home and End go to the limits, Delete resets.
-
-Rejected alternatives:
-
-- CSS container queries alone: a consumer changes its markup with the room, not only its style
-- removing the hidden pane: its typed values and scroll position would be lost
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `main-min` | `number` | `360` |  |
-| `side-min` | `number` | `400` |  |
-| `show` | `"main" \| "side"` | `"main"` |  |
-| `persist-key` | `string \| undefined` |  |  |
-| `storage` | `(Pick<Storage, "getItem" \| "setItem"> & Partial<Pick<Storage, "removeItem">>) \| undefined` |  |  |
-
-Events: `split`
-
-Slots: `main`, `side`
-
-Keyboard:
-
-- The separator is one Tab stop, present only when both panes show.
-- Left and Right move it (Shift: bigger steps), Home and End go to the limits, Delete goes back to the default size.
-
-Accessibility:
-
-- The separator is a focusable separator with its value in percent of the main pane, and names that pane (aria-controls).
-- A pane that is not shown is hidden from everyone but stays mounted; focus that was in it moves to the shown pane's heading.
-
 ## UiAccordion
 
 An exclusive group of collapsibles: opening one closes the others; v-model is the open name.
@@ -223,6 +168,61 @@ Keyboard:
 Accessibility:
 
 - The group has no role or name of its own; each section keeps its own button/region pair.
+
+## UiSplit, useRoom
+
+Two panes side by side only when both fit their own box, with a size people drag and keep; from @evocaslab/ui/layouts.
+
+### UiSplit
+
+Two panes, `main` and `side`, side by side only when both minimums fit the component's own box; otherwise one of them shows (`show`), and the other stays mounted, so it keeps its state. A separator between them is dragged, or focused and moved with the arrow keys (Shift: bigger steps), Home and End (the limits) and Delete (the default size). The size is the main pane's share of the room; with `persistKey` it is kept as `ui.split.<key>.v1` in `storage` (default: the browser's). When a narrower box hides the pane that had focus, focus moves to the first heading of the pane that stays. `persistKey` and `storage` are read once at setup. Both slots get `{ split }`, and `split` is emitted when it changes. Texts: `splitResize`, `splitResizeHint` from `uiShellConfigKey`.
+
+Usage: `<UiSplit>` (demo page: [UiSplit, useRoom](examples.md#uisplit-useroom)).
+
+**Why**
+
+A list beside its item or its map needs two panes that appear only when both fit their own box, keep the size a person chose and stay usable by keyboard; width rules that read the window get this wrong inside a narrow pane.
+
+Use it for a main part with a companion: a list beside its item, a list beside a map or a chart. Do not use it for a
+dashboard grid or for columns of one form, which wrap by themselves.
+
+The app decides which pane shows when there is room for one, with `show`; the component never navigates.
+
+Requirements (each proved by a test):
+
+- R1: Both panes show only when both minimums and the separator fit the component's own box (`tests/split.test.ts`)
+- R2: The separator is one Tab stop with a value, moved by pointer and by arrows, Home, End and Delete (`tests/split.test.ts`)
+- R3: The size survives a reload under the persist key (`e2e/full-pages.spec.ts`)
+- R4: A pane that is not shown stays mounted, and focus that was in it moves to the shown pane (`tests/split.test.ts`)
+
+Accessibility: WAI-ARIA window splitter (a focusable separator with a value); keyboard: Tab reaches the separator; Left and Right move it (Shift, bigger steps), Home and End go to the limits, Delete resets.
+
+Rejected alternatives:
+
+- CSS container queries alone: a consumer changes its markup with the room, not only its style
+- removing the hidden pane: its typed values and scroll position would be lost
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `main-min` | `number` | `360` |  |
+| `side-min` | `number` | `400` |  |
+| `show` | `"main" \| "side"` | `"main"` |  |
+| `persist-key` | `string \| undefined` |  |  |
+| `storage` | `(Pick<Storage, "getItem" \| "setItem"> & Partial<Pick<Storage, "removeItem">>) \| undefined` |  |  |
+
+Events: `split`
+
+Slots: `main`, `side`
+
+Keyboard:
+
+- The separator is one Tab stop, present only when both panes show.
+- Left and Right move it (Shift: bigger steps), Home and End go to the limits, Delete goes back to the default size.
+
+Accessibility:
+
+- The separator is a focusable separator with its value in percent of the main pane, and names that pane (aria-controls).
+- A pane that is not shown is hidden from everyone but stays mounted; focus that was in it moves to the shown pane's heading.
 
 ## UiSlideDeck
 
