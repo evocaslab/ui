@@ -102,7 +102,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection) | Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport. | `UiDataTable`, `UiColumnsMenu`, `UiLayoutToggle`, `UiSortChips`, `UiRowActions`, `UiLazySection` |
 | [UiAuditLog, useAuditLog](#uiauditlog-useauditlog) | The activity log every app shares, fed by a small cursor-based adapter: time in a given zone, who, action and item (a link when the app has a page for it), details on demand, facet filters with counts and a time range, and Load older entries. | `UiAuditLog`, `useAuditLog` |
 | [UiDashboard](#uidashboard) | A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note. | `UiDashboard` |
-| [UiStatCard, UiSummaryChips, UiBusyOverlay](#uistatcard-uisummarychips-uibusyoverlay) | A figure with its label, counts that also filter, and a cover for a region that is working. | `UiStatCard`, `UiSummaryChips`, `UiBusyOverlay` |
+| [UiStatCard, UiSummaryChips, UiBusyOverlay](#uistatcard-uisummarychips-uibusyoverlay) | A figure with its label, counts that also filter, and a cover for a region that is working. | `UiStatCard`, `UiSummaryChips`, `UiBusyOverlay`, `UiSparkline` |
 | [UiChart, renderChart](#uichart-renderchart) | Small accessible charts (bar, grouped bar, stacked bar, stacked area, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom. | `UiChart` |
 | [UiChartFrame](#uichartframe) | The frame around any chart: a title row with Fit to screen and Reset zoom, and a plot box whose width and height go to the slot; fit to screen sizes the plot to the window. | `UiChartFrame` |
 | [UiDiagram](#uidiagram) | An Atlas drawing made interactive: hover or pin a box to light its path, walk it with the arrow keys, step through the flow, zoom, pan and fit. The framework-free twin is <ui-diagram>. | `UiDiagram` |
@@ -8070,7 +8070,7 @@ const mine = ref(false);
 
 A figure with its label, counts that also filter, and a cover for a region that is working.
 
-Exports: `UiStatCard`, `UiSummaryChips`, `UiBusyOverlay`
+Exports: `UiStatCard`, `UiSummaryChips`, `UiBusyOverlay`, `UiSparkline`
 
 Keyboard:
 
@@ -8090,12 +8090,20 @@ Accessibility:
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { UiBusyOverlay, UiStatCard, UiSummaryChips } from "@evocaslab/ui";
+import { UiBusyOverlay, UiSparkline, UiStatCard, UiSummaryChips } from "@evocaslab/ui";
 
 import { demoData } from "../data";
 
 const filter = ref<string | undefined>("failed");
 const busy = ref(false);
+// Orders per day; Wednesday has no data, which is a gap and not a zero.
+const trend = [
+  { label: "Monday", value: 8 },
+  { label: "Tuesday", value: 11 },
+  { label: "Wednesday", value: null },
+  { label: "Thursday", value: 9 },
+  { label: "Friday", value: 14 },
+];
 // Failed 3, Waiting 7, Done 120 from the demo's data.
 const items = demoData.stats;
 function save(): void {
@@ -8111,6 +8119,9 @@ function save(): void {
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem">
       <UiStatCard label="Open orders" :value="12" note="since Monday" />
       <UiStatCard label="Revenue" value="4 210 €" />
+      <UiStatCard label="Orders this week" :value="42">
+        <template #caption><UiSparkline label="Orders per day, this week" :points="trend" /></template>
+      </UiStatCard>
     </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem">
       <UiStatCard variant="header" label="Open orders" :value="12" note="since Monday">
