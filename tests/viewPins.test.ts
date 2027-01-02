@@ -111,8 +111,11 @@ describe("view pins", () => {
     const { wrapper, list } = await setup(UiSavedViewsMenu, pins);
     list.setFilter("status", ["open"]);
     await flushPromises();
+    await wrapper.get("[data-save-open]").trigger("click");
     await wrapper.get("form input").setValue("  Open work ");
-    await wrapper.get("[data-save-pin]").trigger("click");
+    await wrapper.get("[data-save-pin]").setValue(true);
+    expect(wrapper.get("form button[type=submit]").text()).toBe("Save view and pin");
+    await wrapper.get("form").trigger("submit");
     await flushPromises();
     expect(list.views.query("Open work")?.filters.status).toEqual(["open"]);
     expect(pins.pins.value.map((pin) => pin.location)).toEqual(["view:test.pins/Open%20work"]);
@@ -122,6 +125,7 @@ describe("view pins", () => {
     const pins = usePins(memoryStore(["reports"]), { max: 1 });
     const { wrapper, list } = await setup(UiSavedViewsMenu, pins);
     list.views.save("Open", list.query);
+    await wrapper.get("[data-save-open]").trigger("click");
     await wrapper.get("form input").setValue("Next");
     await flushPromises();
     const button = wrapper.get("[data-view-pin] button");
@@ -135,6 +139,7 @@ describe("view pins", () => {
     const plain = await setup(UiSavedViewsMenu);
     plain.list.views.save("Open", plain.list.query);
     await flushPromises();
+    await plain.wrapper.get("[data-save-open]").trigger("click");
     expect(plain.wrapper.find("[data-view-pin]").exists()).toBe(false);
     expect(plain.wrapper.find("[data-save-pin]").exists()).toBe(false);
     cleanup();

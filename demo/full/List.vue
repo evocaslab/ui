@@ -1,7 +1,22 @@
 <script setup lang="ts">
-// A whole list page as an app would have it: shell, search and filters, cards on a phone, tab bar. Invented data.
+// A whole list page as an app would have it: shell, search and filters, saved views and pins, cards on a phone, tab bar.
+// It has no CSS of its own (docs/guides/list-screen.md; tests/listScreenExample.test.ts). Invented data.
 import { useRoute } from "vue-router";
-import { defineList, defineNav, navTabs, UiAppShell, UiBrand, UiNav, UiPageList, UiTabBar, useClientList } from "@evocaslab/ui";
+import {
+  defineList,
+  defineNav,
+  navTabs,
+  UiAppShell,
+  UiBrand,
+  UiNav,
+  UiPageList,
+  UiTabBar,
+  UiToastHost,
+  useClientList,
+  usePinnedPages,
+  usePins,
+  useToasts,
+} from "@evocaslab/ui";
 
 interface Order {
   id: string;
@@ -20,6 +35,7 @@ const orders: Order[] = Array.from({ length: 24 }, (_, at) => ({
   status: statuses[at % statuses.length] ?? "",
 }));
 
+const say = (message: string) => useToasts().push({ kind: "info", message });
 const list = useClientList(
   defineList<Order>({
     id: "demo.full.list",
@@ -31,6 +47,7 @@ const list = useClientList(
       { key: "status", label: "Status", sortable: true },
     ],
     filters: [{ key: "status", label: "Status", kind: "multi", options: statuses.map((value) => ({ value, label: value })) }],
+    rowActions: [{ key: "send", label: "Send", run: (order) => say(`${order.title} sent`) }],
   }),
   orders,
 );
@@ -49,10 +66,12 @@ const groups = defineNav([
 const tabs = navTabs(groups);
 const icons: Record<string, string> = { orders: "mdi-package-variant", components: "mdi-view-grid-outline", start: "mdi-book-open-outline" };
 const route = useRoute();
+const pins = usePins(undefined, { max: 8 });
+const pinned = usePinnedPages({ pins, nav: groups, lists: [{ id: "demo.full.list", to: "/full/list" }] });
 </script>
 
 <template>
-  <UiAppShell title="Orders" :path="route.path" persist-key="demo.full">
+  <UiAppShell title="Orders" :path="route.path" :pinned="pinned" persist-key="demo.full">
     <template #brand="{ variant }">
       <UiBrand name="Demo shop" :collapsed="variant === 'mark'">
         <template #logo><v-icon icon="mdi-storefront-outline" /></template>
@@ -77,6 +96,7 @@ const route = useRoute();
         </template>
       </UiTabBar>
     </template>
-    <div class="pa-4"><UiPageList title="Orders" subtitle="Invented orders of a demo shop." :list="list" /></div>
+    <UiPageList title="Orders" subtitle="Invented orders of a demo shop." :action="{ label: 'Add an order', icon: 'add' }" :list="list" :pins="pins" pin="orders" compact @action="say('Here your app opens its form')" />
+    <UiToastHost />
   </UiAppShell>
 </template>

@@ -24,6 +24,8 @@ export const LIST_TEXT_RU: ListText = {
   removeView: "Удалить вид {n}",
   saveFilter: "Сохранить текущие фильтры",
   savedFilter: "Сохранённый фильтр: {n}",
+  saveFiltersOnly: "Только поиск и фильтры",
+  savePinned: "Закрепить этот вид",
   density: "Плотность",
   comfortable: "Удобная",
   compact: "Компактная",

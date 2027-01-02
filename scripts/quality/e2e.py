@@ -90,6 +90,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
             "pager-gap",
             "pinned-list",
             "saved-view-auto-refresh",
+            "saved-views-menu",
             "a11y-keys-data",
         ),
     ),

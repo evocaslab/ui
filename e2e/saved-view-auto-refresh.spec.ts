@@ -30,6 +30,7 @@ test("a saved view stores the interval, a change marks it modified, applying it 
   const select = page.getByLabel("Auto-refresh");
   await select.selectOption("60");
   await page.locator("summary", { hasText: "Saved views" }).click();
+  await page.getByRole("button", { name: "Save current view" }).click();
   await page.getByLabel("View name").fill("Calm");
   await page.getByRole("button", { name: "Save current view" }).click();
   await select.selectOption("600");

@@ -43,6 +43,7 @@ inert collapsed region, heading structure, reveal without auto-close, persistenc
 
 ## Other guides
 
+- A whole list screen with no CSS of your own, and what an app sets: [guides/list-screen.md](guides/list-screen.md).
 - Saved views on a list page and pinned pages in the menu, with the server store contract:
   [guides/pins-and-views.md](guides/pins-and-views.md).
 - Forms that validate with `rules` arrays and `v-form`: [form-rules.md](form-rules.md).
