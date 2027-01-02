@@ -11,6 +11,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiListDetail`: opening the item that is already open (Enter on the row the pane follows) now moves focus to its
   heading, and so does switching items after a direct link.
 - `UiDiagram`: a picture the app replaces after mounting is taken up again instead of throwing.
+- `UiCommandPalette`: on a phone (480 px and below) an option is compact again; its label no longer takes 8rem of
+  height. An app's own `.ui-palette__label` override for this can be removed.
 
 ### Added
 
