@@ -6,6 +6,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Changed
+
+- `UiListView`: a table's row controls (checkboxes, details buttons, row links, edit buttons and actions menus) now
+  share one roving Tab stop per table instead of one or two stops per row. Left and Right move between row controls,
+  Home and End jump to the first and last of the rows drawn, Tab leaves the table directly for the paging controls, and
+  `j`/`k`/`x`/`Enter` work as before.
+
 ## [0.91.0] - 2027-01-02
 
 ### Added

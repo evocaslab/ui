@@ -185,10 +185,8 @@ test.describe("keyboard walk", () => {
         if (!info.marked || !info.sized) unmarked.push(info.key);
       }
       expect.soft(unmarked, `${entry.slug}: focus indicator visible`).toEqual([]);
-      // list-table holds hundreds of row buttons: the walk stops at MAX_TABS, so the tail is not "unreachable".
-      const longPage = entry.slug === "list-table";
       expect.soft(
-        longPage ? [] : expected.filter((key) => !reached.has(key)),
+        expected.filter((key) => !reached.has(key)),
         `${entry.slug}: controls Tab never reached`,
       ).toEqual([]);
     });
