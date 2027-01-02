@@ -67,12 +67,15 @@ const record = defineRecord({
   },
 });
 
+/** What the server counted itself; any numbers will do. */
+const counts = { facets: { status: { open: 4, done: 3 } }, quickCounts: { late: 2 } };
+
 type Answer = ReturnType<typeof createServer>["answer"];
 const sources: Record<"offset" | "cursor", (answer: Answer) => ServerListSource<Item>> = {
   offset: (answer) => ({
     fetch: async (request, { signal }) => {
       const found = await answer(request, signal);
-      return { rows: found.slice(request.offset, request.offset + request.limit), total: found.length };
+      return { ...counts, rows: found.slice(request.offset, request.offset + request.limit), total: found.length };
     },
   }),
   cursor: (answer) => ({
@@ -81,7 +84,7 @@ const sources: Record<"offset" | "cursor", (answer: Answer) => ServerListSource<
       const found = await answer(request, signal);
       const from = Number(request.cursor ?? "0");
       const end = from + request.limit;
-      return { rows: found.slice(from, end), next: end < found.length ? String(end) : null };
+      return { ...counts, rows: found.slice(from, end), next: end < found.length ? String(end) : null };
     },
   }),
 };
@@ -107,6 +110,7 @@ async function open(kind: "offset" | "cursor", path = "/") {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   localStorage.clear();
 });
 
@@ -119,6 +123,13 @@ describe.each(["offset", "cursor"] as const)("serverList with a source by %s", (
     expect(list.status.value).toBe("ready");
     expect(server.asked).toHaveLength(1);
     expect(server.asked[0]).toMatchObject({ q: "", filters: {}, exclude: {}, ranges: {}, sort: [], limit: 3 });
+  });
+
+  it("shows the counts the server answers with", async () => {
+    const { list } = await open(kind);
+    await flushPromises();
+    expect(list.facets.value).toEqual(counts.facets);
+    expect(list.quickCounts.value).toEqual(counts.quickCounts);
   });
 
   it("asks for what the address says", async () => {
@@ -257,6 +268,21 @@ describe("serverList, pages", () => {
     await flushPromises();
     expect(server.asked.at(-1)).toMatchObject({ offset: 6, limit: 3 });
     expect(ids()).toBe("7");
+  });
+
+  it("by offset: an export asks for every page of the query and leaves the rows shown alone", async () => {
+    URL.createObjectURL = vi.fn(() => "blob:x");
+    URL.revokeObjectURL = vi.fn();
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    const { server, list, ids } = await open("offset", "/?f.status=open");
+    await flushPromises();
+    await list.exports?.start();
+    expect(list.exports?.run.value).toEqual({ kind: "downloaded", rows: 4 });
+    expect(server.asked.slice(1).map(({ offset, limit, filters }) => ({ offset, limit, filters }))).toEqual([
+      { offset: 0, limit: 3, filters: { status: ["open"] } },
+      { offset: 3, limit: 3, filters: { status: ["open"] } },
+    ]);
+    expect(ids()).toBe("1 3 5");
   });
 
   it("by cursor: Load more asks only for the next page and puts it under the rows", async () => {
