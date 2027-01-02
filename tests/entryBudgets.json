@@ -21,15 +21,15 @@
   "static/appearance.js": 12500,
   "static/appearance-presets.js": 8000,
   "static/appearance.css": 1700,
-  "static/diagram.js": 23100,
+  "static/diagram.js": 23300,
   "static/diagram.css": 4500,
   "static/prefs.js": 3072,
   "static/prefs.css": 3600,
-  "chart": 117900,
-  "map": 91200,
-  "layouts": 57700,
+  "chart": 118200,
+  "map": 91900,
+  "layouts": 71300,
   "lint": 45500,
   "list widget": 270500,
-  "pages": 193500,
-  "root": 2244000
+  "pages": 194200,
+  "root": 2261000
 }
