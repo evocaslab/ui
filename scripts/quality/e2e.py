@@ -67,7 +67,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
         ("static-layer", "static-parts", "static-pages", "static-prefs"),
     ),
     (r"^src/(diagram/|UiDiagram)|^src/static/diagram|^demo/static-diagram|^demo/data/diagram-", ("static-diagram",)),
-    (r"^src/(chart/|UiChart)", ("chart",)),
+    (r"^src/(chart/|UiChart|static/chart)", ("chart", "chart-hover")),
     (
         r"^src/testing/plainElements|^src/static/(tokens|parts|pages|site)\.css$|^demo/static-(home|reading)",
         ("plain-elements",),

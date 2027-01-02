@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { POINT_BUDGET, renderChart, type ChartOptions, type ChartRow, type ChartSpec } from "../src/chart/core";
+import { placeTip, POINT_BUDGET, renderChart,type ChartOptions, type ChartRow, type ChartSpec } from "../src/chart/core";
 
 const dir = resolve(process.cwd(), "src/chart/fixtures");
 interface Fixture {
@@ -66,6 +66,39 @@ describe("fixtures", () => {
     expect(svg).toContain("<desc");
     expect(svg).toContain("Recall (%)");
     expect(svg).toContain("var(--ui-chart-1, #0072b2)");
+  });
+
+  it("an interactive svg has no native tooltip and keeps the name and the words of the bands", () => {
+    const bars: ChartSpec = { kind: "bar", title: "Commits", summary: "Weekly.", x: { field: "k", label: "K" }, y: { field: "v", label: "V" } };
+    const { svg } = renderChart(bars, [{ k: "a", v: 1 }, { k: "b", v: null }], { interactive: true });
+    expect(svg).not.toContain("<title");
+    expect(svg).not.toContain("<desc");
+    expect(svg).toContain('aria-label="Commits Weekly."');
+    expect(svg).toContain('data-word="no data" pointer-events="all"/>');
+  });
+});
+
+describe("placeTip", () => {
+  const tip = { width: 100, height: 30 };
+  const plot = { width: 300, height: 200 };
+
+  it("puts the box above the point, on the side with more room", () => {
+    expect(placeTip({ px: 50, py: 100 }, tip, plot)).toEqual({ left: 62, top: 62 });
+    expect(placeTip({ px: 290, py: 100 }, tip, plot)).toEqual({ left: 178, top: 62 });
+  });
+
+  it("moves it down beside the point under the top edge", () => {
+    expect(placeTip({ px: 290, py: 10 }, tip, plot)).toEqual({ left: 178, top: 0 });
+  });
+
+  it("takes the other side when the first has no room", () => {
+    expect(placeTip({ px: 100, py: 100 }, { width: 180, height: 30 }, plot)).toEqual({ left: 112, top: 62 });
+  });
+
+  it("with no room beside, centres it above the point, or below it at the top edge", () => {
+    const wide = { width: 280, height: 30 };
+    expect(placeTip({ px: 150, py: 100 }, wide, plot)).toEqual({ left: 10, top: 62 });
+    expect(placeTip({ px: 150, py: 10 }, wide, plot)).toEqual({ left: 10, top: 22 });
   });
 });
 

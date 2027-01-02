@@ -61,6 +61,11 @@ export interface ChartOptions {
   colours?: "style" | "class";
   /** The words for a missing value and an unfinished x; default "no data" and "not finished". */
   words?: { noData?: string; unfinished?: string };
+  /**
+   * For a chart with its own hover box (`UiChart`, `<ui-chart>`): no `<title>`, which the browser shows as a second
+   * tooltip. The chart is named by `aria-label`, and a shaded band carries its word in `data-word`.
+   */
+  interactive?: boolean;
 }
 
 /** A mark the keyboard can focus: its pixel position in the SVG and the text a screen reader or tooltip shows. */
@@ -365,6 +370,7 @@ interface Model extends Collected {
   visible: Datum[];
   /** Colour marks by class (`colours: "class"`) instead of an inline style. */
   classes: boolean;
+  interactive: boolean;
 }
 
 /** The smallest step between two x values: the room one bar, or one group, has on a number or time axis. */
@@ -435,7 +441,7 @@ function buildModel(spec: ChartSpec, rows: readonly ChartRow[], options: ChartOp
   if (fromZero && spec.y.max === undefined) yHi = Math.max(yHi, 0);
   const yScale = niceScale(yLo, yHi, { lo: spec.y.min !== undefined, hi: spec.y.max !== undefined });
   const words = { noData: options.words?.noData ?? "no data", unfinished: options.words?.unfinished ?? "not finished" };
-  return { ...collected, spec, xType, categorical: xType === "category", isBar, isStack, broken, words, hidden, xDomain: domain, xScale: scale, yScale, visible, classes: options.colours === "class" };
+  return { ...collected, spec, xType, categorical: xType === "category", isBar, isStack, broken, words, hidden, xDomain: domain, xScale: scale, yScale, visible, classes: options.colours === "class", interactive: options.interactive === true };
 }
 
 interface Layout {
@@ -666,7 +672,7 @@ function column(m: Model, l: Layout, { x, kind }: { x: number; kind: "missing" |
   const half = labelWidth(word) / 2;
   const centre = Math.min(Math.max(l.px(x), half), l.width - half);
   const fill = kind === "unfinished" ? ' fill="currentColor" fill-opacity="0.08"' : ' fill="none"';
-  const rect = `<rect class="ui-chart-${kind}" x="${r2(l.px(x) - width / 2)}" y="${r2(l.top)}" width="${r2(width)}" height="${r2(l.plotH)}"${fill} stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="3 3"><title>${esc(word)}</title></rect>`;
+  const rect = `<rect class="ui-chart-${kind}" x="${r2(l.px(x) - width / 2)}" y="${r2(l.top)}" width="${r2(width)}" height="${r2(l.plotH)}"${fill} stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="3 3"${m.interactive ? ` data-word="${esc(word)}" pointer-events="all"/>` : `><title>${esc(word)}</title></rect>`}`;
   return kind === "unfinished" ? `${rect}<text x="${r2(centre)}" y="${r2(l.top - 2)}" text-anchor="middle" fill="currentColor">${esc(word)}</text>` : rect;
 }
 
@@ -768,23 +774,45 @@ function buildTable(m: Model, rows: readonly ChartRow[]): string {
   return `<table class="ui-chart-table">\n<caption>${esc(spec.title)}</caption>\n<thead><tr>${head}</tr></thead>\n<tbody>\n${body}\n</tbody>\n</table>`;
 }
 
-function svgOpen(spec: ChartSpec, l: Layout): string[] {
+function svgOpen(spec: ChartSpec, l: Layout, interactive: boolean): string[] {
   const titleId = `${l.prefix}-title`;
   const descId = `${l.prefix}-desc`;
-  const hasDesc = spec.summary !== undefined && spec.summary !== "";
+  const summary = spec.summary ?? "";
+  const hasDesc = summary !== "";
+  const name = interactive
+    ? `aria-label="${esc(hasDesc ? `${spec.title} ${summary}` : spec.title)}"`
+    : `aria-labelledby="${titleId}${hasDesc ? ` ${descId}` : ""}"`;
   const out = [
-    `<svg xmlns="http://www.w3.org/2000/svg" class="ui-chart-svg" viewBox="0 0 ${String(l.width)} ${String(l.height)}" width="${String(l.width)}" height="${String(l.height)}" role="img" font-size="${String(FONT_PX)}" font-family="inherit" aria-labelledby="${titleId}${hasDesc ? ` ${descId}` : ""}">`,
-    `<title id="${titleId}">${esc(spec.title)}</title>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" class="ui-chart-svg" viewBox="0 0 ${String(l.width)} ${String(l.height)}" width="${String(l.width)}" height="${String(l.height)}" role="img" font-size="${String(FONT_PX)}" font-family="inherit" ${name}>`,
   ];
-  if (hasDesc) out.push(`<desc id="${descId}">${esc(spec.summary ?? "")}</desc>`);
+  if (interactive) return out;
+  out.push(`<title id="${titleId}">${esc(spec.title)}</title>`);
+  if (hasDesc) out.push(`<desc id="${descId}">${esc(summary)}</desc>`);
   return out;
+}
+
+/**
+ * Where the hover box of a point goes, px inside the plot: beside the point and above it, moved down at the top edge.
+ * With no room on either side it is centred, above the point or else below it. It never passes an edge of the plot.
+ */
+export function placeTip(at: Pick<ChartPoint, "px" | "py">, tip: { width: number; height: number }, plot: { width: number; height: number }): { left: number; top: number } {
+  const clamp = (v: number, max: number): number => Math.max(Math.min(v, max), 0);
+  const before = at.px - 12 - tip.width;
+  const after = at.px + 12;
+  const above = at.py - 8 - tip.height;
+  const fitsAfter = after + tip.width <= plot.width;
+  if (before >= 0 || fitsAfter) {
+    const left = before >= 0 && (at.px > plot.width / 2 || !fitsAfter) ? before : after;
+    return { left, top: clamp(above, plot.height - tip.height) };
+  }
+  return { left: clamp(at.px - tip.width / 2, plot.width - tip.width), top: above >= 0 ? above : clamp(at.py + 12, plot.height - tip.height) };
 }
 
 /** Draw a chart: the SVG, the data table, the focusable points and the legend, plus warnings over the point budget. */
 export function renderChart(spec: ChartSpec, rows: readonly ChartRow[], options: ChartOptions = {}): ChartResult {
   const m = buildModel(spec, rows, options);
   const l = buildLayout(m, options);
-  const out = svgOpen(spec, l);
+  const out = svgOpen(spec, l, m.interactive);
   if (!m.categorical) out.push(`<clipPath id="${l.prefix}-clip"><rect x="${r2(l.left)}" y="${r2(l.top)}" width="${r2(l.plotW)}" height="${r2(l.plotH)}"/></clipPath>`);
   out.push(...drawLegend(m, l), ...drawAxes(m, l));
   let draw = m.isBar ? drawBars : drawPoints;

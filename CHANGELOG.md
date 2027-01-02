@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiChart` and `<ui-chart>`: the hover box is whole on every point. It keeps its natural width near the right edge and
+  stays inside the plot under a tall bar, and the browser's own tooltip no longer covers it (the chart keeps its name
+  in `aria-label`; a shaded band's word shows in the same box). `renderChart` takes `interactive: true` for a chart that
+  draws its own box; the default SVG is unchanged. `chart/core` also exports `placeTip`.
 - A diagram's step-through starts at the boxes marked `atlas-initial` only, not also at the boxes no line points to, in
   `UiDiagram` and the static `<ui-diagram>`.
 
