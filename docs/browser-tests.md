@@ -15,6 +15,9 @@ Binding rules for agents, part of [AGENTS.md](../AGENTS.md) "Dev flow".
   (`tests/playwrightImage.test.ts` checks them). Where the machine refuses a local browser run, take them from CI, which
   runs the same image: `gh run download <run id>` and copy each `*-actual.png` of the failed `visual` tests to
   `e2e/visual.spec.ts-snapshots/<name>-linux.png`, after looking at it.
+- `page.goto` to the address already open, when it differs from nothing but the same `#` part, does not reload the page:
+  a spec that loops over widths or themes leaves its state (edit mode, an open menu) behind for the next round. Put the
+  state back at the end of each round, or call `page.reload()`.
 - A new demo page or guide commits its light, dark and uk baselines with it: `tests/visualBaselines.test.ts` (no
   browser, runs on every pull request) fails without them.
 - The full suite does not block a landing; it blocks the release. The release accepts a `just q-e2e-full` record of the

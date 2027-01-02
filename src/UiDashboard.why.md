@@ -18,6 +18,9 @@ requirements:
   - id: R4
     text: With useDashboard a person edits, saves, reopens and resets without dragging, and unknown saved data is kept.
     test: tests/dashboardEdit.test.ts
+  - id: R5
+    text: Saved dashboards use the saved views' store and menu, and an unknown saved widget does not break the page.
+    test: tests/dashboardEdit.test.ts
 a11y:
   pattern: A labelled list of widgets; notes are status regions; while editing, buttons and radio groups, widget bodies inert
   keyboard: Tab through the buttons and the widgets' controls in the order shown; arrows in a size radio group

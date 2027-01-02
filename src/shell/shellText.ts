@@ -182,6 +182,21 @@ export interface ShellText {
   dashboardAdded: string;
   dashboardNewer: string;
   dashboardNotSaved: string;
+  /** The menu of saved dashboards; `{n}` is a dashboard's name. */
+  dashboardSaved: string;
+  dashboardSavedList: string;
+  dashboardStandard: string;
+  dashboardSharedBy: string;
+  dashboardIsDefault: string;
+  dashboardSetDefault: string;
+  dashboardDefaultMoved: string;
+  dashboardRemove: string;
+  dashboardConfirmRemove: string;
+  dashboardRemoveYes: string;
+  dashboardSaveAs: string;
+  dashboardName: string;
+  dashboardSubmit: string;
+  dashboardReadOnly: string;
   pagerPageN: string;
   loadingLabel: string;
   pagerNav: string;
@@ -652,6 +667,20 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   dashboardAdded: "{name} added",
   dashboardNewer: "This dashboard was saved by a newer version. It cannot be changed here.",
   dashboardNotSaved: "The dashboard could not be saved or read.",
+  dashboardSaved: "Saved dashboards",
+  dashboardSavedList: "Open a saved dashboard",
+  dashboardStandard: "Standard dashboard",
+  dashboardSharedBy: "Shared by {owner}",
+  dashboardIsDefault: "Default dashboard",
+  dashboardSetDefault: "Set {n} as default",
+  dashboardDefaultMoved: "{from} was the default dashboard; {to} is now the default",
+  dashboardRemove: "Remove dashboard {n}",
+  dashboardConfirmRemove: "Remove dashboard {n}?",
+  dashboardRemoveYes: "Remove",
+  dashboardSaveAs: "Save as",
+  dashboardName: "Dashboard name",
+  dashboardSubmit: "Save dashboard",
+  dashboardReadOnly: "{n} is shared by {owner} and read-only. Save under another name.",
   pagerPageN: "Page {n}",
   loadingLabel: "Loading: {label}",
   pagerNav: "Pages",
