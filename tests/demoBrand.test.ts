@@ -1,4 +1,4 @@
-// The "Use your brand" page: two kits, one box. Vitest returns empty CSS for `?raw`, so the sheets are read from disk.
+// The "Use your brand" page: one list screen in three kits, one box. Vitest returns empty CSS for `?raw`, so the sheets are read from disk.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { flushPromises } from "@vue/test-utils";
@@ -18,9 +18,26 @@ afterEach(cleanup);
 
 const bridge = readFileSync(resolve(process.cwd(), "src/brand.css"), "utf8");
 
+// Amber Studio is the library's own kit: its `?raw` import is empty in Vitest, so the file is read instead.
+const tokensOf = (kit: (typeof demoKits)[number]): string => (kit.id === "amber" ? readFileSync(resolve(process.cwd(), "brand/generated/tokens.css"), "utf8") : kit.tokens);
+
 describe("demo brand kits", () => {
   it("shows kits that pass the contrast check", () => {
-    expect(brandContrastProblems(demoKits[1].tokens, bridge)).toEqual([]);
+    for (const kit of demoKits) expect(brandContrastProblems(tokensOf(kit), bridge), kit.id).toEqual([]);
+  });
+
+  it("are values only: custom properties on :root, never a rule on a part", () => {
+    for (const kit of demoKits) {
+      const css = tokensOf(kit).replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/@font-face\s*\{[^}]*\}/g, "");
+      for (const match of css.matchAll(/([^{};]+)\{/g)) expect((match[1] ?? "").trim(), kit.id).toMatch(/^(?::root\S*|@media \(prefers-color-scheme: dark\))$/);
+      const declared = [...css.matchAll(/\{([^{}]*)\}/g)].flatMap((block) => (block[1] ?? "").split(";")).map((line) => line.split(":")[0]?.trim() ?? "");
+      for (const name of declared.filter((name) => name !== "")) expect(name, kit.id).toMatch(/^(?:--(?:color|font|kit)-[a-z-]+|color-scheme)$/);
+    }
+  });
+
+  it("maps every corner and density value a kit may set", () => {
+    for (const name of ["kit-radius-control", "kit-radius-card", "kit-radius-chip", "kit-control-height", "kit-row-height"]) expect(bridge, name).toContain(`var(--${name}`);
+    expect(bridge).toContain("max(2.75rem, var(--kit-control-height))");
   });
 
   it("gives a box no role of the page's own kit", () => {
@@ -46,7 +63,31 @@ describe("demo brand kits", () => {
     expect(css).not.toMatch(/:root(\[[^\]]*\]|:not\([^)]*\))?\s*\{/);
   });
 
-  it("switches the box between the two kits", async () => {
+  it("keeps the list screen's structure and controls under all three kits", async () => {
+    const router = createDemoRouter(createMemoryHistory());
+    await router.push("/brand-kits");
+    await router.isReady();
+    const wrapper = mountAttached(App, { global: { plugins: [router, vuetify()] } });
+    await flushPromises();
+    const screens: { structure: string[]; controls: string[] }[] = [];
+    for (const kit of demoKits) {
+      await wrapper.get(`[data-testid=kit-${kit.id}]`).setValue(true);
+      await flushPromises();
+      const list = wrapper.get("[data-testid=brand-preview] [data-testid=brand-list]").element;
+      // Tags, classes and roles, not ids: a remount numbers those anew.
+      const structure = [...list.querySelectorAll("*")].map((el) => [el.tagName, el.getAttribute("class") ?? "", el.getAttribute("role") ?? ""].join("|"));
+      // Every element a key can reach, in document order, with its tab index and name.
+      const controls = [...list.querySelectorAll("a[href], button, input, select, summary, [tabindex]")].map((el) =>
+        [el.tagName, el.getAttribute("tabindex") ?? "", el.getAttribute("aria-label") ?? el.textContent.trim()].join("|"),
+      );
+      screens.push({ structure, controls });
+    }
+    const [first, ...others] = screens;
+    expect(first?.controls.length).toBeGreaterThan(10);
+    for (const other of others) expect(other).toEqual(first);
+  });
+
+  it("switches the box between the kits", async () => {
     const router = createDemoRouter(createMemoryHistory());
     await router.push("/brand-kits");
     await router.isReady();

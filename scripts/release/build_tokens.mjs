@@ -171,9 +171,11 @@ function sheet(brand, header, fonts) {
     ...Object.entries(all).flatMap(([hue, list]) => list.map(([step, value]) => [`${hue}-${String(step)}`, oklch(value)])),
   ];
   const look = [
-    ["card-radius", `${String(LOOK.radius.card[0])}${LOOK.radius.card[1]}`],
-    ["chip-radius", `${String(LOOK.radius.chip[0])}${LOOK.radius.chip[1]}`],
-    ["control-radius", `${String(LOOK.radius.control[0])}${LOOK.radius.control[1]}`],
+    // A brand kit rounds these with `--kit-radius-*` (docs/usage.md "What a kit may and may not set"); an app's own
+    // `:root` rule still wins, because it declares the same property later.
+    ["card-radius", `var(--kit-radius-card, ${String(LOOK.radius.card[0])}${LOOK.radius.card[1]})`],
+    ["chip-radius", `var(--kit-radius-chip, ${String(LOOK.radius.chip[0])}${LOOK.radius.chip[1]})`],
+    ["control-radius", `var(--kit-radius-control, ${String(LOOK.radius.control[0])}${LOOK.radius.control[1]})`],
     ["inner-radius-min", "0.25rem"],
     ["card-padding", "0.75rem"],
     ["card-border-width", "1px"],

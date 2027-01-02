@@ -1,6 +1,8 @@
 /*
  * The bridge from a Brandforge kit to the --ui-* tokens. Import the app's `brand/generated/tokens.css`, then this file:
  * the components take the kit's colours and fonts, light and dark (both follow the kit's own theme rules).
+ * A kit may also set its corners and density on `:root` (values only, all optional): `--kit-radius-control`,
+ * `--kit-radius-card`, `--kit-radius-chip`, `--kit-control-height` (never under 44 px) and `--kit-row-height`.
  *
  * It needs the roles paper, ink and primary. Every other role is used when the kit has it, else derived from
  * those three. `brandContrastProblems` of `@evocaslab/ui/testing` checks a kit against the pairs below; run it in a test.
@@ -46,6 +48,25 @@
   --ui-confirm-primary-fg: var(--ui-on-primary);
   --ui-banner-success: var(--color-success, light-dark(#2e7d32, #81c995));
   --ui-banner-warning: var(--color-warning, light-dark(#8a5300, #ffb95c));
+}
+
+/*
+ * The kit's corners and density. `html` (0,0,1) is weaker than an app's `:root`, and stronger than the defaults the
+ * components declare with `:where(:root)`. A value the kit does not set leaves the property unset, so a part keeps
+ * its own fallback; only the list's control height repeats its default, because lists.css declares one.
+ */
+html {
+  /* The floor is the target size: a kit cannot make a control smaller than 44 px. */
+  --ui-kit-control-height: max(2.75rem, var(--kit-control-height));
+  --ui-field-height: var(--ui-kit-control-height);
+  --ui-list-control-h: var(--ui-kit-control-height, 2.5rem);
+  --ui-list-row-height: var(--kit-row-height);
+  --ui-field-radius: var(--kit-radius-control);
+  --ui-button-radius: var(--kit-radius-control);
+  /* tokens.css reads these three itself; here for an app that does not import it. */
+  --ui-control-radius: var(--kit-radius-control);
+  --ui-card-radius: var(--kit-radius-card);
+  --ui-chip-radius: var(--kit-radius-chip);
 }
 
 :where(body) {
