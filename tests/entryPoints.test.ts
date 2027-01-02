@@ -91,6 +91,8 @@ const ENTRIES: Entry[] = [
   { name: "static/prefs.css", file: "src/static/prefs.css", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/chart/"] },
   { name: "chart", file: "src/UiChart.vue", packages: ["vue", "vuetify"], forbidden: ["src/static/"] },
   { name: "map", file: "src/map/index.ts", packages: ["vue", "leaflet"], forbidden: ["src/static/", "src/index.ts", "src/chart/"] },
+  // The template language: no package, and no part of the screens.
+  { name: "template", file: "src/template/index.ts", packages: [], forbidden: ["src/Ui", "src/index.ts", "src/static/", "src/chart/", "src/map/"] },
   // Page arrangement that needs only Vue.
   { name: "layouts", file: "src/layouts/index.ts", packages: ["vue"], forbidden: ["src/index.ts", "src/chart/", "src/map/", "src/static/"] },
   // Not an entry of its own: a dashboard that shows a few rows must not load the list page or its engine.
@@ -149,7 +151,7 @@ describe("entry points imported alone", () => {
     expect(manifest.peerDependencies.leaflet).toBeDefined();
     expect(manifest.peerDependenciesMeta.leaflet?.optional).toBe(true);
     expect(manifest.dependencies?.leaflet).toBeUndefined();
-    for (const key of ["./tokens.css", "./tokens.json", "./base.css", "./look.css", "./layouts", "./map", "./chart/core", "./chart","./static/ui.js", "./static/ui.css", "./static/chart.js", "./static/chart.css", "./static/parts.js", "./static/parts.css", "./static/pages.css", "./static/site.css", "./static/tokens.css", "./static/layout.css", "./static/code.css", "./static/prefs.js", "./static/prefs.css", "./static/manifest.json"]) {
+    for (const key of ["./tokens.css", "./tokens.json", "./base.css", "./look.css", "./template", "./layouts", "./map", "./chart/core", "./chart","./static/ui.js", "./static/ui.css", "./static/chart.js", "./static/chart.css", "./static/parts.js", "./static/parts.css", "./static/pages.css", "./static/site.css", "./static/tokens.css", "./static/layout.css", "./static/code.css", "./static/prefs.js", "./static/prefs.css", "./static/manifest.json"]) {
       expect(Object.keys(exported), key).toContain(key);
     }
   });

@@ -2185,6 +2185,27 @@ const entries: readonly DemoPage[] = [
       "An empty status or alert line stays in the page, so that it is announced, and takes no space.",
     ],
   },
+  {
+    slug: "template-field",
+    group: "Forms and inputs",
+    title: "UiTemplateField",
+    summary:
+      "A template a person writes over the app's data: placeholders put in by click or keyboard, a live preview and mistakes in words. The language is a small part of Jinja, in @evocaslab/ui/template.",
+    exports: ["UiTemplateField", "TEMPLATE_FIELD_TEXT", "TEMPLATE_FIELD_TEXT_UK"],
+    examples: ["TemplateFieldExample.vue"],
+    states: ["template-field"],
+    keyboard: [
+      "Tab reaches the text area, then each mistake, the actions, the search, each placeholder and the preview.",
+      "Enter or Space on a placeholder puts it at the cursor and returns focus to the text area; Enter in the search puts in the first match.",
+      "Enter or Space on a mistake moves the cursor to its place.",
+    ],
+    a11y: [
+      "The text area has a visible label; mistakes are a list of sentences it is described by, it is aria-invalid while there are any, and their count is announced politely.",
+      "The placeholders are a named group of buttons with a labelled search; \"used\" and \"no value now\" are words, not colours.",
+      "The preview is a named, focusable region; a result that is out of date says so in text.",
+      "Customize: props (label, fields, result, preview, hint, insertion, text, rows), v-model, the actions and after slots, CSS variables --ui-font-mono, --ui-field-radius, --ui-control-radius.",
+    ],
+  },
 ];
 
 /** Every page, grouped in `GROUPS` order: the drawer, the home page and the previous / next links share it. */

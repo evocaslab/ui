@@ -212,6 +212,9 @@ importers:
       leaflet:
         specifier: ^1.9.4
         version: 1.9.4
+      minijinja-js:
+        specifier: ^3.1.0
+        version: 3.1.0
       shiki:
         specifier: ^4.8.2
         version: 4.8.2
@@ -1275,6 +1278,9 @@ packages:
 
   micromark-util-types@2.0.3:
     resolution: {integrity: sha512-oxB2Ik03hI0gv+VNn9tnh1t1YEe9MDPptViAEgfdf3YQHsn0pzGTgCdlSCJXcwhqm8phaEuM7zeEu3QQzVBrPg==}
+
+  minijinja-js@3.1.0:
+    resolution: {integrity: sha512-7/ihbrBo/XSyijji4FPlluIh+I899gVCTYPOTj3OGAokqtgTR98NMNTST0S3yqA+Uuv7BdOT1KTf0Xy0lSwokg==}
 
   minimatch@11.0.26:
     resolution: {integrity: sha512-WI2868MTC3bkfoY/6xWsokxhcQe6vELiVHGqdC2u2d1trdIbSk3+fX9gVBkY84RXBP1zVntpcqySanCH9LzhJA==}
@@ -2835,6 +2841,8 @@ snapshots:
   micromark-util-symbol@2.0.1: {}
 
   micromark-util-types@2.0.3: {}
+
+  minijinja-js@3.1.0: {}
 
   minimatch@11.0.26:
     dependencies:
