@@ -184,6 +184,54 @@ describe("UiSignInFlow", () => {
     expect(calls.enrol?.passkey?.register).toHaveBeenCalledWith("p2", "securityKey", { name: "Desk key", credential: { id: "key" } });
     expect(w.emitted("done")).toEqual([["ada"]]);
   });
+
+  it("keeps method=post on forms and keeps Start again outside the second-step form", async () => {
+    const calls = api();
+    const w = flow(calls);
+    await flushPromises();
+    expect(w.get("form").attributes("method")).toBe("post");
+    await password(w);
+    const form = w.get("form").element;
+    expect(form.getAttribute("method")).toBe("post");
+    const restart = w.get('[data-testid="sign-in-restart"]').element;
+    expect(form.contains(restart)).toBe(false);
+    const buttons = Array.from(form.querySelectorAll<HTMLButtonElement>("button")).filter((button) => !button.disabled);
+    expect(buttons[0]?.getAttribute("data-testid")).toBe("auth-submit");
+  });
+
+  it("signs in when fields are filled without an input event or submitted in the same tick", async () => {
+    const calls = api();
+    const w = flow(calls);
+    await flushPromises();
+    // Password step: set DOM values directly without dispatching `input`.
+    input(w, "username").element.value = "ada@example.test";
+    input(w, "password").element.value = "correct horse";
+    w.get<HTMLButtonElement>('[data-testid="auth-submit"]').element.click();
+    await flushPromises();
+    expect(calls.password).toHaveBeenCalledWith({ identifier: "ada@example.test", password: "correct horse", fields: {} });
+    expect(heading(w)).toBe("Second step");
+
+    // Second step: set DOM value and click submit synchronously in the same tick.
+    const otp = input(w, "otp").element;
+    otp.value = "123456";
+    otp.dispatchEvent(new Event("input", { bubbles: true }));
+    w.get<HTMLButtonElement>('[data-testid="auth-submit"]').element.click();
+    await flushPromises();
+    expect(calls.second?.totp).toHaveBeenCalledWith("p1", "123456");
+    expect(w.emitted("done")).toEqual([["ada"]]);
+  });
+
+  it("does not call the API when submitting empty credentials or an incomplete code", async () => {
+    const calls = api();
+    const w = flow(calls);
+    await flushPromises();
+    await submit(w);
+    expect(calls.password).not.toHaveBeenCalled();
+    await password(w);
+    await input(w, "otp").setValue("123");
+    await submit(w);
+    expect(calls.second?.totp).not.toHaveBeenCalled();
+  });
 });
 
 describe("UiSignInFlow field labels", () => {

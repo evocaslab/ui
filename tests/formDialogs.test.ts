@@ -369,4 +369,41 @@ describe("UiAuthCard", () => {
     expect(document.activeElement).toBe(w.get("#second").element);
     expect(w.emitted("submit")).toBeUndefined();
   });
+
+  it("uses method=post so a native form.submit() never puts field values in the address", async () => {
+    const w = card();
+    await flushPromises();
+    expect(w.get("form").attributes("method")).toBe("post");
+  });
+
+  it("syncs field values filled without an input event before checking valid", async () => {
+    const value = ref("");
+    const submitted = ref(0);
+    const Host = defineComponent({
+      setup: () => () =>
+        h(
+          UiAuthCard,
+          { title: "Sign in", submitLabel: "Sign in", valid: value.value !== "", onSubmit: () => (submitted.value += 1) },
+          () =>
+            h("input", {
+              id: "pw",
+              "aria-label": "Password",
+              type: "password",
+              value: value.value,
+              onInput: (event: Event) => {
+                value.value = (event.target as HTMLInputElement).value;
+              },
+            }),
+        ),
+    });
+    const w = mountAttached(Host, { global });
+    await flushPromises();
+    const field = w.get<HTMLInputElement>("#pw").element;
+    // Mimic a password manager setting `.value` without dispatching `input`.
+    field.value = "correct horse";
+    await w.get("form").trigger("submit");
+    await flushPromises();
+    expect(value.value).toBe("correct horse");
+    expect(submitted.value).toBe(1);
+  });
 });

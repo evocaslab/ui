@@ -5,3 +5,5 @@
 .ui-signin__note { margin: 0 0 1rem; }
 .ui-signin__more { margin-top: 1rem; }
 .ui-signin__error { margin: 0 0 0.75rem; padding-inline-start: 0.5rem; border-inline-start: 4px double currentColor; overflow-wrap: anywhere; }
+.ui-signin__restart { display: flex; justify-content: center; margin-top: 0.25rem; }
+.ui-signin__restart .v-btn { min-height: 44px; }

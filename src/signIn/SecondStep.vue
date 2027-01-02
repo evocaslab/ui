@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="S">
-import { computed, ref, watch } from "vue";
+import { computed, ref, useTemplateRef, watch } from "vue";
 
 import "../credentials/credentials.css";
 import { passkeyProblem, passkeyProblemText, type PasskeyEnvironment, type SignInFactor } from "../credentials/credentials";
@@ -32,18 +32,26 @@ const { busy, error, cancelled, clear, run } = useAsyncAction(
     emit("failed", caught);
   },
 );
+const stepEl = useTemplateRef<HTMLElement>("stepEl");
 const problem = computed(() => (method.value === "passkey" ? passkeyProblem(props.rpId, props.env) : null));
 const reason = computed(() => (problem.value === null ? "" : passkeyProblemText(problem.value, text, props.rpId)));
-const valid = computed(() => {
-  if (method.value === "totp") return /^\d{6}$/u.test(code.value.trim());
-  if (method.value === "recovery") return code.value.trim() !== "";
-  return method.value === "passkey" && problem.value === null;
-});
+// Keep the submit button enabled for code entry so a fill and submit in the same tick still fires.
+const canSubmit = computed(() => (method.value === "passkey" ? problem.value === null : method.value !== undefined));
 
 watch(method, () => {
   code.value = "";
   clear();
 });
+
+// Read the field's real DOM value so a fill without `input` events or in the same tick still signs in.
+function syncFromDom(): void {
+  const root = stepEl.value;
+  if (!root) return;
+  const name = method.value === "totp" ? "otp" : method.value === "recovery" ? "recovery-code" : undefined;
+  if (name === undefined) return;
+  const field = Array.from(root.querySelectorAll<HTMLInputElement>("input[name]")).find((el) => el.getAttribute("name") === name);
+  if (field && field.value !== code.value) code.value = field.value;
+}
 
 function submit(): void {
   const second = props.api.second;
@@ -52,25 +60,32 @@ function submit(): void {
     if (way) void run(async () => emit("signedIn", await way.signIn(props.pending, await getPasskey(await way.options(props.pending)))));
     return;
   }
+  syncFromDom();
+  const trimmed = code.value.trim();
+  if (method.value === "totp" && !/^\d{6}$/u.test(trimmed)) return;
+  if (method.value === "recovery" && trimmed === "") return;
   const check = method.value === "totp" ? second?.totp : second?.recovery;
-  if (check) void run(async () => emit("signedIn", await check(props.pending, code.value.trim())));
+  if (check) void run(async () => emit("signedIn", await check(props.pending, trimmed)));
 }
 </script>
 
 <template>
   <!-- With no code to type, the card's own submit asks for the passkey. -->
-  <UiAuthCard :title="text.secondTitle" :submit-label="method === 'passkey' ? text.secondUsePasskey : text.secondSubmit" :busy="busy" :valid="valid" :error="error" @submit="submit">
-    <p class="ui-signin__note">{{ text.secondIntro }}</p>
-    <UiTextField v-if="method === 'totp'" key="totp" v-model="code" kind="code" name="otp" maxlength="6" :label="text.secondCode" />
-    <UiTextField v-else-if="method === 'recovery'" key="recovery" v-model="code" name="recovery-code" autocomplete="off" autocapitalize="none" spellcheck="false" :label="text.secondRecoveryCode" />
-    <template v-else-if="method === 'passkey'">
-      <p v-if="problem !== null" class="ui-passkey__reason" role="status" data-testid="passkey-unsupported">{{ reason }}</p>
-      <p v-else-if="busy || cancelled" class="ui-passkey__reason" role="status" :data-testid="busy ? 'passkey-waiting' : 'passkey-cancelled'">{{ busy ? text.credWaiting : text.credCancelled }}</p>
-      <p v-else class="ui-creds__note">{{ text.credStepPasskeyHint }}</p>
-    </template>
-    <UiSignInMethodSwitch v-model="method" class="ui-signin__more" :methods="offered" :disabled="busy" />
-    <template #actions>
-      <v-btn variant="text" data-testid="sign-in-restart" @click="emit('restart')">{{ text.signInStartAgain }}</v-btn>
-    </template>
-  </UiAuthCard>
+  <div ref="stepEl" class="ui-signin__step">
+    <UiAuthCard :title="text.secondTitle" :submit-label="method === 'passkey' ? text.secondUsePasskey : text.secondSubmit" :busy="busy" :valid="canSubmit" :error="error" @submit="submit">
+      <p class="ui-signin__note">{{ text.secondIntro }}</p>
+      <UiTextField v-if="method === 'totp'" key="totp" v-model="code" kind="code" name="otp" maxlength="6" :label="text.secondCode" />
+      <UiTextField v-else-if="method === 'recovery'" key="recovery" v-model="code" name="recovery-code" autocomplete="off" autocapitalize="none" spellcheck="false" :label="text.secondRecoveryCode" />
+      <template v-else-if="method === 'passkey'">
+        <p v-if="problem !== null" class="ui-passkey__reason" role="status" data-testid="passkey-unsupported">{{ reason }}</p>
+        <p v-else-if="busy || cancelled" class="ui-passkey__reason" role="status" :data-testid="busy ? 'passkey-waiting' : 'passkey-cancelled'">{{ busy ? text.credWaiting : text.credCancelled }}</p>
+        <p v-else class="ui-creds__note">{{ text.credStepPasskeyHint }}</p>
+      </template>
+      <UiSignInMethodSwitch v-model="method" class="ui-signin__more" :methods="offered" :disabled="busy" />
+    </UiAuthCard>
+    <!-- Outside the form so an automatic submit cannot pick "Start again" before the submit button. -->
+    <div class="ui-signin__restart">
+      <v-btn type="button" variant="text" data-testid="sign-in-restart" @click="emit('restart')">{{ text.signInStartAgain }}</v-btn>
+    </div>
+  </div>
 </template>

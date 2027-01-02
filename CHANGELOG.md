@@ -6,6 +6,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- `UiAuthCard`, `UiSignInFlow`: sign-in now works with password-manager automatic fill and submit. The auth card form
+  uses `method="post"` so a native `form.submit()` cannot put field values in the address, and syncs fields filled
+  without `input` events before checking `valid`. On the password and second steps the submit button stays enabled for
+  code/password entry and reads real DOM values on submit so same-tick fill and submit signs in. On the second step,
+  "Start again" sits outside the form (after the submit button) so an automatic submit cannot pick it.
+
 ### Changed
 
 - `UiNav`: the current menu entry (`aria-current="page"`) is now coloured with the theme's `primary` and `on-primary`
