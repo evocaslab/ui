@@ -239,6 +239,8 @@ export { default as UiPageList } from "./UiPageList.vue";
 export { default as UiPageDetail } from "./UiPageDetail.vue";
 export { default as UiPageForm } from "./UiPageForm.vue";
 export { default as UiPageDashboard } from "./UiPageDashboard.vue";
+export { default as UiDashboard } from "./UiDashboard.vue";
+export type { DashboardDefinition, DashboardLayout, DashboardWidget, WidgetSize } from "./dashboard/layout";
 export { default as UiPageReading } from "./UiPageReading.vue";
 export { default as UiPageBlock } from "./UiPageBlock.vue";
 export { default as UiPageSettings } from "./UiPageSettings.vue";

@@ -136,6 +136,7 @@ export const SHELL_TEXT_UK: ShellText = {
   working: "Виконується…",
   statAttention: "Потребує уваги",
   sparklineNoData: "немає даних",
+  dashboardUnknown: "Деякі збережені віджети недоступні.",
   pagerPageN: "Сторінка {n}",
   loadingLabel: "Завантаження: {label}",
   pagerNav: "Сторінки",

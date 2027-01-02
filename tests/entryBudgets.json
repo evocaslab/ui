@@ -25,9 +25,9 @@
   "static/prefs.js": 3072,
   "static/prefs.css": 3600,
   "chart": 113000,
-  "map": 86800,
-  "layouts": 54200,
+  "map": 87200,
+  "layouts": 54600,
   "lint": 36000,
   "pages": 181200,
-  "root": 2081000
+  "root": 2090000
 }
