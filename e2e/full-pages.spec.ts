@@ -60,12 +60,12 @@ test("UiSplit: two panes show only when both fit, and a dragged size survives a 
   await expect(split.getByRole("separator")).toHaveCount(0);
 });
 
-test("the list page has cards, filters and a tab bar on a phone, and the home page links to it", async ({ page }) => {
+test("the list page has rows, filters and a tab bar on a phone, and the home page links to it", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("link", { name: "List page" }).click();
   await expect(page.getByTestId("shell-tabbar").getByRole("link", { name: "Components" })).toHaveAttribute("href", "#/");
-  await expect(page.locator(".ui-list__card").first()).toBeVisible();
+  await expect(page.locator(".ui-list__line").first()).toBeVisible();
   await expect(page.getByTestId("filters-button")).toBeVisible();
 });
 

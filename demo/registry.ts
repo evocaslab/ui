@@ -281,9 +281,9 @@ const entries: readonly DemoPage[] = [
     title: "Layout registry",
     summary:
       "Layouts as data (definition.layouts): each declares the settings it supports, so the layout options group shows only those (table: columns and density; cards: card size), and a saved view keeps the layout with its settings.",
-    exports: ["defaultListLayouts", "defineListLayout", "tableLayout", "cardsLayout", "layoutOptions", "useRovingGroups"],
-    advanced: ["defaultListLayouts", "layoutOptions", "useRovingGroups"],
-    examples: ["ListLayoutsExample.vue"],
+    exports: ["defaultListLayouts", "defineListLayout", "tableLayout", "cardsLayout", "rowsLayout", "layoutOptions", "useRovingGroups"],
+    advanced: ["defaultListLayouts", "rowsLayout", "layoutOptions", "useRovingGroups"],
+    examples: ["ListLayoutsExample.vue", "ListRowsExample.vue"],
     keyboard: [
       "The layout buttons and the options are the toolbar's Layout and Layout options groups: one Tab stop each, Left/Right move within a group, Home/End to its ends.",
       "useRovingGroups(root, selector) gives an app's own toolbar the same roving focus per group; a text field or select in a group is a Tab stop of its own.",

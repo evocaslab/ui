@@ -1,6 +1,7 @@
-// The list engine's phone layout in a real browser (B-261124 step 4): at 360 px the table shows as cards, the toolbar
-// folds to search, Filters and More, the filters open as a bottom sheet, and nothing scrolls sideways; at 1280 px the
-// table and the full toolbar stay. jsdom has no layout, so the boxes are measured here.
+// The list engine's phone layout in a real browser (B-261124 step 4, B-270102 rows default): at 360 px the table
+// shows as hairline rows, the toolbar folds to search, Filters and More, the filters open as a bottom sheet, and
+// nothing scrolls sideways; at 1280 px the table and the full toolbar stay. jsdom has no layout, so the boxes are
+// measured here.
 import { expect, test, type Page } from "@playwright/test";
 
 async function open(page: Page, width: number): Promise<void> {
@@ -12,12 +13,12 @@ async function open(page: Page, width: number): Promise<void> {
 
 const sideways = (page: Page): Promise<number> => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
-test("360 px: cards, a folded toolbar, a bottom sheet for the filters, no horizontal scroll", async ({ page }) => {
+test("360 px: hairline rows, a folded toolbar, a bottom sheet for the filters, no horizontal scroll", async ({ page }) => {
   await open(page, 360);
   const list = page.locator(".ui-list").first();
-  await expect(list).toHaveAttribute("data-layout", "cards");
+  await expect(list).toHaveAttribute("data-layout", "rows");
   await expect(list.locator("table")).toHaveCount(0);
-  await expect(list.locator("li.ui-list__card").first()).toBeVisible();
+  await expect(list.locator("li.ui-list__line").first()).toBeVisible();
 
   const toolbar = page.locator(".ui-toolbar").first();
   await expect(toolbar.locator("input[type=search]")).toBeVisible();
