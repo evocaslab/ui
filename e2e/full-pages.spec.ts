@@ -43,14 +43,14 @@ test("the list page has cards, filters and a tab bar on a phone, and the home pa
 test("the dashboard page is one column on a phone and uses full width with a two-column chart at 1920 px", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/full/dashboard");
-  const grid = page.locator(".ui-page__grid");
+  const grid = page.locator(".ui-page__body > .ui-page__grid");
   await expect(grid).toBeVisible();
 
   const phoneColumns = await grid.evaluate((el) => getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
   expect(phoneColumns).toBe(1);
 
   const firstStat = page.getByRole("group", { name: "Open orders" });
-  const chartBlock = page.getByRole("region", { name: "Orders per weekday" });
+  const chartBlock = page.getByRole("region", { name: "This week" });
   const firstBox = await firstStat.boundingBox();
   const chartBox = await chartBlock.boundingBox();
   expect(firstBox).not.toBeNull();
@@ -61,7 +61,7 @@ test("the dashboard page is one column on a phone and uses full width with a two
   await page.waitForLoadState("networkidle");
 
   const wideMetrics = await page.evaluate(() => {
-    const g = document.querySelector(".ui-page__grid");
+    const g = document.querySelector(".ui-page__body > .ui-page__grid");
     const main = document.querySelector(".ui-shell__main");
     if (!g || !main) return null;
     const cols = getComputedStyle(g).gridTemplateColumns.trim().split(/\s+/).length;
@@ -81,4 +81,9 @@ test("the dashboard page is one column on a phone and uses full width with a two
   });
   expect(spanBoxes).not.toBeNull();
   expect(spanBoxes?.twoWidth ?? 0).toBeGreaterThan((spanBoxes?.statWidth ?? 0) * 1.8);
+
+  // Four columns: the six figures wrap, and none of them grows to the height of a chart.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const heights = await page.locator(".ui-stat").evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().height));
+  expect(Math.max(...heights)).toBeLessThan(200);
 });

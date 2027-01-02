@@ -123,20 +123,23 @@ const router = useRouter();
     </template>
 
     <UiPageDashboard title="Dashboard" subtitle="Invented overview of a demo shop." status="ready">
-      <UiStatCard
-        v-for="stat in stats"
-        :key="stat.label"
-        :label="stat.label"
-        :value="stat.value"
-        :note="stat.note"
-        :attention="stat.attention === true"
-      />
+      <!-- The figures have a row of their own, so none of them is stretched to the height of a chart beside it. -->
+      <div class="ui-page__grid ui-page__block--row">
+        <UiStatCard
+          v-for="stat in stats"
+          :key="stat.label"
+          :label="stat.label"
+          :value="stat.value"
+          :note="stat.note"
+          :attention="stat.attention === true"
+        />
+      </div>
 
-      <UiPageBlock title="Orders per weekday" description="Daily volume across the last seven days." :span="2">
+      <UiPageBlock title="This week" description="Daily volume across the last seven days." :span="2">
         <UiChart :spec="ordersSpec" :rows="ordersByDay" :height="260" />
       </UiPageBlock>
 
-      <UiPageBlock title="Orders by channel" description="Breakdown of orders received this week." :span="2">
+      <UiPageBlock title="Sales channels" description="Where this week's orders came from." :span="2">
         <UiChart :spec="channelsSpec" :rows="channels" :height="260" />
       </UiPageBlock>
 
