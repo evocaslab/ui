@@ -176,6 +176,7 @@ export { default as UiComboboxField } from "./UiComboboxField.vue";
 export { default as UiMultiSelectField } from "./UiMultiSelectField.vue";
 export { useFieldRules } from "./forms/useFieldRules";
 export type { UiFieldRule, UiFieldRules, UseFieldRulesOptions } from "./forms/useFieldRules";
+export type { UiFieldProps } from "./forms/fieldProps";
 export type { UiComboboxSearch, UiSelectOption } from "./forms/select";
 export { default as UiAddressSearch } from "./UiAddressSearch.vue";
 export type { UiAddressResult, UiAddressSearchFn } from "./forms/addressSearch";

@@ -8,6 +8,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Every field takes the same props with the same meaning, from one exported type `UiFieldProps<T>`: `label`, `hint`,
+  `error`, `errors`, `invalid`, `rules` and `validateOn`; every field exposes `validate()` and `resetValidation()`. New
+  on `UiColorField`, `UiIconField` and `UiTagsField` (`errors`, `invalid`, `rules`, `validateOn`; `hint` on the first
+  two), on `UiNewPasswordField`, and on `UiAddressSearch`, which also takes `disabled`, `readonly` and `required`.
+  Fixed on the way: `UiTimeField`, `UiDateTimeField` and `UiQuantityField` ignored `invalid`; both parts of a split
+  `UiDateTimeField` are marked wrong; `UiNewPasswordField` keeps the caller's `aria-describedby`.
+  __Migration__: attributes on `UiAddressSearch` other than `class` and `style` now go to its `<input>`, not to the root
+  element.
 - A brand kit sets corners and density too: `--kit-radius-control`, `--kit-radius-card`, `--kit-radius-chip`,
   `--kit-control-height` (never under 44 px) and `--kit-row-height` on `:root`, all optional; a kit without them looks
   as before. What a kit may and may not set: `docs/usage.md`. The "Use your brand" page shows one list screen in three

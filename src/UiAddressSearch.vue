@@ -1,9 +1,11 @@
 <script setup lang="ts" generic="R extends UiAddressResult">
-import { computed, nextTick, ref, useId } from "vue";
+import { computed, nextTick, ref, useAttrs, useId } from "vue";
 
 import "./forms/fields.css";
 import "./forms/addressSearch.css";
 import { useAddressSearch, type UiAddressResult, type UiAddressSearchFn } from "./forms/addressSearch";
+import { givenMessages, type UiFieldProps } from "./forms/fieldProps";
+import { useFieldRules, useFieldState } from "./forms/useFieldRules";
 import { fmt } from "./lists/listText";
 import { useShellText } from "./shell/shellText";
 
@@ -14,26 +16,53 @@ import { useShellText } from "./shell/shellText";
  * the list, then clears the field. Loading, nothing found and a failed search (with a retry button; Enter retries too)
  * are written in the list and announced. `v-model` is the typed text. The `credit` slot is under the results, for what
  * the app's geocoder asks to show; the `result` slot draws one result. No map and no geocoder are built in.
+ * `error`, `errors`, `invalid`, `rules` (they get the typed text) and `validateOn` work as on `UiTextField`; `validate()` and
+ * `resetValidation()` are exposed. `class` and `style` stay on the field, other attributes (`id`, `name`, `disabled`,
+ * `readonly`, `required`) go to the input.
  */
+defineOptions({ inheritAttrs: false });
 const props = withDefaults(
-  defineProps<{
-    label: string;
+  defineProps<UiFieldProps<string> & {
     search: UiAddressSearchFn<R>;
-    hint?: string | undefined;
     placeholder?: string | undefined;
     minLength?: number;
     delay?: number;
   }>(),
-  { hint: undefined, placeholder: undefined, minLength: 3, delay: 400 },
+  { hint: undefined, error: undefined, errors: undefined, rules: undefined, validateOn: undefined, placeholder: undefined, minLength: 3, delay: 400 },
 );
 const emit = defineEmits<{ select: [result: R] }>();
 const model = defineModel<string>({ default: "" });
 
 const text = useShellText();
-const id = `ui-search-${useId()}`;
+const attrs = useAttrs();
+const generated = `ui-search-${useId()}`;
+const id = typeof attrs.id === "string" ? attrs.id : generated;
 const open = ref(false);
 const active = ref(-1);
 const { state, run, retry, cancel } = useAddressSearch<R>({ search: () => props.search, delay: () => props.delay, minLength: () => props.minLength });
+
+const checked = useFieldRules<string>(model, () => props.rules, {
+  id,
+  external: () => givenMessages(props),
+  reset: () => {
+    cancel();
+    open.value = false;
+    model.value = "";
+  },
+  validateOn: () => props.validateOn,
+  register: props.rules !== undefined,
+});
+defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
+const fieldState = useFieldState(attrs);
+const isInvalid = computed(() => props.invalid || checked.invalid.value);
+const inputAttrs = computed<Record<string, unknown>>(() => {
+  const { class: _class, style: _style, ...own } = attrs;
+  return fieldState.apply(own);
+});
+const describedBy = computed(() => {
+  const own = typeof attrs["aria-describedby"] === "string" ? attrs["aria-describedby"] : "";
+  return [props.hint ? `${id}-hint` : "", checked.messages.value.length > 0 ? `${id}-error` : "", own].filter(Boolean).join(" ") || undefined;
+});
 
 const popup = computed(() => open.value && state.value.kind !== "idle");
 const results = computed<readonly R[]>(() => (state.value.kind === "done" ? state.value.results : []));
@@ -96,6 +125,7 @@ function enter(event: KeyboardEvent): void {
 }
 
 function onKey(event: KeyboardEvent): void {
+  if (fieldState.disabled.value || fieldState.readonly.value) return;
   if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     event.preventDefault();
     move(event.key === "ArrowDown" ? 1 : -1);
@@ -105,14 +135,16 @@ function onKey(event: KeyboardEvent): void {
 
 function onFocusOut(event: FocusEvent): void {
   if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) open.value = false;
+  checked.onFocusout(event);
 }
 </script>
 
 <template>
-  <div class="ui-field ui-search" @focusout="onFocusOut">
-    <label :for="id" class="ui-field__label">{{ label }}</label>
+  <div class="ui-field ui-search" :class="[{ 'ui-field--invalid': isInvalid }, attrs.class]" :style="attrs.style as never" @focusout="onFocusOut">
+    <label :for="id" class="ui-field__label" :data-required="fieldState.mark.value">{{ label }}</label>
     <div class="ui-field__box">
       <input
+        v-bind="inputAttrs"
         :id="id"
         class="ui-field__input"
         type="text"
@@ -123,7 +155,8 @@ function onFocusOut(event: FocusEvent): void {
         :aria-expanded="expanded"
         :aria-controls="`${id}-list`"
         :aria-activedescendant="activeId"
-        :aria-describedby="hint ? `${id}-hint` : undefined"
+        :aria-invalid="isInvalid ? 'true' : undefined"
+        :aria-describedby="describedBy"
         :placeholder="placeholder"
         :value="model"
         @input="onInput"
@@ -131,6 +164,9 @@ function onFocusOut(event: FocusEvent): void {
       />
     </div>
     <p v-if="hint" :id="`${id}-hint`" class="ui-field__hint">{{ hint }}</p>
+    <div v-if="checked.messages.value.length > 0" :id="`${id}-error`" class="ui-field__errors">
+      <p v-for="message in checked.messages.value" :key="message" class="ui-field__error">{{ message }}</p>
+    </div>
     <div class="ui-search__anchor">
       <div class="ui-search__popup" :class="{ 'ui-search__popup--open': popup }">
         <ul v-show="expanded" :id="`${id}-list`" class="ui-search__list" role="listbox" :aria-label="label">
