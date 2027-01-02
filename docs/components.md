@@ -5907,11 +5907,11 @@ Accessibility:
 
 ## UiListDashboard, UiListState
 
-A grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message.
+UiListDashboard is deprecated: use UiDashboard, it stays until the next major version. It is a grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message.
 
 ### UiListDashboard
 
-A responsive grid of `UiListWidget`s; every widget reads the same list query, so the filters apply to all of them.
+A responsive grid of `UiListWidget`s; every widget reads the same list query, so the filters apply to all of them. Deprecated: use `UiDashboard`; this grid is removed in the next major version at the earliest. @deprecated Use `UiDashboard`.
 
 Usage: `<UiListDashboard>` (demo page: [UiListDashboard, UiListState](examples.md#uilistdashboard-uiliststate)).
 
@@ -5919,8 +5919,8 @@ Usage: `<UiListDashboard>` (demo page: [UiListDashboard, UiListState](examples.m
 
 Numbers drawn from one list belong together in one labelled, responsive grid, where the same query and filters apply to every widget.
 
-Use it to lay out UiListWidgets that read the same list query. Do not use it as a general page layout for unrelated
-cards; UiPageDashboard is the page template.
+Deprecated: lay out widgets with UiDashboard, which also keeps their order, size and period. This grid stays as it is
+until the next major version.
 
 Requirements (each proved by a test):
 
@@ -6045,6 +6045,60 @@ Accessibility:
 
 - Each widget is a section named by its title; the count is read as "Total: 8" and the link as "View all 8, <title>", so several widgets on one page have different links.
 - A row's extra fields carry their column name for screen readers; a failed refresh is a role=status text, a failed load a role=alert.
+
+## defineRecord, serverList, UiRecordFacts
+
+Describe a thing once with defineRecord: each field has its label, kind (date, count, tags), options, tone, sort, filter and edit. The result is a list definition, so useList, useClientList and useListWidget take it, and UiRecordFacts draws the same fields on the detail page, edited in place as in the list. serverList is the list over a server: your fetch gets the search, filters, date ranges as days, sort and limit with an offset (answer rows and total) or, with paging "cursor", a cursor (answer rows and next). An unknown field, filter or sort key does not compile. Lists made with defineList stay as they are.
+
+### UiRecordFacts
+
+The facts of one record on its detail page, from the same `defineRecord` as its list: a label over each value, in two columns when its own box is 600 px or wider. `fields` picks the facts and their order (default: every field but the title); an empty value reads "none", `tags` are chips and a field with a `tone` is a badge with the tone's icon. A field with `edit` is edited in place, as in the list's table: the pencil or a double-click opens the editor, Enter saves, Escape cancels, and a status line says what was saved, with Undo. `saved` comes after each save and each undo: load the record again there when your `save` does not change `row` itself. The `fact-<key>` slot (`row`, `text`) draws one value your way.
+
+Usage: `<UiRecordFacts>` (demo page: [defineRecord, serverList, UiRecordFacts](examples.md#definerecord-serverlist-uirecordfacts)).
+
+**Why**
+
+A detail page wrote its facts by hand beside the list of the same records, so a label, a date or a status could read one way in the list and another on the page. Here both come from one record definition, and so does the edit in place.
+
+Use it on a detail page or a side pane for a record that also has a list. Do not use it to edit many fields at once:
+that is a form. Facts that are no fields of the record stay in the page's own markup.
+
+Requirements (each proved by a test):
+
+- R1: It shows each field as the list shows it, and a word for an empty value (`tests/recordFacts.test.ts`)
+- R2: The fields and their order can be named, and one value can be drawn by the page (`tests/recordFacts.test.ts`)
+- R3: A field with edit is edited by keyboard alone; focus comes back to its button, and a status line offers Undo (`tests/recordFacts.test.ts`)
+- R4: A failed save keeps the editor open with the reason (`tests/recordFacts.test.ts`)
+- R5: An open editor and the notice never carry over to another record (`tests/recordFacts.test.ts`)
+
+Accessibility: A description list; the tone of a value is an icon beside its text, and the notice is a status region; keyboard: Tab reaches each edit button; Enter saves and Escape cancels, and both return focus to the button.
+
+Static twin: `ui-page__facts in static/pages.css`.
+
+Rejected alternatives:
+
+- a generated detail page: pages differ in order, blocks and actions; only the facts repeat
+- a form with every field open: most visits only read, and a form hides which values are empty
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `record` | `ListRecord<R, K>` |  | yes |
+| `row` | `R` |  | yes |
+| `fields` | `readonly NoInfer<K>[] \| undefined` |  |  |
+
+Events: `saved`
+
+Slots: ``fact-${key}``
+
+Keyboard:
+
+- Each fact that can be edited has one button in the tab order; Enter saves, Escape cancels, and focus goes back to the button.
+- After Undo focus stays in the result line (its Dismiss button).
+
+Accessibility:
+
+- The facts are a description list; an empty value is the word "none", not a blank.
+- A tone is an icon beside the text, never colour alone; the result of a save is a polite role=status line, a failed save a role=alert tied to its field.
 
 ## UiSelectionBar, UiAvatar
 
