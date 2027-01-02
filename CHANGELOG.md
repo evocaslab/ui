@@ -8,6 +8,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiDashboard`: a dashboard drawn from a list of widgets and a saved layout of ids and sizes, with rows that always
+  fill the width. __Migration__: an app with its own full `ShellText` adds `dashboardUnknown`.
 - Pinned pages wired in one call: `usePinnedPages({ pins, nav, lists, can })` gives `UiAppShell` its new `pinned` prop
   (a "Pinned pages" group at the top of the menu, with rename, reorder and unpin; absent without pins) and one "go to"
   command per pin for `UiCommandPalette`, with the menu entry's icon and group colour. A view pin opens its list on that saved view (URL key `ov`).
