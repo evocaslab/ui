@@ -6,6 +6,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Changed
+
+- `UiNav`: the current menu entry (`aria-current="page"`) is now coloured with the theme's `primary` and `on-primary`
+  roles instead of a grey tint, keeps its fill on hover, moves its focus ring outside, and matches its icon and badge
+  text to the primary pair so it stays readable in every preset and custom theme.
+
 ## [0.90.0] - 2027-01-02
 
 ### Fixed
@@ -46,9 +52,6 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Changed
 
-- `UiNav`: the current menu entry (`aria-current="page"`) is now coloured with the theme's `primary` and `on-primary`
-  roles instead of a grey tint, keeps its fill on hover, moves its focus ring outside, and matches its icon and badge
-  text to the primary pair so it stays readable in every preset and custom theme.
 - `UiListView` reads its own box, not the window: in a box narrower than 600 px a table shows as cards, with the sort
   control in the View menu. Map, calendar and pane views use `UiSplit`: side by side only when both fit (784 px), with a
   separator whose size is remembered, and the side stays in view while the rows scroll.
