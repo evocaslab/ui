@@ -18,17 +18,19 @@ const shortcuts = useShortcuts([
 
 // A page registers its own commands; they leave the list when the page unmounts. `when` hides one for now.
 const registry = useCommands([
-  { id: "export", label: "Export as CSV", group: "Items", keywords: ["download"], run: () => (log.value = "exported") },
+  // `icon` is an SVG path (an app takes it from `@mdi/js`); `color` is one of the menu's group colours.
+  { id: "export", label: "Export as CSV", group: "Items", keywords: ["download"], icon: "M11 3h2v9l3-3 1.5 1.5L12 16l-5.5-5.5L8 9l3 3zM5 19h14v2H5z", color: "green", run: () => (log.value = "exported") },
   { id: "clear", label: "Clear the items", group: "Items", when: () => hasItems.value, run: () => (log.value = "cleared") },
 ]);
 // The built-in groups come from callbacks; the app passes its router, language and theme switches.
 useCommands(
   builtinCommands({
     text,
-    nav: [
-      { id: "home", label: "Home", to: "/" },
+    // A go-to command takes the entry's icon and its group's colour.
+    nav: [{ id: "main", label: "Main", color: "blue", items: [
+      { id: "home", label: "Home", to: "/", icon: "M12 3 2 12h3v9h5v-6h4v6h5v-9h3z" },
       { id: "settings", label: "Settings", to: "/settings", items: [{ id: "profile", label: "Profile", to: "/settings/profile" }] },
-    ],
+    ] }],
     go: (to) => (log.value = `go to ${to}`),
     languages: { options: [{ code: "en", label: "English" }, { code: "de", label: "Deutsch" }], set: (code) => (log.value = `language ${code}`) },
     themes: { options: [{ id: "light", label: "Light" }, { id: "dark", label: "Dark" }], set: (id) => (log.value = `theme ${id}`) },
