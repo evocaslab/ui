@@ -14,7 +14,7 @@ interface Order {
   tags: string[];
 }
 
-const state: { fail: Error | null } = { fail: null };
+const state: { fail: Error | null; wait: Promise<void> } = { fail: null, wait: Promise.resolve() };
 const record = defineRecord({
   id: "test.facts",
   rowId: (row: Order) => row.id,
@@ -28,10 +28,10 @@ const record = defineRecord({
       tone: (row) => (row.status === "late" ? "error" : undefined),
       edit: {
         kind: "enum",
-        save: (row, value) => {
-          if (state.fail !== null) return Promise.reject(state.fail);
+        save: async (row, value) => {
+          await state.wait;
+          if (state.fail !== null) throw state.fail;
           row.status = value;
-          return Promise.resolve();
         },
       },
     },
@@ -54,6 +54,7 @@ async function choose(wrapper: VueWrapper, value: string): Promise<void> {
 
 beforeEach(() => {
   state.fail = null;
+  state.wait = Promise.resolve();
 });
 afterEach(async () => {
   await settleAxe();
@@ -134,6 +135,21 @@ describe("UiRecordFacts", () => {
     expect(wrapper.find("select").exists()).toBe(false);
     expect(wrapper.get("[data-facts-notice]").text()).toBe("");
     expect(next.status).toBe("new");
+  });
+
+  it("says nothing on the next record about a save that ends late", async () => {
+    let finish = (): void => undefined;
+    state.wait = new Promise((resolve) => {
+      finish = resolve;
+    });
+    const first = order("1");
+    const wrapper = open(first);
+    await choose(wrapper, "late");
+    await setProps(wrapper, { row: order("2") });
+    finish();
+    await flushPromises();
+    expect(first.status).toBe("late");
+    expect(wrapper.get("[data-facts-notice]").text()).toBe("");
   });
 
   it("names the record in the edit button, and puts no button on a field without edit", () => {

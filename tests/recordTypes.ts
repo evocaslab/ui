@@ -1,6 +1,6 @@
 // What must not compile in a record definition. `vue-tsc` checks this file with the rest of `tests`: an error that stops
 // being one makes its `@ts-expect-error` unused, which fails the gate. Nothing here runs.
-import { defineRecord, serverList, type ListRecord } from "../src";
+import { defineRecord, serverList, UiRecordFacts, type ListRecord } from "../src";
 
 interface Row {
   id: string;
@@ -35,6 +35,14 @@ type KeysOf<T> = T extends ListRecord<Row, infer K, infer FK, infer SK> ? { fiel
 export const keys: Same<KeysOf<typeof record>, { fields: "name" | "state" | "due" | "large"; filters: "state" | "due"; sorts: "name" | "newest" }> = true;
 
 const fields = { name: { label: "Name" }, state: { label: "State", options: states, filter: "select" } } as const;
+
+/** The same fields without a mistake, so the cases below fail for the one they name. */
+export const accepted = () => defineRecord({ ...base, title: "name", fields });
+
+type FactsProps = Parameters<typeof UiRecordFacts<Row, "name" | "state" | "due" | "large">>[0];
+export const facts: FactsProps["fields"] = ["due", "name"];
+// @ts-expect-error: the facts name a field the record does not have
+export const wrongFacts: FactsProps["fields"] = ["nope"];
 
 export const refused = [
   // @ts-expect-error: the title is no field

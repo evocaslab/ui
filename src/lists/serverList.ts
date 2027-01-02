@@ -157,48 +157,69 @@ function createAnswer<R>() {
     refs.quickCounts.value = loaded.quickCounts;
     refs.error.value = failure;
   }
-  return { refs, last, settle };
+  return {
+    refs,
+    settle,
+    /** A failed refresh or "Load more" keeps the rows: they still answer this request (the list marks them stale). */
+    fail(key: string, failure: unknown): void {
+      if (key !== last.key) settle("", nothing, failure ?? new Error("The list could not be loaded"));
+    },
+    /** The rows a load can build on: those of the same request. */
+    startOf: (key: string, pages: number): Loaded<R> => (key === last.key && last.loaded.pages <= pages ? last.loaded : nothing),
+  };
+}
+
+/**
+ * Which answer a load belongs to. More pages by cursor are the same answer, and so are more rows from the same offset;
+ * another page size by cursor is not, because the cursors were cut for the old one.
+ */
+function keyOf({ request, offset }: Ask, isCursor: boolean): string {
+  return JSON.stringify(isCursor ? request : [{ ...request, limit: 0 }, offset]);
 }
 
 /** Runs the requests, one at a time: a new one aborts the one before, and only the newest answer is shown. */
 function createLoader<R>(input: Pick<FetchInput<R>, "source" | "rowId"> & { ask: () => Ask }) {
-  const { refs, last, settle } = createAnswer<R>();
+  const answer = createAnswer<R>();
   const loading = ref(false);
   let running: AbortController | null = null;
   let latest: Promise<void> = Promise.resolve();
   let isOver = false;
+  /** A refresh was asked for and no load has ended since: the load that took it over must ask anew too. */
+  let isOwed = false;
 
-  async function run(again: boolean): Promise<void> {
+  async function run(): Promise<void> {
     running?.abort();
     const controller = new AbortController();
     const { signal } = controller;
     running = controller;
     const wanted = input.ask();
-    // More pages by cursor are added to the same answer; another offset is another answer.
-    const key = JSON.stringify([wanted.request, input.source.paging === "cursor" ? 0 : wanted.offset]);
-    const isSame = key === last.key;
+    const key = keyOf(wanted, input.source.paging === "cursor");
     loading.value = true;
     try {
-      const next = await fetchRows(wanted, { ...input, signal, from: isSame && !again ? last.loaded : nothing });
-      if (!signal.aborted) settle(key, next, null);
+      const next = await fetchRows(wanted, { ...input, signal, from: isOwed ? nothing : answer.startOf(key, wanted.pages) });
+      if (!signal.aborted) answer.settle(key, next, null);
     } catch (failure) {
       if (!signal.aborted) {
-        // A refresh that fails keeps the rows: they still answer this request (the list marks them stale).
-        if (!again || !isSame) settle("", nothing, failure ?? new Error("The list could not be loaded"));
-        if (again) throw failure;
+        answer.fail(key, failure);
+        throw failure;
       }
     } finally {
-      if (running === controller) loading.value = false;
+      if (running === controller) {
+        loading.value = false;
+        isOwed = false;
+      }
     }
-    // A refresh that a newer load took over ends with that one; nobody waits for any other load.
-    if (signal.aborted && again && !isOver) await latest;
+    // A load that a newer one took over ends with that one, well or not.
+    if (signal.aborted && !isOver) await latest;
   }
 
   return {
-    source: { ...refs, loading },
-    /** Load what the list asks for now. `again` asks anew for rows already here, and rejects when that fails. */
+    source: { ...answer.refs, loading },
+    /** Load what the list asks for now; rejects when that fails. `again` asks anew for rows already here. */
     load(again: boolean): Promise<void> {
-      latest = run(again);
+      if (isOver) return Promise.resolve();
+      isOwed ||= again;
+      latest = run();
       return latest;
     },
     stop(): void {
@@ -213,8 +234,8 @@ function createLoader<R>(input: Pick<FetchInput<R>, "source" | "rowId"> & { ask:
  * `serverList(orders, { fetch: (request, { signal }) => api.orders(request, signal) })`. `fetch` gets the search, filters,
  * date ranges, sort and limit with an `offset` and answers `{ rows, total }`; with `paging: "cursor"` it gets a `cursor`,
  * answers `{ rows, next }` and the list offers "Load more". A new request aborts the one before, and a late answer is
- * dropped. The rows stay while the next ones load. `list.refresh` asks again (call it on `retry` and after a change of
- * your own); an edit in place does so by itself. With a query cache, let `fetch` read through it. Call it in `setup`.
+ * dropped. The rows stay while the next ones load, and when a refresh or "Load more" fails. `list.refresh` asks again:
+ * call it after a change of your own; an edit in place and "Try again" do so by themselves. With a query cache, let `fetch` read through it. Call it in `setup`.
  */
 export function serverList<R, K extends string, FK extends string, SK extends string>(
   record: ListRecord<R, K, FK, SK>,
@@ -237,20 +258,26 @@ export function serverList<R>(record: ListRecord<R>, source: ServerListSource<R>
     const wanted = { request: { ...requestOf(record, query, list.filterApplies), limit }, offset: (query.page - 1) * limit, pages: 1 };
     return (await fetchRows(wanted, { source, rowId: record.rowId, signal: new AbortController().signal, from: nothing })).rows;
   }
-  async function reload(): Promise<void> {
+  /** Load, and say whether the rows shown are out of date; after an error there are no rows to mark. */
+  async function load(again: boolean): Promise<void> {
     try {
-      await loader.load(true);
+      await loader.load(again);
+      list.stale.value = false;
     } catch {
-      list.stale.value = true;
+      list.stale.value = shown.error.value === null;
     }
   }
+  const reload = (): Promise<void> => load(true);
 
   const list: List<R> = useList(
     withReload(record, reload),
     { ...shown, ...(isCursor ? { hasMore } : { total, fetchPage }) },
     { ...options, refresh: () => loader.load(true) },
   );
-  watch(() => JSON.stringify(ask()), () => void loader.load(false), { immediate: true });
+  const { refresh } = list;
+  // The list's own refresh does nothing while one runs, but that one may have read before the change it is called for.
+  list.refresh = () => (loader.source.loading.value || refresh === undefined ? reload() : refresh());
+  watch(() => JSON.stringify(ask()), () => void load(false), { immediate: true });
   onScopeDispose(loader.stop);
   return list;
 }

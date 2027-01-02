@@ -2,7 +2,7 @@
 import "./static/parts.css";
 import "./lists/lists.css";
 import "./recordFacts.css";
-import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, ref, useTemplateRef } from "vue";
 
 import ListCellEdit from "./lists/ListCellEdit.vue";
 import { columnLabel, type ListColumn } from "./lists/listDefinition";
@@ -38,14 +38,18 @@ const columns = computed(() => {
 });
 const name = computed(() => props.record.columns.find((column) => column.key === props.record.title)?.value?.(props.row) ?? id.value);
 
-const notice = ref<ListNotice | null>(null);
-const busy = ref(false);
 const bar = useTemplateRef<HTMLElement>("bar");
-const edits = computed(() => ({ editing: ref(false), saveCell: cellSaver(props.record, { notice, changeBusy: busy, text }) }));
-// Another record: the line about the one before would read as if it were about this one.
-watch(id, () => {
-  notice.value = null;
+// One state per record: a save that ends after the page went on to another record must not speak, or undo, there.
+const edits = computed(() => {
+  const notice = ref<ListNotice | null>(null);
+  const changeBusy = ref(false);
+  return { id: id.value, notice, changeBusy, editing: ref(false), saveCell: cellSaver(props.record, { notice, changeBusy, text }) };
 });
+const notice = computed(() => edits.value.notice.value);
+const busy = computed(() => edits.value.changeBusy.value);
+function dismiss(): void {
+  edits.value.notice.value = null;
+}
 
 async function undo(): Promise<void> {
   await notice.value?.undo?.();
@@ -72,7 +76,7 @@ async function undo(): Promise<void> {
       <template v-if="notice">
         <span>{{ notice.message }}</span>
         <button v-if="notice.undo" type="button" class="ui-list__btn" data-facts-undo :disabled="busy" @click="undo">{{ text.undo }}</button>
-        <button type="button" class="ui-list__btn" data-facts-dismiss @click="notice = null">{{ text.dismiss }}</button>
+        <button type="button" class="ui-list__btn" data-facts-dismiss @click="dismiss">{{ text.dismiss }}</button>
       </template>
     </div>
   </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { shallowRef, watch } from "vue";
 
 import { defineRecord, serverList, UiListPaging, UiListToolbar, UiListView, UiRecordFacts } from "@evocaslab/ui";
 
@@ -71,16 +71,23 @@ const list = serverList(orders, {
   },
 });
 
-const openId = ref("1001");
-const shown = computed(() => list.rows.value.find((order) => order.id === openId.value) ?? list.rows.value[0]);
+// The facts load their own record, as a detail page does: the order stays open when a filter drops it from the list.
+const read = (id: string): Order | undefined => {
+  const order = stored.find((candidate) => candidate.id === id);
+  return order === undefined ? undefined : { ...order };
+};
+const opened = shallowRef(read("1001"));
+watch(list.rows, () => {
+  opened.value = read(opened.value?.id ?? "");
+});
 </script>
 
 <template>
   <UiListToolbar :list="list" />
-  <UiListView :list="list" label="Orders" @row-click="(order) => (openId = order.id)" @retry="list.refresh?.()" />
+  <UiListView :list="list" label="Orders" @row-click="(order) => (opened = read(order.id))" />
   <UiListPaging :list="list" />
-  <section v-if="shown" class="ui-card" aria-labelledby="record-example-title">
-    <h3 id="record-example-title" class="ui-card__title">{{ shown.name }}</h3>
-    <UiRecordFacts :record="orders" :row="shown" @saved="list.refresh?.()" />
+  <section v-if="opened" class="ui-card" aria-labelledby="record-example-title">
+    <h3 id="record-example-title" class="ui-card__title">{{ opened.name }}</h3>
+    <UiRecordFacts :record="orders" :row="opened" @saved="list.refresh?.()" />
   </section>
 </template>

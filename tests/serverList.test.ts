@@ -193,10 +193,58 @@ describe.each(["offset", "cursor"] as const)("serverList with a source by %s", (
     expect(list.rows.value[0]?.name).toBe("Item 1");
   });
 
-  it("aborts what runs when the page goes", async () => {
-    const { server, wrapper } = await open(kind);
+  it("aborts what runs when the page goes, and asks for nothing after", async () => {
+    const { server, list, wrapper } = await open(kind);
     wrapper.unmount();
     expect(server.signals[0]?.aborted).toBe(true);
+    await list.refresh?.();
+    expect(server.asked).toHaveLength(1);
+  });
+
+  it("keeps the rows when Load more fails, and loads them all on the next try", async () => {
+    const { server, list, ids } = await open(kind);
+    list.prefs.paging = "more";
+    await flushPromises();
+    server.fail = new Error("down");
+    list.loadMore();
+    await flushPromises();
+    expect(ids()).toBe("1 2 3");
+    expect(list.status.value).toBe("ready");
+    expect(list.stale.value).toBe(true);
+    server.fail = null;
+    await list.refresh?.();
+    expect(ids()).toBe("1 2 3 4 5 6");
+    expect(list.stale.value).toBe(false);
+  });
+
+  it("asks anew for every row when Load more takes over a refresh", async () => {
+    const { server, list } = await open(kind);
+    list.prefs.paging = "more";
+    await flushPromises();
+    server.hold = true;
+    const refreshed = list.refresh?.();
+    const first = server.items[0];
+    if (first !== undefined) server.items[0] = { ...first, name: "Item changed" };
+    list.loadMore();
+    await flushPromises();
+    server.hold = false;
+    for (const release of server.release) release();
+    await refreshed;
+    expect(list.rows.value.map(({ name }) => name)).toEqual(["Item changed", "Item 2", "Item 3", "Item 4", "Item 5", "Item 6"]);
+  });
+
+  it("a refresh during a refresh asks again, so it sees the change it was called for", async () => {
+    const { server, list } = await open(kind);
+    await flushPromises();
+    const asked = server.asked.length;
+    server.hold = true;
+    const before = list.refresh?.();
+    const after = list.refresh?.();
+    expect(server.asked).toHaveLength(asked + 2);
+    expect(server.signals.at(-2)?.aborted).toBe(true);
+    for (const release of server.release) release();
+    await Promise.all([before, after]);
+    expect(list.stale.value).toBe(false);
   });
 });
 

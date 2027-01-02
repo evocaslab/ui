@@ -5,6 +5,7 @@
  */
 import type { StatusTone } from "../activity/statusBar";
 import { formatDate } from "../forms/timeFormat";
+import { filterOptions } from "./filterOptions";
 import type { BooleanCellEdit, CellEdit, ColumnPin, EnumCellEdit, FilterOptions, ListColumn, ListDefinition, ListFilter, ListNamedSort, QuickFilter, SortDirection, TextCellEdit } from "./listDefinition";
 
 /** A field's own value, before it is made text; a list of texts is several values (tags). */
@@ -30,7 +31,11 @@ export interface RecordField<R> {
   value?: (row: R) => RecordValue;
   /** The text shown, when `kind` and `options` do not give it (an amount with its unit). */
   text?: (row: R) => string;
-  /** The possible values with their labels: shown instead of the value, and the choices of a filter and of an edit. */
+  /**
+   * The possible values with their labels: shown instead of the value, and the choices of a filter and of an edit. The
+   * labels of a loader show once the filter has loaded them (until then the value), so give `text` too when the row
+   * has the name.
+   */
   options?: FilterOptions;
   /** A status colour for the text in `UiRecordFacts`; the text itself must say the same. Absent for none. */
   tone?: (row: R) => StatusTone | undefined;
@@ -118,7 +123,7 @@ function shownTexts<R>(field: RecordField<R>, value: RecordValue, locale: string
     return [formatDate(value, locale === undefined ? {} : { locale })].filter((text) => text !== "");
   }
   if (field.kind === "count" && typeof value === "number") return [value.toLocaleString(locale)];
-  const options = typeof field.options === "function" ? [] : (field.options ?? []);
+  const options = filterOptions(field) ?? [];
   return rawTexts(value).map((text) => options.find((option) => option.value === text)?.label ?? text);
 }
 
