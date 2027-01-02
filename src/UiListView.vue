@@ -2,6 +2,7 @@
 import "./lists/lists.css";
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useId, useSlots, useTemplateRef, watch } from "vue";
 
+import { useRoom } from "./layouts/useRoom";
 import { columnLabel, type ListColumn, type RowAction } from "./lists/listDefinition";
 import type { List } from "./lists/useList";
 import { type HighlightPart, highlightParts } from "./lists/highlight";
@@ -16,20 +17,23 @@ import { isMac } from "./shell/shortcuts";
 import UiHelpHint from "./UiHelpHint.vue";
 import UiListState from "./UiListState.vue";
 import UiRowActions, { type RowActionItem } from "./UiRowActions.vue";
+import UiSplit from "./UiSplit.vue";
 
 /**
  * The rows of a list as a table, cards or a board (lanes by `definition.boardBy`), chosen by `list.view`.
  * The views `map` (compact list beside the map) and `table+map` (table beside the map) need `definition.map: true` and
  * the `map` slot: the engine brings no map library; the consumer draws the map and its markers from the slot props
  * `rows`, `activeId`, `hoveredId`, `select(id)` and `hover(id | null)`, and a row click or hover and a marker click or
- * hover highlight each other. Under 820 px the list and the map are two tabs. The views `calendar` (the calendar alone)
+ * hover highlight each other. The rows and the map stand side by side (a `UiSplit`: a draggable separator, the size
+ * remembered per `definition.id`, the map in view while the rows scroll, under a bar `--ui-list-side-top` high) only when
+ * both fit the list's own box (784 px); in a narrower box they are two tabs. The views `calendar` (the calendar alone)
  * and `list+calendar` (compact list beside it) need `definition.calendar: true` and fill the `calendar` slot the same way,
  * with the same props: the consumer places the rows on its own calendar.
  * An app view from `definition.views` (id `quadrants`, say) renders through the slot `view-quadrants` with the props
  * `rows` (the visible rows: search, filters, sort and page applied) and `list`; a stored view the definition no longer
  * offers falls back to the table. An app view marked `pane: true` is a side panel (list plus pane): the table renders as
  * usual and the `view-<id>` slot sits beside it with the map pane's props as well (`activeId`, `hoveredId`, `select`,
- * `hover`; a row click sets `activeId`), so the pane can show the clicked row; under 820 px they are two tabs.
+ * `hover`; a row click sets `activeId`), so the pane can show the clicked row; it stands beside the table like the map.
  * The layout is `list.view` (the URL's with `definition.urlView`, else `list.prefs.view`).
  * The list's one fixed colour (exclude chips, danger buttons, edit errors) is `--ui-list-danger` (then `--ui-danger`,
  * then a red for a light or a dark page); a Vuetify app sets `--ui-list-danger: rgb(var(--v-theme-error))` so it follows the dark theme.
@@ -41,8 +45,9 @@ import UiRowActions, { type RowActionItem } from "./UiRowActions.vue";
  * `actions` ({ row }), `expand` ({ row }) and the state slots. In a default table cell the text the search box matched sits in a `<mark>`. The container takes the list shortcuts (focus it with Tab): `/` focuses the toolbar's search, `j`/`k` move the focus from row to row,
  * Enter opens, `x` selects, Ctrl/Cmd+A selects the page (with bulk actions or `selectable`), Escape closes an open menu and then clears
  * the selection, `?` opens the shortcut list (a dialog; Escape or Close returns focus); never while typing in a field,
- * and none with `definition.shortcuts: false`. On a phone (under 600 px) the `table` layout shows as cards unless
- * `definition.phoneCards` is false.
+ * and none with `definition.shortcuts: false`. In a box narrower than 600 px (a phone, or a narrow pane on a wide
+ * screen) the `table` layout shows as cards unless `definition.phoneCards` is false. A column with `fromWidth` is in the
+ * table only when the list's box is at least that wide.
  * The error state names `list.error` and its "Try again" runs `list.refresh` (when `useList` got `refresh`) and emits
  * `retry`; `emptyText` is the empty state's sentence, and with `addLabel` it offers that button, which emits `add`.
  * `row-click` (row) is emitted when the user clicks a row or card (not one of its buttons, links or fields, and not at
@@ -74,6 +79,11 @@ const uid = useId();
 
 const id = (row: R): string => props.list.definition.rowId(row);
 const columns = computed(() => props.list.visibleColumns.value);
+/** The width of the box the rows are in (not the window's); `null` until it is measured. */
+const rowsPane = useTemplateRef<HTMLElement>("rowsPane");
+const room = useRoom(rowsPane);
+/** The table's columns: all shown ones, less those that wait for a wider box (`fromWidth`). */
+const tableColumns = computed(() => columns.value.filter((column) => column.fromWidth === undefined || room.value === null || room.value >= column.fromWidth));
 const options = computed(() => props.list.definition.table ?? {});
 const sticky = computed(() => options.value.sticky === true);
 const resizable = computed(() => options.value.resize === true);
@@ -106,7 +116,7 @@ const ACTIONS = "\u0000actions";
 const edges = computed<{ key: string; edge: "start" | "end" | null }[]>(() => {
   if (!sticky.value) return [];
   const lead = [...(bulk.value ? [SELECT] : []), ...(expandable.value ? [EXPAND] : [])].map((key) => ({ key, edge: "start" as const }));
-  const data = columns.value.map((column, at) => {
+  const data = tableColumns.value.map((column, at) => {
     const pin = props.list.pinOf(column.key);
     return { key: column.key, edge: pin === "none" ? (at === 0 ? ("start" as const) : null) : pin };
   });
@@ -332,7 +342,7 @@ function toggleExpand(rowId: string): void {
   expanded.value = next;
 }
 const detailId = (rowId: string): string => `${uid}-details-${rowId.replace(/\s+/g, "_")}`;
-const columnCount = computed(() => columns.value.length + (bulk.value ? 1 : 0) + (expandable.value ? 1 : 0) + (hasActions.value ? 1 : 0));
+const columnCount = computed(() => tableColumns.value.length + (bulk.value ? 1 : 0) + (expandable.value ? 1 : 0) + (hasActions.value ? 1 : 0));
 
 // Row actions: a confirmed action asks first; in the menu every destructive one does.
 const ask = props.confirm?.confirm ?? useConfirm().confirm;
@@ -379,7 +389,9 @@ function onSortClick(key: string, event: MouseEvent): void {
   if (event.shiftKey) props.list.addSort(key);
   else props.list.toggleSort(key);
 }
-// Phone: under 600 px the `table` layout shows as cards (keep in step with lists.css), unless `phoneCards: false`.
+// A narrow box (under 600 px) shows the `table` layout as cards, unless `phoneCards: false`. Until the box is measured
+// the window's width stands in for it, so a phone does not draw a table first.
+const NARROW = 600;
 const PHONE = "(max-width: 599.98px)";
 const phoneMedia = typeof globalThis.matchMedia === "function" ? globalThis.matchMedia(PHONE) : undefined;
 const phone = ref(phoneMedia?.matches ?? false);
@@ -388,7 +400,15 @@ const onPhoneMedia = (): void => {
 };
 onMounted(() => phoneMedia?.addEventListener("change", onPhoneMedia));
 onBeforeUnmount(() => phoneMedia?.removeEventListener("change", onPhoneMedia));
-const view = computed(() => (props.list.view.value === "table" && phone.value && props.list.definition.phoneCards !== false ? "cards" : props.list.view.value));
+const narrow = computed(() => (room.value === null ? phone.value : room.value < NARROW));
+watch(
+  narrow,
+  (value) => {
+    props.list.narrow.value = value;
+  },
+  { immediate: true },
+);
+const view = computed(() => (props.list.view.value === "table" && narrow.value && props.list.definition.phoneCards !== false ? "cards" : props.list.view.value));
 /** An app view marked `pane`: the table, with its `view-<id>` slot as the side pane. */
 const paneView = computed(() => (isPaneView(props.list.definition, view.value) ? appViews(props.list.definition).find((option) => option.id === view.value) : undefined));
 /** An app view from `definition.views`: its `view-<id>` slot gets the rows instead of a built-in layout. */
@@ -400,8 +420,10 @@ const side = computed<"map" | "calendar" | "pane" | null>(() => {
   if (view.value === "calendar" || view.value === "list+calendar") return "calendar";
   return paneView.value === undefined ? null : "pane";
 });
-/** Rows and the side pane next to each other (two tabs on a phone); `calendar` alone shows no rows. */
+/** Rows and the side pane next to each other (two tabs in a narrow box); `calendar` alone shows no rows. */
 const split = computed(() => side.value !== null && view.value !== "calendar");
+/** Whether the two fit side by side (`UiSplit` measures). */
+const sideBySide = ref(false);
 const sideLabel = computed(() => paneView.value?.label ?? (isMap.value ? text.paneMap : text.paneCalendar));
 const asTable = computed(() => view.value === "table" || view.value === "table+map" || paneView.value !== undefined);
 const asCards = computed(() => view.value === "cards" || view.value === "map" || view.value === "list+calendar");
@@ -490,11 +512,20 @@ function onSelect(row: R, event: MouseEvent): void {
     :aria-label="label"
     @keydown="onKeydown"
   >
-    <div v-if="split" class="ui-list__panetabs" role="group" :aria-label="text.layout">
+    <div v-if="split" v-show="!sideBySide" class="ui-list__panetabs" role="group" :aria-label="text.layout">
       <button type="button" class="ui-list__btn" :aria-pressed="shownPane === 'list'" @click="pane = 'list'">{{ text.paneList }}</button>
       <button type="button" class="ui-list__btn" :aria-pressed="shownPane === 'side'" @click="pane = 'side'">{{ sideLabel }}</button>
     </div>
-    <div class="ui-list__pane">
+    <!-- The split's slots are drawn by UiSplit, so its updates (not only this component's) re-measure the table. -->
+    <UiSplit
+      :single="!split || !showRows"
+      :show="shownPane === 'side' ? 'side' : 'main'"
+      :persist-key="`list.${list.definition.id}`"
+      @split="sideBySide = $event"
+      @vue:updated="measure"
+    >
+    <template #main>
+    <div ref="rowsPane" class="ui-list__pane">
     <UiListState
       :status="list.status.value"
       :active="list.active.value"
@@ -540,7 +571,7 @@ function onSelect(row: R, event: MouseEvent): void {
             </th>
             <th v-if="expandable" scope="col" :data-stick="stickOf(EXPAND)" :style="cellStyle(EXPAND, false)"><span class="ui-list__sr">{{ text.details }}</span></th>
             <th
-              v-for="column in columns"
+              v-for="column in tableColumns"
               :key="column.key"
               scope="col"
               :data-key="column.key"
@@ -618,7 +649,7 @@ function onSelect(row: R, event: MouseEvent): void {
                 <span aria-hidden="true">{{ isExpanded(id(row)) ? "▾" : "▸" }}</span>
               </button>
             </td>
-            <td v-for="column in columns" :key="column.key" :class="{ 'ui-list__end': column.align === 'end' }" :data-stick="stickOf(column.key)" :style="cellStyle(column.key, false)" :title="rowHeight === 'compact' ? cell(row, column) : undefined">
+            <td v-for="column in tableColumns" :key="column.key" :class="{ 'ui-list__end': column.align === 'end' }" :data-stick="stickOf(column.key)" :style="cellStyle(column.key, false)" :title="rowHeight === 'compact' ? cell(row, column) : undefined">
               <ListCellEdit v-if="column.edit" :list="list" :row="row" :column="column" :name="name(row)">
                 <slot v-if="$slots[`cell-${column.key}`]" :name="`cell-${column.key}`" :row="row" :column="column" />
                 <slot v-else name="cell" :row="row" :column="column"><template v-for="(part, n) in parts(row, column)" :key="n"><mark v-if="part.match" class="ui-list__mark">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template></slot>
@@ -709,14 +740,22 @@ function onSelect(row: R, event: MouseEvent): void {
       </div>
     </template>
     </div>
-    <div v-if="side === 'map' && showRows" class="ui-list__side ui-list__map">
+    </template>
+    <template #side>
+    <div v-if="side === 'map'" class="ui-list__side ui-list__map">
       <slot name="map" :rows="list.rows.value" :active-id="activeId" :hovered-id="hoveredId" :select="select" :hover="hover" />
     </div>
-    <div v-if="side === 'calendar' && showRows" class="ui-list__side ui-list__calendar">
+    <div v-if="side === 'calendar'" class="ui-list__side ui-list__calendar">
       <slot name="calendar" :rows="list.rows.value" :active-id="activeId" :hovered-id="hoveredId" :select="select" :hover="hover" />
     </div>
-    <div v-if="side === 'pane' && showRows" class="ui-list__side ui-list__sidepane" role="region" :aria-label="sideLabel" :data-view="view">
+    <div v-if="side === 'pane'" class="ui-list__side ui-list__sidepane" role="region" :aria-label="sideLabel" :data-view="view">
       <slot :name="`view-${view}`" :rows="list.rows.value" :list="list" :active-id="activeId" :hovered-id="hoveredId" :select="select" :hover="hover" />
+    </div>
+    </template>
+    </UiSplit>
+    <!-- The calendar alone has no rows beside it, so it is not in the split. -->
+    <div v-if="view === 'calendar' && showRows" class="ui-list__side ui-list__calendar">
+      <slot name="calendar" :rows="list.rows.value" :active-id="activeId" :hovered-id="hoveredId" :select="select" :hover="hover" />
     </div>
     <div ref="notice" class="ui-list__notice" role="status" data-list-notice :data-kind="list.notice.value?.kind">
       <template v-if="list.notice.value">

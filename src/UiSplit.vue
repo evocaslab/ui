@@ -13,7 +13,9 @@ import { usePersistedRef } from "./usePersistedRef";
  * size is the main pane's share of the room; with `persistKey` it is kept as `ui.split.<key>.v1` in `storage`
  * (default: the browser's). When a narrower box hides the pane that had focus, focus moves to the first heading of the
  * pane that stays. `persistKey` and `storage` are read once at setup. Both slots get `{ split }`, and `split` is
- * emitted when it changes. Texts: `splitResize`, `splitResizeHint` from `uiShellConfigKey`.
+ * emitted when it changes. With `single` there is no side pane for now: the main pane takes the room and keeps its
+ * state, so a page can add and drop the side without remounting. Texts: `splitResize`, `splitResizeHint` from
+ * `uiShellConfigKey`.
  */
 const props = withDefaults(
   defineProps<{
@@ -22,8 +24,9 @@ const props = withDefaults(
     show?: "main" | "side";
     persistKey?: string | undefined;
     storage?: (Pick<Storage, "getItem" | "setItem"> & Partial<Pick<Storage, "removeItem">>) | undefined;
+    single?: boolean;
   }>(),
-  { mainMin: 360, sideMin: 400, show: "main", persistKey: undefined, storage: undefined },
+  { mainMin: 360, sideMin: 400, show: "main", persistKey: undefined, storage: undefined, single: false },
 );
 const emit = defineEmits<{ split: [split: boolean] }>();
 defineSlots<{
@@ -45,9 +48,9 @@ const sidePane = useTemplateRef<HTMLElement>("sidePane");
 const separator = useTemplateRef<HTMLElement>("separator");
 
 const room = useRoom(root);
-const split = computed(() => room.value !== null && room.value >= props.mainMin + props.sideMin + SEPARATOR);
-const mainShown = computed(() => split.value || props.show === "main");
-const sideShown = computed(() => split.value || props.show === "side");
+const split = computed(() => !props.single && room.value !== null && room.value >= props.mainMin + props.sideMin + SEPARATOR);
+const mainShown = computed(() => props.single || split.value || props.show === "main");
+const sideShown = computed(() => !props.single && (split.value || props.show === "side"));
 
 const isShare = (value: unknown): value is number | null => value === null || (typeof value === "number" && value > 0 && value < 1);
 const stored =
@@ -152,7 +155,7 @@ watch(
       @keydown="onKeydown"
       @pointerdown="onPointerdown"
     />
-    <div v-show="sideShown" ref="sidePane" class="ui-split__pane" data-pane="side">
+    <div v-if="!single" v-show="sideShown" ref="sidePane" class="ui-split__pane" data-pane="side">
       <slot name="side" :split="split" />
     </div>
   </div>

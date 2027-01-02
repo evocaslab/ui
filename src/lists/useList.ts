@@ -180,6 +180,8 @@ export interface List<R> extends ListChanges<R> {
   view: ComputedRef<ViewMode>;
   /** Choose a layout: remembered in `prefs.view`, and written to the URL with `definition.urlView`. */
   setView: (view: ViewMode) => void;
+  /** Set by `UiListView`: its box is too narrow for a table, so the `table` layout shows as cards. */
+  narrow: Ref<boolean>;
   visibleColumns: ComputedRef<ListDefinition<R>["columns"][number][]>;
   /** The filters the filters panel shows, in order (`prefs.filters`, plus any filter holding a value). */
   shownFilters: ComputedRef<ListFilter[]>;
@@ -247,10 +249,11 @@ function filtersApi<R>(definition: ListDefinition<R>, state: { query: ListQuery;
   };
 }
 
-function layoutApi<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }): Pick<List<R>, "view" | "setView" | "shownFilters" | "filterApplies"> {
+function layoutApi<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }): Pick<List<R>, "view" | "setView" | "narrow" | "shownFilters" | "filterApplies"> {
   const { query, prefs } = state;
   return {
     ...filtersApi(definition, state),
+    narrow: ref(false),
     view: computed(() => query.view ?? prefs.view),
     setView(view) {
       if (!viewAllowed(definition, view)) return;
