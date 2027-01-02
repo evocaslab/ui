@@ -27,7 +27,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiLanguageSwitch, useLocale](#uilanguageswitch-uselocale) | Pick the language: the stored choice, else the best browser match (uk-UA gives uk), else a fallback; remembered per browser (and per account through save/load) and written to <html lang>. | `UiLanguageSwitch`, `useLocale`, `pickLocale` |
 | [UiTabs, useTabQuery](#uitabs-usetabquery) | Tabs that switch a view of one page (the WAI-ARIA tabs pattern): icon, label and badge per tab, a panel slot per tab, a vertical list under 560 px, and the selected tab kept in the address as ?tab=. | `UiTabs` |
 | [UiStartPageSetting, UiSetAsStartPage, startPageTarget](#uistartpagesetting-uisetasstartpage-startpagetarget) | The personal 'Start page' setting: a card with a radio group of the pages the app opens after login, a 'Make this my start page' button for any page (it can keep allow-listed filters), plus the routing contract that applies the saved value only at the app root. | `UiStartPageSetting`, `UiSetAsStartPage`, `startPageTarget` |
-| [UiPinToggle, UiPinnedLinks, usePins](#uipintoggle-uipinnedlinks-usepins) | Pins: the pages a user keeps one click away. usePins holds the list over a store (this browser by default, the app's server store for every device) and UiPinToggle is the pin button of a page or a saved view. | `UiPinToggle`, `UiPinnedLinks`, `usePins` |
+| [UiPinToggle, UiPinnedLinks, usePins](#uipintoggle-uipinnedlinks-usepins) | Pins: the pages a user keeps one click away. usePins holds the list over a store (this browser by default, the app's server store for every device) and UiPinToggle is the pin button of a page or a saved view. | `UiPinToggle`, `UiPinnedLinks`, `usePins`, `usePinnedPages` |
 | [UiBrand](#uibrand) | The app's mark for the header or menu: logo, name and an environment badge in words; collapses to the logo; the logo loader shows busy. | `UiBrand` |
 | [UiVersionInfo, UiUpdatePrompt, UiWhatsNew, useUpdateCheck](#uiversioninfo-uiupdateprompt-uiwhatsnew-useupdatecheck) | Page build, server build and API revision kept apart, a poll that notices a new server version without reloading, a Reload prompt, and the changelog entries since the version this browser last saw. | `UiVersionInfo`, `UiUpdatePrompt`, `UiWhatsNew`, `useUpdateCheck`, `parseChangelog` |
 | [browserStorage, readChoice, writeChoice](#browserstorage-readchoice-writechoice) | A remembered choice (page size, density) that survives private mode: localStorage with an in-memory fallback, a key prefix the app passes in, and a value checked against the allowed list. | `readChoice`, `writeChoice` |
@@ -1876,7 +1876,7 @@ const refuse = (): Promise<void> => Promise.reject(new Error("offline"));
 
 Pins: the pages a user keeps one click away. usePins holds the list over a store (this browser by default, the app's server store for every device) and UiPinToggle is the pin button of a page or a saved view.
 
-Exports: `UiPinToggle`, `UiPinnedLinks`, `usePins`, `browserPinsStore`, `viewPinLocation`, `parseViewPin`, `viewPinAccess`, `applyViewPin`
+Exports: `UiPinToggle`, `UiPinnedLinks`, `usePins`, `usePinnedPages`, `browserPinsStore`, `viewPinLocation`, `parseViewPin`, `viewPinAccess`, `applyViewPin`
 
 Keyboard:
 
@@ -1890,6 +1890,7 @@ Accessibility:
 - When full it is aria-disabled, not disabled, so it keeps focus and hover and the reason in its tooltip can be read; aria-busy while the store writes. The target is 44 px.
 - A change shows at once; a failed write puts back the last list the store accepted and sets error for the app to show.
 - UiPinnedLinks is a nav landmark named 'Pinned pages'; the current page's chip has aria-current=page (bold, underlined, SelectedItem in forced colours). A pin the user may not open is hidden; one that no longer exists is struck through, is not a link, and a notice offers to remove them: nothing is removed until the user says so.
+- usePinnedPages wires the pins to the menu and the router: UiAppShell draws the group from its pinned prop (not in the icon rail), and its commands go first in UiCommandPalette.
 
 `demo/examples/PinsExample.vue`
 
@@ -1952,6 +1953,77 @@ import { UiPinToggle } from "@evocaslab/ui";
     Invoices: overdue
     <UiPinToggle label="Pin Invoices: overdue" :pinned="false" full full-text="You can keep up to 4 pins" />
   </p>
+</template>
+```
+
+`demo/examples/PinnedListExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { useRoute } from "vue-router";
+
+import { defineList, defineNav, UiAppShell, UiCommandPalette, UiNav, UiPageList, useClientList, usePinnedPages, usePins } from "@evocaslab/ui";
+
+interface Job {
+  id: string;
+  title: string;
+  owner: string;
+  status: string;
+}
+
+const subjects = ["Check the pump", "Order filters", "Repaint the railing", "Replace a lamp", "Clear the drain", "Test the alarm"];
+const owners = ["Alex", "Sam", "Kim"];
+const jobs = ref<Job[]>(
+  Array.from({ length: 64 }, (_, index) => ({
+    id: String(index + 1),
+    title: `${subjects[index % subjects.length] ?? ""}, site ${String((index % 9) + 1)}`,
+    owner: owners[index % owners.length] ?? "",
+    status: index % 4 === 0 ? "done" : "open",
+  })),
+);
+const choices = (values: readonly string[]) => values.map((value) => ({ value, label: value }));
+
+const definition = defineList<Job>({
+  id: "demo.jobs",
+  urlPrefix: "job.",
+  rowId: (job) => job.id,
+  pageSize: 10,
+  columns: [
+    { key: "title", label: "Job", pinned: true, sortable: true },
+    { key: "owner", label: "Owner", sortable: true },
+    { key: "status", label: "Status", sortable: true },
+  ],
+  filters: [
+    { key: "status", label: "Status", kind: "multi", options: choices(["open", "done"]) },
+    { key: "owner", label: "Owner", kind: "multi", options: choices(owners) },
+  ],
+});
+
+// One `useList` call: search, filters, sort, pages and saved views (kept in this browser unless `viewsStore` is given).
+const list = useClientList(definition, jobs);
+
+// An app uses the route of each page; this demo has the one page it stands on.
+const path = useRoute().path;
+const nav = defineNav([{ id: "work", label: "Work", items: [{ id: "jobs", label: "Jobs", to: path }] }]);
+
+// Pins are kept in this browser; pass `usePins` your own store to keep them per user on the server.
+const pins = usePins(undefined, { max: 8 });
+const pinned = usePinnedPages({ pins, nav, lists: [{ id: definition.id, to: path, urlPrefix: "job." }] });
+const palette = ref(false);
+const commands = computed(() => pinned.commands.value);
+</script>
+
+<template>
+  <div class="shell-frame" style="--ui-shell-h: 40rem; height: 40rem; overflow: auto; border: 1px solid currentColor">
+    <UiAppShell embedded main-id="demo-pinned-main" title="Jobs" :pinned="pinned" persist-key="demo.pinned" search @search="palette = true">
+      <template #nav="{ collapsed }">
+        <UiNav :groups="nav" :url="path" label="Demo pages" :collapsed="collapsed" />
+      </template>
+      <UiPageList title="Jobs" :list="list" :pins="pins" pin="jobs" compact />
+    </UiAppShell>
+  </div>
+  <UiCommandPalette v-model="palette" :commands="commands" title="Go to" />
 </template>
 ```
 
