@@ -1,13 +1,17 @@
 // docs/components.md is the catalog: for every exported component its purpose (the doc comment of the file), props
 // (name, type, default, required), events, slots, and the keyboard and accessibility notes of its demo page. It is
-// generated from the components themselves, so it cannot drift: this test fails when the file is stale.
+// generated from the components themselves, so it cannot drift: this test fails when the file is stale. The same
+// data gives docs/components.json and the short docs/components.index.json.
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { library } from "../demo/library";
 import { pageComponents, tsTypes, typeShapes, type ComponentDoc } from "../demo/catalog";
-import { pages } from "../demo/registry";
+import { factsOf, requiresOfFile, runtimeImports } from "../demo/catalogFacts";
+import { buildIndex, renderIndex } from "../demo/catalogIndex";
+import { JOBS } from "../demo/jobs";
+import { pages, type DemoPage } from "../demo/registry";
 import { renderWhy } from "../demo/why";
 
 const root = process.cwd();
@@ -15,8 +19,11 @@ const root = process.cwd();
 const anchor = (title: string): string => title.toLowerCase().replaceAll(/[^\p{L}\p{N} -]/gu, "").replaceAll(" ", "-");
 const cell = (text: string): string => text.replaceAll("|", "\\|");
 
-function entry(doc: ComponentDoc, pageTitle: string): string {
-  const out = [`### ${doc.name}\n`];
+function entry(doc: ComponentDoc, page: DemoPage): string {
+  const pageTitle = page.title;
+  const facts = factsOf(doc.name, page.group);
+  const needs = facts.requires.length === 0 ? "only `vue`" : facts.requires.map((peer) => `\`${peer}\``).join(", ");
+  const out = [`### ${doc.name}\n`, `Status: ${facts.status}. Needs: ${needs}.\n`];
   if (doc.purpose) out.push(`${doc.purpose}\n`);
   for (const text of doc.useInsteadOf) out.push(`Use instead of: ${text}\n`);
   for (const text of doc.neverCombineWith) out.push(`Never combine with: ${text}\n`);
@@ -45,7 +52,7 @@ function catalog(): string {
     const components = pageComponents(page);
     if (components.length === 0) continue;
     parts.push(`## ${page.title}\n`, `${page.summary}\n`);
-    for (const doc of components) parts.push(entry(doc, page.title));
+    for (const doc of components) parts.push(entry(doc, page));
     parts.push("Keyboard:\n", ...page.keyboard.map((note) => `- ${note}`), "");
     parts.push("Accessibility:\n", ...page.a11y.map((note) => `- ${note}`), "");
   }
@@ -57,6 +64,7 @@ function catalogJson(): string {
   const components = pages.flatMap((page) =>
     pageComponents(page).map(({ name, purpose, useInsteadOf, neverCombineWith, props, events, slots }) => ({
       name,
+      ...factsOf(name, page.group),
       purpose,
       useInsteadOf,
       neverCombineWith,
@@ -67,6 +75,14 @@ function catalogJson(): string {
   );
   const types = typeShapes(components.map((component) => component.name));
   return `${JSON.stringify({ package: "@evocaslab/ui", types, components }, null, 2)}\n`;
+}
+
+/** docs/components.index.json: one line per component, small enough to read whole. */
+function catalogIndex(): string {
+  const parts = pages.flatMap((page) =>
+    pageComponents(page).map(({ name }) => ({ name, job: JOBS[name] ?? "", ...factsOf(name, page.group) })),
+  );
+  return renderIndex(buildIndex(parts));
 }
 
 const data = (): { name: string; purpose: string; useInsteadOf: string[] }[] =>
@@ -108,6 +124,40 @@ describe("component catalog", () => {
     expect(readFileSync(file, "utf8")).toBe(catalogJson());
     const data = JSON.parse(catalogJson()) as { components: { name: string; props: unknown[] }[] };
     expect(data.components.map((c) => c.name)).toContain("UiNumberField");
+  });
+
+  it("keeps docs/components.index.json equal to the components (run `just demo-docs` to update)", () => {
+    const file = resolve(root, "docs/components.index.json");
+    if (process.env.UPDATE_EXAMPLES === "1") writeFileSync(file, catalogIndex());
+    expect(readFileSync(file, "utf8")).toBe(catalogIndex());
+  });
+
+  it("has a job line for every component and none for a name that is gone", () => {
+    const names = pages.flatMap((page) => pageComponents(page).map((doc) => doc.name));
+    expect(Object.keys(JOBS).sort()).toEqual(names.sort());
+    for (const [name, job] of Object.entries(JOBS)) expect(job.split(" ").length, name).toBeLessThanOrEqual(25);
+  });
+
+  it("gives every component a status and a family", () => {
+    for (const page of pages) {
+      for (const { name } of pageComponents(page)) {
+        expect(["experimental", "stable", "caution", "deprecated"], name).toContain(factsOf(name, page.group).status);
+      }
+    }
+  });
+
+  it("reads what a part needs from its imports and tags, through local modules, and leaves types out", () => {
+    const files = {
+      "../src/A.vue": '<script setup lang="ts">\nimport type { Router } from "vue-router";\nimport B from "./b/B.vue";\n</script>\n<template><B /></template>',
+      "../src/b/B.vue": '<script setup lang="ts">\nimport { useMap } from "../map";\n</script>\n<template><!-- <v-alert> --><v-btn>x</v-btn></template>',
+      "../src/map.ts": 'import "leaflet/dist/leaflet.css";\nimport { type Map } from "leaflet";\nexport const useMap = (): void => {};\n',
+      "../src/Plain.vue": '<script setup lang="ts">\n// import { x } from "vuetify";\nimport type { Y } from "vuetify";\n</script>\n<template><div /></template>',
+    };
+    expect(requiresOfFile("../src/A.vue", files)).toEqual(["vuetify", "leaflet"]);
+    expect(requiresOfFile("../src/Plain.vue", files)).toEqual([]);
+    expect(runtimeImports('export { a } from "./a";\nconst b = () => import("./b");\n')).toEqual(["./a", "./b"]);
+    expect(factsOf("UiConfirmDialog", "Dialogs")).toMatchObject({ requires: ["vuetify"], family: "dialog" });
+    expect(factsOf("UiTextField", "Forms and inputs")).toMatchObject({ requires: [], family: "field" });
   });
 
   it("gives docs/components.json the shape of every exported type a prop or an event names, and the composition hints", () => {
