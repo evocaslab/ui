@@ -88,7 +88,7 @@
    * `destroy` puts the markup back.
    *
    * @param {HTMLElement} host
-   * @param {{ lang?: string | undefined }} [options]
+   * @param {{ lang?: string | undefined, text?: Record<string, string | undefined> | undefined }} [options] `text` wins over the language's words
    */
   function mountDiagram(host, options) {
     var svg = host.querySelector("svg[data-atlas]");
@@ -98,7 +98,7 @@
     var opts = options || {};
     var langEl = host.closest("[lang]");
     var lang = opts.lang || (langEl && langEl.getAttribute("lang")) || "en";
-    var say = /^uk/i.test(lang) ? STRINGS.uk : STRINGS.en;
+    var say = Object.assign({}, /^uk/i.test(lang) ? STRINGS.uk : STRINGS.en, opts.text);
     var details = readDetails(host);
     var undo = [];
     var uid = "ui-dg-" + ++diagramCount;

@@ -127,6 +127,7 @@ export const LIST_TEXT_RU: ListText = {
   moveColumnUp: "Переместить {n} выше",
   moveColumnDown: "Переместить {n} ниже",
   columnWidth: "Ширина {n} в пикселях (пусто: автоматически)",
+  columnWidthAuto: "авто",
   dismiss: "Закрыть",
   exportCsv: "Экспорт в CSV",
   exporting: "Экспорт…",

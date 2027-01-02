@@ -5,6 +5,7 @@ import { computed, ref } from "vue";
 
 import { useSwipe } from "./gestures/useSwipe";
 import UiHotkeyHelp from "./UiHotkeyHelp.vue";
+import { usePartsText } from "./partsText";
 
 /**
  * A deck of slides, one in view at a time, by the WAI-ARIA carousel pattern: the region has
@@ -23,41 +24,33 @@ const props = withDefaults(
     /** The accessible name of the whole deck. */
     label: string;
     slides: readonly string[];
-    previousLabel?: string;
-    nextLabel?: string;
+    previousLabel?: string | undefined;
+    nextLabel?: string | undefined;
     /** The name of the dots group. */
-    dotsLabel?: string;
+    dotsLabel?: string | undefined;
     /** Announcement of the slide in view: `{n}`, `{total}` and `{title}` are filled in. */
-    announcement?: string;
+    announcement?: string | undefined;
     /** Name of one dot: `{n}` and `{title}`. */
-    dotLabel?: string;
+    dotLabel?: string | undefined;
     /** Title of the key help opened by ?. */
-    helpTitle?: string;
+    helpTitle?: string | undefined;
     /** The rows of the key help: a key and what it does. */
-    helpRows?: readonly { keys: string; text: string }[];
+    helpRows?: readonly { keys: string; text: string }[] | undefined;
     /** Name of the button that closes the key help. */
-    helpCloseLabel?: string;
+    helpCloseLabel?: string | undefined;
   }>(),
   {
-    previousLabel: "Previous slide",
-    nextLabel: "Next slide",
-    dotsLabel: "Slides",
-    announcement: "Slide {n} of {total}: {title}",
-    dotLabel: "Go to slide {n}: {title}",
-    helpTitle: "Keyboard shortcuts",
-    helpRows: () => [
-      { keys: "Left, Right, Page Up, Page Down, Space", text: "Previous or next slide" },
-      { keys: "Home, End", text: "First or last slide" },
-      { keys: "1 to 9", text: "Jump to that slide" },
-      { keys: "[ and ]", text: "Previous or next group" },
-      { keys: "L", text: "Change language" },
-      { keys: "F", text: "Full screen" },
-      { keys: "?", text: "This list" },
-      { keys: "Esc", text: "Close this list" },
-    ],
-    helpCloseLabel: "Close",
+    previousLabel: undefined,
+    nextLabel: undefined,
+    dotsLabel: undefined,
+    announcement: undefined,
+    dotLabel: undefined,
+    helpTitle: undefined,
+    helpRows: undefined,
+    helpCloseLabel: undefined,
   },
 );
+const text = usePartsText();
 const emit = defineEmits<{ longpress: []; language: []; group: [direction: -1 | 1] }>();
 const index = defineModel<number>({ default: 0 });
 
@@ -157,7 +150,7 @@ function onKey(event: KeyboardEvent): void {
   go(target);
 }
 
-const announced = computed(() => fill(props.announcement, current.value + 1, props.slides[current.value] ?? ""));
+const announced = computed(() => fill(props.announcement ?? text.deckAnnouncement, current.value + 1, props.slides[current.value] ?? ""));
 </script>
 
 <template>
@@ -165,7 +158,7 @@ const announced = computed(() => fill(props.announcement, current.value + 1, pro
     ref="root"
     class="ui-slide-deck"
     :class="{ 'ui-slide-deck--dragging': swipe.dragging.value, 'ui-slide-deck--still': swipe.reducedMotion.value }"
-    aria-roledescription="carousel"
+    :aria-roledescription="text.deckRole"
     :aria-label="label"
     tabindex="0"
     @keydown="onKey"
@@ -178,8 +171,8 @@ const announced = computed(() => fill(props.announcement, current.value + 1, pro
           class="ui-slide-deck__slide"
           :class="{ 'ui-slide-deck__slide--active': i === current }"
           role="group"
-          aria-roledescription="slide"
-          :aria-label="fill('{n} of {total}: {title}', i + 1, title)"
+          :aria-roledescription="text.deckSlideRole"
+          :aria-label="fill(text.deckSlide, i + 1, title)"
           :inert="i !== current ? true : undefined"
         >
           <slot name="slide" :index="i" :title="title" :active="i === current" />
@@ -188,15 +181,15 @@ const announced = computed(() => fill(props.announcement, current.value + 1, pro
     </div>
     <div class="ui-slide-deck__bar">
       <button type="button" class="ui-slide-deck__step" :disabled="current === 0" @click="go(current - 1)">
-        <span aria-hidden="true">‹</span><span class="ui-sr">{{ previousLabel }}</span>
+        <span aria-hidden="true">‹</span><span class="ui-sr">{{ previousLabel ?? text.deckPrevious }}</span>
       </button>
-      <nav class="ui-slide-deck__dots" :aria-label="dotsLabel">
+      <nav class="ui-slide-deck__dots" :aria-label="dotsLabel ?? text.deckDots">
         <button
           v-for="(title, i) in slides"
           :key="i"
           type="button"
           class="ui-slide-deck__dot"
-          :aria-label="fill(dotLabel, i + 1, title)"
+          :aria-label="fill(dotLabel ?? text.deckDot, i + 1, title)"
           :aria-current="i === current ? 'true' : undefined"
           @click="go(i)"
         >
@@ -204,11 +197,11 @@ const announced = computed(() => fill(props.announcement, current.value + 1, pro
         </button>
       </nav>
       <button type="button" class="ui-slide-deck__step" :disabled="current === last" @click="go(current + 1)">
-        <span aria-hidden="true">›</span><span class="ui-sr">{{ nextLabel }}</span>
+        <span aria-hidden="true">›</span><span class="ui-sr">{{ nextLabel ?? text.deckNext }}</span>
       </button>
       <div v-if="$slots.toolbar" class="ui-slide-deck__toolbar"><slot name="toolbar" /></div>
     </div>
-    <UiHotkeyHelp v-model:open="helpOpen" :title="helpTitle" :rows="helpRows" :close-label="helpCloseLabel" />
+    <UiHotkeyHelp v-model:open="helpOpen" :title="helpTitle" :rows="helpRows ?? text.deckKeys" :close-label="helpCloseLabel" />
     <p class="ui-sr" aria-live="polite" aria-atomic="true">{{ announced }}</p>
   </section>
 </template>

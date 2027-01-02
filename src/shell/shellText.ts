@@ -485,6 +485,12 @@ export interface ShellText {
   chartLabel: string;
   chartFit: string;
   chartResetZoom: string;
+  /** `UiChart`: the plot's name (`{title}`), the table's, no rows at all, a missing value and an unfinished x. */
+  chartPlot: string;
+  chartTable: string;
+  chartNone: string;
+  chartNoData: string;
+  chartUnfinished: string;
   /** What the chart plot's keys do, as the shortcut help lists them. */
   chartMovePoints: string;
   chartEndPoints: string;
@@ -949,6 +955,11 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   chartLabel: "Chart",
   chartFit: "Fit to screen",
   chartResetZoom: "Reset zoom",
+  chartPlot: "{title}. Arrow keys move between points.",
+  chartTable: "Data table",
+  chartNone: "No data to show.",
+  chartNoData: "no data",
+  chartUnfinished: "not finished",
   chartMovePoints: "Move between points",
   chartEndPoints: "First or last point",
   chartHidePoint: "Hide the point",

@@ -421,8 +421,8 @@
         },
         {
           "name": "detail-label",
-          "type": "string",
-          "default": "\"Details\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         }
       ],
@@ -461,50 +461,50 @@
         },
         {
           "name": "previous-label",
-          "type": "string",
-          "default": "\"Previous slide\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "next-label",
-          "type": "string",
-          "default": "\"Next slide\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "dots-label",
-          "type": "string",
-          "default": "\"Slides\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "announcement",
-          "type": "string",
-          "default": "\"Slide {n} of {total}: {title}\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "dot-label",
-          "type": "string",
-          "default": "\"Go to slide {n}: {title}\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "help-title",
-          "type": "string",
-          "default": "\"Keyboard shortcuts\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "help-rows",
-          "type": "readonly { keys: string; text: string }[]",
-          "default": "(computed)",
+          "type": "readonly { keys: string; text: string }[] | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "help-close-label",
-          "type": "string",
-          "default": "\"Close\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
@@ -2218,8 +2218,8 @@
         },
         {
           "name": "error-text",
-          "type": "string",
-          "default": "\"Could not save the start page.\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
@@ -2252,7 +2252,7 @@
       "status": "stable",
       "since": "0.56.0",
       "family": "shell",
-      "purpose": "\"Make this my start page\", for the header or overflow area of any page. `page` is the choice id of this page (the same ids as `UiStartPageSetting`), `query` the page's current query and `queryKeys` the keys that count as part of the page (its filters): only those are stored, as one string `page?key=value` (see `encodeStartPage`), never a URL, so nothing can redirect off-site. `saved` is the stored value (the same one the settings card edits). When it is this page with the same filters the button reads `activeLabel` and is pressed (`aria-pressed`), and the action becomes an undo: `save(null)` clears it. `save(value)` stores per user on the server; while it runs the button is busy, when it throws `errorText` shows as an alert and `error` is emitted, after a save `saved` is emitted and `savedText` / `clearedText` is announced in a polite live region. Texts come from the app's own i18n.",
+      "purpose": "\"Make this my start page\", for the header or overflow area of any page. `page` is the choice id of this page (the same ids as `UiStartPageSetting`), `query` the page's current query and `queryKeys` the keys that count as part of the page (its filters): only those are stored, as one string `page?key=value` (see `encodeStartPage`), never a URL, so nothing can redirect off-site. `saved` is the stored value (the same one the settings card edits). When it is this page with the same filters the button reads `activeLabel` and is pressed (`aria-pressed`), and the action becomes an undo: `save(null)` clears it. `save(value)` stores per user on the server; while it runs the button is busy, when it throws `errorText` shows as an alert and `error` is emitted, after a save `saved` is emitted and `savedText` / `clearedText` is announced in a polite live region. `label` and `activeLabel` come from the app; the rest defaults to `provideUiText({ parts })`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -2300,20 +2300,20 @@
         },
         {
           "name": "saved-text",
-          "type": "string",
-          "default": "\"Saved as your start page.\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "cleared-text",
-          "type": "string",
-          "default": "\"Start page cleared.\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "error-text",
-          "type": "string",
-          "default": "\"Could not save the start page.\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         }
       ],
@@ -7206,8 +7206,8 @@
       "props": [
         {
           "name": "label",
-          "type": "string",
-          "default": "\"Loading\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
@@ -7299,7 +7299,7 @@
         {
           "name": "label",
           "type": "string | undefined",
-          "default": "\"Status\"",
+          "default": "",
           "required": false
         }
       ],
@@ -9204,7 +9204,7 @@
       "status": "experimental",
       "since": "0.66.0",
       "family": "chart",
-      "purpose": "A small accessible chart (bar, grouped bar, stacked bar, stacked area, line, scatter, time series) drawn by the chart core (`renderChart`) inside `UiChartFrame`: `spec` and `rows` in, an SVG plus a data table out. Colours are the `--ui-chart-1` ... `--ui-chart-8` tokens. With several series the legend buttons in the title row show and hide a series (aria-pressed). Pointer: hover shows a tooltip; on a time axis drag across the plot to zoom to that range. Keyboard, while the plot has focus: Left and Right move along a series, Up and Down switch series, Home and End jump to the ends, Escape clears; on a time axis `+` and `-` zoom, Shift + Left and Right pan; the frame's `f` and `0` keys still work. The point under focus is read out in a polite live region, and the same data is a table under \"Data table\". Above `POINT_BUDGET` marks the core warns (event `warnings`): aggregate, or use a canvas library. A blank value is a gap, never 0; `spec.x.every: \"day\"` also treats a day without a row as one, and `spec.unfinished` marks today. `labels` overrides the texts of its own (`plot`, `table`, `none`, `noData`, `unfinished`); the buttons use `uiShellConfigKey` texts (`chartFit`, `chartResetZoom`, `zoomIn`, `zoomOut`).",
+      "purpose": "A small accessible chart (bar, grouped bar, stacked bar, stacked area, line, scatter, time series) drawn by the chart core (`renderChart`) inside `UiChartFrame`: `spec` and `rows` in, an SVG plus a data table out. Colours are the `--ui-chart-1` ... `--ui-chart-8` tokens. With several series the legend buttons in the title row show and hide a series (aria-pressed). Pointer: hover shows a tooltip; on a time axis drag across the plot to zoom to that range. Keyboard, while the plot has focus: Left and Right move along a series, Up and Down switch series, Home and End jump to the ends, Escape clears; on a time axis `+` and `-` zoom, Shift + Left and Right pan; the frame's `f` and `0` keys still work. The point under focus is read out in a polite live region, and the same data is a table under \"Data table\". Above `POINT_BUDGET` marks the core warns (event `warnings`): aggregate, or use a canvas library. A blank value is a gap, never 0; `spec.x.every: \"day\"` also treats a day without a row as one, and `spec.unfinished` marks today. Its words are `uiShellConfigKey` texts (`chartPlot`, `chartTable`, `chartNone`, ...); `labels` (`plot`, `table`, `none`, `noData`, `unfinished`) wins over them.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -9289,7 +9289,7 @@
       "status": "experimental",
       "since": "0.75.0",
       "family": "chart",
-      "purpose": "A diagram an Atlas drawing (or any SVG with the same marks) becomes interactive in: hover and pin with the path lit, arrow keys, step-through, zoom, pan and fit (`f`, `0`) and box tooltips. Put the `<svg data-atlas>` in the default slot, with an optional `<script type=\"application/json\">` of box texts (`docs/diagram.md` has the markup contract). `selected` (`v-model:selected`) is the pinned box id. The framework-free twin is `<ui-diagram>` of `static/diagram.js`; both run the same logic. A picture that the app replaces later is taken up again.",
+      "purpose": "A diagram an Atlas drawing (or any SVG with the same marks) becomes interactive in: hover and pin with the path lit, arrow keys, step-through, zoom, pan and fit (`f`, `0`) and box tooltips. Put the `<svg data-atlas>` in the default slot, with an optional `<script type=\"application/json\">` of box texts (`docs/diagram.md` has the markup contract). `selected` (`v-model:selected`) is the pinned box id. The words of the controls: `lang`, else `provideUiText`'s `parts.diagram`, else the page's language. The framework-free twin is `<ui-diagram>` of `static/diagram.js`; both run the same logic. A picture that the app replaces later is taken up again.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -9492,14 +9492,14 @@
       "status": "stable",
       "since": "0.69.0",
       "family": "helper",
-      "purpose": "A panel that lists the keys of a screen: a key (or keys) and what it does, with a close button. `v-model:open` shows it; Esc inside it and the close button hide it, and focus moves to the close button on opening and back to where it was on closing. The panel is positioned over its nearest positioned parent (give that parent `position: relative`), so a deck or a page area can host it; it is hidden on paper. The page opens it with its own key (conventionally ?). `UiSlideDeck` uses it for its key help. The texts default to English.",
+      "purpose": "A panel that lists the keys of a screen: a key (or keys) and what it does, with a close button. `v-model:open` shows it; Esc inside it and the close button hide it, and focus moves to the close button on opening and back to where it was on closing. The panel is positioned over its nearest positioned parent (give that parent `position: relative`), so a deck or a page area can host it; it is hidden on paper. The page opens it with its own key (conventionally ?). `UiSlideDeck` uses it for its key help. Texts: `keysTitle`, `keysClose` of `provideUiText({ parts })`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
         {
           "name": "title",
-          "type": "string",
-          "default": "\"Keyboard shortcuts\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
@@ -9510,8 +9510,8 @@
         },
         {
           "name": "close-label",
-          "type": "string",
-          "default": "\"Close\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
@@ -9590,14 +9590,14 @@
         },
         {
           "name": "all-label",
-          "type": "string",
-          "default": "\"All\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "tabs-label",
-          "type": "string",
-          "default": "\"Filter\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {

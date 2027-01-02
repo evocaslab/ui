@@ -127,6 +127,7 @@ export const LIST_TEXT_UK: ListText = {
   moveColumnUp: "Перемістити {n} вище",
   moveColumnDown: "Перемістити {n} нижче",
   columnWidth: "Ширина {n} у пікселях (порожньо: автоматично)",
+  columnWidthAuto: "авто",
   dismiss: "Закрити",
   exportCsv: "Експорт у CSV",
   exporting: "Експорт…",

@@ -2,6 +2,7 @@
 import "./activity/activity.css";
 import { ICON_BUSY, ICON_CHECK, ICON_DOT, ICON_ERROR, ICON_WARNING } from "./activity/icons";
 import type { StatusBarItem, StatusTone } from "./activity/statusBar";
+import { usePartsText } from "./partsText";
 
 /**
  * A row of "label: value" items that says what the app is doing (Connection: online, Sync: retrying in 5 s), each with
@@ -20,15 +21,16 @@ const props = withDefaults(
     alert?: string | undefined;
     label?: string | undefined;
   }>(),
-  { announcement: "", alert: "", label: "Status" },
+  { announcement: "", alert: "", label: undefined },
 );
+const text = usePartsText();
 
 const TONE_ICON: Record<StatusTone, string> = { neutral: ICON_DOT, busy: ICON_BUSY, ok: ICON_CHECK, warning: ICON_WARNING, error: ICON_ERROR };
 const toneOf = (item: StatusBarItem): StatusTone => item.tone ?? "neutral";
 </script>
 
 <template>
-  <div class="ui-status-bar" role="region" :aria-label="props.label">
+  <div class="ui-status-bar" role="region" :aria-label="props.label ?? text.status">
     <ul class="ui-status-bar__items">
       <li
         v-for="item in items"

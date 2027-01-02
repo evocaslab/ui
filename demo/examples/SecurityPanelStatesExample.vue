@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { provide, ref } from "vue";
+import { ref } from "vue";
 
-import { UiSecurityPanel, uiShellConfigKey } from "@evocaslab/ui";
+import { provideUiText, UiSecurityPanel } from "@evocaslab/ui";
 
 // The page has a second panel, and two regions must not share a name.
-provide(uiShellConfigKey, {
-  text: {
+provideUiText({
+  shell: {
     secPanel: "Security of the old account",
     credList: "Passkeys of the old account",
     secFactorsTitle: "Sign-in ways of the old account",

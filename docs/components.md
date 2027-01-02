@@ -277,7 +277,7 @@ Rejected alternatives:
 | `side-min` | `number` | `400` |  |
 | `persist-key` | `string \| undefined` |  |  |
 | `storage` | `(Pick<Storage, "getItem" \| "setItem"> & Partial<Pick<Storage, "removeItem">>) \| undefined` |  |  |
-| `detail-label` | `string` | `"Details"` |  |
+| `detail-label` | `string \| undefined` |  |  |
 
 Events: `open`, `close`, `split`
 
@@ -332,14 +332,14 @@ Rejected alternatives:
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
 | `slides` | `readonly string[]` |  | yes |
-| `previous-label` | `string` | `"Previous slide"` |  |
-| `next-label` | `string` | `"Next slide"` |  |
-| `dots-label` | `string` | `"Slides"` |  |
-| `announcement` | `string` | `"Slide {n} of {total}: {title}"` |  |
-| `dot-label` | `string` | `"Go to slide {n}: {title}"` |  |
-| `help-title` | `string` | `"Keyboard shortcuts"` |  |
-| `help-rows` | `readonly { keys: string; text: string }[]` | (computed) |  |
-| `help-close-label` | `string` | `"Close"` |  |
+| `previous-label` | `string \| undefined` |  |  |
+| `next-label` | `string \| undefined` |  |  |
+| `dots-label` | `string \| undefined` |  |  |
+| `announcement` | `string \| undefined` |  |  |
+| `dot-label` | `string \| undefined` |  |  |
+| `help-title` | `string \| undefined` |  |  |
+| `help-rows` | `readonly { keys: string; text: string }[] \| undefined` |  |  |
+| `help-close-label` | `string \| undefined` |  |  |
 | `model-value` | `number` | `0` |  |
 
 Events: `longpress`, `language`, `group`, `update:modelValue`
@@ -1532,7 +1532,7 @@ Rejected alternatives:
 | `choices` | `readonly StartPageChoice[]` |  | yes |
 | `label` | `string` |  | yes |
 | `hint` | `string` | `""` |  |
-| `error-text` | `string` | `"Could not save the start page."` |  |
+| `error-text` | `string \| undefined` |  |  |
 | `save` | `(id: string) => void \| Promise<void>` |  |  |
 | `embedded` | `boolean` | `false` |  |
 | `model-value` | `string` |  | yes |
@@ -1543,7 +1543,7 @@ Events: `update:modelValue`
 
 Status: stable. Needs: only `vue`.
 
-"Make this my start page", for the header or overflow area of any page. `page` is the choice id of this page (the same ids as `UiStartPageSetting`), `query` the page's current query and `queryKeys` the keys that count as part of the page (its filters): only those are stored, as one string `page?key=value` (see `encodeStartPage`), never a URL, so nothing can redirect off-site. `saved` is the stored value (the same one the settings card edits). When it is this page with the same filters the button reads `activeLabel` and is pressed (`aria-pressed`), and the action becomes an undo: `save(null)` clears it. `save(value)` stores per user on the server; while it runs the button is busy, when it throws `errorText` shows as an alert and `error` is emitted, after a save `saved` is emitted and `savedText` / `clearedText` is announced in a polite live region. Texts come from the app's own i18n.
+"Make this my start page", for the header or overflow area of any page. `page` is the choice id of this page (the same ids as `UiStartPageSetting`), `query` the page's current query and `queryKeys` the keys that count as part of the page (its filters): only those are stored, as one string `page?key=value` (see `encodeStartPage`), never a URL, so nothing can redirect off-site. `saved` is the stored value (the same one the settings card edits). When it is this page with the same filters the button reads `activeLabel` and is pressed (`aria-pressed`), and the action becomes an undo: `save(null)` clears it. `save(value)` stores per user on the server; while it runs the button is busy, when it throws `errorText` shows as an alert and `error` is emitted, after a save `saved` is emitted and `savedText` / `clearedText` is announced in a polite live region. `label` and `activeLabel` come from the app; the rest defaults to `provideUiText({ parts })`.
 
 Usage: `<UiSetAsStartPage>` (demo page: [UiStartPageSetting, UiSetAsStartPage, startPageTarget](examples.md#uistartpagesetting-uisetasstartpage-startpagetarget)).
 
@@ -1576,9 +1576,9 @@ Rejected alternatives:
 | `query` | `Record<string, unknown> \| undefined` |  |  |
 | `query-keys` | `readonly string[]` | (computed) |  |
 | `save` | `(value: string \| null) => void \| Promise<void>` |  | yes |
-| `saved-text` | `string` | `"Saved as your start page."` |  |
-| `cleared-text` | `string` | `"Start page cleared."` |  |
-| `error-text` | `string` | `"Could not save the start page."` |  |
+| `saved-text` | `string \| undefined` |  |  |
+| `cleared-text` | `string \| undefined` |  |  |
+| `error-text` | `string \| undefined` |  |  |
 
 Events: `saved`, `error`
 
@@ -5038,7 +5038,7 @@ Accessibility: Status with a text label; logo and ring are decorative; keyboard:
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
-| `label` | `string` | `"Loading"` |  |
+| `label` | `string \| undefined` |  |  |
 | `size` | `string` | `"4rem"` |  |
 
 Slots: `default`
@@ -5169,7 +5169,7 @@ Accessibility: Named region with a polite status and an alert live region; keybo
 | `items` | `readonly StatusBarItem[]` |  | yes |
 | `announcement` | `string \| undefined` | `""` |  |
 | `alert` | `string \| undefined` | `""` |  |
-| `label` | `string \| undefined` | `"Status"` |  |
+| `label` | `string \| undefined` |  |  |
 
 Slots: `end`
 
@@ -7049,7 +7049,7 @@ Small accessible charts (bar, grouped bar, stacked bar, stacked area, line, scat
 
 Status: experimental. Needs: only `vue`.
 
-A small accessible chart (bar, grouped bar, stacked bar, stacked area, line, scatter, time series) drawn by the chart core (`renderChart`) inside `UiChartFrame`: `spec` and `rows` in, an SVG plus a data table out. Colours are the `--ui-chart-1` ... `--ui-chart-8` tokens. With several series the legend buttons in the title row show and hide a series (aria-pressed). Pointer: hover shows a tooltip; on a time axis drag across the plot to zoom to that range. Keyboard, while the plot has focus: Left and Right move along a series, Up and Down switch series, Home and End jump to the ends, Escape clears; on a time axis `+` and `-` zoom, Shift + Left and Right pan; the frame's `f` and `0` keys still work. The point under focus is read out in a polite live region, and the same data is a table under "Data table". Above `POINT_BUDGET` marks the core warns (event `warnings`): aggregate, or use a canvas library. A blank value is a gap, never 0; `spec.x.every: "day"` also treats a day without a row as one, and `spec.unfinished` marks today. `labels` overrides the texts of its own (`plot`, `table`, `none`, `noData`, `unfinished`); the buttons use `uiShellConfigKey` texts (`chartFit`, `chartResetZoom`, `zoomIn`, `zoomOut`).
+A small accessible chart (bar, grouped bar, stacked bar, stacked area, line, scatter, time series) drawn by the chart core (`renderChart`) inside `UiChartFrame`: `spec` and `rows` in, an SVG plus a data table out. Colours are the `--ui-chart-1` ... `--ui-chart-8` tokens. With several series the legend buttons in the title row show and hide a series (aria-pressed). Pointer: hover shows a tooltip; on a time axis drag across the plot to zoom to that range. Keyboard, while the plot has focus: Left and Right move along a series, Up and Down switch series, Home and End jump to the ends, Escape clears; on a time axis `+` and `-` zoom, Shift + Left and Right pan; the frame's `f` and `0` keys still work. The point under focus is read out in a polite live region, and the same data is a table under "Data table". Above `POINT_BUDGET` marks the core warns (event `warnings`): aggregate, or use a canvas library. A blank value is a gap, never 0; `spec.x.every: "day"` also treats a day without a row as one, and `spec.unfinished` marks today. Its words are `uiShellConfigKey` texts (`chartPlot`, `chartTable`, `chartNone`, ...); `labels` (`plot`, `table`, `none`, `noData`, `unfinished`) wins over them.
 
 Usage: `<UiChart>` (demo page: [UiChart, renderChart](examples.md#uichart-renderchart)).
 
@@ -7152,7 +7152,7 @@ An Atlas drawing made interactive: hover or pin a box to light its path, walk it
 
 Status: experimental. Needs: only `vue`.
 
-A diagram an Atlas drawing (or any SVG with the same marks) becomes interactive in: hover and pin with the path lit, arrow keys, step-through, zoom, pan and fit (`f`, `0`) and box tooltips. Put the `<svg data-atlas>` in the default slot, with an optional `<script type="application/json">` of box texts (`docs/diagram.md` has the markup contract). `selected` (`v-model:selected`) is the pinned box id. The framework-free twin is `<ui-diagram>` of `static/diagram.js`; both run the same logic. A picture that the app replaces later is taken up again.
+A diagram an Atlas drawing (or any SVG with the same marks) becomes interactive in: hover and pin with the path lit, arrow keys, step-through, zoom, pan and fit (`f`, `0`) and box tooltips. Put the `<svg data-atlas>` in the default slot, with an optional `<script type="application/json">` of box texts (`docs/diagram.md` has the markup contract). `selected` (`v-model:selected`) is the pinned box id. The words of the controls: `lang`, else `provideUiText`'s `parts.diagram`, else the page's language. The framework-free twin is `<ui-diagram>` of `static/diagram.js`; both run the same logic. A picture that the app replaces later is taken up again.
 
 Usage: `<UiDiagram>` (demo page: [UiDiagram](examples.md#uidiagram)).
 
@@ -7412,7 +7412,7 @@ A panel that lists the keys of a screen with a close button; Escape and the butt
 
 Status: stable. Needs: only `vue`.
 
-A panel that lists the keys of a screen: a key (or keys) and what it does, with a close button. `v-model:open` shows it; Esc inside it and the close button hide it, and focus moves to the close button on opening and back to where it was on closing. The panel is positioned over its nearest positioned parent (give that parent `position: relative`), so a deck or a page area can host it; it is hidden on paper. The page opens it with its own key (conventionally ?). `UiSlideDeck` uses it for its key help. The texts default to English.
+A panel that lists the keys of a screen: a key (or keys) and what it does, with a close button. `v-model:open` shows it; Esc inside it and the close button hide it, and focus moves to the close button on opening and back to where it was on closing. The panel is positioned over its nearest positioned parent (give that parent `position: relative`), so a deck or a page area can host it; it is hidden on paper. The page opens it with its own key (conventionally ?). `UiSlideDeck` uses it for its key help. Texts: `keysTitle`, `keysClose` of `provideUiText({ parts })`.
 
 Usage: `<UiHotkeyHelp>` (demo page: [UiHotkeyHelp](examples.md#uihotkeyhelp)).
 
@@ -7437,9 +7437,9 @@ Rejected alternatives:
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
-| `title` | `string` | `"Keyboard shortcuts"` |  |
+| `title` | `string \| undefined` |  |  |
 | `rows` | `readonly { keys: string; text: string }[]` |  | yes |
-| `close-label` | `string` | `"Close"` |  |
+| `close-label` | `string \| undefined` |  |  |
 | `open` | `boolean` | `false` |  |
 
 Events: `update:open`
@@ -7542,8 +7542,8 @@ Rejected alternatives:
 | `label` | `string` |  | yes |
 | `groups` | `readonly { id: string; label: string }[]` |  | yes |
 | `items` | `readonly ChipFilterItem[]` |  | yes |
-| `all-label` | `string` | `"All"` |  |
-| `tabs-label` | `string` | `"Filter"` |  |
+| `all-label` | `string \| undefined` |  |  |
+| `tabs-label` | `string \| undefined` |  |  |
 | `model-value` | `string \| any` | `null` |  |
 
 Events: `update:modelValue`

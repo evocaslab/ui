@@ -8,6 +8,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `provideUiText(text, app?)`: every text of the kit through one call, by group (`shell`, `list`, `page`, `dialog`,
+  `locale`, `theme`, `themePanel`, `appearance`, `parts`); a ref or a getter changes the language of mounted components.
+  `UI_TEXT_UK` is the whole Ukrainian set, dialogs, theme and language switch included. The fixed English words of
+  `UiLogoLoader`, `UiStatusBar`, `UiListDetail`, `UiChipFilter`, `UiHotkeyHelp`, `UiSetAsStartPage`,
+  `UiStartPageSetting` and `UiSlideDeck`, the labels of `UiRunSteps` and `UiActivityLog`, `UiChart`, `UiDiagram` and
+  `UiAppearancePanel`, and the column width field of the view menu now come from it; their props still win.
+  __Migration__: none needed, the single keys keep working; `provideUiText(UI_TEXT_UK, app)` replaces them all.
 - `docs/components.index.json` (under 20 KB, shipped in the package): the job of every component by family, and which
   need `vuetify`, `vue-router` or `leaflet` or are experimental. `docs/components.json` records gain `requires`,
   `status`, `since` and `family`, and `docs/components.md` shows status and needs. Parts that need Vuetify are now

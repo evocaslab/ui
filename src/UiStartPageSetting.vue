@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, useId } from "vue";
 
+import { usePartsText } from "./partsText";
 import { decodeStartPage } from "./shell/startPage";
 import type { StartPageChoice } from "./shell/startPage";
 import "./startPageSetting.css";
@@ -20,12 +21,13 @@ const props = withDefaults(
     choices: readonly StartPageChoice[];
     label: string;
     hint?: string;
-    errorText?: string;
+    errorText?: string | undefined;
     save?: (id: string) => void | Promise<void>;
     embedded?: boolean;
   }>(),
-  { hint: "", errorText: "Could not save the start page." },
+  { hint: "", errorText: undefined },
 );
+const text = usePartsText();
 const model = defineModel<string>({ required: true });
 const uid = useId();
 const busy = ref(false);
@@ -68,6 +70,6 @@ async function pick(id: string): Promise<void> {
       <span>{{ choice.label }}</span>
     </label>
     <p v-if="hint !== ''" :id="`${uid}-hint`" class="ui-startpage__hint">{{ hint }}</p>
-    <p v-if="failed" class="ui-startpage__error" role="alert" data-startpage-error>{{ errorText }}</p>
+    <p v-if="failed" class="ui-startpage__error" role="alert" data-startpage-error>{{ errorText ?? text.startFailed }}</p>
   </fieldset>
 </template>

@@ -261,7 +261,7 @@ function setWidth(key: string, event: Event): void {
                 :min="MIN_COLUMN_WIDTH"
                 :max="MAX_COLUMN_WIDTH"
                 step="10"
-                placeholder="auto"
+                :placeholder="text.columnWidthAuto"
                 :value="list.prefs.widths[column.key] ?? ''"
                 :aria-label="fmt(text.columnWidth, { n: columnLabel(column) })"
                 @change="setWidth(column.key, $event)"
