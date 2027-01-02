@@ -15,6 +15,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Changed
 
+- `UiListView`: a table's row controls (checkboxes, details buttons, row links, edit buttons and actions menus) now
+  share one roving Tab stop per table instead of one or two stops per row. Left and Right move between row controls,
+  Home and End jump to the first and last, Tab leaves the table directly for the paging controls, and `j`/`k`/`x`/`Enter`
+  work as before.
 - `UiNav`: the current menu entry (`aria-current="page"`) is now coloured with the theme's `primary` and `on-primary`
   roles instead of a grey tint, keeps its fill on hover, moves its focus ring outside, and matches its icon and badge
   text to the primary pair so it stays readable in every preset and custom theme.
