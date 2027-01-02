@@ -4,6 +4,9 @@ import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useId, watch } fr
 import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
 import { fmt } from "./lists/listText";
+// The group colours of the menu tint the command icons too.
+import "./nav/nav.css";
+import { isIconPath } from "./nav/navDefinition";
 import "./shell/shell.css";
 import { useShellText } from "./shell/shellText";
 import { createRecents, type CommandProvider, type CommandRecents } from "./shell/commands";
@@ -17,7 +20,9 @@ import type { Command } from "./shell/shortcuts";
  * (letters in order); a command whose `when` returns false is hidden. With an empty search the recent commands come
  * first under a heading, then the rest under their `group` headings; a search shows one ranked list. The count of matches is announced. Bind it to Ctrl/Cmd+K
  * with `useShortcuts`; pass the registry's `shortcuts` as `commands` to make every shortcut searchable. Texts come from
- * `uiShellConfigKey`, the title and placeholder from the props. The `footer` slot sits under the list (key hints, a link).
+ * `uiShellConfigKey`, the title and placeholder from the props. A command with an `icon` (an SVG path) shows it before
+ * its label, tinted by `color` (the menu's group colours), hidden from assistive technology; rows without one stay
+ * aligned with them. The `footer` slot sits under the list (key hints, a link).
  * For matches the app has to fetch (records, a server search), either pass an async `provider(query, signal)` (aborted
  * when superseded or closed; stale answers are dropped and `text.busy` is announced while pending) or listen to `query`
  * (on open and on every change) and pass them as `results` with `searching`. Both are shown unfiltered after the local
@@ -148,6 +153,7 @@ const sections = computed<Section[]>(() => {
 // The commands in the order on screen (Recent and groups reorder `matches`): the keyboard moves over this list.
 const shown = computed(() => sections.value.flatMap((section) => section.rows.map((row) => row.command)));
 const activeId = computed(() => (shown.value[active.value] === undefined ? undefined : `${base}-${active.value}`));
+const hasIcons = computed(() => shown.value.some((command) => isIconPath(command.icon)));
 
 watch(query, (value) => {
   active.value = 0;
@@ -191,7 +197,7 @@ function run(command: Command | undefined): void {
 }
 
 function onKey(event: KeyboardEvent): void {
-  const last = matches.value.length - 1;
+  const last = shown.value.length - 1;
   if (event.key === "ArrowDown") active.value = active.value >= last ? 0 : active.value + 1;
   else if (event.key === "ArrowUp") active.value = active.value <= 0 ? Math.max(last, 0) : active.value - 1;
   else if (event.key === "Home") active.value = 0;
@@ -199,6 +205,8 @@ function onKey(event: KeyboardEvent): void {
   else if (event.key === "Enter") run(shown.value[active.value]);
   else return;
   event.preventDefault();
+  // The list scrolls: the highlighted row must be on screen (aria-activedescendant does not scroll to it).
+  void nextTick(() => document.getElementById(`${base}-${String(active.value)}`)?.scrollIntoView?.({ block: "nearest" }));
 }
 </script>
 
@@ -222,7 +230,7 @@ function onKey(event: KeyboardEvent): void {
           data-autofocus
           @keydown="onKey"
         />
-        <ul :id="`${base}-list`" class="ui-palette__list" role="listbox" :aria-label="title ?? text.paletteTitle">
+        <ul :id="`${base}-list`" class="ui-palette__list" :class="{ 'ui-palette__list--icons': hasIcons }" role="listbox" :aria-label="title ?? text.paletteTitle">
           <li v-for="section in sections" :key="section.key" role="presentation" class="ui-palette__section">
             <span v-if="section.heading !== undefined" :id="`${base}-h-${section.key}`" class="ui-palette__heading">{{ section.heading }}</span>
             <ul class="ui-palette__rows" role="group" :aria-labelledby="section.heading === undefined ? undefined : `${base}-h-${section.key}`">
@@ -238,6 +246,7 @@ function onKey(event: KeyboardEvent): void {
                 @click="run(command)"
                 @mousemove="active = index"
               >
+                <span v-if="isIconPath(command.icon)" class="ui-palette__icon" :data-color="command.color" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><path :d="command.icon" fill="currentColor" /></svg></span>
                 <span class="ui-palette__label">{{ command.label }}</span>
                 <span v-if="command.kind !== undefined" class="ui-palette__kind">{{ command.kind }}</span>
                 <span v-if="section.showGroup && command.group !== undefined" class="ui-palette__group">{{ command.group }}</span>

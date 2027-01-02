@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, onUpdated, reactive, ref, useId, useSlots, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, onUpdated, reactive, ref, useId, useSlots, useTemplateRef, watch } from "vue";
 
 import "./nav/nav.css";
+import "./tooltip.css";
+import { useCutLabelTip } from "./nav/cutLabelTip";
 import UiCollapsible from "./UiCollapsible.vue";
 import UiNavIcon from "./nav/UiNavIcon.vue";
 import { fmt } from "./lists/listText";
@@ -18,7 +20,8 @@ import { useShellText } from "./shell/shellText";
  * current entry opens; with `persistKey` each is remembered); `initialOpen: "current"` starts with only that group open
  * (a remembered choice wins; a new current page opens its group and folds none; a group the user closed stays closed
  * until the current page leaves it and comes back). `collapsed` is the icon rail: labels stay for assistive
- * tech and as the tooltip. An entry's `description` is its tooltip (in the rail "Label: description") and its accessible description. An item may have one level of `items` (children): the link keeps navigating and a button
+ * tech and as the tooltip. A long entry or group label wraps to two lines and then ends with "…"; a label that is cut
+ * shows its full text in a tooltip on hover and focus (Escape closes it). An entry's `description` is its tooltip (in the rail "Label: description") and its accessible description. An item may have one level of `items` (children): the link keeps navigating and a button
  * beside it opens the children (disclosure links, not an ARIA menu); the parent of the current child opens.
  * Counts roll up: a closed group, a parent with closed children and every group in the rail show the sum of the
  * counts inside (capped `99+`, a dot when only dots are inside); the full number is in the accessible name, there is
@@ -132,6 +135,9 @@ function onClick(event: MouseEvent, item: NavChild): void {
 }
 
 const ITEM = ".ui-nav__link, .ui-collapsible__trigger";
+// The rail shows no labels, so nothing is cut there; its entries have their own `title`.
+const tipBubble = useTemplateRef<HTMLElement>("tip");
+const { text: tipText, show: showTip, leave: leaveTip } = useCutLabelTip(tipBubble, { rows: ITEM, label: ".ui-nav__label" }, () => !props.collapsed);
 /** The arrow-key stops: links and group buttons on screen (a closed group or child list is `inert` or `hidden`). */
 function items(): HTMLElement[] {
   if (root.value === null) return [];
@@ -209,8 +215,10 @@ function onKey(event: KeyboardEvent): void {
 }
 </script>
 
+<!-- Outside the template: a comment beside <nav> would make a second root. -->
+<!-- eslint-disable vuejs-accessibility/mouse-events-have-key-events -- focusin and focusout on the same element do what mouseover and mouseout do -->
 <template>
-  <nav ref="root" class="ui-nav" :class="{ 'ui-nav--collapsed': collapsed }" :aria-label="label" @keydown="onKey" @focusin="onFocusIn">
+  <nav ref="root" class="ui-nav" :class="{ 'ui-nav--collapsed': collapsed }" :aria-label="label" @keydown="onKey" @focusin="onFocusIn($event), showTip($event)" @focusout="leaveTip" @mouseover="showTip" @mouseout="leaveTip">
     <section v-for="group in shown" :key="group.id" class="ui-nav__group" :data-color="group.color" :aria-label="flat || collapsed ? groupName(group) : undefined">
       <div v-if="collapsed && (group.icon !== undefined || groupMark(group) !== undefined)" class="ui-nav__group-mark" :title="group.label" aria-hidden="true">
         <slot name="group-icon" :group="group"><UiNavIcon :icon="group.icon" /></slot>
@@ -287,5 +295,6 @@ function onKey(event: KeyboardEvent): void {
         </ul>
       </component>
     </section>
+    <span v-if="tipText !== null" ref="tip" class="ui-tooltip__bubble ui-nav__tip" popover="manual" aria-hidden="true">{{ tipText }}</span>
   </nav>
 </template>

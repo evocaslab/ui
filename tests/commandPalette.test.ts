@@ -3,7 +3,7 @@ import axe from "axe-core";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, effectScope, h, nextTick, ref } from "vue";
+import { defineComponent, effectScope, h, nextTick, ref, shallowRef } from "vue";
 import { VDialog } from "vuetify/components";
 
 import {
@@ -388,6 +388,44 @@ describe("UiCommandPalette registry features", () => {
     expect(run).toHaveBeenCalledTimes(1);
   });
 
+  it("draws a command's icon in its colour, hidden from assistive tech, and keeps the other rows aligned; axe passes", async () => {
+    mountPalette([
+      { id: "a", label: "Reports", icon: "M4 4h16v16H4z", color: "teal", run: noop },
+      { id: "b", label: "No icon", run: noop },
+      { id: "c", label: "Icon key, not a path", icon: "reports", run: noop },
+    ]);
+    await flushPromises();
+    const rows = [...document.querySelectorAll(".ui-palette__option")];
+    const icon = rows[0]?.querySelector(".ui-palette__icon");
+    expect(icon?.getAttribute("data-color")).toBe("teal");
+    expect(icon?.getAttribute("aria-hidden")).toBe("true");
+    expect(icon?.querySelector("path")?.getAttribute("d")).toBe("M4 4h16v16H4z");
+    expect(rows.slice(1).map((row) => row.querySelector(".ui-palette__icon"))).toEqual([null, null]);
+    // The list, not each row, makes room for the icons, so a row without one lines up with the others.
+    expect(document.querySelector(".ui-palette__list")?.classList.contains("ui-palette__list--icons")).toBe(true);
+    expect((await axe.run(dialogAxeContext, axeOptions)).violations).toEqual([]);
+  });
+
+  it("leaves no room for icons when no shown command has one", async () => {
+    mountPalette(sample());
+    await flushPromises();
+    expect(document.querySelector(".ui-palette__list--icons")).toBeNull();
+  });
+
+  it("moves End and Home to the last and first row shown, also when the rows are more than the matches", async () => {
+    // A store of the app's own may repeat an id: Recent then shows more rows than there are matches.
+    const recents: CommandRecents = { ids: shallowRef(["c", "c"]), remember: noop };
+    mountPalette(sample(), recents);
+    await flushPromises();
+    const active = (): number => [...document.querySelectorAll(".ui-palette__option")].findIndex((row) => row.getAttribute("aria-selected") === "true");
+    key({ key: "End" }, input());
+    await nextTick();
+    expect(active()).toBe(document.querySelectorAll(".ui-palette__option").length - 1);
+    key({ key: "Home" }, input());
+    await nextTick();
+    expect(active()).toBe(0);
+  });
+
   it("puts focus in the search field once it has opened", async () => {
     const wrapper = mountAttached(UiCommandPalette, { props: { modelValue: true, commands: sample() }, global: { plugins: [vuetify()] } });
     await flushPromises();
@@ -470,6 +508,22 @@ describe("builtinCommands", () => {
     commands[7]?.run();
     expect([setLanguage, setTheme, report].map((fn) => fn.mock.calls.length)).toEqual([1, 1, 1]);
     expect(builtinCommands({ text: DEFAULT_SHELL_TEXT })).toEqual([]);
+  });
+
+  it("gives a go-to command the entry's icon and its group's colour", () => {
+    const commands = builtinCommands({
+      text: DEFAULT_SHELL_TEXT,
+      nav: [
+        { id: "g", label: "Main", color: "teal", items: [{ id: "home", label: "Home", to: "/", icon: "M1 1h2v2z", items: [{ id: "sub", label: "Sub", to: "/sub" }] }] },
+        { id: "flat", label: "Flat", to: "/flat", icon: "M3 3h2v2z" },
+      ],
+      go: noop,
+    });
+    expect(commands.map((c) => [c.icon, c.color])).toEqual([
+      ["M1 1h2v2z", "teal"],
+      [undefined, "teal"],
+      ["M3 3h2v2z", undefined],
+    ]);
   });
 });
 
