@@ -17,8 +17,6 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   then end with "…", and a cut label shows its full text in a tooltip on hover and focus.
 - `UiCommandPalette`: the focused search field shows one frame instead of two, End and Home follow the rows on screen,
   and the list scrolls to the highlighted row.
-### Fixed
-
 - `UiNav`: the focus ring on the current menu entry (`aria-current="page"`) no longer falls back to `currentColor`
   (`on-primary`) when `tokens.css` and `brand.css` are not loaded. It falls back to `--color-focus`, then `--ui-focus`,
   then `--ui-primary`, then `CanvasText`, and `focus.css` now defaults `--focus-ring` to
