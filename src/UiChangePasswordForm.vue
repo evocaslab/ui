@@ -75,8 +75,9 @@ function submit(): void {
 
 <template>
   <UiSettingsCard :title="title ?? text.changePasswordTitle" mode="explicit" :status="status" :error="problem" @save="submit">
-    <UiPasswordField v-model="current" :label="text.changePasswordCurrent" :error="missing" name="current-password" autocomplete="current-password" required />
+    <UiPasswordField id="current-password" v-model="current" :label="text.changePasswordCurrent" :error="missing" name="current-password" autocomplete="current-password" required />
     <UiNewPasswordField
+      id="new-password"
       v-model="password"
       v-model:repeat="repeat"
       :label="text.changePasswordNew"

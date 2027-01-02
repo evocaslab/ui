@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createPasskey, getPasskey, passkeyPromptCancelled } from "../src";
+import { conditionalPasskeyAvailable, createPasskey, getPasskey, passkeyPromptCancelled } from "../src/credentials/webauthn";
 
 /** jsdom has no WebAuthn: a stand-in for the parts the helpers use. */
 class FakePublicKeyCredential {
@@ -42,6 +42,24 @@ describe("passkey ceremony helpers", () => {
     const signal = new AbortController().signal;
     await expect(getPasskey(requestOptions, signal)).resolves.toEqual({ id: "cred-1", type: "public-key" });
     expect(get).toHaveBeenCalledWith({ publicKey: { parsed: "get", options: requestOptions }, signal });
+  });
+
+  it("getPasskey forwards the mediation mode when given", async () => {
+    get.mockResolvedValue(new FakePublicKeyCredential());
+    const signal = new AbortController().signal;
+    await expect(getPasskey(requestOptions, signal, "conditional")).resolves.toEqual({ id: "cred-1", type: "public-key" });
+    expect(get).toHaveBeenCalledWith({ publicKey: { parsed: "get", options: requestOptions }, signal, mediation: "conditional" });
+  });
+
+  it("conditionalPasskeyAvailable reflects isConditionalMediationAvailable and handles absence or rejection", async () => {
+    await expect(conditionalPasskeyAvailable()).resolves.toBe(false);
+    Object.assign(FakePublicKeyCredential, { isConditionalMediationAvailable: vi.fn(() => Promise.resolve(true)) });
+    await expect(conditionalPasskeyAvailable()).resolves.toBe(true);
+    Object.assign(FakePublicKeyCredential, { isConditionalMediationAvailable: vi.fn(() => Promise.resolve(false)) });
+    await expect(conditionalPasskeyAvailable()).resolves.toBe(false);
+    Object.assign(FakePublicKeyCredential, { isConditionalMediationAvailable: vi.fn(() => Promise.reject(new Error("boom"))) });
+    await expect(conditionalPasskeyAvailable()).resolves.toBe(false);
+    Reflect.deleteProperty(FakePublicKeyCredential, "isConditionalMediationAvailable");
   });
 
   it("treats a null credential as a cancelled prompt", async () => {
