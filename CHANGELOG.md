@@ -13,6 +13,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   buttons are quiet and its versions stand in two columns, and a palette row on a phone centres its words beside the
   icon.
 - Escape closes an open column chooser and gives the focus back to its button, before it closes a menu around it.
+### Fixed
+
+- A diagram's step-through starts at the boxes marked `atlas-initial` only, not also at the boxes no line points to, in
+  `UiDiagram` and the static `<ui-diagram>`.
 
 ## [0.92.0] - 2027-01-02
 

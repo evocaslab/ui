@@ -154,6 +154,17 @@ for (const [name, make] of [
       expect(status(root)).toBe("Step 3 of 3: Gamma");
     });
 
+    it("starts the steps at the marked box only, not also at the boxes no line points to", () => {
+      // a -> b -> c with b marked
+      const { root, button } = start(`<svg data-atlas="demo" viewBox="0 0 100 100" role="img" aria-label="Demo">
+        ${line("a", "b")}${line("b", "c")}
+        ${box("a", "Alpha")}${box("b", "Beta").replace('class="node"', 'class="node atlas-initial"')}${box("c", "Gamma")}</svg>`);
+      button("next").click();
+      expect(status(root)).toBe("Step 1 of 2: Beta");
+      button("next").click();
+      expect(status(root)).toBe("Step 2 of 2: Gamma");
+    });
+
     it("lights, steps and walks to both targets of a trunk", () => {
       const { root, node, button } = start(trunk);
       button("next").click();
