@@ -34,7 +34,7 @@ A git dependency pinned to an exact tag, never a range or a branch (the lockfile
 <!-- dossier:readme-install:start -->
 
 ```bash
-pnpm add github:evocaslab/ui#v0.90.0
+pnpm add github:evocaslab/ui#v0.91.0
 ```
 
 <!-- dossier:readme-install:end -->
@@ -75,7 +75,7 @@ const current = ref<string | null>("a");
 - Review a screen against the [UX checklist](docs/ux-checklist.md); form `rules` are in [form-rules](docs/form-rules.md).
 - How it is built: [ARCHITECTURE.md](ARCHITECTURE.md). Why it is so: [decision records](docs/decisions/) and
   [what the library owns, what apps own](docs/boundaries.md).
-- [Development](docs/development.md): `just setup-all`, `just q-check`, releases. All docs: [docs/README.md](docs/README.md).
+- [Development](docs/development.md): `just setup-all`, `just q-check`, `just q-brand-build` (after a `brand.yaml` change), releases. All docs: [docs/README.md](docs/README.md).
 
 ## Use with AI agents
 
@@ -121,6 +121,7 @@ Generated from `needs.yaml` (`needs render`).
 | `pnpm` (tool) | develop, test, release | required | installs the locked dependencies (version: packageManager in package.json) and runs every tool |
 | `prek` (tool) | develop | required | runs the gate hooks (.pre-commit-config.yaml) |
 | `gh` (tool) | develop, release | required | pull requests, issues and the tag release |
+| `curl` (tool) | develop, test, release | required | the brand-current hook downloads the pinned brandforge release once (scripts/quality/brandforge.sh) |
 | `chromium` (data) | develop, test (phone-width) | required | the Playwright checks (q-check smoke, q-e2e-full, e2e/) run the built demo in Chromium |
 | `libnss3,libnspr4,libasound2t64` (package) | develop, test (phone-width) [linux] | required | Chromium's shared libraries (pnpm exec playwright install-deps chromium) |
 | `docker` (tool) | develop, test, ci (phone-width) [linux] | required | the screenshot baselines are made and checked in the pinned Playwright image (scripts/quality/pw-image.sh) |

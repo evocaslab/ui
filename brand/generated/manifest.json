@@ -1,7 +1,12 @@
 {
   "generator": "brandforge",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "files": [
+    {
+      "path": "generated/DESIGN.md",
+      "bytes": 7437,
+      "sha256": "07590c0f571bf0ddf9d0a5f2f4f12b717e100d07a25da213a082e76ad4525c3a"
+    },
     {
       "path": "generated/REUSE.snippet.toml",
       "bytes": 593,
@@ -66,6 +71,16 @@
       "path": "generated/tokens.json",
       "bytes": 8588,
       "sha256": "fccc2b6cdaa57200902fc357deb1984f48fb3777de42de35f7883bbe9a5bfb20"
+    },
+    {
+      "path": "generated/vale/Brand/BannedWords.yml",
+      "bytes": 235,
+      "sha256": "e00e310dad84fc83b6ab0205a1bcbefdb9ac4b6dfdc15890054c69eb3cf7990a"
+    },
+    {
+      "path": "generated/vale/config/vocabularies/Brand/accept.txt",
+      "bytes": 29,
+      "sha256": "3c3e7aba495e08c25ca10fa29068998bb49949926d59de3b36ef246f00071d10"
     }
   ],
   "rasters": [

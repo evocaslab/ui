@@ -24,7 +24,10 @@ const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: []; action: []; 
 const text = usePageText();
 const base = useId();
 const slots = useSlots();
-const passed = computed(() => Object.keys(slots).filter((slot) => !slot.startsWith("section-") && slot !== "default"));
+/** A function, not a `computed`: slots are not reactive, and one may appear after the first render. */
+function passed(): string[] {
+  return Object.keys(slots).filter((slot) => !slot.startsWith("section-") && slot !== "default");
+}
 const frame = computed(() => {
   const { sections: _sections, dirty: _dirty, ...rest } = props;
   return rest;
@@ -41,7 +44,7 @@ function go(event: MouseEvent, id: string): void {
 
 <template>
   <PageFrame v-bind="frame" @navigate="emit('navigate', $event)" @retry="emit('retry')" @action="emit('action')">
-    <template v-for="slot in passed" :key="slot" #[slot]="scope"><slot :name="slot" v-bind="scope ?? {}" /></template>
+    <template v-for="slot in passed()" :key="slot" #[slot]="scope"><slot :name="slot" v-bind="scope ?? {}" /></template>
     <div class="ui-page__settings">
       <nav class="ui-page__sections" :aria-label="text.sections">
         <ul>

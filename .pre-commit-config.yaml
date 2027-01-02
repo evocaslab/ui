@@ -144,6 +144,13 @@ repos:
         language: system
         files: ^(CHANGELOG\.md|scripts/release/check_changelog_tags\.py)$
         pass_filenames: false
+    -   id: brand-current
+        # brand/generated/ is what brand.yaml gives (just q-brand-build rewrites it). Downloads the pinned brandforge once.
+        name: generated brand files are current
+        entry: scripts/quality/brandforge.sh check
+        language: system
+        files: ^(brand/|scripts/quality/brandforge\.sh$)
+        pass_filenames: false
     -   id: release-version
         # README install line, package.json version and the newest vX.Y.Z tag agree (a release in preparation passes).
         name: release version matches README and tags

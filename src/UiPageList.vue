@@ -90,9 +90,14 @@ interface MapSlot {
 }
 
 const slots = useSlots();
-/** The app's `view-<id>` and `cell-<key>` slots; every other slot of the rows is forwarded by name. */
-const views = computed(() => Object.keys(slots).filter((slot): slot is `view-${string}` => slot.startsWith("view-")));
-const cellSlots = computed(() => Object.keys(slots).filter((slot): slot is `cell-${string}` => slot.startsWith("cell-")));
+/** The app's `view-<id>` and `cell-<key>` slots; every other slot of the rows is forwarded by name.
+ *  Functions, not `computed`: slots are not reactive, and one may appear after the first render. */
+function views(): `view-${string}`[] {
+  return Object.keys(slots).filter((slot): slot is `view-${string}` => slot.startsWith("view-"));
+}
+function cellSlots(): `cell-${string}`[] {
+  return Object.keys(slots).filter((slot): slot is `cell-${string}` => slot.startsWith("cell-"));
+}
 const frame = computed(() => ({
   title: props.title,
   subtitle: props.subtitle,
@@ -152,12 +157,12 @@ const frame = computed(() => ({
     <slot :list="list">
       <UiListView v-if="list !== undefined" :list="list" :label="title" :add-label="addLabel" :empty-text="emptyText" :confirm="confirm" @row-click="emit('rowClick', $event)" @open="emit('open', $event)" @retry="emit('retry')" @add="emit('add')">
         <template v-if="$slots.cell" #cell="{ row, column }"><slot name="cell" :row="row" :column="column" /></template>
-        <template v-for="cellSlot in cellSlots" :key="cellSlot" #[cellSlot]="scope"><slot :name="cellSlot" v-bind="scope" /></template>
+        <template v-for="cellSlot in cellSlots()" :key="cellSlot" #[cellSlot]="scope"><slot :name="cellSlot" v-bind="scope" /></template>
         <template v-if="$slots.card" #card="{ row }"><slot name="card" :row="row" /></template>
         <template v-if="$slots.expand" #expand="{ row }"><slot name="expand" :row="row" /></template>
         <template v-if="$slots.map" #map="scope"><slot name="map" v-bind="scope" /></template>
         <template v-if="$slots.calendar" #calendar="scope"><slot name="calendar" v-bind="scope" /></template>
-        <template v-for="view in views" :key="view" #[view]="scope"><slot :name="view" v-bind="scope" /></template>
+        <template v-for="view in views()" :key="view" #[view]="scope"><slot :name="view" v-bind="scope" /></template>
         <template v-if="$slots.loading" #loading><slot name="loading" /></template>
         <template v-if="$slots.empty" #empty><slot name="empty" /></template>
         <template v-if="$slots['no-results']" #no-results><slot name="no-results" /></template>

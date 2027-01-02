@@ -29,3 +29,7 @@ Binding rules for agents, part of [AGENTS.md](../AGENTS.md) "Dev flow".
 - Deviation from gate-tiers: a changed path that the map does not know adds no spec at the landing (smoke only), because
   main, the nightly run and the release run everything. One exception: `SHOT_MAP` runs the `visual` shots of the
   changelog, home and getting-started pages when `CHANGELOG.md` or `package.json` change, since they show release data.
+- Slow suites the landing runs in part (reviewed 2027-01-02 against main's red runs since 2026-12-22): a changed
+  `demo/examples/<Name>Example.vue` or `demo/src/<Name>Page.vue` runs that page's `visual` shots and keyboard walk
+  (stale baselines were the most common miss), and a change of `src/focus.css` or `src/base.css` walks one canary page
+  (a lost focus ring fails every page). A new `<Name>` must give the page's slug in kebab case to be picked up.

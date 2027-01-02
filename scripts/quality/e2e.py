@@ -46,7 +46,6 @@ SLOW: Final[frozenset[str]] = frozenset(
         "a11y-audit",
         "a11y-keys",
         "a11y-keys-account",
-        "a11y-keys-data",
         "a11y-keys-dialogs",
         "a11y-keys-forms",
         "a11y-keys-lists",
@@ -90,6 +89,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
             "list-view-button",
             "pager-gap",
             "saved-view-auto-refresh",
+            "a11y-keys-data",
         ),
     ),
     (
@@ -152,6 +152,15 @@ SHOT_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     ),
 )
 
+# A changed demo page (its example, or a page of its own) runs that page's `visual` shots and keyboard walk at the
+# landing, although both suites are slow: stale baselines and a page's own Tab order were what only main found.
+_PAGE_SOURCE: Final[re.Pattern[str]] = re.compile(r"^demo/(?:examples/(\w+)Example|src/(\w+)Page)\.vue$")
+# A lost focus ring in the global CSS breaks the walk of every page, so one canary page shows it.
+_FOCUS_CSS: Final[re.Pattern[str]] = re.compile(r"^src/(focus|base)\.css$")
+CANARY_PAGE: Final[str] = "collapsible"
+WALK_SPEC: Final[str] = "a11y-audit"
+_BASELINES: Final[Path] = Path(__file__).resolve().parents[2] / "e2e" / f"{VISUAL_SPEC}.spec.ts-snapshots"
+
 # The quarantine lane (HQ practices/testing.md): a spec failing over 10 % of runs is listed here with its backlog item
 # and date. It is left out of the landing set, `just q-e2e-quarantine` still runs it, and the list has a cap.
 QUARANTINE: Final[dict[str, str]] = {}
@@ -194,9 +203,22 @@ def select(changed: Iterable[str]) -> list[str]:
     return sorted(chosen - QUARANTINE.keys())
 
 
-def select_shots(changed: Iterable[str]) -> list[str]:
+def select_pages(changed: Iterable[str]) -> set[str]:
+    """Slugs of the demo pages whose own source changed; only pages that have a screenshot baseline."""
+    names = (match.group(1) or match.group(2) for path in changed if (match := _PAGE_SOURCE.match(path)))
+    slugs = (re.sub(r"(?<!^)(?=[A-Z])", "-", name).lower() for name in names)
+    return {slug for slug in slugs if (_BASELINES / f"{slug}-light-linux.png").is_file()}
+
+
+def select_walk(changed: Sequence[str]) -> list[str]:
+    """Page slugs whose keyboard walk the landing runs."""
+    canary = {CANARY_PAGE} if any(_FOCUS_CSS.match(path) for path in changed) else set[str]()
+    return sorted(select_pages(changed) | canary)
+
+
+def select_shots(changed: Sequence[str]) -> list[str]:
     """Page slugs of the visual suite whose screenshot the changed paths can move."""
-    slugs: set[str] = set()
+    slugs = select_pages(changed)
     for path in changed:
         for pattern, pages in SHOT_MAP:
             if re.search(pattern, path):
@@ -288,6 +310,14 @@ def _playwright_shots(shots: Sequence[str]) -> int:
     return _playwright([VISUAL_SPEC], "--grep", pattern)
 
 
+def _playwright_walk(pages: Sequence[str]) -> int:
+    """The keyboard walk of these pages only; 0 when there are none. A guide has shots but no walk."""
+    if not pages:
+        return 0
+    pattern = f"keyboard walk (?:{'|'.join(re.escape(slug) for slug in pages)}):"
+    return _playwright([WALK_SPEC], "--grep", pattern, "--pass-with-no-tests")
+
+
 app = typer.Typer(add_completion=False, no_args_is_help=True, help="Browser tests by tier.")
 
 
@@ -300,6 +330,7 @@ def list_specs() -> None:
         return
     typer.echo("\n".join(select(changed)))
     typer.echo("\n".join(f"{VISUAL_SPEC} shot: {slug}" for slug in select_shots(changed)))
+    typer.echo("\n".join(f"keyboard walk: {slug}" for slug in select_walk(changed)))
 
 
 @app.command()
@@ -308,11 +339,14 @@ def run() -> None:
     changed = _changed()
     specs = [] if changed is None else select(changed)
     shots = [] if changed is None else select_shots(changed)
+    walk = [] if changed is None else select_walk(changed)
     typer.echo(f"e2e: {', '.join(specs) if specs else 'full suite (no merge base with origin/main)'}")
     if shots:
         typer.echo(f"e2e: visual shots of {', '.join(shots)}")
+    if walk:
+        typer.echo(f"e2e: keyboard walk of {', '.join(walk)}")
     code = _playwright(specs)
-    raise typer.Exit(code or _playwright_shots(shots))
+    raise typer.Exit(code or _playwright_shots(shots) or _playwright_walk(walk))
 
 
 @app.command()

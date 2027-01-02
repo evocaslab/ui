@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.91.0] - 2027-01-02
+
 ### Added
 
 - Pinned pages wired in one call: `usePinnedPages({ pins, nav, lists, can })` gives `UiAppShell` its new `pinned` prop
@@ -16,12 +18,16 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiPinnedLinks`: `group` (the menu's vertical list under a heading) and `navigate` (a plain click goes to the router).
 - List text keys `pinPage` and `unpinPage` (en, uk, ru). __Migration__: an app with its own full `ListText` adds them.
 - Guide: [add pins and saved views to your app](docs/guides/pins-and-views.md).
+- `brand/generated/DESIGN.md` in the package: the brand's colour and type tokens, voice and do's and don'ts for coding
+  agents, generated from `brand/brand.yaml`; `DESIGN.md` links to it.
 - `Command` takes an optional `icon` (an SVG path) and `color` (the menu's group colours): `UiCommandPalette` draws the
   icon before the label, and `builtinCommands` gives each go-to command its entry's icon and group colour.
 - `UiAuthCard` slot `after`: other buttons under the form, outside it.
 
 ### Fixed
 
+- `UiPageForm`, `UiPageDetail`, `UiPageReading`, `UiPageSettings`, `UiPageDashboard`, `UiPageList`, `UiListView` and
+  `UiZoomBox`: a slot that appears after the first render (`<template v-if="loaded" #actions>`) is now shown.
 - `UiNav`: a long label in an open group no longer runs past its highlight. Entry and group labels wrap to two lines,
   then end with "…", and a cut label shows its full text in a tooltip on hover and focus.
 - `UiCommandPalette`: the focused search field shows one frame instead of two, End and Home follow the rows on screen,
@@ -49,6 +55,16 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiNav`: the current menu entry (`aria-current="page"`) is now coloured with the theme's `primary` and `on-primary`
   roles instead of a grey tint, keeps its fill on hover, moves its focus ring outside, and matches its icon and badge
   text to the primary pair so it stays readable in every preset and custom theme.
+
+### Added
+
+- Shell menu: the current entry in the theme's main colour
+- UiNav: focus ring on the current entry is white on white without tokens.css or brand.css
+
+### Fixed
+
+- long menu labels wrap and get a tooltip; palette commands take an icon and a colour
+- Sign-in works with a password manager's automatic fill and submit.
 
 ## [0.90.0] - 2027-01-02
 
