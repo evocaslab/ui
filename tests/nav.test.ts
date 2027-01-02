@@ -218,6 +218,17 @@ describe("section headers and rail dividers", () => {
     const block = css().split("/* Section headers")[1]?.split(".ui-nav__sr")[0] ?? "";
     expect(block).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i);
   });
+
+  it("colours the current entry with the primary role and keeps icons, badges and hover readable", () => {
+    const text = css();
+    const current = /\.ui-nav__link\[aria-current="page"\] \{([^}]*)\}/.exec(text)?.[1] ?? "";
+    expect(current).toContain("background: var(--ui-primary");
+    expect(current).toContain("color: var(--ui-on-primary");
+    expect(text).toContain('.ui-nav__link[aria-current="page"]:hover { background: var(--ui-primary');
+    expect(text).toContain('.ui-nav__link[aria-current="page"]:focus-visible { outline-offset: var(--focus-offset, 2px); }');
+    expect(text).toContain('.ui-nav__link[aria-current="page"] .ui-nav__badge > [aria-hidden] { color: var(--ui-primary');
+    expect(text).toMatch(/\.ui-nav__group\[data-color\] \.ui-nav__link\[aria-current="page"\] > :not\(\.ui-nav__label, \.ui-nav__badge, \.ui-nav__sr\) \{\s*color: inherit;/);
+  });
 });
 
 describe("UiNavDrawer stacking", () => {
