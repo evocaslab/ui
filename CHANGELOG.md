@@ -6,8 +6,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.92.0] - 2027-01-02
+
 ### Added
 
+- `UiSparkline`: a small trend line for a `UiStatCard` caption, with gaps for missing values and a hidden data table.
+  __Migration__: an app with its own full `ShellText` adds `sparklineNoData`.
 - `UiDashboard`: a dashboard drawn from a list of widgets and a saved layout of ids and sizes, with rows that always
   fill the width. __Migration__: an app with its own full `ShellText` adds `dashboardUnknown`.
 - `UiChart` and the chart core: `stacked-bar` and `stacked-area` kinds, `spec.unfinished` (today, shaded and named) and

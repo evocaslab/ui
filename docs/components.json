@@ -8135,7 +8135,7 @@
     },
     {
       "name": "UiStatCard",
-      "purpose": "One figure on a dashboard: a label, a big value and an optional note under it (a period, a change). By default it is a plain labelled group, so a screen reader hears \"Open orders, 12, since Monday\" in order. `attention` marks a figure that needs a look (a thicker, bold border; the state is also text for assistive technology), `loading` shows a placeholder for the value, `error` replaces it with the message. Slots: `icon` (beside the label), `caption` (replaces `note`; chips, a sparkline) and `default` (below the caption; chips) and `actions` (a footer row). `valueTestid` sets a `data-testid` on the value. Customize with `--ui-stat-radius`. `variant=\"header\"`: the `icon` slot is a tonal avatar and the label a title row above the value. The accent comes from `--ui-stat-accent` (default: the text colour); `attention` switches it to `--ui-stat-attention-accent` (default `--ui-error`), and an `error` message uses `--ui-stat-error-accent`. In forced colours the avatar gets a border. Interactive: `href` makes the whole card a link (`<a>`); a `click` listener or `pressed` makes it a button (`<button type=\"button\">`), and `pressed` adds `aria-pressed` for a card that filters a list (the active card gets an inset border and a tint, not only a colour). The name is read from the content: label, value, note. In these modes the `actions` slot is not rendered (a link or button inside another is invalid: put actions beside the card) and `caption` and `default` must hold plain text only, no links or buttons. There is no `to`: for a router link, pass the resolved URL as `href` and handle the click.",
+      "purpose": "One figure on a dashboard: a label, a big value and an optional note under it (a period, a change). By default it is a plain labelled group, so a screen reader hears \"Open orders, 12, since Monday\" in order. `attention` marks a figure that needs a look (a thicker, bold border; the state is also text for assistive technology), `loading` shows a placeholder for the value, `error` replaces it with the message. Slots: `icon` (beside the label), `caption` (replaces `note`; chips, `UiSparkline`) and `default` (below the caption; chips) and `actions` (a footer row). `valueTestid` sets a `data-testid` on the value. Customize with `--ui-stat-radius`. `variant=\"header\"`: the `icon` slot is a tonal avatar and the label a title row above the value. The accent comes from `--ui-stat-accent` (default: the text colour); `attention` switches it to `--ui-stat-attention-accent` (default `--ui-error`), and an `error` message uses `--ui-stat-error-accent`. In forced colours the avatar gets a border. Interactive: `href` makes the whole card a link (`<a>`); a `click` listener or `pressed` makes it a button (`<button type=\"button\">`), and `pressed` adds `aria-pressed` for a card that filters a list (the active card gets an inset border and a tint, not only a colour). The name is read from the content: label, value, note. In these modes the `actions` slot is not rendered (a link or button inside another is invalid: put actions beside the card) and `caption` and `default` must hold plain text only, no links or buttons. There is no `to`: for a router link, pass the resolved URL as `href` and handle the click.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -8274,6 +8274,34 @@
       "slots": [
         "default"
       ]
+    },
+    {
+      "name": "UiSparkline",
+      "purpose": "A small trend line, for the `caption` slot of a plain `UiStatCard`. The picture is hidden from assistive technology; the same points are a visually hidden table named by `label`. A `null` value (a day without data) is a gap in the line and \"no data\" in the table, never 0. A point between two gaps is a dot, and the last value has one too. The line takes the text colour; set `--ui-sparkline-height` to change its height (default 2rem). Do not put it in an interactive card: a table is not allowed inside a link or button.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "points",
+          "type": "readonly { label: string; value: number | null }[]",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "format",
+          "type": "((value: number) => string) | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": []
     },
     {
       "name": "UiChart",
