@@ -2,7 +2,7 @@
 // and the draft being edited. UiDashboard draws it.
 import { computed, ref, shallowRef, type ComputedRef, type Ref } from "vue";
 
-import { browserEntriesStore, plain, useSavedEntries, type SavedEntries, type SavedEntriesStore, type SavedEntry, type SyncSavedEntriesStore } from "../lists/savedEntries";
+import { browserEntriesStore, plain, useSavedEntries, type DefaultChange, type SavedEntries,type SavedEntriesStore, type SavedEntry, type SyncSavedEntriesStore } from "../lists/savedEntries";
 import type { KeyValueStorage } from "../lists/storage";
 
 import {
@@ -59,6 +59,18 @@ export interface Dashboard {
   reset: () => void;
   /** Store the draft in the open dashboard, or under `newName` when none of this user's is open, and leave edit mode. */
   save: (newName: string) => void;
+  /**
+   * Store what is shown under `name` (an own one of that name is replaced), open it and leave edit mode. Throws for
+   * another user's name and for a dashboard saved by a newer version.
+   */
+  saveAs: (name: string) => void;
+  /** Name of the dashboard that opens by itself, or null. */
+  defaultName: Ref<string | null>;
+  setDefault: (name: string) => void;
+  /** Remove an own dashboard; returns where the default moved when it was the default one. */
+  remove: (name: string) => DefaultChange | null;
+  /** True for another user's shared dashboard. */
+  readOnly: (name: string) => boolean;
   move: (id: string, step: -1 | 1) => void;
   resize: (id: string, size: WidgetSize) => void;
   hide: (id: string) => void;
@@ -102,17 +114,66 @@ export function useDashboard(definition: DashboardDefinition, options: { store?:
     cancel() {
       draft.value = undefined;
     },
-    save(newName) {
-      const layout = draft.value;
-      if (layout === undefined) return;
-      const name = targetName(entries, active.value, newName);
-      // Fields this version does not know are kept with the entry.
-      const old = entries.find(name);
-      entries.put({ ...(old === undefined ? {} : plain(old)), name, layout });
-      chosen.value = name;
-      draft.value = undefined;
-    },
+    ...storing(definition, entries, { chosen, active, draft, stored, newer }),
     ...draftChanges(definition, draft),
+    ...savedChanges(entries, { chosen, active }),
+  };
+}
+
+/** What is open and what is being edited. */
+interface OpenState {
+  chosen: Ref<string | null | undefined>;
+  active: ComputedRef<string | null>;
+  draft: Ref<DashboardLayout | undefined>;
+  stored: ComputedRef<DashboardLayout | undefined>;
+  newer: ComputedRef<boolean>;
+}
+
+/** The two saves: both store a layout under a name, open it and leave edit mode. */
+function storing(definition: DashboardDefinition, entries: SavedEntries<SavedDashboard>, state: OpenState): Pick<Dashboard, "save" | "saveAs"> {
+  const { chosen, active, draft, stored, newer } = state;
+  /** Throws over another user's entry (`put` does) or one of a newer version. */
+  const keep = (name: string, layout: DashboardLayout): void => {
+    const old = entries.find(name);
+    if (old !== undefined && !entries.readOnly(name) && !isLayout(old.layout)) throw new Error(`"${name}" was saved by a newer version`);
+    // Fields this version does not know are kept with the entry.
+    entries.put({ ...(old === undefined ? {} : plain(old)), name, layout });
+    chosen.value = name;
+    draft.value = undefined;
+  };
+  return {
+    save(newName) {
+      if (draft.value !== undefined) keep(targetName(entries, active.value, newName), draft.value);
+    },
+    saveAs(name) {
+      const trimmed = name.trim();
+      if (trimmed === "" || !entries.ready.value || newer.value) return;
+      // What is shown: the draft, else the open layout, else the app's own.
+      keep(trimmed, draft.value ?? draftLayout(definition, stored.value === undefined ? undefined : plain(stored.value)));
+    },
+  };
+}
+
+/** What the menu of saved dashboards changes. */
+function savedChanges(
+  entries: SavedEntries<SavedDashboard>,
+  open: { chosen: Ref<string | null | undefined>; active: ComputedRef<string | null> },
+): Pick<Dashboard, "defaultName" | "readOnly" | "remove" | "setDefault"> {
+  return {
+    defaultName: entries.defaultName,
+    readOnly: entries.readOnly,
+    setDefault(name) {
+      // The open dashboard stays open when another becomes the default.
+      open.chosen.value = open.active.value;
+      entries.setDefault(name);
+    },
+    remove(name) {
+      if (entries.remove(name) === null) return null;
+      if (open.chosen.value === name) open.chosen.value = undefined;
+      const change = entries.defaultChange.value;
+      entries.dismissDefaultChange();
+      return change;
+    },
   };
 }
 
