@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.89.0] - 2027-01-02
+
 ### Added
 
 - `@evocaslab/ui/look.css`: one set of text sizes and gaps for every app (heading sizes by level, no heading or
