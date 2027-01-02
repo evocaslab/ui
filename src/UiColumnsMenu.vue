@@ -3,7 +3,7 @@ import { computed, nextTick, ref } from "vue";
 
 import "./lists/lists.css";
 import { fmt, useListText } from "./lists/listText";
-import { usePanelAlign } from "./lists/panelAlign";
+import { closeOnEscape, usePanelAlign } from "./lists/panelAlign";
 
 /**
  * A menu to pick which table columns show and in what order: a checkbox per column (a `locked` one stays on), "up" and
@@ -65,7 +65,7 @@ async function move(key: string, direction: Direction): Promise<void> {
 </script>
 
 <template>
-  <details ref="root" class="ui-list__pop ui-columns" :data-align="alignEnd ? 'end' : undefined" @toggle="onToggle">
+  <details ref="root" class="ui-list__pop ui-columns" :data-align="alignEnd ? 'end' : undefined" @toggle="onToggle" @keydown.esc="closeOnEscape">
     <summary class="ui-list__btn">{{ title ?? text.columns }}</summary>
     <div>
       <div v-for="column in ordered" :key="column.key" class="ui-columns__row" :data-column="column.key">

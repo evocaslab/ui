@@ -6,6 +6,7 @@ import { columnLabel } from "./lists/listDefinition";
 import { isNamedSort } from "./lists/listQuery";
 import { fmt, useListText } from "./lists/listText";
 import { layoutOptions, type ListLayout, type ListLayoutOption } from "./lists/listLayouts";
+import { closeOnEscape } from "./lists/panelAlign";
 import { appViews, CARD_SIZES, isBuiltinView, isPaneView, MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH, PINS, ROW_HEIGHTS, viewAllowed } from "./lists/listPrefs";
 import { orderedColumns } from "./lists/useList";
 import type { List } from "./lists/useList";
@@ -242,7 +243,7 @@ function setWidth(key: string, event: Event): void {
           </button>
           <UiHelpHint v-if="sortHelp !== undefined" :text="sortHelp.help" :about="sortHelp.label" data-sort-help />
         </span>
-        <details v-if="showColumns" class="ui-list__pop">
+        <details v-if="showColumns" class="ui-list__pop" @keydown.esc="closeOnEscape">
           <summary class="ui-list__btn">{{ text.columns }}</summary>
           <div>
             <div v-for="(column, at) in hideable" :key="column.key" class="ui-viewmenu__column">
