@@ -4,7 +4,7 @@
 import { flushPromises } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
-import type { Component } from "vue";
+import { type Component, defineComponent, h, provide } from "vue";
 
 import * as library from "../src";
 import { axeOptions, cleanup, mountAttached } from "./helpers";
@@ -97,6 +97,22 @@ for (const [name, { props = {}, control = "input" }] of Object.entries(FIELDS)) 
       const { wrong } = mount({ invalid: true });
       await flushPromises();
       expect(wrong()).toBe("true");
+    });
+
+    it("fails a surrounding form while it has an `error`", async () => {
+      const component = components[name];
+      if (component === undefined) throw new Error(`${name} is not exported`);
+      const fields: { validate: () => Promise<string[]> }[] = [];
+      const nothing = (): void => undefined;
+      const Form = defineComponent({
+        setup() {
+          provide(Symbol.for("vuetify:form"), { register: (field: (typeof fields)[number]) => fields.push(field), unregister: nothing, update: nothing });
+          return () => h(component, { label: "Colour of the door", ...props, error: "Not known here" });
+        },
+      });
+      mountAttached(Form);
+      const found = await Promise.all(fields.map((field) => field.validate()));
+      expect(found.flat()).toContain("Not known here");
     });
 
     it("runs its rules on `validate()` and forgets them on `resetValidation()`", async () => {

@@ -50,7 +50,6 @@ const checked = useFieldRules<string>(model, () => props.rules, {
     model.value = "";
   },
   validateOn: () => props.validateOn,
-  register: props.rules !== undefined,
 });
 defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
 const fieldState = useFieldState(attrs);
