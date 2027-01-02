@@ -57,6 +57,11 @@ export const refused = [
   () => defineRecord({ ...base, title: "name", fields, defaultQuery: { filters: { name: ["a"] } } }),
   // @ts-expect-error: a field without a sort
   () => defineRecord({ ...base, title: "name", fields, defaultSort: { key: "name", direction: "asc" } }),
+  // The same beside a function with an untyped parameter: TypeScript then works the fields out in two steps.
+  // @ts-expect-error: a field without a filter, and no other field has one
+  () => defineRecord({ ...base, title: "name", fields: { name: { label: "Name", tone: (row) => (row.name === "" ? "error" : undefined) } }, defaultQuery: { filters: { name: ["a"] } } }),
+  // @ts-expect-error: the row has no such key
+  () => defineRecord({ ...base, title: "name", fields: { name: { label: "Name", text: (row) => row.name }, nope: { label: "Nope" } } }),
   // @ts-expect-error: an unknown field to group by
   () => defineRecord({ ...base, title: "name", fields, groupBy: ["nope"] }),
   () =>
