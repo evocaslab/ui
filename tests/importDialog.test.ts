@@ -3,7 +3,7 @@ import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, ref } from "vue";
 
-import { UiImportDialog } from "../src";
+import { UiImportDialog, UserFacingError } from "../src";
 import type { ImportCheck } from "../src";
 import { axeOptions, cleanup, dialogAxeContext, mountAttached, vuetify } from "./helpers";
 
@@ -85,7 +85,7 @@ describe("UiImportDialog", () => {
     const check = vi
       .fn<(file: File) => Promise<ImportCheck>>()
       .mockResolvedValueOnce({ rows: 1, errors: [] })
-      .mockRejectedValueOnce(new Error("The file could not be read."));
+      .mockRejectedValueOnce(new UserFacingError("The file could not be read."));
     mountDialog(check);
     await flushPromises();
     await pickFile();
@@ -100,7 +100,7 @@ describe("UiImportDialog", () => {
   it("shows a failing import in an alert and stays open", async () => {
     const { open } = mountDialog(
       () => Promise.resolve({ rows: 1, errors: [] }),
-      () => Promise.reject(new Error("The server refused the file.")),
+      () => Promise.reject(new UserFacingError("The server refused the file.")),
     );
     await flushPromises();
     await pickFile();

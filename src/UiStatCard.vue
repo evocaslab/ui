@@ -2,6 +2,7 @@
 import { computed } from "vue";
 
 import "./shell/shell.css";
+import { vSaid } from "./shell/announce";
 import { useShellText } from "./shell/shellText";
 
 /**
@@ -74,7 +75,7 @@ function onRootClick(event: MouseEvent): void {
       <span v-if="$slots.icon" class="ui-stat__icon" aria-hidden="true"><slot name="icon" /></span>
       <span class="ui-stat__label" :aria-hidden="mode === 'group' ? 'true' : undefined">{{ label }}</span>
     </span>
-    <span v-if="loading === true" class="ui-stat__value ui-stat__skeleton" role="status"><span class="ui-stat__sr">{{ text.working }}</span></span>
+    <span v-if="loading === true" class="ui-stat__value ui-stat__skeleton" v-said role="status" aria-live="off"><span class="ui-stat__sr">{{ text.working }}</span></span>
     <span v-else-if="error" class="ui-stat__error" role="alert">{{ error }}</span>
     <span v-else class="ui-stat__value" :data-testid="valueTestid">{{ value }}</span>
     <span v-if="attention === true" class="ui-stat__sr">{{ text.statAttention }}</span>

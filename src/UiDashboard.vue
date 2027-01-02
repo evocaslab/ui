@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, useId } from "vue";
 
 import "./dashboard/dashboard.css";
+import { vSaid } from "./shell/announce";
 import DashboardMenu from "./dashboard/DashboardMenu.vue";
 import DashboardPeriodBar from "./dashboard/DashboardPeriodBar.vue";
 import { gridFor, packRows, resolveLayout, type DashboardDefinition, type DashboardLayout, type DashboardWidget, type WidgetSize } from "./dashboard/layout";
@@ -115,10 +116,10 @@ function show(widget: DashboardWidget): void {
       </template>
     </div>
     <DashboardPeriodBar v-if="bar?.period.value !== undefined" :period="bar.period.value" :presets="bar.presets" @period="bar.setPeriod" @compare="bar.setCompare" />
-    <p v-if="typeof bar?.unknown.value === 'string'" class="ui-dashboard__note" role="status">{{ fmt(text.dashboardNoSuchName, { name: bar.unknown.value }) }}</p>
-    <p v-if="dashboard?.newer.value === true" class="ui-dashboard__note" role="status">{{ text.dashboardNewer }}</p>
+    <p v-if="typeof bar?.unknown.value === 'string'" class="ui-dashboard__note" v-said role="status" aria-live="off">{{ fmt(text.dashboardNoSuchName, { name: bar.unknown.value }) }}</p>
+    <p v-if="dashboard?.newer.value === true" class="ui-dashboard__note" v-said role="status" aria-live="off">{{ text.dashboardNewer }}</p>
     <p v-if="dashboard !== undefined && dashboard.error.value !== null" class="ui-dashboard__note" role="alert">{{ text.dashboardNotSaved }}</p>
-    <p v-if="resolved.unknown.length > 0" class="ui-dashboard__note" role="status">{{ text.dashboardUnknown }}</p>
+    <p v-if="resolved.unknown.length > 0" class="ui-dashboard__note" v-said role="status" aria-live="off">{{ text.dashboardUnknown }}</p>
     <ul class="ui-dashboard__grid" :aria-label="label" :style="{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }">
       <li
         v-for="item in items"

@@ -14,6 +14,7 @@ import "../lists/lists.css";
 import "./pages.css";
 import { computed } from "vue";
 
+import { vSaid } from "../shell/announce";
 import { useUiIcons, type UiIconName } from "../icons";
 import { fmt } from "../lists/listText";
 import UiActionButton from "../UiActionButton.vue";
@@ -36,16 +37,18 @@ const gone = computed(() => (props.name === undefined ? text.gone : fmt(text.gon
 
 const ICONS: Partial<Record<PageDetailStatus, UiIconName>> = { empty: "empty", error: "error", forbidden: "security", gone: "search" };
 const icon = computed(() => resolve(ICONS[props.status]));
+/** An alert is read when it appears; the other states are said through the shared region (`v-said`). */
+const alerts = computed(() => props.status === "error" || props.status === "forbidden");
 </script>
 
 <template>
-  <div v-if="status === 'loading'" class="ui-page__state ui-page__state--loading" role="status" aria-busy="true">
+  <div v-if="status === 'loading'" class="ui-page__state ui-page__state--loading" v-said role="status" aria-live="off" aria-busy="true">
     <slot name="loading">
       <span class="ui-list__sr">{{ text.loading }}</span>
       <UiListSkeleton v-bind="skeleton" />
     </slot>
   </div>
-  <div v-else-if="status !== 'ready'" class="ui-page__state" :role="status === 'error' || status === 'forbidden' ? 'alert' : 'status'">
+  <div v-else-if="status !== 'ready'" v-said class="ui-page__state" :role="alerts ? 'alert' : 'status'" :aria-live="alerts ? undefined : 'off'">
     <slot :name="status">
       <span v-if="icon !== ''" class="ui-page__state-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path :d="icon" /></svg></span>
       <template v-if="status === 'error'">

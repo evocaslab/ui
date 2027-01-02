@@ -3,6 +3,7 @@ import { computed, useId } from "vue";
 
 import "./shell/shell.css";
 import "./credentials/credentials.css";
+import { vSaid } from "./shell/announce";
 import { passkeyProblem, passkeyProblemText } from "./credentials/credentials";
 import type { PasskeyEnvironment, PasskeyProblem, PasskeyStatus } from "./credentials/credentials";
 import { useShellText } from "./shell/shellText";
@@ -29,7 +30,7 @@ const describedBy = computed(() => (found.value === null ? undefined : `${uid}-w
 <template>
   <div class="ui-passkey">
     <slot :blocked="found !== null" :described-by="describedBy" />
-    <p v-if="found !== null" :id="`${uid}-why`" class="ui-passkey__reason" role="status" data-testid="passkey-unsupported">{{ reason }}</p>
-    <p v-else-if="status" class="ui-passkey__reason" role="status" :data-testid="`passkey-${status}`">{{ status === "waiting" ? text.credWaiting : text.credCancelled }}</p>
+    <p v-if="found !== null" :id="`${uid}-why`" class="ui-passkey__reason" v-said role="status" aria-live="off" data-testid="passkey-unsupported">{{ reason }}</p>
+    <p v-else-if="status" class="ui-passkey__reason" v-said role="status" aria-live="off" :data-testid="`passkey-${status}`">{{ status === "waiting" ? text.credWaiting : text.credCancelled }}</p>
   </div>
 </template>

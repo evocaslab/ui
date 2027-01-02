@@ -3,6 +3,7 @@ import { computed, nextTick, ref, useId } from "vue";
 
 import "./shell/shell.css";
 import "./credentials/credentials.css";
+import { vSaid } from "./shell/announce";
 import { canRemoveCredential, formatCredentialDate } from "./credentials/credentials";
 import type { UiCredential, UiMethod } from "./credentials/credentials";
 import { fmt } from "./lists/listText";
@@ -140,7 +141,7 @@ async function save(id: string): Promise<void> {
       </li>
     </ul>
     <p v-if="!removable && ways > 0" :id="`${uid}-last`" class="ui-creds__note" data-testid="credential-last-way">{{ text.credLastWay }}</p>
-    <p v-else-if="credentials.length === 1 && methods.length === 0" class="ui-creds__note" role="status" data-testid="credential-add-second">{{ text.credAddSecond }}</p>
+    <p v-else-if="credentials.length === 1 && methods.length === 0" class="ui-creds__note" v-said role="status" aria-live="off" data-testid="credential-add-second">{{ text.credAddSecond }}</p>
     <p v-if="error" class="ui-creds__error" role="alert" data-testid="credential-error">{{ error }}</p>
   </section>
 </template>

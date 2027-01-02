@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 
 import SectionLoadExample from "../demo/examples/SectionLoadExample.vue";
-import { UiListState, UiLoadSection, usePageLoad, useSectionLoad } from "../src";
+import { UiListState, UiLoadSection, usePageLoad, UserFacingError, useSectionLoad } from "../src";
 import { expectNoStale, gateRequests } from "../src/testing";
 import { axeOptions, cleanup, mountAttached, setProps, vuetify } from "./helpers";
 
@@ -202,7 +202,7 @@ describe("UiLoadSection with load", () => {
 
   it("keeps good data on screen and adds one quiet line with Retry when a refresh fails", async () => {
     const load = useSectionLoad(
-      { data: ref({ id: "a", name: "Alpha" }), error: ref(new Error("Server busy")) },
+      { data: ref({ id: "a", name: "Alpha" }), error: ref(new UserFacingError("Server busy")) },
       ref("a"),
       { keyOf: (row) => row.id },
     );

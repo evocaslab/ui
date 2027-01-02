@@ -2,6 +2,7 @@
 import "./lists/lists.css";
 import { computed, ref, useId, useTemplateRef } from "vue";
 
+import { vSaid } from "./shell/announce";
 import UiHelpHint from "./UiHelpHint.vue";
 import { filterOptions, filterOptionsState, loadFilterOptions, optionsPending, reloadFilterOptions } from "./lists/filterOptions";
 import { NONE_VALUE, type ListFilter } from "./lists/listDefinition";
@@ -215,7 +216,7 @@ function chipText(chip: ActiveFilter): string {
             <UiHelpHint :text="filter.help" :about="filter.label" />
           </legend>
           <legend v-else>{{ filter.label }}</legend>
-          <div v-if="optionsPending(filter)" role="status" :data-testid="`filter-options-${filter.key}`">
+          <div v-if="optionsPending(filter)" v-said role="status" aria-live="off" :data-testid="`filter-options-${filter.key}`">
             <template v-if="optionsError(filter) === undefined">{{ text.filterOptionsLoading }}</template>
             <template v-else>
               {{ optionsError(filter) }}

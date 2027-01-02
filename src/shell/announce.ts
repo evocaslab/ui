@@ -1,4 +1,5 @@
 import { getCurrentScope, inject, nextTick, onMounted, onScopeDispose, watch } from "vue";
+import type { ObjectDirective } from "vue";
 
 import { DEFAULT_WORKING, uiShellConfigKey } from "./shellConfig";
 
@@ -19,13 +20,13 @@ function regionFor(el: Element): Element {
   return region;
 }
 
-/**
- * Says a text politely to screen readers through one live region that is in the page first and filled later: many
- * readers skip a region that arrives with its text. `box` is the component's element. The returned `say` takes the text,
- * or a function read at the last moment (`""` says nothing), and replaces what this caller said or was about to say.
- * The same words from two callers at once are heard once.
- */
-export function useAnnouncer(box: () => Element | null | undefined): (text: string | (() => string), wait?: number) => void {
+interface Announcer {
+  say: (text: string | (() => string), wait?: number) => void;
+  prepare: () => void;
+  stop: () => void;
+}
+
+function announcerFor(box: () => Element | null | undefined): Announcer {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let line: Element | undefined;
   const prepare = (): void => {
@@ -36,10 +37,7 @@ export function useAnnouncer(box: () => Element | null | undefined): (text: stri
     clearTimeout(timer);
     line?.remove();
   };
-  onMounted(prepare);
-  if (getCurrentScope() !== undefined) onScopeDispose(stop);
-
-  return (text, wait = WAIT) => {
+  const say: Announcer["say"] = (text, wait = WAIT) => {
     stop();
     void nextTick(prepare);
     timer = setTimeout(() => {
@@ -57,6 +55,20 @@ export function useAnnouncer(box: () => Element | null | undefined): (text: stri
       }, KEEP);
     }, wait);
   };
+  return { say, prepare, stop };
+}
+
+/**
+ * Says a text politely to screen readers through one live region that is in the page first and filled later: many
+ * readers skip a region that arrives with its text. `box` is the component's element. The returned `say` takes the text,
+ * or a function read at the last moment (`""` says nothing), and replaces what this caller said or was about to say.
+ * The same words from two callers at once are heard once.
+ */
+export function useAnnouncer(box: () => Element | null | undefined): Announcer["say"] {
+  const { say, prepare, stop } = announcerFor(box);
+  onMounted(prepare);
+  if (getCurrentScope() !== undefined) onScopeDispose(stop);
+  return say;
 }
 
 /** The words of `el` as one line, without its buttons and what is hidden from screen readers. */
@@ -90,3 +102,33 @@ export function useBusySaid(button: () => HTMLElement | null | undefined, busy: 
     });
   });
 }
+
+const spoken = new WeakMap<Element, { announcer: Announcer; words: string }>();
+
+/** What a status line says now; an alert speaks for itself. */
+const statusWords = (el: Element): string => (el.getAttribute("role") === "alert" ? "" : spokenText(el));
+
+/**
+ * `v-said` on a status line that comes and goes (`<p v-if="…" v-said role="status" aria-live="off">`): its words are
+ * said through the shared region, which is in the page first. Without it a reader may skip a line that arrives with its
+ * text. `aria-live="off"` keeps the line itself from being read a second time.
+ */
+export const vSaid: ObjectDirective<Element> = {
+  mounted(el) {
+    const announcer = announcerFor(() => (el.isConnected ? el : null));
+    const words = statusWords(el);
+    spoken.set(el, { announcer, words });
+    if (words !== "") announcer.say(() => statusWords(el));
+  },
+  updated(el) {
+    const before = spoken.get(el);
+    const words = statusWords(el);
+    if (before === undefined || before.words === words) return;
+    before.words = words;
+    before.announcer.say(() => statusWords(el));
+  },
+  beforeUnmount(el) {
+    spoken.get(el)?.announcer.stop();
+    spoken.delete(el);
+  },
+};

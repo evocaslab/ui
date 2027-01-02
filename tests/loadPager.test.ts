@@ -5,7 +5,7 @@ import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent, h, onMounted, ref } from "vue";
 
-import { UiListPager, uiShellConfigKey, UiLoadSection, useSectionLoad } from "../src";
+import { UiListPager, uiShellConfigKey, UiLoadSection, UserFacingError, useSectionLoad } from "../src";
 import { axeOptions, cleanup, mountAttached, setProps, vuetify } from "./helpers";
 
 afterEach(cleanup);
@@ -263,7 +263,7 @@ describe("0.23 additions", () => {
 
   it("UiLoadSection takes an Error and shows the error and hint slots", () => {
     const w = mountAttached(UiLoadSection, {
-      props: { pending: false, label: "x", error: new Error("Boom") },
+      props: { pending: false, label: "x", error: new UserFacingError("Boom") },
       slots: { hint: "<small class='hint'>check the network</small>" },
       global,
     });

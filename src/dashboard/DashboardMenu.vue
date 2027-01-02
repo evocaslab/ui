@@ -4,6 +4,7 @@ import { computed } from "vue";
 import { fmt } from "../lists/listText";
 import SavedEntriesMenu from "../lists/SavedEntriesMenu.vue";
 import type { MenuEntry, MenuText } from "../lists/savedEntriesMenu";
+import { logTechnical, userCause } from "../lists/userError";
 import { useShellText } from "../shell/shellText";
 import { useToasts } from "../shell/toasts";
 
@@ -51,7 +52,8 @@ function save(typed: string): string | null {
     props.dashboard.saveAs(name);
     return null;
   } catch (error) {
-    return error instanceof Error ? error.message : String(error);
+    logTechnical(error, "UiDashboard");
+    return userCause(error) || text.dashboardNotSaved;
   }
 }
 

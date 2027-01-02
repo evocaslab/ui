@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { UiImportDialog } from "@evocaslab/ui";
+import { UiImportDialog, UserFacingError } from "@evocaslab/ui";
 import type { ImportCheck } from "@evocaslab/ui";
 
 const open = ref(false);
 const check = (): Promise<ImportCheck> => Promise.resolve({ rows: 2, errors: [] });
-// The write fails: the message of the thrown error is shown and the dialog stays open.
-const importer = (): Promise<void> => Promise.reject(new Error("The server refused the file: the tag limit is reached."));
+// The write fails and the dialog stays open. A `UserFacingError` is shown as it is; any other error shows the kit's words.
+const importer = (): Promise<void> => Promise.reject(new UserFacingError("The server refused the file: the tag limit is reached."));
 </script>
 
 <template>

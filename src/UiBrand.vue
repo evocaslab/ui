@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, inject } from "vue";
 
+import { vSaid } from "./shell/announce";
 import { uiBrandKitKey } from "./brandKit";
 import "./shell/shell.css";
 import { useShellText } from "./shell/shellText";
@@ -72,7 +73,7 @@ const art = computed(() => {
       :aria-label="logoLabel"
       :aria-hidden="logoLabel === undefined ? 'true' : undefined"
     ><slot name="logo"><img v-for="one in art" :key="one.theme" :src="one.src" :class="`ui-brand__art--${one.theme}`" alt="" /></slot></span>
-    <span v-if="busy && loader && wordmark" class="ui-sr" role="status">{{ text.busy }}</span>
+    <span v-if="busy && loader && wordmark" class="ui-sr" v-said role="status" aria-live="off">{{ text.busy }}</span>
     <span class="ui-brand__text">
       <span class="ui-brand__name" :class="{ 'ui-sr': hidden }"><slot name="name">{{ name }}</slot></span>
       <span v-if="tagline !== undefined" class="ui-brand__tagline" :class="{ 'ui-sr': hidden }">{{ tagline }}</span>

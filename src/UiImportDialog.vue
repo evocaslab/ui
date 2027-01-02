@@ -10,13 +10,14 @@ import UiFileInput from "./UiFileInput.vue";
 import type { ImportCheck } from "./dialogs/importCheck";
 import { useUiIcons, vuetifyIcon } from "./icons";
 import { fmt } from "./lists/listText";
+import { logTechnical, userCause } from "./lists/userError";
 import { uiPlural } from "./locale/plural";
 import { useShellText } from "./shell/shellText";
 
 /**
  * Imports one file in two steps: a picked file is first checked without writing anything, the problems are listed by
  * row, and only a clean file can be imported. The app supplies both steps: `check(file)` returns `{ rows, errors }`
- * (`ImportCheck`; no errors means clean) and `importer(file)` does the write; a callback that throws shows its message
+ * (`ImportCheck`; no errors means clean) and `importer(file)` does the write; a callback that throws a `UserFacingError` shows its text, any other error the kit's own
  * in an alert. The `help` slot carries the format help (columns, an example, limits) above the file field. The check
  * runs by itself when a file is picked; picking another file checks it again. The result is announced politely
  * (`role="status"`), the problems are a list named "Row N: message", the first `maxErrors` (default 50) of them, then
@@ -62,7 +63,11 @@ watch(open, (isOpen) => {
   if (isOpen) reset();
 });
 
-const messageOf = (error: unknown, fallback: string): string => (error instanceof Error && error.message !== "" ? error.message : fallback);
+/** The app's own words (a `UserFacingError`), else the general ones; a technical error goes to the console. */
+function messageOf(error: unknown, fallback: string): string {
+  logTechnical(error, "UiImportDialog");
+  return userCause(error) || fallback;
+}
 
 async function pick(files: File[]): Promise<void> {
   const picked = files[0];

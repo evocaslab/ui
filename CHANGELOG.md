@@ -8,6 +8,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Every status line that comes and goes (passkey waiting, a dropped filter, a stale selection, loading and empty pages
+  and sections, tiles that load and more) is said through one live region that is in the page first; some screen readers
+  skipped a line that arrived with its text. `UiLoadSection`, `UiImportDialog`, the saved views menu and the dashboard
+  menu no longer show a technical `Error.message`: they show the kit's own words and log the error to the console.
+  __Migration__: throw or pass a `UserFacingError` (or a string) for a text the user should read. In tests, look for
+  the words of a conditional status line in the line itself or in `[data-ui-announcer]`; the line has
+  `aria-live="off"`.
 - `provideUiText(text, app?)`: every text of the kit through one call, by group (`shell`, `list`, `page`, `dialog`,
   `locale`, `theme`, `themePanel`, `appearance`, `parts`); a ref or a getter changes the language of mounted components.
   `UI_TEXT_UK` is the whole Ukrainian set, dialogs, theme and language switch included. The fixed English words of

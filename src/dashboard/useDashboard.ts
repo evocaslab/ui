@@ -20,6 +20,7 @@ import {
   type WidgetSize,
 } from "./layout";
 import type { DashboardControls } from "./period";
+import { UserFacingError } from "../lists/userError";
 
 const KEYS = { entries: "ui.dashboard.v1.", default: "ui.dashboard.default.v1." };
 
@@ -148,7 +149,7 @@ function storing(definition: DashboardDefinition, entries: SavedEntries<SavedDas
   /** Throws over another user's entry (`put` does) or one of a newer version. */
   const keep = (name: string, layout: DashboardLayout): void => {
     const old = entries.find(name);
-    if (old !== undefined && !entries.readOnly(name) && !isLayout(old.layout)) throw new Error(`"${name}" was saved by a newer version`);
+    if (old !== undefined && !entries.readOnly(name) && !isLayout(old.layout)) throw new UserFacingError(`"${name}" was saved by a newer version`);
     // Fields this version does not know are kept with the entry, and inside `controls`.
     const before = old === undefined ? undefined : plain(old);
     const now = state.controls.value;
