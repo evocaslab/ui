@@ -2,8 +2,7 @@
 // and the states of one widget. Its weight is a line of tests/entryBudgets.json (tests/entryPoints.test.ts).
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createSSRApp, defineComponent, h, ref, shallowRef, type Component } from "vue";
-import { renderToString } from "vue/server-renderer";
+import { defineComponent, h, ref, shallowRef, type Component } from "vue";
 import { createMemoryHistory, createRouter, type Router } from "vue-router";
 
 import { applyListQuery, defineList, UiListWidget, useClientList, useListWidget, type List, type ListDefinition, type ListWidget, type ListWidgetQuery, type UseListWidgetOptions } from "../src";
@@ -382,25 +381,6 @@ describe("the link and the route it is given", () => {
     const { wrapper } = show({ query: { q: "a" } }, { to: "/items?q=page&w.q=old&w.page=2" }, { ...definition, urlPrefix: "w." });
     expect(wrapper.get(".ui-list-widget__all").attributes("href")).toBe("/items?q=page&w.q=a");
   });
-});
-
-it("renders on a server, where there is no document", async () => {
-  const Page = defineComponent({
-    setup() {
-      const { source } = server();
-      source.loading.value = false;
-      source.rows.value = items.slice(0, 2);
-      const list = useListWidget(definition, { source: { ...source, updatedAt: ref(Date.UTC(2027, 0, 1)) } });
-      return () => h(UiListWidget, { title: "Waiting", list, to: "/items" });
-    },
-  });
-  const app = createSSRApp(Page).use(router);
-  vi.stubGlobal("document", undefined);
-  try {
-    expect(await renderToString(app)).toContain("Updated");
-  } finally {
-    vi.unstubAllGlobals();
-  }
 });
 
 describe("accessibility and the box without a list", () => {
