@@ -28,7 +28,13 @@
   letter-spacing: revert;
 }
 
+:where([class*="ui-"]) :where(input[type="checkbox"], input[type="radio"]) {
+  background: revert;
+}
+
 :where(a[class*="ui-"]:not([class^="v-"], [class*=" v-"])) {
+  background: revert;
+  padding: revert;
   border: revert;
   border-radius: revert;
   font: revert;

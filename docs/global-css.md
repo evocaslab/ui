@@ -33,7 +33,7 @@ classes, then everything unlayered (the library, the app's own classes).
 
 - A layer only loses where a part declares something. `layers.css` holds the rest of the usual paint at the browser's
   default on the library's controls (`box-shadow`, `min-height`, `text-shadow`, `text-transform`, `letter-spacing`, and
-  a link's border and font). A property neither declares (`margin`, `width`, `outline`) is still taken from the element
+  a link's background, padding, border and font, a checkbox's or radio's background). A property neither declares (`margin`, `width`, `outline`) is still taken from the element
   rule.
 - A plain `<input>` or `<button>` with no class of yours inside a part of the library (in a slot) is held the same way:
   give it a class and style the class.
