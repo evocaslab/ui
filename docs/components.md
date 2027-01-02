@@ -6533,7 +6533,7 @@ A dashboard drawn from data: the app lists the widgets it allows and fills one s
 
 ### UiDashboard
 
-A dashboard drawn from data: the app gives the widgets it allows (`definition`) and one slot per widget id (slot prop `size`); `layout` is what a person saved, ids and sizes only, and without it the app's order is used. Rows are packed to the dashboard's own width, so no row has a hole and the order on screen is the Tab order. A saved widget the app does not know is left out with a note, never an error. With `dashboard` (`useDashboard`) a person can change it: "Edit dashboard" shows Earlier, Later, size and Hide on each widget, the hidden widgets, Reset, Cancel and Save, all by button or radio, so no drag is needed; widget bodies are inert meanwhile. `layout` is then not used. Beside it, "Saved dashboards" is the saved views' menu: open one or the app's own (always first), set the default, remove, and "Save as" a new name.
+A dashboard drawn from data: the app gives the widgets it allows (`definition`) and one slot per widget id (slot prop `size`); `layout` is what a person saved, ids and sizes only, and without it the app's order is used. Rows are packed to the dashboard's own width, so no row has a hole and the order on screen is the Tab order. A saved widget the app does not know is left out with a note, never an error. With `dashboard` (`useDashboard`) a person can change it: "Edit dashboard" shows Earlier, Later, size and Hide on each widget, the hidden widgets, Reset, Cancel and Save, all by button or radio, so no drag is needed; widget bodies are inert meanwhile. `layout` is then not used. Beside it, "Saved dashboards" is the saved views' menu: open one or the app's own (always first), set the default, remove, and "Save as" a new name. With `definition.controls` a bar sets one period and comparison with the days just before it; every slot gets them as `period` (`token`, `from`, `to`, `compare`). With vue-router they are in the address (`?d=<name>&d.period=…&d.cmp=prev|none`, only what differs from the open dashboard; other keys stay), and a saved dashboard keeps them. A name in `d` that no dashboard has shows a note and the default one.
 
 Usage: `<UiDashboard>` (demo page: [UiDashboard](examples.md#uidashboard)).
 
@@ -6551,6 +6551,7 @@ Requirements (each proved by a test):
 - R3: Has no accessibility violations. (`tests/dashboard.test.ts`)
 - R4: With useDashboard a person edits, saves, reopens and resets without dragging, and unknown saved data is kept. (`tests/dashboardEdit.test.ts`)
 - R5: Saved dashboards use the saved views' store and menu, and an unknown saved widget does not break the page. (`tests/dashboardEdit.test.ts`)
+- R6: With definition.controls one period and comparison drives all widgets, is in the address and is saved. (`tests/dashboardPeriod.test.ts`)
 
 Accessibility: A labelled list of widgets; notes are status regions; while editing, buttons and radio groups, widget bodies inert; keyboard: Tab through the buttons and the widgets' controls in the order shown; arrows in a size radio group.
 
