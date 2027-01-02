@@ -16,6 +16,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - Demo site: whole-page examples without the demo frame, first a list page at `#/full/list`.
 - `@evocaslab/ui/layouts`: `UiSplit`, two panes side by side only when both fit their own box, with a separator that
   is dragged or moved by keys and a size kept by `persistKey`; `useRoom`, the width of a box.
+- Demo site: a whole-page dashboard at `#/full/dashboard`: one column on a phone, the full width on a wide screen,
+  charts over two columns.
 
 ## [0.88.0] - 2027-01-01
 
