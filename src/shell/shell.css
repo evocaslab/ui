@@ -393,7 +393,7 @@
   .ui-stat--header .ui-stat__error { color: CanvasText; }
 }
 .ui-pager__pages { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; }
-.ui-pager__num { min-width: 44px; min-height: 44px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.ui-pager__num { min-width: 44px; min-height: 44px; border: 1px solid transparent; border-radius: var(--ui-button-radius, 6px); background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .ui-pager__num[aria-current="page"] { border-color: currentColor; font-weight: 700; }
 .ui-pager__num:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-pager__gap { align-self: center; }
