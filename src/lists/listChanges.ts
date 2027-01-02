@@ -51,8 +51,8 @@ export function afterSave<R>(edit: CellEdit<R>, done: (row: R) => unknown): Cell
     await saved;
     await done(row);
   };
-  if (edit.kind === "boolean") return { ...edit, save: (row, value) => then(row, edit.save(row, value)) };
-  return { ...edit, save: (row, value) => then(row, edit.save(row, value)) };
+  if (edit.kind === "boolean") return { ...edit, save: (row: R, value: boolean) => then(row, edit.save(row, value)) };
+  return { ...edit, save: (row: R, value: string) => then(row, edit.save(row, value)) };
 }
 
 /** A `BulkResult` as the action returned it, or null when it returned something else (no summary then). */

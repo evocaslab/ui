@@ -61,10 +61,15 @@ type FilterKeys<F> = { [K in Keys<F>]: F[K] extends { filter: RecordFilter } ? K
 /** The keys of the fields with `sort: true`. */
 type SortKeys<F> = { [K in Keys<F>]: F[K] extends { sort: true } ? K : never }[Keys<F>];
 
-/** A key that is no field of the row needs its own `value` or `text`, and a misspelt option is an error. */
-type CheckedFields<R, F> = {
-  [K in keyof F]: (K extends keyof R ? unknown : { value: (row: R) => RecordValue } | { text: (row: R) => string }) & Partial<Record<Exclude<keyof F[K], keyof RecordField<R>>, never>>;
-};
+/** The fields with a misspelt option, and those that are no key of the row and give neither `value` nor `text`. */
+type WrongKeys<R, F> = {
+  [K in Keys<F>]: [Exclude<keyof F[K], keyof RecordField<R>>] extends [never] ? (K extends keyof R ? never : F[K] extends { value: unknown } | { text: unknown } ? never : K) : K;
+}[Keys<F>];
+/**
+ * The keys a title can have, or the sentence that says which field is wrong. It is checked here and not on `fields`: a
+ * type of `fields` that reads `F` fixes `F` at the first function in them, before the other fields are known.
+ */
+type TitleOf<R, F> = [WrongKeys<R, F>] extends [never] ? Keys<F> : `the field ${WrongKeys<R, F>} has an unknown option, or is no key of the row and needs a value or text`;
 
 type TypedParts = "columns" | "filters" | "searchIn" | "sorts" | "defaultSort" | "quickFilters" | "defaultQuery" | "widget" | "groupBy" | "defaultGroup" | "boardBy";
 type FilterValues<FK extends string> = Partial<Record<FK, string[]>>;
@@ -105,7 +110,7 @@ export interface ListRecord<R, K extends string = string, FK extends string = st
 
 function valueOf<R>(field: RecordField<R>, row: R, key: string): RecordValue {
   if (field.value !== undefined) return field.value(row);
-  return Reflect.get(Object(row), key) as RecordValue; // reason: a field without `value` is a key of the row (`CheckedFields`)
+  return Reflect.get(Object(row), key) as RecordValue; // reason: a field without `value` is a key of the row (`WrongKeys`)
 }
 
 const isList = (value: RecordValue): value is readonly string[] => Array.isArray(value);
@@ -192,7 +197,7 @@ function filterOf<R>(key: string, field: RecordField<R>, id: string): ListFilter
  * filter key whose field has no `filter`.
  */
 export function defineRecord<R, const F extends Readonly<Record<string, RecordField<R>>>, N extends string = never>(
-  definition: RecordDefinition<R, NoInfer<Keys<F>>, NoInfer<FilterKeys<F>>, NoInfer<SortKeys<F>>, N> & { fields: F & CheckedFields<R, F> },
+  definition: RecordDefinition<R, NoInfer<Keys<F>>, NoInfer<FilterKeys<F>>, NoInfer<SortKeys<F>>, N> & { fields: F; title: NoInfer<TitleOf<R, F>> },
 ): ListRecord<R, Keys<F>, FilterKeys<F>, SortKeys<F> | N>;
 export function defineRecord<R>(definition: AnyDefinition<R>): ListRecord<R> {
   const { fields, locale: language, searchIn, ...rest } = definition;
