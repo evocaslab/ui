@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.92.0] - 2027-01-02
+
 ### Added
 
 - `UiDashboard`: a dashboard drawn from a list of widgets and a saved layout of ids and sizes, with rows that always
