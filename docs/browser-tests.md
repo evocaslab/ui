@@ -11,7 +11,11 @@ Binding rules for agents, part of [AGENTS.md](../AGENTS.md) "Dev flow".
   baselines are made only there: `just q-shots` checks every screenshot spec, `just q-shots --update-snapshots`
   regenerates them (some specs only: `scripts/quality/pw-image.sh pnpm exec playwright test <specs>
   --update-snapshots`), never with a host browser. Bump version, digest and `check.yml` together
-  (`tests/playwrightImage.test.ts` checks them).
+  (`tests/playwrightImage.test.ts` checks them). Where the machine refuses a local browser run, take them from CI, which
+  runs the same image: `gh run download <run id>` and copy each `*-actual.png` of the failed `visual` tests to
+  `e2e/visual.spec.ts-snapshots/<name>-linux.png`, after looking at it.
+- A new demo page or guide commits its light, dark and uk baselines with it: `tests/visualBaselines.test.ts` (no
+  browser, runs on every pull request) fails without them.
 - The full suite does not block a landing; it blocks the release. The release accepts a `just q-e2e-full` record of the
   same tree, or a `check.yml` run of the same commit with every `e2e` leg green. No record is not a pass; for a commit
   CI skipped (docs only, or a cancelled run) start one with `gh workflow run check.yml --ref main`.
