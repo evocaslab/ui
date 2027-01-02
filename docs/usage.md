@@ -227,7 +227,8 @@ Such an app keeps its own sign-in and register forms. `UiChangePasswordForm` wor
 ## Your brand: a Brandforge kit
 
 An app with a [Brandforge](https://github.com/evocaslab/brandforge) kit imports the kit's tokens, then one file of this
-library. The components take the kit's colours and fonts, light and dark, following the kit's own theme rules.
+library. The components take the kit's colours and fonts, light and dark, following the kit's own theme rules. A kit
+changes an app's look with values only: [what a kit may and may not set](#what-a-kit-may-and-may-not-set).
 
 With Vite, the plugin gives colours, fonts and logo in one import:
 
@@ -287,6 +288,44 @@ app.provide(uiBrandKitKey, brandKit({ "mark.svg": markUrl }));
   ```
 
 - An app without a kit imports nothing new and looks as before.
+
+### What a kit may and may not set
+
+A kit is the only way an app changes how the shared parts look. It is a list of values on `:root`: Brandforge writes
+the colours and fonts, and the app may add corners and density in a second `:root` block. The demo page
+"Use your brand" shows one list screen under three kits.
+
+| A kit sets | Values | Default without it |
+| --- | --- | --- |
+| Colour roles, light and dark | `--color-paper`, `--color-ink`, `--color-primary` (required); `--color-surface`, `--color-surface-sunken`, `--color-muted`, `--color-border-strong`, `--color-on-primary`, `--color-primary-text`, `--color-danger`, `--color-success`, `--color-warning` | derived from the three required ones |
+| Focus colour | `--color-focus` | the ink |
+| Font | `--font-body`, `--font-display` | the system's |
+| Corners | `--kit-radius-control` (buttons, fields, and the menus that open from them), `--kit-radius-card` (cards, panels, framed groups), `--kit-radius-chip` (chips, pill buttons) | each part's own |
+| Density | `--kit-control-height` (fields and list controls; under 2.75rem, 44 px, it counts as 2.75rem), `--kit-row-height` (the minimum height of a table row) | each part's own |
+
+A kit may not:
+
+- write a rule on a `.ui-*` class, or an element rule that reaches a part ([global CSS](global-css.md));
+- set a control height, or any other size of a control, under the target size of 44 px;
+- change keyboard behaviour, focus order or the focus ring's width and offset, or hide the ring;
+- set anything else: a need the values do not cover is a library task.
+
+`@evocaslab/ui/lint` ([look rules](look-lint.md)) reports the rules on `.ui-*` classes and the element rules;
+`brandContrastProblems` fails text under 4.5:1 and control parts (borders, focus ring, accent, danger, success,
+warning) under 3:1. An app runs it over its own kit:
+
+```ts
+// brand.test.ts in the app
+import { readFileSync } from "node:fs";
+import { expect, it } from "vitest";
+import { brandContrastProblems } from "@evocaslab/ui/testing";
+
+const read = (path: string): string => readFileSync(path, "utf8");
+
+it("the brand kit passes the contrast check", () => {
+  expect(brandContrastProblems(read("brand/generated/tokens.css"), read("node_modules/@evocaslab/ui/src/brand.css"))).toEqual([]);
+});
+```
 
 Why the mapping is a CSS file here and not a Brandforge export: the `--ui-*` names belong to this library and change
 with it, in one commit; `--color-<role>` and `--font-<family>` are Brandforge's documented output. An export would copy
