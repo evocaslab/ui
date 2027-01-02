@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { held } from "./shell/keepFocus";
 import { computed, ref, useId, useTemplateRef, watch } from "vue";
 
 import "./forms/colorField.css";
@@ -40,6 +39,8 @@ useSubmitBlock({ model, inputId: hexId, root, message: () => (typedBad.value ? t
 const chosen = computed(() => model.value.toUpperCase());
 const nativeValue = computed(() => (normalizeHex(model.value) ?? "#3D5A80").toLowerCase());
 
+const picker = useTemplateRef<HTMLInputElement>("picker");
+
 function pick(color: string): void {
   if (state.readonly.value) return;
   model.value = color.toUpperCase();
@@ -57,6 +58,8 @@ function onNative(event: Event): void {
 }
 function clear(): void {
   if (state.readonly.value) return;
+  // The button is disabled from here on, which drops the focus: the picker takes it first.
+  picker.value?.focus();
   model.value = "";
   hex.value = "";
 }
@@ -79,10 +82,10 @@ const CHECK = "M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z";
       >
         <svg v-if="chosen === swatch.color.toUpperCase()" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="CHECK" /></svg>
       </button>
-      <button type="button" class="ui-color__none" v-bind="held(model === '' && hex === '')" @click="clear">{{ text.colorNone }}</button>
+      <button type="button" class="ui-color__none" :disabled="model === '' && hex === ''" @click="clear">{{ text.colorNone }}</button>
     </div>
     <div class="ui-color__custom">
-      <input type="color" class="ui-color__native" :value="nativeValue" :aria-label="text.colorCustom" :disabled="state.readonly.value" @input="onNative" />
+      <input ref="picker" type="color" class="ui-color__native" :value="nativeValue" :aria-label="text.colorCustom" :disabled="state.readonly.value" @input="onNative" />
       <UiTextField :id="hexId" :model-value="hex" :readonly="state.readonly.value" :label="text.colorHex" icon="none" maxlength="7" autocomplete="off" :error="hexError" @update:model-value="onHex" />
     </div>
   </fieldset>

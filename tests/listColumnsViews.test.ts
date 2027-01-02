@@ -60,8 +60,8 @@ describe("column order", () => {
     const { wrapper, list } = await setup();
     const up = wrapper.findAll("[data-column-up]");
     const down = wrapper.findAll("[data-column-down]");
-    expect(up[0]?.attributes("disabled")).toBeDefined();
-    expect(down[1]?.attributes("disabled")).toBeDefined();
+    expect(up[0]?.attributes("aria-disabled")).toBe("true");
+    expect(down[1]?.attributes("aria-disabled")).toBe("true");
     await up[1]?.trigger("click");
     expect(keys(list)).toEqual(["a", "c", "b"]);
     expect(wrapper.findAll("thead th").map((th) => th.text())).toEqual(["Alpha", "Gamma", "Beta"]);

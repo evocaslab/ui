@@ -28,7 +28,7 @@ describe("UiSecurityPanel gaps", () => {
   it("disables new codes and says why when there is no factor", async () => {
     const panel = mountAttached(UiSecurityPanel, { props: { canGenerateCodes: false } });
     const generate = button(panel, "sec-generate");
-    expect(generate.attributes("disabled")).toBeDefined();
+    expect(generate.attributes("aria-disabled")).toBe("true");
     expect(panel.get(`#${generate.attributes("aria-describedby") ?? "none"}`).text()).toContain("Add a way to sign in");
     expect((await runAxe(panel.element)).violations).toEqual([]);
     const on = mountAttached(UiSecurityPanel);

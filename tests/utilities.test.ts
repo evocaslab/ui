@@ -534,7 +534,7 @@ describe("auto-refresh and UiRefreshButton", () => {
     await wrapper.get("select").setValue("60");
     expect(localStorage.getItem("ui.refresh.list.v1")).toBe("60");
     const busy = mount(UiRefreshButton, { storageKey: "list", loading: true });
-    expect(busy.get("button").attributes("disabled")).toBeDefined();
+    expect(busy.get("button").attributes("aria-disabled")).toBe("true");
     expect(busy.get("button").attributes("aria-busy")).toBe("true");
     expect((await axe.run(wrapper.element as HTMLElement, axeOptions)).violations).toEqual([]);
   });

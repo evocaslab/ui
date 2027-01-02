@@ -234,8 +234,9 @@ test(`keys: ${idOf("date-color-fields:1")}`, async ({ page }) => {
   const close = dialog.getByRole("button", { name: "Close" });
   await next(page, close);
   await next(page, previous);
-  // December is the last month the limits allow, so "Next month" is disabled and skipped there.
+  // December is the last month the limits allow, so "Next month" reads as disabled there; it keeps its Tab stop.
   await expect(following).toBeDisabled();
+  await next(page, following);
   await next(page, focused);
   await page.keyboard.press("PageUp");
   await page.keyboard.press("Shift+Tab");

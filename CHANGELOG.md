@@ -64,7 +64,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - A button press no longer drops the keyboard focus to the page. A button that cannot act now (busy, or already at an
   end: refresh, save, move earlier, previous slide, clear) is `aria-disabled` and ignores presses instead of
   `disabled`; a control that removes itself (a filter chip, "Done", "Load more", "Unpin") passes the focus to the next
-  one; `UiBusyOverlay` and `UiPageForm` hold the focus while `busy` and give it back. __Migration__: a test or a style
+  one; `UiBusyOverlay` and `UiPageForm` hold the focus while `busy` and give it back; a colour field's clear button
+  passes it to the colour picker. __Migration__: a test or a style
   of yours that expects `disabled` on such a button reads `aria-disabled="true"` instead.
 - `@evocaslab/ui/lint` is stricter. `no-app-wide-style` also reports element rules such as `button:not(.v-btn)`,
   `input[type="checkbox"]` or `nav a`, passes a rule inside any cascade layer, and `--fix` moves an element rule into

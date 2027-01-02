@@ -158,7 +158,7 @@ describe("chart", () => {
     await area.trigger("keydown", { key: "Home" });
     await area.trigger("keydown", { key: "-" });
     await nextTick();
-    expect(wrapper.get('[data-testid="chart-zoom-out"]').attributes("disabled")).toBeDefined();
+    expect(wrapper.get('[data-testid="chart-zoom-out"]').attributes("aria-disabled")).toBe("true");
   });
 
   it("arrows leave a series that is zoomed out of view", async () => {

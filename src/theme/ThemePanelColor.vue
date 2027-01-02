@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { held } from "../shell/keepFocus";
-import { computed, ref, useId, watch } from "vue";
+import { computed, ref, useId, useTemplateRef, watch } from "vue";
 
 import "./themePanel.css";
 import { normalizeHex } from "../forms/colorField";
@@ -44,6 +43,13 @@ function submit(value: string): void {
   else refusal.value = { color, check };
 }
 
+const picker = useTemplateRef<HTMLInputElement>("picker");
+function clear(): void {
+  // The button is disabled from here on, which drops the focus: the picker takes it first.
+  picker.value?.focus();
+  submit("");
+}
+
 function onNative(event: Event): void {
   if (event.target instanceof HTMLInputElement) submit(event.target.value);
 }
@@ -63,7 +69,7 @@ const note = computed(() => {
   <div class="ui-theme-panel__custom">
     <span :id="hexId" class="ui-theme-panel__legend">{{ label }}</span>
     <div class="ui-theme-panel__customrow">
-      <input type="color" class="ui-theme-panel__native" :value="nativeValue" :aria-labelledby="hexId" @input="onNative" />
+      <input ref="picker" type="color" class="ui-theme-panel__native" :value="nativeValue" :aria-labelledby="hexId" @input="onNative" />
       <input
         type="text"
         class="ui-theme-panel__hex"
@@ -76,7 +82,7 @@ const note = computed(() => {
         :aria-describedby="noteId"
         @input="onNative"
       />
-      <button type="button" class="ui-theme-panel__button" v-bind="held(model === '' && draft === '')" @click="submit('')">{{ text.clear }}</button>
+      <button type="button" class="ui-theme-panel__button" :disabled="model === '' && draft === ''" @click="clear">{{ text.clear }}</button>
     </div>
     <p :id="noteId" class="ui-theme-panel__note" role="status">
       {{ note }}

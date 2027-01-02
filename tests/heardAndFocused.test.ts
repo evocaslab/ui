@@ -66,7 +66,7 @@ describe("a busy control keeps the focus", () => {
   });
 
   it("a control that removes itself hands the focus to the next one", async () => {
-    const wrapper = mountAttached(UiUpdatePrompt, { props: { available: true } });
+    const wrapper = mountAttached(UiUpdatePrompt, { props: { available: true, dismissible: true } });
     const after = document.body.appendChild(document.createElement("button"));
     const later = document.querySelectorAll<HTMLButtonElement>(".ui-update button")[1];
     later?.focus();

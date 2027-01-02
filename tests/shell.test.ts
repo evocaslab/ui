@@ -443,7 +443,7 @@ describe("UiConfirmDialog work, fields and keys", () => {
   it("busy disables the buttons and blocks every way to close", async () => {
     const { open, events } = mountDialog({ busy: true, title: "Work" });
     await flushPromises();
-    expect(button("confirm-cancel")?.hasAttribute("disabled")).toBe(true);
+    expect(button("confirm-cancel")?.getAttribute("aria-disabled")).toBe("true");
     expect(button("confirm-ok")?.className).toContain("v-btn--loading");
     document.querySelector(".v-overlay__content")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     document.querySelector("form")?.dispatchEvent(new Event("submit", { cancelable: true }));

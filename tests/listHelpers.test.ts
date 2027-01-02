@@ -328,7 +328,7 @@ describe("UiRowActions", () => {
     expect(link.find(".ui-sr").text()).toBe("(opens in a new tab)");
     expect((await axe.run(w.element, axeOptions)).violations).toEqual([]);
     const busy = mountAttached(UiRowActions, { props: { actions, busy: true }, global });
-    expect(busy.find("button").attributes("disabled")).toBeDefined();
+    expect(busy.find("button").attributes("aria-disabled")).toBe("true");
   });
 
   it("keeps the label as the name when the tooltip does not contain it, and describes by the tooltip", async () => {

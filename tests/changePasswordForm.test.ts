@@ -103,7 +103,7 @@ describe("UiChangePasswordForm", () => {
     const { form, fill, submit } = mountForm(change);
     await fill("old secret", "a new long password");
     await submit();
-    expect(form.get("button[type=submit]").attributes("disabled")).toBeDefined();
+    expect(form.get("button[type=submit]").attributes("aria-disabled")).toBe("true");
     await submit();
     expect(change).toHaveBeenCalledOnce();
     done();
