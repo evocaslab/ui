@@ -3898,13 +3898,11 @@ function remove(id: string): void {
 
 ```vue
 <script setup lang="ts">
-import { provide } from "vue";
-
-import { UiCredentialList, uiShellConfigKey } from "@evocaslab/ui";
+import { provideUiText, UiCredentialList } from "@evocaslab/ui";
 import type { UiCredential } from "@evocaslab/ui";
 
 // The page has a second list, and two regions must not share a name.
-provide(uiShellConfigKey, { text: { credList: "Passkeys of the old account" } });
+provideUiText({ shell: { credList: "Passkeys of the old account" } });
 
 const keys: UiCredential[] = [{ id: "a", label: "Old laptop", created: "2026-10-01T10:00:00Z", lastUsed: null }];
 </script>
@@ -3921,13 +3919,11 @@ const keys: UiCredential[] = [{ id: "a", label: "Old laptop", created: "2026-10-
 
 ```vue
 <script setup lang="ts">
-import { provide } from "vue";
-
-import { UiCredentialList, uiShellConfigKey } from "@evocaslab/ui";
+import { provideUiText, UiCredentialList } from "@evocaslab/ui";
 import type { UiCredential } from "@evocaslab/ui";
 
 // Another list on the page: its region and buttons need their own names.
-provide(uiShellConfigKey, { text: { credList: "Passkeys being changed" } });
+provideUiText({ shell: { credList: "Passkeys being changed" } });
 
 const keys: UiCredential[] = [{ id: "b", label: "Work phone", created: "2026-10-01T10:00:00Z", lastUsed: null }];
 </script>
@@ -4168,13 +4164,13 @@ function generate(): void {
 
 ```vue
 <script setup lang="ts">
-import { provide, ref } from "vue";
+import { ref } from "vue";
 
-import { UiSecurityPanel, uiShellConfigKey } from "@evocaslab/ui";
+import { provideUiText, UiSecurityPanel } from "@evocaslab/ui";
 
 // The page has a second panel, and two regions must not share a name.
-provide(uiShellConfigKey, {
-  text: {
+provideUiText({
+  shell: {
     secPanel: "Security of the old account",
     credList: "Passkeys of the old account",
     secFactorsTitle: "Sign-in ways of the old account",
@@ -4202,13 +4198,11 @@ const reason = ref("The server did not answer.");
 
 ```vue
 <script setup lang="ts">
-import { provide } from "vue";
-
-import { UiSecurityPanel, uiShellConfigKey } from "@evocaslab/ui";
+import { provideUiText, UiSecurityPanel } from "@evocaslab/ui";
 
 // The page has other panels, and two regions must not share a name.
-provide(uiShellConfigKey, {
-  text: {
+provideUiText({
+  shell: {
     secPanel: "Security of the new account",
     secFactorsTitle: "Sign-in ways of the new account",
     secSessionsTitle: "Devices of the new account",
@@ -6960,9 +6954,7 @@ const nextInKyiv = computed(() =>
 
 ```vue
 <script setup lang="ts">
-import { provide } from "vue";
-
-import { defineList, uiListConfigKey, UiListToolbar, UiListView, useClientList } from "@evocaslab/ui";
+import { defineList, provideUiText, UiListToolbar, UiListView, useClientList } from "@evocaslab/ui";
 
 interface Ticket {
   id: string;
@@ -7007,7 +6999,7 @@ const definition = defineList<Ticket>({
 });
 const list = useClientList(definition, tickets);
 // Two lists on one page: each toolbar's search landmark needs its own name (axe `landmark-unique`).
-provide(uiListConfigKey, { text: { groupFind: "Find tickets" } });
+provideUiText({ list: { groupFind: "Find tickets" } });
 const groups = [
   { key: "status", label: "Status", options: statuses },
   { key: "team", label: "Team", options: teams },
@@ -8015,12 +8007,10 @@ const shown = ref(3);
 
 ```vue
 <script setup lang="ts">
-import { provide } from "vue";
-
-import { UiListPager, UiLoadSection, uiShellConfigKey } from "@evocaslab/ui";
+import { provideUiText, UiListPager, UiLoadSection } from "@evocaslab/ui";
 
 // The page has a second pager, and two navigation landmarks must not share a name.
-provide(uiShellConfigKey, { text: { pagerNav: "Pages of the report" } });
+provideUiText({ shell: { pagerNav: "Pages of the report" } });
 </script>
 
 <template>
