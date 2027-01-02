@@ -16,6 +16,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `defineList`: `widget: { columns }` picks the fields of a widget's row (3 at most).
 - List text keys `widgetEmpty`, `widgetTotal`, `widgetViewAll`, `widgetViewList`, `widgetUpdated` and `widgetNotUpdated`
   (en, uk, ru). __Migration__: an app with its own full `ListText` adds them.
+## [0.92.1] - 2027-01-02
 
 ### Changed
 
