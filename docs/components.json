@@ -68,6 +68,7 @@
     "FieldKind": "\"text\" | \"username\" | \"email\" | \"newEmail\" | \"password\" | \"code\" | \"search\" | \"tel\" | \"url\"",
     "FileReject": "{ file: File; reason: FileRejectReason; limit?: number; }",
     "FileRejectReason": "\"type\" | \"size\" | \"count\" | \"empty\" | \"duplicate\"",
+    "Filter": "(value: unknown, ...args: unknown[]) => unknown",
     "FilterOption": "{ value: string; label: string; }",
     "FilterOptions": "readonly FilterOption[] | FilterOptionsLoader",
     "FilterOptionsLoader": "() => Promise<readonly FilterOption[]>",
@@ -103,6 +104,7 @@
     "MapPoint": "{ lat: number; lng: number; }",
     "MaybePromise": "T | PromiseLike<T>",
     "MenuMode": "\"full\" | \"compact\" | \"hover\" | \"hidden\" | \"expanded\" | \"rail\"",
+    "MistakeKey": "| \"unclosed\" | \"syntax\" | \"unsupported\" | \"noEnd\" | \"noStart\" | \"unknownFilter\" | \"argument\" | \"name\" | \"tooDeep\" | \"limit\" | \"type\"",
     "NavChild": "Omit<NavItem, \"items\">",
     "NavColor": "(typeof NAV_COLORS)[number]",
     "NavGroup": "{ id: string; label: string; icon?: string; color?: NavColor; items: readonly NavItem[]; }",
@@ -126,6 +128,7 @@
     "PinnedLinksData": "{ pins: Pins; resolve: (location: string) => string; labelOf: (location: string) => string; isAccessible: (location: string) => PinAccess | PromiseLike<PinAccess>; current: string; navigate: (location: string) => void; }",
     "PinnedPages": "{ links: ComputedRef<PinnedLinksData>; commands: ComputedRef<Command[]>; }",
     "Pins": "{ pins: Readonly<Ref<readonly Pin[]>>; ready: Readonly<Ref<boolean>>; busy: Readonly<Ref<boolean>>; error: Readonly<Ref<unknown>>; canPinMore: ComputedRef<boolean>; max: number | undefined; isPinned: (location: string) => boolean; toggle: (location: string, label?: string) => boolean; rename: (location: string, label: string) => void; move: (location: string, direction: \"earlier\" | \"later\") => void; remove: (location: string) => void; relocate: (from: string, to: string) => void; }",
+    "Place": "{ line: number; column: number; index: number; }",
     "ProblemReport": "{ happened: string; expected: string; fields: ProblemReportField[]; errors: { message: string; at?: string }[]; text: string; }",
     "ProblemReportEnvironment": "{ userAgent?: string | undefined; brands?: readonly string[] | undefined; viewport?: string | undefined; zoom?: string | undefined; language?: string | undefined; timeZone?: string | undefined; colorScheme?: string | undefined; reducedMotion?: string | undefined; now?: Date | undefined; }",
     "ProblemReportError": "{ message: string; at?: number | undefined; ticked?: boolean | undefined; }",
@@ -178,6 +181,10 @@
     "SummaryChip": "{ key: string; label: string; count?: number; }",
     "TabBarAction": "{ label: string; after?: number; }",
     "TabBarItem": "{ id: string; label: string; to: string; badge?: number | string; badgeLabel?: string; }",
+    "TemplateCheck": "{ used: string[]; unknown: UnknownField[]; empty: string[]; mistakes: TemplateMistake[]; }",
+    "TemplateFieldInfo": "{ name: string; title: string; value?: unknown; }",
+    "TemplateFieldText": "{ fields: string; search: string; noMatch: string; used: string; empty: string; preview: string; noPreview: string; stale: string; problems: string; at: string; unknown: string; unknownMeant: string; mistakes: Record<MistakeKey, string>; }",
+    "TemplateMistake": "extends Place { key: MistakeKey; name: string; }",
     "TextCellEdit": "{ kind: \"text\"; value?: (row: R) => string; save: (row: R, value: string) => Promise<void>; }",
     "ThemeContrast": "\"default\" | \"strong\" | \"system\"",
     "ThemePanelDefaults": "{ preset: string; accent?: string; brandAccent?: { light: string; dark: string }; allowedPresets?: readonly string[]; mode?: ThemePreference; contrast?: ThemeContrast; }",
@@ -204,6 +211,7 @@
     "UiSelectOption": "extends string { string | number> { value: T; title: string; disabled?: boolean | undefined; }",
     "UiSession": "{ id: string; label: string; detail?: string | undefined; lastActive?: Date | string | number | null; current?: boolean; }",
     "UiTabItem": "{ id: string; label: string; icon?: string; badge?: string; badgeLabel?: string; title?: string; }",
+    "UnknownField": "extends Place { name: string; written: string; meant?: string; }",
     "UnsavedGuard": "{ dirty: ComputedRef<boolean>; confirming: Ref<boolean>; update: (value: boolean) => void; requestClose: () => void; discard: () => void; keepEditing: () => void; rebase: () => void; restoreDraft: <T = unknown>() => T | undefined; clearDraft: () => void; }",
     "UseFieldRulesOptions": "{ id?: string | undefined; external?: (() => readonly string[]) | undefined; blocking?: (() => readonly string[]) | undefined; reset?: (() => void | Promise<void>) | undefined; validateOn?: MaybeRefOrGetter<string | undefined>; register?: boolean | undefined; }",
     "UserAccess": "{ groups?: readonly string[] | undefined; permissions?: readonly string[] | undefined; }",
@@ -4842,6 +4850,105 @@
       ],
       "emits": [],
       "slots": []
+    },
+    {
+      "name": "UiTemplateField",
+      "purpose": "A text area for a template a person writes: a list of the app's placeholders that puts one at the cursor (by click or keyboard, with a search), a live preview and the mistakes in words, each moving the cursor to its place. The field knows no engine: the app gives `result` (what `check` of `@evocaslab/ui/template` says) and `preview` (its own rendering). While the template has a mistake, or `preview` is `undefined`, the last good preview stays, marked as old. A placeholder goes in as `{{ name }}`; pass `insertion` (`insertionFor` of the same entry) so that the field of a list's item (`items[].name`) brings its loop with it. Undo keeps working after an insert. Words are English; `text` overrides them (`TEMPLATE_FIELD_TEXT_UK` is ready). The `actions` slot is for ready templates and layout buttons; `after` goes under the preview. Other attributes (`name`, `required`, `disabled`, `readonly`, …) go to the text area; a disabled or read-only field inserts nothing. `error`, `errors`, `invalid`, `rules` and `validateOn` work as on `UiTextField`; a template with a mistake also holds back a `UiPageForm`. `validate()` and `resetValidation()` are exposed.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "hint",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "errors",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "default": "false",
+          "required": false
+        },
+        {
+          "name": "rules",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "validate-on",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "fields",
+          "type": "readonly TemplateFieldInfo[]",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "result",
+          "type": "TemplateCheck | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "preview",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "insertion",
+          "type": "((template: string, at: number, name: string) => string) | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "text",
+          "type": "Partial<TemplateFieldText> | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "rows",
+          "type": "number",
+          "default": "8",
+          "required": false
+        },
+        {
+          "name": "model-value",
+          "type": "string",
+          "default": "\"\"",
+          "required": false
+        }
+      ],
+      "emits": [
+        "update:modelValue"
+      ],
+      "slots": [
+        "actions",
+        "after"
+      ]
     },
     {
       "name": "UiShownOnceLink",

@@ -8,6 +8,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiTemplateField`: a text area for such a template with the app's placeholders (put at the cursor by click or
+  keyboard, with a search), a live preview that keeps the last good result while there is a mistake, and mistakes and
+  unknown placeholders in words (English and `TEMPLATE_FIELD_TEXT_UK`).
+- `@evocaslab/ui/template`: one template language for apps, a small part of Jinja (`{{ field }}`, `for`, `if`, the
+  filters `decimals` and `percent`, comments), with no dependency and no code made from text. `render` works within
+  limits of steps and length, `check` says which of the app's fields a template uses, misses or has mistakes with, and
+  `layOut` centres and pads lines. The cases it passes are in `src/template/cases.json`.
 - Every field takes the same props with the same meaning, from one exported type `UiFieldProps<T>`: `label`, `hint`,
   `error`, `errors`, `invalid`, `rules` and `validateOn`; every field exposes `validate()` and `resetValidation()`. New
   on `UiColorField`, `UiIconField` and `UiTagsField` (`errors`, `invalid`, `rules`, `validateOn`; `hint` on the first

@@ -3283,6 +3283,71 @@ Accessibility:
 - The question is a labelled dialog; the safe answer comes first and is focused.
 - beforeunload and a route change are blocked only while the form is dirty.
 
+## UiTemplateField
+
+A template a person writes over the app's data: placeholders put in by click or keyboard, a live preview and mistakes in words. The language is a small part of Jinja, in @evocaslab/ui/template.
+
+### UiTemplateField
+
+A text area for a template a person writes: a list of the app's placeholders that puts one at the cursor (by click or keyboard, with a search), a live preview and the mistakes in words, each moving the cursor to its place. The field knows no engine: the app gives `result` (what `check` of `@evocaslab/ui/template` says) and `preview` (its own rendering). While the template has a mistake, or `preview` is `undefined`, the last good preview stays, marked as old. A placeholder goes in as `{{ name }}`; pass `insertion` (`insertionFor` of the same entry) so that the field of a list's item (`items[].name`) brings its loop with it. Undo keeps working after an insert. Words are English; `text` overrides them (`TEMPLATE_FIELD_TEXT_UK` is ready). The `actions` slot is for ready templates and layout buttons; `after` goes under the preview. Other attributes (`name`, `required`, `disabled`, `readonly`, …) go to the text area; a disabled or read-only field inserts nothing. `error`, `errors`, `invalid`, `rules` and `validateOn` work as on `UiTextField`; a template with a mistake also holds back a `UiPageForm`. `validate()` and `resetValidation()` are exposed.
+
+Usage: `<UiTemplateField>` (demo page: [UiTemplateField](examples.md#uitemplatefield)).
+
+**Why**
+
+Apps let people write message or name templates with placeholders. Each would draw its own text area, list of placeholders, mistakes and preview, and they would not work the same by keyboard.
+
+Use it where a person writes a template over the app's own data. For plain multi-line text use `UiTextField` with
+`multiline`.
+
+Requirements (each proved by a test):
+
+- R1: A placeholder goes in at the cursor by mouse and by keyboard, and the field of a list's item can bring its loop (`tests/templateField.test.ts`)
+- R2: The preview follows the template, and with a mistake the last good one stays, marked as old (`tests/templateField.test.ts`)
+- R3: An unknown placeholder and every mistake are said in words with their line, and move the cursor there (`tests/templateField.test.ts`)
+- R4: It takes the props every field takes, and its attributes go to the text area (`tests/fieldContract.test.ts`)
+
+Accessibility: A labelled text area, a named group of insert buttons with a search, and a list of mistakes it is described by; keyboard: Tab reaches the text area, the mistakes, the search and each placeholder; Enter or Space inserts; Enter in the search inserts the first match.
+
+Rejected alternatives:
+
+- the field renders the template itself: the app owns its data, number formats and layout; the field stays small without an engine
+- completion while typing inside the braces: a list with a search does the same and works with a screen reader and on a phone
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `hint` | `any` |  |  |
+| `error` | `any` |  |  |
+| `errors` | `any` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `any` |  |  |
+| `validate-on` | `any` |  |  |
+| `fields` | `readonly TemplateFieldInfo[]` |  | yes |
+| `result` | `TemplateCheck \| undefined` |  |  |
+| `preview` | `string \| undefined` |  |  |
+| `insertion` | `((template: string, at: number, name: string) => string) \| undefined` |  |  |
+| `text` | `Partial<TemplateFieldText> \| undefined` |  |  |
+| `rows` | `number` | `8` |  |
+| `model-value` | `string` | `""` |  |
+
+Events: `update:modelValue`
+
+Slots: `actions`, `after`
+
+Keyboard:
+
+- Tab reaches the text area, then each mistake, the actions, the search, each placeholder and the preview.
+- Enter or Space on a placeholder puts it at the cursor and returns focus to the text area; Enter in the search puts in the first match.
+- Enter or Space on a mistake moves the cursor to its place.
+
+Accessibility:
+
+- The text area has a visible label; mistakes are a list of sentences it is described by, it is aria-invalid while there are any, and their count is announced politely.
+- The placeholders are a named group of buttons with a labelled search; "used" and "no value now" are words, not colours.
+- The preview is a named, focusable region; a result that is out of date says so in text.
+- Customize: props (label, fields, result, preview, hint, insertion, text, rows), v-model, the actions and after slots, CSS variables --ui-font-mono, --ui-field-radius, --ui-control-radius.
+
 ## UiShownOnceLink
 
 A link or code the server gives only once: a read-only field, a copy button and the note that says what it opens and until when.

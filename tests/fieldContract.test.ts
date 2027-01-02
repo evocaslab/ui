@@ -36,6 +36,7 @@ const FIELDS: Record<string, FieldCase> = {
   UiColorField: { control: "input:not([type=color])" },
   UiIconField: { props: { icons: [{ value: "static:star", name: "Star", path: "M0 0h24v24H0z" }] }, control: "[role=radiogroup]" },
   UiTagsField: {},
+  UiTemplateField: { props: { fields: [] }, control: "textarea" },
   UiAddressSearch: { props: { search: () => Promise.resolve([]) } },
 };
 const CONTRACT = ["label", "hint", "error", "errors", "invalid", "rules", "validateOn"];
