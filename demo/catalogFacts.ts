@@ -50,7 +50,8 @@ export function runtimeImports(source: string): string[] {
 export function hasVuetifyTag(source: string): boolean {
   const start = source.indexOf("<template>");
   if (start < 0) return false;
-  return /<v-[a-z]/.test(source.slice(start).replaceAll(/<!--[\s\S]*?-->/g, ""));
+  // A comment is matched as one piece, so a tag quoted inside it does not count.
+  return [...source.slice(start).matchAll(/<!--[\s\S]*?-->|<v-[a-z]/g)].some(([found]) => !found.startsWith("<!--"));
 }
 
 const packageOf = (specifier: string): string => specifier.split("/")[0] ?? specifier;
