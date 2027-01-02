@@ -8,6 +8,15 @@ function visibleRight(element: Element): number {
   return window.innerWidth;
 }
 
+/** Escape in an open disclosure closes it and focuses its button. Put it on the `<details>` as `@keydown.esc`. */
+export function closeOnEscape(event: KeyboardEvent): void {
+  const details = event.currentTarget;
+  if (!(details instanceof HTMLDetailsElement) || !details.open || event.defaultPrevented) return;
+  event.preventDefault(); // handled: a menu or a list around it keeps its own Escape for the next press
+  details.open = false;
+  details.querySelector<HTMLElement>(":scope > summary")?.focus();
+}
+
 /**
  * A floating panel (`<details>` with its panel as the only `<div>` child) opens from its button's start edge; when that
  * would leave the window or a box that clips it, it opens from the end edge. Call `onToggle` on the disclosure's

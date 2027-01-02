@@ -34,9 +34,18 @@
 /* A closed <details> gives its body no intrinsic size, so the table column fits only the summary: the open panel
    sizes to its labels (a long one wraps at the cap) instead of squeezing them past their buttons at 200 % text. */
 .ui-list__pop > div { padding: 0.5rem; display: grid; gap: 0.25rem; }
-/* A column row: the checkbox label takes the space, the up/down buttons sit at its end. */
-.ui-columns__row { display: flex; align-items: center; gap: 0.25rem; }
-.ui-columns__row > label { flex: 1; }
+/* A column row: the checkbox label takes the space, the up and down buttons keep a column each at its end, so they
+   line up over all rows (the first row has no "up", the last no "down"). */
+.ui-columns__row { display: grid; grid-template-columns: minmax(0, 1fr) 2.75rem 2.75rem; align-items: center; gap: 0.25rem; }
+.ui-columns__row > [data-move="up"] { grid-column: 2; }
+.ui-columns__row > [data-move="down"] { grid-column: 3; }
+.ui-columns__row > label, .ui-viewmenu__column > label { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: 0.5rem; cursor: pointer; }
+.ui-columns__row > .ui-list__btn { min-height: 2.75rem; margin: 0; padding: 0; }
+.ui-columns > div > .ui-list__btn { min-height: 2.75rem; margin: 0; }
+/* The View menu's column rows: the name, then its width, pin and move controls, each row alike. */
+.ui-viewmenu__column { display: flex; align-items: center; gap: 0.25rem; }
+.ui-viewmenu__column > label { flex: 1 1 8rem; }
+.ui-viewmenu__column > .ui-list__btn:not(select) { min-width: 2.75rem; }
 /* The column chooser floats over the page wherever it stands; `data-align="end"` keeps it inside the window. */
 .ui-columns.ui-list__pop > div { position: absolute; inset-inline-start: 0; top: 100%; z-index: 5; width: max-content; max-width: min(20rem, 90vw); max-height: 60vh; overflow: auto;
   margin-block-start: 0.25rem; background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText)); border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--ui-control-radius, 0.5rem); }
@@ -180,6 +189,9 @@
   margin-block-start: 0.25rem; padding: var(--ui-list-gap); background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText)); border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: 8px; }
 .ui-filters__field { display: grid; gap: 0.25rem; margin: 0; padding: 0; border: 0; }
 .ui-filters__field legend { padding: 0; font-weight: 600; }
+/* A choice is one row: its box or dot, then its words, level with each other. */
+.ui-filters__field > label { display: flex; align-items: center; gap: 0.5rem; min-height: 2.25rem; margin: 0; padding-inline: 0.5rem; cursor: pointer; }
+.ui-filters__field > label > :is(input[type="checkbox"], input[type="radio"]) { flex: none; width: 1.125rem; height: 1.125rem; margin: 0; }
 .ui-filters__facet { display: flex; gap: 0.5rem; align-items: center; min-height: 36px; padding: 0.25rem 0.5rem; font: inherit; color: inherit;
   text-align: start; background: transparent; border: 1px solid transparent; border-radius: 4px; cursor: pointer; }
 .ui-filters__facet[data-state="is"] { background: color-mix(in srgb, currentColor 15%, transparent); }
@@ -220,6 +232,22 @@
 .ui-toolbar .ui-toolbar__menubody > .ui-list__btn, .ui-toolbar .ui-toolbar__menubody > .ui-views > summary.ui-list__btn { display: flex; width: 100%; justify-content: flex-start; text-align: start; }
 .ui-toolbar .ui-toolbar__menubody > .ui-list__btn:not(select, :hover), .ui-toolbar .ui-toolbar__menubody > .ui-views > summary.ui-list__btn:not(:hover) { background: none; }
 .ui-toolbar .ui-toolbar__menubody > .ui-views > summary.ui-list__btn::after { margin-inline-start: auto; }
+/* The layout switch and the layout options in that menu are rows too, their text in the column of the saved views'
+   names: the switch stays side by side (one choice of several), each option takes a row. */
+.ui-toolbar .ui-toolbar__menubody > .ui-list__btn:not(select), .ui-toolbar .ui-toolbar__menubody > .ui-views > summary.ui-list__btn { padding-inline-start: 2.25rem; }
+/* The menu's own class is named too: pages.css strips a compact toolbar's group boxes with four classes. */
+.ui-toolbar .ui-toolbar__menu .ui-toolbar__menubody .ui-viewmenu .ui-toolbar__group { gap: 0.25rem; margin: 0; padding: 0.25rem 0 0.25rem 2.25rem; border: 0; border-radius: 0;
+  border-block-start: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+.ui-toolbar .ui-toolbar__menu .ui-toolbar__menubody .ui-viewmenu [data-group="options"] { flex-direction: column; align-items: stretch; gap: 0.125rem; padding-inline-start: 0; }
+.ui-toolbar .ui-toolbar__menubody [data-group="options"] > .ui-list__btn:not(select),
+.ui-toolbar .ui-toolbar__menubody [data-group="options"] > details > summary.ui-list__btn { display: flex; width: 100%; justify-content: flex-start; text-align: start; padding-inline-start: 2.25rem; }
+.ui-toolbar .ui-toolbar__menubody [data-group="options"] > .ui-list__btn:not(select, :hover),
+.ui-toolbar .ui-toolbar__menubody [data-group="options"] > details > summary.ui-list__btn:not(:hover) { background: none; }
+.ui-toolbar .ui-toolbar__menubody [data-group="options"] > details > summary.ui-list__btn::after { margin-inline-start: auto; }
+.ui-toolbar .ui-toolbar__menubody [data-group="options"] > select,
+.ui-toolbar .ui-toolbar__menubody [data-group="options"] > .ui-viewmenu__sort { margin-inline: 2.25rem 0.5rem; }
+.ui-toolbar__menubody .ui-viewmenu__sort { display: flex; align-items: center; gap: 0.25rem; }
+.ui-toolbar__menubody .ui-viewmenu__sort > select { flex: 1; min-width: 0; }
 @media (max-width: 819.98px) {
   .ui-toolbar__menubody { position: static; width: auto; max-width: none; }
 }
