@@ -152,8 +152,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 /* Plain buttons in the examples stand for the app's own: give them a visible shape in both themes. Every button with a
    library class (`ui-…`) keeps its own box: naming them one by one left about forty of them with this margin, padding
    and border. Plain buttons in a library row keep theirs too. The copy button of a code sample (.code-block) is the
-   site's, not an example's. */
-.v-main button:not(.v-btn):not([class^="ui-"]):not(:where([class*=" ui-"], .ui-list__chip > button, .ui-field-row > button, .ui-collapsible__actions > button, .code-block *)) {
+   site's, not an example's. The brand list screen has no example buttons: it shows the library's own look. */
+.v-main button:not(.v-btn):not([class^="ui-"]):not(:where([class*=" ui-"], .ui-list__chip > button, .ui-field-row > button, .ui-collapsible__actions > button, .code-block *, [data-testid="brand-list"] *)) {
   margin: 0 8px 8px 0;
   padding: 6px 12px;
   border: 1px solid currentcolor;

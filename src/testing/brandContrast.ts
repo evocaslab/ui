@@ -10,7 +10,8 @@ type Rgb = [number, number, number];
 const REQUIRED = ["--color-paper", "--color-ink", "--color-primary"];
 const BACKGROUNDS = ["paper", "surface", "surface-sunken"];
 const TEXT = ["ink", "muted", "primary-text", "danger"];
-const PARTS = ["border-strong", "focus", "primary", "danger"];
+// `banner-success` and `banner-warning` are the kit's success and warning (the field check mark, the banners' edges).
+const PARTS = ["border-strong", "focus", "primary", "danger", "banner-success", "banner-warning"];
 const PAIRS: readonly [string, string, number][] = [
   ...BACKGROUNDS.flatMap((under) => TEXT.map((over): [string, string, number] => [over, under, AA_TEXT])),
   ["on-primary", "primary", AA_TEXT],
@@ -98,12 +99,14 @@ export function brandContrastProblems(tokensCss: string, bridgeCss: string): str
   const kit = clean(tokensCss);
   const bridge = clean(bridgeCss);
   const problems: string[] = [];
-  // A kit without a dark block has one theme only.
-  const themes: Theme[] = declarations(kit, ':root[data-theme="dark"]').length > 0 ? ["light", "dark"] : ["light"];
+  // A kit without a dark block has one theme only. A hand-written kit may switch by the system's setting alone, so the
+  // `prefers-color-scheme` block (`:root:not(…)`) counts too.
+  const dark = [...declarations(kit, ':root:not([data-theme="light"])'), ...declarations(kit, ':root[data-theme="dark"]')];
+  const themes: Theme[] = dark.length > 0 ? ["light", "dark"] : ["light"];
   for (const theme of themes) {
     const tokens = new Map([
       ...declarations(kit, ":root"),
-      ...(theme === "dark" ? declarations(kit, ':root[data-theme="dark"]') : []),
+      ...(theme === "dark" ? dark : []),
       ...declarations(bridge, ":root"),
       ...declarations(bridge, ":root:root"),
     ]);

@@ -6,7 +6,7 @@ import "./forms/calendar.css";
 import { addDays, addMonths, clampDay, firstDayOfWeek, fullDay, inRange, isDay, monthTitle, monthWeeks, today, weekdayNames, weekEnd, weekStart } from "./forms/calendar";
 import { useFieldPopover } from "./forms/useFieldPopover";
 import { useFieldState } from "./forms/useFieldRules";
-import type { UiFieldRule } from "./forms/useFieldRules";
+import type { UiFieldProps } from "./forms/fieldProps";
 import { useShellText } from "./shell/shellText";
 import UiTextField from "./UiTextField.vue";
 
@@ -27,14 +27,7 @@ defineOptions({ inheritAttrs: false });
  * `resetValidation()` do too.
  */
 const props = withDefaults(
-  defineProps<{
-    label: string;
-    hint?: string | undefined;
-    error?: string | undefined;
-    errors?: string[] | undefined;
-    /** Rules over the ISO day, as on `UiTextField`. */
-    rules?: readonly UiFieldRule<string>[] | undefined;
-    validateOn?: string | undefined;
+  defineProps<UiFieldProps<string> & {
     density?: "default" | "compact";
     hideLabel?: boolean;
     /** Show the calendar button and its month grid (off by default: the native input stays the only picker). */
@@ -190,6 +183,7 @@ function onDialogKey(event: KeyboardEvent): void {
       :hint="hint"
       :error="error"
       :errors="errors"
+      :invalid="invalid"
       :rules="rules"
       :validate-on="validateOn"
       :density="density"
