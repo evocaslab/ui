@@ -11,8 +11,8 @@
 .ui-list__btn { cursor: pointer; }
 .ui-list__btn[aria-pressed="true"] { background: color-mix(in srgb, currentColor 15%, transparent); }
 /* An app's `button:disabled` colour (0,1,1) beat the one-class `color: inherit`: two classes keep the page colour. */
-.ui-list__btn[aria-pressed="true"], .ui-list__btn:disabled:not(.ui-list__btn--danger) { color: inherit; }
-.ui-list__btn:disabled { opacity: var(--ui-list-disabled-opacity, 0.6); }
+.ui-list__btn[aria-pressed="true"], .ui-list__btn:is(:disabled, [aria-disabled="true"]):not(.ui-list__btn--danger) { color: inherit; }
+.ui-list__btn:is(:disabled, [aria-disabled="true"]) { opacity: var(--ui-list-disabled-opacity, 0.6); }
 .ui-list__btn[aria-pressed="true"]:disabled { opacity: 1; }
 /* Forced colours drop the tint: a pressed button takes the system selection colours. */
 @media (forced-colors: active) {
@@ -168,7 +168,7 @@
    stays transparent, so forced colours still draw it. */
 .ui-toolbar .ui-list__btn:not(select, .ui-list__btn--primary), .ui-views .ui-list__btn:not(.ui-list__btn--primary) {
   border-color: transparent; background: color-mix(in srgb, currentColor 8%, transparent); }
-.ui-toolbar .ui-list__btn:not(select, .ui-list__btn--primary, :disabled):hover, .ui-views .ui-list__btn:not(.ui-list__btn--primary, :disabled):hover {
+.ui-toolbar .ui-list__btn:not(select, .ui-list__btn--primary, :disabled, [aria-disabled="true"]):hover, .ui-views .ui-list__btn:not(.ui-list__btn--primary, :disabled, [aria-disabled="true"]):hover {
   background: color-mix(in srgb, currentColor 14%, transparent); }
 .ui-toolbar .ui-list__btn[aria-pressed="true"]:not(select, .ui-list__btn--primary) { border-color: color-mix(in srgb, currentColor 60%, transparent); background: color-mix(in srgb, currentColor 15%, transparent); }
 @media (forced-colors: active) {
@@ -178,7 +178,7 @@
   border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .ui-toolbar details[open] > summary.ui-list__btn::after, .ui-views[open] > summary.ui-list__btn::after { margin-block: 0.25rem 0; transform: rotate(-135deg); }
 .ui-list__btn--primary { border-color: var(--ui-primary, ButtonBorder); background: var(--ui-primary, ButtonFace); color: var(--ui-on-primary, ButtonText); }
-.ui-list__btn.ui-list__btn--primary:disabled { color: var(--ui-on-primary, ButtonText); }
+.ui-list__btn.ui-list__btn--primary:is(:disabled, [aria-disabled="true"]) { color: var(--ui-on-primary, ButtonText); }
 /* Apps often give `button` a margin globally (0,1,1); a bottom margin lifts plain buttons 4 px above the `<details>`
    menus in a centred group. Two classes (0,2,0) keep the group's one baseline, as in collapsible.css. */
 .ui-toolbar .ui-list__btn { margin: 0; }
@@ -374,7 +374,7 @@
 .ui-views .ui-views__action.ui-list__btn { display: grid; place-items: center; padding: 0; border-color: transparent; background: none; }
 .ui-views__row .ui-views__item.ui-list__btn:hover { background: none; }
 .ui-views .ui-views__action.ui-list__btn[aria-pressed="true"] { border-color: transparent; background: none; }
-.ui-views .ui-views__action.ui-list__btn:not(:disabled):hover, .ui-views__actions .ui-pin-toggle:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-views .ui-views__action.ui-list__btn:not(:disabled, [aria-disabled="true"]):hover, .ui-views__actions .ui-pin-toggle:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 .ui-views__actions .ui-pin-toggle { border-radius: var(--ui-control-radius, 0.5rem); }
 .ui-views .ui-views__remove.ui-list__btn { grid-column: -2; }
 .ui-views .ui-views__remove.ui-list__btn:is(:hover, :focus-visible) { color: var(--ui-list-danger, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); }

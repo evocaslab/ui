@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="R">
+import { held } from "./shell/keepFocus";
 import "./lists/lists.css";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 
@@ -295,7 +296,7 @@ function closeMenu(event: KeyboardEvent): void {
       type="button"
       class="ui-list__btn"
       :class="{ 'ui-list__btn--danger': action.destructive }"
-      :disabled="list.changeBusy.value"
+      v-bind="held(list.changeBusy.value)"
       :data-bulk-action="action.key"
       @click="list.runBulk(action)"
     >

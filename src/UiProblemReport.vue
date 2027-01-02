@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, watch } from "vue";
+import { held, useFocusWhenRemoved } from "./shell/keepFocus";
+import { computed, nextTick, ref, useId, watch, useTemplateRef } from "vue";
 
 import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
@@ -98,6 +99,9 @@ async function copy(): Promise<void> {
   status.value = (await copyText(report.value.text)) ? text.copied : text.copyFailed;
 }
 
+// A sent report takes "Send" and "Copy" away.
+const formBox = useTemplateRef<HTMLFormElement>("formBox");
+useFocusWhenRemoved(done, () => formBox.value);
 async function send(): Promise<void> {
   if (props.submit === undefined || busy.value) return;
   required.value = happened.value.trim() === "";
@@ -124,7 +128,7 @@ async function send(): Promise<void> {
   <MovableDialog :model-value="open" @update:model-value="onDialog" name="problem-report" :expandable="false" max-width="560" :persistent="busy" @after-enter="focusFirst">
     <v-card data-testid="problem-report">
       <DialogTitle icon="report" icon-color="primary">{{ title ?? text.problemTitle }}</DialogTitle>
-      <form :aria-busy="busy" novalidate @submit.prevent="send">
+      <form ref="formBox" :aria-busy="busy" novalidate @submit.prevent="send">
         <v-card-text>
           <div v-if="done" class="ui-problem__done" role="status" data-testid="problem-sent">
             <p>{{ text.problemSent }}</p>
@@ -187,10 +191,10 @@ async function send(): Promise<void> {
         <v-card-actions class="ui-dialog-actions">
           <v-spacer />
           <template v-if="!done">
-            <v-btn type="button" :disabled="busy" data-testid="problem-copy" @click="copy">{{ text.problemCopy }}</v-btn>
+            <v-btn type="button" v-bind="held(busy)" data-testid="problem-copy" @click="copy">{{ text.problemCopy }}</v-btn>
             <v-btn v-if="link !== undefined && submit === undefined" :href="link.url" target="_blank" rel="noopener noreferrer" data-testid="problem-issue">{{ text.problemOpenIssue }}</v-btn>
           </template>
-          <v-btn type="button" :disabled="busy" data-testid="problem-close" @click="open = false">{{ text.close }}</v-btn>
+          <v-btn type="button" v-bind="held(busy)" data-testid="problem-close" @click="open = false">{{ text.close }}</v-btn>
           <v-btn v-if="submit !== undefined && !done" type="submit" variant="flat" color="primary" :loading="busy" data-testid="problem-send">{{ text.problemSend }}</v-btn>
         </v-card-actions>
       </form>

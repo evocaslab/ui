@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held } from "./shell/keepFocus";
 import { computed, ref, useId, watch } from "vue";
 
 import "./shell/shell.css";
@@ -12,8 +13,8 @@ import { useShellText } from "./shell/shellText";
 
 /**
  * A screen's "Refresh" button with an auto-refresh choice beside it (off, every minute, 10 minutes, hour). `storageKey`
- * names the screen: the choice is remembered per screen in this browser. `loading` sets `aria-busy`, disables the
- * button and pauses the timer, so requests never stack. The select is a native one: keyboard and phone pickers for free.
+ * names the screen: the choice is remembered per screen in this browser. `loading` sets `aria-busy` and `aria-disabled` on the
+ * button (it keeps the focus and ignores presses) and pauses the timer, so requests never stack. The select is a native one: keyboard and phone pickers for free.
  * `updatedAt` (a date, timestamp or ISO string) adds "Updated 5 minutes ago" in a `<time>` whose `title` is the full
  * date and time; it ages by itself. `refreshOnVisible`
  * refreshes once when a hidden tab is shown again; `storageName` is the whole localStorage key of the choice.
@@ -98,7 +99,7 @@ function pick(event: Event): void {
       type="button"
       class="ui-btn"
       :class="{ 'ui-refresh__btn--compact': compact === true }"
-      :disabled="loading === true"
+      v-bind="held(loading === true)"
       :aria-busy="loading === true"
       :aria-label="compact === true ? (label ?? text.refresh) : undefined"
       :title="compact === true ? (label ?? text.refresh) : undefined"

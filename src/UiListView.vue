@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="R">
+import { held } from "./shell/keepFocus";
 import "./lists/lists.css";
 import { computed, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, ref, useId, useSlots, useTemplateRef, watch } from "vue";
 
@@ -867,7 +868,7 @@ function onSelect(row: R, event: MouseEvent): void {
         <ul v-if="list.notice.value.failures.length > 0" class="ui-list__failures" data-list-failures>
           <li v-for="failure in list.notice.value.failures" :key="failure.id">{{ failure.name }}: {{ failure.reason }}</li>
         </ul>
-        <button v-if="list.notice.value.undo" type="button" class="ui-list__btn" data-list-undo :disabled="list.changeBusy.value" @click="undoChange">{{ text.undo }}</button>
+        <button v-if="list.notice.value.undo" type="button" class="ui-list__btn" data-list-undo v-bind="held(list.changeBusy.value)" @click="undoChange">{{ text.undo }}</button>
         <button type="button" class="ui-list__btn" data-list-notice-dismiss @click="list.dismissNotice()">{{ text.dismiss }}</button>
       </template>
     </div>

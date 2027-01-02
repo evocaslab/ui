@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held } from "./shell/keepFocus";
 import { computed, ref } from "vue";
 
 import { decodeStartPage, encodeStartPage } from "./shell/startPage";
@@ -62,7 +63,7 @@ async function toggle(): Promise<void> {
 
 <template>
   <span class="ui-setstart">
-    <button type="button" class="ui-setstart__button" :aria-pressed="active" :aria-busy="busy" :disabled="busy" data-testid="set-start-page" @click="toggle">
+    <button type="button" class="ui-setstart__button" :aria-pressed="active" :aria-busy="busy" v-bind="held(busy)" data-testid="set-start-page" @click="toggle">
       {{ active ? activeLabel : label }}
     </button>
     <span class="ui-setstart__live" role="status">{{ message }}</span>

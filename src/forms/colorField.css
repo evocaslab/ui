@@ -14,7 +14,7 @@
   background: var(--ui-field-bg, Canvas); color: var(--ui-field-fg, CanvasText); font: inherit;
 }
 .ui-color__none { padding-inline: 0.75rem; cursor: pointer; }
-.ui-color__none:disabled { opacity: 0.5; cursor: default; }
+.ui-color__none:is(:disabled, [aria-disabled="true"]) { opacity: 0.5; cursor: default; }
 .ui-color__none:focus-visible, .ui-color__native:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-color__native { width: 44px; padding: 2px; cursor: pointer; }
 .ui-color__custom { display: flex; align-items: flex-end; gap: 0.5rem; margin-top: 0.5rem; }

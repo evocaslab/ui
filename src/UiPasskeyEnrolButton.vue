@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held } from "./shell/keepFocus";
 import { computed, ref, useId } from "vue";
 
 import "./shell/shell.css";
@@ -40,7 +41,7 @@ function submit(): void {
   <form class="ui-passkey" :aria-busy="busy" @submit.prevent="submit">
     <div class="ui-passkey__enrol">
       <UiTextField v-if="withName" v-model="name" :label="text.credName" :hint="text.credNameHint" maxlength="64" icon="none" required :disabled="found !== null" />
-      <button type="submit" class="ui-btn" :disabled="!ready" :aria-describedby="found === null ? undefined : `${uid}-why`" data-testid="passkey-enrol">{{ label ?? text.credEnrol }}</button>
+      <button type="submit" class="ui-btn" v-bind="held(!ready)" :aria-describedby="found === null ? undefined : `${uid}-why`" data-testid="passkey-enrol">{{ label ?? text.credEnrol }}</button>
     </div>
     <p v-if="found !== null" :id="`${uid}-why`" class="ui-passkey__reason" role="status" data-testid="passkey-unsupported">{{ reason }}</p>
     <p v-else-if="status" class="ui-passkey__reason" role="status" :data-testid="`passkey-${status}`">{{ status === "waiting" ? text.credWaiting : text.credCancelled }}</p>

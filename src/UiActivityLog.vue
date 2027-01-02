@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, getCurrentScope, onScopeDispose, ref, useId } from "vue";
+import { held, useFocusWhenRemoved } from "./shell/keepFocus";
+import { computed, getCurrentScope, onScopeDispose, ref, useId, useTemplateRef } from "vue";
 
 import "./activity/activity.css";
 import { DEFAULT_ACTIVITY_LABELS } from "./activity/activityLabels";
@@ -75,10 +76,13 @@ async function copyLog(): Promise<void> {
   copyTimer = setTimeout(() => void (copyState.value = "idle"), 2000);
 }
 if (getCurrentScope() !== undefined) onScopeDispose(() => clearTimeout(copyTimer));
+// A dismissed entry's button and "Dismiss all" go away.
+const box = useTemplateRef<HTMLElement>("box");
+useFocusWhenRemoved(() => props.entries.map(isOpen), () => box.value);
 </script>
 
 <template>
-  <section class="ui-activity" :aria-label="text.region">
+  <section ref="box" class="ui-activity" :aria-label="text.region">
     <div class="ui-activity__toolbar">
       <fieldset class="ui-activity__filter">
         <legend class="ui-activity__legend">{{ text.filterLegend }}</legend>
@@ -88,9 +92,9 @@ if (getCurrentScope() !== undefined) onScopeDispose(() => clearTimeout(copyTimer
         </label>
       </fieldset>
       <div class="ui-activity__actions">
-        <button type="button" class="ui-activity__button" :disabled="shown.length === 0" @click="copyLog">{{ text.copy }}</button>
+        <button type="button" class="ui-activity__button" v-bind="held(shown.length === 0)" @click="copyLog">{{ text.copy }}</button>
         <button v-if="anyOpen" type="button" class="ui-activity__button" @click="emit('dismissAll')">{{ text.dismissAll }}</button>
-        <button v-if="clearable" type="button" class="ui-activity__button" :disabled="entries.length === 0" @click="emit('clear')">
+        <button v-if="clearable" type="button" class="ui-activity__button" v-bind="held(entries.length === 0)" @click="emit('clear')">
           {{ text.clear }}
         </button>
         <span class="ui-activity__sr" role="status">{{ copyStatus }}</span>

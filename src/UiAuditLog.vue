@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { held, useFocusWhenRemoved } from "./shell/keepFocus";
 import "./auditLog.css";
-import { computed } from "vue";
+import { computed, useTemplateRef } from "vue";
 
 import type { AuditEntry, AuditLog } from "./lists/auditLog";
 import type { ListColumn } from "./lists/listDefinition";
@@ -65,10 +66,13 @@ function download(): void {
 }
 
 const columnKey = (column: ListColumn<AuditEntry>): string => column.key;
+// "Load more" goes away after the last page, a filter button with its row.
+const box = useTemplateRef<HTMLElement>("box");
+useFocusWhenRemoved(() => [props.log.hasMore.value, rows.value, props.log.blocked.value], () => box.value);
 </script>
 
 <template>
-  <section class="ui-audit" :aria-label="name">
+  <section ref="box" class="ui-audit" :aria-label="name">
     <div v-if="log.blocked.value !== undefined" class="ui-audit__blocked" role="alert">
       <slot name="blocked" :kind="log.blocked.value" :retry="log.reload">
         <p>{{ log.blocked.value === "forbidden" ? text.auditForbidden : text.auditStepUp }}</p>
@@ -119,7 +123,7 @@ const columnKey = (column: ListColumn<AuditEntry>): string => column.key;
         class="ui-list__btn ui-audit__loadmore"
         :aria-busy="log.loadingMore.value || log.reloading.value ? 'true' : undefined"
         :aria-disabled="log.reloading.value ? 'true' : undefined"
-        :disabled="log.loadingMore.value"
+        v-bind="held(log.loadingMore.value)"
         @click="log.loadMore()"
       >
         {{ log.loadingMore.value ? text.auditLoadingMore : text.auditLoadMore }}

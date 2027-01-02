@@ -57,7 +57,7 @@
   font-size: 1.5rem;
   cursor: pointer;
 }
-.ui-slide-deck .ui-slide-deck__step:disabled { opacity: 0.4; cursor: default; }
+.ui-slide-deck .ui-slide-deck__step:is(:disabled, [aria-disabled="true"]) { opacity: 0.4; cursor: default; }
 .ui-slide-deck .ui-slide-deck__step:focus-visible,
 .ui-slide-deck .ui-slide-deck__dot:focus-visible {
   outline: var(--focus-ring, 2px solid currentColor);

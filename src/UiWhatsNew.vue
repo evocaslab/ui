@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useTemplateRef } from "vue";
+import { useFocusWhenRemoved } from "./shell/keepFocus";
 import "./shell/shell.css";
 import { fmt } from "./lists/listText";
 import { useShellText } from "./shell/shellText";
@@ -26,6 +28,9 @@ const emit = defineEmits<{ seen: [version: string] }>();
 const text = useShellText();
 const news = useWhatsNew({ versions: props.versions, current: props.current, storageKey: props.storageKey, lastSeen: props.lastSeen, storage: props.storage });
 
+// "Done" removes the whole section, and itself with it.
+const box = useTemplateRef<HTMLElement>("box");
+useFocusWhenRemoved(() => news.entries.value.length, () => box.value);
 function done(): void {
   news.markSeen();
   emit("seen", props.current);
@@ -33,7 +38,7 @@ function done(): void {
 </script>
 
 <template>
-  <section v-if="news.entries.value.length > 0" class="ui-whatsnew" :aria-label="text.whatsNew">
+  <section v-if="news.entries.value.length > 0" ref="box" class="ui-whatsnew" :aria-label="text.whatsNew">
     <h2 class="ui-whatsnew__title">{{ text.whatsNew }}</h2>
     <article v-for="entry in news.entries.value" :key="entry.version">
       <h3>{{ fmt(text.whatsNewVersion, { n: entry.version }) }}<template v-if="entry.date !== undefined"> · {{ entry.date }}</template></h3>

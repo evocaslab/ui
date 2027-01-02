@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held } from "../shell/keepFocus";
 import { computed, ref, useId, watch } from "vue";
 
 import "./themePanel.css";
@@ -75,7 +76,7 @@ const note = computed(() => {
         :aria-describedby="noteId"
         @input="onNative"
       />
-      <button type="button" class="ui-theme-panel__button" :disabled="model === '' && draft === ''" @click="submit('')">{{ text.clear }}</button>
+      <button type="button" class="ui-theme-panel__button" v-bind="held(model === '' && draft === '')" @click="submit('')">{{ text.clear }}</button>
     </div>
     <p :id="noteId" class="ui-theme-panel__note" role="status">
       {{ note }}

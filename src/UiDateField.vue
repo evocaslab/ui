@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held } from "./shell/keepFocus";
 import { computed, nextTick, ref, useAttrs, useId } from "vue";
 
 import "./forms/calendar.css";
@@ -213,11 +214,11 @@ function onDialogKey(event: KeyboardEvent): void {
     </UiTextField>
     <div v-if="open" :id="id" ref="dialog" class="ui-calendar" data-ui-field-popup :popover="popover" role="dialog" aria-modal="true" :aria-label="text.calendarOpen" @keydown="onDialogKey">
       <div class="ui-calendar__head">
-        <button type="button" class="ui-calendar__nav" :aria-label="text.calendarPrevMonth" :disabled="prevDisabled" @click="shiftMonth(-1)">
+        <button type="button" class="ui-calendar__nav" :aria-label="text.calendarPrevMonth" v-bind="held(prevDisabled)" @click="shiftMonth(-1)">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.41 16.59 10.83 12l4.58-4.59L14 6l-6 6 6 6z" /></svg>
         </button>
         <div :id="`${id}-title`" class="ui-calendar__title" aria-live="polite">{{ title }}</div>
-        <button type="button" class="ui-calendar__nav" :aria-label="text.calendarNextMonth" :disabled="nextDisabled" @click="shiftMonth(1)">
+        <button type="button" class="ui-calendar__nav" :aria-label="text.calendarNextMonth" v-bind="held(nextDisabled)" @click="shiftMonth(1)">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z" /></svg>
         </button>
       </div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held, useFocusWhenRemoved } from "./shell/keepFocus";
 import "./lists/lists.css";
 import "./pinnedLinks.css";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from "vue";
@@ -169,6 +170,8 @@ async function unpin(location: string): Promise<void> {
 function removeGone(): void {
   for (const pin of gone.value) props.pins.remove(pin.location);
 }
+// "Unpin" and "Remove gone pages" take their own button away.
+useFocusWhenRemoved(() => [shown.value.length, gone.value.length], () => root.value);
 </script>
 
 <template>
@@ -205,10 +208,10 @@ function removeGone(): void {
           <summary class="ui-list__btn" :aria-label="fmt(text.pinMenu, { n: name(pin) })" :title="fmt(text.pinMenu, { n: name(pin) })">⋮</summary>
           <div>
             <button v-if="access.get(pin.location) === 'ok'" type="button" class="ui-list__btn" @click="startRename(pin)">{{ text.pinRename }}</button>
-            <button type="button" class="ui-list__btn" data-move="earlier" :disabled="index === 0" @click="move(pin.location, 'earlier')">
+            <button type="button" class="ui-list__btn" data-move="earlier" v-bind="held(index === 0)" @click="move(pin.location, 'earlier')">
               {{ fmt(text.pinMoveEarlier, { n: name(pin) }) }}
             </button>
-            <button type="button" class="ui-list__btn" data-move="later" :disabled="index === shown.length - 1" @click="move(pin.location, 'later')">
+            <button type="button" class="ui-list__btn" data-move="later" v-bind="held(index === shown.length - 1)" @click="move(pin.location, 'later')">
               {{ fmt(text.pinMoveLater, { n: name(pin) }) }}
             </button>
             <button type="button" class="ui-list__btn ui-list__btn--danger" @click="unpin(pin.location)">{{ fmt(text.pinUnpin, { n: name(pin) }) }}</button>

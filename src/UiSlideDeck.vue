@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held } from "./shell/keepFocus";
 import "./shell/shell.css";
 import "./slideDeck.css";
 import { computed, ref } from "vue";
@@ -187,7 +188,7 @@ const announced = computed(() => fill(props.announcement, current.value + 1, pro
       </div>
     </div>
     <div class="ui-slide-deck__bar">
-      <button type="button" class="ui-slide-deck__step" :disabled="current === 0" @click="go(current - 1)">
+      <button type="button" class="ui-slide-deck__step" v-bind="held(current === 0)" @click="go(current - 1)">
         <span aria-hidden="true">‹</span><span class="ui-sr">{{ previousLabel }}</span>
       </button>
       <nav class="ui-slide-deck__dots" :aria-label="dotsLabel">
@@ -203,7 +204,7 @@ const announced = computed(() => fill(props.announcement, current.value + 1, pro
           <span class="ui-slide-deck__dot-mark" aria-hidden="true" />
         </button>
       </nav>
-      <button type="button" class="ui-slide-deck__step" :disabled="current === last" @click="go(current + 1)">
+      <button type="button" class="ui-slide-deck__step" v-bind="held(current === last)" @click="go(current + 1)">
         <span aria-hidden="true">›</span><span class="ui-sr">{{ nextLabel }}</span>
       </button>
       <div v-if="$slots.toolbar" class="ui-slide-deck__toolbar"><slot name="toolbar" /></div>

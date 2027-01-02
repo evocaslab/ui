@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useFocusWhenRemoved } from "./shell/keepFocus";
 import { onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
 
 import "./chart/chartFrame.css";
@@ -99,6 +100,8 @@ onBeforeUnmount(() => {
 });
 
 watch(() => [props.fit, props.height, props.zoomed, props.title], measure, { flush: "post" });
+// The reset button goes away with the zoom.
+useFocusWhenRemoved(() => props.zoomed, () => frame.value);
 </script>
 
 <template>

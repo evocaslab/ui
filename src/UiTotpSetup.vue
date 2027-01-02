@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held } from "./shell/keepFocus";
 import "./shell/shell.css";
 import { computed, nextTick, useId, useTemplateRef } from "vue";
 
@@ -48,7 +49,7 @@ const onFormSubmit = (event: Event) => {
       <UiCopyButton :value="secret" :label="text.totpSecret" />
     </div>
     <UiTextField :id="codeId ?? `totp-code-${id}`" v-model="code" kind="code" name="otp" maxlength="6" :label="text.totpCode" :error="error" />
-    <button v-if="bare !== true" type="submit" class="ui-btn" :disabled="!valid || busy === true">{{ text.totpConfirm }}</button>
+    <button v-if="bare !== true" type="submit" class="ui-btn" v-bind="held(!valid || busy === true)">{{ text.totpConfirm }}</button>
     <input v-if="bare !== true" type="hidden" :name="SUBMIT_MARKER" :value="id" />
   </component>
 </template>

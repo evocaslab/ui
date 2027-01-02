@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held } from "./shell/keepFocus";
 import { computed, useId } from "vue";
 
 import "./shell/shell.css";
@@ -26,7 +27,7 @@ const reason = computed(() => (found.value === null ? "" : passkeyProblemText(fo
 
 <template>
   <div class="ui-passkey" :aria-busy="busy">
-    <button type="button" class="ui-btn" :disabled="found !== null || busy" :aria-describedby="found === null ? undefined : `${uid}-why`" data-testid="passkey-sign-in" @click="emit('sign-in')">{{ label ?? text.credSignIn }}</button>
+    <button type="button" class="ui-btn" v-bind="held(found !== null || busy)" :aria-describedby="found === null ? undefined : `${uid}-why`" data-testid="passkey-sign-in" @click="emit('sign-in')">{{ label ?? text.credSignIn }}</button>
     <p v-if="found !== null" :id="`${uid}-why`" class="ui-passkey__reason" role="status" data-testid="passkey-unsupported">{{ reason }}</p>
     <p v-else-if="status" class="ui-passkey__reason" role="status" :data-testid="`passkey-${status}`">{{ status === "waiting" ? text.credWaiting : text.credCancelled }}</p>
   </div>

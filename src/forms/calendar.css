@@ -18,8 +18,8 @@
   border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer;
 }
 .ui-calendar__nav svg { width: 1.5rem; height: 1.5rem; fill: currentColor; }
-.ui-calendar__nav:disabled { opacity: 0.4; cursor: default; }
-.ui-calendar__nav:hover:not(:disabled), .ui-calendar__close:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-calendar__nav:is(:disabled, [aria-disabled="true"]) { opacity: 0.4; cursor: default; }
+.ui-calendar__nav:hover:not(:disabled, [aria-disabled="true"]), .ui-calendar__close:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 .ui-calendar__nav:focus-visible, .ui-calendar__close:focus-visible, .ui-calendar__day:focus-visible {
   outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1);
 }

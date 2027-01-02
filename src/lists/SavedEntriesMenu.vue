@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held } from "../shell/keepFocus";
 import "./lists.css";
 import { computed, nextTick, ref, useId, useTemplateRef } from "vue";
 
@@ -162,7 +163,7 @@ function confirmRemove(entryName: string): void {
                   data-view-default
                   :aria-pressed="entry.isDefault"
                   :aria-label="defaultLabel(entry)"
-                  :disabled="entry.isDefault"
+                  v-bind="held(entry.isDefault)"
                   :title="defaultLabel(entry)"
                   @click="emit('setDefault', entry.name)"
                 >

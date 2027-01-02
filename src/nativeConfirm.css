@@ -31,9 +31,9 @@
   color: inherit; font: inherit; overflow-wrap: anywhere; cursor: pointer;
 }
 .ui-nconfirm__actions .ui-btn > svg { flex: none; width: 1.125rem; height: 1.125rem; }
-.ui-nconfirm__actions .ui-btn:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-nconfirm__actions .ui-btn:hover:not(:disabled, [aria-disabled="true"]) { background: color-mix(in srgb, currentColor 10%, transparent); }
 .ui-nconfirm__actions .ui-btn:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
-.ui-nconfirm__actions .ui-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.ui-nconfirm__actions .ui-btn:is(:disabled, [aria-disabled="true"]) { opacity: 0.6; cursor: not-allowed; }
 .ui-nconfirm__actions .ui-nconfirm__confirm[aria-busy] { cursor: progress; }
 .ui-nconfirm__actions .ui-nconfirm__confirm[aria-busy]::before {
   content: ""; flex: none; box-sizing: border-box; width: 1.125rem; height: 1.125rem; border: 2px solid currentColor; border-inline-end-color: transparent;
@@ -49,12 +49,12 @@
   color: var(--ui-confirm-primary-fg, Canvas);
   font-weight: 600;
 }
-.ui-nconfirm__actions .ui-nconfirm__confirm:hover:not(:disabled) {
+.ui-nconfirm__actions .ui-nconfirm__confirm:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--ui-confirm-primary-bg, CanvasText);
 }
 /* Away from the text colour, as in actions.css. The fallback is black already, so it starts lighter. */
 @supports (color: color(from Canvas srgb r g b)) {
-  .ui-nconfirm__actions .ui-nconfirm__confirm:hover:not(:disabled) {
+  .ui-nconfirm__actions .ui-nconfirm__confirm:hover:not(:disabled, [aria-disabled="true"]) {
     background: color-mix(in srgb, var(--ui-confirm-primary-bg, color-mix(in srgb, CanvasText 80%, Canvas)) 85%, color(from var(--ui-confirm-primary-fg, Canvas) srgb calc(1 - r) calc(1 - g) calc(1 - b)));
   }
 }
@@ -70,8 +70,8 @@
   border-color: var(--ui-banner-warning, light-dark(#8a5200, #ffb95c));
   color: var(--ui-banner-warning, light-dark(#8a5200, #ffb95c));
 }
-.ui-nconfirm__actions .ui-nconfirm__confirm--danger:hover:not(:disabled),
-.ui-nconfirm__actions .ui-nconfirm__confirm--warning:hover:not(:disabled) {
+.ui-nconfirm__actions .ui-nconfirm__confirm--danger:hover:not(:disabled, [aria-disabled="true"]),
+.ui-nconfirm__actions .ui-nconfirm__confirm--warning:hover:not(:disabled, [aria-disabled="true"]) {
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
 

@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="R">
+import { useFocusWhenRemoved } from "./shell/keepFocus";
 import "./lists/lists.css";
 import { computed, ref, useId, useTemplateRef } from "vue";
 
@@ -92,6 +93,9 @@ function optionsError(filter: ListFilter): string | undefined {
 function retryOptions(filter: ListFilter): void {
   void reloadFilterOptions(filter);
 }
+// A chip's ✕ and "Clear all" remove themselves: the focus goes to the next control.
+const chipList = useTemplateRef<HTMLElement>("chipList");
+useFocusWhenRemoved(() => props.list.active.value, () => chipList.value);
 function removeChip(chip: ActiveFilter): void {
   if (chip.key === "q") props.list.query.q = "";
   else if (chip.not === true) props.list.setExclude(chip.key, []);
@@ -288,7 +292,7 @@ function chipText(chip: ActiveFilter): string {
 
     <slot name="after-button" />
 
-    <ul v-if="chips && list.active.value.length > 0" class="ui-list__chips" :aria-label="text.filters">
+    <ul v-if="chips && list.active.value.length > 0" ref="chipList" class="ui-list__chips" :aria-label="text.filters">
       <li v-for="chip in list.active.value" :key="chip.key + (chip.not === true ? '!' : '')" class="ui-list__chip" :class="{ 'ui-list__chip--not': chip.not === true }">
         {{ chip.label }}: {{ chipText(chip) }}
         <button

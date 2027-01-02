@@ -69,6 +69,66 @@ export function holdPress(event: Event): void {
 }
 
 /**
+ * Attributes of a button that cannot act now (its work runs, or there is nothing left to do): `v-bind="held(off)"`.
+ * It keeps the focus (a `disabled` button drops it to the page), reads as disabled and ignores presses.
+ */
+export function held(off: boolean): { "aria-disabled"?: "true"; onClickCapture?: (event: Event) => void } {
+  return off ? { "aria-disabled": "true", onClickCapture: holdPress } : {};
+}
+
+/** What can take the focus instead of `control`: the focusable elements after it, then those before it, nearest first. */
+function neighbours(control: Element): HTMLElement[] {
+  const all = [...document.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (element) => element !== control && element.tabIndex >= 0 && element.closest("[hidden], [inert]") === null,
+  );
+  const after = all.filter((element) => (control.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0);
+  const before = all.filter((element) => !after.includes(element)).reverse();
+  return [...after, ...before];
+}
+
+/**
+ * For a control that removes itself (a chip's ✕, "Done", "Load more"): when a change of `source` takes the focused
+ * control of `box` away, the nearest one that is still there gets the focus. `box` is read before the update.
+ */
+export function useFocusWhenRemoved(source: WatchSource<unknown>, box: () => Element | null | undefined): void {
+  watch(source, async () => {
+    const active = document.activeElement;
+    if (active === null || box()?.contains(active) !== true) return;
+    const near = neighbours(active);
+    await nextTick();
+    if (active.isConnected && !focusIsLost()) return;
+    for (const element of near) {
+      if (!element.isConnected) continue;
+      element.focus();
+      if (!focusIsLost()) return;
+    }
+  });
+}
+
+/**
+ * For a box whose controls are switched off while `busy` (an `inert` cover, a disabled fieldset): the focus waits on
+ * `parking`, which stays usable, and goes back to its control afterwards.
+ */
+export function useFocusParkedWhileBusy(box: () => HTMLElement | null | undefined, parking: () => HTMLElement | null | undefined, busy: () => boolean): void {
+  let from: HTMLElement | null = null;
+  watch(busy, async (now) => {
+    const active = document.activeElement;
+    if (now) {
+      const place = parking();
+      from = active instanceof HTMLElement && box()?.contains(active) === true ? active : null;
+      if (from !== null && place !== null && place !== undefined) focusOnce(place);
+      return;
+    }
+    const control = from;
+    from = null;
+    if (control === null) return;
+    await nextTick();
+    // The user has moved on when something else than the parking place holds the focus.
+    if (focusIsLost() || document.activeElement === parking()) control.focus({ preventScroll: true });
+  });
+}
+
+/**
  * When a change of `source` removes or disables the focused control inside `box`, the element that `target` returns
  * after the update gets the focus. `box` is read before the update.
  */

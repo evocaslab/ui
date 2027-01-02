@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from "vue";
+import { held, useFocusWhenRemoved } from "./shell/keepFocus";
+import { computed, ref, useId, watch, useTemplateRef } from "vue";
 
 import "./shell/shell.css";
 import "./security.css";
@@ -106,6 +107,9 @@ watch(
   { flush: "post" },
 );
 
+// A revoked session's row, "Retry" and "Revoke others" go away once the app has done the work.
+const panel = useTemplateRef<HTMLElement>("panel");
+useFocusWhenRemoved(() => [props.sessions.length, props.sessionsError], () => panel.value);
 function active(session: UiSession): string {
   if (session.lastActive === null || session.lastActive === undefined) return "";
   return fmt(text.secSessionActive, { n: formatCredentialDate(session.lastActive, locale.value) });
@@ -113,7 +117,7 @@ function active(session: UiSession): string {
 </script>
 
 <template>
-  <section class="ui-sec" :aria-label="text.secPanel" :aria-busy="busy">
+  <section ref="panel" class="ui-sec" :aria-label="text.secPanel" :aria-busy="busy">
     <UiSecondFactorBanner :deadline="deadline" :must-enrol="mustEnrol" :locale="locale" @enrol="emit('enrol')" />
     <p v-if="error !== undefined" class="ui-sec__error" role="alert">{{ error }}</p>
 
@@ -144,7 +148,7 @@ function active(session: UiSession): string {
         <div v-if="sessionsError !== undefined" class="ui-sec__failed" data-testid="sec-sessions-failed">
           <p class="ui-sec__error" role="alert">{{ sessionsError }}</p>
           <div class="ui-sec__actions">
-            <button type="button" class="ui-btn" :disabled="busy" data-testid="sessions-retry" @click="emit('retrySessions')">{{ text.retry }}</button>
+            <button type="button" class="ui-btn" v-bind="held(busy)" data-testid="sessions-retry" @click="emit('retrySessions')">{{ text.retry }}</button>
           </div>
         </div>
         <ul v-if="sessions.length > 0" class="ui-sec__sessions" :aria-label="text.secSessionsTitle">
@@ -155,14 +159,14 @@ function active(session: UiSession): string {
               <span v-if="active(session) !== ''" class="ui-sec__when">{{ active(session) }}</span>
             </div>
             <span v-if="session.current === true" class="ui-sec__current">{{ text.secSessionCurrent }}</span>
-            <button v-else type="button" class="ui-btn" :disabled="busy" :aria-label="fmt(text.secSessionRevokeFor, { n: session.label })" @click="emit('revokeSession', session.id)">
+            <button v-else type="button" class="ui-btn" v-bind="held(busy)" :aria-label="fmt(text.secSessionRevokeFor, { n: session.label })" @click="emit('revokeSession', session.id)">
               {{ text.secSessionRevoke }}
             </button>
           </li>
         </ul>
         <p v-else-if="sessionsError === undefined" class="ui-sec__empty" data-testid="sec-sessions-empty">{{ text.secSessionsEmpty }}</p>
         <div v-if="hasOthers" class="ui-sec__actions">
-          <button type="button" class="ui-btn" :disabled="busy" data-testid="sessions-revoke-others" @click="emit('revokeOthers')">{{ text.secSessionsRevokeOthers }}</button>
+          <button type="button" class="ui-btn" v-bind="held(busy)" data-testid="sessions-revoke-others" @click="emit('revokeOthers')">{{ text.secSessionsRevokeOthers }}</button>
         </div>
       </slot>
     </UiSettingsCard>
@@ -172,13 +176,13 @@ function active(session: UiSession): string {
         <template v-if="recoveryCodes.length > 0">
           <UiRecoveryCodes :codes="recoveryCodes" @copied="emit('copied')" @downloaded="emit('downloaded')" />
           <div v-if="confirmCodesSaved" class="ui-sec__actions">
-            <button type="button" class="ui-btn" :disabled="busy" data-testid="sec-codes-saved" @click="putAway">{{ text.secRecoverySaved }}</button>
+            <button type="button" class="ui-btn" v-bind="held(busy)" data-testid="sec-codes-saved" @click="putAway">{{ text.secRecoverySaved }}</button>
           </div>
         </template>
         <p v-else-if="(recoveryCodesLeft ?? 0) === 0" class="ui-sec__empty" data-testid="sec-recovery-empty">{{ text.secRecoveryEmpty }}</p>
         <p v-if="recoveryCodesLeft !== undefined" class="ui-sec__when" data-testid="sec-recovery-left">{{ fmt(text.secRecoveryLeft, { n: String(recoveryCodesLeft) }) }}</p>
         <div ref="recoveryActions" class="ui-sec__actions" tabindex="-1">
-          <button ref="generate" type="button" class="ui-btn" :disabled="busy || !canGenerateCodes" :aria-describedby="canGenerateCodes ? undefined : `${uid}-codes-why`" data-testid="sec-generate" @click="emit('generateCodes')">{{ text.secRecoveryGenerate }}</button>
+          <button ref="generate" type="button" class="ui-btn" v-bind="held(busy || !canGenerateCodes)" :aria-describedby="canGenerateCodes ? undefined : `${uid}-codes-why`" data-testid="sec-generate" @click="emit('generateCodes')">{{ text.secRecoveryGenerate }}</button>
         </div>
         <p v-if="!canGenerateCodes" :id="`${uid}-codes-why`" class="ui-sec__when" data-testid="sec-recovery-why">{{ text.secRecoveryNeedsFactor }}</p>
       </slot>

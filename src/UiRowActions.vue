@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held } from "./shell/keepFocus";
 import "./lists/lists.css";
 import "./shell/shell.css";
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
@@ -102,7 +103,7 @@ function escape(event: KeyboardEvent): void {
           type="button"
           class="ui-list__btn"
           :class="{ 'ui-list__btn--danger': action.destructive }"
-          :disabled="off(action)"
+          v-bind="held(off(action))"
           :aria-label="name(action) === action.label ? undefined : name(action)"
           :title="action.tooltip"
           @click="pick(action)"
@@ -132,7 +133,7 @@ function escape(event: KeyboardEvent): void {
         type="button"
         class="ui-list__btn"
         :class="{ 'ui-list__btn--danger': action.destructive }"
-        :disabled="off(action)"
+        v-bind="held(off(action))"
         :aria-label="name(action)"
         :title="action.tooltip ?? action.label"
         @click="pick(action)"

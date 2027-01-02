@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends QuadrantItem">
-import { computed, nextTick, ref, useId } from "vue";
+import { computed, nextTick, ref, useId, watch } from "vue";
 
 import "./shell/shell.css";
 import { fmt } from "./lists/listText";
@@ -73,6 +73,20 @@ function onDraftBlur(key: string): void {
   }
 }
 
+/** The item a move button sent away: its buttons are new ones in the other cell. */
+let moved: T["id"] | undefined;
+function move(id: T["id"], from: string, to: string): void {
+  moved = id;
+  emit("move", { id, from, to });
+}
+watch(byQuadrant, async () => {
+  const id = moved;
+  moved = undefined;
+  if (id === undefined || root.value?.contains(document.activeElement) !== true) return;
+  await nextTick();
+  const item = [...(root.value?.querySelectorAll<HTMLElement>("[data-item]") ?? [])].find((row) => row.dataset["item"] === String(id));
+  item?.querySelector<HTMLElement>("button")?.focus();
+});
 function count(n: number): string {
   return fmt(n === 1 ? text.quadrantCountOne : text.quadrantCount, { n });
 }
@@ -116,14 +130,14 @@ function drop(key: string): void {
         </div>
         <p v-if="q.hint" class="ui-quad__hint">{{ q.hint }}</p>
         <ul v-if="list.length > 0" class="ui-quad__list">
-          <li v-for="item in list" :key="item.id" class="ui-quad__item" :class="{ 'ui-quad__item--done': item.done === true }" draggable="true" @dragstart="dragStart($event, item)" @dragend="dragEnd">
+          <li v-for="item in list" :key="item.id" :data-item="item.id" class="ui-quad__item" :class="{ 'ui-quad__item--done': item.done === true }" draggable="true" @dragstart="dragStart($event, item)" @dragend="dragEnd">
             <label class="ui-quad__check">
               <input type="checkbox" :checked="item.done === true" :aria-label="fmt(text.quadrantDone, { n: item.title })" @change="emit('toggle-done', { id: item.id, done: ($event.target as HTMLInputElement).checked })" />
             </label>
             <span class="ui-quad__text"><slot name="item" :item="item">{{ item.title }}</slot></span>
             <span class="ui-quad__moves" role="group" :aria-label="fmt(text.quadrantMoves, { n: item.title })">
               <template v-for="target in quadrants" :key="target.key">
-                <button v-if="target.key !== q.key" type="button" class="ui-quad__move" :aria-label="`${fmt(text.quadrantMoveTo, { n: target.title })}: ${item.title}`" @click="emit('move', { id: item.id, from: q.key, to: target.key })">
+                <button v-if="target.key !== q.key" type="button" class="ui-quad__move" :aria-label="`${fmt(text.quadrantMoveTo, { n: target.title })}: ${item.title}`" @click="move(item.id, q.key, target.key)">
                   {{ fmt(text.quadrantMoveTo, { n: target.title }) }}
                 </button>
               </template>

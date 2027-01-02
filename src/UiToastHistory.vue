@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held } from "./shell/keepFocus";
 import { ref, useId } from "vue";
 
 import "./shell/shell.css";
@@ -65,7 +66,7 @@ function onKeydown(event: KeyboardEvent): void {
           <UiRelativeTime class="ui-toast-history__time" :value="record.at" />
         </li>
       </ul>
-      <button type="button" class="ui-btn ui-toast-history__clear" :disabled="queue.history.length === 0" @click="queue.clearHistory()">
+      <button type="button" class="ui-btn ui-toast-history__clear" v-bind="held(queue.history.length === 0)" @click="queue.clearHistory()">
         {{ text.toastHistoryClear }}
       </button>
     </div>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held, useFocusWhenRemoved } from "./shell/keepFocus";
 import { computed, nextTick, ref, useId } from "vue";
 
 import "./shell/shell.css";
@@ -85,7 +86,7 @@ async function save(id: string): Promise<void> {
       <li v-for="credential in credentials" :key="credential.id" class="ui-creds__item" data-testid="credential-row">
         <form v-if="editing === credential.id" class="ui-creds__edit" @submit.prevent="save(credential.id)" @keydown.esc.stop="stop(credential.id)">
           <UiTextField v-model="draft" :label="text.credName" :hint="text.credNameHint" maxlength="64" icon="none" autofocus required />
-          <button type="submit" class="ui-btn" :disabled="busy || !valid">{{ text.credSave }}</button>
+          <button type="submit" class="ui-btn" v-bind="held(busy || !valid)">{{ text.credSave }}</button>
           <button type="button" class="ui-btn" @click="stop(credential.id)">{{ text.cancel }}</button>
         </form>
         <template v-else>
@@ -95,13 +96,13 @@ async function save(id: string): Promise<void> {
             <span class="ui-creds__when">{{ when(credential) }}</span>
           </div>
           <div class="ui-creds__actions">
-            <button v-if="renamable" type="button" class="ui-btn" :data-rename="credential.id" :aria-label="fmt(text.credRenameFor, { n: credential.label })" :disabled="busy" @click="start(credential)">{{ text.credRename }}</button>
+            <button v-if="renamable" type="button" class="ui-btn" :data-rename="credential.id" :aria-label="fmt(text.credRenameFor, { n: credential.label })" v-bind="held(busy)" @click="start(credential)">{{ text.credRename }}</button>
             <button
               type="button"
               class="ui-btn"
               :aria-label="fmt(text.credRemoveFor, { n: credential.label })"
               :aria-describedby="removable ? undefined : `${uid}-last`"
-              :disabled="busy || !removable"
+              v-bind="held(busy || !removable)"
               data-testid="credential-remove"
               @click="emit('remove', credential.id)"
             >{{ text.credRemove }}</button>
@@ -122,7 +123,7 @@ async function save(id: string): Promise<void> {
             type="button"
             class="ui-btn"
             :aria-label="fmt(text.credMethodSetUpFor, { n: method.label })"
-            :disabled="busy"
+            v-bind="held(busy)"
             data-testid="method-setup"
             @click="emit('setupMethod', method.id)"
           >{{ text.credMethodSetUp }}</button>
@@ -132,7 +133,7 @@ async function save(id: string): Promise<void> {
             class="ui-btn"
             :aria-label="fmt(text.credRemoveFor, { n: method.label })"
             :aria-describedby="methodRemovable(method) ? undefined : `${uid}-last`"
-            :disabled="busy || !methodRemovable(method)"
+            v-bind="held(busy || !methodRemovable(method))"
             data-testid="method-remove"
             @click="emit('removeMethod', method.id)"
           >{{ text.credRemove }}</button>

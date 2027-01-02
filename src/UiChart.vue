@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held } from "./shell/keepFocus";
 import { computed, ref, useId, watch } from "vue";
 
 import "./chart/chart.css";
@@ -327,7 +328,7 @@ const selection = computed(() => (drag.value === null ? null : { x: Math.min(dra
         </button>
         <template v-if="timeAxis">
           <button type="button" class="ui-chart__btn" aria-keyshortcuts="+" data-testid="chart-zoom-in" @click="zoomBy(0.5)">{{ text.zoomIn }}</button>
-          <button type="button" class="ui-chart__btn" aria-keyshortcuts="-" data-testid="chart-zoom-out" :disabled="!zoomed" @click="zoomBy(2)">{{ text.zoomOut }}</button>
+          <button type="button" class="ui-chart__btn" aria-keyshortcuts="-" data-testid="chart-zoom-out" v-bind="held(!zoomed)" @click="zoomBy(2)">{{ text.zoomOut }}</button>
         </template>
       </template>
       <template #default="{ width, height: plotHeight }">

@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="R">
+import { held } from "./shell/keepFocus";
 import "./lists/lists.css";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 
@@ -278,7 +279,7 @@ function setWidth(key: string, event: Event): void {
                 type="button"
                 class="ui-list__btn"
                 data-column-up
-                :disabled="at === 0"
+                v-bind="held(at === 0)"
                 :aria-label="fmt(text.moveColumnUp, { n: columnLabel(column) })"
                 :title="fmt(text.moveColumnUp, { n: columnLabel(column) })"
                 @click="move(column.key, -1)"
@@ -289,7 +290,7 @@ function setWidth(key: string, event: Event): void {
                 type="button"
                 class="ui-list__btn"
                 data-column-down
-                :disabled="at === hideable.length - 1"
+                v-bind="held(at === hideable.length - 1)"
                 :aria-label="fmt(text.moveColumnDown, { n: columnLabel(column) })"
                 :title="fmt(text.moveColumnDown, { n: columnLabel(column) })"
                 @click="move(column.key, 1)"

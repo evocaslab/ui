@@ -4,7 +4,7 @@ import { computed, nextTick, onBeforeUnmount, useId, useTemplateRef, watch } fro
 import { isSubmitShortcut } from "./dialogs/formKeys";
 import { useNativeDialog } from "./dialogs/nativeDialog";
 import "./nativeConfirm.css";
-import { useFocusAfterBusy } from "./shell/keepFocus";
+import { held, useFocusAfterBusy } from "./shell/keepFocus";
 import { useShellText } from "./shell/shellText";
 
 /**
@@ -148,7 +148,7 @@ function onKeydown(event: KeyboardEvent): void {
       <p v-if="error" class="ui-nconfirm__error" role="alert">{{ error }}</p>
       <div class="ui-nconfirm__actions" :class="{ 'ui-nconfirm__actions--cautious': cautious }">
         <slot name="alt" />
-        <button ref="cancel-element" type="button" class="ui-btn ui-nconfirm__cancel" :disabled="busy" @click="answer(false)">
+        <button ref="cancel-element" type="button" class="ui-btn ui-nconfirm__cancel" v-bind="held(busy)" @click="answer(false)">
           <slot name="cancel-icon" />
           <span>{{ cancelLabel ?? shell.cancel }}</span>
         </button>
@@ -157,7 +157,7 @@ function onKeydown(event: KeyboardEvent): void {
           type="submit"
           class="ui-btn ui-nconfirm__confirm"
           :class="{ 'ui-nconfirm__confirm--danger': destructive, 'ui-nconfirm__confirm--warning': warning && !destructive }"
-          :disabled="busy"
+          v-bind="held(busy)"
           :aria-busy="busy || undefined"
           :aria-label="target === undefined ? undefined : `${confirmLabel ?? shell.confirm} ${target}`"
         >

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held } from "./shell/keepFocus";
 import { computed, ref, watch } from "vue";
 
 import "./dialogActions.css";
@@ -132,7 +133,7 @@ const summary = computed(() => {
       </v-card-text>
       <v-card-actions class="ui-dialog-actions ui-dialog-actions--compact">
         <v-spacer />
-        <v-btn :disabled="busy" data-testid="import-cancel" @click="open = false">{{ text.cancel }}</v-btn>
+        <v-btn v-bind="held(busy)" data-testid="import-cancel" @click="open = false">{{ text.cancel }}</v-btn>
         <v-btn color="primary" variant="flat" :prepend-icon="draw(icons.upload)" :disabled="!clean" :loading="importing" data-testid="import-run" @click="run">{{ text.importAction }}</v-btn>
       </v-card-actions>
     </v-card>

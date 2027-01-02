@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, useId } from "vue";
+import { held, useFocusWhenRemoved } from "./shell/keepFocus";
+import { computed, useId, useTemplateRef } from "vue";
 
 import "./pages/settingsCard.css";
 import { usePageText } from "./pages/pageText";
@@ -32,6 +33,9 @@ const props = withDefaults(
   { description: undefined, mode: "auto", status: "idle", error: undefined, undoable: false, wide: false, icon: undefined },
 );
 const emit = defineEmits<{ save: []; undo: [] }>();
+const foot = useTemplateRef<HTMLElement>("foot");
+// "Undo" goes away with the saved status.
+useFocusWhenRemoved(() => props.status, () => foot.value);
 const text = usePageText();
 const base = useId();
 const explicit = computed(() => props.mode === "explicit");
@@ -54,8 +58,8 @@ const statusText = computed(() => (props.status === "saving" ? text.saving : pro
     </h3>
     <p v-if="description !== undefined" :id="`${base}-d`" class="ui-settings-card__note">{{ description }}</p>
     <div class="ui-settings-card__body"><slot /></div>
-    <div class="ui-settings-card__foot">
-      <button v-if="explicit" type="submit" class="ui-settings-card__save" :disabled="status === 'saving'">{{ text.save }}</button>
+    <div ref="foot" class="ui-settings-card__foot">
+      <button v-if="explicit" type="submit" class="ui-settings-card__save" v-bind="held(status === 'saving')">{{ text.save }}</button>
       <p class="ui-settings-card__status" role="status">{{ statusText }}</p>
       <button v-if="!explicit && undoable && status === 'saved'" type="button" class="ui-settings-card__undo" @click="emit('undo')">{{ text.undo }}</button>
       <p v-if="status === 'error' && error !== undefined" class="ui-settings-card__error" role="alert">{{ error }}</p>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held } from "./shell/keepFocus";
 import { computed, nextTick, ref, watch } from "vue";
 
 import DialogTitle from "./DialogTitle.vue";
@@ -194,7 +195,7 @@ function onKeydown(event: KeyboardEvent): void {
         <v-card-actions class="ui-dialog-actions" :class="{ 'ui-dialog-actions--destructive': cautious }">
           <v-spacer />
           <slot name="alt" />
-          <v-btn ref="cancelButton" type="button" :disabled="busy" :data-autofocus="cautious ? '' : undefined" data-testid="confirm-cancel" @click="answer(false)">{{
+          <v-btn ref="cancelButton" type="button" v-bind="held(busy)" :data-autofocus="cautious ? '' : undefined" data-testid="confirm-cancel" @click="answer(false)">{{
             cancelLabel ?? shell.cancel
           }}</v-btn>
           <v-btn

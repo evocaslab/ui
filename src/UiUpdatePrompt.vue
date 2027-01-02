@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useTemplateRef } from "vue";
+import { useFocusWhenRemoved } from "./shell/keepFocus";
 import "./shell/shell.css";
 import { fmt } from "./lists/listText";
 import { useShellText } from "./shell/shellText";
@@ -28,6 +30,9 @@ const props = withDefaults(
 const emit = defineEmits<{ reload: []; dismiss: [] }>();
 const text = useShellText();
 
+// "Later" takes the prompt away.
+const box = useTemplateRef<HTMLElement>("box");
+useFocusWhenRemoved(() => props.available, () => box.value);
 async function reload(): Promise<void> {
   await props.beforeReload?.();
   emit("reload");
@@ -36,7 +41,7 @@ async function reload(): Promise<void> {
 
 <template>
   <div role="status">
-    <div v-if="available" class="ui-update">
+    <div v-if="available" ref="box" class="ui-update">
       <span class="ui-update__text">{{ text.updateAvailable }}<template v-if="version !== undefined">{{ ` ${fmt(text.updateVersion, { n: version })}` }}</template></span>
       <button type="button" class="ui-btn" @click="reload">{{ text.reload }}</button>
       <button v-if="dismissible" type="button" class="ui-btn" @click="emit('dismiss')">{{ laterLabel ?? text.updateLater }}</button>

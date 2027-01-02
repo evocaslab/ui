@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held } from "./shell/keepFocus";
 import { computed, ref, useId, useTemplateRef, watch } from "vue";
 
 import "./forms/colorField.css";
@@ -78,7 +79,7 @@ const CHECK = "M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z";
       >
         <svg v-if="chosen === swatch.color.toUpperCase()" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="CHECK" /></svg>
       </button>
-      <button type="button" class="ui-color__none" :disabled="model === '' && hex === ''" @click="clear">{{ text.colorNone }}</button>
+      <button type="button" class="ui-color__none" v-bind="held(model === '' && hex === '')" @click="clear">{{ text.colorNone }}</button>
     </div>
     <div class="ui-color__custom">
       <input type="color" class="ui-color__native" :value="nativeValue" :aria-label="text.colorCustom" :disabled="state.readonly.value" @input="onNative" />

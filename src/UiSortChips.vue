@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="F extends string">
+import { held, useFocusWhenRemoved } from "./shell/keepFocus";
 import "./lists/lists.css";
 import { computed, nextTick, ref } from "vue";
 
@@ -31,6 +32,8 @@ const unused = computed(() => props.fields.filter((field) => !model.value.some((
 function flip(index: number): void {
   model.value = model.value.map((level, at) => (at === index ? { ...level, desc: !level.desc } : level));
 }
+// The ✕ of a removed level, and a move button that reaches an end, go away.
+useFocusWhenRemoved(() => model.value, () => root.value);
 function remove(index: number): void {
   model.value = model.value.filter((_, at) => at !== index);
 }
@@ -61,7 +64,7 @@ function add(event: Event): void {
       <button
         type="button"
         class="ui-list__btn"
-        :disabled="disabled === true"
+        v-bind="held(disabled === true)"
         :title="fmt(level.desc ? text.sortFlipToAsc : text.sortFlipToDesc, { n: label(level.field) })"
         @click="flip(index)"
       >
@@ -76,7 +79,7 @@ function add(event: Event): void {
         type="button"
         class="ui-list__btn"
         data-move="earlier"
-        :disabled="disabled === true"
+        v-bind="held(disabled === true)"
         :aria-label="fmt(text.sortMoveEarlier, { n: label(level.field) })"
         :title="fmt(text.sortMoveEarlier, { n: label(level.field) })"
         @click="move(index, 'earlier')"
@@ -88,7 +91,7 @@ function add(event: Event): void {
         type="button"
         class="ui-list__btn"
         data-move="later"
-        :disabled="disabled === true"
+        v-bind="held(disabled === true)"
         :aria-label="fmt(text.sortMoveLater, { n: label(level.field) })"
         :title="fmt(text.sortMoveLater, { n: label(level.field) })"
         @click="move(index, 'later')"
@@ -99,7 +102,7 @@ function add(event: Event): void {
         v-if="model.length > 1"
         type="button"
         class="ui-list__btn"
-        :disabled="disabled === true"
+        v-bind="held(disabled === true)"
         :aria-label="fmt(text.sortRemove, { n: label(level.field) })"
         :title="fmt(text.sortRemove, { n: label(level.field) })"
         @click="remove(index)"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { held } from "./shell/keepFocus";
 import { ref, watch } from "vue";
 
 import "./dialogActions.css";
@@ -90,7 +91,7 @@ function onKeydown(event: KeyboardEvent): void {
           <span class="ui-dialog-actions__hint text-medium-emphasis ms-2">{{ fmt(text.submitHint, { n: submitLabel.toLowerCase() }) }}</span>
           <v-spacer />
           <slot name="alt" />
-          <v-btn :disabled="busy" data-testid="form-cancel" @click="close()">{{ text.cancel }}</v-btn>
+          <v-btn v-bind="held(busy)" data-testid="form-cancel" @click="close()">{{ text.cancel }}</v-btn>
           <v-btn type="submit" color="primary" variant="flat" :prepend-icon="draw(submitIcon ?? icons.confirm)" :disabled="!valid" :loading="busy" data-testid="form-submit">{{ submitLabel }}</v-btn>
         </v-card-actions>
         <DiscardDialog v-if="guard !== undefined" :guard="guard" />
