@@ -1,13 +1,13 @@
 /*
  * One focus ring for every control (import once per app: `import "@evocaslab/ui/focus.css"`).
- *   --focus-ring    the outline (default 2px solid in the brand's --color-focus, else the text colour)
+ *   --focus-ring    the outline (default 2px solid in --color-focus, else --ui-focus, else the text colour)
  *   --focus-offset  the gap between control and ring (default 2px)
  * The ring is an outline plus a halo in the surface colour, so it stays visible on any background and follows the
  * control's radius. The package's components read the same two tokens (with the same defaults) in their own rules, so
  * setting them here restyles every ring; the rule below gives the app's own controls the same ring.
  */
 :root {
-  --focus-ring: 2px solid var(--color-focus, currentColor);
+  --focus-ring: 2px solid var(--color-focus, var(--ui-focus, currentColor));
   --focus-offset: 2px;
 }
 
