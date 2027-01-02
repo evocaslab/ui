@@ -122,6 +122,8 @@ watch(
     if (!lost) return;
     await nextTick();
     const pane = mainShown.value ? mainPane.value : sidePane.value;
+    // The owner may have placed focus there itself (UiListDetail returns it to the opener); leave it.
+    if (pane?.contains(document.activeElement) === true) return;
     const target = pane?.querySelector<HTMLElement>("h1, h2, h3, h4, [role='heading']") ?? pane;
     if (!target) return;
     if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");

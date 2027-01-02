@@ -46,11 +46,16 @@ async function scrollBoxKeys(box: Locator): Promise<void> {
   await expect.poll(() => shownInBox(focused)).toBe(true);
 }
 
-// The widths are narrow enough that each table is wider than its box.
+// Each table is wider than its box. A list box under 600 px shows cards, so the tickets table keeps a window that
+// leaves it more than that, and gets a minimum width: whether its own columns overflow depends on fonts and data.
 test(`keys: ${idOf("list-table:0")}`, async ({ page }) => {
-  await page.setViewportSize({ width: 610, height: 900 });
+  await page.setViewportSize({ width: 700, height: 900 });
   await open(page, "list-table");
-  await scrollBoxKeys(example(page, "ListTableExample").locator(".ui-list__scroll"));
+  const box = example(page, "ListTableExample").locator(".ui-list__scroll");
+  await box.locator("table").evaluate((table) => {
+    table.style.minWidth = "900px";
+  });
+  await scrollBoxKeys(box);
 });
 
 test(`keys: ${idOf("list-performance:0")}`, async ({ page }) => {

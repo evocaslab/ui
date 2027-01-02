@@ -13,6 +13,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiCollapsibleGroup](#uicollapsiblegroup) | Sections as one list: one frame, a line between the rows, any number open. | `UiCollapsibleGroup` |
 | [useDisclosure](#usedisclosure) | The state and ARIA wiring alone, for a custom shell such as a table row that expands. | `useDisclosure` |
 | [UiSplit, useRoom](#uisplit-useroom) | Two panes side by side only when both fit their own box, with a size people drag and keep; from @evocaslab/ui/layouts. | `UiSplit`, `useRoom` |
+| [UiListDetail](#uilistdetail) | List and detail that share one address per item: two pages on a phone, two panes when both fit, with one Back to the list; from @evocaslab/ui/layouts. | `UiListDetail` |
 | [UiSlideDeck](#uislidedeck) | Slides one at a time with dots, keys and swipe gestures (drag, flick, tap zones, long press, sideways wheel), as an accessible carousel. | `UiSlideDeck` |
 | [Text and gap rules (look.css)](#text-and-gap-rules-lookcss) | One set of text sizes and gaps for every app, as a stylesheet imported once (`@evocaslab/ui/look.css`): page title, section, group, text and small, and the gaps 4, 8, 12 and 24 px with the classes ui-titled, ui-fields and ui-sections. Headings get their size by level and, like paragraphs, no margin of their own; nothing is smaller than 0.875rem. The lint rule `no-dropped-text-class` of `@evocaslab/ui/lint` fails on the Vuetify 3 text classes that Vuetify 4 no longer has. |  |
 | [UiNav, UiNavDrawer](#uinav-uinavdrawer) | The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string. | `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId` |
@@ -388,6 +389,77 @@ const width = useRoom(box);
         <p>An invented order of a demo shop.</p>
       </template>
     </UiSplit>
+  </div>
+</template>
+```
+
+## UiListDetail
+
+List and detail that share one address per item: two pages on a phone, two panes when both fit, with one Back to the list; from @evocaslab/ui/layouts.
+
+Exports: `UiListDetail`
+
+Keyboard:
+
+- Escape inside the detail pane closes it and returns focus to the element that opened it.
+- The separator between the panes is the same keyboard-operable separator as UiSplit.
+
+Accessibility:
+
+- The detail pane is a labelled region (detailLabel) and receives headingLevel 2 when side by side, 1 when alone, so the visible page keeps one h1.
+- Opening moves focus to the detail heading; closing restores focus to the opener.
+
+`demo/examples/ListDetailExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiListDetail } from "@evocaslab/ui/layouts";
+
+const orders = [
+  { id: "1001", title: "Garden chairs", note: "Four oak chairs, ready to ship." },
+  { id: "1002", title: "Desk lamps", note: "Warm LED lamps, packing now." },
+  { id: "1003", title: "Tea crates", note: "Two crates, awaiting courier." },
+];
+
+const selectedId = ref<string | undefined>("1001");
+const lastMove = ref("Initial");
+
+function onOpen(id: string, { replace }: { replace: boolean }): void {
+  selectedId.value = id;
+  lastMove.value = replace ? `replace -> ${id}` : `push -> ${id}`;
+}
+
+function onClose({ back }: { back: boolean }): void {
+  selectedId.value = undefined;
+  lastMove.value = back ? "close (back)" : "close (to list)";
+}
+
+const current = () => orders.find((order) => order.id === selectedId.value);
+</script>
+
+<template>
+  <div>
+    <p>Last route action: {{ lastMove }}</p>
+    <UiListDetail :item-id="selectedId" :main-min="200" :side-min="260" persist-key="demo.listdetail.example" detail-label="Order details" @open="onOpen" @close="onClose">
+      <template #list="{ open, itemId }">
+        <h3>Orders</h3>
+        <div style="display: grid; justify-items: start; gap: 0.5rem">
+          <button v-for="order in orders" :key="order.id" type="button" :aria-current="order.id === itemId ? 'true' : undefined" @click="open(order.id)">
+            {{ order.title }}
+          </button>
+        </div>
+      </template>
+      <template #detail="{ split, close }">
+        <component :is="split ? 'h3' : 'h2'">{{ current()?.title ?? "Not found" }}</component>
+        <p>{{ current()?.note ?? "This order was not found." }}</p>
+        <button type="button" @click="close">{{ split ? "Close" : "Back to orders" }}</button>
+      </template>
+      <template #empty>
+        <p>Select an order to view it.</p>
+      </template>
+    </UiListDetail>
   </div>
 </template>
 ```

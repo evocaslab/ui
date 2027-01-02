@@ -109,6 +109,22 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "list-detail",
+    group: "Layout",
+    title: "UiListDetail",
+    summary: "List and detail that share one address per item: two pages on a phone, two panes when both fit, with one Back to the list; from @evocaslab/ui/layouts.",
+    exports: ["UiListDetail"],
+    examples: ["ListDetailExample.vue"],
+    keyboard: [
+      "Escape inside the detail pane closes it and returns focus to the element that opened it.",
+      "The separator between the panes is the same keyboard-operable separator as UiSplit.",
+    ],
+    a11y: [
+      "The detail pane is a labelled region (detailLabel) and receives headingLevel 2 when side by side, 1 when alone, so the visible page keeps one h1.",
+      "Opening moves focus to the detail heading; closing restores focus to the opener.",
+    ],
+  },
+  {
     slug: "route-announcer",
     group: "Notices and status",
     title: "RouteAnnouncer",
