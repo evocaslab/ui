@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Final
 
 from e2e import (
+    CANARY_PAGE,
     DOCS_ONLY,
     PATH_MAP,
     QUARANTINE,
@@ -17,6 +18,7 @@ from e2e import (
     leg_verdict,
     select,
     select_shots,
+    select_walk,
 )
 
 _ROOT: Final[Path] = Path(__file__).resolve().parent.parent
@@ -58,6 +60,23 @@ def test_release_data_runs_its_screenshots() -> None:
     assert select_shots(["CHANGELOG.md"]) == ["changelog", "getting-started", "home"]
     assert select_shots(["package.json"]) == ["changelog", "getting-started", "home"]
     assert select_shots(["src/UiZoomBox.vue"]) == []
+
+
+def test_changed_demo_page_runs_its_own_shots_and_walk() -> None:
+    changed = ["demo/examples/TextRulesExample.vue", "demo/src/BrandKitsPage.vue"]
+    assert select_shots(changed) == ["brand-kits", "text-rules"]
+    assert select_walk(changed) == ["brand-kits", "text-rules"]
+    # No page of that name, so no shot to ask Playwright for.
+    assert select_walk(["demo/examples/NoSuchThingExample.vue"]) == []
+
+
+def test_focus_css_walks_the_canary_page() -> None:
+    assert select_walk(["src/focus.css"]) == [CANARY_PAGE]
+    assert (_ROOT / "demo" / "examples" / "CollapsibleExample.vue").is_file()
+
+
+def test_list_source_runs_the_list_keys() -> None:
+    assert "a11y-keys-data" in select(["src/lists/useList.ts"])
 
 
 def test_quarantine_has_a_cap_and_leaves_the_landing_set() -> None:

@@ -31,7 +31,10 @@ const props = defineProps<
 const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: []; action: [] }>();
 const text = usePageText();
 const slots = useSlots();
-const passed = computed(() => Object.keys(slots).filter((slot) => slot !== "default" && slot !== "after"));
+/** A function, not a `computed`: slots are not reactive, and one may appear after the first render. */
+function passed(): string[] {
+  return Object.keys(slots).filter((slot) => slot !== "default" && slot !== "after");
+}
 const listed = computed(() => (props.sections?.length ?? 0) > 0);
 const frame = computed(() => {
   const { sections: _sections, previous: _previous, next: _next, ...rest } = props;
@@ -57,7 +60,7 @@ function leave(event: MouseEvent, crumb: PageCrumb): void {
 
 <template>
   <PageFrame v-bind="frame" :skeleton="{ view: 'table', rows: 8, columns: 1 }" @navigate="emit('navigate', $event)" @retry="emit('retry')" @action="emit('action')">
-    <template v-for="slot in passed" :key="slot" #[slot]="scope"><slot :name="slot" v-bind="scope ?? {}" /></template>
+    <template v-for="slot in passed()" :key="slot" #[slot]="scope"><slot :name="slot" v-bind="scope ?? {}" /></template>
     <div class="ui-page__reading" :class="{ 'ui-page__reading--toc': listed }">
       <details v-if="listed" class="ui-page__toc-fold">
         <summary>{{ text.sections }}</summary>

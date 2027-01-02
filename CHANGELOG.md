@@ -6,12 +6,34 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `brand/generated/DESIGN.md` in the package: the brand's colour and type tokens, voice and do's and don'ts for coding
+  agents, generated from `brand/brand.yaml`; `DESIGN.md` links to it.
+- `Command` takes an optional `icon` (an SVG path) and `color` (the menu's group colours): `UiCommandPalette` draws the
+  icon before the label, and `builtinCommands` gives each go-to command its entry's icon and group colour.
+- `UiAuthCard` slot `after`: other buttons under the form, outside it.
+
 ### Fixed
 
+- `UiPageForm`, `UiPageDetail`, `UiPageReading`, `UiPageSettings`, `UiPageDashboard`, `UiPageList`, `UiListView` and
+  `UiZoomBox`: a slot that appears after the first render (`<template v-if="loaded" #actions>`) is now shown.
+- `UiNav`: a long label in an open group no longer runs past its highlight. Entry and group labels wrap to two lines,
+  then end with "…", and a cut label shows its full text in a tooltip on hover and focus.
+- `UiCommandPalette`: the focused search field shows one frame instead of two, End and Home follow the rows on screen,
+  and the list scrolls to the highlighted row.
+- Sign-in with a password manager's automatic fill and submit: a submit reads what the fields really show (also with no
+  `input` event, in the same tick), and a native `form.submit()` on `UiAuthCard` or `UiTotpSetup` no longer loads the
+  page again with the values in the address; where the browser has the Navigation API it submits the form. "Start
+  again" and the passkey button are outside the form, so an automatic click cannot pick them.
 - `UiNav`: the focus ring on the current menu entry (`aria-current="page"`) no longer falls back to `currentColor`
   (`on-primary`) when `tokens.css` and `brand.css` are not loaded. It falls back to `--color-focus`, then `--ui-focus`,
   then `--ui-primary`, then `CanvasText`, and `focus.css` now defaults `--focus-ring` to
   `var(--color-focus, var(--ui-focus, currentColor))` so an app's `--color-focus` and `--focus-ring` still apply.
+
+### Added
+
+- `UiAuthCard` slot `after`: other buttons under the form, outside it.
 
 ### Changed
 
@@ -19,6 +41,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   share one roving Tab stop per table instead of one or two stops per row. Left and Right move between row controls,
   Home and End jump to the first and last of the rows drawn, Tab leaves the table directly for the paging controls, and
   `j`/`k`/`x`/`Enter` work as before.
+- `UiAuthCard`: while not `valid` the primary button is `aria-disabled` and looks off, but is not natively `disabled`
+  (a click still submits nothing once checked). A test that expected the `disabled` attribute reads `aria-disabled`.
+- `UiSignInFlow`: "Sign in with a passkey" and "Start again" now stand below the primary button.
 - `UiNav`: the current menu entry (`aria-current="page"`) is now coloured with the theme's `primary` and `on-primary`
   roles instead of a grey tint, keeps its fill on hover, moves its focus ring outside, and matches its icon and badge
   text to the primary pair so it stays readable in every preset and custom theme.

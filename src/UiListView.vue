@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="R">
 import "./lists/lists.css";
-import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useId, useSlots, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, ref, useId, useSlots, useTemplateRef, watch } from "vue";
 
 import { useRoom } from "./layouts/useRoom";
 import { columnLabel, type ListColumn, type RowAction } from "./lists/listDefinition";
@@ -95,8 +95,14 @@ const sticky = computed(() => options.value.sticky === true);
 const resizable = computed(() => options.value.resize === true);
 const rowHeight = computed(() => (options.value.rowHeights === true && props.list.prefs.rowHeight !== "normal" ? props.list.prefs.rowHeight : undefined));
 const actionsMenu = computed(() => options.value.actionsMenu === true);
-const expandable = computed(() => slots.expand !== undefined);
-const hasActions = computed(() => (props.list.definition.rowActions ?? []).length > 0 || slots.actions !== undefined);
+// Slots are not reactive: read them again before each update, as one may appear after the first render.
+const expandable = ref(slots.expand !== undefined);
+const actionsSlot = ref(slots.actions !== undefined);
+onBeforeUpdate(() => {
+  expandable.value = slots.expand !== undefined;
+  actionsSlot.value = slots.actions !== undefined;
+});
+const hasActions = computed(() => (props.list.definition.rowActions ?? []).length > 0 || actionsSlot.value);
 
 /** The width being dragged (not yet saved), else the width the user set; none keeps the content size. */
 const dragging = ref<{ key: string; width: number } | null>(null);
