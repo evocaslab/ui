@@ -137,7 +137,8 @@
 
 .ui-palette { display: flex; flex-direction: column; gap: 0.5rem; }
 .ui-palette__input { min-height: 44px; padding: 0 0.75rem; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; }
-.ui-palette__input:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
+/* One frame: the ring lies over the field's own border, with no gap and no halo. */
+.ui-palette__input:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: -1px; box-shadow: none; }
 .ui-palette__list { max-height: min(50vh, 24rem); margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; list-style: none; }
 .ui-palette__option { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; min-height: 44px; padding: 0.25rem 0.75rem; border-radius: 6px; cursor: pointer; }
 .ui-palette__option[data-active="true"] { background: color-mix(in srgb, currentColor 14%, transparent); outline: 2px solid currentColor; outline-offset: -2px; }
@@ -145,6 +146,16 @@
 .ui-palette__heading { display: block; padding: 0.5rem 0.75rem 0.25rem; font-size: 0.8125rem; font-weight: 600; opacity: 0.8; }
 .ui-palette__rows { margin: 0; padding: 0; list-style: none; }
 .ui-palette__label { flex: 1 1 8rem; overflow-wrap: anywhere; }
+/* Icons sit in a column of their own, so a row without one lines up with the others (also in the phone's column rows). */
+.ui-palette__list--icons .ui-palette__option { position: relative; padding-inline-start: 2.75rem; }
+.ui-palette__icon { position: absolute; inset-inline-start: 0.75rem; top: 50%; translate: 0 -50%; display: flex; }
+.ui-palette__icon[data-color="blue"] { color: var(--ui-nav-color-blue); }
+.ui-palette__icon[data-color="green"] { color: var(--ui-nav-color-green); }
+.ui-palette__icon[data-color="amber"] { color: var(--ui-nav-color-amber); }
+.ui-palette__icon[data-color="red"] { color: var(--ui-nav-color-red); }
+.ui-palette__icon[data-color="violet"] { color: var(--ui-nav-color-violet); }
+.ui-palette__icon[data-color="teal"] { color: var(--ui-nav-color-teal); }
+.ui-palette__icon[data-color="pink"] { color: var(--ui-nav-color-pink); }
 /* After the label rule: in the column layout its 8rem basis would be the label's height. */
 @media (max-width: 480px) { .ui-palette__option { flex-direction: column; align-items: flex-start; gap: 0.125rem; } .ui-palette__label { flex-basis: auto; } }
 @media (prefers-reduced-motion: reduce) { .ui-palette__list { scroll-behavior: auto; } .ui-palette__option { transition: none; } }

@@ -1,5 +1,7 @@
 import { getCurrentScope, onScopeDispose, ref, shallowRef, watch, type Ref, type ShallowRef } from "vue";
 
+import type { NavColor } from "../nav/navDefinition";
+
 /** A named action the user can run: from the command palette, and (with `keys`) from the keyboard. */
 export interface Command {
   id: string;
@@ -10,6 +12,10 @@ export interface Command {
   kind?: string | undefined;
   /** Shown beside the label; for a registered shortcut it is also the binding. */
   keys?: string | undefined;
+  /** An SVG path on a 24 by 24 grid (as `@mdi/js` exports them), drawn before the label in the palette; decorative. */
+  icon?: string | undefined;
+  /** Tints the icon in the palette (the menu's group colours); a second cue beside the label, never a meaning. */
+  color?: NavColor | undefined;
   /** Extra words the search matches besides the label and the group (synonyms: "logout" for "Sign out"). */
   keywords?: readonly string[] | undefined;
   /** Return false to hide the command for now (the palette asks again on every change; a shortcut is switched off too). */

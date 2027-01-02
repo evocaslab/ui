@@ -6,6 +6,18 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `Command` takes an optional `icon` (an SVG path) and `color` (the menu's group colours): `UiCommandPalette` draws the
+  icon before the label, and `builtinCommands` gives each go-to command its entry's icon and group colour.
+
+### Fixed
+
+- `UiNav`: a long label in an open group no longer runs past its highlight. Entry and group labels wrap to two lines,
+  then end with "…", and a cut label shows its full text in a tooltip on hover and focus.
+- `UiCommandPalette`: the focused search field shows one frame instead of two, End and Home follow the rows on screen,
+  and the list scrolls to the highlighted row.
+
 ### Changed
 
 - `UiNav`: the current menu entry (`aria-current="page"`) is now coloured with the theme's `primary` and `on-primary`
