@@ -21,10 +21,12 @@ const CASES: readonly Case[] = [
   { slug: "nav", selected: '.ui-nav__link[aria-current="page"]', other: ".ui-nav__link:not([aria-current])" },
   { slug: "dashboard-parts", selected: '.ui-chips__chip[aria-pressed="true"]', other: '.ui-chips__chip[aria-pressed="false"]' },
   { slug: "date-color-fields", selected: '.ui-calendar__day[aria-selected="true"]', other: '.ui-calendar__day:not([aria-selected="true"])', prepare: openCalendar },
+  { slug: "pins", selected: '.ui-pins__link[aria-current="page"]', other: ".ui-pins__link:not([aria-current])" },
+  { slug: "list-views", selected: '.ui-toolbar .ui-list__btn[aria-pressed="true"]', other: '.ui-toolbar .ui-list__btn[aria-pressed="false"]' },
 ];
 
 /** The computed colour of a system colour keyword on this page, from a probe that opts out of forced colours. */
-async function systemColour(page: Page, keyword: "SelectedItem" | "CanvasText"): Promise<string> {
+async function systemColour(page: Page, keyword: "SelectedItem" | "CanvasText" | "Mark"): Promise<string> {
   return page.evaluate((name) => {
     const probe = document.createElement("div");
     probe.style.cssText = `forced-color-adjust: none; background: ${name}`;
@@ -87,5 +89,46 @@ test.describe("forced colours", () => {
     await expect(row).toHaveCSS("outline-style", "solid");
     const otherOutline = await page.locator(".ui-datatable tbody tr:not(.ui-datatable__row--selected)").first().evaluate((el) => getComputedStyle(el).outlineStyle);
     expect(otherOutline).toBe("none");
+  });
+
+  test("list view: a selected row draws an outline, an unselected one does not", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openStyled(page, "/#/list-views");
+    await page.locator(".ui-list tbody input[type=checkbox]").first().check();
+    const row = page.locator('.ui-list__row[data-selected="true"]').first();
+    await expect(row).toHaveCSS("outline-style", "solid");
+    const otherOutline = await page.locator('.ui-list__row[data-selected="false"]').first().evaluate((el) => getComputedStyle(el).outlineStyle);
+    expect(otherOutline).toBe("none");
+  });
+
+  test("list view: an active row draws an outline, an inactive one does not", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openStyled(page, "/#/list-views");
+    await page.locator(".ui-list tbody tr.ui-list__row td").nth(1).click();
+    const row = page.locator('.ui-list__row[data-active="true"]').first();
+    await expect(row).toHaveCSS("outline-style", "solid");
+    const otherOutline = await page.locator('.ui-list__row[data-active="false"]').first().evaluate((el) => getComputedStyle(el).outlineStyle);
+    expect(otherOutline).toBe("none");
+  });
+
+  test("list view: a search match paints Mark", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openStyled(page, "/#/list-views");
+    await page.locator('.ui-toolbar input[type="search"]').first().fill("Task");
+    const mark = page.locator(".ui-list__mark").first();
+    await expect(mark).toBeVisible();
+    await expect(mark).toHaveCSS("background-color", await systemColour(page, "Mark"));
+  });
+
+  test("saved views: the default star paints SelectedItem once set", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openStyled(page, "/#/list-views");
+    await page.locator(".ui-views > summary").first().click();
+    const star = page.locator("[data-view-default]").first();
+    const want = await selectedItem(page);
+    expect(await star.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(want);
+    await star.click();
+    await expect(star).toHaveAttribute("aria-pressed", "true");
+    await expect(star).toHaveCSS("background-color", want);
   });
 });

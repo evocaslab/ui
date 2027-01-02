@@ -233,6 +233,8 @@ function scrollToRow(index: number): void {
 // goes through the controls), and a screen reader reads the row.
 const root = useTemplateRef<HTMLDivElement>("root");
 useRovingRowControls(root);
+// In the `rows` layout a relative time in every row shares one Tab stop too; its actions keep their own stops.
+useRovingRowControls(root, { rowSelector: ".ui-list__line", itemSelector: "time.ui-time" });
 watch(
   () => props.list.focusIndex.value,
   async (index) => {
@@ -309,35 +311,68 @@ onMounted(() => {
 onUpdated(measure);
 onBeforeUnmount(() => observer?.disconnect());
 
-// Column resize: drag the handle, or arrow keys on it (Shift: bigger steps), Home / End: the limits, Delete: automatic.
+// Column resize: drag the handle, tap it for narrow/auto/widen buttons, or arrow keys on it (Shift: bigger steps), Home / End: the limits, Delete: automatic.
 const clamp = (width: number): number => Math.min(MAX_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, Math.round(width)));
+const activeResize = ref<string | null>(null);
+let resizeMoved = false;
 function saveWidth(key: string, width: number | null): void {
   const { [key]: _old, ...rest } = props.list.prefs.widths;
   props.list.prefs.widths = width === null ? rest : { ...rest, [key]: clamp(width) };
 }
 const widthNow = (key: string): number => clamp(widthOf(key) ?? measured.value[key] ?? MIN_COLUMN_WIDTH);
+function closeResize(restoreFocus = false): void {
+  const key = activeResize.value;
+  if (key === null) return;
+  activeResize.value = null;
+  if (restoreFocus) headRow.value?.querySelector<HTMLElement>(`th[data-key="${CSS.escape(key)}"] [data-resize]`)?.focus();
+}
+function onResizeOutside(event: Event): void {
+  const target = event.target;
+  if (target instanceof Element && target.closest(".ui-list__resize, .ui-list__resize-actions") !== null) return;
+  closeResize();
+}
+watch(activeResize, (key) => {
+  if (key !== null) document.addEventListener("pointerdown", onResizeOutside, true);
+  else document.removeEventListener("pointerdown", onResizeOutside, true);
+});
+onBeforeUnmount(() => document.removeEventListener("pointerdown", onResizeOutside, true));
 function startResize(key: string, event: PointerEvent): void {
   const handle = event.currentTarget as HTMLElement; // reason: the listener is bound to the handle
   const header = handle.closest("th");
   const from = clamp(widthOf(key) ?? header?.offsetWidth ?? MIN_COLUMN_WIDTH);
   const sign = header !== null && getComputedStyle(header).direction === "rtl" ? -1 : 1;
   const x = event.clientX;
+  resizeMoved = false;
   event.preventDefault();
   handle.setPointerCapture(event.pointerId);
   dragging.value = { key, width: from };
   const move = (next: PointerEvent): void => {
+    if (Math.abs(next.clientX - x) > 4) resizeMoved = true;
     dragging.value = { key, width: clamp(from + (next.clientX - x) * sign) };
   };
   const stop = (): void => {
     handle.removeEventListener("pointermove", move);
     handle.removeEventListener("pointerup", stop);
     handle.removeEventListener("pointercancel", stop);
-    if (dragging.value !== null) saveWidth(key, dragging.value.width);
+    if (dragging.value !== null && resizeMoved) saveWidth(key, dragging.value.width);
     dragging.value = null;
   };
   handle.addEventListener("pointermove", move);
   handle.addEventListener("pointerup", stop);
   handle.addEventListener("pointercancel", stop);
+}
+function tapResize(key: string): void {
+  if (resizeMoved) {
+    resizeMoved = false;
+    return;
+  }
+  activeResize.value = activeResize.value === key ? null : key;
+}
+function resizeEscape(event: KeyboardEvent): void {
+  if (activeResize.value === null) return;
+  event.preventDefault();
+  event.stopPropagation();
+  closeResize(true);
 }
 function resizeKey(key: string, event: KeyboardEvent): void {
   const step = event.shiftKey ? 50 : 10;
@@ -582,6 +617,7 @@ function onKeydown(event: KeyboardEvent): void {
   if (row !== undefined) {
     select(id(row));
     emit("rowClick", row);
+    emit("open", row);
   }
 }
 
@@ -679,7 +715,7 @@ function onSelect(row: R, event: MouseEvent): void {
               </button>
               <template v-else>{{ columnLabel(column) }}</template>
               <UiHelpHint v-if="column.help" :text="column.help" :about="columnLabel(column)" class="ui-list__th-help" />
-              <!-- A focusable separator is the ARIA pattern for a resize handle (a widget with a value). -->
+              <!-- A focusable separator is the ARIA pattern for a resize handle (a widget with a value); tap opens sibling buttons. -->
               <span
                 v-if="resizable"
                 class="ui-list__resize"
@@ -693,8 +729,22 @@ function onSelect(row: R, event: MouseEvent): void {
                 :aria-valuemin="MIN_COLUMN_WIDTH"
                 :aria-valuemax="MAX_COLUMN_WIDTH"
                 @pointerdown="startResize(column.key, $event)"
+                @click="tapResize(column.key)"
                 @keydown="resizeKey(column.key, $event)"
+                @keydown.esc="resizeEscape"
               />
+              <div
+                v-if="resizable && activeResize === column.key"
+                class="ui-list__resize-actions"
+                role="group"
+                :aria-label="fmt(text.resizeColumn, { n: columnLabel(column) })"
+                data-resize-controls
+                @keydown.esc="resizeEscape"
+              >
+                <button type="button" class="ui-list__btn ui-list__resize-action" data-resize-narrow :aria-label="`${fmt(text.resizeColumn, { n: columnLabel(column) })}: -`" @click="saveWidth(column.key, widthNow(column.key) - 40)">−</button>
+                <button type="button" class="ui-list__btn ui-list__resize-action" data-resize-reset :aria-label="`${fmt(text.resizeColumn, { n: columnLabel(column) })}: auto`" @click="saveWidth(column.key, null)">↺</button>
+                <button type="button" class="ui-list__btn ui-list__resize-action" data-resize-widen :aria-label="`${fmt(text.resizeColumn, { n: columnLabel(column) })}: +`" @click="saveWidth(column.key, widthNow(column.key) + 40)">+</button>
+              </div>
             </th>
             <th v-if="hasActions" scope="col" :data-stick="stickOf(ACTIONS)" :style="cellStyle(ACTIONS, false)"><span class="ui-list__sr">{{ text.actions }}</span></th>
           </tr>

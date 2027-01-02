@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from "vue";
 
 import "./layouts/split.css";
 import { useRoom } from "./layouts/useRoom";
@@ -8,14 +8,14 @@ import { usePersistedRef } from "./usePersistedRef";
 
 /**
  * Two panes, `main` and `side`, side by side only when both minimums fit the component's own box; otherwise one of them
- * shows (`show`), and the other stays mounted, so it keeps its state. A separator between them is dragged, or focused
- * and moved with the arrow keys (Shift: bigger steps), Home and End (the limits) and Delete (the default size). The
- * size is the main pane's share of the room; with `persistKey` it is kept as `ui.split.<key>.v1` in `storage`
- * (default: the browser's). When a narrower box hides the pane that had focus, focus moves to the first heading of the
- * pane that stays. `persistKey` and `storage` are read once at setup. Both slots get `{ split }`, and `split` is
- * emitted when it changes. With `single` there is no side pane for now: the main pane takes the room and keeps its
- * state, so a page can add and drop the side without remounting. Texts: `splitResize`, `splitResizeHint` from
- * `uiShellConfigKey`.
+ * shows (`show`), and the other stays mounted, so it keeps its state. A separator between them is dragged, tapped to
+ * open buttons (narrow, reset, widen) as the single-pointer twin (WCAG 2.5.7), or focused and moved with the arrow keys
+ * (Shift: bigger steps), Home and End (the limits) and Delete (the default size). The size is the main pane's share of
+ * the room; with `persistKey` it is kept as `ui.split.<key>.v1` in `storage` (default: the browser's). When a narrower
+ * box hides the pane that had focus, focus moves to the first heading of the pane that stays. `persistKey` and `storage`
+ * are read once at setup. Both slots get `{ split }`, and `split` is emitted when it changes. With `single` there is
+ * no side pane for now: the main pane takes the room and keeps its state, so a page can add and drop the side without
+ * remounting. Texts: `splitResize`, `splitResizeHint` from `uiShellConfigKey`.
  */
 const props = withDefaults(
   defineProps<{
@@ -39,12 +39,14 @@ const SEPARATOR = 24;
 const STEP = 16;
 const BIG_STEP = 64;
 const DEFAULT_SHARE = 0.5;
+const DRAG_THRESHOLD = 4;
 
 const text = useShellText();
 const mainId = useId();
 const root = useTemplateRef<HTMLElement>("root");
 const mainPane = useTemplateRef<HTMLElement>("mainPane");
 const sidePane = useTemplateRef<HTMLElement>("sidePane");
+const bar = useTemplateRef<HTMLElement>("bar");
 const separator = useTemplateRef<HTMLElement>("separator");
 
 const room = useRoom(root);
@@ -58,6 +60,8 @@ const stored =
     ? ref<number | null>(null)
     : usePersistedRef<number | null>(`ui.split.${props.persistKey}.v1`, null, { validate: isShare, ...(props.storage && { storage: props.storage }) });
 const dragging = ref<number | null>(null);
+const controlsOpen = ref(false);
+let dragMoved = false;
 
 const available = computed(() => Math.max(1, (room.value ?? 0) - SEPARATOR));
 const lowest = computed(() => props.mainMin / available.value);
@@ -67,6 +71,38 @@ const share = computed(() => clamp(dragging.value ?? stored.value ?? DEFAULT_SHA
 const percent = (value: number): number => Math.round(value * 100);
 
 const isRtl = (element: Element): boolean => getComputedStyle(element).direction === "rtl";
+
+function stepSize(direction: -1 | 1, big = false): void {
+  const step = (big ? BIG_STEP : STEP) / available.value;
+  stored.value = clamp(share.value + step * direction);
+}
+
+function resetSize(): void {
+  stored.value = null;
+}
+
+function closeControls(restoreFocus = false): void {
+  if (!controlsOpen.value) return;
+  controlsOpen.value = false;
+  if (restoreFocus) separator.value?.focus();
+}
+
+function onEscape(event: KeyboardEvent): void {
+  if (!controlsOpen.value) return;
+  event.preventDefault();
+  event.stopPropagation();
+  closeControls(true);
+}
+
+function onOutside(event: Event): void {
+  if (!(event.target instanceof Node) || !bar.value?.contains(event.target)) closeControls();
+}
+
+watch(controlsOpen, (isOpen) => {
+  if (isOpen) document.addEventListener("pointerdown", onOutside, true);
+  else document.removeEventListener("pointerdown", onOutside, true);
+});
+onBeforeUnmount(() => document.removeEventListener("pointerdown", onOutside, true));
 
 function onKeydown(event: KeyboardEvent): void {
   const step = (event.shiftKey ? BIG_STEP : STEP) / available.value;
@@ -88,10 +124,12 @@ function onPointerdown(event: PointerEvent): void {
   const from = share.value;
   const x = event.clientX;
   const sign = isRtl(handle) ? -1 : 1;
+  dragMoved = false;
   event.preventDefault();
   handle.setPointerCapture(event.pointerId);
   handle.focus();
   const move = (next: PointerEvent): void => {
+    if (Math.abs(next.clientX - x) > DRAG_THRESHOLD) dragMoved = true;
     dragging.value = clamp(from + ((next.clientX - x) * sign) / available.value);
   };
   const stop = (): void => {
@@ -106,7 +144,16 @@ function onPointerdown(event: PointerEvent): void {
   handle.addEventListener("pointercancel", stop);
 }
 
+function onTap(): void {
+  if (dragMoved) {
+    dragMoved = false;
+    return;
+  }
+  controlsOpen.value = !controlsOpen.value;
+}
+
 watch(split, (value) => {
+  if (!value) controlsOpen.value = false;
   emit("split", value);
 });
 
@@ -138,23 +185,31 @@ watch(
     <div v-show="mainShown" :id="mainId" ref="mainPane" class="ui-split__pane" data-pane="main" :style="split ? { flex: `0 0 calc((100% - ${String(SEPARATOR)}px) * ${String(share)})` } : undefined">
       <slot name="main" :split="split" />
     </div>
-    <!-- A focusable separator is the ARIA pattern for a resize handle (a widget with a value). -->
-    <div
-      v-if="split"
-      ref="separator"
-      class="ui-split__separator"
-      role="separator"
-      aria-orientation="vertical"
-      tabindex="0"
-      :aria-label="text.splitResize"
-      :title="text.splitResizeHint"
-      :aria-controls="mainId"
-      :aria-valuenow="percent(share)"
-      :aria-valuemin="percent(lowest)"
-      :aria-valuemax="percent(highest)"
-      @keydown="onKeydown"
-      @pointerdown="onPointerdown"
-    />
+    <!-- A focusable separator is the ARIA pattern for a resize handle (a widget with a value); tap opens sibling buttons. -->
+    <div v-if="split" ref="bar" class="ui-split__bar">
+      <div
+        ref="separator"
+        class="ui-split__separator"
+        role="separator"
+        aria-orientation="vertical"
+        tabindex="0"
+        :aria-label="text.splitResize"
+        :title="text.splitResizeHint"
+        :aria-controls="mainId"
+        :aria-valuenow="percent(share)"
+        :aria-valuemin="percent(lowest)"
+        :aria-valuemax="percent(highest)"
+        @keydown="onKeydown"
+        @keydown.esc="onEscape"
+        @pointerdown="onPointerdown"
+        @click="onTap"
+      />
+      <div v-if="controlsOpen" class="ui-split__actions" role="group" :aria-label="text.splitResize" data-split-controls>
+        <button type="button" class="ui-split__action" data-split-narrow :aria-label="`${text.splitResize}: -`" @click="stepSize(-1, true)" @keydown.esc="onEscape">−</button>
+        <button type="button" class="ui-split__action" data-split-reset :aria-label="`${text.splitResize}: 50%`" @click="resetSize" @keydown.esc="onEscape">50%</button>
+        <button type="button" class="ui-split__action" data-split-widen :aria-label="`${text.splitResize}: +`" @click="stepSize(1, true)" @keydown.esc="onEscape">+</button>
+      </div>
+    </div>
     <div v-if="!single" v-show="sideShown" ref="sidePane" class="ui-split__pane" data-pane="side">
       <slot name="side" :split="split" />
     </div>

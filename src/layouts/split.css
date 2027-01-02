@@ -2,15 +2,28 @@
    pointer target; its line is a border, so it stays in forced colours. Nothing animates: dragging follows the pointer. */
 .ui-split { display: flex; align-items: stretch; width: 100%; min-width: 0; }
 .ui-split .ui-split__pane { flex: 1 1 0; min-width: 0; }
+.ui-split .ui-split__bar { position: relative; flex: 0 0 24px; display: flex; justify-content: center; }
 .ui-split .ui-split__separator {
-  flex: 0 0 24px; display: flex; justify-content: center; cursor: col-resize; touch-action: none; border-radius: var(--ui-control-radius, 0.5rem);
+  flex: 1 1 auto; display: flex; justify-content: center; cursor: col-resize; touch-action: none; border-radius: var(--ui-control-radius, 0.5rem);
 }
 .ui-split .ui-split__separator::before { content: ""; border-inline-start: 2px solid var(--ui-border-strong, GrayText); }
 .ui-split .ui-split__separator:hover::before,
 .ui-split[data-dragging="true"] .ui-split__separator::before { border-inline-start-width: 4px; }
 .ui-split .ui-split__separator:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: -2px; }
+.ui-split__actions {
+  position: absolute; inset-block-start: 50%; inset-inline-start: 50%; transform: translate(-50%, -50%); z-index: 20;
+  display: flex; gap: 0.25rem; padding: 0.25rem; background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText));
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--ui-control-radius, 0.5rem);
+  box-shadow: var(--ui-shadow-overlay, 0 4px 16px rgb(0 0 0 / 25%));
+}
+.ui-split__action {
+  min-width: 44px; min-height: 44px; padding: 0 0.5rem; font: inherit; color: inherit; background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--ui-button-radius, 6px); cursor: pointer;
+}
+.ui-split__action:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-split[data-dragging="true"] { user-select: none; cursor: col-resize; }
 
 @media print {
+  .ui-split .ui-split__bar,
   .ui-split .ui-split__separator { display: none; }
 }
