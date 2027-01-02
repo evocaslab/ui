@@ -9,7 +9,7 @@ import { useShellText } from "./shell/shellText";
  * is a plain labelled group, so a screen reader hears "Open orders, 12, since Monday" in order. `attention` marks a
  * figure that needs a look (a thicker, bold border; the state is also text for assistive technology), `loading` shows
  * a placeholder for the value, `error` replaces it with the message. Slots: `icon` (beside the label), `caption`
- * (replaces `note`; chips, a sparkline) and `default` (below the caption; chips) and `actions` (a footer row).
+ * (replaces `note`; chips, `UiSparkline`) and `default` (below the caption; chips) and `actions` (a footer row).
  * `valueTestid` sets a `data-testid` on the value. Customize with `--ui-stat-radius`.
  *
  * `variant="header"`: the `icon` slot is a tonal avatar and the label a title row above the value. The accent comes

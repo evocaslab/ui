@@ -126,8 +126,11 @@
 .ui-datatable__row--click:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 .ui-datatable__empty { text-align: center; opacity: 0.8; padding: 1.5rem; }
 
+/* One control height for a row of list controls, in the toolbar and for a part used on its own. It costs no weight
+   (`:where`), so an app sets it once on `:root` to match its own fields. */
+:where(:root) { --ui-list-control-h: 2.5rem; }
 /* UiListToolbar: five labelled groups, one control height (--ui-list-control-h) and one gap (--ui-list-gap). */
-.ui-toolbar { --ui-list-control-h: 2.5rem; --ui-list-gap: 0.5rem; display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--ui-list-gap); }
+.ui-toolbar { --ui-list-gap: 0.5rem; display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--ui-list-gap); }
 /* The fallbacks are for a part used on its own (UiViewMenu in an app's toolbar): there is no `.ui-toolbar` to set the gap. */
 .ui-toolbar__group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-list-gap, 0.5rem); padding: 0.25rem var(--ui-list-gap, 0.5rem) var(--ui-list-gap, 0.5rem);
   border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 8px; position: relative;
@@ -149,7 +152,24 @@
   padding: 0.25rem var(--ui-list-gap); border-inline-start: 3px solid currentColor; background: color-mix(in srgb, currentColor 6%, transparent); }
 .ui-toolbar__title { flex: 0 0 100%; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.85; }
 .ui-toolbar input:not([type="checkbox"], [type="radio"]), .ui-toolbar select, .ui-toolbar .ui-list__btn { min-height: var(--ui-list-control-h); box-sizing: border-box; }
-.ui-toolbar summary.ui-list__btn { display: inline-flex; align-items: center; gap: 0.375rem; }
+.ui-toolbar summary.ui-list__btn, .ui-views > summary.ui-list__btn { display: inline-flex; align-items: center; gap: 0.375rem; list-style: none; }
+.ui-views > summary.ui-list__btn { min-height: var(--ui-list-control-h); box-sizing: border-box; }
+/* One weight rule: a border means a field to fill in. Buttons are quiet (a soft fill, no border), a button that opens a
+   menu adds a chevron, the pressed one keeps a clear edge, and only a menu's main action takes the accent. The border
+   stays transparent, so forced colours still draw it. */
+.ui-toolbar .ui-list__btn:not(select, .ui-list__btn--primary), .ui-views .ui-list__btn:not(.ui-list__btn--primary) {
+  border-color: transparent; background: color-mix(in srgb, currentColor 8%, transparent); }
+.ui-toolbar .ui-list__btn:not(select, .ui-list__btn--primary, :disabled):hover, .ui-views .ui-list__btn:not(.ui-list__btn--primary, :disabled):hover {
+  background: color-mix(in srgb, currentColor 14%, transparent); }
+.ui-toolbar .ui-list__btn[aria-pressed="true"]:not(select, .ui-list__btn--primary) { border-color: color-mix(in srgb, currentColor 60%, transparent); background: color-mix(in srgb, currentColor 15%, transparent); }
+@media (forced-colors: active) {
+  .ui-toolbar .ui-list__btn[aria-pressed="true"]:not(select, .ui-list__btn--primary) { background: SelectedItem; }
+}
+.ui-toolbar summary.ui-list__btn::after, .ui-views > summary.ui-list__btn::after { content: ""; flex: none; width: 0.375rem; height: 0.375rem; margin: -0.25rem 0.125rem 0 0.25rem;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.ui-toolbar details[open] > summary.ui-list__btn::after, .ui-views[open] > summary.ui-list__btn::after { margin-block: 0.25rem 0; transform: rotate(-135deg); }
+.ui-list__btn--primary { border-color: var(--ui-primary, ButtonBorder); background: var(--ui-primary, ButtonFace); color: var(--ui-on-primary, ButtonText); }
+.ui-list__btn.ui-list__btn--primary:disabled { color: var(--ui-on-primary, ButtonText); }
 /* Apps often give `button` a margin globally (0,1,1); a bottom margin lifts plain buttons 4 px above the `<details>`
    menus in a centred group. Two classes (0,2,0) keep the group's one baseline, as in collapsible.css. */
 .ui-toolbar .ui-list__btn { margin: 0; }
@@ -195,6 +215,11 @@
 .ui-toolbar__menubody { position: absolute; inset-inline-end: 0; top: 100%; z-index: 5; width: max-content; max-width: min(28rem, 90vw);
   margin-block-start: 0.25rem; background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText)); border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--ui-control-radius, 0.5rem); }
 .ui-toolbar__menu:not([open]) > .ui-toolbar__menubody { display: none; }
+/* Inside the menu every control is a row: full width, the text at the start, 44 px tall, no fill until hover. */
+.ui-toolbar .ui-toolbar__menubody { --ui-list-control-h: 2.75rem; min-width: min(20rem, 90vw); box-sizing: border-box; }
+.ui-toolbar .ui-toolbar__menubody > .ui-list__btn, .ui-toolbar .ui-toolbar__menubody > .ui-views > summary.ui-list__btn { display: flex; width: 100%; justify-content: flex-start; text-align: start; }
+.ui-toolbar .ui-toolbar__menubody > .ui-list__btn:not(select, :hover), .ui-toolbar .ui-toolbar__menubody > .ui-views > summary.ui-list__btn:not(:hover) { background: none; }
+.ui-toolbar .ui-toolbar__menubody > .ui-views > summary.ui-list__btn::after { margin-inline-start: auto; }
 @media (max-width: 819.98px) {
   .ui-toolbar__menubody { position: static; width: auto; max-width: none; }
 }
@@ -289,22 +314,64 @@
 .ui-list__notice[data-kind="failed"] { border-color: var(--ui-list-danger, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); }
 .ui-list__notice .ui-list__btn { min-height: 44px; }
 .ui-list__failures { flex: 1 1 100%; margin: 0; padding-inline-start: 1.25rem; }
-/* A saved filter (UiSavedViewsMenu): a filter icon and its own tone, the brand's primary-text role by default. */
-.ui-views__filter { display: inline-flex; align-items: center; gap: 0.25rem;
-  color: var(--ui-list-saved-filter-tone, var(--color-primary-text, LinkText)); border-color: currentColor; border-style: dashed; }
-.ui-views__icon { width: 1.125em; height: 1.125em; flex: none; fill: currentColor; }
-.ui-views__list small { font-size: 0.875em; margin-inline: 0.375rem; }
-/* The menu's blocks share the left edge of its button; one view is one row: the name takes the free space, the star,
-   pin and remove buttons end it at one height. The same in the standalone menu, the compact one and on a phone. */
-.ui-views > div { padding-inline: 0; gap: 0.5rem; }
+/* UiSavedViewsMenu: a floating panel of plain rows. Every row has the same columns: a narrow one for the mark (the
+   current view's check, a saved filter's icon, the plus), the name, then star, pin and remove, one 44 px column each,
+   so they line up over all rows and groups. Inside the compact "View" menu and on a phone it opens in place. */
+.ui-views > div { --ui-list-control-h: 2.75rem; position: absolute; inset-inline-start: 0; top: 100%; z-index: 5; box-sizing: border-box; width: max-content; min-width: min(20rem, 90vw); max-width: min(26rem, 90vw);
+  max-height: 70vh; overflow: auto; margin-block-start: 0.25rem; gap: 0.25rem; background: var(--ui-surface, Canvas); color: var(--ui-ink, var(--ui-on-surface, CanvasText));
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent); border-radius: var(--ui-control-radius, 0.5rem); }
+.ui-views:not([open]) > div { display: none; }
+.ui-views[data-align="end"] > div { inset-inline: auto 0; }
+.ui-toolbar__menubody > .ui-views > div { position: static; width: auto; min-width: 0; max-width: none; max-height: none; overflow: visible; margin: 0; padding: 0 0 0.25rem; border: 0; background: none; }
+@media (max-width: 599.98px) {
+  .ui-views > div { position: static; width: auto; min-width: 0; max-width: none; max-height: none; }
+}
 /* An empty marker, not `list-style: none`, which makes Safari drop the list from what a screen reader hears. */
-.ui-views__list { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style-type: ""; }
-.ui-views__list > li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
-.ui-views__list > li > .ui-list__btn { min-width: 44px; min-height: 44px; }
-.ui-views__list > li > [data-view-apply] { flex: 1 1 8rem; justify-content: flex-start; text-align: start; }
-.ui-views form { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; }
-.ui-views form > input { flex: 1 1 100%; min-width: 0; }
-.ui-views form > .ui-list__btn { flex: 1 1 auto; }
+.ui-views__list { display: grid; gap: 0.125rem; margin: 0; padding: 0; list-style-type: ""; }
+.ui-views__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-radius: var(--ui-control-radius, 0.5rem); }
+.ui-views__row:is(:hover, :focus-within) { background: color-mix(in srgb, currentColor 6%, transparent); }
+.ui-views .ui-list__btn { min-height: var(--ui-list-control-h); margin: 0; box-sizing: border-box; }
+.ui-views .ui-views__item.ui-list__btn { position: relative; display: flex; align-items: center; width: 100%; padding-inline: 2.25rem 0.5rem; background: none; text-align: start; overflow-wrap: anywhere; }
+.ui-views__foot > .ui-views__item.ui-list__btn:hover { background: color-mix(in srgb, currentColor 6%, transparent); }
+.ui-views__item > svg { position: absolute; inset-inline-start: 0.625rem; }
+/* The current view: a check in the mark column and a heavier name, so the state is not colour alone. */
+.ui-views__item[aria-current="true"] { font-weight: 600; }
+.ui-views__item[aria-current="true"]::before { content: ""; position: absolute; inset-inline-start: 0.875rem; width: 0.375rem; height: 0.75rem; margin-block-start: -0.25rem;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+/* A saved filter: a filter icon in its own tone, the brand's primary-text role by default. */
+.ui-views__icon { width: 1.125rem; height: 1.125rem; fill: currentColor; color: var(--ui-list-saved-filter-tone, var(--color-primary-text, LinkText)); }
+.ui-views__glyph { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ui-views__actions { display: grid; grid-template-columns: repeat(2, 2.75rem); }
+.ui-views__actions[data-pins] { grid-template-columns: repeat(3, 2.75rem); }
+.ui-views .ui-views__action.ui-list__btn { display: grid; place-items: center; padding: 0; border-color: transparent; background: none; }
+.ui-views__row .ui-views__item.ui-list__btn:hover { background: none; }
+.ui-views .ui-views__action.ui-list__btn[aria-pressed="true"] { border-color: transparent; background: none; }
+.ui-views .ui-views__action.ui-list__btn:not(:disabled):hover, .ui-views__actions .ui-pin-toggle:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-views__actions .ui-pin-toggle { border-radius: var(--ui-control-radius, 0.5rem); }
+.ui-views .ui-views__remove.ui-list__btn { grid-column: -2; }
+.ui-views .ui-views__remove.ui-list__btn:is(:hover, :focus-visible) { color: var(--ui-list-danger, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); }
+/* With a mouse a resting row shows only what is set (the default's star, a pin); touch screens always show all. */
+@media (hover: hover) {
+  .ui-views__row:not(:hover, :focus-within) .ui-views__actions button:not([aria-pressed="true"]) { opacity: 0; }
+}
+@media (forced-colors: active) {
+  .ui-views .ui-views__action.ui-list__btn[aria-pressed="true"] { background: SelectedItem; }
+}
+.ui-views__tokens { grid-column: 1 / -1; padding: 0 0.5rem 0.375rem 2.25rem; font-size: 0.875rem; }
+.ui-views__owner { margin: 0.25rem 0 0; padding: 0.5rem 0.5rem 0 2.25rem; border-block-start: 1px solid color-mix(in srgb, currentColor 15%, transparent); font-size: 0.875rem; opacity: 0.85; }
+.ui-views > div > .ui-views__owner:first-child { margin: 0; border: 0; }
+.ui-views__none { margin: 0; padding: 0.5rem 0.5rem 0.5rem 2.25rem; opacity: 0.85; }
+.ui-views__ask { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem; }
+.ui-views__ask > span { flex: 1 1 100%; overflow-wrap: anywhere; }
+.ui-views__foot { display: grid; gap: 0.125rem; margin-block-start: 0.25rem; padding-block-start: 0.25rem; border-block-start: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
+.ui-views form { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; margin: 0; padding: 0.25rem 0 0.5rem; }
+.ui-views form > input { flex: 1 1 100%; min-width: 0; min-height: var(--ui-list-control-h); box-sizing: border-box; padding: 0.25rem 0.5rem; font: inherit; color: inherit;
+  background: transparent; border: 1px solid color-mix(in srgb, currentColor 60%, transparent); border-radius: 4px; }
+.ui-views form > label { display: flex; flex: 1 1 100%; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding-inline: 0.5rem; cursor: pointer; }
+.ui-views form > label:has(:disabled) { opacity: 0.6; cursor: default; }
+.ui-views form > label > input { flex: none; width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--ui-primary, auto); }
+.ui-views form > p { flex: 1 1 100%; margin: 0; color: var(--ui-list-danger, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); }
+.ui-views form > .ui-list__btn--primary { flex: 1 1 auto; }
 /* "Manage views" (UiManageViewsDialog): a name, then its actions on their own line, wrapping on a narrow screen. */
 .ui-manage-views__list { margin: 0; padding: 0; list-style: none; }
 .ui-manage-views__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; padding-block: 0.5rem;

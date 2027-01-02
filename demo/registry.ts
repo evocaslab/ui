@@ -304,7 +304,7 @@ const entries: readonly DemoPage[] = [
     examples: ["ListViewsExample.vue"],
     keyboard: [
       "Saved views: ArrowDown/ArrowUp move between the views and saved filters, Enter applies one, Delete asks to remove it (Remove or Cancel).",
-      "Saved views: Enter in the name field saves the current view; the Save current filters button saves only the search and filters (applying one keeps the sort and layout).",
+      "Saved views: Save current view opens the name field and Enter in it saves; with Only search and filters checked it saves a saved filter (applying one keeps the sort and layout). Escape closes the field first, then the menu.",
       "Manage views (a button under Saved views): every action is a button, reordering included (Move up, Move down); Enter saves a new name, Escape cancels it and a second Escape closes the dialog; Remove acts at once and focuses Undo.",
       "A date-range filter is a select of relative ranges plus a custom From/To pair of date inputs.",
       "Tab to the list, then j/k move the focus from row to row, x selects, Enter opens, Shift+click on a checkbox selects a range, Ctrl/Cmd+A selects the page (not while typing in a field; off with `shortcuts: false`).",
@@ -318,7 +318,7 @@ const entries: readonly DemoPage[] = [
       "The page checkbox is indeterminate for a partial selection; the selection count is a polite live region.",
       "Icon-only controls (remove filter chip, remove view) carry an aria-label and title naming the target.",
       "Manage views announces moves, renames, copies and removals politely; another user's shared view says who shared it and offers no rename, remove or sharing.",
-      "A saved filter shows a filter icon (aria-hidden) in its own tone (--ui-list-saved-filter-tone) and a dashed border, and is named \"Saved filter: <name>\" (list text savedFilter), so it never reads as a filter button.",
+      "A saved filter shows a filter icon (aria-hidden) in its own tone (--ui-list-saved-filter-tone) and is named \"Saved filter: <name>\" (list text savedFilter), so it never reads as a filter button.",
       "Rows are out of the Tab order (tabindex -1) and take the real focus on j/k, with the shared focus ring; no grid role, the cells hold plain controls.",
       "The shortcut list is a dialog labelled by its title; More carries aria-expanded. On a phone a table list shows as cards unless `phoneCards: false`.",
     ],
@@ -535,6 +535,17 @@ const entries: readonly DemoPage[] = [
       "usePageTitle sets document.title (parts joined by the separator, empty ones left out, \"(2) \" in front for a count); currentPageTitle().announce is empty while loading, so pass it to RouteAnnouncer.",
       "The help choice is kept in versioned localStorage (ui.pagehelp.v1.<helpKey>) behind try/catch: blocked storage just means it opens each time.",
     ],
+  },
+  {
+    slug: "dashboard",
+    group: "Dashboards",
+    title: "UiDashboard",
+    summary:
+      "A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note.",
+    exports: ["UiDashboard"],
+    examples: ["DashboardExample.vue"],
+    keyboard: ["The dashboard adds no keys: Tab goes through the widgets' controls in the order shown."],
+    a11y: ["The widgets are a list with the dashboard's label; the note about unknown widgets is a status region."],
   },
   {
     slug: "page-templates",
@@ -1553,7 +1564,7 @@ const entries: readonly DemoPage[] = [
     group: "Dashboards",
     title: "UiStatCard, UiSummaryChips, UiBusyOverlay",
     summary: "A figure with its label, counts that also filter, and a cover for a region that is working.",
-    exports: ["UiStatCard", "UiSummaryChips", "UiBusyOverlay"],
+    exports: ["UiStatCard", "UiSummaryChips", "UiBusyOverlay", "UiSparkline"],
     examples: ["DashboardPartsExample.vue", "StatStatesExample.vue"],
     states: ["stat-loading", "stat-error"],
     keyboard: [

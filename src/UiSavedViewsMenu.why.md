@@ -21,6 +21,12 @@ requirements:
   - id: R5
     text: Opens Manage views; another user's shared view names its owner and cannot be removed or saved over.
     test: tests/manageViewsDialog.test.ts
+  - id: R6
+    text: Opens as a list, not a form; the current view is marked, and at most one main button shows, with the name field.
+    test: tests/savedViewsMenu.test.ts
+  - id: R7
+    text: Names and row actions line up in columns over all rows, in light and dark, on a phone and a desktop.
+    test: e2e/saved-views-menu.spec.ts
 a11y:
   pattern: Native details disclosure with a list of buttons and an inline remove confirmation
   keyboard: Arrow keys between entries, Enter applies, Delete asks to remove
@@ -28,7 +34,9 @@ consumers:
   - UiListToolbar
   - UiManageViewsDialog
 static_twin: none
-alternatives_rejected: []
+alternatives_rejected:
+  - option: The owner's name as quiet text in every shared row
+    reason: It repeats per row and competes with the names; one group heading per owner says it once.
 sources:
   - docs/decisions/0002-list-engine-v2.md
 ---

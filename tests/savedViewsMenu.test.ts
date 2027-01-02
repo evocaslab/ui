@@ -44,12 +44,60 @@ afterEach(cleanup);
 describe("UiSavedViewsMenu", () => {
   it("saves the current query and applies a view", async () => {
     const { wrapper, list } = await setup(Menu, "/?f.status=open");
+    await wrapper.find("[data-save-open]").trigger("click");
     await wrapper.find("form input").setValue("Open");
     await wrapper.find("form").trigger("submit");
     list.setFilter("status", []);
     await wrapper.find("[data-view-apply]").trigger("click");
     await flushPromises();
     expect(list.query.filters.status).toEqual(["open"]);
+  });
+
+  it("opens as a list: the name field comes on request, takes the focus, and saving returns it to the button", async () => {
+    const { wrapper } = await setup(Menu);
+    wrapper.get<HTMLDetailsElement>("details").element.open = true;
+    expect(wrapper.find("form").exists()).toBe(false);
+    expect(wrapper.find(".ui-list__btn--primary").exists()).toBe(false);
+    await wrapper.get("[data-save-open]").trigger("click");
+    await flushPromises();
+    expect(document.activeElement).toBe(wrapper.get("[data-view-name]").element);
+    expect(wrapper.findAll(".ui-list__btn--primary")).toHaveLength(1);
+    const results = await axe.run(wrapper.element, axeOptions);
+    expect(results.violations).toEqual([]);
+    await wrapper.get("[data-view-name]").setValue("One");
+    await wrapper.get("form").trigger("submit");
+    await flushPromises();
+    expect(wrapper.find("form").exists()).toBe(false);
+    expect(document.activeElement).toBe(wrapper.get("[data-save-open]").element);
+  });
+
+  it("Escape closes the name field first, then the menu", async () => {
+    const { wrapper } = await setup(Menu);
+    const menu = wrapper.get<HTMLDetailsElement>("details");
+    menu.element.open = true;
+    await wrapper.get("[data-save-open]").trigger("click");
+    await flushPromises();
+    await wrapper.get("[data-view-name]").trigger("keydown", { key: "Escape" });
+    await flushPromises();
+    expect(wrapper.find("form").exists()).toBe(false);
+    expect(menu.element.open).toBe(true);
+    expect(document.activeElement).toBe(wrapper.get("[data-save-open]").element);
+    await wrapper.get("[data-save-open]").trigger("keydown", { key: "Escape" });
+    expect(menu.element.open).toBe(false);
+    expect(document.activeElement).toBe(wrapper.get("summary").element);
+  });
+
+  it("marks the current view, and no other, with aria-current", async () => {
+    const { wrapper, list } = await setup(Menu);
+    list.views.save("One", list.query);
+    list.views.save("Two", list.query);
+    list.views.saveFilters("Only filters", list.query);
+    list.applyView("Two");
+    await flushPromises();
+    expect(wrapper.findAll("[aria-current]").map((entry) => entry.text())).toEqual(["Two"]);
+    list.applyView("Only filters");
+    await flushPromises();
+    expect(wrapper.find("[data-saved-filter]").attributes("aria-current")).toBeUndefined();
   });
 
   it("moves between views with the arrow keys and applies with Enter's native click", async () => {

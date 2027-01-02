@@ -1,0 +1,5 @@
+.ui-sparkline { display: block; position: relative; }
+.ui-sparkline__picture { display: block; width: 100%; height: var(--ui-sparkline-height, 2rem); fill: none; stroke: currentColor; }
+.ui-sparkline__line { stroke-width: 1.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ui-sparkline__dot { stroke-width: 5px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ui-sparkline__data { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

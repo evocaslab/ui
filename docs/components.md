@@ -5721,7 +5721,7 @@ Slots: ``view-${view}``, ``cell-${column.key}``, `cell`, `actions`, `expand`, `c
 
 ### UiSavedViewsMenu
 
-The saved views of a list in one disclosure: apply one, save the current search, sort and filters under a name ("Save current view") or only the search and filters as a saved filter ("Save current filters"; applying it keeps the sort and layout), remove one after a confirmation. A saved filter shows a filter icon in its own tone (`--ui-list-saved-filter-tone`) and is named "Saved filter: <name>". Arrow keys move between the entries, Enter applies, Delete asks to remove. With `pins` (from `usePins`), each view gets a pin button and the form a "Save view and pin" button: the pin is `view:<list id>/<name>`, so it keeps the view's name, never its filters. "Manage views" opens `UiManageViewsDialog` (rename, reorder, duplicate, share with `shareTargets`, remove with Undo). Another user's view (`SavedView.owner`) says who shared it and cannot be removed or saved over. `UiListToolbar` includes it; it also stands alone for a custom toolbar.
+The saved views of a list in one menu: one plain row per view, its name applies it, a check marks the current one (`aria-current`), and the star (default view), pin and remove buttons end the row; they show on hover and focus, and always on a touch screen. Views other people share stand under "Shared by <owner>" and cannot be removed or saved over. "Save current view" opens the name field; its choices save only the search and filters as a saved filter (applying it keeps the sort and layout) or, with `pins` (from `usePins`), pin the new view too: the pin is `view:<list id>/<name>`, so it keeps the view's name, never its filters. A saved filter shows a filter icon in its own tone (`--ui-list-saved-filter-tone`) and is named "Saved filter: <name>". Arrow keys move between the entries, Enter applies, Delete asks to remove, Escape closes the name field first, then the menu. "Manage views" opens `UiManageViewsDialog` (rename, reorder, duplicate, share with `shareTargets`, remove with Undo). `UiListToolbar` includes it; it also stands alone for a custom toolbar, where it is as tall as the fields beside it (`--ui-list-control-h`).
 
 Usage: `<UiSavedViewsMenu>` (demo page: [UiListToolbar, UiListView](examples.md#uilisttoolbar-uilistview)).
 
@@ -5739,8 +5739,14 @@ Requirements (each proved by a test):
 - R3: A saved filter stores only the search and filters, and applying it keeps the sort and the layout. (`tests/savedFilters.test.ts`)
 - R4: With pins, a view is pinned and unpinned by its name, never by its filters. (`tests/viewPins.test.ts`)
 - R5: Opens Manage views; another user's shared view names its owner and cannot be removed or saved over. (`tests/manageViewsDialog.test.ts`)
+- R6: Opens as a list, not a form; the current view is marked, and at most one main button shows, with the name field. (`tests/savedViewsMenu.test.ts`)
+- R7: Names and row actions line up in columns over all rows, in light and dark, on a phone and a desktop. (`e2e/saved-views-menu.spec.ts`)
 
 Accessibility: Native details disclosure with a list of buttons and an inline remove confirmation; keyboard: Arrow keys between entries, Enter applies, Delete asks to remove.
+
+Rejected alternatives:
+
+- The owner's name as quiet text in every shared row: It repeats per row and competes with the names; one group heading per owner says it once.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -5790,7 +5796,7 @@ Events: `update:modelValue`
 Keyboard:
 
 - Saved views: ArrowDown/ArrowUp move between the views and saved filters, Enter applies one, Delete asks to remove it (Remove or Cancel).
-- Saved views: Enter in the name field saves the current view; the Save current filters button saves only the search and filters (applying one keeps the sort and layout).
+- Saved views: Save current view opens the name field and Enter in it saves; with Only search and filters checked it saves a saved filter (applying one keeps the sort and layout). Escape closes the field first, then the menu.
 - Manage views (a button under Saved views): every action is a button, reordering included (Move up, Move down); Enter saves a new name, Escape cancels it and a second Escape closes the dialog; Remove acts at once and focuses Undo.
 - A date-range filter is a select of relative ranges plus a custom From/To pair of date inputs.
 - Tab to the list, then j/k move the focus from row to row, x selects, Enter opens, Shift+click on a checkbox selects a range, Ctrl/Cmd+A selects the page (not while typing in a field; off with `shortcuts: false`).
@@ -5805,7 +5811,7 @@ Accessibility:
 - The page checkbox is indeterminate for a partial selection; the selection count is a polite live region.
 - Icon-only controls (remove filter chip, remove view) carry an aria-label and title naming the target.
 - Manage views announces moves, renames, copies and removals politely; another user's shared view says who shared it and offers no rename, remove or sharing.
-- A saved filter shows a filter icon (aria-hidden) in its own tone (--ui-list-saved-filter-tone) and a dashed border, and is named "Saved filter: <name>" (list text savedFilter), so it never reads as a filter button.
+- A saved filter shows a filter icon (aria-hidden) in its own tone (--ui-list-saved-filter-tone) and is named "Saved filter: <name>" (list text savedFilter), so it never reads as a filter button.
 - Rows are out of the Tab order (tabindex -1) and take the real focus on j/k, with the shared focus ring; no grid role, the cells hold plain controls.
 - The shortcut list is a dialog labelled by its title; More carries aria-expanded. On a phone a table list shows as cards unless `phoneCards: false`.
 
@@ -6430,13 +6436,57 @@ Accessibility:
 - Loading, empty, no results and error come from UiListState (status and alert roles, Try again on an error); the count line under the rows is a polite status.
 - Texts (auditLabel, auditTime, auditActor, auditAction, auditEntity, auditEntityType, auditDetails, auditNoDetails, auditEmpty, auditLoadMore, auditLoadingMore, auditShown, auditEnd) come from uiShellConfigKey; Ukrainian: Журнал дій, Час, Хто, Дія, Об'єкт, Тип об'єкта, Подробиці, Подробиць немає., Ще нічого не записано., Завантажити старіші записи, Завантаження старіших записів, Показано записів: {n}, Показано записів: {n}, старіших немає.
 
+## UiDashboard
+
+A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note.
+
+### UiDashboard
+
+A dashboard drawn from data: the app gives the widgets it allows (`definition`) and one slot per widget id (slot prop `size`); `layout` is what a person saved, ids and sizes only, and without it the app's order is used. Rows are packed to the dashboard's own width, so no row has a hole and the order on screen is the Tab order. A saved widget the app does not know is left out with a note, never an error. It only draws: editing and saving are not part of it yet.
+
+Usage: `<UiDashboard>` (demo page: [UiDashboard](examples.md#uidashboard)).
+
+**Why**
+
+A dashboard people can arrange has to be drawn from data, not from markup, and must fill a wide screen without holes whatever order and sizes they choose. Apps would otherwise write that grid each time.
+
+Use it inside `UiPageDashboard` when the set of widgets is data. For a fixed handful of cards, put them in
+`UiPageDashboard` directly.
+
+Requirements (each proved by a test):
+
+- R1: Packs the widgets into rows that fill the grid at every width, in markup order, keeping figures and blocks apart. (`tests/dashboard.test.ts`)
+- R2: Draws a saved layout of ids and sizes, and leaves out an unknown widget with a note. (`tests/dashboard.test.ts`)
+- R3: Has no accessibility violations. (`tests/dashboard.test.ts`)
+
+Accessibility: A labelled list of widgets; the note is a status region; keyboard: The widgets' own controls in the order shown.
+
+Rejected alternatives:
+
+- CSS grid with grid-auto-flow: dense: it shows widgets out of their Tab order
+- free placement with x and y: it leaves holes and needs a drag to be usable
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `definition` | `DashboardDefinition` |  | yes |
+| `label` | `string` |  | yes |
+| `layout` | `DashboardLayout \| undefined` |  |  |
+
+Keyboard:
+
+- The dashboard adds no keys: Tab goes through the widgets' controls in the order shown.
+
+Accessibility:
+
+- The widgets are a list with the dashboard's label; the note about unknown widgets is a status region.
+
 ## UiStatCard, UiSummaryChips, UiBusyOverlay
 
 A figure with its label, counts that also filter, and a cover for a region that is working.
 
 ### UiStatCard
 
-One figure on a dashboard: a label, a big value and an optional note under it (a period, a change). By default it is a plain labelled group, so a screen reader hears "Open orders, 12, since Monday" in order. `attention` marks a figure that needs a look (a thicker, bold border; the state is also text for assistive technology), `loading` shows a placeholder for the value, `error` replaces it with the message. Slots: `icon` (beside the label), `caption` (replaces `note`; chips, a sparkline) and `default` (below the caption; chips) and `actions` (a footer row). `valueTestid` sets a `data-testid` on the value. Customize with `--ui-stat-radius`. `variant="header"`: the `icon` slot is a tonal avatar and the label a title row above the value. The accent comes from `--ui-stat-accent` (default: the text colour); `attention` switches it to `--ui-stat-attention-accent` (default `--ui-error`), and an `error` message uses `--ui-stat-error-accent`. In forced colours the avatar gets a border. Interactive: `href` makes the whole card a link (`<a>`); a `click` listener or `pressed` makes it a button (`<button type="button">`), and `pressed` adds `aria-pressed` for a card that filters a list (the active card gets an inset border and a tint, not only a colour). The name is read from the content: label, value, note. In these modes the `actions` slot is not rendered (a link or button inside another is invalid: put actions beside the card) and `caption` and `default` must hold plain text only, no links or buttons. There is no `to`: for a router link, pass the resolved URL as `href` and handle the click.
+One figure on a dashboard: a label, a big value and an optional note under it (a period, a change). By default it is a plain labelled group, so a screen reader hears "Open orders, 12, since Monday" in order. `attention` marks a figure that needs a look (a thicker, bold border; the state is also text for assistive technology), `loading` shows a placeholder for the value, `error` replaces it with the message. Slots: `icon` (beside the label), `caption` (replaces `note`; chips, `UiSparkline`) and `default` (below the caption; chips) and `actions` (a footer row). `valueTestid` sets a `data-testid` on the value. Customize with `--ui-stat-radius`. `variant="header"`: the `icon` slot is a tonal avatar and the label a title row above the value. The accent comes from `--ui-stat-accent` (default: the text colour); `attention` switches it to `--ui-stat-attention-accent` (default `--ui-error`), and an `error` message uses `--ui-stat-error-accent`. In forced colours the avatar gets a border. Interactive: `href` makes the whole card a link (`<a>`); a `click` listener or `pressed` makes it a button (`<button type="button">`), and `pressed` adds `aria-pressed` for a card that filters a list (the active card gets an inset border and a tint, not only a colour). The name is read from the content: label, value, note. In these modes the `actions` slot is not rendered (a link or button inside another is invalid: put actions beside the card) and `caption` and `default` must hold plain text only, no links or buttons. There is no `to`: for a router link, pass the resolved URL as `href` and handle the click.
 
 Usage: `<UiStatCard>` (demo page: [UiStatCard, UiSummaryChips, UiBusyOverlay](examples.md#uistatcard-uisummarychips-uibusyoverlay)).
 
@@ -6539,6 +6589,37 @@ Accessibility: Busy region with inert content and a status message; keyboard: Co
 | `label` | `string \| undefined` |  |  |
 
 Slots: `default`
+
+### UiSparkline
+
+A small trend line, for the `caption` slot of a plain `UiStatCard`. The picture is hidden from assistive technology; the same points are a visually hidden table named by `label`. A `null` value (a day without data) is a gap in the line and "no data" in the table, never 0. A point between two gaps is a dot, and the last value has one too. The line takes the text colour; set `--ui-sparkline-height` to change its height (default 2rem). Do not put it in an interactive card: a table is not allowed inside a link or button.
+
+Usage: `<UiSparkline>` (demo page: [UiStatCard, UiSummaryChips, UiBusyOverlay](examples.md#uistatcard-uisummarychips-uibusyoverlay)).
+
+**Why**
+
+A figure often needs its recent course beside it, and a hand-made line hides missing days by bridging them and gives a screen reader nothing.
+
+Use it under one figure on a dashboard. To read values by pointing or to compare series use `UiChart`.
+
+Requirements (each proved by a test):
+
+- R1: A null value breaks the line and reads "no data" in the table, never 0. (`tests/sparkline.test.ts`)
+- R2: The picture is hidden from assistive technology and the points are a table named by the label. (`tests/sparkline.test.ts`)
+- R3: Has no accessibility violations. (`tests/sparkline.test.ts`)
+
+Accessibility: A decorative SVG with a visually hidden data table; keyboard: Takes no focus.
+
+Rejected alternatives:
+
+- a UiChart in the card: its axes, legend, tooltip and buttons do not fit a figure
+- a trend prop on UiStatCard: a table inside a link or button card is invalid; the caption slot already fits
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `points` | `readonly { label: string; value: number \| null }[]` |  | yes |
+| `format` | `((value: number) => string) \| undefined` |  |  |
 
 Keyboard:
 

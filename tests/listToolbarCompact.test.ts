@@ -80,9 +80,11 @@ describe("compact list toolbar", () => {
     const views = menu.get<HTMLDetailsElement>("details.ui-views");
     menu.element.setAttribute("open", "");
     views.element.open = true;
-    const field = views.get<HTMLInputElement>("input");
-    field.element.focus();
-    await field.trigger("keydown", { key: "Escape" });
+    await views.get("[data-save-open]").trigger("click");
+    await views.get("[data-view-name]").trigger("keydown", { key: "Escape" });
+    expect(views.find("[data-view-name]").exists()).toBe(false);
+    expect(views.element.open).toBe(true);
+    await views.get("[data-save-open]").trigger("keydown", { key: "Escape" });
     expect(views.element.open).toBe(false);
     expect(menu.attributes("open")).toBeDefined();
     expect(document.activeElement).toBe(views.get("summary").element);
