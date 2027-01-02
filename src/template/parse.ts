@@ -94,8 +94,20 @@ function close(parser: Parser, reading: Reading, word: Token): void {
   done(reading);
 }
 
+/** A tag that cannot even be read still opens or ends its block: the other end must not be reported as well. */
+function readingOfTag(parser: Parser, piece: Statement): Reading {
+  try {
+    return readingOf(parser, piece);
+  } catch (error) {
+    const word = /^\s*(for|if|endfor|endif)\b/u.exec(piece.inner)?.[1];
+    if (word === "for" || word === "if") parser.open.push({ word, start: piece.start, body: [] });
+    else if (word !== undefined && parser.open.at(-1)?.word === word.slice(3)) parser.open.pop();
+    throw error;
+  }
+}
+
 function statement(parser: Parser, piece: Statement): void {
-  const reading = readingOf(parser, piece);
+  const reading = readingOfTag(parser, piece);
   const word = take(reading);
   switch (word.text) {
     case "for":

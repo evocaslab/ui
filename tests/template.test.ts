@@ -26,6 +26,7 @@ describe("mistakes", () => {
 
   it("reports each wrong tag, and no end for a block that has one", () => {
     expect(mistakes("{{ + }}\n{% if a + %}\n{% endif %}\n{{ - }}")).toMatchObject([{ line: 1 }, { line: 2 }, { line: 4 }]);
+    expect(mistakes("{% if a %}\n{% endif + %}")).toMatchObject([{ key: "unsupported", line: 2 }]);
   });
 
   it("gives the place of a value that cannot be used", () => {

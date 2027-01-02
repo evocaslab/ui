@@ -3289,7 +3289,7 @@ A template a person writes over the app's data: placeholders put in by click or 
 
 ### UiTemplateField
 
-A text area for a template a person writes: a list of the app's placeholders that puts one at the cursor (by click or keyboard, with a search), a live preview and the mistakes in words, each moving the cursor to its place. The field knows no engine: the app gives `result` (what `check` of `@evocaslab/ui/template` says) and `preview` (its own rendering). While the template has a mistake, or `preview` is `undefined`, the last good preview stays, marked as old. A placeholder goes in as `{{ name }}`; pass `insertion` (`insertionFor` of the same entry) so that the field of a list's item (`items[].name`) brings its loop with it. Undo keeps working after an insert. Words are English; `text` overrides them (`TEMPLATE_FIELD_TEXT_UK` is ready). The `actions` slot is for ready templates and layout buttons; `after` goes under the preview.
+A text area for a template a person writes: a list of the app's placeholders that puts one at the cursor (by click or keyboard, with a search), a live preview and the mistakes in words, each moving the cursor to its place. The field knows no engine: the app gives `result` (what `check` of `@evocaslab/ui/template` says) and `preview` (its own rendering). While the template has a mistake, or `preview` is `undefined`, the last good preview stays, marked as old. A placeholder goes in as `{{ name }}`; pass `insertion` (`insertionFor` of the same entry) so that the field of a list's item (`items[].name`) brings its loop with it. Undo keeps working after an insert. Words are English; `text` overrides them (`TEMPLATE_FIELD_TEXT_UK` is ready). The `actions` slot is for ready templates and layout buttons; `after` goes under the preview. Other attributes (`name`, `required`, `disabled`, `readonly`, …) go to the text area; a disabled or read-only field inserts nothing. `error`, `errors`, `invalid`, `rules` and `validateOn` work as on `UiTextField`; a template with a mistake also holds back a `UiPageForm`. `validate()` and `resetValidation()` are exposed.
 
 Usage: `<UiTemplateField>` (demo page: [UiTemplateField](examples.md#uitemplatefield)).
 
@@ -3305,6 +3305,7 @@ Requirements (each proved by a test):
 - R1: A placeholder goes in at the cursor by mouse and by keyboard, and the field of a list's item can bring its loop (`tests/templateField.test.ts`)
 - R2: The preview follows the template, and with a mistake the last good one stays, marked as old (`tests/templateField.test.ts`)
 - R3: An unknown placeholder and every mistake are said in words with their line, and move the cursor there (`tests/templateField.test.ts`)
+- R4: It takes the props every field takes, and its attributes go to the text area (`tests/fieldContract.test.ts`)
 
 Accessibility: A labelled text area, a named group of insert buttons with a search, and a list of mistakes it is described by; keyboard: Tab reaches the text area, the mistakes, the search and each placeholder; Enter or Space inserts; Enter in the search inserts the first match.
 
@@ -3316,10 +3317,15 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
+| `hint` | `any` |  |  |
+| `error` | `any` |  |  |
+| `errors` | `any` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `any` |  |  |
+| `validate-on` | `any` |  |  |
 | `fields` | `readonly TemplateFieldInfo[]` |  | yes |
 | `result` | `TemplateCheck \| undefined` |  |  |
 | `preview` | `string \| undefined` |  |  |
-| `hint` | `string \| undefined` |  |  |
 | `insertion` | `((template: string, at: number, name: string) => string) \| undefined` |  |  |
 | `text` | `Partial<TemplateFieldText> \| undefined` |  |  |
 | `rows` | `number` | `8` |  |
