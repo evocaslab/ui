@@ -11,7 +11,8 @@ const definition: DashboardDefinition = {
     { id: "notes", title: "Notes", kind: "block", sizes: ["m", "l", "full"], size: "full" },
   ],
 };
-// What a person saved: another order, and a widget this version of the app no longer has.
+// A fixed layout (the editable dashboard is DashboardEditExample). What a person saved: another order, and a widget
+// this version of the app no longer has.
 const saved: DashboardLayout = {
   v: 1,
   items: [

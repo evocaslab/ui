@@ -18,37 +18,12 @@ import {
   useToasts,
 } from "@evocaslab/ui";
 
-interface Order {
-  id: string;
-  title: string;
-  customer: string;
-  status: string;
-}
-
-const goods = ["Garden chairs", "Desk lamps", "Tea crates", "Bike racks", "Wall shelves", "Rain barrels"];
-const customers = ["Alex Example", "Sam Sample", "Kim Placeholder", "Robin Test"];
-const statuses = ["new", "packing", "sent"];
-const orders: Order[] = Array.from({ length: 24 }, (_, at) => ({
-  id: String(1001 + at),
-  title: `${goods[at % goods.length] ?? ""}, order ${String(1001 + at)}`,
-  customer: customers[at % customers.length] ?? "",
-  status: statuses[at % statuses.length] ?? "",
-}));
+// The definition is shared: the dashboard widgets of `#/list-widget` show the top rows of this same list.
+import { orderList, orders } from "../data/orders";
 
 const say = (message: string) => useToasts().push({ kind: "info", message });
 const list = useClientList(
-  defineList<Order>({
-    id: "demo.full.list",
-    rowId: (order) => order.id,
-    pageSize: 8,
-    columns: [
-      { key: "title", label: "Order", sortable: true, pinned: true },
-      { key: "customer", label: "Customer", sortable: true },
-      { key: "status", label: "Status", sortable: true },
-    ],
-    filters: [{ key: "status", label: "Status", kind: "multi", options: statuses.map((value) => ({ value, label: value })) }],
-    rowActions: [{ key: "send", label: "Send", run: (order) => say(`${order.title} sent`) }],
-  }),
+  defineList({ ...orderList, rowActions: [{ key: "send", label: "Send", run: (order) => say(`${order.title} sent`) }] }),
   orders,
 );
 

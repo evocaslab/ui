@@ -157,6 +157,46 @@ export interface ShellText {
   sparklineNoData: string;
   /** The note of `UiDashboard` when a saved layout names a widget the app does not have. */
   dashboardUnknown: string;
+  dashboardEdit: string;
+  dashboardSave: string;
+  dashboardCancel: string;
+  dashboardReset: string;
+  dashboardMine: string;
+  dashboardEarlier: string;
+  dashboardLater: string;
+  dashboardEarlierOf: string;
+  dashboardLaterOf: string;
+  dashboardSizeOf: string;
+  dashboardSizeS: string;
+  dashboardSizeM: string;
+  dashboardSizeL: string;
+  dashboardSizeFull: string;
+  dashboardHide: string;
+  dashboardHideOf: string;
+  dashboardHidden: string;
+  dashboardAdd: string;
+  dashboardAddNew: string;
+  dashboardPosition: string;
+  dashboardSized: string;
+  dashboardWasHidden: string;
+  dashboardAdded: string;
+  dashboardNewer: string;
+  dashboardNotSaved: string;
+  /** The menu of saved dashboards; `{n}` is a dashboard's name. */
+  dashboardSaved: string;
+  dashboardSavedList: string;
+  dashboardStandard: string;
+  dashboardSharedBy: string;
+  dashboardIsDefault: string;
+  dashboardSetDefault: string;
+  dashboardDefaultMoved: string;
+  dashboardRemove: string;
+  dashboardConfirmRemove: string;
+  dashboardRemoveYes: string;
+  dashboardSaveAs: string;
+  dashboardName: string;
+  dashboardSubmit: string;
+  dashboardReadOnly: string;
   pagerPageN: string;
   loadingLabel: string;
   pagerNav: string;
@@ -602,6 +642,45 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   statAttention: "Needs attention",
   sparklineNoData: "no data",
   dashboardUnknown: "Some saved widgets are not available.",
+  dashboardEdit: "Edit dashboard",
+  dashboardSave: "Save",
+  dashboardCancel: "Cancel",
+  dashboardReset: "Reset to default",
+  dashboardMine: "My dashboard",
+  dashboardEarlier: "Earlier",
+  dashboardLater: "Later",
+  dashboardEarlierOf: "Move {name} earlier",
+  dashboardLaterOf: "Move {name} later",
+  dashboardSizeOf: "Size of {name}",
+  dashboardSizeS: "Small",
+  dashboardSizeM: "Medium",
+  dashboardSizeL: "Large",
+  dashboardSizeFull: "Full width",
+  dashboardHide: "Hide",
+  dashboardHideOf: "Hide {name}",
+  dashboardHidden: "Hidden widgets",
+  dashboardAdd: "Add {name}",
+  dashboardAddNew: "Add {name} (new)",
+  dashboardPosition: "{name}, position {n} of {count}",
+  dashboardSized: "{name}, {size}",
+  dashboardWasHidden: "{name} hidden",
+  dashboardAdded: "{name} added",
+  dashboardNewer: "This dashboard was saved by a newer version. It cannot be changed here.",
+  dashboardNotSaved: "The dashboard could not be saved or read.",
+  dashboardSaved: "Saved dashboards",
+  dashboardSavedList: "Open a saved dashboard",
+  dashboardStandard: "Standard dashboard",
+  dashboardSharedBy: "Shared by {owner}",
+  dashboardIsDefault: "Default dashboard",
+  dashboardSetDefault: "Set {n} as default",
+  dashboardDefaultMoved: "{from} was the default dashboard; {to} is now the default",
+  dashboardRemove: "Remove dashboard {n}",
+  dashboardConfirmRemove: "Remove dashboard {n}?",
+  dashboardRemoveYes: "Remove",
+  dashboardSaveAs: "Save as",
+  dashboardName: "Dashboard name",
+  dashboardSubmit: "Save dashboard",
+  dashboardReadOnly: "{n} is shared by {owner} and read-only. Save under another name.",
   pagerPageN: "Page {n}",
   loadingLabel: "Loading: {label}",
   pagerNav: "Pages",

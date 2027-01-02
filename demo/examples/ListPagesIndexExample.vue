@@ -23,6 +23,7 @@ const tasks: readonly Task[] = [
       { slug: "list-layouts", label: "Layout registry", note: "Table, cards and your own layouts." },
       { slug: "list-performance", label: "10 000 rows", note: "Virtual rows keep a large list smooth." },
       { slug: "list-dashboard", label: "UiListDashboard", note: "Widgets over the same filters." },
+      { slug: "list-widget", label: "UiListWidget", note: "The top rows of a list on a dashboard." },
       { slug: "list-helpers", label: "Table parts", note: "Parts for a table the page manages itself." },
     ],
   },
