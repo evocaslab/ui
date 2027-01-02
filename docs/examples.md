@@ -13,6 +13,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiCollapsibleGroup](#uicollapsiblegroup) | Sections as one list: one frame, a line between the rows, any number open. | `UiCollapsibleGroup` |
 | [useDisclosure](#usedisclosure) | The state and ARIA wiring alone, for a custom shell such as a table row that expands. | `useDisclosure` |
 | [UiSlideDeck](#uislidedeck) | Slides one at a time with dots, keys and swipe gestures (drag, flick, tap zones, long press, sideways wheel), as an accessible carousel. | `UiSlideDeck` |
+| [Text and gap rules (look.css)](#text-and-gap-rules-lookcss) | One set of text sizes and gaps for every app, as a stylesheet imported once (`@evocaslab/ui/look.css`): page title, section, group, text and small, and the gaps 4, 8, 12 and 24 px with the classes ui-titled, ui-fields and ui-sections. Headings get their size by level and, like paragraphs, no margin of their own; nothing is smaller than 0.875rem. The lint rule `no-dropped-text-class` of `@evocaslab/ui/lint` fails on the Vuetify 3 text classes that Vuetify 4 no longer has. |  |
 | [UiNav, UiNavDrawer](#uinav-uinavdrawer) | The app menu from a definition: groups and items with icons, one level of children, badges that roll up onto a closed parent or group, permissions, an icon rail and a phone drawer. An entry is current for its whole subtree and any query string. | `UiNav`, `UiNavDrawer`, `defineNav`, `visibleNav`, `activeNavId` |
 | [UiAppShell, UiNavFooter](#uiappshell-uinavfooter) | One frame for the menu and the top bar: a left rail with the brand, the entries and a quiet foot (version, About, collapse), a top bar with title, page actions, search, status and the account menu, and an off-canvas drawer on narrow screens. | `UiAppShell`, `UiNavFooter` |
 | [UiTabBar](#uitabbar) | The bottom tab bar of a phone app: links with the current one marked, an optional raised centre action with its own name, 44 px targets and safe-area padding. UiAppShell shows it in its tabbar slot below its breakpoint. | `UiTabBar` |
@@ -372,6 +373,63 @@ const pressed = ref(false);
   </UiSlideDeck>
   <p>Slide in view: {{ index + 1 }}. <span v-if="pressed">Long press seen.</span></p>
 </template>
+```
+
+## Text and gap rules (look.css)
+
+One set of text sizes and gaps for every app, as a stylesheet imported once (`@evocaslab/ui/look.css`): page title, section, group, text and small, and the gaps 4, 8, 12 and 24 px with the classes ui-titled, ui-fields and ui-sections. Headings get their size by level and, like paragraphs, no margin of their own; nothing is smaller than 0.875rem. The lint rule `no-dropped-text-class` of `@evocaslab/ui/lint` fails on the Vuetify 3 text classes that Vuetify 4 no longer has.
+
+Keyboard:
+
+- Nothing to press: the rules are styles and take no focus.
+
+Accessibility:
+
+- Sizes are in rem, so they follow the reader's text size; the page title grows with the width between two fixed ends.
+- Heading levels stay the document's outline: a class changes only the look, never the level.
+- An empty status or alert line stays in the page, so that it is announced, and takes no space.
+
+`demo/examples/TextRulesExample.vue`
+
+```vue
+<script setup lang="ts">
+// An app imports the rules once, in main.ts: import "@evocaslab/ui/look.css";
+// The rules reach every heading and paragraph, so this page shows them in a frame of its own.
+import rules from "../../src/look.css?inline";
+
+const sample = `
+<main class="ui-sections">
+  <h1>Page title</h1>
+  <section class="ui-titled">
+    <h2>Section</h2>
+    <p>Text under the title, one step below it.</p>
+    <p class="ui-text-small">Small text: details, never smaller than this.</p>
+  </section>
+  <section class="ui-titled">
+    <h3>Group</h3>
+    <div class="ui-fields">
+      <p class="ui-text">Fields stand 12 px apart,</p>
+      <p role="status"></p>
+      <p class="ui-text">and an empty status line adds no gap.</p>
+    </div>
+  </section>
+</main>`;
+const page = `<!doctype html><html lang="en"><head><title>Text and gap rules</title><style>${rules}
+body { margin: 0; padding: 1rem; font-family: system-ui, sans-serif; color: #111; background: #fff; }</style></head><body>${sample}</body></html>`;
+</script>
+
+<template>
+  <iframe title="A page that follows the text and gap rules" :srcdoc="page" class="text-rules-frame" />
+</template>
+
+<style scoped>
+.text-rules-frame {
+  width: 100%;
+  height: 22rem;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: var(--ui-card-radius, 0.5rem);
+}
+</style>
 ```
 
 ## UiNav, UiNavDrawer

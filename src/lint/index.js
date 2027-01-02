@@ -473,6 +473,38 @@ const autofocus = {
   },
 };
 
+// ---- text classes Vuetify 4 dropped ----------------------------------------------------------------------------------
+
+/**
+ * Vuetify 4 has none of these and says nothing: the text falls back to the browser's size. A class after a `.` is a
+ * selector, which is not a use of the class.
+ */
+const DROPPED_TEXT = /(?<![\w.-])text-(?:(?:sm|md|lg|xl|xxl)-)?(?:h[1-6]|subtitle-[12]|body-[12]|caption|button|overline)(?![\w-])/gu;
+
+const noDroppedTextClass = {
+  meta: {
+    type: "problem",
+    docs: { description: "a text class must exist in the app's Vuetify" },
+    schema: [],
+    messages: {
+      dropped:
+        "`{{ name }}` is not in Vuetify 4, so the text falls back to the browser's size: use `ui-text-title`, `ui-text-section`, `ui-text-group`, `ui-text` or `ui-text-small` from `@evocaslab/ui/look.css`.",
+    },
+  },
+  create(context) {
+    const { sourceCode } = context;
+    return {
+      Program() {
+        for (const match of sourceCode.text.matchAll(DROPPED_TEXT)) {
+          if (excused(sourceCode, match.index)) continue;
+          const loc = { start: sourceCode.getLocFromIndex(match.index), end: sourceCode.getLocFromIndex(match.index + match[0].length) };
+          context.report({ loc, messageId: "dropped", data: { name: match[0] } });
+        }
+      },
+    };
+  },
+};
+
 // ---- the plugin ------------------------------------------------------------------------------------------------------
 
 const rules = {
@@ -547,6 +579,7 @@ const rules = {
     messages: { override: "`!important` on a `.ui-` class breaks at the next update: set its variable or ask the kit for a prop." },
     check: checkOverride,
   }),
+  "no-dropped-text-class": noDroppedTextClass,
   "no-own-control": ownControl,
   "no-autofocus": autofocus,
 };
@@ -567,7 +600,9 @@ export const plugin = { meta: { name: "@evocaslab/ui/lint" }, rules };
  * The flat config of the look rules. Give it the app's Vue parser (`vue-eslint-parser`) and the text
  * of the app's token stylesheet, whose names the colour findings and the spacing repairs use.
  */
-export function lookConfig({ vueParser, tokens = "", spacingImported = false, ignores = [] }) {
+export function lookConfig({ vueParser, tokens = "", spacingImported = false, ignores = [], vuetify = 4 }) {
+  // Vuetify 3 has these classes, so an app on it keeps them.
+  const dropped = vuetify === 3 ? {} : { "ui-look/no-dropped-text-class": "error" };
   const on = {
     "ui-look/no-raw-colour": ["error", { colours: coloursFrom(tokens) }],
     "ui-look/spacing-scale": ["error", { imported: spacingImported, steps: stepsFrom(tokens) }],
@@ -582,7 +617,9 @@ export function lookConfig({ vueParser, tokens = "", spacingImported = false, ig
   const shared = { plugins: { "ui-look": plugin }, linterOptions: { reportUnusedDisableDirectives: "off" } };
   return [
     { ignores: ["**/dist/**", "**/generated/**", ...ignores] },
-    { ...shared, files: ["**/*.vue"], languageOptions: { parser: vueParser, parserOptions: { parser: false } }, rules: { ...on, "ui-look/no-own-control": "error", "ui-look/no-autofocus": "error" } },
+    { ...shared, files: ["**/*.vue"], languageOptions: { parser: vueParser, parserOptions: { parser: false } }, rules: { ...on, ...dropped, "ui-look/no-own-control": "error", "ui-look/no-autofocus": "error" } },
     { ...shared, files: ["**/*.css", "**/*.scss"], languageOptions: { parser: cssParser }, rules: on },
+    // Class names also sit in scripts (Vuetify defaults, column lists): the text is read as it is, never parsed.
+    ...(vuetify === 3 ? [] : [{ ...shared, files: ["**/*.{js,ts}"], languageOptions: { parser: cssParser }, rules: dropped }]),
   ];
 }

@@ -2081,6 +2081,21 @@ const entries: readonly DemoPage[] = [
       "Texts (auditLabel, auditTime, auditActor, auditAction, auditEntity, auditEntityType, auditDetails, auditNoDetails, auditEmpty, auditLoadMore, auditLoadingMore, auditShown, auditEnd) come from uiShellConfigKey; Ukrainian: Журнал дій, Час, Хто, Дія, Об'єкт, Тип об'єкта, Подробиці, Подробиць немає., Ще нічого не записано., Завантажити старіші записи, Завантаження старіших записів, Показано записів: {n}, Показано записів: {n}, старіших немає.",
     ],
   },
+  {
+    slug: "text-rules",
+    group: "Layout",
+    title: "Text and gap rules (look.css)",
+    summary:
+      "One set of text sizes and gaps for every app, as a stylesheet imported once (`@evocaslab/ui/look.css`): page title, section, group, text and small, and the gaps 4, 8, 12 and 24 px with the classes ui-titled, ui-fields and ui-sections. Headings get their size by level and, like paragraphs, no margin of their own; nothing is smaller than 0.875rem. The lint rule `no-dropped-text-class` of `@evocaslab/ui/lint` fails on the Vuetify 3 text classes that Vuetify 4 no longer has.",
+    exports: [],
+    examples: ["TextRulesExample.vue"],
+    keyboard: ["Nothing to press: the rules are styles and take no focus."],
+    a11y: [
+      "Sizes are in rem, so they follow the reader's text size; the page title grows with the width between two fixed ends.",
+      "Heading levels stay the document's outline: a class changes only the look, never the level.",
+      "An empty status or alert line stays in the page, so that it is announced, and takes no space.",
+    ],
+  },
 ];
 
 /** Every page, grouped in `GROUPS` order: the drawer, the home page and the previous / next links share it. */

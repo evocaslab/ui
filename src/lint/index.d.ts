@@ -7,6 +7,8 @@ export interface LookOptions {
   tokens?: string;
   /** True when the app imports `@evocaslab/ui/spacing.css`: repairs then leave out the fallback value. */
   spacingImported?: boolean;
+  /** The app's Vuetify major, 4 unless said: on 3 the old text classes exist and are not reported. */
+  vuetify?: 3 | 4;
   /** More glob patterns to leave out. */
   ignores?: string[];
 }

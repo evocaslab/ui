@@ -40,6 +40,10 @@ text pair at 4.5:1 and every control part at 3:1.
 Inter for everything. One body size, headings by level; the page keeps its own `h1` (the shell title is not a
 heading). No decorative fonts, no letter-spacing tricks.
 
+Import `@evocaslab/ui/look.css` once: page title, section, group, text and small (nothing below 0.875rem), no margins on
+headings and paragraphs, and the gaps 4, 8, 12 and 24 px (`ui-titled`, `ui-fields`, `ui-sections`). A Vuetify text class
+that Vuetify 4 dropped (`text-h6`, `text-body-2`) does nothing; the look lint fails on it.
+
 ## Layout
 
 One gap token per component family (`--ui-list-gap`, `--ui-shell-gutter`); controls in a row share one height

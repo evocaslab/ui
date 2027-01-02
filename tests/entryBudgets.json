@@ -2,6 +2,7 @@
   "tokens.css": 4600,
   "tokens.json": 17000,
   "base.css": 8600,
+  "look.css": 3500,
   "brand.css": 3200,
   "vuetify.css": 2900,
   "chart/core": 28400,
