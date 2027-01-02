@@ -156,6 +156,16 @@ describe("UiColumnsMenu", () => {
     expect((await axe.run(w.element, axeOptions)).violations).toEqual([]);
   });
 
+  it("closes on Escape and gives the focus back to its button", async () => {
+    const { w } = menu(["a", "b"]);
+    const details = w.get<HTMLDetailsElement>("details");
+    details.element.open = true;
+    (w.get("input").element as HTMLInputElement).focus(); // reason: the first checkbox of the panel
+    await w.get("input").trigger("keydown", { key: "Escape" });
+    expect(details.element.open).toBe(false);
+    expect(document.activeElement).toBe(w.get("summary").element);
+  });
+
   it("keeps the user's order when a column is shown or hidden, a hidden one after its neighbour", async () => {
     const { w, visible, rows } = menu(["c", "a"]);
     // B follows A and D follows C, the column before each in `columns`.

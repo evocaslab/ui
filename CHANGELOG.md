@@ -17,6 +17,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - List text keys `widgetEmpty`, `widgetTotal`, `widgetViewAll`, `widgetViewList`, `widgetUpdated` and `widgetNotUpdated`
   (en, uk, ru). __Migration__: an app with its own full `ListText` adds them.
 
+### Changed
+
+- The filters, columns, "View", user menu and command palette panels look finished like the saved views menu, with no
+  app CSS: choices and column rows line up, the layout controls of the compact "View" menu are rows, the user menu's
+  buttons are quiet and its versions stand in two columns, and a palette row on a phone centres its words beside the
+  icon.
+- Escape closes an open column chooser and gives the focus back to its button, before it closes a menu around it.
+
 ### Fixed
 
 - `UiListWidget` names a yes/no filter without a stray colon after it.
