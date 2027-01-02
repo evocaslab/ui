@@ -107,7 +107,7 @@ export { browserSavedViewsStore, useSavedViews } from "./lists/savedViews";
 export type { MaybePromise, RestoreView, SavedView, SavedViewKind, SavedViews, SavedViewsStore, StoreWriteResult, SyncSavedViewsStore, ViewShareTarget } from "./lists/savedViews";
 export { browserListPrefsStore, defaultPrefs, useListPrefs, viewAllowed } from "./lists/listPrefs";
 export type { BuiltinViewMode, CardSize, Density, ListPrefs, ListPrefsStore, PagingMode, RowHeight, ViewMode } from "./lists/listPrefs";
-export { cardsLayout, defaultListLayouts, defineListLayout, layoutOptions, tableLayout } from "./lists/listLayouts";
+export { cardsLayout, defaultListLayouts, defineListLayout, layoutOptions, rowsLayout, tableLayout } from "./lists/listLayouts";
 export type { ListLayout, ListLayoutOption, SavedLayoutOptions } from "./lists/listLayouts";
 export type { SavedLayout } from "./lists/savedViews";
 export { useRovingGroups } from "./lists/useRovingGroup";

@@ -1,4 +1,4 @@
-// The list reads its own box, not the window: cards in a narrow box, extra columns from a width, and the map beside the
+// The list reads its own box, not the window: hairline rows in a narrow box, extra columns from a width, and the map beside the
 // rows only when both fit. jsdom lays nothing out, so the box width and the ResizeObserver are stubbed.
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -67,7 +67,7 @@ async function resize(width: number): Promise<void> {
   await flushPromises();
 }
 
-async function setup(view: "table" | "table+map") {
+async function setup(view: "table" | "table+map", slots: Record<string, () => unknown> = {}) {
   const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: { render: () => null } }] });
   await router.push("/");
   let list!: List<Job>;
@@ -75,7 +75,7 @@ async function setup(view: "table" | "table+map") {
     setup() {
       list = useList(definition, { rows: ref([{ id: "1", name: "Alpha", owner: "Kim" }]), total: ref(1) });
       list.prefs.view = view;
-      return () => h("div", [h(Menu, { list }), h(View, { list, label: "Jobs" }, { map: () => h("p", "the map") })]);
+      return () => h("div", [h(Menu, { list }), h(View, { list, label: "Jobs" }, { map: () => h("p", "the map"), ...slots })]);
     },
   });
   const wrapper = mountAttached(Host, { global: { plugins: [router] } });
@@ -84,15 +84,28 @@ async function setup(view: "table" | "table+map") {
 }
 
 describe("the list reads its own width", () => {
-  it("shows a table as cards in a narrow box, with a sort control, and the table again in a wide one", async () => {
+  it("shows a table as rows in a narrow box, with a sort control, and the table again in a wide one", async () => {
     const { wrapper } = await setup("table");
     expect(wrapper.find("table").exists()).toBe(true);
     await resize(500);
     expect(wrapper.find("table").exists()).toBe(false);
-    expect(wrapper.find(".ui-list__cards").text()).toContain("Kim");
+    expect(wrapper.find(".ui-list__rows").text()).toContain("Kim");
     expect(wrapper.find('select option[value="name"]').exists()).toBe(true);
     await resize(1200);
     expect(wrapper.find("table").exists()).toBe(true);
+  });
+
+  it("keeps the app's own cards in a narrow box, unless it fills the row slot too", async () => {
+    const own = await setup("table", { card: () => h("p", "own card") });
+    await resize(500);
+    expect(own.wrapper.find(".ui-list__cards").text()).toContain("own card");
+    expect(own.wrapper.find(".ui-list__rows").exists()).toBe(false);
+    cleanup();
+    resizes.length = 0;
+    const both = await setup("table", { card: () => h("p", "own card"), row: () => h("p", "own row") });
+    await resize(500);
+    expect(both.wrapper.find(".ui-list__rows").text()).toContain("own row");
+    expect(both.wrapper.find(".ui-list__cards").exists()).toBe(false);
   });
 
   it("shows a column only from its width", async () => {

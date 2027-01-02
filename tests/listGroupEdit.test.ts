@@ -164,13 +164,13 @@ describe("grouping", () => {
     expect(wrapper.findAll("tbody")[0]?.findAll("tr.ui-list__row")).toHaveLength(2);
   });
 
-  it("shows a heading per group over the cards on a phone, foldable, and passes axe", async () => {
+  it("shows a heading per group over the rows on a phone, foldable, and passes axe", async () => {
     const { wrapper } = await setup({ phone: true, path: "/?group=status" });
     const headings = wrapper.findAll("h3.ui-list__grouphead");
     expect(headings.map((heading) => heading.get("button").text())).toEqual(["▾ open (3)", "▾ done (1)"]);
-    const lists = wrapper.findAll("ul.ui-list__cards");
+    const lists = wrapper.findAll("ul.ui-list__rows");
     expect(lists).toHaveLength(2);
-    expect(lists[0]?.findAll("li.ui-list__card")).toHaveLength(3);
+    expect(lists[0]?.findAll("li.ui-list__line")).toHaveLength(3);
     await headings[0]?.get("button").trigger("click");
     expect(headings[0]?.get("button").attributes("aria-expanded")).toBe("false");
     expect(lists[0]?.isVisible()).toBe(false);
