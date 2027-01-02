@@ -18,14 +18,17 @@ afterEach(cleanup);
 
 const bridge = readFileSync(resolve(process.cwd(), "src/brand.css"), "utf8");
 
+// Amber Studio is the library's own kit: its `?raw` import is empty in Vitest, so the file is read instead.
+const tokensOf = (kit: (typeof demoKits)[number]): string => (kit.id === "amber" ? readFileSync(resolve(process.cwd(), "brand/generated/tokens.css"), "utf8") : kit.tokens);
+
 describe("demo brand kits", () => {
   it("shows kits that pass the contrast check", () => {
-    for (const kit of demoKits) expect(brandContrastProblems(kit.tokens, bridge), kit.id).toEqual([]);
+    for (const kit of demoKits) expect(brandContrastProblems(tokensOf(kit), bridge), kit.id).toEqual([]);
   });
 
   it("are values only: custom properties on :root, never a rule on a part", () => {
     for (const kit of demoKits) {
-      const css = kit.tokens.replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/@font-face\s*\{[^}]*\}/g, "");
+      const css = tokensOf(kit).replaceAll(/\/\*[\s\S]*?\*\//g, "").replaceAll(/@font-face\s*\{[^}]*\}/g, "");
       for (const match of css.matchAll(/([^{};]+)\{/g)) expect((match[1] ?? "").trim(), kit.id).toMatch(/^(?::root\S*|@media \(prefers-color-scheme: dark\))$/);
       const declared = [...css.matchAll(/\{([^{}]*)\}/g)].flatMap((block) => (block[1] ?? "").split(";")).map((line) => line.split(":")[0]?.trim() ?? "");
       for (const name of declared.filter((name) => name !== "")) expect(name, kit.id).toMatch(/^(?:--(?:color|font|kit)-[a-z-]+|color-scheme)$/);
