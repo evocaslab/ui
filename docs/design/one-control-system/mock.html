@@ -1,0 +1,165 @@
+<!doctype html>
+<!-- A picture to choose from, not library code: one list screen in two variants of the control system, drawn on the
+     library's own tokens. Open it with ?variant=outline or ?variant=soft, and &theme=light or &theme=dark.
+     `node docs/design/one-control-system/render.mjs` makes the pictures beside it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders: one control system</title>
+<link rel="stylesheet" href="../../../src/base.css">
+<style>
+  :root { --h: 40px; --line: color-mix(in srgb, var(--ui-ink) 16%, transparent); }
+  body { min-height: 0; font-size: 0.9375rem; }
+  main { max-width: 1216px; margin-inline: auto; padding: 32px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  header { display: flex; align-items: center; gap: 16px; margin-block-end: 24px; }
+  header div { flex: 1; min-width: 0; }
+  h1 { font-size: 1.625rem; font-weight: 650; letter-spacing: -0.01em; }
+  header p { color: var(--ui-muted); margin-block-start: 2px; }
+
+  /* The control: one height, one radius, one text size. The weight only changes the paint. */
+  .c { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--h); padding: 0 14px; flex: none;
+    border: 1px solid transparent; border-radius: var(--ui-control-radius); background: transparent; font: inherit; font-weight: 550; white-space: nowrap; text-decoration: none; color: var(--ui-ink); }
+  .c svg, .search svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .primary { background: var(--ui-primary); color: var(--ui-on-primary); }
+  .plain { color: var(--ui-ink); padding-inline: 10px; }
+  .icon { width: var(--h); padding: 0; }
+  .plain.icon { color: var(--ui-muted); }
+  .count { min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--ui-ink); color: var(--ui-surface); font-size: 0.75rem; line-height: 20px; text-align: center; }
+  .select .name { color: var(--ui-muted); font-weight: 450; }
+  .select svg { width: 16px; height: 16px; margin-inline-end: -4px; color: var(--ui-muted); }
+  .search { display: flex; align-items: center; gap: 8px; height: var(--h); padding: 0 12px; flex: 0 1 320px; min-width: 0; color: var(--ui-muted);
+    border: 1px solid var(--ui-border-strong); border-radius: var(--ui-control-radius); background: var(--ui-surface); }
+
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .gap { flex: 1; }
+  .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-block: 12px; font-size: 0.875rem; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 12px; border-radius: 999px; background: var(--ui-surface-sunken); }
+  .chip svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .chips a { margin-inline-start: 4px; }
+
+  table { width: 100%; font-variant-numeric: tabular-nums; }
+  th { text-align: start; font-size: 0.8125rem; font-weight: 550; color: var(--ui-muted); height: 40px; }
+  th, td { padding: 0 12px; border-block-end: 1px solid var(--line); }
+  td { height: 48px; }
+  .end { text-align: end; }
+  td:first-child, th:first-child { width: 42px; padding-inline-end: 0; }
+  td:last-child { width: 1px; white-space: nowrap; padding-inline-end: 4px; text-align: end; }
+  td:last-child .c { vertical-align: middle; }
+  td strong { font-weight: 600; }
+  .quiet-text { color: var(--ui-muted); }
+  .box { display: block; width: 18px; height: 18px; border: 1.5px solid var(--ui-border-strong); border-radius: 4px; background: var(--ui-surface); }
+  .state { display: inline-flex; align-items: center; gap: 8px; }
+  .state::before { content: ""; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--ui-muted); }
+  .state[data-s="Paid"]::before { background: var(--ui-ink); border-color: var(--ui-ink); }
+  .state[data-s="Late"] { color: var(--ui-danger); font-weight: 550; }
+  .state[data-s="Late"]::before { background: var(--ui-danger); border-color: var(--ui-danger); }
+  .pager { display: flex; align-items: center; gap: 8px; padding-block-start: 12px; }
+  .pager .range { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ui-muted); margin-inline: 8px; }
+  .off { opacity: 0.45; }
+  .rows, .phone { display: none; }
+
+  /* Outline: a quiet control is a line on the paper; the list lies on the page with hairlines only. */
+  [data-variant="outline"] .quiet { border-color: var(--ui-border-strong); background: var(--ui-surface); }
+
+  /* Soft: a quiet control is a tone without a line; toolbar, list and pager are one sheet. */
+  [data-variant="soft"] .quiet { background: color-mix(in srgb, var(--ui-ink) 9%, transparent); }
+  [data-variant="soft"] .sheet { background: var(--ui-surface); border: 1px solid var(--line); border-radius: 12px; }
+  [data-variant="soft"] .bar { padding: 12px 12px 0; }
+  [data-variant="soft"] .chips { padding-inline: 12px; }
+  [data-variant="soft"] .pager { padding: 8px 12px; }
+  [data-variant="soft"] tbody tr:last-child td, [data-variant="soft"] .rows li:last-child { border-block-end-color: var(--line); }
+
+  @media (max-width: 599px) {
+    :root { --h: 44px; }
+    main { padding: 16px; }
+    header { margin-block-end: 16px; }
+    h1 { font-size: 1.375rem; }
+    header p, .wide, table { display: none; }
+    .phone { display: inline-flex; }
+    .pager .range { margin-inline: 0; font-size: 0.875rem; }
+    .search { flex: 1 1 0; }
+    .chips { flex-wrap: nowrap; overflow: hidden; padding-block: 10px; }
+    .rows { display: block; margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--line); }
+    .rows li { display: flex; align-items: center; min-height: 60px; border-block-end: 1px solid var(--line); }
+    .rows div { flex: 1; min-width: 0; }
+    .rows strong { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rows small { display: flex; gap: 10px; font-size: 0.875rem; }
+    .rows b { margin-inline-start: 12px; font-weight: 550; font-variant-numeric: tabular-nums; }
+    [data-variant="soft"] .rows li { padding-inline-start: 12px; }
+    [data-variant="soft"] main { padding-inline: 8px; }
+    [data-variant="soft"] header { padding-inline: 8px; }
+  }
+</style>
+</head>
+<body>
+<svg hidden>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" style="stroke-width: 3.5"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
+</svg>
+<main>
+  <header>
+    <div><h1>Orders</h1><p>248 orders, 6 late</p></div>
+    <button class="c primary"><svg><use href="#plus"/></svg>New order</button>
+  </header>
+  <div class="sheet">
+    <div class="bar">
+      <span class="search"><svg><use href="#search"/></svg>Search orders</span>
+      <button class="c quiet wide"><svg><use href="#filter"/></svg>Filters <span class="count">2</span></button>
+      <button class="c quiet icon phone"><svg><use href="#filter"/></svg><span class="sr">Filters, 2 on</span></button>
+      <button class="c quiet icon phone"><svg><use href="#more"/></svg><span class="sr">More</span></button>
+      <span class="gap wide"></span>
+      <button class="c quiet select wide"><span class="name">Sort by</span>Newest<svg><use href="#down"/></svg></button>
+      <button class="c quiet select wide"><span class="name">View</span>My orders<svg><use href="#down"/></svg></button>
+      <button class="c plain wide">Columns</button>
+    </div>
+    <div class="chips">
+      <span class="chip">Status: open, late <svg><use href="#x"/></svg></span>
+      <span class="chip">This month <svg><use href="#x"/></svg></span>
+      <a class="wide" href="#clear">Clear all</a>
+    </div>
+    <table>
+      <thead><tr><th><span class="box"></span></th><th>Order</th><th>Customer</th><th>Status</th><th class="end">Total</th><th>Updated</th><th><span class="sr">Actions</span></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <ul class="rows"></ul>
+    <div class="pager">
+      <button class="c quiet select"><span class="name">Rows<span class="wide"> per page</span></span>10<svg><use href="#down"/></svg></button>
+      <span class="gap"></span>
+      <span class="range">1–10 of 248</span>
+      <button class="c quiet icon off"><svg><use href="#left"/></svg><span class="sr">Previous page</span></button>
+      <button class="c quiet icon"><svg><use href="#right"/></svg><span class="sr">Next page</span></button>
+    </div>
+  </div>
+</main>
+<script>
+  const query = new URLSearchParams(location.search);
+  document.documentElement.dataset.variant = query.get("variant") ?? "outline";
+  document.documentElement.dataset.theme = query.get("theme") ?? "light";
+  const orders = [
+    ["1048", "Northwind Bakery", "Open", "312.00", "5 min ago"],
+    ["1047", "Harbour Print Shop", "Late", "1,940.50", "1 h ago"],
+    ["1046", "Hilltop Furniture and Repairs", "Open", "86.20", "2 h ago"],
+    ["1045", "Maple Street School", "Paid", "640.00", "3 h ago"],
+    ["1044", "Orchard Cycles", "Open", "2,118.75", "Yesterday"],
+    ["1043", "Blue Door Dental", "Paid", "94.00", "Yesterday"],
+    ["1042", "Riverside Allotments", "Late", "57.30", "Yesterday"],
+    ["1041", "Kestrel Travel", "Open", "1,205.00", "28 Dec"],
+    ["1040", "Old Mill Ceramics", "Paid", "433.10", "28 Dec"],
+    ["1039", "Tallow and Wick", "Open", "218.00", "27 Dec"],
+  ];
+  const more = '<button class="c plain icon"><svg><use href="#more"/></svg><span class="sr">More actions</span></button>';
+  document.querySelector("tbody").innerHTML = orders.map(([id, who, state, total, when]) =>
+    `<tr><td><span class="box"></span></td><td class="quiet-text">${id}</td><td><strong>${who}</strong></td><td><span class="state" data-s="${state}">${state}</span></td><td class="end">${total}</td><td class="quiet-text">${when}</td><td><button class="c plain">Edit</button>${more}</td></tr>`).join("");
+  document.querySelector(".rows").innerHTML = orders.map(([id, who, state, total, when]) =>
+    `<li><div><strong>${who}</strong><small><span class="state" data-s="${state}">${state}</span><span>${id}</span><span>${when}</span></small></div><b>${total}</b>${more}</li>`).join("");
+</script>
+</body>
+</html>
