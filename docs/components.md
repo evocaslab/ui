@@ -1997,18 +1997,18 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
-| `kind` | `FieldKind` | `"text"` |  |
-| `icon` | `string \| undefined` |  |  |
 | `hint` | `string \| undefined` |  |  |
-| `help` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
 | `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `kind` | `FieldKind` | `"text"` |  |
+| `icon` | `string \| undefined` |  |  |
+| `help` | `string \| undefined` |  |  |
 | `checked` | `boolean` | `false` |  |
 | `check-rules` | `boolean` | `false` |  |
 | `checked-text` | `string \| undefined` |  |  |
-| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
-| `validate-on` | `string \| undefined` |  |  |
 | `density` | `"default" \| "compact"` | `"default"` |  |
 | `hide-label` | `boolean` | `false` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
@@ -2059,9 +2059,10 @@ Rejected alternatives:
 | `hint` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
-| `icon` | `string \| undefined` |  |  |
-| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
 | `validate-on` | `string \| undefined` |  |  |
+| `icon` | `string \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
 
 Events: `update:modelValue`
@@ -2120,16 +2121,16 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
-| `variant` | `"checkbox" \| "switch"` | `"checkbox"` |  |
-| `value` | `string \| number \| undefined` |  |  |
-| `indeterminate` | `boolean` | `false` |  |
 | `hint` | `string \| undefined` |  |  |
-| `help` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
 | `invalid` | `boolean` | `false` |  |
-| `rules` | `readonly UiFieldRule<boolean \| readonly (string \| number)[]>[] \| undefined` |  |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
 | `validate-on` | `string \| undefined` |  |  |
+| `variant` | `"checkbox" \| "switch"` | `"checkbox"` |  |
+| `value` | `string \| number \| undefined` |  |  |
+| `indeterminate` | `boolean` | `false` |  |
+| `help` | `string \| undefined` |  |  |
 | `hide-label` | `boolean` | `false` |  |
 | `model-value` | `any` |  | yes |
 
@@ -2183,18 +2184,18 @@ Accessibility: labelled text input with step buttons; keyboard: type the amount;
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
-| `unit` | `string` | `""` |  |
 | `hint` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
-| `rules` | `readonly UiFieldRule<number \| null>[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
 | `validate-on` | `string \| undefined` |  |  |
+| `unit` | `string` | `""` |  |
 | `separator` | `"." \| "` | `"."` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
 | `model-value` | `number \| any` | `null` |  |
-| `invalid` | `boolean` | `false` |  |
 
-Events: `update:modelValue`, `update:invalid`
+Events: `update:invalid`, `update:modelValue`
 
 Keyboard:
 
@@ -2244,25 +2245,25 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
+| `hint` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `min` | `number \| undefined` |  |  |
 | `max` | `number \| undefined` |  |  |
 | `step` | `number` | `1` |  |
 | `decimals` | `number \| undefined` |  |  |
 | `separator` | `"." \| "` | `"."` |  |
 | `steppers` | `boolean` | `true` |  |
-| `hint` | `string \| undefined` |  |  |
 | `help` | `string \| undefined` |  |  |
-| `error` | `string \| undefined` |  |  |
-| `errors` | `string[] \| undefined` |  |  |
-| `rules` | `readonly UiFieldRule<number \| null>[] \| undefined` |  |  |
-| `validate-on` | `string \| undefined` |  |  |
 | `density` | `"default" \| "compact"` | `"default"` |  |
 | `hide-label` | `boolean` | `false` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
 | `model-value` | `number \| any` | `null` |  |
-| `invalid` | `boolean` | `false` |  |
 
-Events: `update:modelValue`, `update:invalid`
+Events: `update:invalid`, `update:modelValue`
 
 Keyboard:
 
@@ -2315,16 +2316,16 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
-| `options` | `readonly UiSelectOption<V>[]` |  | yes |
-| `placeholder` | `string \| undefined` |  |  |
-| `icon` | `string \| undefined` |  |  |
 | `hint` | `string \| undefined` |  |  |
-| `help` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
 | `invalid` | `boolean` | `false` |  |
-| `rules` | `readonly UiFieldRule<V[]>[] \| undefined` |  |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
 | `validate-on` | `string \| undefined` |  |  |
+| `options` | `readonly UiSelectOption<V>[]` |  | yes |
+| `placeholder` | `string \| undefined` |  |  |
+| `icon` | `string \| undefined` |  |  |
+| `help` | `string \| undefined` |  |  |
 | `density` | `"default" \| "compact"` | `"default"` |  |
 | `hide-label` | `boolean` | `false` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
@@ -2378,17 +2379,17 @@ Accessibility: native select with a label; keyboard: the platform's select keys.
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
+| `hint` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `options` | `readonly UiSelectOption<V>[]` |  | yes |
 | `placeholder` | `string \| undefined` |  |  |
 | `missing-label` | `string \| undefined` |  |  |
 | `icon` | `string \| undefined` |  |  |
-| `hint` | `string \| undefined` |  |  |
 | `help` | `string \| undefined` |  |  |
-| `error` | `string \| undefined` |  |  |
-| `errors` | `string[] \| undefined` |  |  |
-| `invalid` | `boolean` | `false` |  |
-| `rules` | `readonly UiFieldRule<V \| "">[] \| undefined` |  |  |
-| `validate-on` | `string \| undefined` |  |  |
 | `density` | `"default" \| "compact"` | `"default"` |  |
 | `hide-label` | `boolean` | `false` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
@@ -2452,19 +2453,19 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
+| `hint` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `options` | `readonly UiSelectOption<V>[]` | (computed) |  |
 | `search` | `UiComboboxSearch<V> \| undefined` |  |  |
 | `search-delay` | `number` | `250` |  |
 | `clearable` | `boolean` | `false` |  |
 | `placeholder` | `string \| undefined` |  |  |
 | `icon` | `string \| undefined` |  |  |
-| `hint` | `string \| undefined` |  |  |
 | `help` | `string \| undefined` |  |  |
-| `error` | `string \| undefined` |  |  |
-| `errors` | `string[] \| undefined` |  |  |
-| `invalid` | `boolean` | `false` |  |
-| `rules` | `readonly UiFieldRule<V \| "">[] \| undefined` |  |  |
-| `validate-on` | `string \| undefined` |  |  |
 | `density` | `"default" \| "compact"` | `"default"` |  |
 | `hide-label` | `boolean` | `false` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
@@ -2495,7 +2496,7 @@ An address or place search field over the app's async search: a result list with
 
 Status: experimental. Needs: only `vue`.
 
-An address (or place) search field over the app's async `search(query, signal)`: a combobox with a list of results. Typing waits `delay` ms (400) and needs `min-length` characters (3) before it calls; an older call is aborted. Arrow Up and Down move through the results, Enter takes one (`select`, with the app's whole result object), Escape closes the list, then clears the field. Loading, nothing found and a failed search (with a retry button; Enter retries too) are written in the list and announced. `v-model` is the typed text. The `credit` slot is under the results, for what the app's geocoder asks to show; the `result` slot draws one result. No map and no geocoder are built in.
+An address (or place) search field over the app's async `search(query, signal)`: a combobox with a list of results. Typing waits `delay` ms (400) and needs `min-length` characters (3) before it calls; an older call is aborted. Arrow Up and Down move through the results, Enter takes one (`select`, with the app's whole result object), Escape closes the list, then clears the field. Loading, nothing found and a failed search (with a retry button; Enter retries too) are written in the list and announced. `v-model` is the typed text. The `credit` slot is under the results, for what the app's geocoder asks to show; the `result` slot draws one result. No map and no geocoder are built in. `error`, `errors`, `invalid`, `rules` (they get the typed text) and `validateOn` work as on `UiTextField`; `validate()` and `resetValidation()` are exposed. `class` and `style` stay on the field, other attributes (`id`, `name`, `disabled`, `readonly`, `required`) go to the input.
 
 Usage: `<UiAddressSearch>` (demo page: [UiAddressSearch](examples.md#uiaddresssearch)).
 
@@ -2513,6 +2514,7 @@ Requirements (each proved by a test):
 - R2: A result is chosen by keyboard or click and the app gets its whole result object (`tests/addressSearch.test.ts`)
 - R3: Loading, nothing found and a failed search are written and announced, and a failure can be retried (`tests/addressSearch.test.ts`)
 - R4: The app's credit is shown under the results (`tests/addressSearch.test.ts`)
+- R5: It takes the props every field takes, and its attributes go to the input (`tests/fieldContract.test.ts`)
 
 Accessibility: The ARIA combobox with a listbox popup, focus kept in the input, and a status line; keyboard: Up and Down move, Enter takes or retries, Escape closes then clears.
 
@@ -2524,8 +2526,13 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
+| `hint` | `any` |  |  |
+| `error` | `any` |  |  |
+| `errors` | `any` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `any` |  |  |
+| `validate-on` | `any` |  |  |
 | `search` | `UiAddressSearchFn<R>` |  | yes |
-| `hint` | `string \| undefined` |  |  |
 | `placeholder` | `string \| undefined` |  |  |
 | `min-length` | `number` | `3` |  |
 | `delay` | `number` | `400` |  |
@@ -2833,7 +2840,7 @@ Events: `update:invalid`, `pick`, `update:modelValue`
 
 Status: experimental. Needs: only `vue`.
 
-Pick one icon, or none (`""`), from up to three tabs: the app's preset list (a search box over a grid of native radio buttons, each with its icon and name) and emoji (a grid, and a box for any other one). The model is the stored text: a preset's `value` (`static:<name>`) or `emoji:<one emoji>`. Without `icons` there is no preset tab. With `ownPicture` a third tab takes a picture file: the field only emits `pick`; the app uploads it (`pictureBusy` meanwhile) and sets the model to `file:<id>`, drawn through `fileUrl(id)`. Text in the box that is not one emoji shows an error, blocks the form's submit and emits `update:invalid`. The app passes `icons` with names in its language; the other texts come from `uiShellConfigKey`; `label` replaces the legend.
+Pick one icon, or none (`""`), from up to three tabs: the app's preset list (a search box over a grid of native radio buttons, each with its icon and name) and emoji (a grid, and a box for any other one). The model is the stored text: a preset's `value` (`static:<name>`) or `emoji:<one emoji>`. Without `icons` there is no preset tab. With `ownPicture` a third tab takes a picture file: the field only emits `pick`; the app uploads it (`pictureBusy` meanwhile) and sets the model to `file:<id>`, drawn through `fileUrl(id)`. Text in the box that is not one emoji shows an error, blocks the form's submit and emits `update:invalid`. The app passes `icons` with names in its language; the other texts come from `uiShellConfigKey`; `label` replaces the legend. `hint`, `error`, `errors`, `invalid`, `rules` (they get the model) and `validateOn` work as on `UiTextField`; `validate()` and `resetValidation()` are exposed.
 
 Usage: `<UiIconField>` (demo page: [UiEntityFields, UiIconField, UiEntityMark, UiTagsField](examples.md#uientityfields-uiiconfield-uientitymark-uitagsfield)).
 
@@ -2858,9 +2865,14 @@ Rejected alternatives:
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
+| `hint` | `any` |  |  |
+| `error` | `any` |  |  |
+| `errors` | `any` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `any` |  |  |
+| `validate-on` | `any` |  |  |
 | `icons` | `readonly IconOption[]` |  | yes |
 | `label` | `string \| undefined` |  |  |
-| `error` | `string \| undefined` |  |  |
 | `disabled` | `boolean \| undefined` |  |  |
 | `readonly` | `boolean \| undefined` |  |  |
 | `own-picture` | `boolean` | `false` |  |
@@ -2906,7 +2918,7 @@ Accessibility: decorative span, or an image with a name; keyboard: none: it is n
 
 Status: experimental. Needs: only `vue`.
 
-The tags of one thing: a chip per tag with its remove button, and a `UiComboboxField` over the `suggestions` not yet chosen. With `create`, typed text that is no tag yet is offered as a new one (the app learns it from the model). Enter takes the marked choice; tags that differ only in case are one. Other attributes (`disabled`, `readonly`, `maxlength`, …) go to the combobox; `label` replaces "Tags".
+The tags of one thing: a chip per tag with its remove button, and a `UiComboboxField` over the `suggestions` not yet chosen. With `create`, typed text that is no tag yet is offered as a new one (the app learns it from the model). Enter takes the marked choice; tags that differ only in case are one. Other attributes (`disabled`, `readonly`, `maxlength`, …) go to the combobox; `label` replaces "Tags". `error`, `errors`, `invalid`, `rules` (they get the list of tags) and `validateOn` work as on `UiTextField`; `validate()` and `resetValidation()` are exposed.
 
 Usage: `<UiTagsField>` (demo page: [UiEntityFields, UiIconField, UiEntityMark, UiTagsField](examples.md#uientityfields-uiiconfield-uientitymark-uitagsfield)).
 
@@ -2929,11 +2941,15 @@ Rejected alternatives:
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
+| `hint` | `any` |  |  |
+| `error` | `any` |  |  |
+| `errors` | `any` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `any` |  |  |
+| `validate-on` | `any` |  |  |
 | `suggestions` | `readonly string[]` | (computed) |  |
 | `create` | `boolean` | `false` |  |
 | `label` | `string \| undefined` |  |  |
-| `hint` | `string \| undefined` |  |  |
-| `error` | `string \| undefined` |  |  |
 | `model-value` | `array` | (computed) |  |
 
 Events: `update:modelValue`
@@ -3187,7 +3203,8 @@ Accessibility: native date input; the optional calendar follows the APG date pic
 | `hint` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
-| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
 | `validate-on` | `string \| undefined` |  |  |
 | `density` | `"default" \| "compact"` | `"default"` |  |
 | `hide-label` | `boolean` | `false` |  |
@@ -3234,10 +3251,11 @@ Rejected alternatives:
 | `hint` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `hour-cycle` | `HourCycle \| "native"` | `"h23"` |  |
 | `invalid-text` | `string \| undefined` |  |  |
-| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
-| `validate-on` | `string \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
 
 Events: `update:modelValue`
@@ -3246,7 +3264,7 @@ Events: `update:modelValue`
 
 Status: stable. Needs: only `vue`.
 
-A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `""` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle="native"` keeps one browser `<input type="datetime-local">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step` and `name` go to the native input only; `disabled` and `required` also reach both parts of the split field. `rules` (they get the combined value, `""` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.
+A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `""` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle="native"` keeps one browser `<input type="datetime-local">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step` and `name` go to the native input only; `disabled` and `required` also reach both parts of the split field. `rules` (they get the combined value, `""` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part and both parts are marked wrong. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.
 
 Usage: `<UiDateTimeField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
 
@@ -3280,9 +3298,10 @@ Rejected alternatives:
 | `hint` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
-| `hour-cycle` | `HourCycle \| "native"` | `"h23"` |  |
-| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
 | `validate-on` | `string \| undefined` |  |  |
+| `hour-cycle` | `HourCycle \| "native"` | `"h23"` |  |
 | `model-value` | `string` | `""` |  |
 
 Events: `update:modelValue`
@@ -3291,7 +3310,7 @@ Events: `update:modelValue`
 
 Status: experimental. Needs: only `vue`.
 
-Pick a colour: palette swatches (real buttons named by `swatch.name`, `aria-pressed` on the chosen one), any colour (a native colour input plus a hex field) or none. The model is `#RRGGBB` uppercase, `""` for none. The chosen swatch carries a check mark and a ring, so the state is never only a colour. Pick swatch colours with 3:1 contrast against the page. Texts come from `uiShellConfigKey`; `label` replaces the legend.
+Pick a colour: palette swatches (real buttons named by `swatch.name`, `aria-pressed` on the chosen one), any colour (a native colour input plus a hex field) or none. The model is `#RRGGBB` uppercase, `""` for none. The chosen swatch carries a check mark and a ring, so the state is never only a colour. Pick swatch colours with 3:1 contrast against the page. Texts come from `uiShellConfigKey`; `label` replaces the legend. `hint`, `error`, `errors`, `invalid`, `rules` (they get the model) and `validateOn` work as on `UiTextField`; typed text that is not a colour wins over them. `validate()` and `resetValidation()` are exposed.
 
 Usage: `<UiColorField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
 
@@ -3318,9 +3337,14 @@ Accessibility: fieldset with legend, toggle buttons with aria-pressed; keyboard:
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
+| `hint` | `any` |  |  |
+| `error` | `any` |  |  |
+| `errors` | `any` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `any` |  |  |
+| `validate-on` | `any` |  |  |
 | `palette` | `readonly ColorSwatch[]` | (computed) |  |
 | `label` | `string \| undefined` |  |  |
-| `error` | `string \| undefined` |  |  |
 | `disabled` | `boolean \| undefined` |  |  |
 | `readonly` | `boolean \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
@@ -3910,7 +3934,7 @@ Choose a password: the field, its rules as a text checklist and a repeat field t
 
 Status: stable. Needs: only `vue`.
 
-A "choose a password" pair: the new password, its rules as a checklist and a repeat field. Every rule says `met` or `not met` in text (never only a tick or a colour) and the checklist is linked to the field with `aria-describedby`. The mismatch message appears once the repeat field has a value. `valid` is emitted whenever the pair becomes valid or invalid; the server stays the judge of the password. `minLength` defaults to 12; `requireDigit` adds a digit rule; `confirm=false` drops the repeat field. `hint`, `name` and other attributes go to the first field. `username` (the account's name or e-mail) adds a visually hidden, read-only `autocomplete="username"` input before the password, so a password manager saves the new password for that account. `meter` adds a strength hint (a `progress` plus its level in text, never colour alone); it is a rough guide, not a rule. `generate` (opt in) adds a "Generate a password" button: it fills both fields with a random password (`generatePassword`: CSPRNG, at least `minLength`, never containing `username`), shows it in a labelled box with a "Copy" button until the user edits the field, and announces the result in a polite live region (the password itself is never announced). The rules, meter and `valid` event stay honest because the fields hold the value. `generateKind="passphrase"` makes the button fill a passphrase of EFF words instead (`generatePassword` kind `passphrase`, with a digit when `requireDigit` is set); the default `random` keeps the random characters. Both fields use `autocomplete="new-password"`. Texts come from `uiShellConfigKey`.
+A "choose a password" pair: the new password, its rules as a checklist and a repeat field. Every rule says `met` or `not met` in text (never only a tick or a colour) and the checklist is linked to the field with `aria-describedby`. The mismatch message appears once the repeat field has a value. `valid` is emitted whenever the pair becomes valid or invalid; the server stays the judge of the password. `minLength` defaults to 12; `requireDigit` adds a digit rule; `confirm=false` drops the repeat field. `hint`, `error`, `errors`, `invalid`, `rules`, `validateOn`, `name` and other attributes go to the first field; `validate()` and `resetValidation()` are exposed. `username` (the account's name or e-mail) adds a visually hidden, read-only `autocomplete="username"` input before the password, so a password manager saves the new password for that account. `meter` adds a strength hint (a `progress` plus its level in text, never colour alone); it is a rough guide, not a rule. `generate` (opt in) adds a "Generate a password" button: it fills both fields with a random password (`generatePassword`: CSPRNG, at least `minLength`, never containing `username`), shows it in a labelled box with a "Copy" button until the user edits the field, and announces the result in a polite live region (the password itself is never announced). The rules, meter and `valid` event stay honest because the fields hold the value. `generateKind="passphrase"` makes the button fill a passphrase of EFF words instead (`generatePassword` kind `passphrase`, with a digit when `requireDigit` is set); the default `random` keeps the random characters. Both fields use `autocomplete="new-password"`. Texts come from `uiShellConfigKey`.
 
 Usage: `<UiNewPasswordField>` (demo page: [UiNewPasswordField](examples.md#uinewpasswordfield)).
 
@@ -3942,6 +3966,12 @@ Accessibility: password inputs described by a checklist; keyboard: native input 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
+| `hint` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `min-length` | `number` | `12` |  |
 | `require-digit` | `boolean` | `false` |  |
 | `confirm` | `boolean` | `true` |  |
