@@ -50,9 +50,12 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 <template>
   <v-app>
     <!-- The hash is the router's: the link moves focus itself instead of navigating to "#main-content". -->
-    <a class="skip-link" href="#main-content" @click.prevent="skipToContent">Skip to content</a>
+    <a v-if="!route.meta.bare" class="skip-link" href="#main-content" @click.prevent="skipToContent">Skip to content</a>
     <RouteAnnouncer :path="route.path" :title="title" />
-    <v-navigation-drawer :model-value="mdAndUp || drawer" :permanent="mdAndUp" @update:model-value="drawer = $event">
+    <!-- A full page (demo/full/) is a whole app screen with its own shell: no demo frame around it. -->
+    <router-view v-if="route.meta.bare" />
+    <v-navigation-drawer
+      v-if="!route.meta.bare" :model-value="mdAndUp || drawer" :permanent="mdAndUp" @update:model-value="drawer = $event">
       <!-- The padding is outside the link: the drawer's corner stays dead space, not a way home. -->
       <div class="px-4 py-2">
         <RouterLink to="/" class="drawer-brand">
@@ -111,7 +114,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
         <p class="px-3 pb-3 text-body-small build-stamp">{{ buildLabel }}</p>
       </template>
     </v-navigation-drawer>
-    <v-app-bar flat border class="site-bar">
+    <v-app-bar v-if="!route.meta.bare" flat border class="site-bar">
       <v-app-bar-nav-icon v-if="!mdAndUp" aria-label="Open the component list" @click="drawer = !drawer" />
       <v-app-bar-title v-if="mdAndUp">Shared UI library</v-app-bar-title>
       <v-spacer v-else />
@@ -128,7 +131,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
         />
       </UiTooltip>
     </v-app-bar>
-    <v-main>
+    <v-main v-if="!route.meta.bare">
       <v-container id="main-content" tabindex="-1"><router-view /></v-container>
     </v-main>
   </v-app>

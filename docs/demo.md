@@ -11,6 +11,8 @@ docs site, <https://docs.evocaslab.com/ui/> (for example `https://docs.evocaslab
 
 - Home page (`#/`): the install line, live ready blocks, what the kit gives an app, then a search box and a card per
   page, listed by group.
+- Full pages (`#/full/list`): a whole app screen per file of `demo/full/`, without the demo frame, linked from the
+  home page; `e2e/full-pages.spec.ts` opens every one from 390 to 1920 px, light and dark.
 - Use your brand (`#/brand-kits`): a live switch between two brand kits, what to import and the customizing steps
   (`demo/brandKits.ts`, `demo/src/BrandKitsPage.vue`).
 - Getting started (`#/getting-started`): the install line of this build, setup, first component, AI agents, upgrading.
