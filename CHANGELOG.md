@@ -19,7 +19,7 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `useSectionLoad(query, key, { seed?, keyOf? })` and `usePageLoad(sections)` (`src/shell/loadState.ts`): derive honest section loading states (`fresh`, `seed`, `previous`, `pending`, `failed`), keep `data` undefined while `previous` (old rows are read via `previousData`), emit one announcement per switch, and gate write controls with `canWrite`. Typed by shape with no query library dependency.
 - `UiLoadSection` accepts `load` from `useSectionLoad`: marks `previous` data `inert` and `aria-busy="true"`, and keeps fresh data on screen with one quiet status line and Retry when a refresh fails.
 - `UiListState` delays the `reloading` busy overlay by 300 ms so fast refreshes never flash.
-- `queryStatus` accepts an optional fourth `hasData` argument to keep good data on screen (`"ready"`) when a refresh fails or runs.
+- `queryStatus` also takes `{ empty, hasData }` as its third argument, to keep good data on screen (`"ready"`) when a refresh fails or runs.
 - `@evocaslab/ui/testing` adds `gateRequests()`, `expectNoStale()`, and `staleTextFindings()` for testing out-of-order responses and unmarked stale text.
 - `@evocaslab/ui/lint` adds `no-unchecked-previous-data` to flag `.previousData` reads that lack `isPrevious`, `isPlaceholderData`, `UiLoadSection`, `inert`, or `aria-busy`.
 

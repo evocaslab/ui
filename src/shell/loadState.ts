@@ -57,6 +57,60 @@ function hasQueryError(error: unknown, isError: boolean | undefined): boolean {
   return error !== undefined && error !== null && error !== false && error !== "";
 }
 
+/** What the query says at one moment, for one key. */
+interface Reading<T, K> {
+  readonly key: K;
+  readonly data: T | undefined;
+  readonly error: unknown;
+  readonly failed: boolean;
+  readonly pending: boolean;
+  readonly fetching: boolean;
+  readonly placeholder: boolean;
+  readonly seed: T | undefined;
+}
+
+function readQuery<T, K>(query: SectionQuery<T>, key: MaybeRefOrGetter<K>, seed: MaybeRefOrGetter<T | undefined>): Reading<T, K> {
+  const error = toValue(query.error);
+  return {
+    key: toValue(key),
+    data: toValue(query.data),
+    error,
+    failed: hasQueryError(error, toValue(query.isError)),
+    pending: toValue(query.isPending) === true,
+    fetching: toValue(query.isFetching) === true,
+    placeholder: toValue(query.isPlaceholderData) === true,
+    seed: toValue(seed),
+  };
+}
+
+/** Says whether a reading's data is for its key: by `keyOf`, else by what was on screen when a key last settled. */
+function keyOwnership<T, K>(keyOf: ((data: T) => K) | undefined): (reading: Reading<T, K>) => boolean {
+  let settled: { readonly key: K; readonly data: T } | undefined;
+
+  const owns = ({ key, data, pending, fetching, placeholder }: Reading<T, K>): boolean => {
+    if (data === undefined || placeholder) return false;
+    if (keyOf !== undefined) return Object.is(keyOf(data), key);
+    const carriedOver = settled !== undefined && !Object.is(key, settled.key) && Object.is(data, settled.data);
+    return !(carriedOver && (fetching || pending));
+  };
+
+  return (reading) => {
+    const owned = owns(reading);
+    const { key, data, pending, fetching, failed } = reading;
+    if (owned && data !== undefined && !pending && !fetching && !failed) settled = { key, data };
+    return owned;
+  };
+}
+
+/** The state and the data that go with it. */
+function classify<T, K>(reading: Reading<T, K>, owned: boolean): { state: SectionLoadState; data: T | undefined; previousData: T | undefined } {
+  if (owned) return { state: "fresh", data: reading.data, previousData: undefined };
+  const previousData = reading.data;
+  if (reading.failed) return { state: "failed", data: undefined, previousData };
+  if (reading.seed !== undefined) return { state: "seed", data: reading.seed, previousData };
+  return { state: previousData === undefined ? "pending" : "previous", data: undefined, previousData };
+}
+
 /**
  * Tells one section of a page whether its data is `fresh`, `seed` (partial), `previous` (from the prior key),
  * `pending` (loading with no data), or `failed`. `data` is strictly `undefined` while `previous`; old rows are read
@@ -67,102 +121,34 @@ export function useSectionLoad<T, K = unknown>(
   key: MaybeRefOrGetter<K>,
   options: SectionLoadOptions<T, K> = {},
 ): SectionLoad<T> {
-  let lastSettledKey: K | undefined;
-  let lastData: T | undefined;
-  let hasSettled = false;
-
+  const owns = keyOwnership<T, K>(options.keyOf);
   const snapshot = computed(() => {
-    const currentKey = toValue(key);
-    const rawData = toValue(query.data);
-    const rawError = toValue(query.error);
-    const failed = hasQueryError(rawError, toValue(query.isError));
-    const pending = toValue(query.isPending) === true;
-    const fetching = toValue(query.isFetching) === true;
-    const placeholder = toValue(query.isPlaceholderData) === true;
-    const seedValue = toValue(options.seed);
-
-    let belongsToCurrent = false;
-    if (rawData !== undefined && !placeholder) {
-      if (options.keyOf !== undefined) {
-        belongsToCurrent = Object.is(options.keyOf(rawData), currentKey);
-      } else if (hasSettled && !Object.is(currentKey, lastSettledKey) && (fetching || pending) && Object.is(rawData, lastData)) {
-        belongsToCurrent = false;
-      } else {
-        belongsToCurrent = true;
-      }
-    }
-
-    if (belongsToCurrent && !pending && !fetching && !failed) {
-      lastSettledKey = currentKey;
-      lastData = rawData;
-      hasSettled = true;
-    }
-
-    const staleData = !belongsToCurrent && rawData !== undefined ? rawData : undefined;
-
-    let state: SectionLoadState;
-    let data: T | undefined;
-    let previousData: T | undefined;
-
-    if (rawData !== undefined && belongsToCurrent) {
-      state = "fresh";
-      data = rawData;
-      previousData = undefined;
-    } else if (failed) {
-      state = "failed";
-      data = undefined;
-      previousData = staleData;
-    } else if (seedValue !== undefined) {
-      state = "seed";
-      data = seedValue;
-      previousData = staleData;
-    } else if (staleData !== undefined) {
-      state = "previous";
-      data = undefined;
-      previousData = staleData;
-    } else {
-      state = "pending";
-      data = undefined;
-      previousData = undefined;
-    }
-
+    const reading = readQuery(query, key, options.seed);
+    const view = classify(reading, owns(reading));
+    const fresh = view.state === "fresh";
     return {
-      key: currentKey,
-      state,
-      data,
-      previousData,
-      isRefreshing: state === "fresh" && fetching && !failed,
-      refreshFailed: state === "fresh" && failed,
-      error: failed ? rawError : undefined,
+      ...view,
+      key: reading.key,
+      isRefreshing: fresh && reading.fetching && !reading.failed,
+      refreshFailed: fresh && reading.failed,
+      error: reading.failed ? reading.error : undefined,
     };
   });
-
-  const state = computed(() => snapshot.value.state);
-  const data = computed(() => snapshot.value.data);
-  const previousData = computed(() => snapshot.value.previousData);
-  const isFresh = computed(() => snapshot.value.state === "fresh");
-  const isSeed = computed(() => snapshot.value.state === "seed");
-  const isPrevious = computed(() => snapshot.value.state === "previous");
-  const isPending = computed(() => snapshot.value.state === "pending");
-  const isFailed = computed(() => snapshot.value.state === "failed");
-  const isRefreshing = computed(() => snapshot.value.isRefreshing);
-  const refreshFailed = computed(() => snapshot.value.refreshFailed);
-  const error = computed(() => snapshot.value.error);
-  const currentKey = computed(() => snapshot.value.key);
+  const pick = <V>(read: (value: typeof snapshot.value) => V) => computed(() => read(snapshot.value));
 
   return {
-    state,
-    data,
-    previousData,
-    isFresh,
-    isSeed,
-    isPrevious,
-    isPending,
-    isFailed,
-    isRefreshing,
-    refreshFailed,
-    error,
-    key: currentKey,
+    state: pick((s) => s.state),
+    data: pick((s) => s.data),
+    previousData: pick((s) => s.previousData),
+    isFresh: pick((s) => s.state === "fresh"),
+    isSeed: pick((s) => s.state === "seed"),
+    isPrevious: pick((s) => s.state === "previous"),
+    isPending: pick((s) => s.state === "pending"),
+    isFailed: pick((s) => s.state === "failed"),
+    isRefreshing: pick((s) => s.isRefreshing),
+    refreshFailed: pick((s) => s.refreshFailed),
+    error: pick((s) => s.error),
+    key: pick((s) => s.key),
   };
 }
 

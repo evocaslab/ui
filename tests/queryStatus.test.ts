@@ -15,9 +15,9 @@ describe("queryStatus", () => {
   });
 
   it("keeps good data on screen when a refresh fails or is pending", () => {
-    expect(queryStatus(false, true, false, true)).toBe("ready");
-    expect(queryStatus(true, true, false, true)).toBe("ready");
-    expect(queryStatus(true, false, false, true)).toBe("ready");
-    expect(queryStatus(false, true, false, false)).toBe("error");
+    expect(queryStatus(false, true, { hasData: true })).toBe("ready");
+    expect(queryStatus(true, true, { hasData: true })).toBe("ready");
+    expect(queryStatus(true, false, { hasData: true })).toBe("ready");
+    expect(queryStatus(false, true, { empty: false })).toBe("error");
   });
 });

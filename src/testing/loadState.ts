@@ -38,6 +38,50 @@ export interface RequestGate<T = unknown> {
   reset(reason?: unknown): void;
 }
 
+/** One held request; `onSettle` runs once, when it is first resolved or rejected. */
+function heldRequest<T>(index: number, label: string | undefined, onSettle: (entry: GatedRequest<T>) => void): GatedRequest<T> {
+  let resolveFn!: (value: T) => void;
+  let rejectFn!: (reason?: unknown) => void;
+  let settled = false;
+  const promise = new Promise<T>((resolve, reject) => {
+    resolveFn = resolve;
+    rejectFn = reject;
+  });
+
+  const settle = (finish: () => void): void => {
+    if (settled) return;
+    settled = true;
+    onSettle(entry);
+    finish();
+  };
+  const entry: GatedRequest<T> = {
+    index,
+    label,
+    promise,
+    resolve: (value) => { settle(() => { resolveFn(value); }); },
+    reject: (reason) => { settle(() => { rejectFn(reason); }); },
+    get settled() {
+      return settled;
+    },
+  };
+  return entry;
+}
+
+/** Resolve or reject what sits at `index`; `false` when nothing does. */
+function settleAt<T>(list: readonly GatedRequest<T>[], index: number, act: (entry: GatedRequest<T>) => void): boolean {
+  const entry = list[index];
+  if (entry === undefined) return false;
+  act(entry);
+  return true;
+}
+
+async function releaseReversed<T>(list: readonly GatedRequest<T>[], valueFor: (req: GatedRequest<T>) => T): Promise<void> {
+  for (let last = list.at(-1); last !== undefined; last = list.at(-1)) {
+    last.resolve(valueFor(last));
+    await Promise.resolve();
+  }
+}
+
 /**
  * Holds async requests so a test can release them last by turn (reverse order) to catch race conditions where an older
  * answer overwrites newer data.
@@ -45,77 +89,20 @@ export interface RequestGate<T = unknown> {
 export function gateRequests<T = unknown>(): RequestGate<T> {
   const active: GatedRequest<T>[] = [];
   let counter = 0;
-
   const remove = (entry: GatedRequest<T>): void => {
     const at = active.indexOf(entry);
     if (at !== -1) active.splice(at, 1);
   };
-
-  function request(label?: string): Promise<T> {
-    counter += 1;
-    let resolveFn!: (value: T) => void;
-    let rejectFn!: (reason?: unknown) => void;
-    let settled = false;
-
-    const promise = new Promise<T>((resolve, reject) => {
-      resolveFn = resolve;
-      rejectFn = reject;
-    });
-
-    const entry: GatedRequest<T> = {
-      index: counter,
-      label,
-      promise,
-      resolve(value: T) {
-        if (settled) return;
-        settled = true;
-        remove(entry);
-        resolveFn(value);
-      },
-      reject(reason?: unknown) {
-        if (settled) return;
-        settled = true;
-        remove(entry);
-        rejectFn(reason);
-      },
-      get settled() {
-        return settled;
-      },
-    };
-
-    active.push(entry);
-    return promise;
-  }
-
-  function releaseAt(index: number, value: T): boolean {
-    const entry = active[index];
-    if (entry === undefined) return false;
-    entry.resolve(value);
-    return true;
-  }
-
-  function rejectAt(index: number, reason?: unknown): boolean {
-    const entry = active[index];
-    if (entry === undefined) return false;
-    entry.reject(reason);
-    return true;
-  }
-
-  async function releaseAllReversed(valueFor: (req: GatedRequest<T>) => T): Promise<void> {
-    while (active.length > 0) {
-      const last = active[active.length - 1];
-      if (last === undefined) break;
-      last.resolve(valueFor(last));
-      await Promise.resolve();
-    }
-  }
-
-  function reset(reason: unknown = new Error("Request gate reset")): void {
-    for (const entry of [...active]) entry.reject(reason);
-  }
+  const releaseAt = (index: number, value: T): boolean => settleAt(active, index, (entry) => { entry.resolve(value); });
+  const rejectAt = (index: number, reason?: unknown): boolean => settleAt(active, index, (entry) => { entry.reject(reason); });
 
   return {
-    request,
+    request(label) {
+      counter += 1;
+      const entry = heldRequest(counter, label, remove);
+      active.push(entry);
+      return entry.promise;
+    },
     get pending() {
       return [...active];
     },
@@ -124,8 +111,10 @@ export function gateRequests<T = unknown>(): RequestGate<T> {
     releaseAt,
     rejectAt,
     rejectLast: (reason) => rejectAt(active.length - 1, reason),
-    releaseAllReversed,
-    reset,
+    releaseAllReversed: (valueFor) => releaseReversed(active, valueFor),
+    reset(reason = new Error("Request gate reset")) {
+      for (const entry of [...active]) entry.reject(reason);
+    },
   };
 }
 
