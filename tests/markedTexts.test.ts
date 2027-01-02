@@ -22,10 +22,9 @@ import {
   UiLogoLoader,
   UiRunSteps,
   UiStatusBar,
-  useDialogConfig,
   useListText,
 } from "../src";
-import { DEFAULT_TEXT } from "../src/dialogs/dialogText";
+import { DEFAULT_TEXT, useDialogConfig } from "../src/dialogs/dialogText";
 import { DEFAULT_LOCALE_TEXT } from "../src/locale/localeText";
 import { THEME_PANEL_TEXT } from "../src/theme/themePanelText";
 import { DEFAULT_THEME_TEXT } from "../src/theme/themeText";
