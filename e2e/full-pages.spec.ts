@@ -35,7 +35,7 @@ test("the list page has cards, filters and a tab bar on a phone, and the home pa
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("link", { name: "List page" }).click();
-  await expect(page.getByTestId("shell-tabbar")).toBeVisible();
+  await expect(page.getByTestId("shell-tabbar").getByRole("link", { name: "Components" })).toHaveAttribute("href", "#/");
   await expect(page.locator(".ui-list__card").first()).toBeVisible();
   await expect(page.getByRole("button", { name: /^Filters/u })).toBeVisible();
 });

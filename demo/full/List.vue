@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // A whole list page as an app would have it: shell, search and filters, cards on a phone, tab bar. Invented data.
-import { useRoute, useRouter } from "vue-router";
-import { defineList, defineNav, navTabs, UiAppShell, UiBrand, UiNav, UiPageList, useClientList } from "@evocaslab/ui";
+import { useRoute } from "vue-router";
+import { defineList, defineNav, navTabs, UiAppShell, UiBrand, UiNav, UiPageList, UiTabBar, useClientList } from "@evocaslab/ui";
 
 interface Order {
   id: string;
@@ -49,23 +49,34 @@ const groups = defineNav([
 const tabs = navTabs(groups);
 const icons: Record<string, string> = { orders: "mdi-package-variant", components: "mdi-view-grid-outline", start: "mdi-book-open-outline" };
 const route = useRoute();
-const router = useRouter();
-const go = (item: { to: string }): void => void router.push(item.to);
 </script>
 
 <template>
-  <UiAppShell title="Orders" :path="route.path" :tabs="tabs" tab-active="orders" persist-key="demo.full" @navigate="go">
+  <UiAppShell title="Orders" :path="route.path" persist-key="demo.full">
     <template #brand="{ variant }">
       <UiBrand name="Demo shop" :collapsed="variant === 'mark'">
         <template #logo><v-icon icon="mdi-storefront-outline" /></template>
       </UiBrand>
     </template>
     <template #nav="{ collapsed }">
-      <UiNav :groups="groups" :url="route.path" label="Main" :collapsed="collapsed" @navigate="go">
-        <template #icon="{ item }"><v-icon :icon="icons[item.id]" /></template>
+      <UiNav :groups="groups" :url="route.path" label="Main" :collapsed="collapsed">
+        <!-- The router's own links: their href carries the demo's `#`, so a new tab opens the right page. -->
+        <template #link="{ item, current }">
+          <RouterLink :to="item.to" class="ui-nav__link" :title="item.label" :aria-current="current ? 'page' : undefined">
+            <v-icon :icon="icons[item.id]" /><span class="ui-nav__label">{{ item.label }}</span>
+          </RouterLink>
+        </template>
       </UiNav>
     </template>
-    <template #tab-icon="{ item }"><v-icon :icon="icons[item.id]" /></template>
+    <template #tabbar>
+      <UiTabBar :items="tabs" active="orders" label="Main">
+        <template #link="{ item, current }">
+          <RouterLink :to="item.to" class="ui-tabbar__link" :aria-current="current ? 'page' : undefined">
+            <span class="ui-tabbar__icon"><v-icon :icon="icons[item.id]" /></span><span class="ui-tabbar__label">{{ item.label }}</span>
+          </RouterLink>
+        </template>
+      </UiTabBar>
+    </template>
     <div class="pa-4"><UiPageList title="Orders" subtitle="Invented orders of a demo shop." :list="list" /></div>
   </UiAppShell>
 </template>
