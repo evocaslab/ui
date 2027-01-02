@@ -44,16 +44,17 @@ const router = inject(routerKey, null);
 const page = computed(() => {
   if (props.list === undefined || props.to === undefined || router === null) return undefined;
   const { path, query, hash } = router.resolve(props.to);
-  return { path, hash, query: { ...query, ...props.list.url.value } };
+  return { path, hash, query: props.list.pageQuery(query) };
 });
 const total = computed(() => props.list?.total.value);
-const viewAll = computed(() => (total.value === undefined ? text.widgetViewList : fmt(text.widgetViewAll, { n: total.value })));
+// An empty result keeps the link (the page is where a filter is loosened), but "View all 0" would promise nothing.
+const viewAll = computed(() => ((total.value ?? 0) === 0 ? text.widgetViewList : fmt(text.widgetViewAll, { n: total.value ?? 0 })));
 
 const times = inject(uiRelativeTimeDefaultsKey, {});
 const now = useNow();
 /** "14:05", with the day when that is not today. */
 function clock(at: Date): string {
-  const locale = times.locale ?? (document.documentElement.lang || undefined);
+  const locale = times.locale ?? (typeof document === "undefined" ? undefined : document.documentElement.lang || undefined);
   const zone = times.timeZone === undefined ? {} : { timeZone: times.timeZone };
   const isToday = at.toLocaleDateString("en", zone) === new Date(now.value).toLocaleDateString("en", zone);
   return at.toLocaleString(locale, { ...zone, ...(isToday ? {} : { day: "numeric", month: "short" }), hour: "2-digit", minute: "2-digit" });

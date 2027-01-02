@@ -3,15 +3,19 @@
  * neither the address nor what the page remembers, and imports nothing of `useList` or `UiListView`: a dashboard must
  * not load the whole engine (tests/entryPoints.test.ts, entry "list widget").
  */
-import { computed, nextTick, ref, shallowRef, toValue, watch, type ComputedRef, type MaybeRefOrGetter, type Ref } from "vue";
+import { computed, toValue, watch, type ComputedRef, type MaybeRefOrGetter } from "vue";
+import type { LocationQuery } from "vue-router";
 
 import { shownValues } from "./clientQuery";
 import { loadFilterOptions } from "./filterOptions";
 import { columnLabel, type ListColumn, type ListDefinition, type ListQuery } from "./listDefinition";
-import { activeFilters, cleanQuery, emptyQuery, listUrlKey, queryFromUrl, queryToUrl, type ActiveFilter } from "./listQuery";
-import type { ListRowsSource, ListStatus } from "./listSource";
+import { activeFilters, cleanQuery, emptyQuery, isListUrlKey, listUrlKey, OPEN_VIEW_KEY, queryFromUrl, queryToUrl, SHARED_VIEW_KEY, type ActiveFilter } from "./listQuery";
+import type { ListStatus } from "./listSource";
 import { describeDateRange, useListText } from "./listText";
 import { logTechnical } from "./userError";
+import { useWidgetLoads, type ListWidgetSource } from "./widgetLoads";
+
+export type { ListWidgetSource } from "./widgetLoads";
 
 const DEFAULT_TOP = 5;
 const MAX_TOP = 10;
@@ -19,14 +23,6 @@ const MAX_COLUMNS = 3;
 
 /** What narrows and orders a widget's rows; a part left out is "no search", "no filter" and the definition's sort. */
 export type ListWidgetQuery = Partial<Pick<ListQuery, "q" | "qIn" | "sort" | "then" | "filters" | "exclude">>;
-
-export interface ListWidgetSource<R> extends ListRowsSource<R> {
-  /**
-   * When the rows were loaded, from a data layer that knows (a cache may hand over older rows); null while unknown.
-   * Absent: the widget notes the time of each load it sees end.
-   */
-  updatedAt?: Ref<Date | number | null>;
-}
 
 export interface UseListWidgetOptions<R> {
   /** The widget's filters, search and sort; a ref or getter when the dashboard changes them. */
@@ -66,6 +62,8 @@ export interface ListWidget {
   updatedAt: ComputedRef<Date | null>;
   /** The full page's URL query for the same filter and sort (`queryToUrl`). */
   url: ComputedRef<Record<string, string>>;
+  /** `url` over the query of the page's route: the list's own keys in it (another filter, a page, a view) are dropped. */
+  pageQuery: (query: LocationQuery) => LocationQuery;
   /** Load again, for a dashboard's one refresh control; never throws. */
   refresh: () => Promise<void>;
 }
@@ -121,58 +119,12 @@ function activeWords<R>(definition: ListDefinition<R>, query: ComputedRef<ListQu
   );
 }
 
-type Loads = Pick<ListWidget, "error" | "refresh" | "updatedAt"> & { busy: ComputedRef<boolean>; current: Ref<boolean> };
-
-/**
- * The request state. `current` is false from a change of the query until rows for it arrive: a data layer often keeps
- * the old rows on screen meanwhile, and under the new filter's name they would be a wrong answer.
- */
-function useLoads(source: ListWidgetSource<unknown>, key: () => string, refetch: (() => unknown) | undefined): Loads {
-  const running = ref(false);
-  const current = ref(true);
-  const loadedAt = shallowRef<Date | null>(null);
-  const refreshError = shallowRef<unknown>(null);
-  const loading = (): boolean => source.loading?.value === true;
-  const error = computed(() => source.error?.value ?? refreshError.value);
-
-  function settle(): void {
-    if (loading() || (source.error?.value ?? null) !== null) return;
-    refreshError.value = null;
-    current.value = true;
-    loadedAt.value = new Date();
-  }
-  watch(loading, (now) => {
-    if (!now) settle();
-  });
-  // Without a request state the rows are the app's own and always belong to the query.
-  if (source.loading !== undefined) {
-    watch(key, async () => {
-      current.value = false;
-      await nextTick();
-      // Nothing was asked: the rows came from a cache.
-      if (!loading() && (source.error?.value ?? null) === null) current.value = true;
-    });
-  }
-
-  async function refresh(): Promise<void> {
-    if (running.value || refetch === undefined) return;
-    running.value = true;
-    try {
-      await refetch();
-      await nextTick();
-      settle();
-    } catch (failure) {
-      refreshError.value = failure ?? "";
-    } finally {
-      running.value = false;
-    }
-  }
-
-  const updatedAt = computed(() => {
-    const at = source.updatedAt === undefined ? loadedAt.value : source.updatedAt.value;
-    return typeof at === "number" ? new Date(at) : at;
-  });
-  return { busy: computed(() => running.value || loading()), current, error, refresh, updatedAt };
+/** The address of the full page: `url` is the widget's query, `pageQuery` puts it over the query of the page's route. */
+function pageLink<R>(definition: ListDefinition<R>, query: ComputedRef<ListQuery>): Pick<ListWidget, "url" | "pageQuery"> {
+  const url = computed(() => pageUrl(definition, query.value));
+  const views = [SHARED_VIEW_KEY, OPEN_VIEW_KEY].map((name) => listUrlKey(definition, name));
+  const isOwn = (name: string): boolean => views.includes(name) || isListUrlKey(definition, name);
+  return { url, pageQuery: (given) => ({ ...Object.fromEntries(Object.entries(given).filter(([name]) => !isOwn(name))), ...url.value }) };
 }
 
 /**
@@ -186,7 +138,7 @@ export function useListWidget<R>(definition: ListDefinition<R>, options: UseList
   const narrowed = computed(() => pageQuery(definition, toValue(options.query) ?? {}));
   const request = computed<ListQuery>(() => ({ ...narrowed.value, size: top.value }));
   const source = typeof options.source === "function" ? options.source(request) : options.source;
-  const { busy, current, error, refresh, updatedAt } = useLoads(source, () => JSON.stringify(narrowed.value), options.refresh);
+  const { busy, current, error, refresh, updatedAt } = useWidgetLoads(source, computed(() => JSON.stringify(narrowed.value)), options.refresh);
 
   const columns = widgetColumns(definition);
   const textOf = (row: R, column: ListColumn<R> | undefined): string => (column === undefined ? "" : shownValues(definition, row, column.key).join(", "));
@@ -224,7 +176,7 @@ export function useListWidget<R>(definition: ListDefinition<R>, options: UseList
     stale,
     refreshing: computed(() => filled.value && busy.value),
     updatedAt,
-    url: computed(() => pageUrl(definition, narrowed.value)),
+    ...pageLink(definition, narrowed),
     refresh,
   };
 }
