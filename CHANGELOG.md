@@ -13,6 +13,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   without `input` events before checking `valid`. On the password and second steps the submit button stays enabled for
   code/password entry and reads real DOM values on submit so same-tick fill and submit signs in. On the second step,
   "Start again" sits outside the form (after the submit button) so an automatic submit cannot pick it.
+- `UiNav`: the focus ring on the current menu entry (`aria-current="page"`) no longer falls back to `currentColor`
+  (`on-primary`) when `tokens.css` and `brand.css` are not loaded. It falls back to `--color-focus`, then `--ui-focus`,
+  then `--ui-primary`, then `CanvasText`, and `focus.css` now defaults `--focus-ring` to
+  `var(--color-focus, var(--ui-focus, currentColor))` so an app's `--color-focus` and `--focus-ring` still apply.
 
 ### Changed
 

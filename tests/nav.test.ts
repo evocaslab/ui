@@ -225,7 +225,7 @@ describe("section headers and rail dividers", () => {
     expect(current).toContain("background: var(--ui-primary");
     expect(current).toContain("color: var(--ui-on-primary");
     expect(text).toContain('.ui-nav__link[aria-current="page"]:hover { background: var(--ui-primary');
-    expect(text).toContain('.ui-nav__link[aria-current="page"]:focus-visible { outline-offset: var(--focus-offset, 2px); }');
+    expect(text).toContain('.ui-nav__link[aria-current="page"]:focus-visible { outline: var(--focus-ring, 2px solid var(--color-focus, var(--ui-focus, var(--ui-primary, CanvasText)))); outline-offset: var(--focus-offset, 2px); }');
     expect(text).toContain('.ui-nav__link[aria-current="page"] .ui-nav__badge > [aria-hidden] { color: var(--ui-primary');
     expect(text).toMatch(/\.ui-nav__group\[data-color\] \.ui-nav__link\[aria-current="page"\] > :not\(\.ui-nav__label, \.ui-nav__badge, \.ui-nav__sr\) \{\s*color: inherit;/);
   });
