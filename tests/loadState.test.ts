@@ -5,6 +5,7 @@ import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 
+import SectionLoadExample from "../demo/examples/SectionLoadExample.vue";
 import { UiListState, UiLoadSection, usePageLoad, useSectionLoad } from "../src";
 import { expectNoStale, gateRequests } from "../src/testing";
 import { axeOptions, cleanup, mountAttached, setProps, vuetify } from "./helpers";
@@ -210,6 +211,16 @@ describe("testing helpers: gateRequests and expectNoStale", () => {
     await gate.releaseAllReversed((req) => `answer-${req.label ?? req.index}`);
     await Promise.all([first, second]);
     expect(results).toEqual(["answer-second", "answer-first"]);
+  });
+
+  it("passes on the demo and fails on the same demo with the marks taken off", () => {
+    const w = mountAttached(SectionLoadExample, { global });
+    expect(() => expectNoStale(w.element, ["Previous item"])).not.toThrow();
+
+    const section = w.get("[data-load-state=previous]").element;
+    section.removeAttribute("inert");
+    section.removeAttribute("aria-busy");
+    expect(() => expectNoStale(w.element, ["Previous item"])).toThrow(/Previous item/u);
   });
 
   it("fails on unmarked old data and passes when wrapped in inert or aria-busy", () => {
