@@ -46,6 +46,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `dashboardComparedWith` and `dashboardNoSuchName` (en, uk). __Migration__: an app with its own full `ShellText` adds
   them.
 
+- A list's saved view can be a dashboard tile, shown as its total or with its top rows. Give `useDashboard` the lists
+  (`views: [dashboardViews({ definition, label, store, source, to })]`) and provide
+  `uiDashboardTargetKey` with `dashboardTarget(definition, { views, store })`: the views menu of those lists then offers
+  to add the applied view. A removed view leaves a note on its tile. `Dashboard` gains `current`, `tile` and `addView`.
+  List text keys `viewAddCount`, `viewAddRows`, `viewAdded`, `viewNotAdded` and `widgetViewGone` (en, uk, ru).
+  __Migration__: an app with its own full `ListText` adds them.
 - `useDashboard` with `<UiDashboard :dashboard>`: a person edits a dashboard on the page (Earlier, Later, size, Hide,
   Add, Reset, Cancel, Save, all without dragging) and it is saved in the browser or in the app's store
   (`browserDashboardStore`, the shape of a saved-views store).

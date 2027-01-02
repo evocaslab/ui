@@ -24,7 +24,9 @@ import UiActionButton from "./UiActionButton.vue";
  * "Save as" a new name. With `definition.controls` a bar sets one period and comparison with the days just before it;
  * every slot gets them as `period` (`token`, `from`, `to`, `compare`). With vue-router they are in the address
  * (`?d=<name>&d.period=…&d.cmp=prev|none`, only what differs from the open dashboard; other keys stay), and a saved
- * dashboard keeps them. A name in `d` that no dashboard has shows a note and the default one.
+ * dashboard keeps them. A name in `d` that no dashboard has shows a note and the default one. With `views` in
+ * `useDashboard` (`dashboardViews`), a saved view of a list is a tile the library draws itself: its total, or its top
+ * rows, with the view's filter and sort; a removed view leaves a note. The period bar does not change these tiles.
  */
 const props = defineProps<{ definition: DashboardDefinition; label: string; layout?: DashboardLayout | undefined; dashboard?: Dashboard | undefined }>();
 defineSlots<Record<string, (props: { size: WidgetSize; period: DashboardPeriod | undefined }) => unknown>>();
@@ -35,14 +37,16 @@ const root = ref<HTMLElement | null>(null);
 const room = useRoom(root);
 const uid = useId();
 
-const resolved = computed(() => resolveLayout(props.definition, props.dashboard === undefined ? props.layout : props.dashboard.layout.value));
+const resolved = computed(() =>
+  props.dashboard === undefined ? resolveLayout(props.definition, props.layout) : resolveLayout(props.dashboard.current.value, props.dashboard.layout.value),
+);
 const editing = computed(() => props.dashboard?.editing.value === true);
 // One column until the box is measured: nothing can stick out.
 const width = computed(() => room.value ?? 0);
 const columns = computed(() => gridFor(width.value).columns);
 const items = computed(() => {
   const spans = packRows(resolved.value.placed, width.value);
-  return resolved.value.placed.map((placed, i) => ({ ...placed, span: spans[i] ?? 1 }));
+  return resolved.value.placed.map((placed, i) => ({ ...placed, span: spans[i] ?? 1, tile: props.dashboard?.tile(placed.widget.id) }));
 });
 const hidden = computed(() => props.dashboard?.hidden.value ?? []);
 
@@ -160,7 +164,8 @@ function show(widget: DashboardWidget): void {
           </fieldset>
         </div>
         <div class="ui-dashboard__body" :inert="editing || undefined">
-          <slot :name="item.widget.id" :size="item.size" :period="bar?.period.value" />
+          <component :is="item.tile.list.component" v-if="item.tile !== undefined" :list="item.tile.list" :name="item.tile.name" :show="item.tile.show" />
+          <slot v-else :name="item.widget.id" :size="item.size" :period="bar?.period.value" />
         </div>
       </li>
     </ul>

@@ -103,7 +103,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiLoadSection, UiListPager](#uiloadsection-uilistpager) | A page section that loads on its own (placeholder, previous-data guard, error with retry, content), the useSectionLoad / usePageLoad helpers, and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list. | `UiLoadSection`, `UiListPager`, `useSectionLoad`, `usePageLoad` |
 | [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection) | Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport. | `UiDataTable`, `UiColumnsMenu`, `UiLayoutToggle`, `UiSortChips`, `UiRowActions`, `UiLazySection` |
 | [UiAuditLog, useAuditLog](#uiauditlog-useauditlog) | The activity log every app shares, fed by a small cursor-based adapter: time in a given zone, who, action and item (a link when the app has a page for it), details on demand, facet filters with counts and a time range, and Load older entries. | `UiAuditLog`, `useAuditLog` |
-| [UiDashboard](#uidashboard) | A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note. | `UiDashboard`, `useDashboard`, `browserDashboardStore` |
+| [UiDashboard](#uidashboard) | A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note. | `UiDashboard`, `useDashboard`, `browserDashboardStore`, `dashboardViews`, `dashboardTarget`, `uiDashboardTargetKey` |
 | [UiStatCard, UiSummaryChips, UiBusyOverlay](#uistatcard-uisummarychips-uibusyoverlay) | A figure with its label, counts that also filter, and a cover for a region that is working. | `UiStatCard`, `UiSummaryChips`, `UiBusyOverlay`, `UiSparkline` |
 | [UiChart, renderChart](#uichart-renderchart) | Small accessible charts (bar, grouped bar, stacked bar, stacked area, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom. | `UiChart` |
 | [UiChartFrame](#uichartframe) | The frame around any chart: a title row with Fit to screen and Reset zoom, and a plot box whose width and height go to the slot; fit to screen sizes the plot to the window. | `UiChartFrame` |
@@ -8395,7 +8395,7 @@ const log = useAuditLog(adapter, { urlPrefix: "p.", classifyError: () => "forbid
 
 A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note.
 
-Exports: `UiDashboard`, `useDashboard`, `browserDashboardStore`
+Exports: `UiDashboard`, `useDashboard`, `browserDashboardStore`, `dashboardViews`, `dashboardTarget`, `uiDashboardTargetKey`
 
 Keyboard:
 
@@ -8487,6 +8487,74 @@ function days(period: DashboardPeriod | undefined): string {
     <template #team><UiPageBlock title="Team">Two people are on holiday.</UiPageBlock></template>
     <template #ideas><UiPageBlock title="Ideas">A second packing table.</UiPageBlock></template>
   </UiDashboard>
+</template>
+```
+
+`demo/examples/DashboardViewsExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, defineComponent, h, provide, ref } from "vue";
+
+import {
+  applyListQuery,
+  browserSavedViewsStore,
+  dashboardTarget,
+  dashboardViews,
+  UiDashboard,
+  uiDashboardTargetKey,
+  UiSavedViewsMenu,
+  UiToastHost,
+  useClientList,
+  useDashboard,
+  type DashboardDefinition,
+} from "@evocaslab/ui";
+
+import { orderList, orders } from "../data/orders";
+
+// One store for the list page's views and the tiles that show them.
+const views = browserSavedViewsStore();
+const definition: DashboardDefinition = { id: "demo-views", widgets: [] };
+const orderViews = dashboardViews({
+  definition: orderList,
+  label: "Orders",
+  store: views,
+  // The app asks its server for the query it gets; here the rows are at hand.
+  source: (query) => {
+    const found = computed(() => applyListQuery(orders, orderList, query.value));
+    return { rows: computed(() => found.value.rows), total: computed(() => found.value.total) };
+  },
+  to: "/full/list",
+});
+// An app provides this once: every views menu of these lists then offers "Add to dashboard".
+provide(uiDashboardTargetKey, dashboardTarget(definition, { views: [orderViews] }));
+
+const list = useClientList(orderList, orders, { viewsStore: views });
+
+// The dashboard is another page in an app: it reads the saved dashboards when it opens.
+const Desk = defineComponent(() => {
+  const dashboard = useDashboard(definition, { views: [orderViews] });
+  return () => h(UiDashboard, { definition, dashboard, label: "Order desk" });
+});
+const page = ref<"desk" | "list">("list");
+</script>
+
+<template>
+  <div style="display: grid; gap: 0.75rem">
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+      <button type="button" class="ui-btn" :aria-pressed="page === 'list'" @click="page = 'list'">Order list</button>
+      <button type="button" class="ui-btn" :aria-pressed="page === 'desk'" @click="page = 'desk'">Order desk</button>
+    </div>
+    <div v-if="page === 'list'" data-testid="views-list" style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem">
+      <label>
+        Search orders
+        <input v-model="list.query.q" type="search" />
+      </label>
+      <UiSavedViewsMenu :list="list" />
+    </div>
+    <Desk v-else />
+    <UiToastHost />
+  </div>
 </template>
 ```
 

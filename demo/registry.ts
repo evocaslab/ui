@@ -577,8 +577,8 @@ const entries: readonly DemoPage[] = [
     title: "UiDashboard",
     summary:
       "A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note.",
-    exports: ["UiDashboard", "useDashboard", "browserDashboardStore"],
-    examples: ["DashboardExample.vue", "DashboardEditExample.vue"],
+    exports: ["UiDashboard", "useDashboard", "browserDashboardStore", "dashboardViews", "dashboardTarget", "uiDashboardTargetKey"],
+    examples: ["DashboardExample.vue", "DashboardEditExample.vue", "DashboardViewsExample.vue"],
     keyboard: [
       "The dashboard adds no keys: Tab goes through the buttons and the widgets' controls in the order shown.",
       "While editing, every change is a button or a radio group: Earlier, Later, the size, Hide, Add, Reset, Cancel, Save.",

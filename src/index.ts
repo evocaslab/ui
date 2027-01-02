@@ -252,6 +252,10 @@ export type { DashboardDefinition, DashboardLayout, DashboardWidget, WidgetSize 
 export type { DashboardCompare, DashboardControls, DashboardControlsDefinition, DashboardPeriod } from "./dashboard/period";
 export { browserDashboardStore, useDashboard } from "./dashboard/useDashboard";
 export type { Dashboard, DashboardStore, SavedDashboard } from "./dashboard/useDashboard";
+export { dashboardTarget, dashboardViews } from "./dashboard/dashboardViews";
+export type { ViewListOptions } from "./dashboard/dashboardViews";
+export { uiDashboardTargetKey } from "./dashboard/viewTiles";
+export type { DashboardTarget, DashboardViewList, ViewTile, ViewTileShow } from "./dashboard/viewTiles";
 export { default as UiPageReading } from "./UiPageReading.vue";
 export { default as UiPageBlock } from "./UiPageBlock.vue";
 export { default as UiPageSettings } from "./UiPageSettings.vue";
