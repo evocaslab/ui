@@ -3,6 +3,7 @@
 import { ref, type Ref } from "vue";
 
 import { readJson, writeJson, type KeyValueStorage } from "./storage";
+import { UserFacingError } from "./userError";
 
 /** What every saved entry has. */
 export interface SavedEntry {
@@ -468,7 +469,7 @@ function changes<E extends SavedEntry>(state: EntriesState<E>, out: Persist): Pi
     put(next) {
       const at = entries.value.findIndex((entry) => entry.name === next.name);
       const old = entries.value[at];
-      if (isForeign(old)) throw new Error(`"${next.name}" is a shared ${state.rules.noun} of ${String(old?.owner)}: save under another name`);
+      if (isForeign(old)) throw new UserFacingError(`"${next.name}" is a shared ${state.rules.noun} of ${String(old?.owner)}: save under another name`);
       entries.value = old === undefined ? [...entries.value, next] : entries.value.map((entry, index) => (index === at ? keepScope(old, next) : entry));
       state.removed.delete(next.name);
       if (!state.rules.canBeDefault(next) && defaultName.value === next.name) {

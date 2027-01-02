@@ -4,6 +4,7 @@ import { NONE_VALUE, type ListDefinition, type ListFilter, type ListQuery, type 
 import { filterOptions, optionsPending } from "./filterOptions";
 import { viewAllowed, type ViewMode } from "./listPrefs";
 import { isDateRangeToken } from "./relativeDates";
+import { UserFacingError } from "./userError";
 
 const FILTER_PREFIX = "f.";
 const NOT_SUFFIX = "_not";
@@ -331,9 +332,9 @@ export function viewQuery<R>(definition: ListDefinition<R>, query: ListQuery): R
   // A view holds no grouping: giving the default one writes no `group` key.
   const url = queryToUrl(definition, { ...savedPart(definition, query), group: emptyQuery(definition).group, page: 1 });
   const keys = Object.keys(url).length;
-  if (keys > VIEW_MAX_KEYS) throw new Error(`A saved view holds at most ${VIEW_MAX_KEYS} keys, this one has ${keys}.`);
+  if (keys > VIEW_MAX_KEYS) throw new UserFacingError(`A saved view holds at most ${VIEW_MAX_KEYS} keys, this one has ${keys}.`);
   const bytes = new TextEncoder().encode(JSON.stringify(url)).length;
-  if (bytes > VIEW_MAX_BYTES) throw new Error(`A saved view holds at most ${VIEW_MAX_BYTES} bytes, this one has ${bytes}.`);
+  if (bytes > VIEW_MAX_BYTES) throw new UserFacingError(`A saved view holds at most ${VIEW_MAX_BYTES} bytes, this one has ${bytes}.`);
   return url;
 }
 
