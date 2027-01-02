@@ -1,7 +1,6 @@
 // Text from a template and plain data. No code is made from text, no function of the data is called, and both the
 // steps and the length of the result are bounded, so a template typed by a person cannot run for ever.
 import { parse } from "./parse";
-import type { ParseOptions } from "./parse";
 import { placeAt, Stop } from "./types";
 import type { Expr, Node, Template, TemplateMistake } from "./types";
 import { compare, Decimal, defaultFormat, isRecord, own, plain, print, shaped, truthy } from "./value";
@@ -146,7 +145,7 @@ function runOf(data: unknown, options: RenderOptions): Run {
 }
 
 /** Renders a template, or says what is wrong with it. It does not throw for anything a template or data can say. */
-export function render(template: string | Template, data: unknown, options: RenderOptions & ParseOptions = {}): Rendered {
+export function render(template: string | Template, data: unknown, options: RenderOptions = {}): Rendered {
   const parsed = typeof template === "string" ? parse(template, { filters: Object.keys(options.filters ?? {}) }) : template;
   if (parsed.mistakes.length > 0) return { mistakes: parsed.mistakes };
   const run = runOf(data, options);
