@@ -90,6 +90,54 @@ describe("useSectionLoad", () => {
     expect(refresh.error.value).toBe(error.value);
   });
 
+  it("reports failed, not fresh, when a new key fails while the old data stays", () => {
+    const key = ref("a");
+    const data = ref({ name: "Alpha" });
+    const error = ref<Error | null>(null);
+    const isFetching = ref(false);
+    const load = useSectionLoad({ data, error, isFetching }, key);
+    const page = usePageLoad([load]);
+    expect(load.state.value).toBe("fresh");
+
+    key.value = "b";
+    isFetching.value = true;
+    expect(load.state.value).toBe("previous");
+
+    isFetching.value = false;
+    error.value = new Error("HTTP 500");
+    expect(load.state.value).toBe("failed");
+    expect(load.data.value).toBeUndefined();
+    expect(load.previousData.value).toEqual({ name: "Alpha" });
+    expect(page.canWrite.value).toBe(false);
+  });
+
+  it("stays fresh with refreshFailed when a refresh of the same key fails", () => {
+    const data = ref({ name: "Alpha" });
+    const error = ref<Error | null>(null);
+    const load = useSectionLoad({ data, error }, ref("a"));
+    expect(load.state.value).toBe("fresh");
+
+    error.value = new Error("HTTP 500");
+    expect(load.state.value).toBe("fresh");
+    expect(load.data.value).toEqual({ name: "Alpha" });
+    expect(load.refreshFailed.value).toBe(true);
+  });
+
+  it("does not take data first shown during a refresh for the next key's data", () => {
+    const key = ref("a");
+    const data = ref({ name: "Alpha" });
+    const error = ref<Error | null>(null);
+    const isFetching = ref(true);
+    const load = useSectionLoad({ data, error, isFetching }, key);
+    expect(load.state.value).toBe("fresh");
+
+    key.value = "b";
+    expect(load.state.value).toBe("previous");
+    isFetching.value = false;
+    error.value = new Error("HTTP 500");
+    expect(load.state.value).toBe("failed");
+  });
+
   it("keeps no query library among package dependencies", () => {
     const pkg = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8")) as {
       dependencies?: Record<string, string>;
