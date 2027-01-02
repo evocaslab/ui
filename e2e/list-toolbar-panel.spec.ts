@@ -25,6 +25,7 @@ async function views(page: Page, bar: Locator): Promise<void> {
   if (phone) await more.click();
   const menu = bar.locator("details.ui-views");
   await menu.locator("summary").first().click();
+  await menu.getByRole("button", { name: "Save current view" }).click();
   await menu.getByRole("textbox").fill("My open tasks");
   await menu.locator('button[type="submit"]').click();
   await menu.getByRole("button", { name: "My open tasks", exact: true }).click();

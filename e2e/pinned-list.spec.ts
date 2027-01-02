@@ -22,7 +22,9 @@ async function pinDoneView(demo: Locator): Promise<void> {
   // The compact toolbar keeps saved views inside its one "View" menu.
   await demo.locator('[data-group="views"] > details > summary').click();
   await demo.locator(".ui-views > summary").click();
+  await demo.getByRole("button", { name: "Save current view" }).click();
   await demo.getByRole("textbox", { name: "View name" }).fill("Done");
+  await demo.getByRole("checkbox", { name: "Pin this view" }).check();
   await demo.getByRole("button", { name: "Save view and pin" }).click();
   await expect(demo.getByRole("navigation", { name: "Pinned pages", includeHidden: true })).toHaveCount(1);
 }

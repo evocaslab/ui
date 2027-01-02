@@ -227,6 +227,7 @@ describe("UiManageViewsDialog", () => {
     const menu = find<HTMLElement>("details.ui-views");
     expect(menu.querySelector("[aria-label='Remove view Team']")).toBeNull();
     expect(menu.textContent).toContain("Shared by Ann");
+    await click("details.ui-views [data-save-open]");
     await type("details.ui-views form input", "Team");
     await submit("details.ui-views form");
     expect(menu.querySelector("[role=alert]")?.textContent).toContain("Team is shared by Ann and read-only");

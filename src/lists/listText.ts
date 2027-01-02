@@ -24,6 +24,9 @@ export interface ListText {
   /** "Save current filters" (search and filters only), and a saved filter's accessible name (`{n}` is its name). */
   saveFilter: string;
   savedFilter: string;
+  /** The choices in the "Save current view" form: only the search and filters; pin the new view. */
+  saveFiltersOnly: string;
+  savePinned: string;
   density: string;
   comfortable: string;
   compact: string;
@@ -307,6 +310,8 @@ export const DEFAULT_LIST_TEXT: ListText = {
   removeView: "Remove view {n}",
   saveFilter: "Save current filters",
   savedFilter: "Saved filter: {n}",
+  saveFiltersOnly: "Only search and filters",
+  savePinned: "Pin this view",
   density: "Density",
   comfortable: "Comfortable",
   compact: "Compact",

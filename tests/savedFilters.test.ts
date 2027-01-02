@@ -69,8 +69,10 @@ describe("saved filters", () => {
   it("saved_filter_has_own_icon_and_label", async () => {
     const { wrapper, list } = await setup({ url: "/?f.status=open" });
     list.views.save("Everything", list.query);
+    await wrapper.find("[data-save-open]").trigger("click");
     await wrapper.find("form input").setValue("Open ones");
-    await wrapper.find("[data-save-filter]").trigger("click");
+    await wrapper.find("[data-save-filter]").setValue(true);
+    await wrapper.find("form").trigger("submit");
     const entries = wrapper.findAll("[data-view-apply]");
     expect(entries).toHaveLength(2);
     const view = entries.find((entry) => entry.text() === "Everything");
@@ -103,7 +105,9 @@ describe("saved filters", () => {
     await flushPromises();
     expect(DEFAULT_LIST_TEXT.savedFilter).toBe("Saved filter: {n}");
     expect(wrapper.find("[data-saved-filter]").attributes("aria-label")).toBe("Збережений фільтр: Відкриті");
-    expect(wrapper.find("[data-save-filter]").text()).toBe("Зберегти фільтри");
+    await wrapper.find("[data-save-open]").trigger("click");
+    await wrapper.find("[data-save-filter]").setValue(true);
+    expect(wrapper.find("form button[type=submit]").text()).toBe("Зберегти фільтри");
   });
 
   it("stores only the search and filters, and applying keeps the sort and the layout", async () => {

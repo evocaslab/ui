@@ -148,15 +148,21 @@ test(`keys: ${idOf("list-views:1")}`, async ({ page }) => {
   const search = main.getByRole("searchbox");
   const menu = main.locator("summary", { hasText: "Saved views" });
   const name = main.getByRole("textbox", { name: "View name" });
+  const save = main.getByRole("button", { name: "Save current view" });
   await menu.press("Enter");
+  await save.press("Enter");
+  await expect(name).toBeFocused();
   await name.fill("Whole view");
   await name.press("Enter");
+  await expect(save).toBeFocused();
   await expect(main.getByRole("button", { name: "Whole view", exact: true })).toBeVisible();
   // A saved filter holds the search, not the sort: applying it leaves the newer sort alone.
   await search.fill("Task 1");
   await search.press("Enter");
   await expect(page).toHaveURL(/q=Task/);
+  await save.press("Enter");
   await name.fill("Only search");
+  await main.getByRole("checkbox", { name: "Only search and filters" }).press("Space");
   await main.getByRole("button", { name: "Save current filters" }).press("Enter");
   await search.fill("");
   await search.press("Enter");
@@ -185,6 +191,7 @@ test(`keys: ${idOf("list-views:7")}`, async ({ page }) => {
   await columns.locator("summary").press("Enter");
   await main.locator("summary", { hasText: "Saved views" }).press("Enter");
   const name = main.getByRole("textbox", { name: "View name" });
+  await main.getByRole("button", { name: "Save current view" }).press("Enter");
   await name.fill("From the keyboard");
   await name.press("Enter");
   await expect(main.getByRole("button", { name: "From the keyboard", exact: true })).toBeVisible();
