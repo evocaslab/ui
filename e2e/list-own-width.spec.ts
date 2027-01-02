@@ -6,14 +6,14 @@ import { example, open } from "./a11yKeysPage";
 
 test.use({ viewport: { width: 1920, height: 900 } });
 
-test("a 500 px box on a wide window shows the table as cards", async ({ page }) => {
+test("a 500 px box on a wide window shows the table as hairline rows", async ({ page }) => {
   await open(page, "list-views");
   const list = example(page, "ListViewsExample").getByRole("group", { name: "Tasks", exact: true });
   await expect(list.locator("table")).toBeVisible();
   await list.evaluate((node) => {
     node.style.width = "500px";
   });
-  await expect(list.locator(".ui-list__cards")).toBeVisible();
+  await expect(list.locator(".ui-list__rows")).toBeVisible();
   await expect(list.locator("table")).toHaveCount(0);
 });
 

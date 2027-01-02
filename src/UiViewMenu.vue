@@ -50,6 +50,7 @@ function allows(option: ListLayoutOption, legacy: boolean): boolean {
 const BUILTIN_LABELS = {
   table: "viewTable",
   cards: "viewCards",
+  rows: "viewRows",
   board: "viewBoard",
   map: "viewMap",
   "table+map": "viewTableMap",
@@ -71,7 +72,7 @@ const showDensity = computed(() => allows("density", props.list.view.value !== "
 const showCardSize = computed(() => allows("cardSize", false));
 // Cards, maps and calendars have no column headers to click, so they get a sort field and direction control.
 const sortFields = computed(() => props.list.definition.columns.filter((column) => column.sortable === true));
-const CARD_VIEWS = new Set(["cards", "map", "list+calendar"]);
+const CARD_VIEWS = new Set(["cards", "rows", "map", "list+calendar"]);
 // Named orders (`definition.sorts`) have no header, so with them the control shows in every layout.
 const namedSorts = computed(() => props.list.definition.sorts ?? []);
 // A table shown as cards (a narrow box, `list.narrow`) has no headers to click either.
@@ -90,7 +91,7 @@ const showPins = computed(() => props.list.definition.table?.sticky === true);
 const ROW_HEIGHT_LABELS = { compact: "rowHeightCompact", normal: "rowHeightNormal", relaxed: "rowHeightRelaxed" } as const;
 const PIN_LABELS = { none: "pinNone", start: "pinStart", end: "pinEnd" } as const;
 const groupFields = computed(() => (props.list.definition.groupBy ?? []).flatMap((key) => props.list.definition.columns.filter((column) => column.key === key)));
-const showGroup = computed(() => groupFields.value.length > 0 && allows("groupBy", isTable.value || props.list.view.value === "cards"));
+const showGroup = computed(() => groupFields.value.length > 0 && allows("groupBy", isTable.value || props.list.view.value === "cards" || props.list.view.value === "rows"));
 const hasOptions = computed(() => showColumns.value || showDensity.value || showCardSize.value || showSort.value || showRowHeight.value || showGroup.value);
 // Without a registry table and cards are always both there, so only a registry can leave nothing to switch.
 const showSwitch = computed(() => props.list.definition.layouts === undefined || registry.value.length > 1);
@@ -180,6 +181,7 @@ function setWidth(key: string, event: Event): void {
         </template>
         <template v-else>
         <button type="button" class="ui-list__btn" :aria-pressed="list.view.value === 'table'" @click="list.setView('table')">{{ text.viewTable }}</button>
+        <button type="button" class="ui-list__btn" :aria-pressed="list.view.value === 'rows'" @click="list.setView('rows')">{{ text.viewRows }}</button>
         <button type="button" class="ui-list__btn" :aria-pressed="list.view.value === 'cards'" @click="list.setView('cards')">{{ text.viewCards }}</button>
         <button v-if="list.definition.boardBy" type="button" class="ui-list__btn" :aria-pressed="list.view.value === 'board'" @click="list.setView('board')">
           {{ text.viewBoard }}

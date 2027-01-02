@@ -46,6 +46,13 @@ describe("UiPageList with a list", () => {
     expect(page.get("table").text()).toContain("North");
   });
 
+  it("passes the row slot on to the rows layout", async () => {
+    const page = mount({ rows, slots: ["row"] });
+    page.findComponent(PageListFixture).vm.list.prefs.view = "rows";
+    await flushPromises();
+    expect(page.findAll(".ui-list__line .my-row").map((node) => node.text())).toContain("North");
+  });
+
   it("has no refresh button when the list cannot refresh", () => {
     expect(mount({ rows }).find(".ui-refresh").exists()).toBe(false);
   });
