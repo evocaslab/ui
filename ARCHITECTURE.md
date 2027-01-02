@@ -1,6 +1,6 @@
 # Architecture
 
-Reviewed against the code on 2027-01-01.
+Reviewed against the code on 2027-01-02.
 
 `@evocaslab/ui` is the shared Vue/Vuetify component package of the evocaslab apps (HQ web and others). It
 ships TypeScript and `.vue` sources from a git tag; consumers compile them. A demo app shows every export; its build is the public docs site
@@ -105,7 +105,9 @@ flowchart TB
   `src/lists/` also holds the list engine: `useList` composes `useUrlState` (query in the URL), `createSelection`,
   `useSavedViews` and `useListPrefs` (versioned `localStorage` keys `ui.list.*`, every access guarded; prefs equal to
   the defaults remove their key; an app may pass its own per-user `viewsStore` and `prefsStore` instead) and `useListRefresh` (optional auto-refresh timer, stale and refreshing markers); the
-  data source and its refetch stay the app's (it passes refs and a `refresh` function in). The keyboard state is in
+  data source and its refetch stay the app's (it passes refs and a `refresh` function in). `src/dashboard/`
+  (`useDashboard`) keeps saved dashboards through the same entry rules (`lists/savedEntries.ts`), in `localStorage` keys
+  `ui.dashboard.*` or the app's `store`. The keyboard state is in
   memory only: the focused row (`focusIndex`) and whether the shortcut list is open (`helpOpen`).
   Export (`listExport.ts`, `exportJobs.ts`, `UiListExport`): up to the inline limit (or a selection) the frozen query is
   paged through the app's `fetchPage`/`fetchAll` and built into a CSV here; a larger one is a server job through the

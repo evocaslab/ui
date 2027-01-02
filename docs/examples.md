@@ -102,7 +102,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiLoadSection, UiListPager](#uiloadsection-uilistpager) | A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list. | `UiLoadSection`, `UiListPager` |
 | [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection) | Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport. | `UiDataTable`, `UiColumnsMenu`, `UiLayoutToggle`, `UiSortChips`, `UiRowActions`, `UiLazySection` |
 | [UiAuditLog, useAuditLog](#uiauditlog-useauditlog) | The activity log every app shares, fed by a small cursor-based adapter: time in a given zone, who, action and item (a link when the app has a page for it), details on demand, facet filters with counts and a time range, and Load older entries. | `UiAuditLog`, `useAuditLog` |
-| [UiDashboard](#uidashboard) | A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note. | `UiDashboard` |
+| [UiDashboard](#uidashboard) | A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note. | `UiDashboard`, `useDashboard`, `browserDashboardStore` |
 | [UiStatCard, UiSummaryChips, UiBusyOverlay](#uistatcard-uisummarychips-uibusyoverlay) | A figure with its label, counts that also filter, and a cover for a region that is working. | `UiStatCard`, `UiSummaryChips`, `UiBusyOverlay`, `UiSparkline` |
 | [UiChart, renderChart](#uichart-renderchart) | Small accessible charts (bar, grouped bar, stacked bar, stacked area, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom. | `UiChart` |
 | [UiChartFrame](#uichartframe) | The frame around any chart: a title row with Fit to screen and Reset zoom, and a plot box whose width and height go to the slot; fit to screen sizes the plot to the window. | `UiChartFrame` |
@@ -8143,15 +8143,17 @@ const log = useAuditLog(adapter, { urlPrefix: "p.", classifyError: () => "forbid
 
 A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note.
 
-Exports: `UiDashboard`
+Exports: `UiDashboard`, `useDashboard`, `browserDashboardStore`
 
 Keyboard:
 
-- The dashboard adds no keys: Tab goes through the widgets' controls in the order shown.
+- The dashboard adds no keys: Tab goes through the buttons and the widgets' controls in the order shown.
+- While editing, every change is a button or a radio group: Earlier, Later, the size, Hide, Add, Reset, Cancel, Save.
 
 Accessibility:
 
 - The widgets are a list with the dashboard's label; the note about unknown widgets is a status region.
+- While editing, widget bodies are inert, a move or a size change is announced, and focus stays on the control or goes to the next widget after Hide.
 
 `demo/examples/DashboardExample.vue`
 
@@ -8169,7 +8171,8 @@ const definition: DashboardDefinition = {
     { id: "notes", title: "Notes", kind: "block", sizes: ["m", "l", "full"], size: "full" },
   ],
 };
-// What a person saved: another order, and a widget this version of the app no longer has.
+// A fixed layout (the editable dashboard is DashboardEditExample). What a person saved: another order, and a widget
+// this version of the app no longer has.
 const saved: DashboardLayout = {
   v: 1,
   items: [
@@ -8191,6 +8194,37 @@ const mine = ref(false);
       <template #notes><UiPageBlock title="Notes">The delivery van is back on Monday.</UiPageBlock></template>
     </UiDashboard>
   </div>
+</template>
+```
+
+`demo/examples/DashboardEditExample.vue`
+
+```vue
+<script setup lang="ts">
+import { browserDashboardStore, UiDashboard, UiPageBlock, UiStatCard, useDashboard, type DashboardDefinition } from "@evocaslab/ui";
+
+const definition: DashboardDefinition = {
+  id: "demo-editable",
+  widgets: [
+    { id: "orders", title: "Orders", kind: "figure", sizes: ["s", "m"], size: "s" },
+    { id: "returns", title: "Returns", kind: "figure", sizes: ["s", "m"], size: "s" },
+    { id: "delivery", title: "Delivery", kind: "block", sizes: ["m", "l", "full"], size: "l" },
+    { id: "team", title: "Team", kind: "block", sizes: ["m", "l"], size: "m" },
+    { id: "ideas", title: "Ideas", kind: "block", sizes: ["m", "full"], size: "m", hidden: true },
+  ],
+};
+// The default store, named here: saved dashboards stay in this browser; an app passes its own to keep them on a server.
+const dashboard = useDashboard(definition, { store: browserDashboardStore() });
+</script>
+
+<template>
+  <UiDashboard :definition="definition" :dashboard="dashboard" label="My shop">
+    <template #orders><UiStatCard label="Orders" :value="18" note="3 waiting to pack" /></template>
+    <template #returns><UiStatCard label="Returns" :value="2" note="this week" /></template>
+    <template #delivery><UiPageBlock title="Delivery">The delivery van is back on Monday.</UiPageBlock></template>
+    <template #team><UiPageBlock title="Team">Two people are on holiday.</UiPageBlock></template>
+    <template #ideas><UiPageBlock title="Ideas">A second packing table.</UiPageBlock></template>
+  </UiDashboard>
 </template>
 ```
 

@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `useDashboard` with `<UiDashboard :dashboard>`: a person edits a dashboard on the page (Earlier, Later, size, Hide,
+  Add, Reset, Cancel, Save, all without dragging) and it is saved in the browser or in the app's store
+  (`browserDashboardStore`, the shape of a saved-views store).
 - `UiListWidget` takes a list: `:list` from the new `useListWidget(definition, { query, top, source, refresh })` shows the
   top rows of a list on a dashboard from the same `defineList` as its full page (5 rows, 10 at most, 0 for only the
   count), the total for the filter, and with `:to` one link that opens the page with the same filter and sort. Loading
