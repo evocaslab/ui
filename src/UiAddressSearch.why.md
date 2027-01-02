@@ -18,6 +18,9 @@ requirements:
   - id: R4
     text: The app's credit is shown under the results
     test: tests/addressSearch.test.ts
+  - id: R5
+    text: It takes the props every field takes, and its attributes go to the input
+    test: tests/fieldContract.test.ts
 a11y:
   pattern: The ARIA combobox with a listbox popup, focus kept in the input, and a status line
   keyboard: Up and Down move, Enter takes or retries, Escape closes then clears

@@ -3,7 +3,7 @@ import { computed, ref, useAttrs, useId, watch } from "vue";
 
 import type { HourCycle } from "./forms/timeFormat";
 import { useFieldRules } from "./forms/useFieldRules";
-import type { UiFieldRule } from "./forms/useFieldRules";
+import type { UiFieldProps } from "./forms/fieldProps";
 import { useShellText } from "./shell/shellText";
 import UiDateField from "./UiDateField.vue";
 import UiTextField from "./UiTextField.vue";
@@ -17,18 +17,12 @@ import UiTimeField from "./UiTimeField.vue";
  * `UiTextField`; `min`, `max`, `step` and `name` go to the native input only; `disabled` and `required` also reach both parts of the
  * split field.
  * `rules` (they get the combined value, `""` until both parts are set) and `validateOn` work as on `UiTextField`; the
- * messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and
+ * messages show under the date part and both parts are marked wrong. The field always joins a surrounding `<v-form>`; `validate()` and
  * `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.
  */
 const props = withDefaults(
-  defineProps<{
-    label: string;
-    hint?: string | undefined;
-    error?: string | undefined;
-    errors?: string[] | undefined;
+  defineProps<UiFieldProps<string> & {
     hourCycle?: HourCycle | "native";
-    rules?: readonly UiFieldRule<string>[] | undefined;
-    validateOn?: string | undefined;
   }>(),
   { hourCycle: "h23", rules: undefined, validateOn: undefined },
 );
@@ -81,12 +75,12 @@ defineExpose({ validate: checked.validate, resetValidation: checked.resetValidat
     :label="label"
     :hint="hint"
     :errors="checked.messages.value"
-    :invalid="checked.invalid.value"
+    :invalid="invalid || checked.invalid.value"
     :icon="ICON"
     @focusout="checked.onFocusout"
   />
   <div v-else v-bind="rootAttrs" class="ui-datetime" @focusout="checked.onFocusout">
-    <UiDateField v-model="day" :label="label" :hint="hint" :errors="checked.messages.value" v-bind="flagAttrs" />
-    <UiTimeField v-model="time" :label="shell.dateTimeTimePart.replace('{label}', label)" :hour-cycle="hourCycle" v-bind="flagAttrs" />
+    <UiDateField v-model="day" :label="label" :hint="hint" :errors="checked.messages.value" :invalid="invalid || checked.invalid.value" v-bind="flagAttrs" />
+    <UiTimeField v-model="time" :label="shell.dateTimeTimePart.replace('{label}', label)" :hour-cycle="hourCycle" :invalid="invalid || checked.invalid.value" v-bind="flagAttrs" />
   </div>
 </template>

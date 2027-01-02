@@ -5,7 +5,7 @@ import "./forms/fields.css";
 import "./forms/select.css";
 import type { UiSelectOption } from "./forms/select";
 import { useFieldRules, useFieldState } from "./forms/useFieldRules";
-import type { UiFieldRule } from "./forms/useFieldRules";
+import type { UiFieldProps } from "./forms/fieldProps";
 import { useShellText } from "./shell/shellText";
 import UiHelpHint from "./UiHelpHint.vue";
 
@@ -25,19 +25,12 @@ defineOptions({ inheritAttrs: false });
  * `validate()` and `resetValidation()`.
  */
 const props = withDefaults(
-  defineProps<{
-    label: string;
+  defineProps<UiFieldProps<V | ""> & {
     options: readonly UiSelectOption<V>[];
     placeholder?: string | undefined;
     missingLabel?: string | undefined;
     icon?: string | undefined;
-    hint?: string | undefined;
     help?: string | undefined;
-    error?: string | undefined;
-    errors?: string[] | undefined;
-    invalid?: boolean;
-    rules?: readonly UiFieldRule<V | "">[] | undefined;
-    validateOn?: string | undefined;
     density?: "default" | "compact";
     hideLabel?: boolean;
     variant?: "outlined" | "filled";
