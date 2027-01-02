@@ -1,6 +1,6 @@
 import { getCurrentScope, onScopeDispose, ref, shallowRef, watch, type Ref, type ShallowRef } from "vue";
 
-import type { NavColor } from "../nav/navDefinition";
+import type { NavColor } from "../nav/navColors";
 
 /** A named action the user can run: from the command palette, and (with `keys`) from the keyboard. */
 export interface Command {

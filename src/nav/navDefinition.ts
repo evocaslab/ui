@@ -1,4 +1,5 @@
 import type { TabBarItem } from "../UiTabBar.vue";
+import { NAV_COLORS, type NavColor } from "./navColors";
 
 /** One menu entry. `to` is the route path (a query string in it is ignored for matching). Ids are unique in the whole menu. */
 export interface NavItem {
@@ -46,9 +47,7 @@ export interface NavGroup {
   items: readonly NavItem[];
 }
 
-/** The icon colours of `nav.css` (`--ui-nav-color-<name>`), each at least 3:1 on the menu's backgrounds. */
-export const NAV_COLORS = ["blue", "green", "amber", "red", "violet", "teal", "pink"] as const;
-export type NavColor = (typeof NAV_COLORS)[number];
+export { NAV_COLORS, type NavColor };
 
 /** Whether an `icon` is an SVG path `UiNav` can draw: a move command and a number, which no icon key is. */
 export function isIconPath(icon: string | undefined): icon is string {

@@ -215,8 +215,9 @@ function onKey(event: KeyboardEvent): void {
 }
 </script>
 
+<!-- Outside the template: a comment beside <nav> would make a second root. -->
+<!-- eslint-disable vuejs-accessibility/mouse-events-have-key-events -- focusin and focusout on the same element do what mouseover and mouseout do -->
 <template>
-  <!-- eslint-disable-next-line vuejs-accessibility/mouse-events-have-key-events -- focusin and focusout on the same element do what mouseover and mouseout do -->
   <nav ref="root" class="ui-nav" :class="{ 'ui-nav--collapsed': collapsed }" :aria-label="label" @keydown="onKey" @focusin="onFocusIn($event), showTip($event)" @focusout="leaveTip" @mouseover="showTip" @mouseout="leaveTip">
     <section v-for="group in shown" :key="group.id" class="ui-nav__group" :data-color="group.color" :aria-label="flat || collapsed ? groupName(group) : undefined">
       <div v-if="collapsed && (group.icon !== undefined || groupMark(group) !== undefined)" class="ui-nav__group-mark" :title="group.label" aria-hidden="true">
