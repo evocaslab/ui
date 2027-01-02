@@ -1,6 +1,6 @@
 # Architecture
 
-Reviewed against the code on 2027-01-01.
+Reviewed against the code on 2027-01-02.
 
 `@evocaslab/ui` is the shared Vue/Vuetify component package of the evocaslab apps (HQ web and others). It
 ships TypeScript and `.vue` sources from a git tag; consumers compile them. A demo app shows every export; its build is the public docs site
@@ -115,7 +115,8 @@ flowchart TB
   `UiListToolbar`, `UiListView`, `UiListPaging`, `UiListDashboard`, `UiListWidget` and `UiListState` render that `list` (plain HTML + `lists.css`,
   no Vuetify); their strings come from `useListText` (`uiListConfigKey`).
   `useListWidget` gives `UiListWidget` the top rows of a list from the same definition; it shares the definition and
-  query functions with `useList` but not `useList` itself, the address or any stored preference.
+  query functions with `useList` but not `useList` itself, the address or any stored preference. `UiStatCard` takes
+  the same view to show its total and link to the page.
   `UiListSkeleton` is the loading shape inside `UiListState`; `UiLogoLoader` is standalone (logo via slot).
 - `tests/`: Vitest (jsdom) tests per area plus `demo.test.ts`; Python tests only for the repo's own scripts.
 - `e2e/`: Playwright specs (`phone-width.spec.ts`, `list-phone.spec.ts`, the visual and axe specs) and their warm-up;

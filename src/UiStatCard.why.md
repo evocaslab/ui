@@ -24,14 +24,22 @@ requirements:
   - id: R6
     text: The header variant puts the icon and label above the value and stays visible in forced colours.
     test: tests/dashboardParts.test.ts
+  - id: R7
+    text: With a list the figure is the total of its query, and the card links to the page that has the same total.
+    test: tests/statCardList.test.ts
+  - id: R8
+    text: A failed load or refresh of the list is said in text, with Retry and the link beside it, and keeps the focus.
+    test: tests/statCardList.test.ts
 a11y:
   pattern: Labelled group, link or toggle button, chosen by the props
   keyboard: An interactive card takes focus; Enter follows a link, Enter or Space presses a button
 consumers:
   - demo/examples/DashboardPartsExample.vue
+  - demo/examples/ListCountExample.vue
 static_twin: none
 alternatives_rejected:
-  - { option: a `to` prop for router links, reason: "pass the resolved URL as href and handle the click, so no router is needed" }
+  - { option: a `to` prop for any router link, reason: "pass the resolved URL as href and handle the click; `to` is only for a list, whose query it must carry" }
+  - { option: a count prop with an href beside it, reason: "the number and the link could come from different filters" }
 sources: []
 ---
 

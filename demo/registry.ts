@@ -429,9 +429,9 @@ const entries: readonly DemoPage[] = [
     group: "Lists and data",
     title: "UiListWidget, useListWidget",
     summary:
-      "The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not.",
+      "The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not. A UiStatCard takes the same list (top: 0 asks only for the count): its figure is the total, and with to the card links to the page.",
     exports: ["UiListWidget", "useListWidget"],
-    examples: ["ListWidgetExample.vue"],
+    examples: ["ListWidgetExample.vue", "ListCountExample.vue"],
     states: ["widget-old-rows", "widget-empty", "widget-loading", "widget-failed"],
     keyboard: [
       "Each row with an address, the link to the full page and Try again are one Tab stop each, in reading order; there are no list shortcuts in a widget.",
