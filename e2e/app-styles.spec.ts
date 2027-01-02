@@ -45,8 +45,14 @@ function changes(before: string[], after: string[]): string[] {
 for (const vuetify of [true, false]) {
   test(`hostile element rules in app-base leave the library's parts alone, ${vuetify ? "with" : "without"} Vuetify`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error" || message.type() === "warning") errors.push(message.text());
+    });
     await page.goto(`/app-styles.html?vuetify=${vuetify ? "1" : "0"}`);
-    await expect(page.locator("[data-parts] table")).toBeVisible();
+    await expect.poll(async () => ((await page.locator("[data-parts] table").count()) > 0 ? [] : errors.length > 0 ? errors : ["no table yet"])).toEqual([]);
+    expect(errors).toEqual([]);
     await page.evaluate(() => document.fonts.ready);
     const picture = () => page.screenshot({ fullPage: true, animations: "disabled" });
     const [before, drawn] = [await looks(page), await picture()];

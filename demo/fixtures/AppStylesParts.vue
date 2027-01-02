@@ -25,13 +25,13 @@ import {
 } from "../../src/index";
 
 interface Row {
-  id: number;
+  id: string;
   title: string;
 }
 
 const rows = ref<readonly Row[]>([
-  { id: 1, title: "Flour" },
-  { id: 2, title: "Milk" },
+  { id: "1", title: "Flour" },
+  { id: "2", title: "Milk" },
 ]);
 const list = useList(
   defineList<Row>({

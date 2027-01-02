@@ -6,11 +6,14 @@ import "../../src/base.css";
 import "../../src/focus.css";
 import AppStylesParts from "./AppStylesParts.vue";
 
-const app = createApp(AppStylesParts);
-if (new URLSearchParams(location.search).get("vuetify") !== "0") {
-  await import("vuetify/styles");
-  await import("../../src/vuetify.css");
-  const { createVuetify } = await import("vuetify");
-  app.use(createVuetify({ theme: { defaultTheme: "light" } }));
+// No top-level await: a chunk loaded here imports Vue from this one and would wait for it for ever.
+async function mount(): Promise<void> {
+  const app = createApp(AppStylesParts);
+  if (new URLSearchParams(location.search).get("vuetify") !== "0") {
+    const { vuetify } = await import("./app-styles-vuetify");
+    app.use(vuetify);
+  }
+  app.mount("#app");
 }
-app.mount("#app");
+
+void mount();
