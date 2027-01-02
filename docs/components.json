@@ -77,7 +77,7 @@
     "List": "extends ListChanges<R> { definition: ListDefinition<R>; query: ListQuery; rows: Ref<readonly R[]>; total: Ref<number>; hasTotal: boolean; pages: ComputedRef<number>; pageSize: ComputedRef<number>; range: ComputedRef<{ offset: number; limit: number }>; loadMore: () => void; canLoadMore: ComputedRef<boolean>; pinOf: (key: string) => ColumnPin; status: ComputedRef<ListStatus>; error: Ref<unknown>; refresh?: () => Promise<void>; refreshing: ComputedRef<boolean>; stale: Ref<boolean>; paused: Ref<boolean>; editing: Ref<boolean>; updatedAt: Ref<Date | null>; autoRefresh: Ref<number>; sharedView: Ref<string | null>; shareUrl: () => string; active: ComputedRef<ActiveFilter[]>; setFilter: (key: string, values: string[]) => void; setExclude: (key: string, values: string[]) => void; facets: Ref<FacetCounts>; quickCounts: Ref<Record<string, number>>; quickActive: (key: string) => boolean; toggleQuick: (key: string) => void; fetchAll?: (query: ListQuery) => Promise<readonly R[]>; exports?: ListExport; clearFilters: () => void; toggleSort: (key: string) => void; addSort: (key: string) => void; selection: ListSelection; views: SavedViews; applyView: (name: string) => void; resetToDefault: () => void; canResetToDefault: ComputedRef<boolean>; dropped: Ref<DroppedNotice | null>; updateDroppedView: () => void; dismissDropped: () => void; activeView: Ref<string | null>; modified: ComputedRef<boolean>; changes: ComputedRef<ViewChange[]>; revertActiveView: () => void; updateActiveView: () => void; prefs: ListPrefs; view: ComputedRef<ViewMode>; setView: (view: ViewMode) => void; narrow: Ref<boolean>; visibleColumns: ComputedRef<ListDefinition<R>[\"columns\"][number][]>; shownFilters: ComputedRef<ListFilter[]>; filterApplies: (key: string) => boolean; actionsFor: (row: R) => RowAction<R>[]; focusIndex: Ref<number>; focusedId: ComputedRef<string | null>; onKeydown: (event: KeyboardEvent) => void; helpOpen: Ref<boolean>; }",
     "ListChanges": "{ notice: Ref<ListNotice | null>; dismissNotice: () => void; changeBusy: Ref<boolean>; runBulk: (action: BulkAction) => Promise<void>; saveCell: (row: R, column: ListColumn<R>, value: string | boolean) => Promise<void>; }",
     "ListColumn": "{ key: string; label: string; labelText?: () => string; help?: string; value?: (row: R) => string; sortValue?: (row: R) => string | number; filterValue?: (row: R) => string | readonly string[]; sortable?: boolean; align?: \"start\" | \"end\"; visible?: boolean; pinned?: boolean; stick?: ColumnPin; edit?: CellEdit<R>; fromWidth?: number; }",
-    "ListDefinition": "{ id: string; columns: readonly ListColumn<R>[]; filters?: readonly ListFilter[]; searchIn?: readonly { key: string; label: string }[]; urlFilterPrefix?: string; urlPrefix?: string; searchName?: string; searchKey?: string; weekStart?: 0 | 1; timeZone?: string; quickFilters?: readonly QuickFilter[]; rowId: (row: R) => string; rowHref?: (row: R) => string | undefined; defaultSort?: { key: string; direction: SortDirection }; sorts?: readonly ListNamedSort[]; defaultQuery?: { q?: string; filters?: Record<string, string[]>; exclude?: Record<string, string[]> }; pageSize?: number; pageSizes?: readonly number[]; urlPageSize?: boolean; loadMore?: boolean; table?: ListTableOptions; shortcuts?: boolean; phoneCards?: boolean; rowActions?: readonly RowAction<R>[]; bulkActions?: readonly BulkAction[]; selectable?: boolean; groupBy?: readonly string[]; defaultGroup?: string; groupSummary?: (rows: readonly R[], group: { key: string; value: string }) => string; boardBy?: string; map?: boolean; calendar?: boolean; views?: readonly ListViewOption[]; layouts?: readonly ListLayout[]; urlView?: ListUrlView; schemaVersion?: number; renames?: Readonly<Record<string, string>>; savedView?: { sort?: boolean }; }",
+    "ListDefinition": "{ id: string; columns: readonly ListColumn<R>[]; filters?: readonly ListFilter[]; searchIn?: readonly { key: string; label: string }[]; urlFilterPrefix?: string; urlPrefix?: string; searchName?: string; searchKey?: string; weekStart?: 0 | 1; timeZone?: string; quickFilters?: readonly QuickFilter[]; rowId: (row: R) => string; rowHref?: (row: R) => string | undefined; defaultSort?: { key: string; direction: SortDirection }; sorts?: readonly ListNamedSort[]; defaultQuery?: { q?: string; filters?: Record<string, string[]>; exclude?: Record<string, string[]> }; pageSize?: number; pageSizes?: readonly number[]; urlPageSize?: boolean; loadMore?: boolean; table?: ListTableOptions; shortcuts?: boolean; phoneCards?: boolean; rowActions?: readonly RowAction<R>[]; widget?: { columns: readonly string[] }; bulkActions?: readonly BulkAction[]; selectable?: boolean; groupBy?: readonly string[]; defaultGroup?: string; groupSummary?: (rows: readonly R[], group: { key: string; value: string }) => string; boardBy?: string; map?: boolean; calendar?: boolean; views?: readonly ListViewOption[]; layouts?: readonly ListLayout[]; urlView?: ListUrlView; schemaVersion?: number; renames?: Readonly<Record<string, string>>; savedView?: { sort?: boolean }; }",
     "ListExport": "{ run: Ref<ExportRun | null>; busy: ComputedRef<boolean>; jobs: Ref<ExportJob[]>; start: () => Promise<void>; cancel: () => Promise<void>; retry: () => Promise<void>; close: () => void; remove: (jobId: string) => Promise<void>; finishedHidden: Ref<number>; }",
     "ListFilter": "{ key: string; label: string; help?: string; kind: \"text\" | \"select\" | \"multi\" | \"bool\" | \"date-range\"; options?: FilterOptions; facet?: boolean; none?: boolean; saveable?: boolean; modes?: readonly string[]; presets?: readonly string[]; }",
     "ListLayout": "{ id: ViewMode; label?: string; icon?: string; options: readonly ListLayoutOption[]; }",
@@ -91,6 +91,8 @@
     "ListTableOptions": "{ sticky?: boolean; resize?: boolean; rowHeights?: boolean; actionsMenu?: boolean; virtualAbove?: number; }",
     "ListUrlView": "{ key: string; default?: (width: number) => ViewMode; }",
     "ListViewOption": "{ id: string; label: string; icon?: string; pane?: boolean; }",
+    "ListWidget": "{ top: ComputedRef<number>; rows: ComputedRef<ListWidgetRow[]>; total: ComputedRef<number | undefined>; status: ComputedRef<ListStatus>; active: ComputedRef<ActiveFilter[]>; error: ComputedRef<unknown>; stale: ComputedRef<boolean>; refreshing: ComputedRef<boolean>; updatedAt: ComputedRef<Date | null>; url: ComputedRef<Record<string, string>>; refresh: () => Promise<void>; }",
+    "ListWidgetRow": "{ id: string; name: string; href: string | undefined; fields: { key: string; label: string; text: string }[]; }",
     "LocaleOption": "{ code: string; label: string; short?: string; flag?: string; dir?: \"ltr\" | \"rtl\"; }",
     "MapMarker": "{ id: string; lat: number; lng: number; name: string; }",
     "MapPoint": "{ lat: number; lng: number; }",
@@ -7496,38 +7498,6 @@
       ]
     },
     {
-      "name": "UiListWidget",
-      "purpose": "One dashboard widget: a titled box that shows the list's active filters, so a number is never read without them, and the same loading and error states as the list. The widget body is the default slot.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "title",
-          "type": "string",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "status",
-          "type": "ListStatus",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "active",
-          "type": "readonly ActiveFilter[]",
-          "default": "",
-          "required": false
-        }
-      ],
-      "emits": [
-        "retry"
-      ],
-      "slots": [
-        "default"
-      ]
-    },
-    {
       "name": "UiListState",
       "purpose": "What a list shows instead of rows, each naming the cause and offering the next action: loading (a skeleton of the `view` with `columns` columns), empty (`emptyText` says it in the app's own words; with `addLabel`, a button that emits `add`), no results (names the active filters and offers to clear them) and error (offers a retry). The error state names a cause only when the app chose one for the user: a string, or an error with a `userMessage` (`UserFacingError`); any other error shows the generic text and goes to `console.error`, so a raw \"Failed to fetch\" never reaches the screen. Replace any of them with the slots of the same name. The default slot is the content of a `ready` list; `reloading` covers it (inert, with the \"Refreshing\" text) while the app fetches it again. A button of a state goes away with it: the focus moves to what takes its place (the skeleton, then the rows), so a keyboard user stays in the list. A screen reader hears the text of each state (your slot's too) from one live region that is in the page before it; an error is a `role=\"alert\"`.",
       "useInsteadOf": [],
@@ -7592,6 +7562,62 @@
         "error",
         "no-results",
         "empty",
+        "default"
+      ]
+    },
+    {
+      "name": "UiListWidget",
+      "purpose": "One dashboard widget: a titled box that shows the list's active filters, so a number is never read without them, and the same loading and error states as the list. Give it a list (`:list` from `useListWidget`) and it shows the top rows, the total for the filter and, with `:to` (the full page's route), one link that opens the page with the same filter and sort. A row is a link when the definition has `rowHref`; the browser follows it, or `navigate` takes a plain click (a router push). Loading keeps the height of the rows; a failed load shows the error with Retry (the widget's `refresh`, and `retry` is emitted) inside this widget only; after a failed refresh the old rows stay, with the time they are from. The default slot replaces the rows (a chart, a figure). Without `list` the slot is the whole body, and `status` and `active` say what the widget shows.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "ListStatus",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "active",
+          "type": "readonly ActiveFilter[]",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "list",
+          "type": "ListWidget",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "to",
+          "type": "RouteLocationRaw",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "empty-text",
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "navigate",
+          "type": "(href: string) => void",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "retry"
+      ],
+      "slots": [
         "default"
       ]
     },
