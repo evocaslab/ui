@@ -262,7 +262,7 @@ describe("list shortcuts", () => {
     const title = document.getElementById(dialog.attributes("aria-labelledby") ?? "");
     expect(title?.textContent).toBe("Keyboard shortcuts");
     expect(document.activeElement).toBe(dialog.element);
-    expect(dialog.findAll("dt").map((term) => term.text())).toEqual(["/", "J K", "Enter", "X", "Shift click", "Ctrl A", "Esc", "?"]);
+    expect(dialog.findAll("dt").map((term) => term.text())).toEqual(["/", "J K", "Enter", "X", "Shift Click", "Ctrl A", "Esc", "?"]);
     expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
     await press(dialog.element, "j"); // keys inside the dialog do not reach the rows behind it
     expect(list.focusIndex.value).toBe(-1);

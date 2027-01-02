@@ -437,6 +437,11 @@ export interface ShellText {
   chartLabel: string;
   chartFit: string;
   chartResetZoom: string;
+  /** What the chart plot's keys do, as the shortcut help lists them. */
+  chartMovePoints: string;
+  chartEndPoints: string;
+  chartHidePoint: string;
+  chartPan: string;
   /**
    * `UiAuditLog`: the log's name, its columns and filters, the details of a row, the button that loads older entries
    * and the line under the rows (`{n}` is the number of entries shown).
@@ -851,6 +856,10 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   chartLabel: "Chart",
   chartFit: "Fit to screen",
   chartResetZoom: "Reset zoom",
+  chartMovePoints: "Move between points",
+  chartEndPoints: "First or last point",
+  chartHidePoint: "Hide the point",
+  chartPan: "Pan while zoomed",
   auditLabel: "Activity log",
   auditTime: "Time",
   auditActor: "Who",

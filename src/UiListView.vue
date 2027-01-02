@@ -13,7 +13,7 @@ import { fmt, useListText } from "./lists/listText";
 import { hasSelection } from "./lists/selection";
 import ListCellEdit from "./lists/ListCellEdit.vue";
 import { useConfirm, type Confirm } from "./shell/confirm";
-import { isMac } from "./shell/shortcuts";
+import { formatKeys, useKeyHints } from "./shell/shortcuts";
 import UiHelpHint from "./UiHelpHint.vue";
 import UiListState from "./UiListState.vue";
 import UiRowActions, { type RowActionItem } from "./UiRowActions.vue";
@@ -262,23 +262,26 @@ function helpKey(event: KeyboardEvent): void {
   event.preventDefault();
   closeHelp();
 }
-const shortcutRows = computed(() => {
-  const mod = isMac() ? "⌘" : "Ctrl";
-  return [
-    { keys: ["/"], label: text.keySearch },
-    { keys: ["J", "K"], label: text.keyRows },
-    { keys: ["Enter"], label: text.keyOpen },
-    ...(bulk.value
-      ? [
-          { keys: ["X"], label: text.keySelect },
-          { keys: ["Shift", "click"], label: text.keyRange },
-          { keys: [mod, "A"], label: text.keySelectPage },
-        ]
-      : []),
-    { keys: ["Esc"], label: text.keyEscape },
-    { keys: ["?"], label: text.keyHelp },
-  ];
-});
+/** The list's keys, each entry one binding: for the `?` dialog here and for the page's shortcut help. */
+const shortcutRows = computed(() => [
+  { keys: ["/"], label: text.keySearch },
+  { keys: ["j", "k"], label: text.keyRows },
+  { keys: ["Enter"], label: text.keyOpen },
+  ...(bulk.value
+    ? [
+        { keys: ["x"], label: text.keySelect },
+        { keys: ["shift+click"], label: text.keyRange },
+        { keys: ["mod+a"], label: text.keySelectPage },
+      ]
+    : []),
+  { keys: ["Esc"], label: text.keyEscape },
+  { keys: ["?"], label: text.keyHelp },
+]);
+useKeyHints(() =>
+  props.list.definition.shortcuts === false
+    ? []
+    : shortcutRows.value.map((row) => ({ id: `list:${props.label}:${row.keys.join(" ")}`, group: props.label, label: row.label, keys: row.keys })),
+);
 let observer: ResizeObserver | undefined;
 onMounted(() => {
   measure();
@@ -873,7 +876,7 @@ function onSelect(row: R, event: MouseEvent): void {
       <h2 :id="helpTitle" class="ui-list__help-title">{{ text.shortcutsTitle }}</h2>
       <dl class="ui-list__help-keys">
         <div v-for="row in shortcutRows" :key="row.label" class="ui-list__help-row">
-          <dt><template v-for="(cap, at) in row.keys" :key="at"><kbd>{{ cap }}</kbd>{{ " " }}</template></dt>
+          <dt><template v-for="(cap, at) in row.keys.flatMap((binding) => formatKeys(binding))" :key="at"><kbd>{{ cap }}</kbd>{{ " " }}</template></dt>
           <dd>{{ row.label }}</dd>
         </div>
       </dl>

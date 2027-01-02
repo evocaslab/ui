@@ -1,4 +1,4 @@
-import { getCurrentScope, onScopeDispose, ref, shallowRef, type Ref, type ShallowRef } from "vue";
+import { getCurrentScope, onScopeDispose, ref, shallowRef, watch, type Ref, type ShallowRef } from "vue";
 
 /** A named action the user can run: from the command palette, and (with `keys`) from the keyboard. */
 export interface Command {
@@ -25,11 +25,29 @@ export interface Shortcut extends Command {
   keys: string;
 }
 
+/**
+ * Keys that a component handles itself while focus is inside it (a list, a chart): the help lists them, the registry
+ * never runs them and the command palette does not see them. Each entry of `keys` is one binding, written as in a
+ * `Shortcut`.
+ */
+export interface KeyHint {
+  id: string;
+  label: string;
+  group?: string | undefined;
+  keys: readonly string[];
+  /** Return false to leave the row out for now. */
+  when?: (() => boolean) | undefined;
+}
+
 export interface ShortcutRegistry {
   /** The registered shortcuts, in registration order (for the help dialog). */
   shortcuts: Readonly<ShallowRef<readonly Shortcut[]>>;
   /** Add shortcuts; the returned function removes them. A later binding of the same keys wins. */
   register: (shortcuts: Shortcut | readonly Shortcut[]) => () => void;
+  /** The registered key hints, for the help dialog. */
+  hints: Readonly<ShallowRef<readonly KeyHint[]>>;
+  /** Add key hints; the returned function removes them. */
+  hint: (hints: readonly KeyHint[]) => () => void;
   /**
    * Whether single-key bindings (no Ctrl, Meta or Alt: `?`, `[`, `g`) run. Off, only bindings with a modifier fire
    * (WCAG 2.1.4 Character Key Shortcuts: a way to turn them off). The app stores the choice and sets it back.
@@ -77,6 +95,11 @@ export function isSingleKey(keys: string, mac: boolean = isMac()): boolean {
   return !(parsed.ctrl || parsed.meta || parsed.alt);
 }
 
+/** True for a binding that types a character with no modifier (`j`, `?`, `+`): a list or a chart drops these too. */
+export function isCharacterKey(keys: string, mac: boolean = isMac()): boolean {
+  return isSingleKey(keys, mac) && parse(keys, mac).key.length === 1;
+}
+
 const ARIA_KEY: Record<string, string> = { ctrl: "Control", control: "Control", "⌃": "Control", cmd: "Meta", "⌘": "Meta", meta: "Meta", "⌥": "Alt", option: "Alt", "⇧": "Shift" };
 
 /**
@@ -122,9 +145,18 @@ export function createShortcuts(options: { mac?: boolean } = {}): ShortcutRegist
   const mac = options.mac ?? isMac();
   const shortcuts = shallowRef<readonly Shortcut[]>([]);
   const singleKeys = ref(true);
+  const hints = shallowRef<readonly KeyHint[]>([]);
   return {
     shortcuts,
     singleKeys,
+    hints,
+    hint(added) {
+      const list = [...added];
+      hints.value = [...hints.value, ...list];
+      return () => {
+        hints.value = hints.value.filter((entry) => !list.includes(entry));
+      };
+    },
     register(added) {
       const list = Array.isArray(added) ? [...(added as readonly Shortcut[])] : [added as Shortcut];
       shortcuts.value = [...shortcuts.value, ...list];
@@ -178,6 +210,17 @@ export function useShortcuts(shortcuts: readonly Shortcut[] = [], registry: Shor
     });
   }
   return registry;
+}
+
+/** Keep the key hints `source` returns in `registry` while the calling component lives; they follow its changes. */
+export function useKeyHints(source: () => readonly KeyHint[], registry: ShortcutRegistry = sharedShortcuts): void {
+  watch(
+    source,
+    (hints, _old, onCleanup) => {
+      onCleanup(registry.hint(hints));
+    },
+    { immediate: true },
+  );
 }
 
 /** True when every character of `word` appears in `text` in this order ("stg" in "settings"). */
