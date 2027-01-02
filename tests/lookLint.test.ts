@@ -1,5 +1,10 @@
 // The look rules (`@evocaslab/ui/lint`) through the real ESLint: each fires on the fault, repairs it as promised and is
 // quiet on the repaired text. The cases are faults that apps really shipped.
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { ESLint } from "eslint";
 import vue from "eslint-plugin-vue";
 import type { Linter } from "eslint";
@@ -173,6 +178,43 @@ describe("quiet", () => {
     expect((await lint(scoped(".a { color: #fff; } /* look-ok: drawn over a photo */"))).rules).toEqual([]);
     expect((await lint(scoped("/* look-ok: drawn over a photo */\n.a { color: #fff; }"))).rules).toEqual([]);
     expect((await lint(scoped(".a { color: #fff; } /* look-ok: */"))).rules).toEqual(["no-raw-colour"]);
+  });
+});
+
+describe("painting over a part of the kit", () => {
+  const override = ".ui-list__row { height: 3rem; }";
+  const element = "button:not(.v-btn) { border-radius: 0; }";
+
+  it.each([override, element])("names the allowed way: %s", async (css) => {
+    const [message] = (await lint(css, { file: "src/a.css" })).messages;
+    for (const way of ["brand token", "variable", "prop or slot", "library task"]) expect(message).toContain(way);
+  });
+
+  it.each([override, element])("is excused only with a reason and a library task: %s", async (css) => {
+    const found = async (comment: string) => (await lint(`${comment}\n${css}`, { file: "src/a.css" })).rules.length;
+    expect(await found("/* look-ok: until the part has a slot, ui#12 */")).toBe(0);
+    expect(await found("/* look-ok: B-260101-taller-rows adds the variable */")).toBe(0);
+    expect(await found("/* look-ok: the map needs it */")).toBe(1);
+    expect(await found("/* look-ok: ui#12 */")).toBe(1);
+    expect(await found("/* eslint-disable */")).toBeGreaterThan(0);
+  });
+
+  // The count is ESLint's own suppressions file, through its command line, as an app runs it.
+  it("lets the recorded overrides pass and fails a new one", () => {
+    const root = mkdtempSync(join(tmpdir(), "look-debt-"));
+    const config = pathToFileURL(resolve("src/lint/index.js")).href;
+    writeFileSync(join(root, "eslint.config.mjs"), `import { cssParser, lookConfig } from "${config}";\nexport default lookConfig({ vueParser: cssParser });\n`);
+    writeFileSync(join(root, "app.css"), `${override}\n`);
+    const run = (...args: string[]) =>
+      spawnSync(process.execPath, [resolve("node_modules/eslint/bin/eslint.js"), "--suppressions-location", "look-debt.json", ...args, "app.css"], { cwd: root, encoding: "utf8" });
+    try {
+      expect(run("--suppress-all").status).toBe(0);
+      expect(run().status).toBe(0);
+      writeFileSync(join(root, "app.css"), `${override}\n.ui-menu { color: red; } /* look-ok: ui#12 until then */\n${override}\n`);
+      expect(run().status).toBe(1);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 
