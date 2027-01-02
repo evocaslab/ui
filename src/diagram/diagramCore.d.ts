@@ -1,3 +1,5 @@
+import type { DiagramText } from "../partsText";
+
 export interface DiagramHandle {
   /** The enhanced picture. */
   svg: SVGSVGElement;
@@ -7,4 +9,4 @@ export interface DiagramHandle {
   destroy: () => void;
 }
 
-export function mountDiagram(host: HTMLElement, options?: { lang?: string | undefined }): DiagramHandle | null;
+export function mountDiagram(host: HTMLElement, options?: { lang?: string | undefined; text?: Partial<DiagramText> | undefined }): DiagramHandle | null;

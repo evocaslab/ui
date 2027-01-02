@@ -16,11 +16,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   the words of a conditional status line in the line itself or in `[data-ui-announcer]`; the line has
   `aria-live="off"`.
 - `provideUiText(text, app?)`: every text of the kit through one call, by group (`shell`, `list`, `page`, `dialog`,
-  `locale`, `theme`, `themePanel`, `parts`); a ref or a getter changes the language of mounted components.
+  `locale`, `theme`, `themePanel`, `appearance`, `parts`); a ref or a getter changes the language of mounted components.
   `UI_TEXT_UK` is the whole Ukrainian set, dialogs, theme and language switch included. The fixed English words of
   `UiLogoLoader`, `UiStatusBar`, `UiListDetail`, `UiChipFilter`, `UiHotkeyHelp`, `UiSetAsStartPage`,
-  `UiStartPageSetting` and `UiSlideDeck`, and the labels of `UiRunSteps` and `UiActivityLog`, now come from it; their
-  props still win.
+  `UiStartPageSetting` and `UiSlideDeck`, the labels of `UiRunSteps` and `UiActivityLog`, `UiChart`, `UiDiagram` and
+  `UiAppearancePanel`, and the column width field of the view menu now come from it; their props still win.
   __Migration__: none needed, the single keys keep working; `provideUiText(UI_TEXT_UK, app)` replaces them all.
 - Every field takes the same props with the same meaning, from one exported type `UiFieldProps<T>`: `label`, `hint`,
   `error`, `errors`, `invalid`, `rules` and `validateOn`; every field exposes `validate()` and `resetValidation()`. New
@@ -77,6 +77,18 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `defineList`: `widget: { columns }` picks the fields of a widget's row (3 at most).
 - List text keys `widgetEmpty`, `widgetTotal`, `widgetViewAll`, `widgetViewList`, `widgetUpdated` and `widgetNotUpdated`
   (en, uk, ru). __Migration__: an app with its own full `ListText` adds them.
+- `defineRecord`: describe a thing once. Each field has its label, `kind` (`date`, `count`, `tags`), `options`, `tone`,
+  `sort`, `filter` and `edit`, and the result is a list definition that `useList`, `useClientList` and `useListWidget`
+  take. An unknown field, filter or sort key does not compile. Lists made with `defineList` stay as they are.
+- `<UiRecordFacts :record :row :fields?>` shows the same fields on a detail page and edits them in place, with Undo;
+  `saved` tells the page to load the record again.
+- `serverList(record, { fetch })`: a list over a server. `fetch` gets the search, filters, date ranges as days, sort and
+  limit with an `offset` (answer `rows` and `total`) or, with `paging: "cursor"`, a `cursor` (answer `rows` and `next`).
+  It aborts the request before, keeps the rows while the next ones load, and loads again after an edit in place.
+
+### Deprecated
+
+- `UiListDashboard`: use `UiDashboard`. It works as before until the next major version.
 
 ### Fixed
 

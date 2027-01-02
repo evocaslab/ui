@@ -96,8 +96,9 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiListView table features, UiListPaging](#uilistview-table-features-uilistpaging) | Opt-in table features from definition.table: a scroll box with a sticky header and first column, columns pinned to either edge, drag-to-resize with a keyboard alternative, row heights, a details row (expand slot), one actions menu per row with confirmed destructive actions and virtual rows above 500. UiListPaging adds Load more next to numbered pages, with the page size remembered per list. | `UiListPaging` |
 | [List performance: 10 000 rows](#list-performance-10-000-rows) | A sticky table over 10 000 rows from a local in-memory source, with a search, a status filter and two quick filters: only the rows in view render (virtual rows), so it scrolls smoothly and a filter change re-renders fast. The page shows a pattern, not an export: just q-perf measures it (e2e/list-perf.perf.ts). |  |
 | [Groups, inline edit and bulk results](#groups-inline-edit-and-bulk-results) | definition.groupBy offers "Group by" in the View menu (kept in the URL as group=): the table gets a header row per group, the cards a heading, each with the row count and groupSummary, and folds. A column with edit (text, enum or boolean) gets an edit button per cell; the page saves through edit.save. A bulk action may return a BulkResult: done, failed rows with their reasons, and Undo when it has undo. |  |
-| [UiListDashboard, UiListState](#uilistdashboard-uiliststate) | A grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message. | `UiListDashboard`, `UiListState` |
+| [UiListDashboard, UiListState](#uilistdashboard-uiliststate) | UiListDashboard is deprecated: use UiDashboard, it stays until the next major version. It is a grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message. | `UiListDashboard`, `UiListState` |
 | [UiListWidget, useListWidget](#uilistwidget-uselistwidget) | The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not. | `UiListWidget`, `useListWidget` |
+| [defineRecord, serverList, UiRecordFacts](#definerecord-serverlist-uirecordfacts) | Describe a thing once with defineRecord: each field has its label, kind (date, count, tags), options, tone, sort, filter and edit. The result is a list definition, so useList, useClientList and useListWidget take it, and UiRecordFacts draws the same fields on the detail page, edited in place as in the list. serverList is the list over a server: your fetch gets the search, filters, date ranges as days, sort and limit with an offset (answer rows and total) or, with paging "cursor", a cursor (answer rows and next). An unknown field, filter or sort key does not compile. Lists made with defineList stay as they are. | `defineRecord`, `serverList`, `UiRecordFacts` |
 | [uiListConfigKey, useListText](#uilistconfigkey-uselisttext) | Every string of the list components, translatable once with a provided config over English defaults; Ukrainian and Russian sets ship opt-in. | `uiListConfigKey`, `useListText`, `DEFAULT_LIST_TEXT`, `LIST_TEXT_UK`, `LIST_TEXT_RU`, `fmt` |
 | [UiSelectionBar, UiAvatar](#uiselectionbar-uiavatar) | The header of a list with bulk selection (page checkbox, count, select all matching, bulk actions) and a round avatar of an image or initials. | `UiSelectionBar`, `UiAvatar` |
 | [UiLoadSection, UiListPager](#uiloadsection-uilistpager) | A page section that loads on its own (placeholder, previous-data guard, error with retry, content), the useSectionLoad / usePageLoad helpers, and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list. | `UiLoadSection`, `UiListPager`, `useSectionLoad`, `usePageLoad` |
@@ -7481,7 +7482,7 @@ const list = useList(definition, { rows, total: ref(rows.value.length) });
 
 ## UiListDashboard, UiListState
 
-A grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message.
+UiListDashboard is deprecated: use UiDashboard, it stays until the next major version. It is a grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message.
 
 Exports: `UiListDashboard`, `UiListState`, `UserFacingError`, `userCause`
 
@@ -7656,6 +7657,120 @@ function refreshAll(fails: boolean): void {
       <UiListWidget data-demo-state="widget-failed" title="Broken source" :list="broken" to="/full/list" />
     </UiListDashboard>
   </div>
+</template>
+```
+
+## defineRecord, serverList, UiRecordFacts
+
+Describe a thing once with defineRecord: each field has its label, kind (date, count, tags), options, tone, sort, filter and edit. The result is a list definition, so useList, useClientList and useListWidget take it, and UiRecordFacts draws the same fields on the detail page, edited in place as in the list. serverList is the list over a server: your fetch gets the search, filters, date ranges as days, sort and limit with an offset (answer rows and total) or, with paging "cursor", a cursor (answer rows and next). An unknown field, filter or sort key does not compile. Lists made with defineList stay as they are.
+
+Exports: `defineRecord`, `serverList`, `UiRecordFacts`
+
+Keyboard:
+
+- Each fact that can be edited has one button in the tab order; Enter saves, Escape cancels, and focus goes back to the button.
+- After Undo focus stays in the result line (its Dismiss button).
+
+Accessibility:
+
+- The facts are a description list; an empty value is the word "none", not a blank.
+- A tone is an icon beside the text, never colour alone; the result of a save is a polite role=status line, a failed save a role=alert tied to its field.
+
+`demo/examples/RecordExample.vue`
+
+```vue
+<script setup lang="ts">
+import { shallowRef, watch } from "vue";
+
+import { defineRecord, serverList, UiListPaging, UiListToolbar, UiListView, UiRecordFacts } from "@evocaslab/ui";
+
+interface Order {
+  id: string;
+  name: string;
+  customer: string;
+  status: string;
+  due: string | null;
+  items: number;
+  tags: string[];
+}
+
+// The server of this demo: it holds the rows, and answers and saves like an API.
+const stored: Order[] = ["Garden chairs", "Desk lamps", "Tea crates", "Bike racks", "Wall shelves", "Rain barrels", "Door mats"].map((name, at) => ({
+  id: String(1001 + at),
+  name,
+  customer: ["Alex Example", "Sam Sample", "Kim Placeholder"][at % 3] ?? "",
+  status: ["new", "packing", "late"][at % 3] ?? "",
+  due: at === 1 ? null : `2026-03-${String(5 + at * 3).padStart(2, "0")}`,
+  items: 1250 - at * 170,
+  tags: at % 2 === 0 ? ["gift", "fragile"] : [],
+}));
+function save(id: string, change: Partial<Order>): Promise<void> {
+  Object.assign(stored.find((order) => order.id === id) ?? {}, change);
+  return Promise.resolve();
+}
+
+// The one description: the list, its filters and sorts, the facts below and the edit in both read it.
+const orders = defineRecord({
+  id: "demo.record",
+  rowId: (order: Order) => order.id,
+  title: "name",
+  pageSize: 4,
+  urlPrefix: "r.",
+  locale: "en-GB",
+  defaultSort: { key: "name", direction: "asc" },
+  fields: {
+    name: { label: "Order", sort: true },
+    customer: { label: "Customer", edit: { kind: "text", save: (order, customer) => save(order.id, { customer }) } },
+    status: {
+      label: "Status",
+      options: [{ value: "new", label: "New" }, { value: "packing", label: "Packing" }, { value: "late", label: "Late" }],
+      filter: "multi",
+      tone: (order) => (order.status === "late" ? "warning" : undefined),
+      edit: { kind: "enum", save: (order, status) => save(order.id, { status }) },
+    },
+    due: { label: "Due", kind: "date", sort: true, filter: "date-range" },
+    items: { label: "Items", kind: "count", sort: true },
+    tags: { label: "Tags", kind: "tags", visible: false },
+  },
+});
+
+// `request.filters` and `request.sort` know the record's keys: `request.filters.owner` does not compile.
+const list = serverList(orders, {
+  fetch: ({ q, filters, ranges, sort, offset, limit }) => {
+    const found = stored.filter(
+      (order) =>
+        order.name.toLowerCase().includes(q.toLowerCase()) &&
+        (filters.status?.includes(order.status) ?? true) &&
+        (ranges.due === undefined || (order.due !== null && order.due >= (ranges.due.from ?? "") && order.due <= (ranges.due.to ?? "9999"))),
+    );
+    const [first] = sort;
+    if (first !== undefined) {
+      const sign = first.direction === "asc" ? 1 : -1;
+      found.sort((a, b) => sign * String(a[first.key] ?? "").localeCompare(String(b[first.key] ?? ""), "en", { numeric: true }));
+    }
+    return Promise.resolve({ rows: found.slice(offset, offset + limit).map((order) => ({ ...order })), total: found.length });
+  },
+});
+
+// The facts load their own record, as a detail page does: the order stays open when a filter drops it from the list.
+const read = (id: string): Order | undefined => {
+  const order = stored.find((candidate) => candidate.id === id);
+  return order === undefined ? undefined : { ...order };
+};
+const opened = shallowRef(read("1001"));
+watch(list.rows, () => {
+  opened.value = read(opened.value?.id ?? "");
+});
+</script>
+
+<template>
+  <UiListToolbar :list="list" />
+  <UiListView :list="list" label="Orders" @row-click="(order) => (opened = read(order.id))" />
+  <UiListPaging :list="list" />
+  <section v-if="opened" class="ui-card" aria-labelledby="record-example-title">
+    <h3 id="record-example-title" class="ui-card__title">{{ opened.name }}</h3>
+    <UiRecordFacts :record="orders" :row="opened" @saved="list.refresh?.()" />
+  </section>
 </template>
 ```
 

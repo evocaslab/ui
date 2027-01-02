@@ -3,12 +3,14 @@ import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import "./static/diagram.css";
 import { mountDiagram, type DiagramHandle } from "./diagram/diagramCore.js";
+import { usePartsText } from "./partsText";
 
 /**
  * A diagram an Atlas drawing (or any SVG with the same marks) becomes interactive in: hover and pin with the path lit,
  * arrow keys, step-through, zoom, pan and fit (`f`, `0`) and box tooltips. Put the `<svg data-atlas>` in the default
  * slot, with an optional `<script type="application/json">` of box texts (`docs/diagram.md` has the markup contract).
- * `selected` (`v-model:selected`) is the pinned box id. The framework-free twin is `<ui-diagram>` of `static/diagram.js`;
+ * `selected` (`v-model:selected`) is the pinned box id. The words of the controls: `lang`, else `provideUiText`'s
+ * `parts.diagram`, else the page's language. The framework-free twin is `<ui-diagram>` of `static/diagram.js`;
  * both run the same logic. A picture that the app replaces later is taken up again.
  */
 const props = withDefaults(defineProps<{ selected?: string | null; lang?: string | undefined }>(), {
@@ -18,6 +20,7 @@ const props = withDefaults(defineProps<{ selected?: string | null; lang?: string
 const emit = defineEmits<{ "update:selected": [id: string | null] }>();
 defineSlots<{ default?: () => unknown }>();
 
+const text = usePartsText();
 const host = ref<HTMLElement | null>(null);
 let handle: DiagramHandle | null = null;
 let observer: MutationObserver | null = null;
@@ -33,7 +36,7 @@ function sync(): void {
   // Still the same picture, still in the page: nothing to do.
   if (handle !== null && root.contains(handle.svg)) return;
   unmount();
-  handle = mountDiagram(root, { lang: props.lang });
+  handle = mountDiagram(root, props.lang === undefined ? { text: text.diagram } : { lang: props.lang });
   handle?.select(props.selected);
 }
 
@@ -62,7 +65,7 @@ watch(
   (id) => handle?.select(id),
 );
 watch(
-  () => props.lang,
+  () => [props.lang, text.diagram],
   () => {
     unmount();
     sync();

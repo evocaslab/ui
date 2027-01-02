@@ -1,0 +1,19 @@
+/* UiRecordFacts: a quiet label over each value, two columns from 600 px of its own width. The editor and the notice are
+   the list's (lists.css), the chips and badges the static `.ui-badge` (static/parts.css). */
+.ui-facts { container-type: inline-size; color: var(--ui-ink, inherit); }
+.ui-facts__list { display: grid; gap: 0.75rem 1.5rem; margin: 0; }
+@container (min-width: 600px) { .ui-facts__list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ui-facts__fact { min-width: 0; }
+.ui-facts__fact > dt { color: var(--ui-muted, inherit); font-size: 0.875rem; }
+.ui-facts__fact > dd { margin: 0; overflow-wrap: anywhere; }
+.ui-facts__none { color: var(--ui-muted, inherit); }
+.ui-facts__tags { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; }
+.ui-facts__tone { gap: 0.25rem; }
+.ui-facts__tone svg { flex: none; inline-size: 1rem; block-size: 1rem; fill: currentColor; }
+.ui-facts__tone[data-tone="error"] svg { fill: var(--ui-danger, currentColor); }
+/* A fact is no row of a dense table: its pencil sits right after the value and is always plain to see and to hit. */
+.ui-facts .ui-list__editcell { gap: 0.5rem; }
+.ui-facts .ui-list__editvalue { flex: 0 1 auto; min-width: 0; }
+.ui-facts .ui-list__editbtn { min-height: 44px; min-width: 44px; opacity: 1; }
+.ui-facts .ui-list__editor :is(input:not([type="checkbox"]), select, button) { min-height: 44px; }
+.ui-facts .ui-list__editor input:not([type="checkbox"]) { min-width: 0; max-width: 100%; }

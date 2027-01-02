@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { provide } from "vue";
-
-import { defineList, uiListConfigKey, UiListToolbar, UiListView, useClientList } from "@evocaslab/ui";
+import { defineList, provideUiText, UiListToolbar, UiListView, useClientList } from "@evocaslab/ui";
 
 interface Ticket {
   id: string;
@@ -46,7 +44,7 @@ const definition = defineList<Ticket>({
 });
 const list = useClientList(definition, tickets);
 // Two lists on one page: each toolbar's search landmark needs its own name (axe `landmark-unique`).
-provide(uiListConfigKey, { text: { groupFind: "Find tickets" } });
+provideUiText({ list: { groupFind: "Find tickets" } });
 const groups = [
   { key: "status", label: "Status", options: statuses },
   { key: "team", label: "Team", options: teams },
