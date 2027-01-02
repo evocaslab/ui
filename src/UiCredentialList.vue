@@ -78,6 +78,8 @@ async function save(id: string): Promise<void> {
   emit("rename", id, draft.value.trim());
   await stop(id);
 }
+// A removed credential or method takes its buttons with it.
+useFocusWhenRemoved(() => [props.credentials.length, props.methods.length], () => root.value);
 </script>
 
 <template>

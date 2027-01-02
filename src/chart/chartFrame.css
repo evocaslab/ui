@@ -16,3 +16,4 @@
   .ui-chart .ui-chart__btn[aria-pressed="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
 }
 .ui-chart .ui-chart__plot { position: relative; width: 100%; min-width: 0; overflow: hidden; }
+.ui-chart__btn[aria-disabled="true"] { opacity: 0.6; cursor: default; }

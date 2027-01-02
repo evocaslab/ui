@@ -97,7 +97,7 @@ describe("UiCredentialList", () => {
   it("disables removing the last way in and says why in words", async () => {
     const w = mountAttached(UiCredentialList, { props: { credentials: keys.slice(0, 1), otherMethods: 0 }, global });
     const remove = w.find("[data-testid=credential-remove]");
-    expect(remove.attributes("disabled")).toBeDefined();
+    expect(remove.attributes("aria-disabled")).toBe("true");
     const reason = w.find("[data-testid=credential-last-way]");
     expect(reason.text()).toContain("only way to sign in");
     expect(remove.attributes("aria-describedby")).toBe(reason.attributes("id"));
@@ -123,7 +123,7 @@ describe("UiCredentialList", () => {
     expect(w.find("[data-testid=credential-remove]").attributes("disabled")).toBeUndefined();
     await settable(w).setProps({ credentials: [], methods: [{ ...notSet, created: "2026-11-01T10:00:00Z" }] });
     const only = w.find("[data-testid=method-remove]");
-    expect(only.attributes("disabled")).toBeDefined();
+    expect(only.attributes("aria-disabled")).toBe("true");
     expect(only.attributes("aria-describedby")).toBe(w.find("[data-testid=credential-last-way]").attributes("id"));
     await settable(w).setProps({ methods: [{ ...notSet, created: "2026-11-01T10:00:00Z", wayIn: false }] });
     expect(w.find("[data-testid=method-remove]").attributes("disabled")).toBeUndefined();
@@ -134,7 +134,7 @@ describe("UiCredentialList", () => {
     expect(empty.text()).toContain("Ready for your first passkey.");
     expect(empty.find("[role=alert]").text()).toBe("Could not load.");
     const busy = mountAttached(UiCredentialList, { props: { credentials: keys, otherMethods: 1, busy: true }, global });
-    for (const button of busy.findAll("button")) expect(button.attributes("disabled")).toBeDefined();
+    for (const button of busy.findAll("button")) expect(button.attributes("aria-disabled")).toBe("true");
   });
 
   it("has 44 px buttons by CSS class and translates through the shell config", () => {
@@ -147,7 +147,7 @@ describe("passkey buttons", () => {
   it("enrol: needs a name, emits it trimmed and clears it", async () => {
     const w = mountAttached(UiPasskeyEnrolButton, { props: { env: good }, global });
     const button = w.find("[data-testid=passkey-enrol]");
-    expect(button.attributes("disabled")).toBeDefined();
+    expect(button.attributes("aria-disabled")).toBe("true");
     await w.find("input").setValue(" Key ");
     expect(button.attributes("disabled")).toBeUndefined();
     await w.find("form").trigger("submit");
@@ -167,11 +167,11 @@ describe("passkey buttons", () => {
     [{ ...good, hasJsonHelpers: false }, "cannot use passkeys"],
   ])("shows why instead of hiding when unsupported", async (env, words) => {
     const enrol = mountAttached(UiPasskeyEnrolButton, { props: { env }, global });
-    expect(enrol.find("[data-testid=passkey-enrol]").attributes("disabled")).toBeDefined();
+    expect(enrol.find("[data-testid=passkey-enrol]").attributes("aria-disabled")).toBe("true");
     expect(enrol.find("[data-testid=passkey-unsupported]").text()).toContain(words);
     const sign = mountAttached(UiPasskeySignInButton, { props: { env }, global });
     const button = sign.find("[data-testid=passkey-sign-in]");
-    expect(button.attributes("disabled")).toBeDefined();
+    expect(button.attributes("aria-disabled")).toBe("true");
     expect(button.attributes("aria-describedby")).toBe(sign.find("[data-testid=passkey-unsupported]").attributes("id"));
     await button.trigger("click");
     expect(sign.emitted("sign-in")).toBeUndefined();

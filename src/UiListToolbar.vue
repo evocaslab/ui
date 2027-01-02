@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="R">
-import { held } from "./shell/keepFocus";
+import { held, useFocusWhenRemoved } from "./shell/keepFocus";
 import "./lists/lists.css";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 
@@ -147,6 +147,10 @@ const more = ref(false);
 // One tab stop per group, arrow keys within it (see the doc comment).
 const toolbar = ref<HTMLElement | null>(null);
 useRovingGroups(toolbar, ROVING_GROUPS);
+// "Revert", "Dismiss" and "Clear selection" take their own line or bar away.
+const bulkBar = ref<HTMLElement | null>(null);
+useFocusWhenRemoved(() => [props.list.modified.value, props.list.dropped.value], () => toolbar.value);
+useFocusWhenRemoved(() => [props.list.selection.any.value, props.list.changeBusy.value], () => bulkBar.value);
 
 /** Escape in the compact menu closes the innermost open disclosure and focuses its button; a dialog keeps its own. */
 function closeMenu(event: KeyboardEvent): void {
@@ -283,7 +287,7 @@ function closeMenu(event: KeyboardEvent): void {
     </div>
   </div>
 
-  <div v-if="list.selection.any.value" class="ui-list__bulk" role="region" :aria-label="text.actions">
+  <div v-if="list.selection.any.value" ref="bulkBar" class="ui-list__bulk" role="region" :aria-label="text.actions">
     <span aria-live="polite">
       {{ list.selection.allMatching ? fmt(text.allMatchingSelected, { n: list.selection.count(list.total.value) }) : fmt(text.selected, { n: list.selection.count(list.total.value) }) }}
     </span>

@@ -18,9 +18,9 @@ describe("UiTotpSetup", () => {
     expect(img.attributes("alt")).not.toBe("");
     expect(w.find("code").text()).toBe("ABC123");
     const submit = w.find("button[type=submit]");
-    expect(submit.attributes("disabled")).toBeDefined();
+    expect(submit.attributes("aria-disabled")).toBe("true");
     await w.find("input").setValue("12345");
-    expect(submit.attributes("disabled")).toBeDefined();
+    expect(submit.attributes("aria-disabled")).toBe("true");
     await w.find("input").setValue("123456");
     expect(submit.attributes("disabled")).toBeUndefined();
     await w.find("form").trigger("submit");
@@ -58,7 +58,7 @@ describe("UiTotpSetup", () => {
   it("is busy and blocked while busy, and shows the error as text", async () => {
     const w = mountAttached(UiTotpSetup, { props: { qrSvg: QR, secret: "S", code: "123456", busy: true, error: "Wrong code." }, global });
     expect(w.attributes("aria-busy")).toBe("true");
-    expect(w.find("button[type=submit]").attributes("disabled")).toBeDefined();
+    expect(w.find("button[type=submit]").attributes("aria-disabled")).toBe("true");
     await w.find("form").trigger("submit");
     await nextTick();
     expect(w.emitted("submit")).toBeUndefined();

@@ -136,7 +136,7 @@ describe("UiSecurityPanel", () => {
     const onlyCurrent = mountAttached(UiSecurityPanel, { props: { ...full, sessions: [{ id: "s1", label: "Firefox", current: true }] } });
     expect(onlyCurrent.find("[data-testid=sessions-revoke-others]").exists()).toBe(false);
     const busy = mountAttached(UiSecurityPanel, { props: { ...full, busy: true } });
-    expect(busy.get("[data-testid=sessions-revoke-others]").attributes("disabled")).toBeDefined();
+    expect(busy.get("[data-testid=sessions-revoke-others]").attributes("aria-disabled")).toBe("true");
     expect(await axe.run(panel.element as HTMLElement, axeOptions).then((r) => r.violations)).toEqual([]);
   });
 

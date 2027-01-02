@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="R">
-import { held } from "./shell/keepFocus";
+import { held, useFocusWhenRemoved } from "./shell/keepFocus";
 import "./lists/lists.css";
 import { computed, nextTick, onBeforeUnmount, onBeforeUpdate, onMounted, onUpdated, ref, useId, useSlots, useTemplateRef, watch } from "vue";
 
@@ -528,6 +528,8 @@ async function showMore(): Promise<void> {
 
 // The notice after a change (inline edit, bulk action): Undo, then focus stays in the notice (its Dismiss button).
 const noticeBox = useTemplateRef<HTMLDivElement>("notice");
+// "Dismiss" takes the notice away.
+useFocusWhenRemoved(() => props.list.notice.value, () => noticeBox.value);
 async function undoChange(): Promise<void> {
   const undo = props.list.notice.value?.undo;
   if (undo === undefined) return;

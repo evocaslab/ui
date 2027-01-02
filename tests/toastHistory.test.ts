@@ -42,7 +42,7 @@ describe("UiToastHistory", () => {
     await host.find(".ui-toast-history__clear").trigger("click");
     expect(toasts.history).toEqual([]);
     expect(host.text()).toContain("No notifications yet.");
-    expect(host.find(".ui-toast-history__clear").attributes("disabled")).toBeDefined();
+    expect(host.find(".ui-toast-history__clear").attributes("aria-disabled")).toBe("true");
   });
 
   it("Escape closes the popover and returns focus to the button; a closed one lets Escape through", async () => {

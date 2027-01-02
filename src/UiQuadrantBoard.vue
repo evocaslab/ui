@@ -75,14 +75,17 @@ function onDraftBlur(key: string): void {
 
 /** The item a move button sent away: its buttons are new ones in the other cell. */
 let moved: T["id"] | undefined;
+/** The pressed button: a user who has left it since (a slow save) is not pulled back. */
+let pressed: Element | null = null;
 function move(id: T["id"], from: string, to: string): void {
   moved = id;
+  pressed = document.activeElement;
   emit("move", { id, from, to });
 }
 watch(byQuadrant, async () => {
   const id = moved;
   moved = undefined;
-  if (id === undefined || root.value?.contains(document.activeElement) !== true) return;
+  if (id === undefined || document.activeElement !== pressed || root.value?.contains(pressed) !== true) return;
   await nextTick();
   const item = [...(root.value?.querySelectorAll<HTMLElement>("[data-item]") ?? [])].find((row) => row.dataset["item"] === String(id));
   item?.querySelector<HTMLElement>("button")?.focus();

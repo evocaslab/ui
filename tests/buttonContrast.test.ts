@@ -33,7 +33,7 @@ const PARTS: readonly Part[] = [
     name: "confirm answer",
     file: "src/nativeConfirm.css",
     rest: [".ui-nconfirm__actions .ui-nconfirm__confirm"],
-    hover: [".ui-nconfirm__actions .ui-nconfirm__confirm:hover:not(:disabled)"],
+    hover: [".ui-nconfirm__actions .ui-nconfirm__confirm:hover:not(:disabled, [aria-disabled=\"true\"])"],
   },
   { name: "next page", file: "src/static/pages.css", rest: [".ui-page__pager a.ui-page__pager-next"], hover: [".ui-page__pager a.ui-page__pager-next:hover"] },
 ];

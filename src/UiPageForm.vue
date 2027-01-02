@@ -108,11 +108,11 @@ async function refuse(event: Event): Promise<void> {
 const guarded = "model" in (getCurrentInstance()?.vnode.props ?? {});
 const guard: FormGuard | undefined = guarded ? useFormGuard(() => props.model) : undefined;
 /** Unsaved edits were on the page when it left `ready`: coming back must not take them as the clean state. */
-let held = false;
+let unsavedHeld = false;
 /** Take the current values as the clean state. */
 function clean(): void {
   guard?.rebase();
-  held = false;
+  unsavedHeld = false;
 }
 /** Cancel asked about unsaved changes: the answer "Discard" then emits `cancel`. */
 const cancelling = ref(false);
@@ -181,8 +181,8 @@ watch(
 watch(
   () => props.status,
   (status, was) => {
-    if (was === "ready") held = guard?.dirty.value === true;
-    else if (status === "ready" && !held) clean();
+    if (was === "ready") unsavedHeld = guard?.dirty.value === true;
+    else if (status === "ready" && !unsavedHeld) clean();
   },
   { flush: "post" },
 );

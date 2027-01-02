@@ -136,8 +136,8 @@ describe("UiSavedViewsMenu", () => {
     list.views.save("Two", list.query);
     await flushPromises();
     const stars = wrapper.findAll("[data-view-default]");
-    expect(stars[0]?.attributes("disabled")).toBeDefined();
-    expect(stars[1]?.attributes("disabled")).toBeUndefined();
+    expect(stars[0]?.attributes("aria-disabled")).toBe("true");
+    expect(stars[1]?.attributes("aria-disabled")).toBeUndefined();
     await wrapper.find("[data-view-apply]").trigger("keydown", { key: "Delete" });
     await wrapper.find("[data-confirm-remove]").trigger("click");
     expect(list.views.defaultName.value).toBe("Two");

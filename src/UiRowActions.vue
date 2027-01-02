@@ -66,7 +66,10 @@ function close(): void {
   if (details.value !== null) details.value.open = false;
 }
 function pick(action: RowActionItem): void {
+  // The pressed item is hidden with the menu: its button takes the focus, before `run` may open a dialog.
+  const summary = details.value?.contains(document.activeElement) === true ? details.value.querySelector("summary") : null;
   close();
+  summary?.focus();
   action.run?.();
 }
 function escape(event: KeyboardEvent): void {

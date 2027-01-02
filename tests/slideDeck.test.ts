@@ -99,7 +99,7 @@ describe("UiSlideDeck", () => {
     const [previous, next] = wrapper.findAll(".ui-slide-deck__step");
     await next?.trigger("click");
     expect(model.value).toBe(3);
-    expect(next?.attributes("disabled")).toBeDefined();
+    expect(next?.attributes("aria-disabled")).toBe("true");
     await previous?.trigger("click");
     expect(model.value).toBe(2);
     const css = readFileSync(resolve(process.cwd(), "src/slideDeck.css"), "utf8");

@@ -62,3 +62,5 @@
     display: none;
   }
 }
+/* A busy dialog button keeps the focus, so Vuetify does not know it is off. */
+.ui-dialog-actions .v-btn[aria-disabled="true"] { opacity: 0.6; cursor: default; }

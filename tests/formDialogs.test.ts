@@ -109,7 +109,7 @@ describe("UiFormDialog", () => {
     q("#f1")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, bubbles: true }));
     await flushPromises();
     expect(busy.submitted.value).toBe(0);
-    expect(q<HTMLButtonElement>("[data-testid=form-cancel]")?.disabled).toBe(true);
+    expect(q<HTMLButtonElement>("[data-testid=form-cancel]")?.getAttribute("aria-disabled")).toBe("true");
     cleanup();
 
     const invalid = formHost({ valid: false });

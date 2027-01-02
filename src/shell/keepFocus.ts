@@ -96,7 +96,8 @@ export function useFocusWhenRemoved(source: WatchSource<unknown>, box: () => Ele
     if (active === null || box()?.contains(active) !== true) return;
     const near = neighbours(active);
     await nextTick();
-    if (active.isConnected && !focusIsLost()) return;
+    // The component's own handler, which runs first, may have placed it already.
+    if (!focusIsLost()) return;
     for (const element of near) {
       if (!element.isConnected) continue;
       element.focus();

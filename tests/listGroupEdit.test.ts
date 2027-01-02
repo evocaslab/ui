@@ -355,11 +355,11 @@ describe("bulk actions", () => {
     list.selection.toggle("1");
     await flushPromises();
     await wrapper.get("[data-bulk-action=close]").trigger("click");
-    expect(wrapper.get("[data-bulk-action=close]").attributes("disabled")).toBeDefined();
+    expect(wrapper.get("[data-bulk-action=close]").attributes("aria-disabled")).toBe("true");
     expect(wrapper.get("[data-bulk-busy]").text()).toBe("Working…");
     finish(undefined);
     await flushPromises();
-    expect(wrapper.get("[data-bulk-action=close]").attributes("disabled")).toBeUndefined();
+    expect(wrapper.get("[data-bulk-action=close]").attributes("aria-disabled")).toBeUndefined();
     expect(wrapper.get("[data-list-notice]").text()).toContain("Close failed: Server down");
   });
 

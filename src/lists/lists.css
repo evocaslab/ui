@@ -13,7 +13,7 @@
 /* An app's `button:disabled` colour (0,1,1) beat the one-class `color: inherit`: two classes keep the page colour. */
 .ui-list__btn[aria-pressed="true"], .ui-list__btn:is(:disabled, [aria-disabled="true"]):not(.ui-list__btn--danger) { color: inherit; }
 .ui-list__btn:is(:disabled, [aria-disabled="true"]) { opacity: var(--ui-list-disabled-opacity, 0.6); }
-.ui-list__btn[aria-pressed="true"]:disabled { opacity: 1; }
+.ui-list__btn[aria-pressed="true"]:is(:disabled, [aria-disabled="true"]) { opacity: 1; }
 /* Forced colours drop the tint: a pressed button takes the system selection colours. */
 @media (forced-colors: active) {
   .ui-list__btn[aria-pressed="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }

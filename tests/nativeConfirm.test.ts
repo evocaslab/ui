@@ -102,8 +102,8 @@ describe("UiNativeConfirmDialog", () => {
 
   it("blocks every way to close while busy", async () => {
     const wrapper = await mountOpen({ busy: true });
-    expect(button("cancel").disabled).toBe(true);
-    expect(button("confirm").disabled).toBe(true);
+    expect(button("cancel")?.getAttribute("aria-disabled")).toBe("true");
+    expect(button("confirm")?.getAttribute("aria-disabled")).toBe("true");
     expect(escape()).toBe(false);
     dialog().dispatchEvent(new Event("pointerdown", { bubbles: true }));
     dialog().dispatchEvent(new MouseEvent("click", { bubbles: true }));

@@ -32,7 +32,7 @@ describe("UiSettingsCard saving rule", () => {
     await card.trigger("submit");
     expect(card.emitted("save")).toHaveLength(1);
     const busy = mountAttached(UiSettingsCard, { props: { title: "Secret", mode: "explicit", status: "saving" } });
-    expect(busy.get("button[type=submit]").attributes("disabled")).toBeDefined();
+    expect(busy.get("button[type=submit]").attributes("aria-disabled")).toBe("true");
   });
 
   it("announces an error", () => {

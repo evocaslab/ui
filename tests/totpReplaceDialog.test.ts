@@ -129,7 +129,7 @@ describe("UiTotpReplaceDialog", () => {
   it("blocks submit and Esc while busy, and shows the error alert", async () => {
     const w = mountDialog({ code: "123456", busy: true, error: "Wrong code." });
     await flushPromises();
-    expect(q<HTMLButtonElement>("[data-testid=form-cancel]")?.disabled).toBe(true);
+    expect(q<HTMLButtonElement>("[data-testid=form-cancel]")?.getAttribute("aria-disabled")).toBe("true");
     expect(q("[data-testid=form-error]")?.getAttribute("role")).toBe("alert");
     expect(q("[data-testid=form-error]")?.textContent).toContain("Wrong code.");
 

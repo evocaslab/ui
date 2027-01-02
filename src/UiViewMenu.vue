@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="R">
 import { held } from "./shell/keepFocus";
 import "./lists/lists.css";
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { nextTick, computed, onBeforeUnmount, onMounted, ref } from "vue";
 
 import { columnLabel } from "./lists/listDefinition";
 import { isNamedSort } from "./lists/listQuery";
@@ -136,13 +136,17 @@ function toggleColumn(key: string): void {
   const prefs = props.list.prefs;
   prefs.hidden = prefs.hidden.includes(key) ? prefs.hidden.filter((hidden) => hidden !== key) : [...prefs.hidden, key];
 }
-function move(key: string, delta: number): void {
+async function move(key: string, delta: number): Promise<void> {
   const keys = hideable.value.map((column) => column.key);
   const at = keys.indexOf(key);
   const to = at + delta;
   if (at < 0 || to < 0 || to >= keys.length) return;
   keys.splice(to, 0, ...keys.splice(at, 1));
+  const pressed = document.activeElement;
   props.list.prefs.order = keys;
+  // A row that moves up is re-inserted, which blurs its button.
+  await nextTick();
+  if (pressed instanceof HTMLElement && pressed.isConnected) pressed.focus();
 }
 /** An empty or out-of-range box clears the width (the column goes back to its content size). */
 function setWidth(key: string, event: Event): void {

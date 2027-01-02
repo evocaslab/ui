@@ -73,7 +73,7 @@ describe("UiPinnedLinks", () => {
     const { wrapper, store } = mountBar(["orders", "reports", "users"]);
     await flushPromises();
     const later = wrapper.get('[data-pin="orders"] [data-move="later"]');
-    expect(wrapper.get('[data-pin="orders"] [data-move="earlier"]').attributes("disabled")).toBeDefined();
+    expect(wrapper.get('[data-pin="orders"] [data-move="earlier"]').attributes("aria-disabled")).toBe("true");
     await later.trigger("click");
     await flushPromises();
     expect(chips(wrapper)).toEqual(["Reports", "Orders", "Users"]);

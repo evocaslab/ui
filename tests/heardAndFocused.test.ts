@@ -4,7 +4,7 @@ import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { h } from "vue";
 
-import { formatBytes, UiActionButton, UiBanner, UiFileInput, UiIconButton, UiListState, UiSelectField, UiTextField } from "../src";
+import { formatBytes, UiActionButton, UiBanner, UiFileInput, UiIconButton, UiListState, UiRefreshButton, UiSelectField, UiTextField, UiUpdatePrompt } from "../src";
 import type { UiFileEntry } from "../src";
 import { cleanup, mountAttached, setProps } from "./helpers";
 
@@ -55,6 +55,26 @@ describe("a busy control keeps the focus", () => {
       expect(document.activeElement).toBe(button);
     });
   }
+
+  it("UiRefreshButton stays enabled while loading and ignores presses", async () => {
+    const wrapper = mountAttached(UiRefreshButton, { props: { storageKey: "held", loading: true, modelValue: 0 } });
+    const button = wrapper.get("button");
+    expect(button.element.disabled).toBe(false);
+    expect(button.attributes("aria-disabled")).toBe("true");
+    await button.trigger("click");
+    expect(wrapper.emitted("refresh")).toBeUndefined();
+  });
+
+  it("a control that removes itself hands the focus to the next one", async () => {
+    const wrapper = mountAttached(UiUpdatePrompt, { props: { available: true } });
+    const after = document.body.appendChild(document.createElement("button"));
+    const later = document.querySelectorAll<HTMLButtonElement>(".ui-update button")[1];
+    later?.focus();
+    await setProps(wrapper, { available: false });
+    await flushPromises();
+    expect(document.activeElement).toBe(after);
+    after.remove();
+  });
 
   it("UiActionButton ignores presses then, and does not send its form", async () => {
     let clicks = 0;

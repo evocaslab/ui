@@ -182,7 +182,7 @@ describe("UiDateField calendar", () => {
     await nextTick();
     expect(w.find('[data-day="2026-09-09"]').attributes("aria-disabled")).toBe("true");
     expect(w.find('[data-day="2026-09-10"]').attributes("aria-disabled")).toBeUndefined();
-    expect(w.findAll("button.ui-calendar__nav").map((b) => b.attributes("disabled") !== undefined)).toEqual([true, true]);
+    expect(w.findAll("button.ui-calendar__nav").map((b) => b.attributes("aria-disabled") === "true")).toEqual([true, true]);
     await press("PageDown");
     expect(focused()).toBe("2026-09-20");
     await press("Home");
