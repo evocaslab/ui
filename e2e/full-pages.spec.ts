@@ -122,7 +122,7 @@ test("UiListDetail: five items in a row take one Back, direct link and resize ke
   await page.goto("/#/full/listdetail");
   const list = page.getByTestId("order-list");
   for (const id of ["1001", "1002", "1003", "1004", "1005"]) {
-    await list.getByRole("button", { name: new RegExp(`order ${id}`) }).click();
+    await list.getByRole("link", { name: new RegExp(`order ${id}`) }).click();
     await expect(page).toHaveURL(new RegExp(`#/full/listdetail/${id}$`));
   }
   expect(await page.locator("h1").count()).toBe(1);
@@ -134,13 +134,13 @@ test("UiListDetail: five items in a row take one Back, direct link and resize ke
   // Phone width: open, return, open again; one Back returns to the list.
   await page.setViewportSize({ width: 390, height: 844 });
   for (const id of ["1001", "1002", "1003", "1004", "1005"]) {
-    await list.getByRole("button", { name: new RegExp(`order ${id}`) }).click();
+    await list.getByRole("link", { name: new RegExp(`order ${id}`) }).click();
     await expect(page).toHaveURL(new RegExp(`#/full/listdetail/${id}$`));
     await expect(page.locator("h1:visible")).toHaveCount(1);
     if (id !== "1005") {
       await page.getByRole("button", { name: "Back to orders" }).click();
       await expect(page).toHaveURL(/#\/full\/listdetail$/);
-      await expect(list.getByRole("button", { name: new RegExp(`order ${id}`) })).toBeFocused();
+      await expect(list.getByRole("link", { name: new RegExp(`order ${id}`) })).toBeFocused();
     }
   }
   await page.goBack();
@@ -159,4 +159,43 @@ test("UiListDetail: five items in a row take one Back, direct link and resize ke
   // Missing item shows "not found" in the pane.
   await page.goto("/#/full/listdetail/9999");
   await expect(page.getByRole("region", { name: "Order details" })).toContainText("not found");
+});
+
+test("UiListDetail: Ctrl+click opens a row in a new tab, and keyboard navigation drives the detail pane", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#/full/listdetail");
+  const list = page.getByTestId("order-list");
+  const firstLink = list.getByRole("link", { name: /order 1001/ });
+  const [popup] = await Promise.all([
+    context.waitForEvent("page"),
+    firstLink.click({ modifiers: ["Control"] }),
+  ]);
+  await popup.waitForLoadState();
+  await expect(popup).toHaveURL(/#\/full\/listdetail\/1001$/);
+  await popup.close();
+
+  // Keyboard alone: Enter opens and moves focus to the heading, Escape returns to the row.
+  const listRoot = list.locator(".ui-list");
+  await listRoot.focus();
+  await page.keyboard.press("j");
+  const firstRow = list.locator("tbody tr").first();
+  await expect(firstRow).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#\/full\/listdetail\/1001$/);
+  const heading = page.getByRole("region", { name: "Order details" }).getByRole("heading", { level: 2, name: /order 1001/ });
+  await expect(heading).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/#\/full\/listdetail$/);
+  await expect(firstRow).toBeFocused();
+
+  // With the pane open, j/k moves the row and the pane follows while focus stays in the list.
+  await page.keyboard.press("Enter");
+  await expect(heading).toBeFocused();
+  await firstRow.focus();
+  await page.keyboard.press("j");
+  const secondRow = list.locator("tbody tr").nth(1);
+  await expect(secondRow).toBeFocused();
+  await expect(page).toHaveURL(/#\/full\/listdetail\/1002$/);
+  await expect(secondRow).toBeFocused();
+  await expect(page.getByRole("region", { name: "Order details" }).getByRole("heading", { level: 2, name: /order 1002/ })).toBeVisible();
 });
