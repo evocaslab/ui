@@ -95,10 +95,13 @@
 .ui-list[data-density="compact"] .ui-list__line[data-lines="2"] { min-height: 44px; padding-block: 0.125rem; }
 .ui-list__line-check { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 32px; min-height: 32px; cursor: pointer; }
 .ui-list__line-check input { width: 1.125rem; height: 1.125rem; margin: 0; }
-.ui-list__line-main { flex: 1 1 auto; min-width: 0; display: grid; gap: 0.125rem; }
+.ui-list__line-main { flex: 1 1 8rem; min-width: 0; display: grid; gap: 0.125rem; }
 .ui-list__line-title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-list__line-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.375rem; font-size: 0.875rem; color: var(--ui-muted, CanvasText); }
-.ui-list__line-actions { display: inline-flex; flex: none; align-items: center; gap: 0.25rem; }
+/* Positioned: the column's name for screen readers (absolute) stays inside the row. */
+.ui-list__line-meta { position: relative; }
+/* The app's own actions may be wide: they wrap inside their share of the row and the title keeps the rest. */
+.ui-list__line-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; justify-content: flex-end; max-width: 60%; gap: 0.25rem; }
 .ui-list__btn--quiet { border-color: transparent; background: transparent; color: var(--ui-muted, CanvasText); min-height: 32px; min-width: 32px; }
 .ui-list__btn--quiet:not(:disabled):hover, .ui-list__btn--quiet:focus-visible { background: color-mix(in srgb, currentColor 8%, transparent); color: inherit; }
 .ui-list__btn--quiet.ui-list__btn--danger:not(:disabled):hover, .ui-list__btn--quiet.ui-list__btn--danger:focus-visible { color: var(--ui-list-danger, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); }

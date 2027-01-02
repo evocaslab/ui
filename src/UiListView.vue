@@ -47,7 +47,7 @@ import UiSplit from "./UiSplit.vue";
  * Enter opens, `x` selects, Ctrl/Cmd+A selects the page (with bulk actions or `selectable`), Escape closes an open menu and then clears
  * the selection, `?` opens the shortcut list (a dialog; Escape or Close returns focus); never while typing in a field,
  * and none with `definition.shortcuts: false`. In a box narrower than 600 px (a phone, or a narrow pane on a wide
- * screen) the `table` layout shows as `rows` unless `definition.phoneCards` is false. A column with `fromWidth` is in the
+ * screen) the `table` layout shows as `rows`, or as cards when the app fills `card` and not `row`, unless `definition.phoneCards` is false. A column with `fromWidth` is in the
  * table only when the list's box is at least that wide.
  * The error state names `list.error` and its "Try again" runs `list.refresh` (when `useList` got `refresh`) and emits
  * `retry`; `emptyText` is the empty state's sentence, and with `addLabel` it offers that button, which emits `add`.
@@ -98,9 +98,12 @@ const actionsMenu = computed(() => options.value.actionsMenu === true);
 // Slots are not reactive: read them again before each update, as one may appear after the first render.
 const expandable = ref(slots.expand !== undefined);
 const actionsSlot = ref(slots.actions !== undefined);
+/** The app drew its own cards and no rows: a narrow table keeps showing those cards. */
+const ownCards = ref(slots.card !== undefined && slots.row === undefined);
 onBeforeUpdate(() => {
   expandable.value = slots.expand !== undefined;
   actionsSlot.value = slots.actions !== undefined;
+  ownCards.value = slots.card !== undefined && slots.row === undefined;
 });
 const hasActions = computed(() => (props.list.definition.rowActions ?? []).length > 0 || actionsSlot.value);
 
@@ -406,7 +409,7 @@ function onSortClick(key: string, event: MouseEvent): void {
   if (event.shiftKey) props.list.addSort(key);
   else props.list.toggleSort(key);
 }
-// A narrow box (under 600 px) shows the `table` layout as cards, unless `phoneCards: false`. Until the box is measured
+// A narrow box (under 600 px) shows the `table` layout as rows (as cards when the app fills only `card`), unless `phoneCards: false`. Until the box is measured
 // the window's width stands in for it, so a phone does not draw a table first.
 const NARROW = 600;
 const PHONE = "(max-width: 599.98px)";
@@ -425,7 +428,7 @@ watch(
   },
   { immediate: true },
 );
-const view = computed(() => (props.list.view.value === "table" && narrow.value && props.list.definition.phoneCards !== false ? "rows" : props.list.view.value));
+const view = computed(() => (props.list.view.value === "table" && narrow.value && props.list.definition.phoneCards !== false ? (ownCards.value ? "cards" : "rows") : props.list.view.value));
 /** An app view marked `pane`: the table, with its `view-<id>` slot as the side pane. */
 const paneView = computed(() => (isPaneView(props.list.definition, view.value) ? appViews(props.list.definition).find((option) => option.id === view.value) : undefined));
 /** An app view from `definition.views`: its `view-<id>` slot gets the rows instead of a built-in layout. */
@@ -446,6 +449,11 @@ const asTable = computed(() => view.value === "table" || view.value === "table+m
 const asRows = computed(() => view.value === "rows");
 const asCards = computed(() => view.value === "cards" || view.value === "map" || view.value === "list+calendar");
 const rowSecondaryColumns = computed(() => columns.value.filter((column) => column.pinned !== true && column.key !== primaryColumn.value?.key));
+/** The second line of a row: an empty value is left out with its separator; a slot may draw something for it, so it stays. */
+const lineColumns = (row: R): ListColumn<R>[] =>
+  rowSecondaryColumns.value.filter((column) => slots.cell !== undefined || slots[`cell-${column.key}`] !== undefined || cell(row, column).trim() !== "");
+/** Several actions beside a title do not fit a narrow box: they move into the row's menu. */
+const lineMenu = (row: R): boolean => actionsMenu.value || (narrow.value && props.list.actionsFor(row).length > 1);
 const activeId = ref<string | null>(null);
 const hoveredId = ref<string | null>(null);
 const pane = ref<"list" | "side">("list");
@@ -781,7 +789,7 @@ function onSelect(row: R, event: MouseEvent): void {
           v-for="row in group.shown"
           :key="id(row)"
           class="ui-list__line ui-list__row"
-          :data-lines="rowSecondaryColumns.length > 0 || $slots.row ? '2' : '1'"
+          :data-lines="$slots.row || lineColumns(row).length > 0 ? '2' : '1'"
           tabindex="-1"
           :data-focused="list.focusedId.value === id(row)"
           :data-selected="list.selection.isSelected(id(row))"
@@ -813,10 +821,11 @@ function onSelect(row: R, event: MouseEvent): void {
                 </template>
                 <template v-else>{{ name(row) }}</template>
               </span>
-              <span v-if="rowSecondaryColumns.length > 0" class="ui-list__line-sub">
-                <template v-for="(column, colAt) in rowSecondaryColumns" :key="column.key">
+              <span v-if="lineColumns(row).length > 0" class="ui-list__line-sub">
+                <template v-for="(column, colAt) in lineColumns(row)" :key="column.key">
                   <span v-if="colAt > 0" class="ui-list__line-sep" aria-hidden="true">·</span>
                   <span class="ui-list__line-meta">
+                    <span class="ui-list__sr">{{ columnLabel(column) }}: </span>
                     <slot v-if="$slots[`cell-${column.key}`]" :name="`cell-${column.key}`" :row="row" :column="column" />
                     <slot v-else name="cell" :row="row" :column="column">{{ cell(row, column) }}</slot>
                   </span>
@@ -826,7 +835,7 @@ function onSelect(row: R, event: MouseEvent): void {
           </div>
           <div v-if="hasActions" class="ui-list__line-actions">
             <slot name="actions" :row="row">
-              <UiRowActions v-if="actionsMenu" menu :actions="menuItems(row)" :menu-label="fmt(text.rowActionsFor, { n: name(row) })" />
+              <UiRowActions v-if="lineMenu(row)" menu :actions="menuItems(row)" :menu-label="fmt(text.rowActionsFor, { n: name(row) })" />
               <template v-else>
                 <button v-for="action in list.actionsFor(row)" :key="action.key" type="button" class="ui-list__btn ui-list__btn--quiet" :class="{ 'ui-list__btn--danger': action.destructive }" :aria-label="`${action.label}: ${name(row)}`" :title="`${action.label}: ${name(row)}`" @click="runAction(action, row, false)">{{ action.label }}</button>
               </template>

@@ -51,7 +51,7 @@ that Vuetify 4 dropped (`text-h6`, `text-body-2`) does nothing; the look lint fa
 
 One gap token per component family (`--ui-list-gap`, `--ui-shell-gutter`); controls in a row share one height
 (`--ui-list-control-h`). Page width: `full`, `reading` or `form` through the shell's `contentWidth`.
-Phone (under 600 px): a list table shows as cards, its toolbar folds to search, "Filters (n)" and More, and its
+Phone (under 600 px): a list table shows as hairline rows, its toolbar folds to search, "Filters (n)" and More, and its
 filters open as a bottom sheet with a Close button; nothing scrolls sideways. Keep a table on a phone only when its
 columns are few and short (`phoneCards: false`).
 

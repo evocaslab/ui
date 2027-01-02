@@ -26,7 +26,7 @@ import UiRefreshButton from "./UiRefreshButton.vue";
  * Saved views are on by themselves (this browser, or `useList`'s `viewsStore`). `pins` (from `usePins`) lets the user
  * pin a view, and with `pin` (the page's stored location, its menu entry id) the heading gets the page's pin button.
  * Replace a part with its slot: `header`, `before-toolbar` (between header and toolbar), `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all
- * the rows and states), `paging` ({ list }), `after-list` (under the list in every state); or one piece of the rows: `cell`, `cell-<key>`, `card`, `row-actions` ({ row }, replaces
+ * the rows and states), `paging` ({ list }), `after-list` (under the list in every state); or one piece of the rows: `cell`, `cell-<key>`, `row` (the `rows` layout, a phone's default), `card`, `row-actions` ({ row }, replaces
  * the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`, `forbidden`. `actions`
  * holds the page's own buttons beside the title; `link` and `footer` work as on the other templates.
  * Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a
@@ -68,6 +68,7 @@ defineSlots<
     paging?: (props: { list: List<R> }) => unknown;
     "after-list"?: () => unknown;
     cell?: (props: { row: R; column: ListColumn<R> }) => unknown;
+    row?: (props: { row: R }) => unknown;
     card?: (props: { row: R }) => unknown;
     "row-actions"?: (props: { row: R }) => unknown;
     expand?: (props: { row: R }) => unknown;
@@ -158,6 +159,7 @@ const frame = computed(() => ({
       <UiListView v-if="list !== undefined" :list="list" :label="title" :add-label="addLabel" :empty-text="emptyText" :confirm="confirm" @row-click="emit('rowClick', $event)" @open="emit('open', $event)" @retry="emit('retry')" @add="emit('add')">
         <template v-if="$slots.cell" #cell="{ row, column }"><slot name="cell" :row="row" :column="column" /></template>
         <template v-for="cellSlot in cellSlots()" :key="cellSlot" #[cellSlot]="scope"><slot :name="cellSlot" v-bind="scope" /></template>
+        <template v-if="$slots.row" #row="{ row }"><slot name="row" :row="row" /></template>
         <template v-if="$slots.card" #card="{ row }"><slot name="card" :row="row" /></template>
         <template v-if="$slots.expand" #expand="{ row }"><slot name="expand" :row="row" /></template>
         <template v-if="$slots.map" #map="scope"><slot name="map" v-bind="scope" /></template>
