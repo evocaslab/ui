@@ -1,0 +1,5 @@
+/* The grid of UiDashboard: rows are packed in the script, so each widget only says how many columns it takes. */
+.ui-dashboard { min-width: 0; }
+.ui-dashboard__grid { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.ui-dashboard__item { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.ui-dashboard__note { margin: 0 0 1rem; }
