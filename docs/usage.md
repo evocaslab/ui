@@ -43,6 +43,8 @@ inert collapsed region, heading structure, reveal without auto-close, persistenc
 
 ## Other guides
 
+- Saved views on a list page and pinned pages in the menu, with the server store contract:
+  [guides/pins-and-views.md](guides/pins-and-views.md).
 - Forms that validate with `rules` arrays and `v-form`: [form-rules.md](form-rules.md).
 - Reviewing a screen built with the package: cite the [UX checklist](ux-checklist.md) (keyboard, focus, 375 px, states,
   uk, dark, motion).

@@ -36,6 +36,16 @@
 }
 .ui-pins__collapse .ui-pins__item { justify-content: space-between; border-radius: 0.5rem; }
 .ui-pins__collapse .ui-pins__link { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+/* The menu's group: one pin per row, the row's menu button at its end, its panel opening inwards. */
+.ui-pins--group { flex-direction: column; align-items: stretch; gap: 0.25rem; margin-block-end: 0.5rem; padding-block-end: 0.5rem; border-block-end: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.ui-pins__heading { margin: 0; padding-inline: 0.75rem; font-size: 0.75rem; font-weight: 600; opacity: 0.8; }
+.ui-pins--group .ui-pins__list { flex-direction: column; flex-wrap: nowrap; }
+.ui-pins--group .ui-pins__item { position: relative; display: flex; border-radius: 6px; }
+.ui-pins--group .ui-pins__link { flex: 1; min-width: 0; border-radius: 6px; padding-inline-start: 0.75rem; overflow-wrap: anywhere; }
+.ui-pins--group .ui-pins__input { flex: 1; min-width: 0; }
+.ui-pins--group .ui-pins__menu { position: static; }
+.ui-pins--group .ui-pins__menu > div { inset-inline: auto 0; }
+.ui-pins--group .ui-pins__notice { padding-inline: 0.75rem; }
 /* Forced colours drop the tint: the current pin takes the system selection colours. */
 @media (forced-colors: active) {
   .ui-pins__link[aria-current="page"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }

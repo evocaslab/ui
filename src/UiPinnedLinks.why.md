@@ -21,6 +21,9 @@ requirements:
   - id: R5
     text: Collapsed, it is one button named by the current pin, and Escape closes the open menu first, then the list.
     test: tests/pinnedLinks.test.ts
+  - id: R6
+    text: As the menu's group it is a vertical list under a heading, absent with no pins, fed by usePinnedPages.
+    test: tests/pinnedPages.test.ts
 a11y:
   pattern: Navigation landmark of links with a disclosure menu per pin
   keyboard: Tab goes link, menu button, next link; arrows, Home and End move between links; Escape closes

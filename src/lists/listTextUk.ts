@@ -232,6 +232,8 @@ export const LIST_TEXT_UK: ListText = {
   pinsRemoveGone: "Видалити їх",
   pinView: "Закріпити вигляд {n}",
   unpinView: "Відкріпити вигляд {n}",
+  pinPage: "Закріпити сторінку {n}",
+  unpinPage: "Відкріпити сторінку {n}",
   saveViewAndPin: "Зберегти вигляд і закріпити",
   pinsFull: "Можна мати щонайбільше {n} закріплень",
 };

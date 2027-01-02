@@ -278,6 +278,9 @@ export interface ListText {
   /** The saved views menu's pin button of a view ({n}: the view's name). */
   pinView: string;
   unpinView: string;
+  /** The pin button of a list page's heading ({n}: the page's title). */
+  pinPage: string;
+  unpinPage: string;
   /** Saves the current search, sort and filters as a view and pins it. */
   saveViewAndPin: string;
   /** Why no pin can be added ({n}: the most pins a user may keep). */
@@ -512,6 +515,8 @@ export const DEFAULT_LIST_TEXT: ListText = {
   pinsRemoveGone: "Remove them",
   pinView: "Pin view {n}",
   unpinView: "Unpin view {n}",
+  pinPage: "Pin page {n}",
+  unpinPage: "Unpin page {n}",
   saveViewAndPin: "Save view and pin",
   pinsFull: "You can keep up to {n} pins",
 };

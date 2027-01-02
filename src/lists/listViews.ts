@@ -38,10 +38,15 @@ export interface ListViews {
   sharedView: Ref<string | null>;
   /** The full URL of the exact current view; it names the active view when the list is still on it. */
   shareUrl: () => string;
+  /** True while the URL's `ov` names the view on screen; the URL drops the key once the list differs from it. */
+  showsOpenedView: (name: unknown) => boolean;
 }
 
 /** The URL key of a shared link that names the saved view it was copied from. */
 export const SHARED_VIEW_KEY = "sv";
+
+/** The URL key that opens the list on a saved view of this user (a view pin), unlike a shared link's `sv`. */
+export const OPEN_VIEW_KEY = "ov";
 
 /** The layout a view keeps; with a layout registry also the values of the settings the layout declares. */
 function layoutOf<R>(definition: ListDefinition<R>, prefs: ListPrefs, { autoRefresh, shown }: { autoRefresh?: number | undefined; shown?: ListQuery["view"] } = {}): SavedLayout {
@@ -70,7 +75,7 @@ function applyOptions(prefs: ListPrefs, options: SavedLayoutOptions | undefined)
 
 /** The URL keys that make a query the user's own; `page` alone does not. A shared view's name counts too. */
 function hasOwnKeys<R>(definition: ListDefinition<R>, url: Record<string, unknown>): boolean {
-  const own = [searchKeyOf(definition), "sort", SHARED_VIEW_KEY].map((name) => listUrlKey(definition, name));
+  const own = [searchKeyOf(definition), "sort", SHARED_VIEW_KEY, OPEN_VIEW_KEY].map((name) => listUrlKey(definition, name));
   return Object.keys(url).some((key) => own.includes(key) || isFilterUrlKey(definition, key));
 }
 
@@ -349,7 +354,9 @@ function shareApi<R>(context: SharedContext<R>): Pick<ListViews, "sharedView" | 
       const active = activeView.value;
       const name = active !== null && !differsFrom(definition, views, { name: active, query, prefs, autoRefresh }) ? active : null;
       const svKey = listUrlKey(definition, SHARED_VIEW_KEY);
-      const rest = Object.fromEntries(Object.entries(route.query).filter(([key]) => key !== svKey));
+      // `ov` names a view of this user only, so it never travels in a link.
+      const ovKey = listUrlKey(definition, OPEN_VIEW_KEY);
+      const rest = Object.fromEntries(Object.entries(route.query).filter(([key]) => key !== svKey && key !== ovKey));
       const href = router.resolve({ path: route.path, hash: route.hash, query: name === null ? rest : { ...rest, [svKey]: name } }).href;
       return new URL(href, window.location.href).toString();
     },
@@ -372,6 +379,36 @@ function changesApi<R>(
       if (name !== null && next !== undefined) apply(next, name);
     },
   };
+}
+
+/**
+ * Apply the view the URL's `ov` names, on a visit and each time it changes (a second view pin on the same page), once
+ * the views are read. A name this user has no view of changes nothing.
+ */
+function openViewFromUrl<R>(definition: ListDefinition<R>, views: SavedViews, apply: (next: ListQuery, name: string) => void): void {
+  const route = useRoute();
+  const key = listUrlKey(definition, OPEN_VIEW_KEY);
+  // After the URL's own query has reached the list (`useUrlState`), so the view goes on top of it.
+  watch(
+    [() => route.query[key], views.ready],
+    ([name, ready]) => {
+      if (typeof name !== "string" || !ready || views.kind(name) !== "view") return;
+      const next = views.query(name);
+      if (next !== undefined) apply(next, name);
+    },
+    { immediate: true, flush: "post" },
+  );
+}
+
+/** The changes from the active view, and the view a pin opens by the URL. */
+function openedApi<R>(
+  context: { definition: ListDefinition<R>; views: SavedViews; state: ViewState; activeView: Ref<string | null> },
+  apply: (next: ListQuery, name: string | null) => void,
+): Pick<ListViews, "changes" | "modified" | "revertActiveView" | "showsOpenedView"> {
+  const changed = changesApi(context, apply);
+  openViewFromUrl(context.definition, context.views, apply);
+  const { activeView } = context;
+  return { ...changed, showsOpenedView: (name) => activeView.value !== null && activeView.value === name && !changed.modified.value };
 }
 
 /**
@@ -422,7 +459,7 @@ export function useListViews<R>(definition: ListDefinition<R>, state: ViewState,
       dropped.value = null;
     },
     activeView,
-    ...changesApi({ definition, views, state, activeView }, apply),
+    ...openedApi({ definition, views, state, activeView }, apply),
     updateActiveView() {
       if (activeView.value !== null && !views.readOnly(activeView.value)) guarded.save(activeView.value, query);
     },

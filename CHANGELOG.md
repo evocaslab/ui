@@ -6,6 +6,22 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- Pinned pages wired in one call: `usePinnedPages({ pins, nav, lists, can })` gives `UiAppShell` its new `pinned` prop
+  (a "Pinned pages" group at the top of the menu, with rename, reorder and unpin; absent without pins) and one "go to"
+  command per pin for `UiCommandPalette`. A view pin opens its list on that saved view (URL key `ov`).
+- `UiPageList`: `pins` lets the user pin a saved view, and `pin` (the page's menu entry id) puts a pin button in the
+  page heading.
+- `UiPinnedLinks`: `group` (the menu's vertical list under a heading) and `navigate` (a plain click goes to the router).
+- List text keys `pinPage` and `unpinPage` (en, uk, ru). __Migration__: an app with its own full `ListText` adds them.
+- Guide: [add pins and saved views to your app](docs/guides/pins-and-views.md).
+
+### Changed
+
+- Removing a saved view (in the views menu or in "Manage views") removes its pin too; Undo brings both back.
+- `UiPinnedLinks` checks its pins again when it gets a new `isAccessible` function.
+
 ### Fixed
 
 - `UiNav`: the focus ring on the current menu entry (`aria-current="page"`) no longer falls back to `currentColor`
