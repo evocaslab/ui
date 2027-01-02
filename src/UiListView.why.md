@@ -10,8 +10,8 @@ requirements:
     text: The same list renders as a table, cards or a board with lanes
     test: tests/listViews.test.ts
   - id: R2
-    text: On a phone a table list shows as cards unless phoneCards is false
-    test: tests/listPhoneKeyboard.test.ts
+    text: In a narrow box (a phone, a narrow pane) a table list shows as cards unless phoneCards is false
+    test: tests/listOwnWidth.test.ts
   - id: R3
     text: The list shortcuts search, move between rows, open, select and close in layers, and never fire while typing
     test: tests/listPhoneKeyboard.test.ts
