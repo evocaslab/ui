@@ -172,4 +172,6 @@ export const COVERED: Readonly<Record<string, Cover>> = {
   "quadrant-board:0": { e2e: "quadrant-board:0 does what its note says" },
   "copy-time:0": { e2e: "copy-time:0 does what its note says" },
   "copy-time:1": { e2e: "copy-time:1 does what its note says" },
+  "template-field:1": { e2e: "template-field:1 does what its note says" },
+  "template-field:2": { e2e: "template-field:2 does what its note says" },
 };
