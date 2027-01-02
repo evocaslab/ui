@@ -35,7 +35,7 @@ const items = computed(() => {
 });
 const hidden = computed(() => props.dashboard?.hidden.value ?? []);
 
-const sizeName = (size: WidgetSize): string => ({ s: text.value.dashboardSizeS, m: text.value.dashboardSizeM, l: text.value.dashboardSizeL, full: text.value.dashboardSizeFull })[size];
+const sizeName = (size: WidgetSize): string => ({ s: text.dashboardSizeS, m: text.dashboardSizeM, l: text.dashboardSizeL, full: text.dashboardSizeFull })[size];
 
 const said = ref("");
 
@@ -53,7 +53,7 @@ function start(): void {
 }
 
 function leave(save: boolean): void {
-  if (save) props.dashboard?.save(text.value.dashboardMine);
+  if (save) props.dashboard?.save(text.dashboardMine);
   else props.dashboard?.cancel();
   void focusOn("edit");
 }
@@ -64,27 +64,27 @@ function move(widget: DashboardWidget, step: -1 | 1): void {
   const to = position(widget.id) + step;
   if (to < 0 || to >= resolved.value.placed.length) return;
   props.dashboard?.move(widget.id, step);
-  said.value = fmt(text.value.dashboardPosition, { name: widget.title, n: to + 1, count: resolved.value.placed.length });
+  said.value = fmt(text.dashboardPosition, { name: widget.title, n: to + 1, count: resolved.value.placed.length });
   void focusOn(step < 0 ? "earlier" : "later", widget.id);
 }
 
 function resize(widget: DashboardWidget, size: WidgetSize): void {
   props.dashboard?.resize(widget.id, size);
-  said.value = fmt(text.value.dashboardSized, { name: widget.title, size: sizeName(size) });
+  said.value = fmt(text.dashboardSized, { name: widget.title, size: sizeName(size) });
 }
 
 function hide(widget: DashboardWidget): void {
   const at = position(widget.id);
   const next = resolved.value.placed[at + 1] ?? resolved.value.placed[at - 1];
   props.dashboard?.hide(widget.id);
-  said.value = fmt(text.value.dashboardWasHidden, { name: widget.title });
+  said.value = fmt(text.dashboardWasHidden, { name: widget.title });
   if (next === undefined) void focusOn("add", widget.id);
   else void focusOn("earlier", next.widget.id);
 }
 
 function show(widget: DashboardWidget): void {
   props.dashboard?.show(widget.id);
-  said.value = fmt(text.value.dashboardAdded, { name: widget.title });
+  said.value = fmt(text.dashboardAdded, { name: widget.title });
   void focusOn("earlier", widget.id);
 }
 </script>
