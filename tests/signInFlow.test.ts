@@ -186,11 +186,14 @@ describe("UiSignInFlow", () => {
   });
 });
 
+// The global that `stubConditional` stubs: a credential must be one of its instances to be read.
+class ConditionalCredential extends FakeCredential {
+  static isConditionalMediationAvailable = vi.fn(() => Promise.resolve(true));
+}
+
 describe("UiSignInFlow passkey autofill (conditional mediation)", () => {
   function stubConditional(getImpl: (options?: CredentialRequestOptions) => Promise<FakeCredential>): void {
-    class ConditionalCredential extends FakeCredential {
-      static isConditionalMediationAvailable = vi.fn(() => Promise.resolve(true));
-    }
+    ConditionalCredential.isConditionalMediationAvailable = vi.fn(() => Promise.resolve(true));
     vi.stubGlobal("PublicKeyCredential", ConditionalCredential);
     Object.defineProperty(navigator, "credentials", {
       configurable: true,
@@ -202,7 +205,7 @@ describe("UiSignInFlow passkey autofill (conditional mediation)", () => {
     let seen: CredentialRequestOptions | undefined;
     stubConditional((options) => {
       seen = options;
-      return Promise.resolve(new FakeCredential());
+      return Promise.resolve(new ConditionalCredential());
     });
     const calls = api();
     const w = flow(calls);
@@ -233,7 +236,7 @@ describe("UiSignInFlow passkey autofill (conditional mediation)", () => {
     stubConditional((options) => {
       signals.push(options?.signal);
       if (options?.mediation === "conditional") return new Promise(() => undefined);
-      return Promise.resolve(new FakeCredential());
+      return Promise.resolve(new ConditionalCredential());
     });
     const calls = api();
     const w = flow(calls);
@@ -261,7 +264,7 @@ describe("UiSignInFlow passkey autofill (conditional mediation)", () => {
   });
 
   it("does not start conditional autofill when an extra field is needed for passkeys", async () => {
-    stubConditional(() => Promise.resolve(new FakeCredential()));
+    stubConditional(() => Promise.resolve(new ConditionalCredential()));
     const calls = api();
     const w = flow(calls, { fields: [{ name: "workspace", label: "Workspace", neededForPasskey: true }] });
     await flushPromises();
@@ -297,7 +300,7 @@ describe("UiSignInFlow passkey autofill (conditional mediation)", () => {
   it("shows an alert if the server rejects a passkey picked from autofill", async () => {
     // The person picks once; the request offered after the refusal waits for the next pick.
     let picks = 0;
-    stubConditional(() => (picks++ === 0 ? Promise.resolve(new FakeCredential()) : new Promise(() => undefined)));
+    stubConditional(() => (picks++ === 0 ? Promise.resolve(new ConditionalCredential()) : new Promise(() => undefined)));
     const calls = api({
       passkey: {
         options: vi.fn(() => Promise.resolve(OPTIONS)),

@@ -1,3 +1,5 @@
+import { generateKeyPairSync } from "node:crypto";
+
 import { expect, test } from "@playwright/test";
 
 // Passkey autofill against Chromium's virtual authenticator, which picks the passkey as a person would from the
@@ -10,13 +12,10 @@ test("a passkey is picked from the account name field without the passkey button
     options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: false },
   });
   // A key made for this test only: it opens nothing.
-  const pair = await page.evaluate(async () => {
-    const { privateKey } = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]);
-    return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("pkcs8", privateKey))));
-  });
+  const privateKey = generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey.export({ format: "der", type: "pkcs8" }).toString("base64");
   await session.send("WebAuthn.addCredential", {
     authenticatorId,
-    credential: { credentialId: btoa("demo-credential"), isResidentCredential: true, rpId: "localhost", privateKey: pair, userHandle: btoa("demo-user"), signCount: 0 },
+    credential: { credentialId: btoa("demo-credential"), isResidentCredential: true, rpId: "localhost", privateKey, userHandle: btoa("demo-user"), signCount: 0 },
   });
 
   await page.goto("/?passkey#/sign-in-flow");
