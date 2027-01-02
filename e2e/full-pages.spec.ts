@@ -126,7 +126,7 @@ test("UiListDetail: five items in a row take one Back, direct link and resize ke
     await expect(page).toHaveURL(new RegExp(`#/full/listdetail/${id}$`));
   }
   expect(await page.locator("h1").count()).toBe(1);
-  await expect(page.getByRole("region", { name: "Order details" }).locator("h2")).toContainText("1005");
+  await expect(page.getByRole("region", { name: "Order details" }).getByRole("heading", { level: 2, name: /order 1005/ })).toBeVisible();
 
   await page.goBack();
   await expect(page).toHaveURL(/#\/full\/listdetail$/);
@@ -140,6 +140,7 @@ test("UiListDetail: five items in a row take one Back, direct link and resize ke
     if (id !== "1005") {
       await page.getByRole("button", { name: "Back to orders" }).click();
       await expect(page).toHaveURL(/#\/full\/listdetail$/);
+      await expect(list.getByRole("button", { name: new RegExp(`order ${id}`) })).toBeFocused();
     }
   }
   await page.goBack();
