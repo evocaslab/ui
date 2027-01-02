@@ -255,6 +255,12 @@ export interface ListDefinition<R> {
   /** One-click chips above the table, each with a row count (`quickFilterCounts`, or `ListSource.quickCounts`). */
   quickFilters?: readonly QuickFilter[];
   rowId: (row: R) => string;
+  /**
+   * The address of a row's own page (for example `(row) => \`/jobs/${row.id}\``). When set, `UiListView` renders the
+   * row's primary cell as a real `<a :href="...">` so Ctrl/Cmd+click, middle-click and the browser menu open it in a
+   * new tab, while a plain click opens it in place (`row-click`) without reloading.
+   */
+  rowHref?: (row: R) => string | undefined;
   /** The sort a fresh list starts from: a sortable column with a direction, or a named order (`sorts`, direction `asc`). */
   defaultSort?: { key: string; direction: SortDirection };
   /**

@@ -1,9 +1,23 @@
 <script setup lang="ts">
 // A whole list-and-detail page: one address per item (`/full/listdetail/:id`), two views on a phone and two panes on a
-// wide screen, with one Back returning to the list. Invented data.
-import { computed } from "vue";
+// wide screen, with one Back returning to the list. Rows are real links (Ctrl+click opens a new tab); Enter opens and
+// moves focus to the heading, Esc returns to the row, and j/k moves the row while the pane follows. Invented data.
+import { computed, onBeforeUnmount, useTemplateRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { defineNav, navTabs, UiAppShell, UiBrand, UiNav, UiPageBlock, UiPageDetail, UiPageHeader, UiTabBar } from "@evocaslab/ui";
+import {
+  defineList,
+  defineNav,
+  navTabs,
+  UiAppShell,
+  UiBrand,
+  UiListView,
+  UiNav,
+  UiPageBlock,
+  UiPageDetail,
+  UiPageHeader,
+  UiTabBar,
+  useClientList,
+} from "@evocaslab/ui";
 import { UiListDetail } from "@evocaslab/ui/layouts";
 
 interface Order {
@@ -29,6 +43,7 @@ const orders: Order[] = Array.from({ length: 12 }, (_, at) => ({
 
 const route = useRoute();
 const router = useRouter();
+const listDetail = useTemplateRef<InstanceType<typeof UiListDetail>>("listDetail");
 
 const selectedId = computed(() => {
   const raw = route.params.id;
@@ -37,13 +52,61 @@ const selectedId = computed(() => {
 
 const selectedOrder = computed(() => orders.find((order) => order.id === selectedId.value));
 
+const list = useClientList(
+  defineList<Order>({
+    id: "demo.full.listdetail",
+    rowId: (order) => order.id,
+    rowHref: (order) => router.resolve({ path: `/full/listdetail/${order.id}`, query: route.query }).href,
+    pageSize: 20,
+    columns: [
+      { key: "title", label: "Order", pinned: true },
+      { key: "customer", label: "Customer" },
+      { key: "status", label: "Status" },
+    ],
+  }),
+  orders,
+);
+
+const FOLLOW_DELAY_MS = 150;
+let followTimer: ReturnType<typeof setTimeout> | undefined;
+
+function clearFollowTimer(): void {
+  if (followTimer !== undefined) {
+    clearTimeout(followTimer);
+    followTimer = undefined;
+  }
+}
+
+// With the pane open, moving with j/k updates the pane after 150 ms while keeping focus in the list.
+watch(
+  () => list.focusedId.value,
+  (focused) => {
+    clearFollowTimer();
+    if (selectedId.value === undefined || focused === null || focused === selectedId.value) return;
+    followTimer = setTimeout(() => {
+      followTimer = undefined;
+      if (selectedId.value !== undefined && list.focusedId.value !== null && list.focusedId.value !== selectedId.value) {
+        listDetail.value?.open(list.focusedId.value, { focus: false });
+      }
+    }, FOLLOW_DELAY_MS);
+  },
+);
+
+watch(selectedId, (next) => {
+  if (next === undefined) clearFollowTimer();
+});
+
+onBeforeUnmount(clearFollowTimer);
+
 function onOpen(id: string, { replace }: { replace: boolean }): void {
+  clearFollowTimer();
   const target = { path: `/full/listdetail/${id}`, query: route.query };
   if (replace) void router.replace(target);
   else void router.push(target);
 }
 
 function onClose({ back }: { back: boolean }): void {
+  clearFollowTimer();
   if (back) router.back();
   else void router.replace({ path: "/full/listdetail", query: route.query });
 }
@@ -89,26 +152,12 @@ const icons: Record<string, string> = { listdetail: "mdi-view-split-vertical", c
       </UiTabBar>
     </template>
     <div class="pa-4">
-      <UiListDetail :item-id="selectedId" persist-key="demo.listdetail" detail-label="Order details" @open="onOpen" @close="onClose">
-        <template #list="{ open, itemId }">
+      <UiListDetail ref="listDetail" :item-id="selectedId" persist-key="demo.listdetail" detail-label="Order details" @open="onOpen" @close="onClose">
+        <template #list="{ open }">
           <UiPageHeader title="Orders" subtitle="Choose an order to open it." />
-          <ul class="ui-page__rows" style="margin-block-start: 1rem" data-testid="order-list">
-            <li v-for="order in orders" :key="order.id">
-              <button
-                type="button"
-                class="ui-page__row"
-                style="width: 100%; background: transparent; border: 0; font: inherit; text-align: start; cursor: pointer"
-                :aria-current="order.id === itemId ? 'true' : undefined"
-                @click="open(order.id)"
-              >
-                <span class="ui-page__row-text">
-                  <span class="ui-page__row-title">{{ order.title }}</span>
-                  <span class="ui-page__row-note">{{ order.customer }}</span>
-                </span>
-                <span class="ui-page__row-end">{{ order.status }}</span>
-              </button>
-            </li>
-          </ul>
+          <div style="margin-block-start: 1rem" data-testid="order-list">
+            <UiListView :list="list" label="Orders" @row-click="(row) => open(row.id)" />
+          </div>
         </template>
         <template #detail="{ split, itemId, headingLevel, close }">
           <UiPageDetail

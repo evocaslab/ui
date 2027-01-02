@@ -47,7 +47,7 @@ const emit = defineEmits<{
 }>();
 
 defineSlots<{
-  list?: (scope: { split: boolean; itemId: string | undefined; open: (id: string) => void; close: () => void }) => unknown;
+  list?: (scope: { split: boolean; itemId: string | undefined; open: (id: string, options?: { focus?: boolean }) => void; close: () => void }) => unknown;
   detail?: (scope: { split: boolean; itemId: string; headingLevel: 1 | 2; close: () => void }) => unknown;
   empty?: (scope: { split: boolean }) => unknown;
 }>();
@@ -59,6 +59,7 @@ const show = computed<"main" | "side">(() => (hasOpen.value ? "side" : "main"));
 const sideEl = useTemplateRef<HTMLElement>("sideEl");
 const openedFromList = ref(false);
 let opener: HTMLElement | null = null;
+let moveFocus = false;
 
 const detailHeadingLevel = (isSplit: boolean): 1 | 2 => (isSplit ? 2 : 1);
 
@@ -77,11 +78,15 @@ function restoreOpener(): void {
   opener = null;
 }
 
-function open(id: string): void {
+function open(id: string, options?: { focus?: boolean }): void {
   const replace = hasOpen.value;
+  moveFocus = options?.focus ?? true;
+  const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   if (!replace) {
     openedFromList.value = true;
-    opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    opener = active;
+  } else if (active !== null && sideEl.value?.contains(active) !== true) {
+    opener = active;
   }
   emit("open", id, { replace });
 }
@@ -102,15 +107,20 @@ function onSideKeydown(event: KeyboardEvent): void {
 watch(currentId, async (next, previous) => {
   if (next === undefined) {
     openedFromList.value = false;
+    moveFocus = false;
     await nextTick();
     if (previous !== undefined) restoreOpener();
     return;
   }
-  if (previous !== next && openedFromList.value) {
+  const shouldFocus = moveFocus;
+  moveFocus = false;
+  if (previous !== next && openedFromList.value && shouldFocus) {
     await nextTick();
     focusDetailHeading();
   }
 });
+
+defineExpose({ open, close });
 </script>
 
 <template>

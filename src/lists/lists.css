@@ -57,6 +57,8 @@
 .ui-list__row:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); box-shadow: none; }
 .ui-list__row[data-hovered="true"] { background: var(--ui-list-row-hover, color-mix(in srgb, currentColor 6%, transparent)); }
 .ui-list__row[data-active="true"] { box-shadow: inset 3px 0 0 currentColor; }
+.ui-list__rowlink { color: inherit; text-decoration: none; }
+.ui-list__rowlink:hover { text-decoration: underline; }
 /* Rows and the side pane sit in a UiSplit: side by side only when both fit the list's own box, else two tabs. */
 .ui-list__panetabs { display: flex; gap: 0.5rem; margin-block-end: 0.5rem; }
 .ui-list__side { min-height: 20rem; }

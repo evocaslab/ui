@@ -51,7 +51,10 @@ import UiSplit from "./UiSplit.vue";
  * The error state names `list.error` and its "Try again" runs `list.refresh` (when `useList` got `refresh`) and emits
  * `retry`; `emptyText` is the empty state's sentence, and with `addLabel` it offers that button, which emits `add`.
  * `row-click` (row) is emitted when the user clicks a row or card (not one of its buttons, links or fields, and not at
- * the end of a text selection) or presses Enter on the focused row: the event for a page that picks a row.
+ * the end of a text selection) or presses Enter on the focused row: the event for a page that picks a row; both also
+ * set `activeId` for a side pane. With `definition.rowHref`, the primary cell renders as a real `<a>` so
+ * Ctrl/Cmd+click, middle-click and the browser menu open the row in a new tab, while a plain click emits `row-click`
+ * without reloading; Ctrl/Cmd+click elsewhere on the row opens the same address in a new tab.
  * Table features from `definition.table` (all opt-in): `sticky` (own scroll box, sticky header and first column, pinned
  * columns), `resize` (a drag handle per header that is also a focusable separator: arrow keys, Home, End, Delete),
  * `rowHeights` (`prefs.rowHeight`), `actionsMenu` (one "⋮" menu per row, destructive actions confirmed through
@@ -107,6 +110,7 @@ const cell = (row: R, column: ListColumn<R>): string =>
 const parts = (row: R, column: ListColumn<R>): HighlightPart[] => highlightParts(cell(row, column), props.list.query.q);
 const primaryColumn = computed(() => props.list.definition.columns.find((column) => column.pinned === true) ?? props.list.definition.columns[0]);
 const name = (row: R): string => (primaryColumn.value ? cell(row, primaryColumn.value) : id(row));
+const rowHref = (row: R): string | undefined => props.list.definition.rowHref?.(row);
 
 // Sticky table: the edge each header sits at. The select and expand columns and the first column stick to the start,
 // the actions to the end; the measured offsets land in `--ui-pin-s<n>` / `--ui-pin-e<n>` on the scroll box.
@@ -474,13 +478,32 @@ async function undoChange(): Promise<void> {
   noticeBox.value?.querySelector<HTMLElement>("[data-list-notice-dismiss]")?.focus();
 }
 
+function isPlainClick(event: MouseEvent): boolean {
+  return event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+}
+
+/** A click on the row's own link: plain click opens in place; modified click lets the browser open a new tab. */
+function onRowLinkClick(row: R, event: MouseEvent): void {
+  if (!isPlainClick(event)) return;
+  event.preventDefault();
+  select(id(row));
+  emit("rowClick", row);
+}
+
 /** A click that is the row's own: not on a control inside it, and not the end of selecting its text. */
 function onRowClick(row: R, event: MouseEvent): void {
-  select(id(row));
   const target = event.target instanceof Element ? event.target : null;
   const control = target?.closest("a, button, input, select, textarea, label, summary, [role=button], [role=menuitem]");
   if (control !== null && control !== undefined) return;
   if ((window.getSelection()?.toString() ?? "") !== "") return;
+  const href = rowHref(row);
+  if (href !== undefined && !isPlainClick(event)) {
+    if (event.ctrlKey || event.metaKey || event.button === 1) {
+      window.open(href, "_blank", "noopener,noreferrer");
+    }
+    return;
+  }
+  select(id(row));
   emit("rowClick", row);
 }
 
@@ -489,7 +512,10 @@ function onKeydown(event: KeyboardEvent): void {
   props.list.onKeydown(event);
   if (!opens) return;
   const row = props.list.rows.value.find((candidate) => id(candidate) === props.list.focusedId.value);
-  if (row !== undefined) emit("rowClick", row);
+  if (row !== undefined) {
+    select(id(row));
+    emit("rowClick", row);
+  }
 }
 
 function onSelect(row: R, event: MouseEvent): void {
@@ -651,9 +677,17 @@ function onSelect(row: R, event: MouseEvent): void {
             </td>
             <td v-for="column in tableColumns" :key="column.key" :class="{ 'ui-list__end': column.align === 'end' }" :data-stick="stickOf(column.key)" :style="cellStyle(column.key, false)" :title="rowHeight === 'compact' ? cell(row, column) : undefined">
               <ListCellEdit v-if="column.edit" :list="list" :row="row" :column="column" :name="name(row)">
-                <slot v-if="$slots[`cell-${column.key}`]" :name="`cell-${column.key}`" :row="row" :column="column" />
+                <a v-if="rowHref(row) !== undefined && column.key === primaryColumn?.key" class="ui-list__rowlink" :href="rowHref(row)" @click="onRowLinkClick(row, $event)">
+                  <slot v-if="$slots[`cell-${column.key}`]" :name="`cell-${column.key}`" :row="row" :column="column" />
+                  <slot v-else name="cell" :row="row" :column="column"><template v-for="(part, n) in parts(row, column)" :key="n"><mark v-if="part.match" class="ui-list__mark">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template></slot>
+                </a>
+                <slot v-else-if="$slots[`cell-${column.key}`]" :name="`cell-${column.key}`" :row="row" :column="column" />
                 <slot v-else name="cell" :row="row" :column="column"><template v-for="(part, n) in parts(row, column)" :key="n"><mark v-if="part.match" class="ui-list__mark">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template></slot>
               </ListCellEdit>
+              <a v-else-if="rowHref(row) !== undefined && column.key === primaryColumn?.key" class="ui-list__rowlink" :href="rowHref(row)" @click="onRowLinkClick(row, $event)">
+                <slot v-if="$slots[`cell-${column.key}`]" :name="`cell-${column.key}`" :row="row" :column="column" />
+                <slot v-else name="cell" :row="row" :column="column"><template v-for="(part, n) in parts(row, column)" :key="n"><mark v-if="part.match" class="ui-list__mark">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template></slot>
+              </a>
               <slot v-else-if="$slots[`cell-${column.key}`]" :name="`cell-${column.key}`" :row="row" :column="column" />
               <slot v-else name="cell" :row="row" :column="column"><template v-for="(part, n) in parts(row, column)" :key="n"><mark v-if="part.match" class="ui-list__mark">{{ part.text }}</mark><template v-else>{{ part.text }}</template></template></slot>
             </td>
@@ -702,7 +736,14 @@ function onSelect(row: R, event: MouseEvent): void {
         >
           <slot name="card" :row="row">
             <strong>
-              <template v-if="primaryColumn">
+              <a v-if="rowHref(row) !== undefined" class="ui-list__rowlink" :href="rowHref(row)" @click="onRowLinkClick(row, $event)">
+                <template v-if="primaryColumn">
+                  <slot v-if="$slots[`cell-${primaryColumn.key}`]" :name="`cell-${primaryColumn.key}`" :row="row" :column="primaryColumn" />
+                  <slot v-else name="cell" :row="row" :column="primaryColumn">{{ cell(row, primaryColumn) }}</slot>
+                </template>
+                <template v-else>{{ name(row) }}</template>
+              </a>
+              <template v-else-if="primaryColumn">
                 <slot v-if="$slots[`cell-${primaryColumn.key}`]" :name="`cell-${primaryColumn.key}`" :row="row" :column="primaryColumn" />
                 <slot v-else name="cell" :row="row" :column="primaryColumn">{{ cell(row, primaryColumn) }}</slot>
               </template>
@@ -733,7 +774,12 @@ function onSelect(row: R, event: MouseEvent): void {
               :data-focused="list.focusedId.value === id(row)"
               :data-selected="list.selection.isSelected(id(row))"
             >
-              <slot name="card" :row="row"><strong>{{ name(row) }}</strong></slot>
+              <slot name="card" :row="row">
+                <strong>
+                  <a v-if="rowHref(row) !== undefined" class="ui-list__rowlink" :href="rowHref(row)" @click="onRowLinkClick(row, $event)">{{ name(row) }}</a>
+                  <template v-else>{{ name(row) }}</template>
+                </strong>
+              </slot>
             </li>
           </ul>
         </section>
