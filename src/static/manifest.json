@@ -25,12 +25,12 @@
       "bytes": 1446
     },
     "chart.js": {
-      "sha256": "3d6b125afdcf2593f3ae13e66fe1a42e090ff96e26567dc5c72768e7e39aa4cc",
-      "bytes": 46838
+      "sha256": "09830ac6ebc768731973cc2f5a620d339f4d0afe769b006fbdad79141bb18f63",
+      "bytes": 48182
     },
     "chart.css": {
-      "sha256": "2fb0edeae7adb5705da4e39a0e4c330bf04e0251cab97d0587ac3707cd42522e",
-      "bytes": 4705
+      "sha256": "a962f59115e2fc5130b3e0d8d55fa3149fc86354291a04a8cce5981759cfc9ad",
+      "bytes": 4787
     },
     "parts.js": {
       "sha256": "7d574f22a6357df019079312200024dc06273d211e178122ce41214e5dc8b435",

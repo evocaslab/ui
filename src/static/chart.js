@@ -263,7 +263,7 @@
           yHi = Math.max(yHi, 0);
       const yScale = niceScale(yLo, yHi, { lo: spec.y.min !== undefined, hi: spec.y.max !== undefined });
       const words = { noData: (_f = (_e = options.words) === null || _e === void 0 ? void 0 : _e.noData) !== null && _f !== void 0 ? _f : "no data", unfinished: (_h = (_g = options.words) === null || _g === void 0 ? void 0 : _g.unfinished) !== null && _h !== void 0 ? _h : "not finished" };
-      return { ...collected, spec, xType, categorical: xType === "category", isBar, isStack, broken, words, hidden, xDomain: domain, xScale: scale, yScale, visible, classes: options.colours === "class" };
+      return { ...collected, spec, xType, categorical: xType === "category", isBar, isStack, broken, words, hidden, xDomain: domain, xScale: scale, yScale, visible, classes: options.colours === "class", interactive: options.interactive === true };
   }
   function legendLayout(names, width) {
       const items = [];
@@ -479,7 +479,7 @@
       const half = labelWidth(word) / 2;
       const centre = Math.min(Math.max(l.px(x), half), l.width - half);
       const fill = kind === "unfinished" ? ' fill="currentColor" fill-opacity="0.08"' : ' fill="none"';
-      const rect = `<rect class="ui-chart-${kind}" x="${r2(l.px(x) - width / 2)}" y="${r2(l.top)}" width="${r2(width)}" height="${r2(l.plotH)}"${fill} stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="3 3"><title>${esc(word)}</title></rect>`;
+      const rect = `<rect class="ui-chart-${kind}" x="${r2(l.px(x) - width / 2)}" y="${r2(l.top)}" width="${r2(width)}" height="${r2(l.plotH)}"${fill} stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="3 3"${m.interactive ? ` data-word="${esc(word)}" pointer-events="all"/>` : `><title>${esc(word)}</title></rect>`}`;
       return kind === "unfinished" ? `${rect}<text x="${r2(centre)}" y="${r2(l.top - 2)}" text-anchor="middle" fill="currentColor">${esc(word)}</text>` : rect;
   }
   function drawColumns(m, l) {
@@ -575,23 +575,41 @@
           .join("\n");
       return `<table class="ui-chart-table">\n<caption>${esc(spec.title)}</caption>\n<thead><tr>${head}</tr></thead>\n<tbody>\n${body}\n</tbody>\n</table>`;
   }
-  function svgOpen(spec, l) {
+  function svgOpen(spec, l, interactive) {
       var _a;
       const titleId = `${l.prefix}-title`;
       const descId = `${l.prefix}-desc`;
-      const hasDesc = spec.summary !== undefined && spec.summary !== "";
+      const summary = (_a = spec.summary) !== null && _a !== void 0 ? _a : "";
+      const hasDesc = summary !== "";
+      const name = interactive
+          ? `aria-label="${esc(hasDesc ? `${spec.title} ${summary}` : spec.title)}"`
+          : `aria-labelledby="${titleId}${hasDesc ? ` ${descId}` : ""}"`;
       const out = [
-          `<svg xmlns="http://www.w3.org/2000/svg" class="ui-chart-svg" viewBox="0 0 ${String(l.width)} ${String(l.height)}" width="${String(l.width)}" height="${String(l.height)}" role="img" font-size="${String(FONT_PX)}" font-family="inherit" aria-labelledby="${titleId}${hasDesc ? ` ${descId}` : ""}">`,
-          `<title id="${titleId}">${esc(spec.title)}</title>`,
+          `<svg xmlns="http://www.w3.org/2000/svg" class="ui-chart-svg" viewBox="0 0 ${String(l.width)} ${String(l.height)}" width="${String(l.width)}" height="${String(l.height)}" role="img" font-size="${String(FONT_PX)}" font-family="inherit" ${name}>`,
       ];
+      if (interactive)
+          return out;
+      out.push(`<title id="${titleId}">${esc(spec.title)}</title>`);
       if (hasDesc)
-          out.push(`<desc id="${descId}">${esc((_a = spec.summary) !== null && _a !== void 0 ? _a : "")}</desc>`);
+          out.push(`<desc id="${descId}">${esc(summary)}</desc>`);
       return out;
+  }
+  function placeTip(at, tip, plot) {
+      const clamp = (v, max) => Math.max(Math.min(v, max), 0);
+      const before = at.px - 12 - tip.width;
+      const after = at.px + 12;
+      const above = at.py - 8 - tip.height;
+      const fitsAfter = after + tip.width <= plot.width;
+      if (before >= 0 || fitsAfter) {
+          const left = before >= 0 && (at.px > plot.width / 2 || !fitsAfter) ? before : after;
+          return { left, top: clamp(above, plot.height - tip.height) };
+      }
+      return { left: clamp(at.px - tip.width / 2, plot.width - tip.width), top: above >= 0 ? above : clamp(at.py + 12, plot.height - tip.height) };
   }
   function renderChart(spec, rows, options = {}) {
       const m = buildModel(spec, rows, options);
       const l = buildLayout(m, options);
-      const out = svgOpen(spec, l);
+      const out = svgOpen(spec, l, m.interactive);
       if (!m.categorical)
           out.push(`<clipPath id="${l.prefix}-clip"><rect x="${r2(l.left)}" y="${r2(l.top)}" width="${r2(l.plotW)}" height="${r2(l.plotH)}"/></clipPath>`);
       out.push(...drawLegend(m, l), ...drawAxes(m, l));
@@ -664,6 +682,7 @@
     var xRange = null;
     var active = null;
     var hovered = false;
+    var band = null; /* the word of a shaded band under the pointer */
     var drag = null;
     var dragged = false;
     var result = null;
@@ -756,7 +775,8 @@
     function draw(rebuildTools) {
       var width = Math.floor(plot.clientWidth);
       if (width <= 0) return;
-      var options = { width: width, height: height, hidden: hidden, legend: "none", idPrefix: id, colours: "class" };
+      var options = { width: width, height: height, hidden: hidden, legend: "none", idPrefix: id, colours: "class", interactive: true };
+      band = null;
       if (xRange) options.xRange = xRange;
       result = renderChart(spec, rows, options);
       var drawn = new w.DOMParser().parseFromString(result.svg, "image/svg+xml");
@@ -851,14 +871,14 @@
           '" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-dasharray="4 2"/>';
       }
       overlay.replaceChildren.apply(overlay, svgNodes('<svg xmlns="http://www.w3.org/2000/svg">' + parts + "</svg>"));
-      tip.hidden = !p;
+      var shown = p || band;
+      tip.hidden = !shown;
       readout.textContent = p ? p.label : "";
-      if (p) {
-        var right = p.px > plot.clientWidth / 2;
-        tip.textContent = p.label;
-        tip.style.left = p.px + "px";
-        tip.style.top = Math.max(p.py - 8, 0) + "px";
-        tip.style.transform = "translate(" + (right ? "calc(-100% - 12px)" : "12px") + ", -100%)";
+      if (shown) {
+        tip.textContent = shown.label;
+        var at = placeTip(shown, { width: tip.offsetWidth, height: tip.offsetHeight }, { width: area.clientWidth, height: area.clientHeight });
+        tip.style.left = at.left + "px";
+        tip.style.top = at.top + "px";
       }
     }
 
@@ -979,17 +999,26 @@
 
     area.addEventListener("keydown", function (event) {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
+      band = null;
       if (handleKey(event.key, event.shiftKey)) event.preventDefault();
     });
     area.addEventListener("pointermove", function (event) {
       hovered = true;
       var at = local(event);
       if (drag) drag.to = at.x;
-      else active = pick(at.x, at.y);
+      else {
+        active = pick(at.x, at.y);
+        var word = !active && event.target.getAttribute("data-word");
+        band = word ? { px: at.x, py: at.y, label: word } : null;
+      }
       mark();
     });
     area.addEventListener("pointerleave", function () {
       hovered = false;
+      if (band) {
+        band = null;
+        mark();
+      }
       if (!drag && d.activeElement !== area) {
         active = null;
         mark();

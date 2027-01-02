@@ -6,6 +6,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- `UiChart` and `<ui-chart>`: the hover box is whole on every point. It keeps its natural width near the right edge and
+  stays inside the plot under a tall bar, and the browser's own tooltip no longer covers it (the chart keeps its name
+  in `aria-label`; a shaded band's word shows in the same box). `renderChart` takes `interactive: true` for a chart that
+  draws its own box; the default SVG is unchanged. `chart/core` also exports `placeTip`.
+
 ## [0.92.0] - 2027-01-02
 
 ### Added
