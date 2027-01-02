@@ -7,7 +7,8 @@ Binding rules for agents, part of [AGENTS.md](../AGENTS.md) "Dev flow".
   in one of them or a line in the map (`tests/test_e2e_tiers.py` fails otherwise). `just q-e2e` runs the landing set,
   `just q-e2e-full` the whole suite.
 - The browser is the pinned image in `e2e/playwright-image.env` (digest, version = `@playwright/test`), here through
-  `scripts/quality/pw-image.sh` (Docker; `UI_E2E_BROWSER=host` skips it) and in CI as the job container. Screenshot
+  `scripts/quality/pw-image.sh` (Docker; the server is the installed `node_modules` Playwright, mounted read-only,
+  so a run downloads no package; `UI_E2E_BROWSER=host` skips it) and in CI as the job container. Screenshot
   baselines are made only there: `just q-shots` checks every screenshot spec, `just q-shots --update-snapshots`
   regenerates them (some specs only: `scripts/quality/pw-image.sh pnpm exec playwright test <specs>
   --update-snapshots`), never with a host browser. Bump version, digest and `check.yml` together

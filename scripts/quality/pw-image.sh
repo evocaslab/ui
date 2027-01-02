@@ -17,15 +17,33 @@ PLAYWRIGHT_VERSION=""
 
 port="${PW_IMAGE_PORT:-$((20000 + $$ % 20000))}"
 name="pw-image-$$"
+
+# The server is the checkout's own Playwright (node_modules, mounted read-only), so a run needs no package download.
+# Node resolves it through @playwright/test, as the tests on the host do (pnpm does not hoist `playwright`).
+installed="$(cd "${root}" && node -e '
+  const path = require("node:path");
+  const from = path.dirname(require.resolve("@playwright/test/package.json"));
+  const manifest = require.resolve("playwright/package.json", { paths: [from] });
+  console.log(require(manifest).version + " " + path.relative(path.resolve("node_modules"), path.dirname(manifest)));
+')" || {
+  echo "pw-image: Playwright is not installed; run pnpm install" >&2
+  exit 1
+}
+if [[ "${installed%% *}" != "${PLAYWRIGHT_VERSION}" ]]; then
+  echo "pw-image: installed Playwright ${installed%% *}, pinned ${PLAYWRIGHT_VERSION}; run pnpm install" >&2
+  exit 1
+fi
+
 docker run -d --rm --name "${name}" --init --ipc=host --network host --user pwuser --read-only \
   --tmpfs /tmp:exec --tmpfs /home/pwuser:exec,uid=1001,gid=1001 -w /home/pwuser \
-  "${PLAYWRIGHT_IMAGE}" npx -y "playwright@${PLAYWRIGHT_VERSION}" run-server --port "${port}" --host 127.0.0.1 \
+  -v "${root}/node_modules:/pw/node_modules:ro" \
+  "${PLAYWRIGHT_IMAGE}" node "/pw/node_modules/${installed#* }/cli.js" run-server --port "${port}" --host 127.0.0.1 \
   >/dev/null
 trap 'docker stop -t 2 "${name}" >/dev/null 2>&1 || true' EXIT
 
-# Wait for the server's line; no match when the container exits first (the first run downloads the Playwright
-# package into the tmpfs). A pipe into grep would wait for `docker logs -f` to end after the match, and it never
-# does: read the lines in this shell instead (the log follower ends with the container, stopped by the trap).
+# Wait for the server's line; no match when the container exits first. A pipe into grep would wait for
+# `docker logs -f` to end after the match, and it never does: read the lines in this shell instead (the log follower
+# ends with the container, stopped by the trap).
 ready=0
 while IFS= read -r line; do
   case "${line}" in
