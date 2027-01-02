@@ -125,12 +125,19 @@ test("the list-and-map page draws at most 400 markers at three zooms and keeps r
 
   const zoomIn = page.locator(".leaflet-control-zoom-in");
   const zoomOut = page.locator(".leaflet-control-zoom-out");
+  // A zoom animation that is still running overrides a pan made during it. Leaflet marks it a frame after the click.
+  const zoomSettled = async (): Promise<void> => {
+    await page.waitForTimeout(100);
+    await expect(page.locator(".leaflet-zoom-anim")).toHaveCount(0);
+  };
   for (const action of ["initial", "in", "out"] as const) {
     if (action === "in") await zoomIn.click();
     if (action === "out") {
       await zoomOut.click();
+      await zoomSettled();
       await zoomOut.click();
     }
+    await zoomSettled();
     await expect(markers.first()).toBeVisible();
     const count = await markers.count();
     expect(count, `marker count (${action})`).toBeGreaterThan(0);
@@ -148,7 +155,7 @@ test("the list-and-map page draws at most 400 markers at three zooms and keeps r
   for (let step = 0; step < 6; step += 1) {
     if ((await page.locator(".ui-map__point").count()) > 0) break;
     await zoomIn.click();
-    await page.waitForTimeout(300);
+    await zoomSettled();
   }
   const singlePoint = page.locator(".ui-map__point").first();
   await expect(singlePoint).toBeVisible();
@@ -166,7 +173,7 @@ test("UiListDetail: five items in a row take one Back, direct link and resize ke
     await list.getByRole("button", { name: new RegExp(`order ${id}`) }).click();
     await expect(page).toHaveURL(new RegExp(`#/full/listdetail/${id}$`));
   }
-  expect(await page.locator("h1").count()).toBe(1);
+  await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.getByRole("region", { name: "Order details" }).getByRole("heading", { level: 2, name: /order 1005/ })).toBeVisible();
 
   await page.goBack();
@@ -195,7 +202,7 @@ test("UiListDetail: five items in a row take one Back, direct link and resize ke
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(page).toHaveURL(/#\/full\/listdetail\/1001$/);
   await expect(page.getByRole("region", { name: "Order details" })).toContainText("1001");
-  expect(await page.locator("h1").count()).toBe(1);
+  await expect(page.locator("h1")).toHaveCount(1);
 
   // Missing item shows "not found" in the pane.
   await page.goto("/#/full/listdetail/9999");
