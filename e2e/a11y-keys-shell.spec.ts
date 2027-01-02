@@ -213,7 +213,11 @@ test(`keys: ${idOf("page-header:1")}`, async ({ page }) => {
 });
 
 test(`keys: ${idOf("page-templates:0")}`, async ({ page }) => {
+  page.on("pageerror", (error) => console.log(`DIAG pageerror ${error.message}`));
+  page.on("console", (message) => { if (message.type() !== "log") console.log(`DIAG console ${message.text().slice(0, 300)}`); });
   await open(page, "page-templates");
+  console.log(`DIAG regions ${(await page.locator('[role=region], section[aria-label]').evaluateAll((nodes) => nodes.map((n) => `${n.getAttribute("aria-label") ?? ""}#${String(n.querySelectorAll("button").length)}`))).join("; ")}`);
+  console.log(`DIAG buttons ${(await example(page, "PageTemplatesExample").getByRole("button").evaluateAll((nodes) => nodes.map((n) => n.textContent?.trim()))).join("; ")}`);
   const demo = example(page, "PageTemplatesExample");
   await demo.getByRole("button", { name: "form", exact: true }).click();
   const form = demo.locator("form").first();

@@ -30,6 +30,8 @@ function markButtons({ mark, max }: { mark: string; max: number }): string[] {
 
 /** Press `button` with the keyboard; true when the focus then fell to the page (and the page was not left). */
 async function losesFocus(page: Page, button: Locator): Promise<boolean> {
+  const handle = await button.elementHandle();
+  const seen: string[] = [];
   await button.focus();
   // A button that cannot take the focus is not a keyboard's button: nothing to lose.
   if (!(await button.evaluate((node) => node === document.activeElement))) return false;
@@ -43,9 +45,15 @@ async function losesFocus(page: Page, button: Locator): Promise<boolean> {
       const active = document.activeElement;
       return (window as unknown as { walked?: boolean }).walked === true && (active === null || active === document.body); // reason: as above
     });
-    if (lost) return true;
+    const state = await page.evaluate((node) => {
+      const active = document.activeElement;
+      const el = node as HTMLElement | null;
+      return `${active?.tagName ?? "null"}.${String(active?.className).slice(0, 40)} conn=${String(el?.isConnected)} dis=${String(el?.matches(":disabled"))} inert=${String(el?.closest("[inert]") !== null)} dialogs=${String(document.querySelectorAll("dialog[open], [role=dialog], [role=alertdialog]").length)} walked=${String((window as unknown as { walked?: boolean }).walked)}`;
+    }, handle);
+    seen.push(`${String(look)}ms ${state}${lost ? " LOST" : ""}`);
   }
-  return false;
+  if (seen.some((line) => line.endsWith("LOST"))) console.log(`DIAG ${page.url().split("#")[1] ?? ""} "${seen.join(" | ")}"`);
+  return seen.some((line) => line.endsWith("LOST"));
 }
 
 async function open(page: Page, slug: string): Promise<void> {
