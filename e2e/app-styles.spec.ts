@@ -1,11 +1,36 @@
 // `@evocaslab/ui/layers.css`: an app's element rules in `@layer app-base` paint none of the library's parts, with and
-// without Vuetify. The page is demo/app-styles.html; jsdom has no cascade.
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+// without Vuetify. The page is demo/app-styles.html, built here; jsdom has no cascade.
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { extname, join, resolve } from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
+import vue from "@vitejs/plugin-vue";
+import { build } from "vite";
 
 const LAYERS = readFileSync(resolve(process.cwd(), "src/layers.css"), "utf8");
+const ORIGIN = "http://app-styles.test";
+const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
+
+// One worker builds the page once for both tests.
+test.describe.configure({ mode: "serial" });
+let built = "";
+test.beforeAll(async () => {
+  built = mkdtempSync(join(tmpdir(), "ui-app-styles-"));
+  const demo = resolve(process.cwd(), "demo");
+  await build({
+    configFile: false,
+    root: demo,
+    base: "./",
+    publicDir: false,
+    logLevel: "error",
+    plugins: [vue()],
+    build: { outDir: built, emptyOutDir: true, rollupOptions: { input: resolve(demo, "app-styles.html") } },
+  });
+});
+test.afterAll(() => {
+  rmSync(built, { recursive: true, force: true });
+});
 const DECLARATIONS = `
   background: rgb(255, 140, 0); color: rgb(0, 0, 0); border: 4px dashed rgb(255, 0, 0); border-radius: 0; padding: 14px 22px;
   min-height: 70px; font: 22px/2 serif; box-shadow: 0 0 8px rgb(255, 0, 0);`;
@@ -50,7 +75,11 @@ for (const vuetify of [true, false]) {
     page.on("console", (message) => {
       if (message.type() === "error" || message.type() === "warning") errors.push(message.text());
     });
-    await page.goto(`/app-styles.html?vuetify=${vuetify ? "1" : "0"}`);
+    await page.route(`${ORIGIN}/**`, async (route) => {
+      const path = new URL(route.request().url()).pathname;
+      await route.fulfill({ contentType: TYPES[extname(path)] ?? "application/octet-stream", body: readFileSync(join(built, path)) });
+    });
+    await page.goto(`${ORIGIN}/app-styles.html?vuetify=${vuetify ? "1" : "0"}`);
     await expect.poll(async () => ((await page.locator("[data-parts] table").count()) > 0 ? [] : errors.length > 0 ? errors : ["no table yet"])).toEqual([]);
     expect(errors).toEqual([]);
     await page.evaluate(() => document.fonts.ready);

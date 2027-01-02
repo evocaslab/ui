@@ -125,13 +125,13 @@ describe("reports without a repair", () => {
   );
 
   it("any rule on a part of the kit is reported, with the removal of the rule on offer", async () => {
-    const css = ".a { color: inherit; }\n.ui-list__btn { color: inherit; }\n.b { color: inherit; }\n";
+    const css = ".app-a { color: inherit; }\n.ui-list__btn { color: inherit; }\n.app-b { color: inherit; }\n";
     const { rules, output, suggestions } = await lint(css, { file: "src/app.css", fix: true });
     expect(rules).toEqual(["no-kit-override"]);
     // A suggestion, never applied by `--fix`: whether the rule may go is for a person to say.
     expect(output).toBe(css);
     const [fix] = suggestions.map((suggestion) => suggestion.fix);
-    expect(fix === undefined ? undefined : css.slice(0, fix.range[0]) + fix.text + css.slice(fix.range[1])).toBe(".a { color: inherit; }\n\n.b { color: inherit; }\n");
+    expect(fix === undefined ? undefined : css.slice(0, fix.range[0]) + fix.text + css.slice(fix.range[1])).toBe(".app-a { color: inherit; }\n\n.app-b { color: inherit; }\n");
   });
 
   it("is quiet on a part's variables, and on a rule that only steps round a part", async () => {

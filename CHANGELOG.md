@@ -9,7 +9,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Added
 
 - `@evocaslab/ui/layers.css`: the order of the cascade layers, with `app-base` for an app's own element rules, so they
-  no longer repaint the library's buttons and fields. How to write global CSS: `docs/global-css.md`.
+  no longer repaint the library's buttons and fields. How to write global CSS: `docs/global-css.md`. To turn it on:
+  1. Import `@evocaslab/ui/layers.css` first, before Vuetify's styles and every other stylesheet.
+  2. Run the look lint with `--fix` (`docs/look-lint.md`): it moves element rules into `@layer app-base`.
+  3. Run the page walk: `repainted` names any rule still painting over a part, with its selector.
 - The page walk (`@evocaslab/ui/testing/page-walk`) reports `repainted`: a library control whose colours an element rule
   outside every layer has changed. __Migration__: an app with such a rule now fails its walk: import `layers.css` first
   and put the rule in `@layer app-base`.
