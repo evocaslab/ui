@@ -12,7 +12,7 @@ import type { List } from "./useList";
  * either returns focus to the edit button. While it is open `list.editing` is true (auto-refresh waits); while it saves
  * the editor is busy; a failed save keeps it open with the reason as an alert tied to the field.
  */
-const props = defineProps<{ list: List<R>; row: R; column: ListColumn<R>; name: string }>();
+const props = defineProps<{ list: Pick<List<R>, "editing" | "saveCell">; row: R; column: ListColumn<R>; name: string }>();
 defineSlots<{ default?: () => unknown }>();
 const text = useListText();
 const uid = useId();

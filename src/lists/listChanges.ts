@@ -45,6 +45,16 @@ function saveEdit<R>(edit: CellEdit<R>, row: R, value: string | boolean): Promis
   return edit.save(row, String(value));
 }
 
+/** The edit with something to do after each save; Undo saves through the same edit, so it counts too. */
+export function afterSave<R>(edit: CellEdit<R>, done: (row: R) => unknown): CellEdit<R> {
+  const then = async (row: R, saved: Promise<void>): Promise<void> => {
+    await saved;
+    await done(row);
+  };
+  if (edit.kind === "boolean") return { ...edit, save: (row, value) => then(row, edit.save(row, value)) };
+  return { ...edit, save: (row, value) => then(row, edit.save(row, value)) };
+}
+
 /** A `BulkResult` as the action returned it, or null when it returned something else (no summary then). */
 export function asBulkResult(value: unknown): BulkResult | null {
   if (typeof value !== "object" || value === null) return null;
@@ -124,6 +134,23 @@ function bulkNotice<R>(context: ChangesContext<R>, state: NoticeState, run: { ac
   };
 }
 
+/** Saves an inline edit and says so in the notice; for the list, and for the facts of one record (`UiRecordFacts`). */
+export function cellSaver<R>(definition: ListDefinition<R>, state: NoticeState): ListChanges<R>["saveCell"] {
+  const { notice, text } = state;
+  return async (row, column, value) => {
+    const { edit } = column;
+    if (edit === undefined) return;
+    const before = editValue(edit, row, column.key);
+    await saveEdit(edit, row, value);
+    notice.value = {
+      kind: "done",
+      message: fmt(text.cellSaved, { column: columnLabel(column), n: nameOf(definition, [row], definition.rowId(row)) }),
+      failures: [],
+      undo: undoWith(state, () => saveEdit(edit, row, before)),
+    };
+  };
+}
+
 export function createListChanges<R>(context: ChangesContext<R>): ListChanges<R> {
   const { definition, query, selection, text } = context;
   const notice = ref<ListNotice | null>(null);
@@ -149,19 +176,6 @@ export function createListChanges<R>(context: ChangesContext<R>): ListChanges<R>
     }
   }
 
-  async function saveCell(row: R, column: ListColumn<R>, value: string | boolean): Promise<void> {
-    const { edit } = column;
-    if (edit === undefined) return;
-    const before = editValue(edit, row, column.key);
-    await saveEdit(edit, row, value);
-    notice.value = {
-      kind: "done",
-      message: fmt(text.cellSaved, { column: columnLabel(column), n: nameOf(definition, [row], definition.rowId(row)) }),
-      failures: [],
-      undo: undoWith(state, () => saveEdit(edit, row, before)),
-    };
-  }
-
   return {
     notice,
     dismissNotice: () => {
@@ -169,7 +183,7 @@ export function createListChanges<R>(context: ChangesContext<R>): ListChanges<R>
     },
     changeBusy,
     runBulk,
-    saveCell,
+    saveCell: cellSaver(definition, state),
   };
 }
 

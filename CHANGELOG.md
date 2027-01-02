@@ -34,6 +34,18 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `defineList`: `widget: { columns }` picks the fields of a widget's row (3 at most).
 - List text keys `widgetEmpty`, `widgetTotal`, `widgetViewAll`, `widgetViewList`, `widgetUpdated` and `widgetNotUpdated`
   (en, uk, ru). __Migration__: an app with its own full `ListText` adds them.
+- `defineRecord`: describe a thing once. Each field has its label, `kind` (`date`, `count`, `tags`), `options`, `tone`,
+  `sort`, `filter` and `edit`, and the result is a list definition that `useList`, `useClientList` and `useListWidget`
+  take. An unknown field, filter or sort key does not compile. Lists made with `defineList` stay as they are.
+- `<UiRecordFacts :record :row :fields?>` shows the same fields on a detail page and edits them in place, with Undo;
+  `saved` tells the page to load the record again.
+- `serverList(record, { fetch })`: a list over a server. `fetch` gets the search, filters, date ranges as days, sort and
+  limit with an `offset` (answer `rows` and `total`) or, with `paging: "cursor"`, a `cursor` (answer `rows` and `next`).
+  It aborts the request before, keeps the rows while the next ones load, and loads again after an edit in place.
+
+### Deprecated
+
+- `UiListDashboard`: use `UiDashboard`. It works as before until the next major version.
 
 ### Fixed
 
