@@ -92,6 +92,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
             "list-toolbar-panel",
             "list-toolbar-zones",
             "list-view-button",
+            "list-widget",
             "pager-gap",
             "pinned-list",
             "saved-view-auto-refresh",

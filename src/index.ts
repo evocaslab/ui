@@ -115,6 +115,8 @@ export { listKeyAction } from "./lists/listKeys";
 export type { ListKeyAction } from "./lists/listKeys";
 export { useList } from "./lists/useList";
 export type { List, ListSource, ListStatus, UseListOptions } from "./lists/useList";
+export { useListWidget } from "./lists/useListWidget";
+export type { ListWidget, ListWidgetQuery, ListWidgetRow, ListWidgetSource, UseListWidgetOptions } from "./lists/useListWidget";
 export type { ListChanges, ListNotice } from "./lists/listChanges";
 export { groupRows } from "./lists/listGroups";
 export type { RowGroup } from "./lists/listGroups";

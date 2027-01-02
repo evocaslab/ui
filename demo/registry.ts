@@ -411,10 +411,10 @@ const entries: readonly DemoPage[] = [
   {
     slug: "list-dashboard",
     group: "Lists and data",
-    title: "UiListDashboard, UiListWidget, UiListState",
+    title: "UiListDashboard, UiListState",
     summary:
       "A grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message.",
-    exports: ["UiListDashboard", "UiListWidget", "UiListState", "UserFacingError", "userCause"],
+    exports: ["UiListDashboard", "UiListState", "UserFacingError", "userCause"],
     advanced: ["UserFacingError", "userCause"],
     examples: ["ListDashboardExample.vue"],
     states: ["widget-error", "state-loading", "state-empty", "state-no-results", "state-error"],
@@ -422,6 +422,24 @@ const entries: readonly DemoPage[] = [
     a11y: [
       "Each widget is a labelled section; its filter note is text, not colour.",
       "Error uses role=alert; loading uses role=status with aria-busy; no-results names the filters.",
+    ],
+  },
+  {
+    slug: "list-widget",
+    group: "Lists and data",
+    title: "UiListWidget, useListWidget",
+    summary:
+      "The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not.",
+    exports: ["UiListWidget", "useListWidget"],
+    examples: ["ListWidgetExample.vue"],
+    states: ["widget-old-rows", "widget-empty", "widget-loading", "widget-failed"],
+    keyboard: [
+      "Each row with an address, the link to the full page and Try again are one Tab stop each, in reading order; there are no list shortcuts in a widget.",
+      "After Try again the focus moves to the widget's title when the notice goes away.",
+    ],
+    a11y: [
+      "Each widget is a section named by its title; the count is read as \"Total: 8\" and the link as \"View all 8, <title>\", so several widgets on one page have different links.",
+      "A row's extra fields carry their column name for screen readers; a failed refresh is a role=status text, a failed load a role=alert.",
     ],
   },
   {

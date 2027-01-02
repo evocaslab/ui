@@ -8,6 +8,18 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiListWidget` takes a list: `:list` from the new `useListWidget(definition, { query, top, source, refresh })` shows the
+  top rows of a list on a dashboard from the same `defineList` as its full page (5 rows, 10 at most, 0 for only the
+  count), the total for the filter, and with `:to` one link that opens the page with the same filter and sort. Loading
+  keeps the height of the rows, an error stays in the widget with Retry, and after a failed refresh the old rows stay
+  with their time. `navigate` takes a plain click on a row. Without `list` the box works as before.
+- `defineList`: `widget: { columns }` picks the fields of a widget's row (3 at most).
+- List text keys `widgetEmpty`, `widgetTotal`, `widgetViewAll`, `widgetViewList`, `widgetUpdated` and `widgetNotUpdated`
+  (en, uk, ru). __Migration__: an app with its own full `ListText` adds them.
+
+### Fixed
+
+- `UiListWidget` names a yes/no filter without a stray colon after it.
 - `@evocaslab/ui/layers.css`: the order of the cascade layers, with `app-base` for an app's own element rules, so they
   no longer repaint the library's buttons and fields. A property outside the usual paint that a part does not declare
   (`margin`, `width`, `outline`) is still the element rule's. How to write global CSS: `docs/global-css.md`. To turn it
