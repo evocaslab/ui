@@ -2,7 +2,7 @@
 // and the draft being edited. UiDashboard draws it.
 import { computed, ref, shallowRef, type ComputedRef, type Ref } from "vue";
 
-import { browserEntriesStore, plain, useSavedEntries, type DefaultChange, type SavedEntries,type SavedEntriesStore, type SavedEntry, type SyncSavedEntriesStore } from "../lists/savedEntries";
+import { browserEntriesStore, plain, useSavedEntries, type DefaultChange, type SavedEntries, type SavedEntriesStore, type SavedEntry, type SyncSavedEntriesStore } from "../lists/savedEntries";
 import type { KeyValueStorage } from "../lists/storage";
 
 import {
