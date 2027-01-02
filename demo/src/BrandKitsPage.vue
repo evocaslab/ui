@@ -3,8 +3,10 @@ import { computed, ref, useId, type Component } from "vue";
 
 import { UiBrand, UiExternalLink } from "@evocaslab/ui";
 
-import { demoKits, scopedKitCss } from "../brandKits";
+import { demoKits, FJORD_VALUES, scopedKitCss } from "../brandKits";
+import { sourceUrl } from "../site";
 import BlocksSample from "./brand/BlocksSample.vue";
+import BrandListScreen from "./brand/BrandListScreen.vue";
 import KitProvider from "./brand/KitProvider.vue";
 import Step1AsIs from "./brand/Step1AsIs.vue";
 import Step2Config from "./brand/Step2Config.vue";
@@ -61,12 +63,15 @@ const steps: { file: string; title: string; text: string; part: Component }[] = 
   <h1 class="text-headline-large mb-2">Use your brand</h1>
   <p class="intro mb-4">
     An app with a <UiExternalLink href="https://github.com/evocaslab/brandforge">Brandforge</UiExternalLink> kit imports the kit's tokens and one
-    file of this library. The library's own blocks take the kit's colours and fonts, light and dark; an app drawn with
-    Vuetify gives its theme the kit too (below).
+    file of this library. The library's own blocks take the kit's colours, fonts, corners, density and focus colour,
+    light and dark; an app drawn with Vuetify gives its theme the kit too (below).
   </p>
 
   <section class="mb-8" aria-labelledby="try">
-    <SectionHeading id="try" label="Try two kits">Try two kits</SectionHeading>
+    <SectionHeading id="try" label="One list screen, three kits">One list screen, three kits</SectionHeading>
+    <p class="intro mb-3">
+      The box holds the same list screen under each kit: the same markup, the same keys, no style of the app's own.
+    </p>
     <fieldset class="kits">
       <legend>Kit of the box below (the theme switch in the header changes light and dark)</legend>
       <label v-for="one in demoKits" :key="one.id" class="kit">
@@ -77,10 +82,25 @@ const steps: { file: string; title: string; text: string; part: Component }[] = 
     <component :is="'style'">{{ css }}</component>
     <div class="brand-preview" data-testid="brand-preview" :data-kit="kit.id">
       <KitProvider :key="kit.id" :kit="kit.kit">
-        <UiBrand :name="kit.name" tagline="Settings" />
+        <UiBrand :name="kit.name" tagline="Orders" />
+        <BrandListScreen />
         <BlocksSample />
       </KitProvider>
     </div>
+  </section>
+
+  <section class="mb-8" aria-labelledby="values">
+    <SectionHeading id="values" label="What a kit sets">What a kit sets</SectionHeading>
+    <p class="mb-2">
+      Colours by role (light and dark), fonts and the focus colour come from Brandforge. Corners and density are five more
+      values on <code>:root</code>, all optional; these are Fjord Teal's:
+    </p>
+    <CodeBlock :code="FJORD_VALUES.trimEnd()" label="corner and density values" />
+    <p>
+      A kit sets values only: never a rule on a <code>.ui-</code> class, a control under the target size or another
+      keyboard behaviour. The full list is in
+      <UiExternalLink :href="sourceUrl('docs/usage.md#what-a-kit-may-and-may-not-set')">what a kit may and may not set</UiExternalLink>.
+    </p>
   </section>
 
   <section class="mb-8" aria-labelledby="import">
@@ -144,7 +164,7 @@ const steps: { file: string; title: string; text: string; part: Component }[] = 
 .brand-preview {
   display: grid;
   gap: 1rem;
-  max-width: 40rem;
+  max-width: 48rem;
   padding: 1.25rem;
   border: 1px solid var(--ui-card-border, currentColor);
   border-radius: 12px;

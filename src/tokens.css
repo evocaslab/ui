@@ -52,9 +52,9 @@
   --ui-font-display: Inter, system-ui, "Segoe UI", Roboto, "Noto Sans", "DejaVu Sans", sans-serif;
   --ui-font-body: Inter, system-ui, "Segoe UI", Roboto, "Noto Sans", "DejaVu Sans", sans-serif;
   --ui-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --ui-card-radius: 8px;
-  --ui-chip-radius: 999px;
-  --ui-control-radius: 0.5rem;
+  --ui-card-radius: var(--kit-radius-card, 8px);
+  --ui-chip-radius: var(--kit-radius-chip, 999px);
+  --ui-control-radius: var(--kit-radius-control, 0.5rem);
   --ui-inner-radius-min: 0.25rem;
   --ui-card-padding: 0.75rem;
   --ui-card-border-width: 1px;

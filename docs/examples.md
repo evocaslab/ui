@@ -100,7 +100,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [defineRecord, serverList, UiRecordFacts](#definerecord-serverlist-uirecordfacts) | Describe a thing once with defineRecord: each field has its label, kind (date, count, tags), options, tone, sort, filter and edit. The result is a list definition, so useList, useClientList and useListWidget take it, and UiRecordFacts draws the same fields on the detail page, edited in place as in the list. serverList is the list over a server: your fetch gets the search, filters, date ranges as days, sort and limit with an offset (answer rows and total) or, with paging "cursor", a cursor (answer rows and next). An unknown field, filter or sort key does not compile. Lists made with defineList stay as they are. | `defineRecord`, `serverList`, `UiRecordFacts` |
 | [uiListConfigKey, useListText](#uilistconfigkey-uselisttext) | Every string of the list components, translatable once with a provided config over English defaults; Ukrainian and Russian sets ship opt-in. | `uiListConfigKey`, `useListText`, `DEFAULT_LIST_TEXT`, `LIST_TEXT_UK`, `LIST_TEXT_RU`, `fmt` |
 | [UiSelectionBar, UiAvatar](#uiselectionbar-uiavatar) | The header of a list with bulk selection (page checkbox, count, select all matching, bulk actions) and a round avatar of an image or initials. | `UiSelectionBar`, `UiAvatar` |
-| [UiLoadSection, UiListPager](#uiloadsection-uilistpager) | A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list. | `UiLoadSection`, `UiListPager` |
+| [UiLoadSection, UiListPager](#uiloadsection-uilistpager) | A page section that loads on its own (placeholder, previous-data guard, error with retry, content), the useSectionLoad / usePageLoad helpers, and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list. | `UiLoadSection`, `UiListPager`, `useSectionLoad`, `usePageLoad` |
 | [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection) | Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport. | `UiDataTable`, `UiColumnsMenu`, `UiLayoutToggle`, `UiSortChips`, `UiRowActions`, `UiLazySection` |
 | [UiAuditLog, useAuditLog](#uiauditlog-useauditlog) | The activity log every app shares, fed by a small cursor-based adapter: time in a given zone, who, action and item (a link when the app has a page for it), details on demand, facet filters with counts and a time range, and Load older entries. | `UiAuditLog`, `useAuditLog` |
 | [UiDashboard](#uidashboard) | A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note. | `UiDashboard`, `useDashboard`, `browserDashboardStore` |
@@ -7875,9 +7875,9 @@ import { UiSelectionBar } from "@evocaslab/ui";
 
 ## UiLoadSection, UiListPager
 
-A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.
+A page section that loads on its own (placeholder, previous-data guard, error with retry, content), the useSectionLoad / usePageLoad helpers, and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.
 
-Exports: `UiLoadSection`, `UiListPager`
+Exports: `UiLoadSection`, `UiListPager`, `useSectionLoad`, `usePageLoad`
 
 Keyboard:
 
@@ -7886,6 +7886,7 @@ Keyboard:
 Accessibility:
 
 - A pending section is aria-busy and announces its label as a status; the spinner appears after 200 ms and stops with reduced motion.
+- With load from useSectionLoad, previous data stays inert and aria-busy while new data loads, and a failed refresh keeps current data with one quiet status line and Retry.
 - An error is a role=alert with a 44 px Retry button. The pager is a labelled nav; the page number is a polite live region.
 - In load more mode the count of rows shown is a polite live region. The button stays focusable while loading (aria-disabled); when it goes away with the last rows, focus moves to the count.
 
@@ -7964,6 +7965,95 @@ import { UiListPager } from "@evocaslab/ui";
   <div data-demo-state="pager-loading-more">
     <UiListPager mode="more" :shown="40" has-more loading />
   </div>
+</template>
+```
+
+`demo/examples/SectionLoadExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiLoadSection, usePageLoad, useSectionLoad, type SectionLoadState } from "@evocaslab/ui";
+
+interface Item {
+  id: string;
+  name: string;
+}
+
+const currentKey = ref("b");
+const data = ref<Item | undefined>({ id: "a", name: "Previous item" });
+const seed = ref<Item | undefined>(undefined);
+const error = ref<string | null>(null);
+const isPending = ref(false);
+const isFetching = ref(true);
+const isPlaceholderData = ref(true);
+
+const section = useSectionLoad({ data, error, isPending, isFetching, isPlaceholderData }, currentKey, {
+  seed,
+  keyOf: (item) => item.id,
+});
+const page = usePageLoad([section]);
+
+function show(state: SectionLoadState | "refresh-error"): void {
+  error.value = null;
+  seed.value = undefined;
+  isPending.value = false;
+  isFetching.value = false;
+  isPlaceholderData.value = false;
+
+  if (state === "fresh") {
+    currentKey.value = "b";
+    data.value = { id: "b", name: "Current item" };
+  } else if (state === "seed") {
+    currentKey.value = "b";
+    data.value = undefined;
+    seed.value = { id: "b", name: "Current item (summary)" };
+    isFetching.value = true;
+  } else if (state === "previous") {
+    currentKey.value = "b";
+    data.value = { id: "a", name: "Previous item" };
+    isFetching.value = true;
+    isPlaceholderData.value = true;
+  } else if (state === "pending") {
+    currentKey.value = "b";
+    data.value = undefined;
+    isPending.value = true;
+  } else if (state === "failed") {
+    currentKey.value = "b";
+    data.value = undefined;
+    error.value = "The server did not answer.";
+  } else {
+    currentKey.value = "b";
+    data.value = { id: "b", name: "Current item" };
+    error.value = "Could not refresh just now.";
+  }
+}
+</script>
+
+<template>
+  <p style="display: flex; flex-wrap: wrap; gap: 0.5rem">
+    <button type="button" class="ui-btn" @click="show('fresh')">Fresh</button>
+    <button type="button" class="ui-btn" @click="show('seed')">Seed</button>
+    <button type="button" class="ui-btn" @click="show('previous')">Previous</button>
+    <button type="button" class="ui-btn" @click="show('pending')">Pending</button>
+    <button type="button" class="ui-btn" @click="show('failed')">Failed</button>
+    <button type="button" class="ui-btn" @click="show('refresh-error')">Refresh failed</button>
+  </p>
+
+  <p class="ui-load__state-note">
+    State: <strong>{{ section.state.value }}</strong> · Writes allowed: <strong>{{ page.canWrite.value }}</strong>
+  </p>
+
+  <div data-demo-state="section-previous">
+    <UiLoadSection :load="section" label="Details" testid="section-load" @retry="show('fresh')">
+      <p>{{ section.data.value?.name ?? section.previousData.value?.name }}</p>
+    </UiLoadSection>
+  </div>
+
+  <p>
+    <button type="button" class="ui-btn" :disabled="!page.canWrite.value">Save changes</button>
+  </p>
 </template>
 ```
 
