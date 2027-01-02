@@ -226,7 +226,8 @@ test("UiListDetail: Ctrl+click opens a row in a new tab, and keyboard navigation
   const listRoot = list.locator(".ui-list");
   await listRoot.focus();
   await page.keyboard.press("j");
-  const firstRow = list.locator("tbody tr").first();
+  // The list picks cards or a table by its own width, so find rows by their class, not by the table markup.
+  const firstRow = list.locator(".ui-list__row").first();
   await expect(firstRow).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#\/full\/listdetail\/1001$/);
@@ -241,7 +242,7 @@ test("UiListDetail: Ctrl+click opens a row in a new tab, and keyboard navigation
   await expect(heading).toBeFocused();
   await firstRow.focus();
   await page.keyboard.press("j");
-  const secondRow = list.locator("tbody tr").nth(1);
+  const secondRow = list.locator(".ui-list__row").nth(1);
   await expect(secondRow).toBeFocused();
   await expect(page).toHaveURL(/#\/full\/listdetail\/1002$/);
   await expect(secondRow).toBeFocused();
