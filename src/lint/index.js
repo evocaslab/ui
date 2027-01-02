@@ -5,6 +5,8 @@
 // the `var()` fallback, so a page looks the same when a token file is not imported. One repair changes the look on
 // purpose: `no-app-wide-style` moves an element rule into `@layer app-base`, where the kit's parts win over it.
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { maskCalls, scanCss } from "./scanCss.js";
 
@@ -509,19 +511,14 @@ function parseExports(source) {
   return [...names].sort();
 }
 
-/** Runtime export names of `@evocaslab/ui`, read from `src/index.ts`. */
+/** Runtime export names of `@evocaslab/ui`, read from `src/index.ts`. A file that cannot be read throws: the rule would else find nothing and say nothing. */
 export function kitExports() {
-  if (cachedKitExports !== undefined) return cachedKitExports;
-  try {
-    cachedKitExports = parseExports(readFileSync(new URL("../index.ts", import.meta.url), "utf8"));
-  } catch {
-    cachedKitExports = [];
-  }
+  cachedKitExports ??= parseExports(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../index.ts"), "utf8"));
   return cachedKitExports;
 }
 
 const IMPORTS_KIT = /\b(?:import|export)\b[^"';]*\bfrom\s*["']@evocaslab\/ui(?:\/[^"']*)?["']|\bimport\s*\(\s*["']@evocaslab\/ui(?:\/[^"']*)?["']\s*\)/u;
-const LOCAL_FN = /^\s*(?:export\s+(?:default\s+)?)?(?:(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\b|const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:function\b|\([^)]*\)\s*(?::[^=]+)?=>|[A-Za-z_$][\w$]*\s*=>))/gmu;
+const LOCAL_FN = /^[ \t]*(?:export\s+(?:default\s+)?)?(?:(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\b|const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:function\b|\([^)]*\)\s*(?::[^=]+)?=>|[A-Za-z_$][\w$]*\s*=>))/gmu;
 
 const noLocalTwin = {
   meta: {
@@ -548,7 +545,7 @@ const noLocalTwin = {
           }
         }
         const blocks = isVue
-          ? [...sourceCode.text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/giu)].map((m) => ({ text: m[1], offset: m.index + m[0].indexOf(m[1]) }))
+          ? [...sourceCode.text.matchAll(/(<script\b[^>]*>)([\s\S]*?)<\/script\b[^>]*>/giu)].map((m) => ({ text: m[2], offset: m.index + m[1].length }))
           : [{ text: sourceCode.text, offset: 0 }];
         for (const block of blocks) {
           for (const match of block.text.matchAll(LOCAL_FN)) {

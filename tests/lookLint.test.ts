@@ -159,7 +159,7 @@ describe("reports without a repair", () => {
     expect(messages[1]).toContain("UiConfirmDialog");
     expect(messages[1]).toContain("UiNativeConfirmDialog");
 
-    const good = `<template><div><table class="ui-table"><tr><td>x</td></tr></table><!-- look-ok: native popover demo -->\n<dialog><p>x</p></dialog></div></template>`;
+    const good = `<template><div><table class="ui-table"><tr><td>x</td></tr></table>\n<!-- look-ok: native popover demo -->\n<dialog><p>x</p></dialog></div></template>`;
     expect((await lint(good)).rules).toEqual([]);
   });
 
@@ -176,6 +176,8 @@ describe("reports without a repair", () => {
     const badVueFn = await lint(`<script setup lang="ts">\nfunction useTheme() { return null; }\n</script>\n<template><p>x</p></template>\n`, { file: "src/AppView.vue" });
     expect(badVueFn.rules).toEqual(["no-local-twin"]);
     expect(badVueFn.messages[0]).toContain("`useTheme`");
+    // HTML allows a space in the end tag.
+    expect((await lint(`<script setup lang="ts">\nfunction useTheme() { return null; }\n</script >\n<template><p>x</p></template>\n`, { file: "src/AppView.vue" })).rules).toEqual(["no-local-twin"]);
 
     // Green: imports the kit
     expect((await lint(`<script setup lang="ts">\nimport { UiDataTable as Base } from "@evocaslab/ui";\n</script>\n<template><Base /></template>\n`, { file: "src/components/UiDataTable.vue" })).rules).toEqual([]);
