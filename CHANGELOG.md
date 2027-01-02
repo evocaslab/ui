@@ -6,8 +6,6 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
-## [0.91.0] - 2027-01-02
-
 ### Added
 
 - Pinned pages wired in one call: `usePinnedPages({ pins, nav, lists, can })` gives `UiAppShell` its new `pinned` prop
@@ -18,6 +16,16 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiPinnedLinks`: `group` (the menu's vertical list under a heading) and `navigate` (a plain click goes to the router).
 - List text keys `pinPage` and `unpinPage` (en, uk, ru). __Migration__: an app with its own full `ListText` adds them.
 - Guide: [add pins and saved views to your app](docs/guides/pins-and-views.md).
+
+### Changed
+
+- Removing a saved view (in the views menu or in "Manage views") removes its pin too; Undo brings both back.
+- `UiPinnedLinks` checks its pins again when it gets a new `isAccessible` function.
+
+## [0.91.0] - 2027-01-02
+
+### Added
+
 - `brand/generated/DESIGN.md` in the package: the brand's colour and type tokens, voice and do's and don'ts for coding
   agents, generated from `brand/brand.yaml`; `DESIGN.md` links to it.
 - `Command` takes an optional `icon` (an SVG path) and `color` (the menu's group colours): `UiCommandPalette` draws the
@@ -47,8 +55,6 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Changed
 
-- Removing a saved view (in the views menu or in "Manage views") removes its pin too; Undo brings both back.
-- `UiPinnedLinks` checks its pins again when it gets a new `isAccessible` function.
 - `UiAuthCard`: while not `valid` the primary button is `aria-disabled` and looks off, but is not natively `disabled`
   (a click still submits nothing once checked). A test that expected the `disabled` attribute reads `aria-disabled`.
 - `UiSignInFlow`: "Sign in with a passkey" and "Start again" now stand below the primary button.
