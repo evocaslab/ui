@@ -33,6 +33,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [browserStorage, readChoice, writeChoice](#browserstorage-readchoice-writechoice) | A remembered choice (page size, density) that survives private mode: localStorage with an in-memory fallback, a key prefix the app passes in, and a value checked against the allowed list. | `readChoice`, `writeChoice` |
 | [createBackendCall, useFileDrop, usePersistedRef, createTranslator](#createbackendcall-usefiledrop-usepersistedref-createtranslator) | Building blocks for an app that runs both in a desktop shell (Tauri) and in a browser: one typed backend call (shell invoke or HTTP POST, a BackendError with a kind), file drop and pick (browser files or shell paths, checked by the file rules), a remembered ref that drops bad stored values, and texts typed by the default locale with a parity check. | `createBackendCall`, `BackendError`, `useFileDrop`, `usePersistedRef`, `createTranslator` |
 | [UiUserMenu](#uiusermenu) | The account button of the app bar (or the menu foot): avatar or initials, an update dot, and a panel with the account, an access summary, theme, language, Help rows, build versions, the update prompt and Sign out. | `UiUserMenu` |
+| [provideUiText, UI_TEXT_UK](#provideuitext-ui_text_uk) | Every text of the kit through one call at the app's root, in the language of the moment; the whole Ukrainian set ships with it. | `provideUiText`, `UI_TEXT_UK` |
 | [uiShellConfigKey, useShellText](#uishellconfigkey-useshelltext) | Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults; a Ukrainian set ships opt-in. | `uiShellConfigKey`, `useShellText`, `DEFAULT_SHELL_TEXT`, `SHELL_TEXT_UK` |
 | [UiTextField, UiPasswordField](#uitextfield-uipasswordfield) | Labelled inputs with a leading icon that names the kind of content (user name, e-mail, password, code, search, phone, url) and the matching type, inputmode and autocomplete; the password field has a reveal button. | `UiTextField`, `UiPasswordField` |
 | [UiCheckboxField](#uicheckboxfield) | A yes/no choice as a native checkbox or, with variant="switch", a switch: label, hint, errors and the same rules as the text fields; a boolean or a list model, and a mixed state for select all. | `UiCheckboxField` |
@@ -2384,6 +2385,43 @@ import { UiUserMenu } from "@evocaslab/ui";
 </template>
 ```
 
+## provideUiText, UI_TEXT_UK
+
+Every text of the kit through one call at the app's root, in the language of the moment; the whole Ukrainian set ships with it.
+
+Exports: `provideUiText`, `UI_TEXT_UK`, `DEFAULT_PARTS_TEXT`, `uiPartsConfigKey`
+
+Keyboard:
+
+- No interaction of its own.
+
+Accessibility:
+
+- The texts include the names only a screen reader says. Set `lang` on the page to the same language.
+
+`demo/examples/UiTextExample.vue`
+
+```vue
+<script setup lang="ts">
+import { provideUiText, UI_TEXT_UK, UiChipFilter, UiListPager } from "@evocaslab/ui";
+import { ref } from "vue";
+
+// An app does this once, at its root: `provideUiText(UI_TEXT_UK, app)`. A getter follows the language as it changes.
+const ukrainian = ref(true);
+provideUiText(() => (ukrainian.value ? UI_TEXT_UK : {}));
+const page = ref(1);
+const size = ref(10);
+</script>
+
+<template>
+  <label><input v-model="ukrainian" type="checkbox" /> Українська</label>
+  <div :lang="ukrainian ? 'uk' : 'en'">
+    <UiChipFilter label="Vue" :groups="[{ id: 'web', label: 'Web' }]" :items="[{ id: 'vue', label: 'Vue', group: 'web' }]" />
+    <UiListPager v-model:page="page" v-model:size="size" :total="30" :sizes="[10, 25]" />
+  </div>
+</template>
+```
+
 ## uiShellConfigKey, useShellText
 
 Every string of the app-shell components (brand, version, confirm, toasts, error pages), translatable once over English defaults; a Ukrainian set ships opt-in.
@@ -4712,13 +4750,13 @@ async function importer(file: File): Promise<void> {
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { UiImportDialog } from "@evocaslab/ui";
+import { UiImportDialog, UserFacingError } from "@evocaslab/ui";
 import type { ImportCheck } from "@evocaslab/ui";
 
 const open = ref(false);
 const check = (): Promise<ImportCheck> => Promise.resolve({ rows: 2, errors: [] });
-// The write fails: the message of the thrown error is shown and the dialog stays open.
-const importer = (): Promise<void> => Promise.reject(new Error("The server refused the file: the tag limit is reached."));
+// The write fails and the dialog stays open. A `UserFacingError` is shown as it is; any other error shows the kit's words.
+const importer = (): Promise<void> => Promise.reject(new UserFacingError("The server refused the file: the tag limit is reached."));
 </script>
 
 <template>

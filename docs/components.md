@@ -267,7 +267,7 @@ Rejected alternatives:
 | `side-min` | `number` | `400` |  |
 | `persist-key` | `string \| undefined` |  |  |
 | `storage` | `(Pick<Storage, "getItem" \| "setItem"> & Partial<Pick<Storage, "removeItem">>) \| undefined` |  |  |
-| `detail-label` | `string` | `"Details"` |  |
+| `detail-label` | `string \| undefined` |  |  |
 
 Events: `open`, `close`, `split`
 
@@ -320,14 +320,14 @@ Rejected alternatives:
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
 | `slides` | `readonly string[]` |  | yes |
-| `previous-label` | `string` | `"Previous slide"` |  |
-| `next-label` | `string` | `"Next slide"` |  |
-| `dots-label` | `string` | `"Slides"` |  |
-| `announcement` | `string` | `"Slide {n} of {total}: {title}"` |  |
-| `dot-label` | `string` | `"Go to slide {n}: {title}"` |  |
-| `help-title` | `string` | `"Keyboard shortcuts"` |  |
-| `help-rows` | `readonly { keys: string; text: string }[]` | (computed) |  |
-| `help-close-label` | `string` | `"Close"` |  |
+| `previous-label` | `string \| undefined` |  |  |
+| `next-label` | `string \| undefined` |  |  |
+| `dots-label` | `string \| undefined` |  |  |
+| `announcement` | `string \| undefined` |  |  |
+| `dot-label` | `string \| undefined` |  |  |
+| `help-title` | `string \| undefined` |  |  |
+| `help-rows` | `readonly { keys: string; text: string }[] \| undefined` |  |  |
+| `help-close-label` | `string \| undefined` |  |  |
 | `model-value` | `number` | `0` |  |
 
 Events: `longpress`, `language`, `group`, `update:modelValue`
@@ -1478,7 +1478,7 @@ Rejected alternatives:
 | `choices` | `readonly StartPageChoice[]` |  | yes |
 | `label` | `string` |  | yes |
 | `hint` | `string` | `""` |  |
-| `error-text` | `string` | `"Could not save the start page."` |  |
+| `error-text` | `string \| undefined` |  |  |
 | `save` | `(id: string) => void \| Promise<void>` |  |  |
 | `embedded` | `boolean` | `false` |  |
 | `model-value` | `string` |  | yes |
@@ -1487,7 +1487,7 @@ Events: `update:modelValue`
 
 ### UiSetAsStartPage
 
-"Make this my start page", for the header or overflow area of any page. `page` is the choice id of this page (the same ids as `UiStartPageSetting`), `query` the page's current query and `queryKeys` the keys that count as part of the page (its filters): only those are stored, as one string `page?key=value` (see `encodeStartPage`), never a URL, so nothing can redirect off-site. `saved` is the stored value (the same one the settings card edits). When it is this page with the same filters the button reads `activeLabel` and is pressed (`aria-pressed`), and the action becomes an undo: `save(null)` clears it. `save(value)` stores per user on the server; while it runs the button is busy, when it throws `errorText` shows as an alert and `error` is emitted, after a save `saved` is emitted and `savedText` / `clearedText` is announced in a polite live region. Texts come from the app's own i18n.
+"Make this my start page", for the header or overflow area of any page. `page` is the choice id of this page (the same ids as `UiStartPageSetting`), `query` the page's current query and `queryKeys` the keys that count as part of the page (its filters): only those are stored, as one string `page?key=value` (see `encodeStartPage`), never a URL, so nothing can redirect off-site. `saved` is the stored value (the same one the settings card edits). When it is this page with the same filters the button reads `activeLabel` and is pressed (`aria-pressed`), and the action becomes an undo: `save(null)` clears it. `save(value)` stores per user on the server; while it runs the button is busy, when it throws `errorText` shows as an alert and `error` is emitted, after a save `saved` is emitted and `savedText` / `clearedText` is announced in a polite live region. `label` and `activeLabel` come from the app; the rest defaults to `provideUiText({ parts })`.
 
 Usage: `<UiSetAsStartPage>` (demo page: [UiStartPageSetting, UiSetAsStartPage, startPageTarget](examples.md#uistartpagesetting-uisetasstartpage-startpagetarget)).
 
@@ -1520,9 +1520,9 @@ Rejected alternatives:
 | `query` | `Record<string, unknown> \| undefined` |  |  |
 | `query-keys` | `readonly string[]` | (computed) |  |
 | `save` | `(value: string \| null) => void \| Promise<void>` |  | yes |
-| `saved-text` | `string` | `"Saved as your start page."` |  |
-| `cleared-text` | `string` | `"Start page cleared."` |  |
-| `error-text` | `string` | `"Could not save the start page."` |  |
+| `saved-text` | `string \| undefined` |  |  |
+| `cleared-text` | `string \| undefined` |  |  |
+| `error-text` | `string \| undefined` |  |  |
 
 Events: `saved`, `error`
 
@@ -4227,7 +4227,7 @@ Import a file in two steps: the picked file is checked without writing, problems
 
 ### UiImportDialog
 
-Imports one file in two steps: a picked file is first checked without writing anything, the problems are listed by row, and only a clean file can be imported. The app supplies both steps: `check(file)` returns `{ rows, errors }` (`ImportCheck`; no errors means clean) and `importer(file)` does the write; a callback that throws shows its message in an alert. The `help` slot carries the format help (columns, an example, limits) above the file field. The check runs by itself when a file is picked; picking another file checks it again. The result is announced politely (`role="status"`), the problems are a list named "Row N: message", the first `maxErrors` (default 50) of them, then "and N more". Esc and Cancel close unless a check or the import is running; a successful import closes the dialog and emits `imported`. `name` keys the remembered full-screen choice, so it is unique per dialog; `accept` is a hint for the picker, never security: the app's check and the server read the bytes. Texts: shell texts `import*` and `cancel`.
+Imports one file in two steps: a picked file is first checked without writing anything, the problems are listed by row, and only a clean file can be imported. The app supplies both steps: `check(file)` returns `{ rows, errors }` (`ImportCheck`; no errors means clean) and `importer(file)` does the write; a callback that throws a `UserFacingError` shows its text, any other error the kit's own in an alert. The `help` slot carries the format help (columns, an example, limits) above the file field. The check runs by itself when a file is picked; picking another file checks it again. The result is announced politely (`role="status"`), the problems are a list named "Row N: message", the first `maxErrors` (default 50) of them, then "and N more". Esc and Cancel close unless a check or the import is running; a successful import closes the dialog and emits `imported`. `name` keys the remembered full-screen choice, so it is unique per dialog; `accept` is a hint for the picker, never security: the app's check and the server read the bytes. Texts: shell texts `import*` and `cancel`.
 
 Usage: `<UiImportDialog>` (demo page: [UiImportDialog](examples.md#uiimportdialog)).
 
@@ -4844,7 +4844,7 @@ Accessibility: Status with a text label; logo and ring are decorative; keyboard:
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
-| `label` | `string` | `"Loading"` |  |
+| `label` | `string \| undefined` |  |  |
 | `size` | `string` | `"4rem"` |  |
 
 Slots: `default`
@@ -4969,7 +4969,7 @@ Accessibility: Named region with a polite status and an alert live region; keybo
 | `items` | `readonly StatusBarItem[]` |  | yes |
 | `announcement` | `string \| undefined` | `""` |  |
 | `alert` | `string \| undefined` | `""` |  |
-| `label` | `string \| undefined` | `"Status"` |  |
+| `label` | `string \| undefined` |  |  |
 
 Slots: `end`
 
@@ -6163,7 +6163,7 @@ A page section that loads on its own (placeholder, previous-data guard, error wi
 
 ### UiLoadSection
 
-One section of a page that loads on its own: a placeholder of about the content's size while the first answer is pending (a labelled spinner joins it after 200 ms, so a fast load never flashes it), an error with a retry button when there is none, else the default slot. Pass `load` from `useSectionLoad` to drive all five states (`fresh`, `seed`, `previous`, `pending`, `failed`) automatically: `previous` marks old content `inert` and `aria-busy="true"`, and a failed refresh keeps the current data on screen with one quiet line and Retry. After a retry by keyboard the focus follows: to the placeholder, then to the content. Data already on screen stays while it renews: pass `pending` only for a section without data. `error` is a message or an `Error`; the `error` slot (scope `{ message }`) replaces its text and the `hint` slot adds help under it; the `icon` slot puts an icon before the error text. `testid` sets `data-testid` to `<testid>-skeleton` on the placeholder, `<testid>-error` on the error box, `<testid>-previous` on previous content, and `<testid>-refresh-error` on the quiet failed-refresh line (it wins over a `data-testid` attribute). The wrapper is `aria-busy` and announces `label` as a polite status. Replace the placeholder with the `skeleton` slot. Attributes (a `data-testid`, a class) go on the placeholder, previous, and error boxes, not on the content.
+One section of a page that loads on its own: a placeholder of about the content's size while the first answer is pending (a labelled spinner joins it after 200 ms, so a fast load never flashes it), an error with a retry button when there is none, else the default slot. Pass `load` from `useSectionLoad` to drive all five states (`fresh`, `seed`, `previous`, `pending`, `failed`) automatically: `previous` marks old content `inert` and `aria-busy="true"`, and a failed refresh keeps the current data on screen with one quiet line and Retry. After a retry by keyboard the focus follows: to the placeholder, then to the content. Data already on screen stays while it renews: pass `pending` only for a section without data. `error` is a message, or an `Error`: its text is shown when it is a `UserFacingError`, any other one shows the kit's general words (`errorText`) and goes to the console. The `error` slot (scope `{ message }`) replaces its text and the `hint` slot adds help under it; the `icon` slot puts an icon before the error text. `testid` sets `data-testid` to `<testid>-skeleton` on the placeholder, `<testid>-error` on the error box, `<testid>-previous` on previous content, and `<testid>-refresh-error` on the quiet failed-refresh line (it wins over a `data-testid` attribute). The wrapper is `aria-busy` and announces `label` as a polite status. Replace the placeholder with the `skeleton` slot. Attributes (a `data-testid`, a class) go on the placeholder, previous, and error boxes, not on the content.
 
 Usage: `<UiLoadSection>` (demo page: [UiLoadSection, UiListPager](examples.md#uiloadsection-uilistpager)).
 
@@ -7060,7 +7060,7 @@ A panel that lists the keys of a screen with a close button; Escape and the butt
 
 ### UiHotkeyHelp
 
-A panel that lists the keys of a screen: a key (or keys) and what it does, with a close button. `v-model:open` shows it; Esc inside it and the close button hide it, and focus moves to the close button on opening and back to where it was on closing. The panel is positioned over its nearest positioned parent (give that parent `position: relative`), so a deck or a page area can host it; it is hidden on paper. The page opens it with its own key (conventionally ?). `UiSlideDeck` uses it for its key help. The texts default to English.
+A panel that lists the keys of a screen: a key (or keys) and what it does, with a close button. `v-model:open` shows it; Esc inside it and the close button hide it, and focus moves to the close button on opening and back to where it was on closing. The panel is positioned over its nearest positioned parent (give that parent `position: relative`), so a deck or a page area can host it; it is hidden on paper. The page opens it with its own key (conventionally ?). `UiSlideDeck` uses it for its key help. Texts: `keysTitle`, `keysClose` of `provideUiText({ parts })`.
 
 Usage: `<UiHotkeyHelp>` (demo page: [UiHotkeyHelp](examples.md#uihotkeyhelp)).
 
@@ -7085,9 +7085,9 @@ Rejected alternatives:
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
-| `title` | `string` | `"Keyboard shortcuts"` |  |
+| `title` | `string \| undefined` |  |  |
 | `rows` | `readonly { keys: string; text: string }[]` |  | yes |
-| `close-label` | `string` | `"Close"` |  |
+| `close-label` | `string \| undefined` |  |  |
 | `open` | `boolean` | `false` |  |
 
 Events: `update:open`
@@ -7186,8 +7186,8 @@ Rejected alternatives:
 | `label` | `string` |  | yes |
 | `groups` | `readonly { id: string; label: string }[]` |  | yes |
 | `items` | `readonly ChipFilterItem[]` |  | yes |
-| `all-label` | `string` | `"All"` |  |
-| `tabs-label` | `string` | `"Filter"` |  |
+| `all-label` | `string \| undefined` |  |  |
+| `tabs-label` | `string \| undefined` |  |  |
 | `model-value` | `string \| any` | `null` |  |
 
 Events: `update:modelValue`
