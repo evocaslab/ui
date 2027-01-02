@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- A design picture, not the implementation. Invented data. `?v=view|a|b` picks the state; see ../dashboards.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard design mock</title>
+<style>
+  :root { --line: #d5d9e0; --soft: #f5f6f8; --ink: #1c2330; --mute: #5b6475; --accent: #1e5bb8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: var(--ink); background: var(--soft); }
+  header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px 4px; }
+  h1 { font-size: 20px; margin: 0 auto 0 0; }
+  h2 { font-size: 14px; margin: 0 0 6px; }
+  .b { display: inline-block; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 10px; white-space: nowrap; }
+  .b.p { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 16px 8px; }
+  main { container-type: inline-size; padding: 8px 16px 16px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); grid-auto-flow: row dense; }
+  .w { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-width: 0; }
+  .big { font-size: 26px; font-weight: 600; }
+  .mute { color: var(--mute); font-size: 12px; }
+  .row { display: flex; justify-content: space-between; align-items: end; gap: 8px; }
+  svg { display: block; width: 100%; height: auto; }
+  .spark { width: 45%; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--line); }
+  .key { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; margin-top: 6px; }
+  .key i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 2px; }
+  @container (min-width: 600px) { .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .s { grid-column: span 3; } .m, .l, .f { grid-column: span 6; } }
+  @container (min-width: 1100px) { .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); } .s { grid-column: span 3; } .m { grid-column: span 4; } .l { grid-column: span 8; } .f { grid-column: span 12; } }
+  /* variant A: controls on the widget */
+  .tools { display: none; flex-wrap: wrap; gap: 4px; margin: -4px 0 8px; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+  .tools .b { padding: 2px 8px; font-size: 12px; }
+  .tools .on { background: #e4edfb; border-color: var(--accent); }
+  .a .tools { display: flex; }
+  .a .w { border-style: dashed; border-color: var(--accent); }
+  .tray, .editbar { display: none; }
+  .a .tray { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 16px; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 8px; }
+  .a .editbar, .b-on .editbar { display: inline-flex; gap: 8px; }
+  .a .view-only, .b-on .view-only { display: none; }
+  /* variant B: a panel */
+  aside { display: none; background: #fff; border-left: 1px solid var(--line); padding: 16px; }
+  .b-on .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
+  .b-on aside { display: block; }
+  aside li { align-items: center; gap: 6px; }
+  aside li span:first-child { margin-right: auto; }
+  @media (max-width: 700px) { .b-on .wrap { display: block; } .b-on main, .b-on .bar { display: none; } aside { border: 0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Shop overview</h1>
+  <span class="b">Dashboard: My morning ▾</span>
+  <span class="b view-only">Edit</span>
+  <span class="b view-only">Present</span>
+  <span class="editbar"><span class="b p">Save</span><span class="b">Save as…</span><span class="b">Reset</span><span class="b">Cancel</span></span>
+</header>
+<div class="wrap">
+<div>
+  <div class="bar"><span class="b">Last 30 days ▾</span><span class="b">Compare: period before ✓</span><span class="b">By day ▾</span><span class="b">Channel: all ▾</span></div>
+  <div class="tray"><b>Hidden:</b><span class="b">+ New customers</span><span class="b">+ Average basket</span></div>
+  <main><div class="grid" id="grid"></div></main>
+</div>
+<aside aria-label="Customize">
+  <h2>Customize dashboard</h2>
+  <ul id="panel"></ul>
+  <p class="mute">Changes show on the page at once. Save keeps them.</p>
+</aside>
+</div>
+<script>
+  const v = new URLSearchParams(location.search).get("v") || "view";
+  document.body.className = v === "a" ? "a" : v === "b" ? "b-on" : "";
+  const colours = ["#0072b2", "#c44e00", "#00875f"];
+  const key = (names) => `<div class="key">${names.map((n, i) => `<span><i style="background:${colours[i]}"></i>${n}</span>`).join("")}</div>`;
+  const days = 30, gap = 12;
+  const val = (d, s) => 12 + s * 3 + 8 * Math.abs(Math.sin(d / (3 + s) + s));
+  const spark = (k) => {
+    const pts = Array.from({ length: days }, (_, d) => [d * 4, 30 - val(d + k, 0)]);
+    const path = (p) => p.map((q, i) => (i ? "L" : "M") + q.join(" ")).join("");
+    return `<svg class="spark" viewBox="0 0 118 34" role="img" aria-label="trend"><path d="${path(pts.slice(0, gap))}${path(pts.slice(gap + 1))}" fill="none" stroke="#0072b2" stroke-width="1.5"/><circle cx="116" cy="${pts[29][1]}" r="2" fill="#fff" stroke="#0072b2"/></svg>`;
+  };
+  const stacked = (kind, w) => {
+    const H = 180, step = w / days;
+    let out = "";
+    const top = (d, upto) => H - 20 - [0, 1, 2].slice(0, upto).reduce((a, s) => a + val(d, s) * 2, 0);
+    for (let s = 0; s < 3; s++) {
+      for (const [from, to] of [[0, gap - 1], [gap + 1, days - 1]]) {
+        const ds = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+        if (kind === "area") {
+          const up = ds.map((d) => `${d * step + step / 2},${top(d, s + 1)}`);
+          const down = ds.slice().reverse().map((d) => `${d * step + step / 2},${top(d, s)}`);
+          out += `<polygon points="${up.concat(down).join(" ")}" fill="${colours[s]}" opacity=".85"/>`;
+        } else {
+          out += ds.map((d) => `<rect x="${d * step + 1}" y="${top(d, s + 1)}" width="${step - 2}" height="${top(d, s) - top(d, s + 1)}" fill="${colours[s]}" opacity="${d === days - 1 ? 0.4 : 1}"/>`).join("");
+        }
+      }
+    }
+    const label = (d, t) => `<text x="${d * step + step / 2}" y="${H - 5}" font-size="11" text-anchor="middle" fill="#5b6475">${t}</text>`;
+    return `<svg viewBox="0 0 ${w} ${H}" role="img" aria-label="stacked ${kind}">${out}${label(1, "4 Dec")}${label(gap, "no data")}${label(21, "24 Dec")}${label(days - 2, "today*")}</svg>${key(["Web", "Phone", "Store"])}<div class="mute">* today is not finished</div>`;
+  };
+  const stat = (t, value, change, k) => `<h2>${t}</h2><div class="row"><div><div class="big">${value}</div><div class="mute">${change} vs period before</div></div>${spark(k)}</div>`;
+  const list = (t, rows) => `<h2>${t}</h2><ul>${rows.map((r) => `<li><span>${r[0]}</span><span class="mute">${r[1]}</span></li>`).join("")}</ul>`;
+  const wide = innerWidth > 700;
+  const widgets = [
+    ["Open orders", "s", stat("Open orders", "18", "▲ 3", 0)],
+    ["Sales", "s", stat("Sales", "4 820", "▲ 12 %", 5)],
+    ["Sent", "s", stat("Sent", "931", "▼ 2 %", 9)],
+    ["Late deliveries", "s", stat("Late deliveries", "2", "▼ 1", 13)],
+    ["Orders by channel", "l", "<h2>Orders by channel</h2>" + stacked("area", wide ? 900 : 330)],
+    ["Latest orders", "m", list("Latest orders", [["Garden chairs", "new"], ["Desk lamps", "packing"], ["Tea crates", "sent"], ["Bike racks", "sent"], ["Wool rugs", "sent"]])],
+    ["Sales by channel", "f", "<h2>Sales by channel</h2>" + stacked("bar", wide ? 1300 : 330)],
+  ];
+  const tools = (size) => `<div class="tools"><span class="b" aria-label="drag">⠿</span><span class="b">← Earlier</span><span class="b">Later →</span>${["S", "M", "L", "Full"].map((s) => `<span class="b${s[0].toLowerCase() === size ? " on" : ""}">${s}</span>`).join("")}<span class="b">Hide</span></div>`;
+  document.getElementById("grid").innerHTML = widgets.map(([, size, body]) => `<section class="w ${size}">${tools(size)}${body}</section>`).join("");
+  document.getElementById("panel").innerHTML = widgets.map(([n, size]) => `<li><span>☑ ${n}</span><span class="b">↑</span><span class="b">↓</span><span class="b">${size.toUpperCase()} ▾</span></li>`).join("") + ["New customers", "Average basket"].map((n) => `<li><span>☐ ${n}</span></li>`).join("");
+</script>
+</body>
+</html>
