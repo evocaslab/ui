@@ -53,6 +53,7 @@ test.describe("list toolbar, dark theme, 1280 px", () => {
     await switchToDark(page);
     await page.addStyleTag({ content: HOSTILE });
     await page.locator("summary", { hasText: "Saved views" }).click();
+    await page.getByRole("button", { name: "Save current view" }).click();
     await page.getByLabel("View name").fill("Alpha");
     await page.getByRole("button", { name: "Save current view" }).click();
     const star = page.locator("[data-view-default]:disabled").first();

@@ -22,9 +22,21 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiPinnedLinks`: `group` (the menu's vertical list under a heading) and `navigate` (a plain click goes to the router).
 - List text keys `pinPage` and `unpinPage` (en, uk, ru). __Migration__: an app with its own full `ListText` adds them.
 - Guide: [add pins and saved views to your app](docs/guides/pins-and-views.md).
+- Guide: [a whole list screen with no CSS of your own](docs/guides/list-screen.md), with the short list of what an app
+  sets; the live example is `#/full/list`.
+- List text keys `saveFiltersOnly` and `savePinned` (en, uk, ru). __Migration__: an app with its own full `ListText`
+  adds them.
 
 ### Changed
 
+- The saved views menu is a plain list: the name applies a view, a check marks the current one (`aria-current`), and
+  star, pin and remove line up at the row's end (shown on hover and focus, always on a touch screen). Views others share
+  stand under "Shared by <owner>". It opens as a floating panel, in place inside the compact "View" menu and on a phone.
+- "Save current view" is one button that opens the name field, with "Only search and filters" and "Pin this view" as
+  choices and one main button. Escape closes the field first, then the menu. __Migration__: an app's browser test that
+  filled the name field presses "Save current view" first; `[data-save-filter]` and `[data-save-pin]` are checkboxes.
+- List toolbar: buttons are quiet (a soft fill), a border means a field, and a button that opens a menu has a chevron.
+  `--ui-list-control-h` is set on `:root`, so an app changes it once, and a saved views menu used alone follows it.
 - Charts no longer bridge or hide a blank value: a line breaks there, the table says "no data", a category without
   values keeps its place, and a bar chart marks the empty column.
 - Removing a saved view (in the views menu or in "Manage views") removes its pin too; Undo brings both back, the pin

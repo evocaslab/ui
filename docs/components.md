@@ -5721,7 +5721,7 @@ Slots: ``view-${view}``, ``cell-${column.key}``, `cell`, `actions`, `expand`, `c
 
 ### UiSavedViewsMenu
 
-The saved views of a list in one disclosure: apply one, save the current search, sort and filters under a name ("Save current view") or only the search and filters as a saved filter ("Save current filters"; applying it keeps the sort and layout), remove one after a confirmation. A saved filter shows a filter icon in its own tone (`--ui-list-saved-filter-tone`) and is named "Saved filter: <name>". Arrow keys move between the entries, Enter applies, Delete asks to remove. With `pins` (from `usePins`), each view gets a pin button and the form a "Save view and pin" button: the pin is `view:<list id>/<name>`, so it keeps the view's name, never its filters. "Manage views" opens `UiManageViewsDialog` (rename, reorder, duplicate, share with `shareTargets`, remove with Undo). Another user's view (`SavedView.owner`) says who shared it and cannot be removed or saved over. `UiListToolbar` includes it; it also stands alone for a custom toolbar.
+The saved views of a list in one menu: one plain row per view, its name applies it, a check marks the current one (`aria-current`), and the star (default view), pin and remove buttons end the row; they show on hover and focus, and always on a touch screen. Views other people share stand under "Shared by <owner>" and cannot be removed or saved over. "Save current view" opens the name field; its choices save only the search and filters as a saved filter (applying it keeps the sort and layout) or, with `pins` (from `usePins`), pin the new view too: the pin is `view:<list id>/<name>`, so it keeps the view's name, never its filters. A saved filter shows a filter icon in its own tone (`--ui-list-saved-filter-tone`) and is named "Saved filter: <name>". Arrow keys move between the entries, Enter applies, Delete asks to remove, Escape closes the name field first, then the menu. "Manage views" opens `UiManageViewsDialog` (rename, reorder, duplicate, share with `shareTargets`, remove with Undo). `UiListToolbar` includes it; it also stands alone for a custom toolbar, where it is as tall as the fields beside it (`--ui-list-control-h`).
 
 Usage: `<UiSavedViewsMenu>` (demo page: [UiListToolbar, UiListView](examples.md#uilisttoolbar-uilistview)).
 
@@ -5739,8 +5739,14 @@ Requirements (each proved by a test):
 - R3: A saved filter stores only the search and filters, and applying it keeps the sort and the layout. (`tests/savedFilters.test.ts`)
 - R4: With pins, a view is pinned and unpinned by its name, never by its filters. (`tests/viewPins.test.ts`)
 - R5: Opens Manage views; another user's shared view names its owner and cannot be removed or saved over. (`tests/manageViewsDialog.test.ts`)
+- R6: Opens as a list, not a form; the current view is marked, and at most one main button shows, with the name field. (`tests/savedViewsMenu.test.ts`)
+- R7: Names and row actions line up in columns over all rows, in light and dark, on a phone and a desktop. (`e2e/saved-views-menu.spec.ts`)
 
 Accessibility: Native details disclosure with a list of buttons and an inline remove confirmation; keyboard: Arrow keys between entries, Enter applies, Delete asks to remove.
+
+Rejected alternatives:
+
+- The owner's name as quiet text in every shared row: It repeats per row and competes with the names; one group heading per owner says it once.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -5790,7 +5796,7 @@ Events: `update:modelValue`
 Keyboard:
 
 - Saved views: ArrowDown/ArrowUp move between the views and saved filters, Enter applies one, Delete asks to remove it (Remove or Cancel).
-- Saved views: Enter in the name field saves the current view; the Save current filters button saves only the search and filters (applying one keeps the sort and layout).
+- Saved views: Save current view opens the name field and Enter in it saves; with Only search and filters checked it saves a saved filter (applying one keeps the sort and layout). Escape closes the field first, then the menu.
 - Manage views (a button under Saved views): every action is a button, reordering included (Move up, Move down); Enter saves a new name, Escape cancels it and a second Escape closes the dialog; Remove acts at once and focuses Undo.
 - A date-range filter is a select of relative ranges plus a custom From/To pair of date inputs.
 - Tab to the list, then j/k move the focus from row to row, x selects, Enter opens, Shift+click on a checkbox selects a range, Ctrl/Cmd+A selects the page (not while typing in a field; off with `shortcuts: false`).
@@ -5805,7 +5811,7 @@ Accessibility:
 - The page checkbox is indeterminate for a partial selection; the selection count is a polite live region.
 - Icon-only controls (remove filter chip, remove view) carry an aria-label and title naming the target.
 - Manage views announces moves, renames, copies and removals politely; another user's shared view says who shared it and offers no rename, remove or sharing.
-- A saved filter shows a filter icon (aria-hidden) in its own tone (--ui-list-saved-filter-tone) and a dashed border, and is named "Saved filter: <name>" (list text savedFilter), so it never reads as a filter button.
+- A saved filter shows a filter icon (aria-hidden) in its own tone (--ui-list-saved-filter-tone) and is named "Saved filter: <name>" (list text savedFilter), so it never reads as a filter button.
 - Rows are out of the Tab order (tabindex -1) and take the real focus on j/k, with the shared focus ring; no grid role, the cells hold plain controls.
 - The shortcut list is a dialog labelled by its title; More carries aria-expanded. On a phone a table list shows as cards unless `phoneCards: false`.
 

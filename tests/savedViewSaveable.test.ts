@@ -91,6 +91,7 @@ describe("viewQuery", () => {
   it("shows the error in the menu instead of saving", async () => {
     const { wrapper, list } = await setup(UiSavedViewsMenu, "/");
     list.query.q = "x".repeat(5000);
+    await wrapper.find("[data-save-open]").trigger("click");
     await wrapper.find("form input").setValue("Big");
     await wrapper.find("form").trigger("submit");
     expect(wrapper.find("[role=alert]").text()).toMatch(/4096/);

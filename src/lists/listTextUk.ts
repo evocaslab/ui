@@ -24,6 +24,8 @@ export const LIST_TEXT_UK: ListText = {
   removeView: "Видалити вигляд {n}",
   saveFilter: "Зберегти поточні фільтри",
   savedFilter: "Збережений фільтр: {n}",
+  saveFiltersOnly: "Лише пошук і фільтри",
+  savePinned: "Закріпити цей вигляд",
   density: "Щільність",
   comfortable: "Зручна",
   compact: "Компактна",

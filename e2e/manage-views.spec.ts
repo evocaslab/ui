@@ -6,6 +6,7 @@ import { openStyled } from "./styled";
 async function saveViews(page: Page, ...names: string[]): Promise<void> {
   await page.locator("summary", { hasText: "Saved views" }).click();
   for (const name of names) {
+    await page.getByRole("button", { name: "Save current view" }).click();
     await page.getByLabel("View name").fill(name);
     await page.getByRole("button", { name: "Save current view" }).click();
   }
