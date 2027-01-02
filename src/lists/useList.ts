@@ -180,6 +180,8 @@ export interface List<R> extends ListChanges<R> {
   view: ComputedRef<ViewMode>;
   /** Choose a layout: remembered in `prefs.view`, and written to the URL with `definition.urlView`. */
   setView: (view: ViewMode) => void;
+  /** Set by `UiListView`: its box is too narrow for a table, so the `table` layout shows as cards. */
+  narrow: Ref<boolean>;
   visibleColumns: ComputedRef<ListDefinition<R>["columns"][number][]>;
   /** The filters the filters panel shows, in order (`prefs.filters`, plus any filter holding a value). */
   shownFilters: ComputedRef<ListFilter[]>;
@@ -624,6 +626,7 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
     ...listViews,
     prefs,
     ...layout,
+    narrow: ref(false),
     visibleColumns,
     ...optionalExports({ definition, query: query as ListQuery, selection, columns: () => visibleColumns.value, total: paging.total }, source, options),
     actionsFor: (row) => (definition.rowActions ?? []).filter((action) => action.when?.(row) ?? true),

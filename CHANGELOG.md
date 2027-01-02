@@ -6,6 +6,21 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `ListColumn.fromWidth`: a table column that shows only when the list's own box is at least that wide (cards show it at
+  any width).
+- `UiSplit` `single`: no side pane for now; the main pane takes the room and keeps its state.
+
+### Changed
+
+- `UiListView` reads its own box, not the window: in a box narrower than 600 px a table shows as cards, with the sort
+  control in the View menu. Map, calendar and pane views use `UiSplit`: side by side only when both fit (784 px), with a
+  separator whose size is remembered, and the side stays in view while the rows scroll.
+  __Migration:__ a list in a narrow panel on a wide window now shows cards and tabs (`phoneCards: false` keeps the
+  table). CSS that targets `.ui-list > .ui-list__pane` or `.ui-list > .ui-list__side` needs a descendant selector, since
+  both now sit inside `.ui-split`; under a sticky bar set `--ui-list-side-top` to its height.
+
 ## [0.89.0] - 2027-01-02
 
 ### Added
