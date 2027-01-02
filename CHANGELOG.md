@@ -8,6 +8,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiChart` and the chart core: `stacked-bar` and `stacked-area` kinds, `spec.unfinished` (today, shaded and named) and
+  `spec.x.every: "day"` (a day without a row is "no data"); `labels.noData` and `labels.unfinished`.
 - Pinned pages wired in one call: `usePinnedPages({ pins, nav, lists, can })` gives `UiAppShell` its new `pinned` prop
   (a "Pinned pages" group at the top of the menu, with rename, reorder and unpin; absent without pins) and one "go to"
   command per pin for `UiCommandPalette`, with the menu entry's icon and group colour. A view pin opens its list on that saved view (URL key `ov`).
@@ -31,6 +33,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   filled the name field presses "Save current view" first; `[data-save-filter]` and `[data-save-pin]` are checkboxes.
 - List toolbar: buttons are quiet (a soft fill), a border means a field, and a button that opens a menu has a chevron.
   `--ui-list-control-h` is set on `:root`, so an app changes it once, and a saved views menu used alone follows it.
+- Charts no longer bridge or hide a blank value: a line breaks there, the table says "no data", a category without
+  values keeps its place, and a bar chart marks the empty column.
 - Removing a saved view (in the views menu or in "Manage views") removes its pin too; Undo brings both back, the pin
   with its own name and place.
 - The saved views menu has one row per view (the name, then the star, pin and remove buttons at one height), no list

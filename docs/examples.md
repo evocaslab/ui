@@ -102,7 +102,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection) | Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport. | `UiDataTable`, `UiColumnsMenu`, `UiLayoutToggle`, `UiSortChips`, `UiRowActions`, `UiLazySection` |
 | [UiAuditLog, useAuditLog](#uiauditlog-useauditlog) | The activity log every app shares, fed by a small cursor-based adapter: time in a given zone, who, action and item (a link when the app has a page for it), details on demand, facet filters with counts and a time range, and Load older entries. | `UiAuditLog`, `useAuditLog` |
 | [UiStatCard, UiSummaryChips, UiBusyOverlay](#uistatcard-uisummarychips-uibusyoverlay) | A figure with its label, counts that also filter, and a cover for a region that is working. | `UiStatCard`, `UiSummaryChips`, `UiBusyOverlay` |
-| [UiChart, renderChart](#uichart-renderchart) | Small accessible charts (bar, grouped bar, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom. | `UiChart` |
+| [UiChart, renderChart](#uichart-renderchart) | Small accessible charts (bar, grouped bar, stacked bar, stacked area, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom. | `UiChart` |
 | [UiChartFrame](#uichartframe) | The frame around any chart: a title row with Fit to screen and Reset zoom, and a plot box whose width and height go to the slot; fit to screen sizes the plot to the window. | `UiChartFrame` |
 | [UiDiagram](#uidiagram) | An Atlas drawing made interactive: hover or pin a box to light its path, walk it with the arrow keys, step through the flow, zoom, pan and fit. The framework-free twin is <ui-diagram>. | `UiDiagram` |
 | [UiZoomBox, useDiagramZoom](#uizoombox-usediagramzoom) | A scrolling box that zooms and pans the SVG in its slot (buttons, Ctrl + wheel, drag, double click, pinch, keys) without a library; useDiagramZoom is the same logic for a box of your own. | `UiZoomBox`, `useDiagramZoom` |
@@ -8104,7 +8104,7 @@ import { UiStatCard } from "@evocaslab/ui";
 
 ## UiChart, renderChart
 
-Small accessible charts (bar, grouped bar, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom.
+Small accessible charts (bar, grouped bar, stacked bar, stacked area, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom.
 
 Exports: `UiChart`, `renderChart`, `POINT_BUDGET`
 
