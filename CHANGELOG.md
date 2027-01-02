@@ -20,6 +20,17 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Fixed
 
 - `UiListWidget` names a yes/no filter without a stray colon after it.
+- `UiSignInFlow`: passkey autofill in the account name field (`autocomplete="username webauthn"` with WebAuthn
+  conditional mediation), cancelled cleanly when the user submits a password, clicks the passkey button, or leaves the
+  step. The passkey button stays as before, and autofill is offered again after a refused or cancelled attempt. The
+  app's `passkey.options` is now called each time the password step shows (one server challenge per view; a server
+  error there stays quiet).
+
+### Changed
+
+- Shared account forms (`UiSignInFlow`, `UiChangePasswordForm`, `UiNewPasswordField`, `UiTotpSetup`, `UiStepUpDialog`)
+  now use fixed `id` and `name` attributes alongside their `autocomplete` tokens instead of generated `ui-field-*` ids.
+  A `UiNewPasswordField` or `UiTotpSetup` used on its own keeps a unique id (pass `id` or the new `code-id` to fix it).
 
 ## [0.92.1] - 2027-01-02
 

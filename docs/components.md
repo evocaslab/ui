@@ -3824,7 +3824,7 @@ The authenticator step of a sign-up (QR code, secret, 6-digit code) and a notice
 
 ### UiTotpSetup
 
-The authenticator step of a sign-up: the QR code, the secret to type by hand and the 6-digit code field. The page owns the call: this form only collects the code (`v-model:code`) and emits `submit` once it is six digits. The QR is the server's SVG text shown as an `<img>` data URI (an image never runs scripts and the text is never put into the page as HTML) on a white quiet zone in every theme. `busy` disables the button and marks the form `aria-busy`; `error` shows under the code. `bare` leaves out the `<form>` and the button (a plain `div` with the QR, the secret and the code field), so it can sit inside a host form such as `UiAuthCard` or `UiFormDialog`: that form's own submit button sends it, and `v-model:code` still holds the code (the field is named `otp`). Texts come from `uiShellConfigKey`.
+The authenticator step of a sign-up: the QR code, the secret to type by hand and the 6-digit code field. The page owns the call: this form only collects the code (`v-model:code`) and emits `submit` once it is six digits. The QR is the server's SVG text shown as an `<img>` data URI (an image never runs scripts and the text is never put into the page as HTML) on a white quiet zone in every theme. `busy` disables the button and marks the form `aria-busy`; `error` shows under the code. `bare` leaves out the `<form>` and the button (a plain `div` with the QR, the secret and the code field), so it can sit inside a host form such as `UiAuthCard` or `UiFormDialog`: that form's own submit button sends it, and `v-model:code` still holds the code (the field is named `otp`). The code field's id is unique by default; a page with one such form passes `code-id` to fix it. Texts come from `uiShellConfigKey`.
 
 Usage: `<UiTotpSetup>` (demo page: [UiTotpSetup, UiServerOlderNotice](examples.md#uitotpsetup-uiserveroldernotice)).
 
@@ -3857,6 +3857,7 @@ Rejected alternatives:
 | `busy` | `boolean` | `false` |  |
 | `error` | `string \| undefined` |  |  |
 | `bare` | `boolean` | `false` |  |
+| `code-id` | `string \| undefined` |  |  |
 | `code` | `string` | `""` |  |
 
 Events: `submit`, `update:code`

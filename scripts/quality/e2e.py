@@ -122,7 +122,11 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     ),
     (r"^src/(UiHelpHint|helpHint|helpMedia)", ("help-hint-media",)),
     (r"^src/(UiAuditLog|auditLog)", ("audit-log-phone",)),
-    (r"^src/(signIn/|UiAuthCard|UiSignInFlow|UiTotpSetup|UiTextField|UiPasswordField)", ("sign-in-auto-submit",)),
+    (
+        r"^src/(signIn/|UiAuthCard|UiSignInFlow|UiTotpSetup|UiTextField|UiPasswordField)",
+        ("sign-in-auto-submit", "passkey-autofill"),
+    ),
+    (r"^src/credentials/webauthn", ("passkey-autofill",)),
     (r"^src/(UiPin|pin)", ("pins-phone",)),
     # Pins wired into the menu, the palette and a list page.
     (r"^src/(UiPin|pin|shell/pinnedPages|UiAppShell)|^demo/examples/PinnedListExample", ("pinned-list",)),
