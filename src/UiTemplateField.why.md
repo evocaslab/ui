@@ -15,6 +15,9 @@ requirements:
   - id: R3
     text: An unknown placeholder and every mistake are said in words with their line, and move the cursor there
     test: tests/templateField.test.ts
+  - id: R4
+    text: It takes the props every field takes, and its attributes go to the text area
+    test: tests/fieldContract.test.ts
 a11y:
   pattern: A labelled text area, a named group of insert buttons with a search, and a list of mistakes it is described by
   keyboard: Tab reaches the text area, the mistakes, the search and each placeholder; Enter or Space inserts; Enter in the search inserts the first match

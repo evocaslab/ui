@@ -130,6 +130,18 @@ describe("inserting a placeholder", () => {
   });
 });
 
+describe("as a field of a form", () => {
+  it.each(["disabled", "readonly"])("gives its attributes to the text area; %s inserts nothing", async (lock) => {
+    const made = host("Hi", { name: "body", class: "mine", [lock]: true });
+    expect(made.area.name).toBe("body");
+    expect(made.area.hasAttribute(lock)).toBe(true);
+    expect(made.wrapper.get(".ui-template").classes()).toContain("mine");
+    expect(button(made, "customer").attributes("disabled")).toBeDefined();
+    await made.wrapper.get("input[type=search]").trigger("keydown", { key: "Enter" });
+    expect(made.template.value).toBe("Hi");
+  });
+});
+
 describe("the preview and the mistakes", () => {
   it("follows the template as it is typed", async () => {
     const made = host("A {{ customer }}");
