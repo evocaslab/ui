@@ -186,6 +186,103 @@ describe("UiSignInFlow", () => {
   });
 });
 
+describe("UiSignInFlow passkey autofill (conditional mediation)", () => {
+  function stubConditional(getImpl: (options?: CredentialRequestOptions) => Promise<FakeCredential>): void {
+    class ConditionalCredential extends FakeCredential {
+      static isConditionalMediationAvailable = vi.fn(() => Promise.resolve(true));
+    }
+    vi.stubGlobal("PublicKeyCredential", ConditionalCredential);
+    Object.defineProperty(navigator, "credentials", {
+      configurable: true,
+      value: { get: vi.fn(getImpl), create: vi.fn(() => Promise.resolve(new ConditionalCredential())) },
+    });
+  }
+
+  it("offers conditional passkey autofill in the username field and signs in when picked", async () => {
+    let seen: CredentialRequestOptions | undefined;
+    stubConditional((options) => {
+      seen = options;
+      return Promise.resolve(new FakeCredential());
+    });
+    const calls = api();
+    const w = flow(calls);
+    await flushPromises();
+    expect(input(w, "username").attributes("autocomplete")).toBe("username webauthn");
+    expect(seen?.mediation).toBe("conditional");
+    expect(seen?.signal).toBeInstanceOf(AbortSignal);
+    expect(calls.passkey?.signIn).toHaveBeenCalledWith({ id: "key" }, {});
+    expect(w.emitted("done")).toEqual([["ada"]]);
+  });
+
+  it("cancels conditional autofill cleanly when the user submits a password", async () => {
+    let signal: AbortSignal | undefined;
+    stubConditional((options) => {
+      signal = options?.signal;
+      return new Promise(() => undefined);
+    });
+    const w = flow(api());
+    await flushPromises();
+    expect(signal?.aborted).toBe(false);
+    await password(w);
+    expect(signal?.aborted).toBe(true);
+    expect(w.find('[role="alert"]').exists()).toBe(false);
+  });
+
+  it("cancels conditional autofill before opening the passkey button prompt", async () => {
+    const signals: (AbortSignal | undefined)[] = [];
+    stubConditional((options) => {
+      signals.push(options?.signal);
+      if (options?.mediation === "conditional") return new Promise(() => undefined);
+      return Promise.resolve(new FakeCredential());
+    });
+    const calls = api();
+    const w = flow(calls);
+    await flushPromises();
+    expect(signals).toHaveLength(1);
+    expect(signals[0]?.aborted).toBe(false);
+    await click(w, "passkey-sign-in");
+    expect(signals[0]?.aborted).toBe(true);
+    expect(signals).toHaveLength(2);
+    expect(signals[1]).toBeUndefined();
+    expect(w.emitted("done")).toEqual([["ada"]]);
+  });
+
+  it("cancels conditional autofill on unmount", async () => {
+    let signal: AbortSignal | undefined;
+    stubConditional((options) => {
+      signal = options?.signal;
+      return new Promise(() => undefined);
+    });
+    const w = flow(api());
+    await flushPromises();
+    expect(signal?.aborted).toBe(false);
+    w.unmount();
+    expect(signal?.aborted).toBe(true);
+  });
+
+  it("does not start conditional autofill when an extra field is needed for passkeys", async () => {
+    stubConditional(() => Promise.resolve(new FakeCredential()));
+    const calls = api();
+    const w = flow(calls, { fields: [{ name: "workspace", label: "Workspace", neededForPasskey: true }] });
+    await flushPromises();
+    expect(input(w, "username").attributes("autocomplete")).toBe("username");
+    expect(calls.passkey?.options).not.toHaveBeenCalled();
+  });
+
+  it("shows an alert if the server rejects a passkey picked from autofill", async () => {
+    stubConditional(() => Promise.resolve(new FakeCredential()));
+    const calls = api({
+      passkey: {
+        options: vi.fn(() => Promise.resolve(OPTIONS)),
+        signIn: vi.fn(() => Promise.reject(new Error("Unknown passkey."))),
+      },
+    });
+    const w = flow(calls);
+    await flushPromises();
+    expect(w.get('[role="alert"]').text()).toBe("Unknown passkey.");
+  });
+});
+
 describe("UiSignInFlow field labels", () => {
   async function labels(text: Partial<ShellText>): Promise<{ first: string; second: string; config: ShellConfig }> {
     const config: ShellConfig = { text };

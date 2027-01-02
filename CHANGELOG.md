@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiSignInFlow`: passkey autofill in the account name field (`autocomplete="username webauthn"` with WebAuthn
+  conditional mediation), cancelled cleanly when the user submits a password, clicks the passkey button, or leaves the
+  step. The passkey button stays as before.
 - `UiChart` and the chart core: `stacked-bar` and `stacked-area` kinds, `spec.unfinished` (today, shaded and named) and
   `spec.x.every: "day"` (a day without a row is "no data"); `labels.noData` and `labels.unfinished`.
 - Pinned pages wired in one call: `usePinnedPages({ pins, nav, lists, can })` gives `UiAppShell` its new `pinned` prop
@@ -21,6 +24,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Changed
 
+- Shared account forms (`UiSignInFlow`, `UiChangePasswordForm`, `UiNewPasswordField`, `UiTotpSetup`, `UiStepUpDialog`)
+  now use fixed `id` and `name` attributes alongside their `autocomplete` tokens instead of generated `ui-field-*` ids.
 - Charts no longer bridge or hide a blank value: a line breaks there, the table says "no data", a category without
   values keeps its place, and a bar chart marks the empty column.
 - Removing a saved view (in the views menu or in "Manage views") removes its pin too; Undo brings both back, the pin

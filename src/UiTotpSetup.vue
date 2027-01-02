@@ -46,7 +46,7 @@ const onFormSubmit = (event: Event) => {
       <code>{{ secret }}</code>
       <UiCopyButton :value="secret" :label="text.totpSecret" />
     </div>
-    <UiTextField v-model="code" kind="code" name="otp" maxlength="6" :label="text.totpCode" :error="error" />
+    <UiTextField id="totp-code" v-model="code" kind="code" name="otp" maxlength="6" :label="text.totpCode" :error="error" />
     <button v-if="bare !== true" type="submit" class="ui-btn" :disabled="!valid || busy === true">{{ text.totpConfirm }}</button>
     <input v-if="bare !== true" type="hidden" :name="SUBMIT_MARKER" :value="id" />
   </component>
