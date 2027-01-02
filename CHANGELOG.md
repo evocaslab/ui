@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.90.0] - 2027-01-02
+
 ### Fixed
 
 - `UiListDetail`: opening the item that is already open (Enter on the row the pane follows) now moves focus to its
