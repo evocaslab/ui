@@ -2,7 +2,8 @@
 // and the states of one widget. Its weight is a line of tests/entryBudgets.json (tests/entryPoints.test.ts).
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, ref, shallowRef, type Component } from "vue";
+import { createSSRApp, defineComponent, h, ref, shallowRef, type Component } from "vue";
+import { renderToString } from "vue/server-renderer";
 import { createMemoryHistory, createRouter, type Router } from "vue-router";
 
 import { applyListQuery, defineList, UiListWidget, useClientList, useListWidget, type List, type ListDefinition, type ListWidget, type ListWidgetQuery, type UseListWidgetOptions } from "../src";
@@ -183,7 +184,7 @@ describe("states of one widget", () => {
     const nobody = { query: { q: "nobody" } };
     const empty = show(nobody).wrapper;
     expect(empty.get(".ui-list__state").text()).toBe("Nothing here right now.");
-    expect(empty.get(".ui-list-widget__all").text()).toContain("View all 0");
+    expect(empty.get(".ui-list-widget__all").text()).toBe("View all");
     expect(show(nobody, { emptyText: "All done." }).wrapper.get(".ui-list__state").text()).toBe("All done.");
     const count = show({ ...nobody, top: 0 }).wrapper;
     expect(count.find(".ui-list__state").exists()).toBe(false);
@@ -268,6 +269,138 @@ describe("states of one widget", () => {
     await api.answer(items.slice(5, 7), 2);
     expect(wrapper.findAll("li")).toHaveLength(2);
   });
+});
+
+describe("whose rows they are after a change of the query", () => {
+  /** A widget with the rows of "open" on screen, and a way to choose another status. */
+  async function opened(options: Options = {}) {
+    const api = server();
+    const status = ref("open");
+    const shown = show({ source: api.source, query: () => ({ filters: { status: [status.value] } }), ...options });
+    await api.answer(items.slice(0, 5), 10);
+    const choose = async (next: string): Promise<void> => {
+      status.value = next;
+      await flushPromises();
+    };
+    return { ...shown, api, choose, count: () => shown.wrapper.findAll("li").length };
+  }
+
+  it("waits for a data layer that asks later (a debounce)", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const { wrapper, api, choose, count } = await opened();
+    await choose("done");
+    vi.advanceTimersByTime(400);
+    await flushPromises();
+    expect(count()).toBe(0);
+    expect(wrapper.find("[data-widget-total]").exists()).toBe(false);
+    api.ask();
+    await flushPromises();
+    await api.answer(items.slice(0, 5), 20);
+    expect(count()).toBe(5);
+    expect(wrapper.get("[data-widget-total]").text()).toContain("20");
+  });
+
+  it("does not take the end of the older request for an answer", async () => {
+    const { api, choose, count } = await opened();
+    api.ask();
+    await flushPromises();
+    await choose("done");
+    api.source.loading.value = false; // cancelled; the new request is still to come
+    await flushPromises();
+    expect(count()).toBe(0);
+    api.ask();
+    await flushPromises();
+    await api.answer(items.slice(5, 7));
+    expect(count()).toBe(2);
+  });
+
+  it("does not wait for ever when a cache answers with the very same rows", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const { choose, count } = await opened();
+    await choose("done");
+    vi.advanceTimersByTime(1000);
+    await flushPromises();
+    expect(count()).toBe(5);
+  });
+
+  it("shows the rows again at once when the query goes back before anything was asked", async () => {
+    const { choose, count } = await opened();
+    await choose("done");
+    expect(count()).toBe(0);
+    await choose("open");
+    expect(count()).toBe(5);
+  });
+
+  it("shows cached rows while the data layer loads them again, without a time it does not know", async () => {
+    const { wrapper, api, choose, count } = await opened();
+    api.source.rows.value = [];
+    api.ask();
+    await choose("done");
+    expect(count()).toBe(0);
+    api.source.rows.value = items.slice(5, 7);
+    await flushPromises();
+    expect(count()).toBe(2);
+    expect(wrapper.find(".ui-list-widget__updated").exists()).toBe(false);
+  });
+
+  it("leaves a failed refresh behind with the query it was for", async () => {
+    const { wrapper, list, api, choose, count } = await opened({ refresh: () => Promise.reject(new Error("raw")) });
+    await list.refresh();
+    await flushPromises();
+    expect(wrapper.get(".ui-list-widget__notice").text()).not.toBe("");
+    await choose("done");
+    await api.answer(items.slice(5, 7));
+    expect(count()).toBe(2);
+    expect(wrapper.get(".ui-list-widget__notice").text()).toBe("");
+  });
+
+  it("ignores the failure of a refresh that started before the change, and can refresh again", async () => {
+    const pending: ((reason: Error) => void)[] = [];
+    const { wrapper, list, api, choose, count } = await opened({ refresh: () => new Promise((_, reject) => void pending.push(reject)) });
+    const old = list.refresh();
+    await choose("done");
+    await api.answer(items.slice(5, 7));
+    void list.refresh();
+    expect(pending).toHaveLength(2);
+    pending[0]?.(new Error("late"));
+    await old;
+    await flushPromises();
+    expect(count()).toBe(2);
+    expect(wrapper.get(".ui-list-widget__notice [role=status]").text()).toBe("");
+  });
+});
+
+describe("the link and the route it is given", () => {
+  it("drops the list's own parameters of `to` and keeps the others", () => {
+    const to = "/items?tab=mine&q=old&sort=-owner&f.status=done&f.status_not=open&page=4&group=owner&sv=Mine&ov=Mine";
+    const href = (query: ListWidgetQuery): string | undefined => show({ query }, { to }).wrapper.get(".ui-list-widget__all").attributes("href");
+    expect(href({ filters: { status: ["open"] } })).toBe("/items?tab=mine&f.status=open");
+    expect(href({})).toBe("/items?tab=mine&sort=title");
+  });
+
+  it("drops only the keys with this list's prefix", () => {
+    const { wrapper } = show({ query: { q: "a" } }, { to: "/items?q=page&w.q=old&w.page=2" }, { ...definition, urlPrefix: "w." });
+    expect(wrapper.get(".ui-list-widget__all").attributes("href")).toBe("/items?q=page&w.q=a");
+  });
+});
+
+it("renders on a server, where there is no document", async () => {
+  const Page = defineComponent({
+    setup() {
+      const { source } = server();
+      source.loading.value = false;
+      source.rows.value = items.slice(0, 2);
+      const list = useListWidget(definition, { source: { ...source, updatedAt: ref(Date.UTC(2027, 0, 1)) } });
+      return () => h(UiListWidget, { title: "Waiting", list, to: "/items" });
+    },
+  });
+  const app = createSSRApp(Page).use(router);
+  vi.stubGlobal("document", undefined);
+  try {
+    expect(await renderToString(app)).toContain("Updated");
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 describe("accessibility and the box without a list", () => {
