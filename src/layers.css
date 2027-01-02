@@ -12,3 +12,24 @@
 }
 @layer app-base;
 @layer vuetify-components, vuetify-overrides, vuetify-utilities, vuetify-final;
+
+/*
+ * A layer only loses where the part declares something. What a part's own rule leaves unset is held at the browser's
+ * default here: unlayered, so it beats `app-base`, with no specificity and first in the order, so every rule of the
+ * library and of the app outside a layer beats it. Elements that carry a Vuetify class keep Vuetify's look.
+ */
+:where(button, input, select, textarea, summary, a):where([class*="ui-"]):where(:not([class^="v-"], [class*=" v-"])),
+:where([class*="ui-"]) :where(input:not([class]), summary:not([class])),
+:where([class*="ui-"]) > :where(button:not([class]), a:not([class])) {
+  box-shadow: revert;
+  min-height: revert;
+  text-shadow: revert;
+  text-transform: revert;
+  letter-spacing: revert;
+}
+
+:where(a[class*="ui-"]:not([class^="v-"], [class*=" v-"])) {
+  border: revert;
+  border-radius: revert;
+  font: revert;
+}

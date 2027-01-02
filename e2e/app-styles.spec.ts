@@ -12,8 +12,8 @@ const LAYERS = readFileSync(resolve(process.cwd(), "src/layers.css"), "utf8");
 const ORIGIN = "http://app-styles.test";
 const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
 
-// One worker builds the page once for both tests.
-test.describe.configure({ mode: "serial" });
+// One worker builds the page once for both tests; one failing does not skip the other.
+test.describe.configure({ mode: "default" });
 let built = "";
 test.beforeAll(async () => {
   built = mkdtempSync(join(tmpdir(), "ui-app-styles-"));
@@ -33,7 +33,8 @@ test.afterAll(() => {
 });
 const DECLARATIONS = `
   background: rgb(255, 140, 0); color: rgb(0, 0, 0); border: 4px dashed rgb(255, 0, 0); border-radius: 0; padding: 14px 22px;
-  min-height: 70px; font: 22px/2 serif; box-shadow: 0 0 8px rgb(255, 0, 0);`;
+  min-height: 70px; font: 22px/2 serif; box-shadow: 0 0 8px rgb(255, 0, 0); text-shadow: 1px 1px rgb(255, 0, 0);
+  text-transform: uppercase; letter-spacing: 3px;`;
 const HOSTILE = `button:not(.v-btn), input, select, textarea, summary, a { ${DECLARATIONS} }`;
 
 /** Puts a stylesheet first in the head, where an app imports `layers.css` and its own base styles. */
@@ -50,7 +51,9 @@ const looks = (page: Page): Promise<string[]> =>
     [...document.querySelectorAll<HTMLElement>("[data-parts] :is(button, input, select, textarea, summary, a)")].map((control) => {
       const style = getComputedStyle(control);
       const box = control.getBoundingClientRect();
-      const names = ["background-color", "color", "border-top", "border-bottom", "border-radius", "padding", "min-height", "font", "box-shadow"];
+      const names = [
+        "background-color", "color", "border-top", "border-bottom", "border-radius", "padding", "min-height", "font", "box-shadow", "text-shadow", "text-transform", "letter-spacing",
+      ];
       const name = `${control.tagName.toLowerCase()}.${control.className} "${(control.getAttribute("aria-label") ?? control.textContent ?? "").trim().slice(0, 30)}"`;
       return `${name} | ${names.map((property) => `${property}: ${style.getPropertyValue(property)}`).join("; ")}; size: ${String(Math.round(box.width))}x${String(Math.round(box.height))}`;
     }),
@@ -83,6 +86,8 @@ for (const vuetify of [true, false]) {
     await expect.poll(async () => ((await page.locator("[data-parts] table").count()) > 0 ? [] : errors.length > 0 ? errors : ["no table yet"])).toEqual([]);
     expect(errors).toEqual([]);
     await page.evaluate(() => document.fonts.ready);
+    // A colour is read where it stops, not on its way there.
+    await page.addStyleTag({ content: "*, *::before, *::after { transition: none !important; }" });
     const picture = () => page.screenshot({ fullPage: true, animations: "disabled" });
     const [before, drawn] = [await looks(page), await picture()];
 

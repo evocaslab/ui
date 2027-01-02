@@ -31,8 +31,12 @@ specificity, and the library's CSS is unlayered.
 Lowest first: Vuetify's reset and base (with `look.css`), **`app-base`**, Vuetify's components, overrides and utility
 classes, then everything unlayered (the library, the app's own classes).
 
-- `app-base` holds only what a part does not declare: a property the library's rule leaves unset (a `text-transform`,
-  say) is still taken from the element rule.
+- A layer only loses where a part declares something. `layers.css` holds the rest of the usual paint at the browser's
+  default on the library's controls (`box-shadow`, `min-height`, `text-shadow`, `text-transform`, `letter-spacing`, and
+  a link's border and font). A property neither declares (`margin`, `width`, `outline`) is still taken from the element
+  rule.
+- A plain `<input>` or `<button>` with no class of yours inside a part of the library (in a slot) is held the same way:
+  give it a class and style the class.
 - A Vuetify component (`v-btn`, `v-text-field`) also wins over `app-base`.
 - Vuetify 3 has no layers, so its CSS wins over `app-base` too.
 
