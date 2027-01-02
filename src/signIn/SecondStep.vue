@@ -8,6 +8,7 @@ import { useShellText } from "../shell/shellText";
 import UiAuthCard from "../UiAuthCard.vue";
 import UiSignInMethodSwitch from "../UiSignInMethodSwitch.vue";
 import UiTextField from "../UiTextField.vue";
+import { isValidOtpCode, normalizeOtpCode } from "./otp";
 import type { SignInApi, SignInDone } from "./types";
 import { useAsyncAction } from "./useAsyncAction";
 
@@ -26,6 +27,7 @@ const text = useShellText();
 const offered = computed(() => (["totp", "passkey", "recovery"] as const).filter((way) => props.factors.includes(way) && props.api.second?.[way] !== undefined));
 const method = ref<SignInFactor | undefined>(offered.value[0]);
 const code = ref("");
+const codeError = ref<string | undefined>(undefined);
 const { busy, error, cancelled, clear, run } = useAsyncAction(
   (caught) => props.errorText(caught),
   (caught) => {
@@ -35,15 +37,25 @@ const { busy, error, cancelled, clear, run } = useAsyncAction(
 const problem = computed(() => (method.value === "passkey" ? passkeyProblem(props.rpId, props.env) : null));
 const reason = computed(() => (problem.value === null ? "" : passkeyProblemText(problem.value, text, props.rpId)));
 const valid = computed(() => {
-  if (method.value === "totp") return /^\d{6}$/u.test(code.value.trim());
+  if (method.value === "totp") return isValidOtpCode(code.value);
   if (method.value === "recovery") return code.value.trim() !== "";
   return method.value === "passkey" && problem.value === null;
 });
 
+watch(code, () => {
+  codeError.value = undefined;
+});
 watch(method, () => {
   code.value = "";
+  codeError.value = undefined;
   clear();
 });
+
+function onInvalid(): void {
+  if (method.value !== "totp") return;
+  codeError.value = text.totpInvalid;
+  document.getElementById("sign-in-otp")?.focus();
+}
 
 function submit(): void {
   const second = props.api.second;
@@ -53,15 +65,16 @@ function submit(): void {
     return;
   }
   const check = method.value === "totp" ? second?.totp : second?.recovery;
-  if (check) void run(async () => emit("signedIn", await check(props.pending, code.value.trim())));
+  const value = method.value === "totp" ? normalizeOtpCode(code.value) : code.value.trim();
+  if (check) void run(async () => emit("signedIn", await check(props.pending, value)));
 }
 </script>
 
 <template>
   <!-- With no code to type, the card's own submit asks for the passkey. -->
-  <UiAuthCard :title="text.secondTitle" :submit-label="method === 'passkey' ? text.secondUsePasskey : text.secondSubmit" :busy="busy" :valid="valid" :error="error" @submit="submit">
+  <UiAuthCard :title="text.secondTitle" :submit-label="method === 'passkey' ? text.secondUsePasskey : text.secondSubmit" :busy="busy" :valid="valid" :error="error" @submit="submit" @invalid="onInvalid">
     <p class="ui-signin__note">{{ text.secondIntro }}</p>
-    <UiTextField v-if="method === 'totp'" id="sign-in-otp" key="totp" v-model="code" kind="code" name="otp" maxlength="6" :label="text.secondCode" />
+    <UiTextField v-if="method === 'totp'" id="sign-in-otp" key="totp" v-model="code" kind="code" name="otp" :label="text.secondCode" :error="codeError" />
     <UiTextField v-else-if="method === 'recovery'" id="sign-in-recovery-code" key="recovery" v-model="code" name="recovery-code" autocomplete="off" autocapitalize="none" spellcheck="false" :label="text.secondRecoveryCode" />
     <template v-else-if="method === 'passkey'">
       <p v-if="problem !== null" class="ui-passkey__reason" role="status" data-testid="passkey-unsupported">{{ reason }}</p>

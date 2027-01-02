@@ -28,7 +28,7 @@ const props = withDefaults(
   defineProps<{ title: string; icon?: string | undefined; submitLabel: string; busy?: boolean; valid?: boolean; error?: string | undefined; submitIcon?: string | undefined }>(),
   { icon: undefined, busy: false, valid: true, error: undefined, submitIcon: undefined },
 );
-const emit = defineEmits<{ submit: [] }>();
+const emit = defineEmits<{ submit: []; invalid: [] }>();
 const text = useShellText();
 const resolve = useUiIcons();
 const draw = (icon: string) => vuetifyIcon(resolve(icon));
@@ -42,7 +42,11 @@ async function submit(): Promise<void> {
   readFields(formEl.value?.$el);
   // `valid` is the parent's: it follows the values just read only after a render.
   await nextTick();
-  if (props.busy || !props.valid) return;
+  if (props.busy) return;
+  if (!props.valid) {
+    emit("invalid");
+    return;
+  }
   if (await focusFirstError(formEl.value)) emit("submit");
 }
 function onKeydown(event: KeyboardEvent): void {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, ref, useId, watch } from "vue";
 
 import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
@@ -84,6 +84,12 @@ const emit = defineEmits<{ confirm: []; cancel: [] }>();
 const shell = useShellText();
 const { icons, text } = useDialogConfig();
 const typed = ref("");
+const messageId = useId();
+const targetId = useId();
+const describedBy = computed(() => {
+  const ids = [props.message !== undefined ? messageId : "", props.target !== undefined ? targetId : ""].filter(Boolean);
+  return ids.length > 0 ? ids.join(" ") : undefined;
+});
 const resolve = useUiIcons();
 const draw = (icon: string) => vuetifyIcon(resolve(icon));
 const cautious = computed(() => props.destructive || props.warning);
@@ -161,6 +167,7 @@ function onKeydown(event: KeyboardEvent): void {
     :expandable="false"
     max-width="440"
     :persistent="busy"
+    :aria-describedby="describedBy"
     @update:model-value="(value: boolean) => value || answer(false)"
     @after-enter="focusAnswer"
   >
@@ -169,8 +176,8 @@ function onKeydown(event: KeyboardEvent): void {
       <form :aria-busy="busy" @submit.prevent="answer(true)" @keydown="onKeydown">
         <v-card-text>
           <div ref="body">
-          <p v-if="message !== undefined" class="ui-confirm__message">{{ message }}</p>
-          <p v-if="target !== undefined" class="ui-confirm__target">
+          <p v-if="message !== undefined" :id="messageId" class="ui-confirm__message">{{ message }}</p>
+          <p v-if="target !== undefined" :id="targetId" class="ui-confirm__target">
             <strong>{{ target }}</strong>
           </p>
           <v-text-field

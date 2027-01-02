@@ -416,12 +416,27 @@ describe("UiRecoveryCodes", () => {
     await copy?.trigger("click");
     await flushPromises();
     expect(write).toHaveBeenCalledWith("aaaa-1111\nbbbb-2222");
-    expect(wrapper.get("[role=status]").text()).toBe("Copied");
+    const status = wrapper.get("[role=status]");
+    expect(status.text()).toBe("Copied");
+    expect(status.classes()).not.toContain("ui-sr");
+    expect(status.classes()).not.toContain("ui-codes__status--error");
     await download?.trigger("click");
     expect(create).toHaveBeenCalledTimes(1);
     expect(click).toHaveBeenCalledTimes(1);
     expect(wrapper.emitted("downloaded")).toHaveLength(1);
     click.mockRestore();
+  });
+
+  it("shows copy failure visibly on screen and to a screen reader", async () => {
+    stubClipboard(() => Promise.reject(new Error("denied")));
+    Object.defineProperty(document, "execCommand", { value: () => false, configurable: true });
+    const wrapper = mount(UiRecoveryCodes, { codes });
+    await wrapper.findAll("button")[0]?.trigger("click");
+    await flushPromises();
+    const status = wrapper.get("[role=status]");
+    expect(status.text()).toContain("Could not copy");
+    expect(status.classes()).not.toContain("ui-sr");
+    expect(status.classes()).toContain("ui-codes__status--error");
   });
 
   it("writes the file as a title and one code per line", () => {

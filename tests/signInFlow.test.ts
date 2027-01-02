@@ -90,6 +90,23 @@ describe("UiSignInFlow", () => {
     expect(w.emitted("done")).toEqual([["ada"]]);
   });
 
+  it("signs in with a pasted code containing a space, and explains a wrong length while keeping focus", async () => {
+    const calls = api();
+    const w = flow(calls);
+    await password(w);
+    const otp = input(w, "otp");
+    expect(otp.attributes("maxlength")).toBeUndefined();
+    await otp.setValue("12345");
+    await submit(w);
+    expect(calls.second?.totp).not.toHaveBeenCalled();
+    expect(w.text()).toContain("Enter 6 digits.");
+    expect(document.activeElement).toBe(otp.element);
+    await otp.setValue("123 456");
+    await submit(w);
+    expect(calls.second?.totp).toHaveBeenCalledWith("p1", "123456");
+    expect(w.emitted("done")).toEqual([["ada"]]);
+  });
+
   it("offers the other ways as a radio group and takes a recovery code or a key", async () => {
     stubPasskeys();
     const calls = api();

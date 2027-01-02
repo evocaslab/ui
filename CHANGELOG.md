@@ -45,6 +45,17 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiTotpSetup`, `UiTotpEnrol`, `UiSignInFlow` (second step) and `UiStepUpDialog`: remove `maxlength="6"` and strip spaces
+  from one-time codes so a pasted `"123 456"` signs in and sets up as `"123456"`. Submitting a wrong-length code in
+  `UiTotpSetup` or `UiSignInFlow` now shows `totpInvalid` ("Enter 6 digits.") and keeps focus in the code field. New
+  shell text key `totpInvalid` (en). __Migration__: an app with its own full `ShellText` adds `totpInvalid`.
+- `UiRecoveryCodes`: the "Copied" / "Could not copy" status is now shown on the screen as well as to screen readers
+  (`.ui-codes__status`, with `.ui-codes__status--error` on failure).
+- `UiContextMenu`: a tooltip is used as `aria-label` only when it contains the visible label (WCAG 2.5.3); otherwise the
+  visible text stays the accessible name and the tooltip stays in `title`.
+- `UiRowActions`: links to another origin keep `"(opens in a new tab)"` inside their computed accessible name (both
+  inline and in the menu) instead of dropping it behind `aria-label`.
+- `UiConfirmDialog`: sets `aria-describedby` pointing to the `message` and `target` elements when they are shown.
 - `UiListWidget` names a yes/no filter without a stray colon after it.
 - `@evocaslab/ui/layers.css`: the order of the cascade layers, with `app-base` for an app's own element rules, so they
   no longer repaint the library's buttons and fields. A property outside the usual paint that a part does not declare
@@ -59,6 +70,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Changed
 
+- Accessible names updated for WCAG 2.5.3 and screen-reader parity: `UiContextMenu` no longer replaces a control's visible
+  label with an unrelated tooltip; `UiRowActions` external links now include `"(opens in a new tab)"` in `aria-label`
+  (e.g. `"Docs for Alex (opens in a new tab)"`); `UiConfirmDialog` now carries `aria-describedby` referencing its
+  `message` and `target`.
 - `@evocaslab/ui/lint` is stricter. `no-app-wide-style` also reports element rules such as `button:not(.v-btn)`,
   `input[type="checkbox"]` or `nav a`, passes a rule inside any cascade layer, and `--fix` moves an element rule into
   `@layer app-base`. `no-kit-override` reports every rule on a `.ui-*` class that sets more than variables, not only

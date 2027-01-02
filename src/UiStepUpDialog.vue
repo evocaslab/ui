@@ -7,6 +7,7 @@ import { useDialogConfig } from "./dialogs/dialogText";
 import { passkeyProblem, passkeyProblemText } from "./credentials/credentials";
 import type { PasskeyEnvironment, PasskeyProblem, StepUpMethod } from "./credentials/credentials";
 import { useShellText } from "./shell/shellText";
+import { isValidOtpCode, normalizeOtpCode } from "./signIn/otp";
 import UiFormDialog from "./UiFormDialog.vue";
 import UiPasswordField from "./UiPasswordField.vue";
 import UiTextField from "./UiTextField.vue";
@@ -54,7 +55,7 @@ watch([() => props.methods, found], () => {
 const label = (m: StepUpMethod): string => (m === "password" ? text.credMethodPassword : m === "totp" ? text.credMethodTotp : text.credMethodPasskey);
 const valid = computed(() => {
   if (method.value === "password") return secret.value !== "";
-  if (method.value === "totp") return /^\d{6}$/u.test(secret.value.trim());
+  if (method.value === "totp") return isValidOtpCode(secret.value);
   return found.value === null;
 });
 
@@ -70,7 +71,7 @@ function submit(): void {
   const value = secret.value;
   secret.value = "";
   if (method.value === "password") emit("password", value);
-  else if (method.value === "totp") emit("totp", value.trim());
+  else if (method.value === "totp") emit("totp", normalizeOtpCode(value));
   else emit("passkey");
 }
 </script>
@@ -86,7 +87,7 @@ function submit(): void {
       </label>
     </fieldset>
     <UiPasswordField v-if="method === 'password'" id="step-up-password" v-model="secret" name="current-password" :label="text.credMethodPassword" autocomplete="current-password" required data-first-focus data-testid="step-up-password" />
-    <UiTextField v-else-if="method === 'totp'" id="step-up-otp" v-model="secret" kind="code" name="otp" maxlength="6" :label="text.credMethodTotp" data-first-focus data-testid="step-up-totp" />
+    <UiTextField v-else-if="method === 'totp'" id="step-up-otp" v-model="secret" kind="code" name="otp" :label="text.credMethodTotp" data-first-focus data-testid="step-up-totp" />
     <p v-else class="ui-creds__note">{{ text.credStepPasskeyHint }}</p>
     <p v-if="methods.includes('passkey') && found !== null" :id="`${uid}-why`" class="ui-passkey__reason" role="status" data-testid="step-up-unsupported">{{ passkeyReason }}</p>
   </UiFormDialog>

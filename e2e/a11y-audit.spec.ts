@@ -189,6 +189,53 @@ test.describe("keyboard walk", () => {
         expected.filter((key) => !reached.has(key)),
         `${entry.slug}: controls Tab never reached`,
       ).toEqual([]);
+      // WCAG 2.5.3 (Label in Name): every visible control with an explicit aria-label/aria-labelledby keeps its visible text in its spoken name.
+      const mismatched = await page.evaluate(() => {
+        const normalize = (value: string): string => value.trim().replace(/\s+/g, " ").toLowerCase();
+        const visibleText = (node: Element): string => {
+          let out = "";
+          for (const child of node.childNodes) {
+            if (child.nodeType === Node.TEXT_NODE) out += child.textContent ?? "";
+            else if (child instanceof HTMLElement) {
+              if (child.getAttribute("aria-hidden") === "true") continue;
+              if (child.classList.contains("ui-sr") || child.classList.contains("v-btn__overlay") || child.classList.contains("v-btn__underlay")) continue;
+              const style = getComputedStyle(child);
+              if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") continue;
+              out += visibleText(child);
+            }
+          }
+          return out;
+        };
+        const spokenName = (node: HTMLElement): string | null => {
+          const labelledBy = node.getAttribute("aria-labelledby");
+          if (labelledBy !== null && labelledBy.trim() !== "") {
+            const parts = labelledBy
+              .trim()
+              .split(/\s+/)
+              .map((id) => document.getElementById(id)?.textContent ?? "")
+              .filter(Boolean);
+            if (parts.length > 0) return parts.join(" ");
+          }
+          const label = node.getAttribute("aria-label");
+          return label !== null && label.trim() !== "" ? label : null;
+        };
+        const scope = document.querySelector(".v-main");
+        if (!scope) return [];
+        const issues: string[] = [];
+        for (const node of scope.querySelectorAll<HTMLElement>(
+          "button, a[href], [role=button], [role=link], [role=menuitem], [role=tab], [role=checkbox], [role=radio], [role=switch]",
+        )) {
+          if (node.offsetParent === null || node.closest("[inert], [aria-hidden=true], [hidden], details:not([open])") !== null) continue;
+          const name = spokenName(node);
+          if (name === null) continue;
+          const seen = normalize(visibleText(node));
+          if (seen === "") continue;
+          const spoken = normalize(name);
+          if (!spoken.includes(seen)) issues.push(`${node.tagName.toLowerCase()} seen="${seen}" spoken="${spoken}"`);
+        }
+        return issues;
+      });
+      expect.soft(mismatched, `${entry.slug}: visible text must be part of the spoken name`).toEqual([]);
     });
   }
 });

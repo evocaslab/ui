@@ -31,6 +31,11 @@ const firstDanger = (): RowActionItem | undefined => props.items.find((item) => 
 function off(item: RowActionItem): boolean {
   return item.disabled === true;
 }
+/** WCAG 2.5.3: use the tooltip as the accessible name only when it contains the visible label. */
+function menuName(item: RowActionItem): string | undefined {
+  const tooltip = item.tooltip;
+  return tooltip !== undefined && tooltip.toLowerCase().includes(item.label.toLowerCase()) ? tooltip : undefined;
+}
 function close(restoreFocus: boolean): void {
   if (!open.value) return;
   open.value = false;
@@ -107,6 +112,8 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPress, true)
         class="ui-ctxmenu__item"
         :class="{ 'ui-ctxmenu__item--danger': item.destructive }"
         :href="item.href"
+        :aria-label="menuName(item)"
+        :title="item.tooltip"
         @click="close(false)"
       >
         {{ item.label }}
@@ -118,7 +125,8 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPress, true)
         class="ui-ctxmenu__item"
         :class="{ 'ui-ctxmenu__item--danger': item.destructive }"
         :aria-disabled="off(item) ? 'true' : undefined"
-        :aria-label="item.tooltip"
+        :aria-label="menuName(item)"
+        :title="item.tooltip"
         @click="pick(item)"
       >
         {{ item.label }}

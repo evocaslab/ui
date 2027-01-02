@@ -325,6 +325,7 @@ describe("UiRowActions", () => {
     const link = w.find("a");
     expect(link.attributes("target")).toBe("_blank");
     expect(link.attributes("rel")).toBe("noopener noreferrer");
+    expect(link.attributes("aria-label")).toBe("Docs for Alex (opens in a new tab)");
     expect(link.find(".ui-sr").text()).toBe("(opens in a new tab)");
     expect((await axe.run(w.element, axeOptions)).violations).toEqual([]);
     const busy = mountAttached(UiRowActions, { props: { actions, busy: true }, global });

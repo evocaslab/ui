@@ -15,9 +15,11 @@ const props = withDefaults(defineProps<{ codes: readonly string[]; title?: strin
 const emit = defineEmits<{ copied: []; downloaded: [] }>();
 const text = useShellText();
 const status = ref("");
+const copyFailed = ref(false);
 
 async function copy(): Promise<void> {
   const ok = await copyText(props.codes.join("\n"));
+  copyFailed.value = !ok;
   status.value = ok ? text.copied : text.copyFailed;
   if (ok) emit("copied");
 }
@@ -45,6 +47,6 @@ function download(): void {
       <button type="button" class="ui-btn" @click="copy">{{ text.copyCodes }}</button>
       <button type="button" class="ui-btn" @click="download">{{ text.downloadCodes }}</button>
     </div>
-    <p class="ui-sr" role="status">{{ status }}</p>
+    <p class="ui-codes__status" :class="{ 'ui-codes__status--error': copyFailed }" role="status">{{ status }}</p>
   </div>
 </template>

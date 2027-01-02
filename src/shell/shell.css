@@ -237,6 +237,8 @@
 .ui-codes__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.5rem 1rem; margin: 0; padding: 0.75rem; border: 1px solid currentColor; border-radius: 6px; list-style: none; }
 .ui-codes__code { font-family: ui-monospace, monospace; font-size: 1rem; overflow-wrap: anywhere; user-select: all; }
 .ui-codes__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ui-codes__status { margin: 0; font-size: 0.875rem; min-height: 1.25rem; }
+.ui-codes__status--error { color: var(--ui-error, var(--ui-danger, light-dark(#b3261e, #ffb4ab))); font-weight: 600; }
 
 .ui-refresh { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; }
 .ui-refresh .ui-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }

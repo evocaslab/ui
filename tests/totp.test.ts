@@ -64,6 +64,24 @@ describe("UiTotpSetup", () => {
     expect(w.emitted("submit")).toBeUndefined();
     expect(w.text()).toContain("Wrong code.");
   });
+
+  it("accepts a pasted code with spaces and explains a wrong length while keeping focus in the field", async () => {
+    const w = mountAttached(UiTotpSetup, { props: { qrSvg: QR, secret: "S" }, global });
+    const field = w.get<HTMLInputElement>("input[name=otp]");
+    expect(field.attributes("maxlength")).toBeUndefined();
+    await field.setValue("12345");
+    await w.find("form").trigger("submit");
+    await nextTick();
+    expect(w.emitted("submit")).toBeUndefined();
+    expect(w.text()).toContain("Enter 6 digits.");
+    expect(document.activeElement).toBe(field.element);
+    await field.setValue("123 456");
+    expect(w.text()).not.toContain("Enter 6 digits.");
+    expect(w.find("button[type=submit]").attributes("disabled")).toBeUndefined();
+    await w.find("form").trigger("submit");
+    expect(w.emitted("submit")).toHaveLength(1);
+    expect(w.emitted("update:code")?.at(-1)).toEqual(["123 456"]);
+  });
 });
 
 describe("UiServerOlderNotice", () => {

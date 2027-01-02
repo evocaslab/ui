@@ -4,6 +4,7 @@ import { onMounted, ref, shallowRef } from "vue";
 import "./shell/shell.css";
 import "./signIn/signIn.css";
 import { useShellText } from "./shell/shellText";
+import { normalizeOtpCode } from "./signIn/otp";
 import type { TotpStart } from "./signIn/types";
 import { useAsyncAction } from "./signIn/useAsyncAction";
 import UiTotpSetup from "./UiTotpSetup.vue";
@@ -37,7 +38,7 @@ function begin(): void {
 
 function submit(): void {
   void run(async () => {
-    await props.confirm(code.value.trim());
+    await props.confirm(normalizeOtpCode(code.value));
     emit("enrolled");
   });
 }

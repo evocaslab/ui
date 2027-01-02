@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import "./shell/shell.css";
-import { computed, nextTick, useId, useTemplateRef } from "vue";
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
 
 import { useShellText } from "./shell/shellText";
 import { SUBMIT_MARKER, readFields, useNativeSubmit } from "./signIn/autoSubmit";
+import { isValidOtpCode } from "./signIn/otp";
 import UiCopyButton from "./UiCopyButton.vue";
 import UiTextField from "./UiTextField.vue";
 
@@ -22,14 +23,25 @@ const code = defineModel<string>("code", { default: "" });
 const emit = defineEmits<{ submit: [] }>();
 const text = useShellText();
 const qrSrc = computed(() => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(props.qrSvg)}`);
-const valid = computed(() => /^\d{6}$/u.test(code.value.trim()));
+const valid = computed(() => isValidOtpCode(code.value));
+const localError = ref<string | undefined>(undefined);
+watch(code, () => {
+  localError.value = undefined;
+});
 const root = useTemplateRef<HTMLElement>("root");
 const id = useId();
 // As on `UiAuthCard`: read what the field shows, then check it.
 async function send(): Promise<void> {
   readFields(root.value);
   await nextTick();
-  if (valid.value && props.busy !== true) emit("submit");
+  if (props.busy === true) return;
+  if (!valid.value) {
+    localError.value = text.totpInvalid;
+    root.value?.querySelector<HTMLInputElement>('input[name="otp"]')?.focus();
+    return;
+  }
+  localError.value = undefined;
+  emit("submit");
 }
 const { method } = useNativeSubmit(id, () => void send());
 const onFormSubmit = (event: Event) => {
@@ -47,7 +59,7 @@ const onFormSubmit = (event: Event) => {
       <code>{{ secret }}</code>
       <UiCopyButton :value="secret" :label="text.totpSecret" />
     </div>
-    <UiTextField :id="codeId ?? `totp-code-${id}`" v-model="code" kind="code" name="otp" maxlength="6" :label="text.totpCode" :error="error" />
+    <UiTextField :id="codeId ?? `totp-code-${id}`" v-model="code" kind="code" name="otp" :label="text.totpCode" :error="error ?? localError" />
     <button v-if="bare !== true" type="submit" class="ui-btn" :disabled="!valid || busy === true">{{ text.totpConfirm }}</button>
     <input v-if="bare !== true" type="hidden" :name="SUBMIT_MARKER" :value="id" />
   </component>

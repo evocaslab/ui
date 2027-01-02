@@ -367,6 +367,10 @@ describe("confirm", () => {
     await flushPromises();
     expect(document.body.textContent).toContain("Delete report?");
     expect(document.body.textContent).toContain("Report 12");
+    const dialog = document.querySelector<HTMLElement>("[role=dialog]");
+    const describedBy = (dialog?.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean);
+    expect(describedBy).toHaveLength(2);
+    expect(describedBy.map((id) => document.getElementById(id)?.textContent?.trim())).toEqual(["This cannot be undone.", "Report 12"]);
     expect(button("confirm-ok")?.getAttribute("aria-label")).toBe("Delete Report 12");
     button("confirm-ok")?.click();
     expect(await yes).toBe(true);

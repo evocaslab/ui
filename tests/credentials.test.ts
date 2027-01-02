@@ -270,7 +270,8 @@ describe("UiStepUpDialog", () => {
     const submit = () => body().querySelector<HTMLButtonElement>("[data-testid=form-submit]")!;
     expect(submit().disabled).toBe(true);
     const code = body().querySelector<HTMLInputElement>("input[name=otp]")!;
-    code.value = "123456";
+    expect(code.hasAttribute("maxlength")).toBe(false);
+    code.value = "123 456";
     code.dispatchEvent(new Event("input"));
     await nextTick();
     expect(submit().disabled).toBe(false);

@@ -249,6 +249,24 @@ describe("UiContextActions: the menu", () => {
     expect(css).toMatch(/\.ui-ctxmenu__item \{[^}]*min-block-size: 44px;/u);
     expect(css).toMatch(/@media \(forced-colors: active\)[\s\S]*SelectedItem/u);
   });
+
+  it("uses a tooltip as aria-label only when it contains the visible label (WCAG 2.5.3)", async () => {
+    const { root } = setup({
+      items: [
+        { key: "open", label: "Open", tooltip: "Cannot run right now", run: vi.fn() },
+        { key: "edit", label: "Edit", tooltip: "Edit report 12", run: vi.fn() },
+      ],
+    });
+    root.focus();
+    key(root, "ContextMenu");
+    await nextTick();
+    await nextTick();
+    const [open, edit] = [...document.querySelectorAll<HTMLElement>("[role=menuitem]")];
+    expect(open?.getAttribute("aria-label")).toBeNull();
+    expect(open?.getAttribute("title")).toBe("Cannot run right now");
+    expect(edit?.getAttribute("aria-label")).toBe("Edit report 12");
+    expect(edit?.getAttribute("title")).toBe("Edit report 12");
+  });
 });
 
 describe("UiClusterBadge", () => {

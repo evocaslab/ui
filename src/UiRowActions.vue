@@ -58,6 +58,11 @@ function name(action: RowActionItem): string {
   const tooltip = action.tooltip;
   return tooltip !== undefined && tooltip.toLowerCase().includes(action.label.toLowerCase()) ? tooltip : action.label;
 }
+function linkLabel(action: RowActionItem, menuMode: boolean): string | undefined {
+  const base = name(action);
+  if (menuMode && base === action.label) return undefined;
+  return action.href !== undefined && newTab(action.href) ? `${base} ${text.opensInNewTab}` : base;
+}
 function off(action: RowActionItem): boolean {
   return action.disabled === true || props.busy === true;
 }
@@ -91,7 +96,7 @@ function escape(event: KeyboardEvent): void {
           :href="action.href"
           :target="newTab(action.href) ? '_blank' : undefined"
           :rel="newTab(action.href) ? 'noopener noreferrer' : undefined"
-          :aria-label="name(action) === action.label ? undefined : name(action)"
+          :aria-label="linkLabel(action, true)"
           :title="action.tooltip"
           @click="close"
         >
@@ -121,7 +126,7 @@ function escape(event: KeyboardEvent): void {
         :href="action.href"
         :target="newTab(action.href) ? '_blank' : undefined"
         :rel="newTab(action.href) ? 'noopener noreferrer' : undefined"
-        :aria-label="name(action)"
+        :aria-label="linkLabel(action, false)"
         :title="action.tooltip ?? action.label"
       >
         <svg v-if="action.icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path :d="resolve(action.icon)" fill="currentColor" /></svg>

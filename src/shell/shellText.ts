@@ -252,6 +252,7 @@ export interface ShellText {
   totpQrAlt: string;
   totpSecret: string;
   totpCode: string;
+  totpInvalid: string;
   totpConfirm: string;
   totpReplaceTitle: string;
   totpReplaceIntro: string;
@@ -736,6 +737,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   totpQrAlt: "QR code for your authenticator app",
   totpSecret: "Secret",
   totpCode: "6-digit code",
+  totpInvalid: "Enter 6 digits.",
   totpConfirm: "Confirm",
   totpReplaceTitle: "Replace authenticator app",
   totpReplaceIntro: "Your current authenticator app keeps working until you confirm a code from the new one.",
