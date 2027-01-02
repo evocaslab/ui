@@ -36,6 +36,7 @@ const checked = useFieldRules<string[]>(model, () => props.rules, {
     model.value = [];
   },
   validateOn: () => props.validateOn,
+  register: props.rules !== undefined,
 });
 defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
 const locked = computed(() => state.disabled.value || state.readonly.value);

@@ -100,6 +100,7 @@ const checked = useFieldRules<string>(model, () => props.rules, {
     model.value = "";
   },
   validateOn: () => props.validateOn,
+  register: props.rules !== undefined,
 });
 defineExpose({
   validate: (): Promise<string[]> => (typedBad.value ? Promise.resolve([text.emojiInvalid]) : checked.validate()),
