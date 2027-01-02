@@ -120,6 +120,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/UiZoomBox", ("zoom-box",)),
     (r"^src/(UiSplit|UiListDetail|layouts/)", ("full-pages", "full-pages-keys")),
     (r"^src/(UiBrand|shell/shell\.css$)|^demo/examples/BrandExample", ("brand",)),
+    (r"^src/(UiCommandPalette|shell/shell\.css$)", ("palette-phone",)),
     (r"^src/(UiContext|contextActions)", ("context-actions",)),
     (r"^src/(UiAppearance|UiThemePanel|UiContext|contextActions|theme/appearance)", ("appearance",)),
     (r"^src/(UiCollapsible|collapsible)", ("collapsible-align",)),
