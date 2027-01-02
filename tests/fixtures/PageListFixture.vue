@@ -32,6 +32,7 @@ defineExpose({ list });
     <template v-if="has('header')" #header><h2 class="my-header">Own header</h2></template>
     <template v-if="has('cell')" #cell="{ row }"><span class="my-cell">{{ row.name.toUpperCase() }}</span></template>
     <template v-if="has('cell-name')" #cell-name="{ row }"><span class="my-col-cell">[{{ row.name }}]</span></template>
+    <template v-if="has('row')" #row="{ row }"><span class="my-row">{{ row.name }}</span></template>
     <template v-if="has('row-actions')" #row-actions="{ row }"><button type="button" class="my-action">Archive {{ row.name }}</button></template>
     <template v-if="has('actions')" #actions><button type="button" class="my-page-action">Export</button></template>
     <template v-if="has('empty')" #empty><p class="my-empty">No reports yet</p></template>

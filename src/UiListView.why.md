@@ -7,10 +7,10 @@ why: >-
   actions and keyboard shortcuts that every list page would otherwise rebuild.
 requirements:
   - id: R1
-    text: The same list renders as a table, cards or a board with lanes
+    text: The same list renders as a table, rows, cards or a board with lanes
     test: tests/listViews.test.ts
   - id: R2
-    text: In a narrow box (a phone, a narrow pane) a table list shows as cards unless phoneCards is false
+    text: In a narrow box (a phone, a narrow pane) a table list shows as hairline rows, or as the app's own cards, unless phoneCards is false
     test: tests/listOwnWidth.test.ts
   - id: R3
     text: The list shortcuts search, move between rows, open, select and close in layers, and never fire while typing
