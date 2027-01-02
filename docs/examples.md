@@ -52,6 +52,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [DiscardDialog, useUnsavedGuard](#discarddialog-useunsavedguard) | Ask before a dialog form with unsaved edits is closed; also guards tab close and route changes. | `DiscardDialog`, `useUnsavedGuard` |
 | [useFormDraft, clearFormDrafts](#useformdraft-clearformdrafts) | Keep a form's draft in sessionStorage so a reload does not lose typed work; read back as untrusted data (bad JSON or shape is ignored), cleared when the form closes and on sign-out. | `useFormDraft` |
 | [useFormGuard, unsavedLeaveKey](#useformguard-unsavedleavekey) | The same guard for a form that is a page: leaving the page or the tab asks first, the typed values are kept as a draft, and any router plugs in. | `useFormGuard`, `unsavedLeaveKey` |
+| [UiTemplateField](#uitemplatefield) | A template a person writes over the app's data: placeholders put in by click or keyboard, a live preview and mistakes in words. The language is a small part of Jinja, in @evocaslab/ui/template. | `UiTemplateField`, `TEMPLATE_FIELD_TEXT`, `TEMPLATE_FIELD_TEXT_UK` |
 | [UiShownOnceLink](#uishownoncelink) | A link or code the server gives only once: a read-only field, a copy button and the note that says what it opens and until when. | `UiShownOnceLink` |
 | [UiCredentialList](#uicredentiallist) | A credential-management kit: a passkey list with rename and remove (it refuses to remove the last way in and says why), Add and Sign-in buttons that explain when passkeys cannot work, a step-up dialog (password, authenticator code or passkey) and a notice that lists why a sign-in method is not ready. Presentational: the app does every API call; createPasskey and getPasskey run the browser ceremony from the server's JSON options. | `UiCredentialList`, `UiPasskeyEnrolButton`, `UiPasskeySignInButton`, `UiPasskeyReason`, `UiStepUpDialog`, `UiReadinessNotice` |
 | [UiSecondFactorBanner, UiSignInMethodSwitch](#uisecondfactorbanner-uisigninmethodswitch) | The parts of a required second factor: a banner for the grace period (the day it ends and an Add button) or for a limited session after it, and the switch that picks the second factor at sign-in (security key, authenticator app or recovery code). The app renders the chosen method's form. | `UiSecondFactorBanner`, `UiSignInMethodSwitch` |
@@ -96,7 +97,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [List performance: 10 000 rows](#list-performance-10-000-rows) | A sticky table over 10 000 rows from a local in-memory source, with a search, a status filter and two quick filters: only the rows in view render (virtual rows), so it scrolls smoothly and a filter change re-renders fast. The page shows a pattern, not an export: just q-perf measures it (e2e/list-perf.perf.ts). |  |
 | [Groups, inline edit and bulk results](#groups-inline-edit-and-bulk-results) | definition.groupBy offers "Group by" in the View menu (kept in the URL as group=): the table gets a header row per group, the cards a heading, each with the row count and groupSummary, and folds. A column with edit (text, enum or boolean) gets an edit button per cell; the page saves through edit.save. A bulk action may return a BulkResult: done, failed rows with their reasons, and Undo when it has undo. |  |
 | [UiListDashboard, UiListState](#uilistdashboard-uiliststate) | UiListDashboard is deprecated: use UiDashboard, it stays until the next major version. It is a grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message. | `UiListDashboard`, `UiListState` |
-| [UiListWidget, useListWidget](#uilistwidget-uselistwidget) | The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not. | `UiListWidget`, `useListWidget` |
+| [UiListWidget, useListWidget](#uilistwidget-uselistwidget) | The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not. A UiStatCard takes the same list (top: 0 asks only for the count): its figure is the total, and with to the card links to the page. | `UiListWidget`, `useListWidget` |
 | [defineRecord, serverList, UiRecordFacts](#definerecord-serverlist-uirecordfacts) | Describe a thing once with defineRecord: each field has its label, kind (date, count, tags), options, tone, sort, filter and edit. The result is a list definition, so useList, useClientList and useListWidget take it, and UiRecordFacts draws the same fields on the detail page, edited in place as in the list. serverList is the list over a server: your fetch gets the search, filters, date ranges as days, sort and limit with an offset (answer rows and total) or, with paging "cursor", a cursor (answer rows and next). An unknown field, filter or sort key does not compile. Lists made with defineList stay as they are. | `defineRecord`, `serverList`, `UiRecordFacts` |
 | [uiListConfigKey, useListText](#uilistconfigkey-uselisttext) | Every string of the list components, translatable once with a provided config over English defaults; Ukrainian and Russian sets ship opt-in. | `uiListConfigKey`, `useListText`, `DEFAULT_LIST_TEXT`, `LIST_TEXT_UK`, `LIST_TEXT_RU`, `fmt` |
 | [UiSelectionBar, UiAvatar](#uiselectionbar-uiavatar) | The header of a list with bulk selection (page checkbox, count, select all matching, bulk actions) and a round avatar of an image or initials. | `UiSelectionBar`, `UiAvatar` |
@@ -3730,6 +3731,85 @@ function leave(): void {
   <button type="button" @click="leave">Simulate a route change</button>
   <p>{{ left ? "Left the page." : "Still here." }}</p>
   <DiscardDialog :guard="guard" />
+</template>
+```
+
+## UiTemplateField
+
+A template a person writes over the app's data: placeholders put in by click or keyboard, a live preview and mistakes in words. The language is a small part of Jinja, in @evocaslab/ui/template.
+
+Exports: `UiTemplateField`, `TEMPLATE_FIELD_TEXT`, `TEMPLATE_FIELD_TEXT_UK`
+
+Keyboard:
+
+- Tab reaches the text area, then each mistake, the actions, the search, each placeholder and the preview.
+- Enter or Space on a placeholder puts it at the cursor and returns focus to the text area; Enter in the search puts in the first match.
+- Enter or Space on a mistake moves the cursor to its place.
+
+Accessibility:
+
+- The text area has a visible label; mistakes are a list of sentences it is described by, it is aria-invalid while there are any, and their count is announced politely.
+- The placeholders are a named group of buttons with a labelled search; "used" and "no value now" are words, not colours.
+- The preview is a named, focusable region; a result that is out of date says so in text.
+- Customize: props (label, fields, result, preview, hint, insertion, text, rows), v-model, the actions and after slots, CSS variables --ui-font-mono, --ui-field-radius, --ui-control-radius.
+
+`demo/examples/TemplateFieldExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+import { UiTemplateField, TEMPLATE_FIELD_TEXT, TEMPLATE_FIELD_TEXT_UK } from "@evocaslab/ui";
+import { check, insertionFor, LAYOUT_MARKS, layOut, render, type TemplateFieldInfo } from "@evocaslab/ui/template";
+
+// Your own data: plain values. Take the layout marks out of text a person typed (`stripMarks`).
+const data = {
+  customer: "Ada",
+  note: "",
+  total: { count: 3 },
+  items: [
+    { name: "Green tea", count: 2 },
+    { name: "Coffee beans", count: 1 },
+  ],
+  ...LAYOUT_MARKS,
+};
+const fields: TemplateFieldInfo[] = [
+  { name: "customer", title: "Customer", value: data.customer },
+  { name: "note", title: "Note", value: data.note },
+  { name: "total.count", title: "Things ordered", value: data.total.count },
+  { name: "items[].name", title: "Item" },
+  { name: "items[].count", title: "How many" },
+  { name: "center", title: "Centre the line" },
+  { name: "fill", title: "Push the rest right" },
+];
+
+const template = ref(
+  ["{{ center }}Order for {{ customer }}", "", "{% for item in items %}", "{{ item.name }}{{ fill }}{{ item.count }}", "{% endfor %}", "", "Together: {{ total.count }}"].join("\n"),
+);
+const result = computed(() => check(template.value, fields));
+const preview = computed(() => {
+  const made = render(template.value, data);
+  return "text" in made ? layOut(made.text) : undefined;
+});
+
+const ukrainian = ref(false);
+const text = computed(() => (ukrainian.value ? TEMPLATE_FIELD_TEXT_UK : TEMPLATE_FIELD_TEXT));
+</script>
+
+<template>
+  <div data-demo-state="template-field">
+    <label><input v-model="ukrainian" type="checkbox" /> Ukrainian words</label>
+    <UiTemplateField
+      v-model="template"
+      label="Message template"
+      hint="A line break right after a tag like {% endfor %} is dropped."
+      :fields="fields"
+      :result="result"
+      :preview="preview"
+      :insertion="insertionFor"
+      :text="text"
+    />
+  </div>
 </template>
 ```
 
@@ -7549,7 +7629,7 @@ const counts: Record<string, number> = { "": 12, a: 7, b: 5 };
 
 ## UiListWidget, useListWidget
 
-The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not.
+The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not. A UiStatCard takes the same list (top: 0 asks only for the count): its figure is the total, and with to the card links to the page.
 
 Exports: `UiListWidget`, `useListWidget`
 
@@ -7665,6 +7745,44 @@ function refreshAll(fails: boolean): void {
       <UiListWidget data-demo-state="widget-loading" title="Still loading" :list="waiting" to="/full/list" />
       <UiListWidget data-demo-state="widget-failed" title="Broken source" :list="broken" to="/full/list" />
     </UiListDashboard>
+  </div>
+</template>
+```
+
+`demo/examples/ListCountExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed } from "vue";
+
+import { applyListQuery, UiStatCard, useListWidget, type ListWidgetQuery } from "@evocaslab/ui";
+
+// The definition of the whole page at `#/full/list`: a count card is a view of that list, like a widget.
+import { orderList, orders } from "../data/orders";
+
+// `top: 0` asks only for the count. With a server, give `source` a function and fetch the total for its query.
+function orderCount(query: ListWidgetQuery) {
+  return useListWidget(orderList, {
+    query,
+    top: 0,
+    source: (request) => {
+      const found = computed(() => applyListQuery(orders, orderList, request.value));
+      return { rows: computed(() => found.value.rows), total: computed(() => found.value.total) };
+    },
+  });
+}
+
+const fresh = orderCount({ filters: { status: ["new"] } });
+const chairs = orderCount({ q: "chairs" });
+const every = orderCount({});
+</script>
+
+<template>
+  <!-- Each card shows the total of its query and opens the list with the same filter -->
+  <div data-count-cards style="display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem">
+    <UiStatCard label="New orders" :list="fresh" to="/full/list" />
+    <UiStatCard label="Chair orders" :list="chairs" to="/full/list" />
+    <UiStatCard label="Every order" :list="every" to="/full/list" />
   </div>
 </template>
 ```

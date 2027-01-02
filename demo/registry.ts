@@ -429,9 +429,9 @@ const entries: readonly DemoPage[] = [
     group: "Lists and data",
     title: "UiListWidget, useListWidget",
     summary:
-      "The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not.",
+      "The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not. A UiStatCard takes the same list (top: 0 asks only for the count): its figure is the total, and with to the card links to the page.",
     exports: ["UiListWidget", "useListWidget"],
-    examples: ["ListWidgetExample.vue"],
+    examples: ["ListWidgetExample.vue", "ListCountExample.vue"],
     states: ["widget-old-rows", "widget-empty", "widget-loading", "widget-failed"],
     keyboard: [
       "Each row with an address, the link to the full page and Try again are one Tab stop each, in reading order; there are no list shortcuts in a widget.",
@@ -2183,6 +2183,27 @@ const entries: readonly DemoPage[] = [
       "Sizes are in rem, so they follow the reader's text size; the page title grows with the width between two fixed ends.",
       "Heading levels stay the document's outline: a class changes only the look, never the level.",
       "An empty status or alert line stays in the page, so that it is announced, and takes no space.",
+    ],
+  },
+  {
+    slug: "template-field",
+    group: "Forms and inputs",
+    title: "UiTemplateField",
+    summary:
+      "A template a person writes over the app's data: placeholders put in by click or keyboard, a live preview and mistakes in words. The language is a small part of Jinja, in @evocaslab/ui/template.",
+    exports: ["UiTemplateField", "TEMPLATE_FIELD_TEXT", "TEMPLATE_FIELD_TEXT_UK"],
+    examples: ["TemplateFieldExample.vue"],
+    states: ["template-field"],
+    keyboard: [
+      "Tab reaches the text area, then each mistake, the actions, the search, each placeholder and the preview.",
+      "Enter or Space on a placeholder puts it at the cursor and returns focus to the text area; Enter in the search puts in the first match.",
+      "Enter or Space on a mistake moves the cursor to its place.",
+    ],
+    a11y: [
+      "The text area has a visible label; mistakes are a list of sentences it is described by, it is aria-invalid while there are any, and their count is announced politely.",
+      "The placeholders are a named group of buttons with a labelled search; \"used\" and \"no value now\" are words, not colours.",
+      "The preview is a named, focusable region; a result that is out of date says so in text.",
+      "Customize: props (label, fields, result, preview, hint, insertion, text, rows), v-model, the actions and after slots, CSS variables --ui-font-mono, --ui-field-radius, --ui-control-radius.",
     ],
   },
 ];

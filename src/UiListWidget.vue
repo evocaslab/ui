@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import "./lists/lists.css";
 import "./lists/listWidget.css";
-import { computed, inject, useTemplateRef } from "vue";
-import { RouterLink, routerKey, type RouteLocationRaw } from "vue-router";
+import { computed, useTemplateRef } from "vue";
+import { RouterLink, type RouteLocationRaw } from "vue-router";
 
 import type { ActiveFilter } from "./lists/listQuery";
 import type { ListStatus } from "./lists/listSource";
 import { fmt, useListText } from "./lists/listText";
 import type { ListWidget } from "./lists/useListWidget";
+import { useFilterNote, useWidgetPage, useWidgetTimes } from "./lists/widgetView";
 import { isPlainClick } from "./pages/pageHeader";
 import { useFocusAfterChange } from "./shell/keepFocus";
-import { uiRelativeTimeDefaultsKey, useNow } from "./shell/relativeTime";
 import UiListState from "./UiListState.vue";
 
 /**
@@ -34,40 +34,15 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ retry: [] }>();
 const text = useListText();
-const active = computed(() => props.list?.active.value ?? props.active ?? []);
-const note = computed(() =>
-  active.value.length === 0 ? "" : fmt(text.widgetFilteredBy, { filters: active.value.map((f) => (f.text === "" ? f.label : `${f.label}: ${f.text}`)).join("; ") }),
-);
+const note = useFilterNote(() => props.list?.active.value ?? props.active ?? []);
 const body = computed(() => props.status === undefined || props.status === "ready" || props.status === "no-results" || props.status === "empty");
 
-const router = inject(routerKey, null);
-const page = computed(() => {
-  if (props.list === undefined || props.to === undefined || router === null) return undefined;
-  const { path, query, hash } = router.resolve(props.to);
-  return { path, hash, query: props.list.pageQuery(query) };
-});
+const page = useWidgetPage(() => props.list, () => props.to);
 const total = computed(() => props.list?.total.value);
 // An empty result keeps the link (the page is where a filter is loosened), but "View all 0" would promise nothing.
 const viewAll = computed(() => ((total.value ?? 0) === 0 ? text.widgetViewList : fmt(text.widgetViewAll, { n: total.value ?? 0 })));
 
-const times = inject(uiRelativeTimeDefaultsKey, {});
-const now = useNow();
-/** "14:05", with the day when that is not today. */
-function clock(at: Date): string {
-  const locale = times.locale ?? (typeof document === "undefined" ? undefined : document.documentElement.lang || undefined);
-  const zone = times.timeZone === undefined ? {} : { timeZone: times.timeZone };
-  const isToday = at.toLocaleDateString("en", zone) === new Date(now.value).toLocaleDateString("en", zone);
-  return at.toLocaleString(locale, { ...zone, ...(isToday ? {} : { day: "numeric", month: "short" }), hour: "2-digit", minute: "2-digit" });
-}
-const updated = computed(() => {
-  const at = props.list?.updatedAt.value ?? null;
-  return at === null || props.list?.stale.value === true || props.list?.status.value !== "ready" ? "" : fmt(text.widgetUpdated, { time: clock(at) });
-});
-const outdated = computed(() => {
-  if (props.list?.stale.value !== true) return "";
-  const at = props.list.updatedAt.value;
-  return at === null ? text.stale : fmt(text.widgetNotUpdated, { time: clock(at) });
-});
+const { updated, outdated } = useWidgetTimes(() => props.list);
 
 // Retry goes away with the notice: the focus moves to the widget's title, not to the top of the page.
 const heading = useTemplateRef<HTMLElement>("heading");

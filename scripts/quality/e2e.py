@@ -121,6 +121,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/(UiMultiSelectField|UiNumberField|forms/(multiSelect|number|useField))", ("form-controls",)),
     (r"^src/forms/useFieldPopover", ("date-calendar",)),
     (r"^src/UiQuantityField", ("quantity-field",)),
+    (r"^src/(UiTemplateField|forms/templateField|template/)|^demo/examples/TemplateField", ("a11y-keys-template",)),
     (r"^src/(UiCheckboxField|forms/checkbox)", ("checkbox-field",)),
     (
         r"^src/(map/|UiMap|UiPointPicker|UiAddressSearch|forms/addressSearch)|^demo/data/tiles",

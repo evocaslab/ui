@@ -380,6 +380,10 @@
 .ui-stat__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ui-stat__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-start: 0.25rem; }
 .ui-stat { position: relative; }
+/* A card that counts a list (`list`): the time of an outdated figure, and the link of a card with a problem. */
+.ui-stat__outdated { font-size: 0.875rem; font-weight: 600; }
+.ui-stat__actions > .ui-stat__all { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ui-primary-text, inherit); }
+.ui-stat:focus-visible, .ui-stat__all:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-stat.ui-stat--interactive { box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; color: inherit; font: inherit; text-align: start; text-decoration: none; cursor: pointer; }
 .ui-stat.ui-stat--interactive:hover { background: color-mix(in srgb, currentColor 6%, var(--ui-card-bg, transparent)); }
 .ui-stat.ui-stat--interactive:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }

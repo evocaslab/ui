@@ -118,7 +118,8 @@ flowchart TB
   `UiListToolbar`, `UiListView`, `UiListPaging`, `UiListDashboard`, `UiListWidget` and `UiListState` render that `list` (plain HTML + `lists.css`,
   no Vuetify); their strings come from `useListText` (`uiListConfigKey`).
   `useListWidget` gives `UiListWidget` the top rows of a list from the same definition; it shares the definition and
-  query functions with `useList` but not `useList` itself, the address or any stored preference.
+  query functions with `useList` but not `useList` itself, the address or any stored preference. `UiStatCard` takes
+  the same view to show its total and link to the page.
   `defineRecord` (`record.ts`) compiles the fields of a thing to a list definition and keeps them for `UiRecordFacts`;
   `serverList` runs the app's `fetch` for a `useList` (one request at a time, nothing stored). The engine knows neither.
   `UiListSkeleton` is the loading shape inside `UiListState`; `UiLogoLoader` is standalone (logo via slot).

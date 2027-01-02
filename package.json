@@ -76,6 +76,10 @@
       "types": "./src/UiChart.vue",
       "default": "./src/UiChart.vue"
     },
+    "./template": {
+      "types": "./src/template/index.ts",
+      "default": "./src/template/index.ts"
+    },
     "./layouts": {
       "types": "./src/layouts/index.ts",
       "default": "./src/layouts/index.ts"
@@ -190,6 +194,7 @@
     "fast-check": "^5.0.1",
     "jsdom": "^31.3.0",
     "leaflet": "^1.9.4",
+    "minijinja-js": "^3.1.0",
     "shiki": "^4.8.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",

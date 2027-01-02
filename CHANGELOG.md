@@ -8,6 +8,16 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiStatCard` counts a list: `:list` takes the view a `UiListWidget` takes (`useListWidget`, `top: 0` for the count
+  alone), so the figure is the total of its query with the filters named under it, and `:to` makes the card a router
+  link to the page with the same filter and sort. A failed load or refresh shows Retry and the link beside it.
+- `UiTemplateField`: a text area for such a template with the app's placeholders (put at the cursor by click or
+  keyboard, with a search), a live preview that keeps the last good result while there is a mistake, and mistakes and
+  unknown placeholders in words (English and `TEMPLATE_FIELD_TEXT_UK`).
+- `@evocaslab/ui/template`: one template language for apps, a small part of Jinja (`{{ field }}`, `for`, `if`, the
+  filters `decimals` and `percent`, comments), with no dependency and no code made from text. `render` works within
+  limits of steps and length, `check` says which of the app's fields a template uses, misses or has mistakes with, and
+  `layOut` centres and pads lines. The cases it passes are in `src/template/cases.json`.
 - `docs/components.index.json` (under 20 KB, shipped in the package): the job of every component by family, and which
   need `vuetify`, `vue-router` or `leaflet` or are experimental. `docs/components.json` records gain `requires`,
   `status`, `since` and `family`, and `docs/components.md` shows status and needs. Parts that need Vuetify are now

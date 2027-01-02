@@ -47,5 +47,5 @@ sources:
 ---
 
 Use it for one titled figure or chart, or the top rows of a list, on a UiListDashboard. Do not use it for a number that
-does not come from the list's query; UiStatCard is a plain figure. It has no toolbar, paging, selection, export or inline
-edit: those are on the full page, one link away.
+does not come from the list's query. For the count alone, without a box or rows, give the same list to UiStatCard. It has
+no toolbar, paging, selection, export or inline edit: those are on the full page, one link away.
