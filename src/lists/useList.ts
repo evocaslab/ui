@@ -249,10 +249,11 @@ function filtersApi<R>(definition: ListDefinition<R>, state: { query: ListQuery;
   };
 }
 
-function layoutApi<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }): Pick<List<R>, "view" | "setView" | "shownFilters" | "filterApplies"> {
+function layoutApi<R>(definition: ListDefinition<R>, state: { query: ListQuery; prefs: ListPrefs }): Pick<List<R>, "view" | "setView" | "narrow" | "shownFilters" | "filterApplies"> {
   const { query, prefs } = state;
   return {
     ...filtersApi(definition, state),
+    narrow: ref(false),
     view: computed(() => query.view ?? prefs.view),
     setView(view) {
       if (!viewAllowed(definition, view)) return;
@@ -626,7 +627,6 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
     ...listViews,
     prefs,
     ...layout,
-    narrow: ref(false),
     visibleColumns,
     ...optionalExports({ definition, query: query as ListQuery, selection, columns: () => visibleColumns.value, total: paging.total }, source, options),
     actionsFor: (row) => (definition.rowActions ?? []).filter((action) => action.when?.(row) ?? true),
