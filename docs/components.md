@@ -6486,7 +6486,7 @@ A figure with its label, counts that also filter, and a cover for a region that 
 
 ### UiStatCard
 
-One figure on a dashboard: a label, a big value and an optional note under it (a period, a change). By default it is a plain labelled group, so a screen reader hears "Open orders, 12, since Monday" in order. `attention` marks a figure that needs a look (a thicker, bold border; the state is also text for assistive technology), `loading` shows a placeholder for the value, `error` replaces it with the message. Slots: `icon` (beside the label), `caption` (replaces `note`; chips, a sparkline) and `default` (below the caption; chips) and `actions` (a footer row). `valueTestid` sets a `data-testid` on the value. Customize with `--ui-stat-radius`. `variant="header"`: the `icon` slot is a tonal avatar and the label a title row above the value. The accent comes from `--ui-stat-accent` (default: the text colour); `attention` switches it to `--ui-stat-attention-accent` (default `--ui-error`), and an `error` message uses `--ui-stat-error-accent`. In forced colours the avatar gets a border. Interactive: `href` makes the whole card a link (`<a>`); a `click` listener or `pressed` makes it a button (`<button type="button">`), and `pressed` adds `aria-pressed` for a card that filters a list (the active card gets an inset border and a tint, not only a colour). The name is read from the content: label, value, note. In these modes the `actions` slot is not rendered (a link or button inside another is invalid: put actions beside the card) and `caption` and `default` must hold plain text only, no links or buttons. There is no `to`: for a router link, pass the resolved URL as `href` and handle the click.
+One figure on a dashboard: a label, a big value and an optional note under it (a period, a change). By default it is a plain labelled group, so a screen reader hears "Open orders, 12, since Monday" in order. `attention` marks a figure that needs a look (a thicker, bold border; the state is also text for assistive technology), `loading` shows a placeholder for the value, `error` replaces it with the message. Slots: `icon` (beside the label), `caption` (replaces `note`; chips, `UiSparkline`) and `default` (below the caption; chips) and `actions` (a footer row). `valueTestid` sets a `data-testid` on the value. Customize with `--ui-stat-radius`. `variant="header"`: the `icon` slot is a tonal avatar and the label a title row above the value. The accent comes from `--ui-stat-accent` (default: the text colour); `attention` switches it to `--ui-stat-attention-accent` (default `--ui-error`), and an `error` message uses `--ui-stat-error-accent`. In forced colours the avatar gets a border. Interactive: `href` makes the whole card a link (`<a>`); a `click` listener or `pressed` makes it a button (`<button type="button">`), and `pressed` adds `aria-pressed` for a card that filters a list (the active card gets an inset border and a tint, not only a colour). The name is read from the content: label, value, note. In these modes the `actions` slot is not rendered (a link or button inside another is invalid: put actions beside the card) and `caption` and `default` must hold plain text only, no links or buttons. There is no `to`: for a router link, pass the resolved URL as `href` and handle the click.
 
 Usage: `<UiStatCard>` (demo page: [UiStatCard, UiSummaryChips, UiBusyOverlay](examples.md#uistatcard-uisummarychips-uibusyoverlay)).
 
@@ -6589,6 +6589,37 @@ Accessibility: Busy region with inert content and a status message; keyboard: Co
 | `label` | `string \| undefined` |  |  |
 
 Slots: `default`
+
+### UiSparkline
+
+A small trend line, for the `caption` slot of a plain `UiStatCard`. The picture is hidden from assistive technology; the same points are a visually hidden table named by `label`. A `null` value (a day without data) is a gap in the line and "no data" in the table, never 0. A point between two gaps is a dot, and the last value has one too. The line takes the text colour; set `--ui-sparkline-height` to change its height (default 2rem). Do not put it in an interactive card: a table is not allowed inside a link or button.
+
+Usage: `<UiSparkline>` (demo page: [UiStatCard, UiSummaryChips, UiBusyOverlay](examples.md#uistatcard-uisummarychips-uibusyoverlay)).
+
+**Why**
+
+A figure often needs its recent course beside it, and a hand-made line hides missing days by bridging them and gives a screen reader nothing.
+
+Use it under one figure on a dashboard. To read values by pointing or to compare series use `UiChart`.
+
+Requirements (each proved by a test):
+
+- R1: A null value breaks the line and reads "no data" in the table, never 0. (`tests/sparkline.test.ts`)
+- R2: The picture is hidden from assistive technology and the points are a table named by the label. (`tests/sparkline.test.ts`)
+- R3: Has no accessibility violations. (`tests/sparkline.test.ts`)
+
+Accessibility: A decorative SVG with a visually hidden data table; keyboard: Takes no focus.
+
+Rejected alternatives:
+
+- a UiChart in the card: its axes, legend, tooltip and buttons do not fit a figure
+- a trend prop on UiStatCard: a table inside a link or button card is invalid; the caption slot already fits
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `label` | `string` |  | yes |
+| `points` | `readonly { label: string; value: number \| null }[]` |  | yes |
+| `format` | `((value: number) => string) \| undefined` |  |  |
 
 Keyboard:
 
