@@ -14,9 +14,12 @@ async function open(): Promise<VueWrapper> {
   return wrapper;
 }
 
-const fact = (wrapper: VueWrapper): DOMWrapper<Element> => wrapper.get('[data-fact="status"]');
+/** What `get` answers with. */
+type Found = Omit<DOMWrapper<Element>, "exists">;
+
+const fact = (wrapper: VueWrapper): Found => wrapper.get('[data-fact="status"]');
 /** The status cell of "Garden chairs" in the list. */
-function cell(wrapper: VueWrapper): DOMWrapper<Element> {
+function cell(wrapper: VueWrapper): Found {
   const found = wrapper
     .findAll(".ui-list__editcell")
     .find(({ element }) => element.closest("[data-fact]") === null && element.querySelector('[aria-label*="Status"][aria-label*="Garden chairs"], select') !== null);
@@ -24,7 +27,7 @@ function cell(wrapper: VueWrapper): DOMWrapper<Element> {
   return found;
 }
 
-async function choose(place: () => DOMWrapper<Element>, value: string): Promise<void> {
+async function choose(place: () => Found, value: string): Promise<void> {
   await place().get("[data-cell-edit]").trigger("click");
   await place().get("select").setValue(value);
   await place().get("select").trigger("keydown", { key: "Enter" });
