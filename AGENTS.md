@@ -66,6 +66,7 @@ the model is `docs/architecture/dev-flow` (Atlas; `atlas check docs/architecture
 | Dependencies, `just` recipes, scripts | [HQ tooling-and-deps](https://hq.evocaslab.com/id/P-t1k9b/tooling-and-deps), [just-task-runner](https://hq.evocaslab.com/id/P-wndaf/just-task-runner) |
 | Architecture page, diagrams | `ARCHITECTURE.md`; [HQ architecture-diagrams](https://hq.evocaslab.com/id/P-2zr3q/architecture-diagrams) |
 | Backlog, chores, changelog, decisions | [docs/README.md](docs/README.md) |
+| Proposing, releasing, deprecating or removing a shared part; reopening a decision | [docs/lifecycle.md](docs/lifecycle.md) |
 | Delegating to subagents or the local model | [docs/agents/subagents.md](docs/agents/subagents.md) |
 | Long unattended sessions (`/autopilot`) | [HQ autonomous-sessions](https://hq.evocaslab.com/id/P-nxqqm/autonomous-sessions) |
 | Running a service: health, logs, incidents, data, releases | "Operations" below |

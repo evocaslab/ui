@@ -9,7 +9,12 @@ from pathlib import Path
 from typing import Final
 
 _ROOT: Final[Path] = Path(__file__).resolve().parent.parent
-_GENERATED: Final[tuple[str, ...]] = ("docs/components.json", "docs/components.md", "docs/examples.md")
+_GENERATED: Final[tuple[str, ...]] = (
+    "docs/components.index.json",
+    "docs/components.json",
+    "docs/components.md",
+    "docs/examples.md",
+)
 
 
 def _run(repo: Path, *argv: str, path: Path | None = None) -> str:

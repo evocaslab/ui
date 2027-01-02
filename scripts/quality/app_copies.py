@@ -23,6 +23,7 @@ import os
 import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
+from datetime import UTC, date, datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Final, cast
@@ -305,6 +306,8 @@ class OutputFormat(StrEnum):
     TEXT = "text"
     MARKDOWN = "markdown"
     JSON = "json"
+    # The number of apps per part, without any name: docs/app-use.json.
+    USE = "use"
 
 
 class MatchKind(StrEnum):
@@ -918,6 +921,12 @@ def render_json(reports: Sequence[AppReport]) -> str:
     return json.dumps(payload, indent=2) + "\n"
 
 
+def render_use(reports: Sequence[AppReport], catalog: frozenset[str], counted: date) -> str:
+    """Count the apps that import each catalog part: numbers only, never an app's name (docs/app-use.json)."""
+    use = {name: sum(name in report.shared_used for report in reports) for name in sorted(catalog)}
+    return json.dumps({"counted": counted.isoformat(), "apps": len(reports), "use": use}, indent=2) + "\n"
+
+
 def default_roots() -> list[Path]:
     """Resolve scan roots from `$UI_APP_ROOTS`, `$HQ_ROOT/repos`, or the parent directory."""
     env_roots = os.environ.get("UI_APP_ROOTS")
@@ -968,7 +977,7 @@ def main(
     *,
     output_format: Annotated[
         OutputFormat,
-        typer.Option("--format", help="Output format: text, markdown, or json."),
+        typer.Option("--format", help="Output format: text, markdown, json, or use (docs/app-use.json)."),
     ] = OutputFormat.TEXT,
     generic: Annotated[
         bool,
@@ -996,7 +1005,9 @@ def main(
 
     names = load_private_names(private_names_file)
     reports = scan_roots(target_roots, catalog_path=catalog, generic=generic, private_names=names)
-    if output_format == OutputFormat.MARKDOWN:
+    if output_format == OutputFormat.USE:
+        typer.echo(render_use(reports, load_catalog(catalog), datetime.now(UTC).date()), nl=False)
+    elif output_format == OutputFormat.MARKDOWN:
         typer.echo(render_markdown(reports), nl=False)
     elif output_format == OutputFormat.JSON:
         typer.echo(render_json(reports), nl=False)
