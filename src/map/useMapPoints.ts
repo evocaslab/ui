@@ -83,9 +83,11 @@ export function useMapPoints(options: UseMapPointsOptions): void {
     const points = options.points();
     layer.clearLayers();
     if (points === undefined || points.length === 0) return;
+    // A map with no size (hidden pane, not laid out yet) has no visible area to filter by; `resize` redraws it.
+    const size = map.getSize();
     const groups = groupPoints(points, {
       zoom: map.getZoom(),
-      bounds: readBounds(map),
+      bounds: size.x > 0 && size.y > 0 ? readBounds(map) : undefined,
       selectedId: options.selected() ?? null,
       cellSize: options.cellSize(),
       maxMarkers: options.maxMarkers(),
