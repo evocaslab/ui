@@ -34,6 +34,9 @@ Use the role names, never a hex value: `paper` (page), `surface` (cards, inputs)
 (links, accent labels), `focus` (keyboard ring), `danger` (errors). Both themes are tested pairs; a new pair is added to
 `brand.yaml` first.
 
+An app changes the look through its brand kit only: values for colours, font, corners, density and focus colour, never a
+rule on a `.ui-*` class ([what a kit may and may not set](docs/usage.md#what-a-kit-may-and-may-not-set)).
+
 Two layers: the role names are aliases of 11-step OKLCH scales (`--ui-neutral-50` to `-950`, `--ui-brand-*`,
 `--ui-red-*`). A component reads only roles, and a theme swaps only roles; `tests/tokenContrast.test.ts` keeps every
 text pair at 4.5:1 and every control part at 3:1.
