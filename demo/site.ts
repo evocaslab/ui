@@ -30,7 +30,7 @@ export const guides = [
   {
     slug: "brand-kits",
     title: "Use your brand",
-    summary: "Put a Brandforge brand kit on every block, switch between two kits live, and customize step by step.",
+    summary: "Put a Brandforge brand kit on every block, see one list screen in three kits, and customize step by step.",
   },
   {
     slug: "changelog",
