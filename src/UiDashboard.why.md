@@ -20,6 +20,7 @@ a11y:
   keyboard: The widgets' own controls in the order shown
 consumers:
   - demo/examples/DashboardExample.vue
+static_twin: none
 alternatives_rejected:
   - { option: "CSS grid with grid-auto-flow: dense", reason: "it shows widgets out of their Tab order" }
   - { option: free placement with x and y, reason: "it leaves holes and needs a drag to be usable" }
