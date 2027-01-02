@@ -95,13 +95,14 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiListView table features, UiListPaging](#uilistview-table-features-uilistpaging) | Opt-in table features from definition.table: a scroll box with a sticky header and first column, columns pinned to either edge, drag-to-resize with a keyboard alternative, row heights, a details row (expand slot), one actions menu per row with confirmed destructive actions and virtual rows above 500. UiListPaging adds Load more next to numbered pages, with the page size remembered per list. | `UiListPaging` |
 | [List performance: 10 000 rows](#list-performance-10-000-rows) | A sticky table over 10 000 rows from a local in-memory source, with a search, a status filter and two quick filters: only the rows in view render (virtual rows), so it scrolls smoothly and a filter change re-renders fast. The page shows a pattern, not an export: just q-perf measures it (e2e/list-perf.perf.ts). |  |
 | [Groups, inline edit and bulk results](#groups-inline-edit-and-bulk-results) | definition.groupBy offers "Group by" in the View menu (kept in the URL as group=): the table gets a header row per group, the cards a heading, each with the row count and groupSummary, and folds. A column with edit (text, enum or boolean) gets an edit button per cell; the page saves through edit.save. A bulk action may return a BulkResult: done, failed rows with their reasons, and Undo when it has undo. |  |
-| [UiListDashboard, UiListWidget, UiListState](#uilistdashboard-uilistwidget-uiliststate) | A grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message. | `UiListDashboard`, `UiListWidget`, `UiListState` |
+| [UiListDashboard, UiListState](#uilistdashboard-uiliststate) | A grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message. | `UiListDashboard`, `UiListState` |
+| [UiListWidget, useListWidget](#uilistwidget-uselistwidget) | The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not. | `UiListWidget`, `useListWidget` |
 | [uiListConfigKey, useListText](#uilistconfigkey-uselisttext) | Every string of the list components, translatable once with a provided config over English defaults; Ukrainian and Russian sets ship opt-in. | `uiListConfigKey`, `useListText`, `DEFAULT_LIST_TEXT`, `LIST_TEXT_UK`, `LIST_TEXT_RU`, `fmt` |
 | [UiSelectionBar, UiAvatar](#uiselectionbar-uiavatar) | The header of a list with bulk selection (page checkbox, count, select all matching, bulk actions) and a round avatar of an image or initials. | `UiSelectionBar`, `UiAvatar` |
 | [UiLoadSection, UiListPager](#uiloadsection-uilistpager) | A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list. | `UiLoadSection`, `UiListPager` |
 | [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection) | Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport. | `UiDataTable`, `UiColumnsMenu`, `UiLayoutToggle`, `UiSortChips`, `UiRowActions`, `UiLazySection` |
 | [UiAuditLog, useAuditLog](#uiauditlog-useauditlog) | The activity log every app shares, fed by a small cursor-based adapter: time in a given zone, who, action and item (a link when the app has a page for it), details on demand, facet filters with counts and a time range, and Load older entries. | `UiAuditLog`, `useAuditLog` |
-| [UiDashboard](#uidashboard) | A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note. | `UiDashboard` |
+| [UiDashboard](#uidashboard) | A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note. | `UiDashboard`, `useDashboard`, `browserDashboardStore` |
 | [UiStatCard, UiSummaryChips, UiBusyOverlay](#uistatcard-uisummarychips-uibusyoverlay) | A figure with its label, counts that also filter, and a cover for a region that is working. | `UiStatCard`, `UiSummaryChips`, `UiBusyOverlay`, `UiSparkline` |
 | [UiChart, renderChart](#uichart-renderchart) | Small accessible charts (bar, grouped bar, stacked bar, stacked area, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom. | `UiChart` |
 | [UiChartFrame](#uichartframe) | The frame around any chart: a title row with Fit to screen and Reset zoom, and a plot box whose width and height go to the slot; fit to screen sizes the plot to the window. | `UiChartFrame` |
@@ -6187,6 +6188,7 @@ const tasks: readonly Task[] = [
       { slug: "list-layouts", label: "Layout registry", note: "Table, cards and your own layouts." },
       { slug: "list-performance", label: "10 000 rows", note: "Virtual rows keep a large list smooth." },
       { slug: "list-dashboard", label: "UiListDashboard", note: "Widgets over the same filters." },
+      { slug: "list-widget", label: "UiListWidget", note: "The top rows of a list on a dashboard." },
       { slug: "list-helpers", label: "Table parts", note: "Parts for a table the page manages itself." },
     ],
   },
@@ -7439,11 +7441,11 @@ const list = useList(definition, { rows, total: ref(rows.value.length) });
 </template>
 ```
 
-## UiListDashboard, UiListWidget, UiListState
+## UiListDashboard, UiListState
 
 A grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message.
 
-Exports: `UiListDashboard`, `UiListWidget`, `UiListState`, `UserFacingError`, `userCause`
+Exports: `UiListDashboard`, `UiListState`, `UserFacingError`, `userCause`
 
 Keyboard:
 
@@ -7494,6 +7496,128 @@ const counts: Record<string, number> = { "": 12, a: 7, b: 5 };
   <UiListState data-demo-state="state-empty" status="empty" />
   <UiListState data-demo-state="state-no-results" status="no-results" :active="narrowed" />
   <UiListState data-demo-state="state-error" status="error" error="The server is not reachable." />
+</template>
+```
+
+## UiListWidget, useListWidget
+
+The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not.
+
+Exports: `UiListWidget`, `useListWidget`
+
+Keyboard:
+
+- Each row with an address, the link to the full page and Try again are one Tab stop each, in reading order; there are no list shortcuts in a widget.
+- After Try again the focus moves to the widget's title when the notice goes away.
+
+Accessibility:
+
+- Each widget is a section named by its title; the count is read as "Total: 8" and the link as "View all 8, <title>", so several widgets on one page have different links.
+- A row's extra fields carry their column name for screen readers; a failed refresh is a role=status text, a failed load a role=alert.
+
+`demo/examples/ListWidgetExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, shallowRef, watch, type Ref } from "vue";
+
+import { applyListQuery, UiListDashboard, UiListWidget, useListWidget, type ListQuery, type ListWidgetQuery } from "@evocaslab/ui";
+
+// The definition of the whole page at `#/full/list`: the widgets and the page share their columns, filters and sort.
+import { orderList, orders, type Order } from "../data/orders";
+
+const serverFails = ref(false);
+
+// The app's own fetch. `query` is the widget's filter, sort and number of rows (`size`): with a query library it is the
+// request's key, so two widgets that ask for the same thing share one request.
+function orderSource(query: Ref<ListQuery>, asked: Ref<number>, fails: () => boolean) {
+  const rows = shallowRef<readonly Order[]>([]);
+  const total = ref(0);
+  const loading = ref(false);
+  const error = ref<unknown>(null);
+  // Whose rows these are: until the answer to a changed query is there, the widget shows its placeholder.
+  const answered = shallowRef<ListQuery>();
+  const isPrevious = computed(() => answered.value !== query.value);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  function load(): void {
+    clearTimeout(timer);
+    loading.value = true;
+    timer = setTimeout(() => {
+      // A string is a cause the user may read; any other error shows the generic text.
+      error.value = fails() ? "The order service did not answer." : null;
+      if (error.value === null) {
+        ({ rows: rows.value, total: total.value } = applyListQuery(orders, orderList, query.value));
+        answered.value = query.value;
+      }
+      loading.value = false;
+    }, 300);
+  }
+  watch([query, asked], load, { immediate: true });
+  onBeforeUnmount(() => {
+    clearTimeout(timer);
+  });
+  return { rows, total, loading, error, isPrevious };
+}
+
+function orderWidget(query: () => ListWidgetQuery, top?: number, fails = (asked: number) => asked > 0 && serverFails.value) {
+  const asked = ref(0);
+  return useListWidget(orderList, {
+    query,
+    top,
+    source: (request) => orderSource(request, asked, () => fails(asked.value)),
+    refresh: () => {
+      asked.value += 1;
+    },
+  });
+}
+
+const status = ref("new");
+const chosen = orderWidget(() => ({ filters: { status: [status.value] }, sort: { key: "title", direction: "asc" } }));
+const sent = orderWidget(() => ({ filters: { status: ["sent"] } }), 3);
+const all = orderWidget(() => ({}), 0);
+
+// Rows the page already holds need no request state.
+const pianos = useListWidget(orderList, {
+  query: { q: "piano" },
+  source: (query) => {
+    const found = computed(() => applyListQuery(orders, orderList, query.value));
+    return { rows: computed(() => found.value.rows), total: computed(() => found.value.total) };
+  },
+});
+const waiting = useListWidget(orderList, { top: 3, source: { rows: ref([]), loading: ref(true) } });
+// Fails at first; its Retry works.
+const broken = orderWidget(() => ({}), 5, (asked) => asked === 0);
+
+// One refresh control for the whole dashboard.
+function refreshAll(fails: boolean): void {
+  serverFails.value = fails;
+  for (const widget of [chosen, sent, all]) void widget.refresh();
+}
+</script>
+
+<template>
+  <div style="display: grid; gap: 0.75rem">
+    <div style="display: flex; flex-wrap: wrap; align-items: end; gap: 0.5rem">
+      <label>
+        Status
+        <select v-model="status">
+          <option>new</option>
+          <option>packing</option>
+          <option>sent</option>
+        </select>
+      </label>
+      <button type="button" class="ui-btn" @click="refreshAll(false)">Refresh all</button>
+      <button type="button" class="ui-btn" data-demo-state="widget-old-rows" @click="refreshAll(true)">Refresh, and the server fails</button>
+    </div>
+    <UiListDashboard label="Orders">
+      <UiListWidget title="Orders to look at" :list="chosen" to="/full/list" />
+      <UiListWidget title="Sent orders" :list="sent" to="/full/list" />
+      <UiListWidget title="All orders" :list="all" to="/full/list" />
+      <UiListWidget data-demo-state="widget-empty" title="Pianos" :list="pianos" to="/full/list" />
+      <UiListWidget data-demo-state="widget-loading" title="Still loading" :list="waiting" to="/full/list" />
+      <UiListWidget data-demo-state="widget-failed" title="Broken source" :list="broken" to="/full/list" />
+    </UiListDashboard>
+  </div>
 </template>
 ```
 
@@ -8019,15 +8143,18 @@ const log = useAuditLog(adapter, { urlPrefix: "p.", classifyError: () => "forbid
 
 A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note.
 
-Exports: `UiDashboard`
+Exports: `UiDashboard`, `useDashboard`, `browserDashboardStore`
 
 Keyboard:
 
-- The dashboard adds no keys: Tab goes through the widgets' controls in the order shown.
+- The dashboard adds no keys: Tab goes through the buttons and the widgets' controls in the order shown.
+- While editing, every change is a button or a radio group: Earlier, Later, the size, Hide, Add, Reset, Cancel, Save.
+- Saved dashboards are in the same menu as a list's saved views and are worked the same way; it is not shown while editing.
 
 Accessibility:
 
 - The widgets are a list with the dashboard's label; the note about unknown widgets is a status region.
+- While editing, widget bodies are inert, a move or a size change is announced, and focus stays on the control or goes to the next widget after Hide.
 
 `demo/examples/DashboardExample.vue`
 
@@ -8045,7 +8172,8 @@ const definition: DashboardDefinition = {
     { id: "notes", title: "Notes", kind: "block", sizes: ["m", "l", "full"], size: "full" },
   ],
 };
-// What a person saved: another order, and a widget this version of the app no longer has.
+// A fixed layout (the editable dashboard is DashboardEditExample). What a person saved: another order, and a widget
+// this version of the app no longer has.
 const saved: DashboardLayout = {
   v: 1,
   items: [
@@ -8067,6 +8195,37 @@ const mine = ref(false);
       <template #notes><UiPageBlock title="Notes">The delivery van is back on Monday.</UiPageBlock></template>
     </UiDashboard>
   </div>
+</template>
+```
+
+`demo/examples/DashboardEditExample.vue`
+
+```vue
+<script setup lang="ts">
+import { browserDashboardStore, UiDashboard, UiPageBlock, UiStatCard, useDashboard, type DashboardDefinition } from "@evocaslab/ui";
+
+const definition: DashboardDefinition = {
+  id: "demo-editable",
+  widgets: [
+    { id: "orders", title: "Orders", kind: "figure", sizes: ["s", "m"], size: "s" },
+    { id: "returns", title: "Returns", kind: "figure", sizes: ["s", "m"], size: "s" },
+    { id: "delivery", title: "Delivery", kind: "block", sizes: ["m", "l", "full"], size: "l" },
+    { id: "team", title: "Team", kind: "block", sizes: ["m", "l"], size: "m" },
+    { id: "ideas", title: "Ideas", kind: "block", sizes: ["m", "full"], size: "m", hidden: true },
+  ],
+};
+// The default store, named here: saved dashboards stay in this browser; an app passes its own to keep them on a server.
+const dashboard = useDashboard(definition, { store: browserDashboardStore() });
+</script>
+
+<template>
+  <UiDashboard :definition="definition" :dashboard="dashboard" label="My shop">
+    <template #orders><UiStatCard label="Orders" :value="18" note="3 waiting to pack" /></template>
+    <template #returns><UiStatCard label="Returns" :value="2" note="this week" /></template>
+    <template #delivery><UiPageBlock title="Delivery">The delivery van is back on Monday.</UiPageBlock></template>
+    <template #team><UiPageBlock title="Team">Two people are on holiday.</UiPageBlock></template>
+    <template #ideas><UiPageBlock title="Ideas">A second packing table.</UiPageBlock></template>
+  </UiDashboard>
 </template>
 ```
 

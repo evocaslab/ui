@@ -2,7 +2,7 @@ import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import type { ListDefinition, ListQuery } from "./listDefinition";
-import { cleanQuery, defaultListQuery, isFilterUrlKey, listUrlKey, savedPart, searchKeyOf, viewQuery } from "./listQuery";
+import { cleanQuery, defaultListQuery, isFilterUrlKey, listUrlKey, OPEN_VIEW_KEY, savedPart, searchKeyOf, SHARED_VIEW_KEY, viewQuery } from "./listQuery";
 import { isAutoRefreshSeconds } from "../shell/autoRefresh";
 import { savedOptionsOf, type SavedLayoutOptions } from "./listLayouts";
 import { CARD_SIZES, cleanFilterKeys, cleanWidths, defaultPrefs, resetPrefs, ROW_HEIGHTS, viewAllowed, type ListPrefs } from "./listPrefs";
@@ -42,11 +42,7 @@ export interface ListViews {
   showsOpenedView: (name: unknown) => boolean;
 }
 
-/** The URL key of a shared link that names the saved view it was copied from. */
-export const SHARED_VIEW_KEY = "sv";
-
-/** The URL key that opens the list on a saved view of this user (a view pin), unlike a shared link's `sv`. */
-export const OPEN_VIEW_KEY = "ov";
+export { OPEN_VIEW_KEY, SHARED_VIEW_KEY };
 
 /** The layout a view keeps; with a layout registry also the values of the settings the layout declares. */
 function layoutOf<R>(definition: ListDefinition<R>, prefs: ListPrefs, { autoRefresh, shown }: { autoRefresh?: number | undefined; shown?: ListQuery["view"] } = {}): SavedLayout {

@@ -42,8 +42,16 @@ classes, then everything unlayered (the library, the app's own classes).
 
 ## Changing a part of the library
 
-Do not write a rule on a `.ui-*` class. Set the token or the part's variable (`--ui-control-radius`,
-`--ui-list-row-height`), use a prop, or ask for one.
+Do not write a rule on a `.ui-*` class or an element rule that reaches one. Take the first way that fits:
+
+| You want | The allowed way |
+| --- | --- |
+| Another colour, corner, font or spacing everywhere | a brand token (`@evocaslab/ui/brand.css`, `tokens.json`) |
+| Another size or look of one part | the part's variable (`--ui-control-radius`, `--ui-list-row-height`) |
+| Other words, content or behaviour | a prop or a slot of the part |
+| Something none of these gives | a library task: ask for it, and the library gets it |
+
+An exception kept while the task is open is written on the line, with its reason and the task ([look rules](look-lint.md)).
 
 ## Check it
 

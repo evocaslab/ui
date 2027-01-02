@@ -37,7 +37,8 @@ eslint -c eslint.look.config.js --suppressions-location look-debt.json --suppres
 
 This writes the count per file and rule to `look-debt.json`; commit it. From then on the same command without
 `--suppress-all` fails when a file has more findings than its count. It also fails when a file has fewer, until
-`--prune-suppressions` lowers the count, so the number never grows back.
+`--prune-suppressions` lowers the count, so the number never grows back. This is also the count of an app's overrides:
+the recorded ones pass and a new one fails.
 
 ## Rules
 
@@ -68,6 +69,15 @@ stroke: #fff; /* look-ok: drawn over a photo */
 ```
 
 In a template: `<!-- look-ok: the page's only field -->`. Without a reason it does not count.
+
+To keep a rule that paints over a part of the kit (`no-kit-override`, or an element rule of `no-app-wide-style`), the
+reason also names the library task that will make it unnecessary (`B-260101-slug` or `ui#12`):
+
+```css
+.ui-list__row { height: 3rem; } /* look-ok: the map needs tall rows until ui#12 */
+```
+
+`eslint-disable` comments do nothing in this config.
 
 ## What it cannot see
 

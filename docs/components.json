@@ -40,6 +40,7 @@
     "ConfirmRequest": "{ title?: string; message?: string; target?: string; confirmLabel?: string; cancelLabel?: string; destructive?: boolean; warning?: boolean; subtitle?: string; icon?: string; iconColor?: string; confirmIcon?: string; }",
     "ConfirmState": "{ open: boolean; request: ConfirmRequest; }",
     "ContextPoint": "{ x: number; y: number; }",
+    "Dashboard": "{ definition: DashboardDefinition; layout: ComputedRef<DashboardLayout | undefined>; editing: ComputedRef<boolean>; editable: ComputedRef<boolean>; newer: ComputedRef<boolean>; hidden: ComputedRef<{ widget: DashboardWidget; isNew: boolean }[]>; saved: Ref<SavedDashboard[]>; active: ComputedRef<string | null>; open: (name: string | null) => void; edit: () => void; cancel: () => void; reset: () => void; save: (newName: string) => void; saveAs: (name: string) => void; defaultName: Ref<string | null>; setDefault: (name: string) => void; remove: (name: string) => DefaultChange | null; readOnly: (name: string) => boolean; move: (id: string, step: -1 | 1) => void; resize: (id: string, size: WidgetSize) => void; hide: (id: string) => void; show: (id: string) => void; error: Ref<unknown>; }",
     "DashboardDefinition": "{ id: string; widgets: readonly DashboardWidget[]; }",
     "DashboardLayout": "{ v: 1; items: readonly { id: string; size: WidgetSize; hidden?: boolean }[]; }",
     "DashboardWidget": "{ id: string; title: string; kind: \"figure\" | \"block\"; sizes: readonly WidgetSize[]; size: WidgetSize; hidden?: boolean; }",
@@ -77,7 +78,7 @@
     "List": "extends ListChanges<R> { definition: ListDefinition<R>; query: ListQuery; rows: Ref<readonly R[]>; total: Ref<number>; hasTotal: boolean; pages: ComputedRef<number>; pageSize: ComputedRef<number>; range: ComputedRef<{ offset: number; limit: number }>; loadMore: () => void; canLoadMore: ComputedRef<boolean>; pinOf: (key: string) => ColumnPin; status: ComputedRef<ListStatus>; error: Ref<unknown>; refresh?: () => Promise<void>; refreshing: ComputedRef<boolean>; stale: Ref<boolean>; paused: Ref<boolean>; editing: Ref<boolean>; updatedAt: Ref<Date | null>; autoRefresh: Ref<number>; sharedView: Ref<string | null>; shareUrl: () => string; active: ComputedRef<ActiveFilter[]>; setFilter: (key: string, values: string[]) => void; setExclude: (key: string, values: string[]) => void; facets: Ref<FacetCounts>; quickCounts: Ref<Record<string, number>>; quickActive: (key: string) => boolean; toggleQuick: (key: string) => void; fetchAll?: (query: ListQuery) => Promise<readonly R[]>; exports?: ListExport; clearFilters: () => void; toggleSort: (key: string) => void; addSort: (key: string) => void; selection: ListSelection; views: SavedViews; applyView: (name: string) => void; resetToDefault: () => void; canResetToDefault: ComputedRef<boolean>; dropped: Ref<DroppedNotice | null>; updateDroppedView: () => void; dismissDropped: () => void; activeView: Ref<string | null>; modified: ComputedRef<boolean>; changes: ComputedRef<ViewChange[]>; revertActiveView: () => void; updateActiveView: () => void; prefs: ListPrefs; view: ComputedRef<ViewMode>; setView: (view: ViewMode) => void; narrow: Ref<boolean>; visibleColumns: ComputedRef<ListDefinition<R>[\"columns\"][number][]>; shownFilters: ComputedRef<ListFilter[]>; filterApplies: (key: string) => boolean; actionsFor: (row: R) => RowAction<R>[]; focusIndex: Ref<number>; focusedId: ComputedRef<string | null>; onKeydown: (event: KeyboardEvent) => void; helpOpen: Ref<boolean>; }",
     "ListChanges": "{ notice: Ref<ListNotice | null>; dismissNotice: () => void; changeBusy: Ref<boolean>; runBulk: (action: BulkAction) => Promise<void>; saveCell: (row: R, column: ListColumn<R>, value: string | boolean) => Promise<void>; }",
     "ListColumn": "{ key: string; label: string; labelText?: () => string; help?: string; value?: (row: R) => string; sortValue?: (row: R) => string | number; filterValue?: (row: R) => string | readonly string[]; sortable?: boolean; align?: \"start\" | \"end\"; visible?: boolean; pinned?: boolean; stick?: ColumnPin; edit?: CellEdit<R>; fromWidth?: number; }",
-    "ListDefinition": "{ id: string; columns: readonly ListColumn<R>[]; filters?: readonly ListFilter[]; searchIn?: readonly { key: string; label: string }[]; urlFilterPrefix?: string; urlPrefix?: string; searchName?: string; searchKey?: string; weekStart?: 0 | 1; timeZone?: string; quickFilters?: readonly QuickFilter[]; rowId: (row: R) => string; rowHref?: (row: R) => string | undefined; defaultSort?: { key: string; direction: SortDirection }; sorts?: readonly ListNamedSort[]; defaultQuery?: { q?: string; filters?: Record<string, string[]>; exclude?: Record<string, string[]> }; pageSize?: number; pageSizes?: readonly number[]; urlPageSize?: boolean; loadMore?: boolean; table?: ListTableOptions; shortcuts?: boolean; phoneCards?: boolean; rowActions?: readonly RowAction<R>[]; bulkActions?: readonly BulkAction[]; selectable?: boolean; groupBy?: readonly string[]; defaultGroup?: string; groupSummary?: (rows: readonly R[], group: { key: string; value: string }) => string; boardBy?: string; map?: boolean; calendar?: boolean; views?: readonly ListViewOption[]; layouts?: readonly ListLayout[]; urlView?: ListUrlView; schemaVersion?: number; renames?: Readonly<Record<string, string>>; savedView?: { sort?: boolean }; }",
+    "ListDefinition": "{ id: string; columns: readonly ListColumn<R>[]; filters?: readonly ListFilter[]; searchIn?: readonly { key: string; label: string }[]; urlFilterPrefix?: string; urlPrefix?: string; searchName?: string; searchKey?: string; weekStart?: 0 | 1; timeZone?: string; quickFilters?: readonly QuickFilter[]; rowId: (row: R) => string; rowHref?: (row: R) => string | undefined; defaultSort?: { key: string; direction: SortDirection }; sorts?: readonly ListNamedSort[]; defaultQuery?: { q?: string; filters?: Record<string, string[]>; exclude?: Record<string, string[]> }; pageSize?: number; pageSizes?: readonly number[]; urlPageSize?: boolean; loadMore?: boolean; table?: ListTableOptions; shortcuts?: boolean; phoneCards?: boolean; rowActions?: readonly RowAction<R>[]; widget?: { columns: readonly string[] }; bulkActions?: readonly BulkAction[]; selectable?: boolean; groupBy?: readonly string[]; defaultGroup?: string; groupSummary?: (rows: readonly R[], group: { key: string; value: string }) => string; boardBy?: string; map?: boolean; calendar?: boolean; views?: readonly ListViewOption[]; layouts?: readonly ListLayout[]; urlView?: ListUrlView; schemaVersion?: number; renames?: Readonly<Record<string, string>>; savedView?: { sort?: boolean }; }",
     "ListExport": "{ run: Ref<ExportRun | null>; busy: ComputedRef<boolean>; jobs: Ref<ExportJob[]>; start: () => Promise<void>; cancel: () => Promise<void>; retry: () => Promise<void>; close: () => void; remove: (jobId: string) => Promise<void>; finishedHidden: Ref<number>; }",
     "ListFilter": "{ key: string; label: string; help?: string; kind: \"text\" | \"select\" | \"multi\" | \"bool\" | \"date-range\"; options?: FilterOptions; facet?: boolean; none?: boolean; saveable?: boolean; modes?: readonly string[]; presets?: readonly string[]; }",
     "ListLayout": "{ id: ViewMode; label?: string; icon?: string; options: readonly ListLayoutOption[]; }",
@@ -91,6 +92,8 @@
     "ListTableOptions": "{ sticky?: boolean; resize?: boolean; rowHeights?: boolean; actionsMenu?: boolean; virtualAbove?: number; }",
     "ListUrlView": "{ key: string; default?: (width: number) => ViewMode; }",
     "ListViewOption": "{ id: string; label: string; icon?: string; pane?: boolean; }",
+    "ListWidget": "{ top: ComputedRef<number>; rows: ComputedRef<ListWidgetRow[]>; total: ComputedRef<number | undefined>; status: ComputedRef<ListStatus>; active: ComputedRef<ActiveFilter[]>; error: ComputedRef<unknown>; stale: ComputedRef<boolean>; refreshing: ComputedRef<boolean>; updatedAt: ComputedRef<Date | null>; url: ComputedRef<Record<string, string>>; pageQuery: (query: LocationQuery) => LocationQuery; refresh: () => Promise<void>; }",
+    "ListWidgetRow": "{ id: string; name: string; href: string | undefined; fields: { key: string; label: string; text: string }[]; }",
     "LocaleOption": "{ code: string; label: string; short?: string; flag?: string; dir?: \"ltr\" | \"rtl\"; }",
     "MapMarker": "{ id: string; lat: number; lng: number; name: string; }",
     "MapPoint": "{ lat: number; lng: number; }",
@@ -133,9 +136,11 @@
     "RunStep": "{ id: string; name: string; state?: RunStepState | undefined; seconds?: number | undefined; time?: Date | string | number | undefined; input?: string | undefined; output?: string | undefined; cause?: string | undefined; branch?: string | undefined; retry?: boolean | undefined; }",
     "RunStepsLabels": "{ region: string; waiting: string; running: string; done: string; failed: string; skipped: string; unknown: string; duration: string; time: string; input: string; output: string; cause: string; branch: string; retry: string; retryStep: string; kept: string; nothingKept: string; confirm: string; cancel: string; }",
     "RunStepState": "\"waiting\" | \"running\" | \"done\" | \"failed\" | \"skipped\" | \"unknown\"",
+    "SavedDashboard": "extends SavedEntry { layout: DashboardLayout; }",
+    "SavedEntry": "{ name: string; sharedWith?: string; owner?: string; }",
     "SavedLayout": "{ view: ViewMode; hidden: string[]; order: string[]; widths?: Record<string, number>; options?: SavedLayoutOptions; filters?: string[]; autoRefresh?: number; }",
     "SavedLayoutOptions": "{ density?: Density; cardSize?: CardSize; rowHeight?: RowHeight; }",
-    "SavedView": "{ name: string; kind?: SavedViewKind; layout?: SavedLayout; query: Omit<ListQuery, \"page\">; sharedWith?: string; owner?: string; }",
+    "SavedView": "extends SavedEntry { kind?: SavedViewKind; layout?: SavedLayout; query: Omit<ListQuery, \"page\">; }",
     "SavedViewKind": "\"filters\" | \"view\"",
     "SavedViews": "{ views: Ref<SavedView[]>; save: (name: string, query: ListQuery, layout?: SavedLayout) => void; saveFilters: (name: string, query: ListQuery) => void; remove: (name: string) => RestoreView | null; rename: (name: string, next: string) => boolean; move: (name: string, direction: \"up\" | \"down\") => void; duplicate: (name: string, copyName: string) => string | null; setScope: (name: string, target: string | null) => void; readOnly: (name: string) => boolean; defaultName: Ref<string | null>; setDefault: (name: string | null) => void; defaultChange: Ref<DefaultChange | null>; dismissDefaultChange: () => void; defaultQuery: () => ListQuery | undefined; query: (name: string) => ListQuery | undefined; layout: (name: string) => SavedLayout | undefined; kind: (name: string) => SavedViewKind | undefined; ready: Ref<boolean>; error: Ref<unknown>; }",
     "SelectionTarget": "| { mode: \"ids\"; ids: string[] } | { mode: \"matching\"; query: ListQuery; excluded: string[] }",
@@ -7502,38 +7507,6 @@
       ]
     },
     {
-      "name": "UiListWidget",
-      "purpose": "One dashboard widget: a titled box that shows the list's active filters, so a number is never read without them, and the same loading and error states as the list. The widget body is the default slot.",
-      "useInsteadOf": [],
-      "neverCombineWith": [],
-      "props": [
-        {
-          "name": "title",
-          "type": "string",
-          "default": "",
-          "required": true
-        },
-        {
-          "name": "status",
-          "type": "ListStatus",
-          "default": "",
-          "required": false
-        },
-        {
-          "name": "active",
-          "type": "readonly ActiveFilter[]",
-          "default": "",
-          "required": false
-        }
-      ],
-      "emits": [
-        "retry"
-      ],
-      "slots": [
-        "default"
-      ]
-    },
-    {
       "name": "UiListState",
       "purpose": "What a list shows instead of rows, each naming the cause and offering the next action: loading (a skeleton of the `view` with `columns` columns), empty (`emptyText` says it in the app's own words; with `addLabel`, a button that emits `add`), no results (names the active filters and offers to clear them) and error (offers a retry). The error state names a cause only when the app chose one for the user: a string, or an error with a `userMessage` (`UserFacingError`); any other error shows the generic text and goes to `console.error`, so a raw \"Failed to fetch\" never reaches the screen. Replace any of them with the slots of the same name. The default slot is the content of a `ready` list; `reloading` covers it (inert, with the \"Refreshing\" text) while the app fetches it again. A button of a state goes away with it: the focus moves to what takes its place (the skeleton, then the rows), so a keyboard user stays in the list. A screen reader hears the text of each state (your slot's too) from one live region that is in the page before it; an error is a `role=\"alert\"`.",
       "useInsteadOf": [],
@@ -7598,6 +7571,62 @@
         "error",
         "no-results",
         "empty",
+        "default"
+      ]
+    },
+    {
+      "name": "UiListWidget",
+      "purpose": "One dashboard widget: a titled box that shows the list's active filters, so a number is never read without them, and the same loading and error states as the list. Give it a list (`:list` from `useListWidget`) and it shows the top rows, the total for the filter and, with `:to` (the full page's route), one link that opens the page with the same filter and sort. A row is a link when the definition has `rowHref`; the browser follows it, or `navigate` takes a plain click (a router push). Loading keeps the height of the rows; a failed load shows the error with Retry (the widget's `refresh`, and `retry` is emitted) inside this widget only; after a failed refresh the old rows stay, with the time they are from. The default slot replaces the rows (a chart, a figure). Without `list` the slot is the whole body, and `status` and `active` say what the widget shows.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "ListStatus",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "active",
+          "type": "readonly ActiveFilter[]",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "list",
+          "type": "ListWidget",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "to",
+          "type": "RouteLocationRaw",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "empty-text",
+          "type": "string",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "navigate",
+          "type": "(href: string) => void",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "retry"
+      ],
+      "slots": [
         "default"
       ]
     },
@@ -8113,7 +8142,7 @@
     },
     {
       "name": "UiDashboard",
-      "purpose": "A dashboard drawn from data: the app gives the widgets it allows (`definition`) and one slot per widget id (slot prop `size`); `layout` is what a person saved, ids and sizes only, and without it the app's order is used. Rows are packed to the dashboard's own width, so no row has a hole and the order on screen is the Tab order. A saved widget the app does not know is left out with a note, never an error. It only draws: editing and saving are not part of it yet.",
+      "purpose": "A dashboard drawn from data: the app gives the widgets it allows (`definition`) and one slot per widget id (slot prop `size`); `layout` is what a person saved, ids and sizes only, and without it the app's order is used. Rows are packed to the dashboard's own width, so no row has a hole and the order on screen is the Tab order. A saved widget the app does not know is left out with a note, never an error. With `dashboard` (`useDashboard`) a person can change it: \"Edit dashboard\" shows Earlier, Later, size and Hide on each widget, the hidden widgets, Reset, Cancel and Save, all by button or radio, so no drag is needed; widget bodies are inert meanwhile. `layout` is then not used. Beside it, \"Saved dashboards\" is the saved views' menu: open one or the app's own (always first), set the default, remove, and \"Save as\" a new name.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -8132,6 +8161,12 @@
         {
           "name": "layout",
           "type": "DashboardLayout | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "dashboard",
+          "type": "Dashboard | undefined",
           "default": "",
           "required": false
         }

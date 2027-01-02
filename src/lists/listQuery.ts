@@ -7,7 +7,13 @@ import { isDateRangeToken } from "./relativeDates";
 
 const FILTER_PREFIX = "f.";
 const NOT_SUFFIX = "_not";
-/** The URL keys of a list besides search and its filters (the saved-view name `sv` belongs to `useListViews`). */
+/** The URL key of a shared link that names the saved view it was copied from. */
+export const SHARED_VIEW_KEY = "sv";
+
+/** The URL key that opens the list on a saved view of this user (a view pin), unlike a shared link's `sv`. */
+export const OPEN_VIEW_KEY = "ov";
+
+/** The URL keys of a list besides search and its filters (the saved-view names belong to `useListViews`). */
 const LIST_KEYS = ["page", "qin", "sort", "group"];
 
 /** The unprefixed URL key for the search query; default `"q"`. */

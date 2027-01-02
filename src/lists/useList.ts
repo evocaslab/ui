@@ -12,6 +12,7 @@ import { createSelection, hasSelection, type ListSelection } from "./selection";
 import { pageCount } from "./paging";
 import type { FacetCounts } from "./facets";
 import { useListRefresh, type ListRefresh } from "./listRefresh";
+import type { ListRowsSource, ListStatus } from "./listSource";
 import { useListText } from "./listText";
 import type { ExportAdapter, ExportJobsStore } from "./exportJobs";
 import { createListExport, type ListExport, type ListExportContext } from "./listExport";
@@ -19,17 +20,9 @@ import { createListChanges, type ListChanges } from "./listChanges";
 import { useUrlState } from "./useUrlState";
 
 /** What the app's data layer gives the engine: the shown rows, how many match, and the request state. */
-export interface ListSource<R> {
-  rows: Ref<readonly R[]>;
-  /**
-   * Rows matching the query over all pages. Optional when cursor paging with `hasMore`; without it, export needs
-   * `exportAdapter` (only the server can count).
-   */
-  total?: Ref<number>;
+export interface ListSource<R> extends ListRowsSource<R> {
   /** Cursor paging: true while another page exists after the shown rows (used when `total` is absent or in "Load more" mode). */
   hasMore?: Ref<boolean>;
-  loading?: Ref<boolean>;
-  error?: Ref<unknown>;
   /**
    * Counts for `facet` filters: filter key -> option value -> rows, counted by the server within the other active
    * filters (the engine never counts paged rows). Client-side rows can use `facetCounts`.
@@ -80,7 +73,7 @@ export interface UseListOptions<R> {
   exportStore?: ExportJobsStore;
 }
 
-export type ListStatus = "loading" | "error" | "empty" | "no-results" | "ready";
+export type { ListStatus } from "./listSource";
 
 export interface List<R> extends ListChanges<R> {
   definition: ListDefinition<R>;

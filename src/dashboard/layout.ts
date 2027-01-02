@@ -104,3 +104,68 @@ export function packRows(items: readonly PlacedWidget[], width: number): number[
   close();
   return spans;
 }
+
+type Item = DashboardLayout["items"][number];
+
+/**
+ * The layout to edit: the saved one, or the app's, with every widget of the app named once (one a saved layout does not
+ * name is added hidden). Ids the app does not know are kept: the widget may return.
+ */
+export function draftLayout(definition: DashboardDefinition, layout?: DashboardLayout): DashboardLayout {
+  const items: Item[] = [];
+  const seen = new Set<string>();
+  for (const item of layout?.items ?? []) {
+    if (!seen.has(item.id)) items.push({ ...item });
+    seen.add(item.id);
+  }
+  for (const w of definition.widgets) {
+    if (!seen.has(w.id)) items.push(layout === undefined && w.hidden !== true ? { id: w.id, size: w.size } : { id: w.id, size: w.size, hidden: true });
+  }
+  return { v: 1, items };
+}
+
+/** The app's own layout again; the ids the app does not know stay at the end. */
+export function defaultLayout(definition: DashboardDefinition, draft: DashboardLayout): DashboardLayout {
+  const known = new Set(definition.widgets.map((w) => w.id));
+  return { v: 1, items: [...draftLayout(definition).items, ...draft.items.filter((item) => !known.has(item.id))] };
+}
+
+/** The widget one place earlier (`-1`) or later (`1`) among the shown ones; unchanged at the ends. */
+export function moveWidget(definition: DashboardDefinition, draft: DashboardLayout, { id, step }: { id: string; step: -1 | 1 }): DashboardLayout {
+  const shown = resolveLayout(definition, draft).placed.map((placed) => placed.widget.id);
+  const at = shown.indexOf(id);
+  const other = shown[at + step];
+  if (at < 0 || other === undefined) return draft;
+  const items = [...draft.items];
+  const from = items.findIndex((item) => item.id === id);
+  const to = items.findIndex((item) => item.id === other);
+  const a = items[from];
+  const b = items[to];
+  if (a === undefined || b === undefined) return draft;
+  items[from] = b;
+  items[to] = a;
+  return { v: 1, items };
+}
+
+export function resizeWidget(draft: DashboardLayout, id: string, size: WidgetSize): DashboardLayout {
+  return { v: 1, items: draft.items.map((item) => (item.id === id ? { ...item, size } : item)) };
+}
+
+export function hideWidget(draft: DashboardLayout, id: string): DashboardLayout {
+  return { v: 1, items: draft.items.map((item) => (item.id === id ? { ...item, hidden: true } : item)) };
+}
+
+/** A hidden widget comes back after the others. */
+export function showWidget(draft: DashboardLayout, id: string): DashboardLayout {
+  const found = draft.items.find((item) => item.id === id);
+  if (found === undefined) return draft;
+  const { hidden: _hidden, ...shown } = found;
+  return { v: 1, items: [...draft.items.filter((item) => item.id !== id), shown] };
+}
+
+/** False for a layout this version cannot read (a newer `v`, or a broken one): it is shown as the app's and not overwritten. */
+export function isLayout(value: unknown): value is DashboardLayout {
+  if (typeof value !== "object" || value === null) return false;
+  const { v, items } = value as { v?: unknown; items?: unknown };
+  return v === 1 && Array.isArray(items) && items.every((item: unknown) => typeof item === "object" && item !== null && "id" in item && typeof item.id === "string");
+}

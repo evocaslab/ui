@@ -52,6 +52,14 @@ export interface ListText {
   retry: string;
   noLane: string;
   widgetFilteredBy: string;
+  /** A widget's list: no rows, the count as a screen reader hears it, the link to the full page (with and without a count). */
+  widgetEmpty: string;
+  widgetTotal: string;
+  widgetViewAll: string;
+  widgetViewList: string;
+  /** When a widget's rows were loaded, and the same after a refresh that failed (`{time}`). */
+  widgetUpdated: string;
+  widgetNotUpdated: string;
   columnsReset: string;
   /** The toolbar's chooser of the filters the filters panel shows, and its reset. */
   shownFilters: string;
@@ -338,6 +346,12 @@ export const DEFAULT_LIST_TEXT: ListText = {
   retry: "Try again",
   noLane: "(none)",
   widgetFilteredBy: "Filtered by {filters}",
+  widgetEmpty: "Nothing here right now.",
+  widgetTotal: "Total: {n}",
+  widgetViewAll: "View all {n}",
+  widgetViewList: "View all",
+  widgetUpdated: "Updated {time}",
+  widgetNotUpdated: "Not updated since {time}",
   columnsReset: "Reset columns",
   shownFilters: "Shown filters",
   shownFiltersReset: "Reset shown filters",
