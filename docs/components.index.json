@@ -22,6 +22,7 @@
 "UiListPaging":"paging or load more under a useList list",
 "UiListState":"loading, empty or failed list instead of rows",
 "UiListWidget":"one dashboard widget fed by a list query",
+"UiRecordFacts":"labelled facts of one record, editable",
 "UiSelectionBar":"bulk actions on selected rows",
 "UiAvatar":"round picture or initials of a person",
 "UiLoadSection":"part of a page that loads on its own, with retry",
@@ -183,6 +184,6 @@
 }
 },
 "requires":{"vuetify":["UiPageList","UiPageForm","UiSignInFlow","UiRecoveryCodesStep","UiStepUpHost","DiscardDialog","UiStepUpDialog","UiTotpReplaceDialog","UiCommandPalette","UiShortcutsHelp","UiConfirmDialog","UiConfirmHost","UiImportDialog","UiPageHelp","MovableDialog","DialogTitle","UiFormDialog","UiDetailsDialog","UiAboutDialog","UiAuthCard","UiProblemReport","UiListToolbar","UiSavedViewsMenu","UiManageViewsDialog","UiAuditLog"],"vue-router":["UiPageList","UiPageForm","UiViewMenu","UiListToolbar","UiListWidget","UiAuditLog","UiDashboard"],"leaflet":["UiPointPicker","UiMap"]},
-"experimental":["UiCollapsibleGroup","UiSplit","UiListDetail","UiAppearancePanel","UiAddressSearch","UiPointPicker","UiMap","UiChangePasswordForm","UiEntityFields","UiIconField","UiEntityMark","UiTagsField","UiSignInFlow","UiTotpEnrol","UiPasskeyEnrol","UiRecoveryCodesStep","UiStepUpHost","UiColorField","UiShownOnceLink","UiNativeConfirmDialog","UiRunSteps","UiDashboard","UiSparkline","UiChart","UiDiagram","UiIcon"],
-"deprecated":[]
+"experimental":["UiCollapsibleGroup","UiSplit","UiListDetail","UiAppearancePanel","UiAddressSearch","UiPointPicker","UiMap","UiChangePasswordForm","UiEntityFields","UiIconField","UiEntityMark","UiTagsField","UiSignInFlow","UiTotpEnrol","UiPasskeyEnrol","UiRecoveryCodesStep","UiStepUpHost","UiColorField","UiShownOnceLink","UiNativeConfirmDialog","UiRunSteps","UiRecordFacts","UiDashboard","UiSparkline","UiChart","UiDiagram","UiIcon"],
+"deprecated":["UiListDashboard"]
 }
