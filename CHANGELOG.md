@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- A diagram's step-through starts at the boxes marked `atlas-initial` only, not also at the boxes no line points to, in
+  `UiDiagram` and the static `<ui-diagram>`.
+
 ## [0.92.0] - 2027-01-02
 
 ### Added
