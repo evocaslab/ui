@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.92.1] - 2027-01-02
+
 ### Changed
 
 - The filters, columns, "View", user menu and command palette panels look finished like the saved views menu, with no
