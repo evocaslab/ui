@@ -3,6 +3,8 @@
 import { localeParityProblems } from "../locale/translate";
 
 export { brandContrastProblems } from "./brandContrast";
+export { expectNoStale, gateRequests, staleTextFindings } from "./loadState";
+export type { ExpectNoStaleOptions, GatedRequest, RequestGate } from "./loadState";
 
 /**
  * Throw when a locale lacks a key of `defaults`, has a key it does not, or uses other `{placeholders}`; the message
