@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.92.1] - 2027-01-02
+
 ### Fixed
 
 - `UiChart` and `<ui-chart>`: the hover box is whole on every point. It keeps its natural width near the right edge and
