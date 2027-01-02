@@ -81,6 +81,10 @@ test("390 px: the pinned view is in the drawer, and nothing scrolls sideways", a
   await page.reload();
   await expect(demo.locator("[data-toolbar-more]")).toHaveAttribute("aria-expanded", "false");
   const frame = demo.locator(".shell-frame");
+  // The page's pin button shares the title's row: no row of its own above the toolbar.
+  const title = await demo.locator(".ui-page__title").boundingBox();
+  const pinButton = await demo.locator(".ui-page__actions .ui-pin-toggle").boundingBox();
+  expect(pinButton?.y).toBeLessThan((title?.y ?? 0) + (title?.height ?? 0));
   expect(await sideways(page)).toBeLessThanOrEqual(0);
   expect(await frame.evaluate((box) => box.scrollWidth - box.clientWidth)).toBeLessThanOrEqual(0);
   await snapToWholePixel(frame);

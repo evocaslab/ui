@@ -45,6 +45,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   Home and End jump to the first and last of the rows drawn, Tab leaves the table directly for the paging controls, and
   `j`/`k`/`x`/`Enter` work as before.
 
+### Fixed
+
+- A page header whose only action is the pin button (`UiPageList` with `pin`) keeps it on the title's row on a phone.
+
 ## [0.91.0] - 2027-01-02
 
 ### Added
