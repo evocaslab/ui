@@ -54,6 +54,32 @@ test("the dashboard is edited, saved and reset by keyboard alone", async ({ page
   expect(await order(page)).toEqual(DEFAULT);
 });
 
+test("a dashboard is saved under a new name, switched, reopened and removed from the menu", async ({ page }) => {
+  await openStyled(page, "/#/dashboard");
+  const own = board(page);
+  const menu = own.locator("details");
+  await menu.locator("summary").click();
+  await menu.getByRole("button", { name: "Save as" }).click();
+  await menu.getByRole("textbox", { name: "Dashboard name" }).fill("Morning");
+  await menu.getByRole("button", { name: "Save dashboard" }).click();
+  await own.getByRole("button", { name: "Edit dashboard" }).click();
+  await own.getByRole("button", { name: "Hide Team" }).click();
+  await own.getByRole("button", { name: "Save", exact: true }).click();
+
+  await menu.locator("summary").click();
+  await menu.getByRole("button", { name: "Standard dashboard", exact: true }).click();
+  expect(await order(page)).toEqual(DEFAULT);
+
+  // Morning is the default (the first one saved), so a reload opens it.
+  await page.reload();
+  await expect.poll(() => order(page)).toEqual(["orders", "returns", "delivery"]);
+  await menu.locator("summary").click();
+  expect(await settledViolations(page)).toEqual([]);
+  await menu.getByRole("button", { name: "Remove dashboard Morning" }).click();
+  await menu.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect.poll(() => order(page)).toEqual(DEFAULT);
+});
+
 for (const scheme of ["light", "dark"] as const) {
   test(`reading and editing fit 390 and 1920 px and pass axe, ${scheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });

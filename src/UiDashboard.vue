@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, useId } from "vue";
 
 import "./dashboard/dashboard.css";
+import DashboardMenu from "./dashboard/DashboardMenu.vue";
 import { gridFor, packRows, resolveLayout, type DashboardDefinition, type DashboardLayout, type DashboardWidget, type WidgetSize } from "./dashboard/layout";
 import type { Dashboard } from "./dashboard/useDashboard";
 import { useRoom } from "./layouts/useRoom";
@@ -15,7 +16,9 @@ import UiActionButton from "./UiActionButton.vue";
  * to the dashboard's own width, so no row has a hole and the order on screen is the Tab order. A saved widget the app
  * does not know is left out with a note, never an error. With `dashboard` (`useDashboard`) a person can change it:
  * "Edit dashboard" shows Earlier, Later, size and Hide on each widget, the hidden widgets, Reset, Cancel and Save, all
- * by button or radio, so no drag is needed; widget bodies are inert meanwhile. `layout` is then not used.
+ * by button or radio, so no drag is needed; widget bodies are inert meanwhile. `layout` is then not used. Beside it,
+ * "Saved dashboards" is the saved views' menu: open one or the app's own (always first), set the default, remove, and
+ * "Save as" a new name.
  */
 const props = defineProps<{ definition: DashboardDefinition; label: string; layout?: DashboardLayout | undefined; dashboard?: Dashboard | undefined }>();
 defineSlots<Record<string, (props: { size: WidgetSize }) => unknown>>();
@@ -97,7 +100,11 @@ function show(widget: DashboardWidget): void {
         <UiActionButton data-act="cancel" @click="leave(false)">{{ text.dashboardCancel }}</UiActionButton>
         <UiActionButton data-act="save" variant="primary" icon="save" @click="leave(true)">{{ text.dashboardSave }}</UiActionButton>
       </template>
-      <UiActionButton v-else data-act="edit" icon="edit" :disabled="!dashboard.editable.value" @click="start">{{ text.dashboardEdit }}</UiActionButton>
+      <template v-else>
+        <!-- Not while editing: opening or removing there would drop the draft unasked. -->
+        <DashboardMenu :dashboard="dashboard" />
+        <UiActionButton data-act="edit" icon="edit" :disabled="!dashboard.editable.value" @click="start">{{ text.dashboardEdit }}</UiActionButton>
+      </template>
     </div>
     <p v-if="dashboard?.newer.value === true" class="ui-dashboard__note" role="status">{{ text.dashboardNewer }}</p>
     <p v-if="dashboard !== undefined && dashboard.error.value !== null" class="ui-dashboard__note" role="alert">{{ text.dashboardNotSaved }}</p>

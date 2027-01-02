@@ -8229,6 +8229,7 @@ Keyboard:
 
 - The dashboard adds no keys: Tab goes through the buttons and the widgets' controls in the order shown.
 - While editing, every change is a button or a radio group: Earlier, Later, the size, Hide, Add, Reset, Cancel, Save.
+- Saved dashboards are in the same menu as a list's saved views and are worked the same way; it is not shown while editing.
 
 Accessibility:
 
