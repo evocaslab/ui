@@ -27,6 +27,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   then `--ui-primary`, then `CanvasText`, and `focus.css` now defaults `--focus-ring` to
   `var(--color-focus, var(--ui-focus, currentColor))` so an app's `--color-focus` and `--focus-ring` still apply.
 
+### Added
+
+- `UiAuthCard` slot `after`: other buttons under the form, outside it.
+
 ### Changed
 
 - `UiAuthCard`: while not `valid` the primary button is `aria-disabled` and looks off, but is not natively `disabled`
