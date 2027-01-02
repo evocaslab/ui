@@ -19,7 +19,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Changed
 
-- Removing a saved view (in the views menu or in "Manage views") removes its pin too; Undo brings both back.
+- Removing a saved view (in the views menu or in "Manage views") removes its pin too; Undo brings both back, the pin
+  with its own name and place.
+- The saved views menu has one row per view (the name, then the star, pin and remove buttons at one height), no list
+  bullets, an even gap in the save form and one left edge.
 - `UiPinnedLinks` checks its pins again when it gets a new `isAccessible` function.
 
 ## [0.91.0] - 2027-01-02

@@ -33,6 +33,12 @@ const opened = /job\.ov=Done/u;
 test("1920 px: a pinned view opens from the menu and from the palette", async ({ page }) => {
   const demo = await open(page, 1920);
   await expect(demo.locator(".ui-pins")).toHaveCount(0);
+  // 64 jobs, ten a page: the pager is there and moves on.
+  const current = demo.locator(".ui-pager__num[aria-current=page]");
+  await expect(current).toHaveText("1");
+  await demo.locator(".ui-pager__num", { hasText: /^2$/u }).click();
+  await expect(current).toHaveText("2");
+  await expect(demo.locator("tbody tr").first()).toContainText("site 2");
   await pinDoneView(demo);
   const pin = demo.getByRole("navigation", { name: "Pinned pages" }).getByRole("link", { name: "Done" });
   await expect(pin).toBeVisible();
@@ -51,9 +57,19 @@ test("1920 px: a pinned view opens from the menu and from the palette", async ({
   await expect(page).toHaveURL(/job\.f\.status=done/u);
 
   expect(await sideways(page)).toBeLessThanOrEqual(0);
+  // A fresh load of the opened view: every menu closed.
+  await page.reload();
+  await expect(pin).toHaveAttribute("aria-current", "page");
   const frame = demo.locator(".shell-frame");
   await snapToWholePixel(frame);
   await expect(frame).toHaveScreenshot("pinned-list-desktop.png", { maxDiffPixelRatio: 0.01, stylePath: fontPin });
+
+  // The open saved views menu: one row per view, the form's gaps, one left edge.
+  await demo.locator('[data-group="views"] > details > summary').click();
+  await demo.locator(".ui-views > summary").click();
+  const menu = demo.locator(".ui-toolbar__menubody");
+  await snapToWholePixel(menu);
+  await expect(menu).toHaveScreenshot("pinned-list-menu.png", { maxDiffPixelRatio: 0.01, stylePath: fontPin });
 });
 
 test("390 px: the pinned view is in the drawer, and nothing scrolls sideways", async ({ page }) => {

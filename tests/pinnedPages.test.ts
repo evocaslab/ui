@@ -152,6 +152,23 @@ describe("pinned pages in the shell", () => {
     expect(pins.pins.value).toEqual([]);
   });
 
+  it("brings a view's pin back with its own label and place on Undo in Manage views", async () => {
+    const wrapper = await mount(["tasks"]);
+    list.views.save("All", list.query);
+    await flushPromises();
+    const pin = viewPinLocation("test.tasks", "All");
+    pins.toggle(pin, "Everything");
+    pins.move(pin, "earlier");
+    await flushPromises();
+    await wrapper.get("[data-manage-views]").trigger("click");
+    await flushPromises();
+    for (const selector of ["[data-remove]", "[data-undo]"]) {
+      document.querySelector<HTMLButtonElement>(selector)?.click();
+      await flushPromises();
+    }
+    expect(pins.pins.value).toEqual([{ location: pin, label: "Everything" }, { location: "tasks" }]);
+  });
+
   it("puts the pin's move, rename and unpin controls on the keyboard path", async () => {
     const wrapper = await mount(["tasks", viewPinLocation("test.tasks", "Open")]);
     const items = wrapper.findAll(".ui-pins__item");
