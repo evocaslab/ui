@@ -25,7 +25,7 @@ const every = orderCount({});
 
 <template>
   <!-- Each card shows the total of its query and opens the list with the same filter -->
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem">
+  <div data-count-cards style="display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem">
     <UiStatCard label="New orders" :list="fresh" to="/full/list" />
     <UiStatCard label="Chair orders" :list="chairs" to="/full/list" />
     <UiStatCard label="Every order" :list="every" to="/full/list" />

@@ -155,7 +155,8 @@ describe("states of a card with a list", () => {
     await api.fail();
     expect(wrapper.get("[role=alert]").text()).toContain("No answer.");
     expect(wrapper.find("a.ui-stat").exists()).toBe(false);
-    expect(wrapper.get(".ui-stat__all").attributes("href")).toBe("/items");
+    // Without a filter or sort the link writes the sort, so the page does not open on the user's default view.
+    expect(wrapper.get(".ui-stat__all").attributes("href")).toBe("/items?sort=");
     expect((await runAxe(wrapper.element as HTMLElement)).violations).toEqual([]);
     const retry = wrapper.get("button");
     (retry.element as HTMLElement).focus();

@@ -4,6 +4,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { settledViolations } from "./axeRun";
+import { fontPin, snapToWholePixel } from "./pin";
 import { openStyled, switchToDark } from "./styled";
 
 const widget = (page: Page, title: string) => page.locator(".ui-list-widget").filter({ has: page.getByRole("heading", { name: title, exact: true }) });
@@ -72,4 +73,20 @@ test("the link opens the full page with the same filter, sort and total", async 
   await expect(rows).toHaveCount(8);
   await expect(rows.first()).toContainText(first ?? "?");
   await expect(rows.filter({ hasText: "packing" })).toHaveCount(8);
+});
+
+test("a UiStatCard of the list shows the total of the page it opens", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openStyled(page, "/#/list-widget");
+  const cards = page.locator("[data-count-cards]");
+  await expect(cards.locator("a.ui-stat")).toHaveCount(3);
+  await page.mouse.move(0, 0);
+  await snapToWholePixel(cards);
+  await expect.soft(cards).toHaveScreenshot("list-count-cards.png", { animations: "disabled", maxDiffPixelRatio: 0.01, stylePath: fontPin });
+
+  const card = cards.getByRole("link", { name: /^New orders/u });
+  const figure = (await card.locator(".ui-stat__value").textContent()) ?? "?";
+  await card.click();
+  await expect(page).toHaveURL(/#\/full\/list\?.*f\.status=new/u);
+  await expect(page.locator(".ui-list__row")).toHaveCount(Number(figure));
 });
