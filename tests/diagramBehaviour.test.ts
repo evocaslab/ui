@@ -222,6 +222,22 @@ for (const [name, make] of [
   });
 }
 
+describe("UiDiagram.vue, a replaced picture", () => {
+  it("takes up a picture the app puts in place of the first", async () => {
+    const m = mountVue();
+    mounts.push(m);
+    const slot = m.root.firstElementChild;
+    if (slot === null) throw new Error("no slot content");
+    slot.innerHTML = trunk;
+    // The observer runs as a microtask.
+    await new Promise((done) => {
+      setTimeout(done, 0);
+    });
+    expect(m.root.querySelector('[data-id="a"]')?.getAttribute("role")).toBe("button");
+    expect(m.root.querySelectorAll(".ui-dg-bar")).toHaveLength(1);
+  });
+});
+
 describe("ui-diagram", () => {
   it("puts the markup back when it leaves the page", () => {
     const m = mountStatic();

@@ -197,7 +197,8 @@ export function mountDiagram(host, options) {
   svg.parentNode.insertBefore(view, svg);
   view.appendChild(svg);
   undo.push(function () {
-    view.parentNode.insertBefore(svg, view);
+    // The app may have replaced the markup around the picture: then there is nowhere to put the old one back.
+    if (view.parentNode) view.parentNode.insertBefore(svg, view);
     view.remove();
   });
   addClass(host, "ui-dg");

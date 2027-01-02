@@ -246,5 +246,10 @@ test("UiListDetail: Ctrl+click opens a row in a new tab, and keyboard navigation
   await expect(secondRow).toBeFocused();
   await expect(page).toHaveURL(/#\/full\/listdetail\/1002$/);
   await expect(secondRow).toBeFocused();
-  await expect(page.getByRole("region", { name: "Order details" }).getByRole("heading", { level: 2, name: /order 1002/ })).toBeVisible();
+  const secondHeading = page.getByRole("region", { name: "Order details" }).getByRole("heading", { level: 2, name: /order 1002/ });
+  await expect(secondHeading).toBeVisible();
+
+  // Enter on the row the pane already follows moves focus to its heading.
+  await page.keyboard.press("Enter");
+  await expect(secondHeading).toBeFocused();
 });

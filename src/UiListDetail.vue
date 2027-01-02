@@ -89,6 +89,11 @@ function open(id: string, options?: { focus?: boolean }): void {
     opener = active;
   }
   emit("open", id, { replace });
+  // The item is already open (the pane followed the list): its id will not change, so focus the heading now.
+  if (id === currentId.value && moveFocus) {
+    moveFocus = false;
+    focusDetailHeading();
+  }
 }
 
 function close(): void {
@@ -114,7 +119,8 @@ watch(currentId, async (next, previous) => {
   }
   const shouldFocus = moveFocus;
   moveFocus = false;
-  if (previous !== next && openedFromList.value && shouldFocus) {
+  // `shouldFocus` is set only by `open()`, so a route change the user did not make never takes focus.
+  if (previous !== next && shouldFocus) {
     await nextTick();
     focusDetailHeading();
   }
