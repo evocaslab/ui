@@ -72,15 +72,16 @@ describe("UiMap with points", () => {
     ];
     const wrapper = mountAttached(UiMap, { props: { ...BASE, zoom: 7, points, selected: "a" } });
     await flushPromises();
-    const markers = [...wrapper.element.querySelectorAll<HTMLElement>(".ui-map__point")];
+    const root = wrapper.element as Element; // reason: the mounted root, typed `any` by test-utils
+    const markers = [...root.querySelectorAll<HTMLElement>(".ui-map__point")];
     expect(markers.length).toBeGreaterThanOrEqual(1);
     expect(markers.every((el) => !el.hasAttribute("tabindex"))).toBe(true);
-    const alpha = wrapper.element.querySelector<HTMLElement>('[data-point-id="a"]');
+    const alpha = root.querySelector<HTMLElement>('[data-point-id="a"]');
     expect(alpha?.classList.contains("ui-map__point--selected")).toBe(true);
     alpha?.click();
     await flushPromises();
     expect(wrapper.emitted("select")).toEqual([["a"]]);
-    expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+    expect((await axe.run(root, axeOptions)).violations).toEqual([]);
   });
 
   it("emits selectGroup when clicking a group at maxZoom or stacked at the same spot", async () => {
@@ -92,7 +93,8 @@ describe("UiMap with points", () => {
     await flushPromises();
     const map = wrapper.emitted<[LeafletMap]>("ready")?.[0]?.[0];
     expect(map).toBeDefined();
-    const groupEl = wrapper.element.querySelector<HTMLElement>(".ui-map__group");
+    const root = wrapper.element as Element; // reason: the mounted root, typed `any` by test-utils
+    const groupEl = root.querySelector<HTMLElement>(".ui-map__group");
     expect(groupEl?.dataset.groupSize).toBe("2");
     groupEl?.click();
     await flushPromises();
