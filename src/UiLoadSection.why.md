@@ -15,11 +15,15 @@ requirements:
   - id: R3
     text: Shows the content when loaded, with 44 px targets and reduced motion handled in the CSS.
     test: tests/loadPager.test.ts
+  - id: R4
+    text: When given load from useSectionLoad, marks previous data inert and busy and keeps fresh data with one quiet Retry line on a failed refresh.
+    test: tests/loadState.test.ts
 a11y:
-  pattern: aria-busy region with a polite status; an alert with a Retry button on error
+  pattern: aria-busy region with a polite status; inert busy wrapper for previous data; alert with Retry on error; quiet status line on failed refresh
   keyboard: Tab to Retry; Enter or Space activates it
 consumers:
   - demo/examples/LoadPagerExample.vue
+  - demo/examples/SectionLoadExample.vue
 static_twin: none
 alternatives_rejected: []
 sources: []

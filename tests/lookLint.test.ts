@@ -192,6 +192,12 @@ describe("reports without a repair", () => {
     expect((await lint(`export function formatOrderCode(s: string) { return s; }\n`, { file: "src/helpers.ts" })).rules).toEqual([]);
   });
 
+  it("reports previous data read without its flag, in scripts and components, beside the local-twin rule", async () => {
+    expect((await lint(`export const rows = (s: { previousData: string[] }) => s.previousData;\n`, { file: "src/helpers.ts" })).rules).toEqual(["no-unchecked-previous-data"]);
+    expect((await lint(`<template><p>{{ section.previousData }}</p></template>\n`)).rules).toEqual(["no-unchecked-previous-data"]);
+    expect((await lint(`<template><div inert><p>{{ section.previousData }}</p></div></template>\n`)).rules).toEqual([]);
+  });
+
   it("autofocus beside other fields, not on the only field of a dialog", async () => {
     expect((await lint(`<template><v-dialog><v-text-field autofocus /><v-textarea /></v-dialog></template>`)).rules).toEqual(["no-autofocus"]);
     expect((await lint(`<template><v-dialog><v-text-field autofocus /></v-dialog></template>`)).rules).toEqual([]);
