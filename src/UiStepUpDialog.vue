@@ -85,8 +85,8 @@ function submit(): void {
         {{ label(m) }}
       </label>
     </fieldset>
-    <UiPasswordField v-if="method === 'password'" v-model="secret" :label="text.credMethodPassword" autocomplete="current-password" required data-first-focus data-testid="step-up-password" />
-    <UiTextField v-else-if="method === 'totp'" v-model="secret" kind="code" name="otp" maxlength="6" :label="text.credMethodTotp" data-first-focus data-testid="step-up-totp" />
+    <UiPasswordField v-if="method === 'password'" id="step-up-password" v-model="secret" name="current-password" :label="text.credMethodPassword" autocomplete="current-password" required data-first-focus data-testid="step-up-password" />
+    <UiTextField v-else-if="method === 'totp'" id="step-up-otp" v-model="secret" kind="code" name="otp" maxlength="6" :label="text.credMethodTotp" data-first-focus data-testid="step-up-totp" />
     <p v-else class="ui-creds__note">{{ text.credStepPasskeyHint }}</p>
     <p v-if="methods.includes('passkey') && found !== null" :id="`${uid}-why`" class="ui-passkey__reason" role="status" data-testid="step-up-unsupported">{{ passkeyReason }}</p>
   </UiFormDialog>

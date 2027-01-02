@@ -25,10 +25,27 @@ export async function createPasskey(options: PublicKeyCredentialCreationOptionsJ
   return credentialJson(await navigator.credentials.create(signal === undefined ? { publicKey } : { publicKey, signal }));
 }
 
+/** True when the browser supports passkey autofill (WebAuthn conditional mediation). */
+export async function conditionalPasskeyAvailable(): Promise<boolean> {
+  if (typeof PublicKeyCredential === "undefined" || typeof PublicKeyCredential.isConditionalMediationAvailable !== "function") return false;
+  try {
+    return await PublicKeyCredential.isConditionalMediationAvailable();
+  } catch {
+    return false;
+  }
+}
+
 /** Sign in with a passkey from the server's request options (`navigator.credentials.get`); resolves to the assertion's JSON. */
-export async function getPasskey(options: PublicKeyCredentialRequestOptionsJSON, signal?: AbortSignal): Promise<PasskeyCredentialJSON> {
+export async function getPasskey(
+  options: PublicKeyCredentialRequestOptionsJSON,
+  signal?: AbortSignal,
+  mediation?: CredentialMediationRequirement,
+): Promise<PasskeyCredentialJSON> {
   const publicKey = PublicKeyCredential.parseRequestOptionsFromJSON(options);
-  return credentialJson(await navigator.credentials.get(signal === undefined ? { publicKey } : { publicKey, signal }));
+  const request: CredentialRequestOptions = { publicKey };
+  if (signal !== undefined) request.signal = signal;
+  if (mediation !== undefined) request.mediation = mediation;
+  return credentialJson(await navigator.credentials.get(request));
 }
 
 /** True when the person closed the browser's prompt, it timed out, or the app aborted it; false for a real failure. */

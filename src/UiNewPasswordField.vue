@@ -31,6 +31,16 @@ const model = defineModel<string>({ default: "" });
 const repeat = defineModel<string>("repeat", { default: "" });
 const emit = defineEmits<{ valid: [valid: boolean] }>();
 const attrs = useAttrs();
+// The default id is unique, so that two of these on a page keep their own labels; the name stays fixed for password managers.
+const ownId = `new-password-${useId()}`;
+const fieldId = computed(() => (typeof attrs.id === "string" ? attrs.id : ownId));
+const fieldName = computed(() => (typeof attrs.name === "string" ? attrs.name : "new-password"));
+const repeatId = computed(() => `${fieldId.value}-repeat`);
+const repeatName = computed(() => `${fieldName.value}-repeat`);
+const restAttrs = computed(() => {
+  const { id: _id, name: _name, ...rest } = attrs;
+  return rest;
+});
 const text = useShellText();
 const rulesId = `ui-newpw-${useId()}`;
 const required = computed(() => attrs.required !== undefined && attrs.required !== false && attrs.required !== null);
@@ -90,8 +100,8 @@ watch(valid, (value) => emit("valid", value), { flush: "sync" });
 
 <template>
   <div class="ui-newpw">
-    <input v-if="username !== undefined" class="ui-sr" type="text" name="username" autocomplete="username" :value="username" readonly tabindex="-1" aria-hidden="true" />
-    <UiPasswordField v-model="model" :label="label" autocomplete="new-password" v-bind="attrs" :aria-describedby="rulesId" />
+    <input v-if="username !== undefined" :id="`${fieldId}-username`" class="ui-sr" type="text" name="username" autocomplete="username" :value="username" readonly tabindex="-1" aria-hidden="true" />
+    <UiPasswordField :id="fieldId" v-model="model" :name="fieldName" :label="label" autocomplete="new-password" v-bind="restAttrs" :aria-describedby="rulesId" />
     <div v-if="generate" class="ui-newpw__generate">
       <button type="button" class="ui-btn" @click="makePassword">{{ text.passwordGenerate }}</button>
       <template v-if="generated !== ''">
@@ -110,6 +120,6 @@ watch(valid, (value) => emit("valid", value), { flush: "sync" });
       <span>{{ text.passwordStrength }}: {{ strengthLabel }}<template v-if="weak"> ({{ text.passwordWeakNote }})</template></span>
       <progress max="4" :value="strength" :aria-label="text.passwordStrength" :aria-valuetext="strengthLabel"></progress>
     </div>
-    <UiPasswordField v-if="confirm" v-model="repeat" :label="text.passwordRepeat" autocomplete="new-password" :required="required" :error="mismatch ? text.passwordMismatch : undefined" />
+    <UiPasswordField v-if="confirm" :id="repeatId" v-model="repeat" :name="repeatName" :label="text.passwordRepeat" autocomplete="new-password" :required="required" :error="mismatch ? text.passwordMismatch : undefined" />
   </div>
 </template>
