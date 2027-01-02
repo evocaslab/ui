@@ -90,6 +90,7 @@
     "ListNotice": "{ kind: \"done\" | \"failed\" | \"undone\"; message: string; failures: { id: string; name: string; reason: string }[]; undo?: (() => Promise<void>) | undefined; }",
     "ListPrefs": "{ density: Density; view: ViewMode; hidden: string[]; order: string[]; widths: Record<string, number>; pins: Record<string, ColumnPin>; rowHeight: RowHeight; cardSize: CardSize; pageSize: number | null; paging: PagingMode; filters: string[] | null; }",
     "ListQuery": "{ page: number; q: string; qIn?: string | undefined; sort: { key: string; direction: SortDirection } | null; then?: { key: string; direction: SortDirection }[] | undefined; filters: Record<string, string[]>; exclude?: Record<string, string[]> | undefined; group?: string | undefined; size?: number | undefined; view?: ViewMode | undefined; }",
+    "ListRecord": "extends string { string, FK extends string = string, SK extends string = string> extends ListDefinition<R> { title: K; fields: Readonly<Record<K, RecordField<R>>>; filters: readonly (ListFilter & { key: FK })[]; sortKeys: readonly SK[]; }",
     "ListSelection": "{ count: (total: number) => number; isSelected: (id: string) => boolean; toggle: (id: string) => void; toggleRange: (ids: readonly string[], id: string) => void; togglePage: (ids: readonly string[]) => void; selectAllMatching: () => void; clear: () => void; readonly allMatching: boolean; readonly any: ComputedRef<boolean>; target: (query: ListQuery) => SelectionTarget; pageState: (ids: readonly string[]) => \"none\" | \"some\" | \"all\"; }",
     "ListStatus": "\"loading\" | \"error\" | \"empty\" | \"no-results\" | \"ready\"",
     "ListTableOptions": "{ sticky?: boolean; resize?: boolean; rowHeights?: boolean; actionsMenu?: boolean; virtualAbove?: number; }",
@@ -132,6 +133,10 @@
     "ProblemReportSource": "{ app?: string | undefined; version?: string | undefined; build?: string | undefined; serverVersion?: string | undefined; page?: { path: string; query?: Record<string, unknown> | undefined; title?: string | undefined } | undefined; allowedQueryKeys?: readonly string[] | undefined; user?: { id?: string | undefined; name?: string | undefined; role?: string | undefined; email?: string | undefined } | undefined; errors?: readonly ProblemReportError[] | undefined; environment?: ProblemReportEnvironment | undefined; }",
     "Quadrant": "{ key: string; title: string; hint?: string; }",
     "QuickFilter": "{ key: string; label: string; help?: string; filters?: Readonly<Record<string, readonly string[]>>; exclude?: Readonly<Record<string, readonly string[]>>; }",
+    "RecordEdit": "TextCellEdit<R> | BooleanCellEdit<R> | (Omit<EnumCellEdit<R>, \"options\"> & Partial<Pick<EnumCellEdit<R>, \"options\">>)",
+    "RecordField": "{ label: string | (() => string); help?: string; kind?: \"text\" | \"date\" | \"count\" | \"tags\"; value?: (row: R) => RecordValue; text?: (row: R) => string; options?: FilterOptions; tone?: (row: R) => StatusTone | undefined; sort?: boolean; filter?: RecordFilter; edit?: RecordEdit<R>; align?: \"start\" | \"end\"; visible?: boolean; stick?: ColumnPin; fromWidth?: number; }",
+    "RecordFilter": "ListFilter[\"kind\"] | Omit<ListFilter, \"key\" | \"label\">",
+    "RecordValue": "string | number | boolean | Date | null | undefined | readonly string[]",
     "RestoreView": "() => boolean",
     "RowAction": "{ key: string; label: string; when?: (row: R) => boolean; destructive?: boolean; confirm?: boolean | string; run: (row: R) => void; }",
     "RowActionItem": "{ key: string; label: string; tooltip?: string; icon?: string; run?: () => void; href?: string; disabled?: boolean; destructive?: boolean; }",
@@ -7494,7 +7499,7 @@
     },
     {
       "name": "UiListDashboard",
-      "purpose": "A responsive grid of `UiListWidget`s; every widget reads the same list query, so the filters apply to all of them.",
+      "purpose": "A responsive grid of `UiListWidget`s; every widget reads the same list query, so the filters apply to all of them. Deprecated: use `UiDashboard`; this grid is removed in the next major version at the earliest. @deprecated Use `UiDashboard`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -7632,6 +7637,38 @@
       ],
       "slots": [
         "default"
+      ]
+    },
+    {
+      "name": "UiRecordFacts",
+      "purpose": "The facts of one record on its detail page, from the same `defineRecord` as its list: a label over each value, in two columns when its own box is 600 px or wider. `fields` picks the facts and their order (default: every field but the title); an empty value reads \"none\", `tags` are chips and a field with a `tone` is a badge with the tone's icon. A field with `edit` is edited in place, as in the list's table: the pencil or a double-click opens the editor, Enter saves, Escape cancels, and a status line says what was saved, with Undo. `saved` comes after each save and each undo: load the record again there when your `save` does not change `row` itself. The `fact-<key>` slot (`row`, `text`) draws one value your way.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "record",
+          "type": "ListRecord<R, K>",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "row",
+          "type": "R",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "readonly NoInfer<K>[] | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [
+        "saved"
+      ],
+      "slots": [
+        "`fact-${key}`"
       ]
     },
     {
