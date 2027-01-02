@@ -1,0 +1,14 @@
+/*
+ * The order of the cascade layers (`@evocaslab/ui/layers.css`): import it first, before Vuetify's styles and any other
+ * stylesheet, because a layer's place is set where it is first named.
+ *
+ * `app-base` is for the app's own element rules (`button`, `input`, `a`, `h1`). The library's CSS sits outside every
+ * layer and an unlayered rule beats a layered one whatever the specificity, so nothing written in `app-base` repaints a
+ * part of the library. The other names are Vuetify 4's, in the order of its own stylesheet: an app rule beats Vuetify's
+ * reset and base, and loses to its components, overrides and utility classes. Without Vuetify they stay empty.
+ */
+@layer vuetify-core {
+  @layer reset, base;
+}
+@layer app-base;
+@layer vuetify-components, vuetify-overrides, vuetify-utilities, vuetify-final;

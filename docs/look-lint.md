@@ -50,10 +50,10 @@ This writes the count per file and rule to `look-debt.json`; commit it. From the
 | `spacing-scale` | margin, padding and gap written as a value | within 1 px of a step; the app's own steps come first |
 | `radius-token` | a corner written as a value | a pill only |
 | `focus-ring` | an own focus ring, or none | an own ring becomes `var(--focus-ring, …)` |
-| `no-app-wide-style` | an unscoped style on a bare element or a one-word class, which also reaches other parts | no |
+| `no-app-wide-style` | an unscoped style on an element (`button`, `button:not(.v-btn)`, `nav a`) outside a cascade layer, or on a one-word class, which also reaches other parts | an element rule moves into `@layer app-base` ([global CSS](global-css.md)); the look changes where it painted a part of the kit |
 | `no-autofocus` | `autofocus`, except on the only field of a dialog | no |
 | `no-own-control` | an own `<select>`, `<dialog>` or a `<button>` that only says a fixed word | no |
-| `no-kit-override` | `!important` on a `.ui-` class | no |
+| `no-kit-override` | any rule on a `.ui-` class that sets more than variables | no: it offers to remove the rule (an editor suggestion, never `--fix`) |
 | `no-dropped-text-class` | `text-h1` to `h6`, `text-subtitle-*`, `text-body-1`/`2`, `text-caption`, `text-button`, `text-overline` in `.vue`, `.ts` and `.js`, which Vuetify 4 no longer has | no: which size is meant is a choice |
 
 A repair keeps the old value as the `var()` fallback unless the app names its own token, so a page still looks right

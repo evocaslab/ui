@@ -135,7 +135,23 @@ const cases: { name: string; kind: WalkKind; faulty: Body; clean: Body }[] = [
     faulty: `<style>button:focus-visible { outline: 0 }</style><button>Save</button>`,
     clean: `<style>button:focus-visible { outline: 0 } div:focus-within { box-shadow: 0 0 0 3px light-dark(#003, #ffd) }</style><div><button>Save</button></div>`,
   },
+  {
+    name: "an app's button rule on a library button, against the same rule in the app-base layer",
+    kind: "repainted",
+    faulty: `<style>.ui-action { background: transparent; color: inherit; border: 1px solid } button:not(.v-btn) { background: #c60; color: #000 }</style><button class="ui-action">Save</button>`,
+    clean: `<style>@layer app-base { button:not(.v-btn) { background: #c60; color: #000 } } .ui-action { background: transparent; color: inherit; border: 1px solid }</style>
+      <button class="ui-action">Save</button><style>button.mine { background: #c60; color: #000 }</style><button class="mine">Own</button>`,
+  },
 ];
+
+test("repainted names the rule and leaves it as it was", async ({ context }) => {
+  const setUp = serve(`<style>.ui-list__btn { color: inherit } button:not(.v-btn) { background: rgb(255, 140, 0); color: #000 }</style><button class="ui-list__btn">Sort</button>`);
+  const findings = await walkPages(context, { ...one, setUp, widths: [360, 1280] });
+  expect(findings).toHaveLength(1);
+  expect(findings[0]).toMatchObject({ kind: "repainted", where: "everywhere" });
+  expect(findings[0]?.detail).toContain("rgb(255, 140, 0)");
+  expect(findings[0]?.detail).toContain("button:not(.v-btn)");
+});
 
 for (const { name, kind, faulty, clean } of cases) {
   test(`${kind}: ${name}`, async ({ context }) => {

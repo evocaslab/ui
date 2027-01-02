@@ -6,6 +6,22 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `@evocaslab/ui/layers.css`: the order of the cascade layers, with `app-base` for an app's own element rules, so they
+  no longer repaint the library's buttons and fields. How to write global CSS: `docs/global-css.md`.
+- The page walk (`@evocaslab/ui/testing/page-walk`) reports `repainted`: a library control whose colours an element rule
+  outside every layer has changed. __Migration__: an app with such a rule now fails its walk: import `layers.css` first
+  and put the rule in `@layer app-base`.
+
+### Changed
+
+- `@evocaslab/ui/lint` is stricter. `no-app-wide-style` also reports element rules such as `button:not(.v-btn)`,
+  `input[type="checkbox"]` or `nav a`, passes a rule inside any cascade layer, and `--fix` moves an element rule into
+  `@layer app-base`. `no-kit-override` reports every rule on a `.ui-*` class that sets more than variables, not only
+  `!important`. __Migration__: import `@evocaslab/ui/layers.css` first, run the lint with `--fix` and look at the pages;
+  replace rules on `.ui-*` by variables or props, or record the old findings with `--suppress-all`.
+
 ### Fixed
 
 - `UiChart` and `<ui-chart>`: the hover box is whole on every point. It keeps its natural width near the right edge and

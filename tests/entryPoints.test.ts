@@ -67,6 +67,7 @@ const ENTRIES: Entry[] = [
   { name: "brand.css", file: "src/brand.css", packages: [], forbidden: ["src/Ui", "src/static/", "src/index.ts", "src/chart/"] },
   { name: "vuetify.css", file: "src/vuetify.css", packages: [], forbidden: ["src/Ui", "src/static/", "src/index.ts", "src/chart/"] },
   { name: "look.css", file: "src/look.css", packages: [], forbidden: ["src/Ui", "src/static/", "src/index.ts", "src/chart/"] },
+  { name: "layers.css", file: "src/layers.css", packages: [], forbidden: ["src/"] },
   // base.css depends on tokens and on nothing else.
   { name: "base.css", file: "src/base.css", packages: [], forbidden: ["src/static/", "src/Ui", "src/index.ts", "src/chart/", "src/focus.css"] },
   { name: "chart/core", file: "src/chart/core.ts", packages: [], forbidden: ["src/static/", "src/Ui"] },

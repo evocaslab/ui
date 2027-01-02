@@ -1,6 +1,6 @@
 import type { BrowserContext, Page } from "@playwright/test";
 
-export type WalkKind = "low-contrast" | "side-scroll" | "cut" | "double-scroll" | "covered" | "overlap" | "small-target" | "jump" | "hidden-focus" | "not-switched";
+export type WalkKind = "low-contrast" | "side-scroll" | "cut" | "double-scroll" | "covered" | "overlap" | "small-target" | "jump" | "hidden-focus" | "repainted" | "not-switched";
 export type WalkTheme = "light" | "dark";
 export type WalkRows = "empty" | "one" | "many";
 

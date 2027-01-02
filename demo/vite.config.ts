@@ -115,9 +115,10 @@ export default defineConfig({
   build: {
     outDir: here("../dist-demo"),
     emptyOutDir: true,
-    // vuetify-fields.html is a browser-test page (e2e/vuetify-field-focus-ring.spec.ts): the public site leaves it out.
+    // vuetify-fields.html and app-styles.html are browser-test pages (e2e/vuetify-field-focus-ring.spec.ts,
+    // e2e/app-styles.spec.ts): the public site leaves them out.
     rollupOptions: {
-      input: siteUrl === "" ? [here("index.html"), here("vuetify-fields.html")] : [here("index.html")],
+      input: siteUrl === "" ? [here("index.html"), here("vuetify-fields.html"), here("app-styles.html")] : [here("index.html")],
     },
   },
 });

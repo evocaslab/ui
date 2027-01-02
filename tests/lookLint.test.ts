@@ -14,7 +14,12 @@ if (vueParser === undefined) throw new Error("eslint-plugin-vue brings no parser
 async function lint(text: string, { file = "src/a.vue", tokens = "", fix = false } = {}) {
   const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: lookConfig({ vueParser: vueParser as Linter.Parser, tokens }), fix });
   const [result] = await eslint.lintText(text, { filePath: file });
-  return { rules: (result?.messages ?? []).map((m) => (m.ruleId ?? m.message).replace("ui-look/", "")), messages: (result?.messages ?? []).map((m) => m.message), output: result?.output ?? text };
+  return {
+    rules: (result?.messages ?? []).map((m) => (m.ruleId ?? m.message).replace("ui-look/", "")),
+    messages: (result?.messages ?? []).map((m) => m.message),
+    suggestions: (result?.messages ?? []).flatMap((m) => m.suggestions ?? []),
+    output: result?.output ?? text,
+  };
 }
 const scoped = (css: string) => `<template><p>x</p></template>\n<style scoped>\n${css}\n</style>\n`;
 
@@ -74,6 +79,7 @@ describe("reports without a repair", () => {
     ["no-faded-text", ".a-hint { opacity: 0.75; }"],
     ["focus-ring", ".a:focus { outline: none; }"],
     ["no-kit-override", ".a :deep(.ui-chip) { height: 2rem !important; }"],
+    ["no-kit-override", ".a .ui-list__btn { background: none; color: inherit; }"],
   ])("%s: %s", async (rule, css) => {
     const { rules, output } = await lint(scoped(css), { fix: true });
     expect(rules).toEqual([rule]);
@@ -84,6 +90,52 @@ describe("reports without a repair", () => {
     const css = "button { margin: 0 }\n.step { margin: 0 }\n.app :is(textarea):focus-visible { margin: 0 }\n.app-step, :root, body { margin: 0 }\n.app textarea:not(.v-field__input) { margin: 0 }\n@keyframes a { to { margin: 0 } }";
     expect((await lint(css, { file: "src/app.css" })).rules).toEqual(["no-app-wide-style", "no-app-wide-style", "no-app-wide-style"]);
     expect((await lint(scoped(css))).rules).toEqual([]);
+  });
+
+  it.each(["button:not(.v-btn)", "button:hover:not(:disabled)", 'input[type="checkbox"]', "nav a", "ul > li", "a, button"])(
+    "moves the element rule `%s` into app-base, after which it passes",
+    async (selector) => {
+      const css = `${selector} {\n  color: inherit;\n}\n`;
+      const moved = `@layer app-base {\n  ${selector} {\n    color: inherit;\n  }\n}\n`;
+      const file = "src/app.css";
+      expect((await lint(css, { file })).rules).toEqual(["no-app-wide-style"]);
+      expect((await lint(css, { file, fix: true })).output).toBe(moved);
+      expect((await lint(moved, { file })).rules).toEqual([]);
+    },
+  );
+
+  it("moves an element rule inside its query and inside a `.vue` file", async () => {
+    const vue = "<template><p>x</p></template>\n<style>\n@media (min-width: 900px) {\n  a { color: inherit; }\n}\n</style>\n";
+    const { output } = await lint(vue, { fix: true });
+    expect(output).toBe("<template><p>x</p></template>\n<style>\n@media (min-width: 900px) {\n  @layer app-base {\n    a { color: inherit; }\n  }\n}\n</style>\n");
+  });
+
+  it.each(["button, .orders-card", ".toolbar input", ".card"])("does not move `%s`: it is not only about elements", async (selector) => {
+    const css = `${selector} { color: inherit; }`;
+    const { rules, output } = await lint(css, { file: "src/app.css", fix: true });
+    expect(rules).toEqual(["no-app-wide-style"]);
+    expect(output).toBe(css);
+  });
+
+  it.each([".orders button", ":where(button)", "input:not(.v-field__input, .ui-field__input)", "@layer base { button { color: inherit; } }", "html, body"])(
+    "is quiet on `%s`",
+    async (css) => {
+      expect((await lint(css.includes("{") ? css : `${css} { color: inherit; }`, { file: "src/app.css" })).rules).toEqual([]);
+    },
+  );
+
+  it("any rule on a part of the kit is reported, with the removal of the rule on offer", async () => {
+    const css = ".a { color: inherit; }\n.ui-list__btn { color: inherit; }\n.b { color: inherit; }\n";
+    const { rules, output, suggestions } = await lint(css, { file: "src/app.css", fix: true });
+    expect(rules).toEqual(["no-kit-override"]);
+    // A suggestion, never applied by `--fix`: whether the rule may go is for a person to say.
+    expect(output).toBe(css);
+    const [fix] = suggestions.map((suggestion) => suggestion.fix);
+    expect(fix === undefined ? undefined : css.slice(0, fix.range[0]) + fix.text + css.slice(fix.range[1])).toBe(".a { color: inherit; }\n\n.b { color: inherit; }\n");
+  });
+
+  it("is quiet on a part's variables, and on a rule that only steps round a part", async () => {
+    expect((await lint(".ui-list { --ui-list-row-height: 3rem; }\n.x input:not(.ui-field__input) { color: inherit; }", { file: "src/app.css" })).rules).toEqual([]);
   });
 
   it("a button that only says a word, not one that shows something", async () => {

@@ -1,0 +1,62 @@
+// `@evocaslab/ui/layers.css`: an app's element rules in `@layer app-base` paint none of the library's parts, with and
+// without Vuetify. The page is demo/app-styles.html; jsdom has no cascade.
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+import { expect, test, type Page } from "@playwright/test";
+
+const LAYERS = readFileSync(resolve(process.cwd(), "src/layers.css"), "utf8");
+const DECLARATIONS = `
+  background: rgb(255, 140, 0); color: rgb(0, 0, 0); border: 4px dashed rgb(255, 0, 0); border-radius: 0; padding: 14px 22px;
+  min-height: 70px; font: 22px/2 serif; box-shadow: 0 0 8px rgb(255, 0, 0);`;
+const HOSTILE = `button:not(.v-btn), input, select, textarea, summary, a { ${DECLARATIONS} }`;
+
+/** Puts a stylesheet first in the head, where an app imports `layers.css` and its own base styles. */
+const addFirst = (page: Page, css: string): Promise<void> =>
+  page.evaluate((text) => {
+    const style = document.createElement("style");
+    style.textContent = text;
+    document.head.prepend(style);
+  }, css);
+
+/** What the hostile rules could change, of every control of the page. */
+const looks = (page: Page): Promise<string[]> =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("[data-parts] :is(button, input, select, textarea, summary, a)")].map((control) => {
+      const style = getComputedStyle(control);
+      const box = control.getBoundingClientRect();
+      const names = ["background-color", "color", "border-top", "border-bottom", "border-radius", "padding", "min-height", "font", "box-shadow"];
+      const name = `${control.tagName.toLowerCase()}.${control.className} "${(control.getAttribute("aria-label") ?? control.textContent ?? "").trim().slice(0, 30)}"`;
+      return `${name} | ${names.map((property) => `${property}: ${style.getPropertyValue(property)}`).join("; ")}; size: ${String(Math.round(box.width))}x${String(Math.round(box.height))}`;
+    }),
+  );
+
+/** The properties that differ, one line per control: readable where two pictures are not. */
+function changes(before: string[], after: string[]): string[] {
+  return before.flatMap((line, index) => {
+    const [name, was = ""] = line.split(" | ");
+    const now = after[index]?.split(" | ")[1] ?? "";
+    const old = was.split("; ");
+    const differing = now.split("; ").filter((part, at) => part !== old[at]);
+    return differing.length === 0 ? [] : [`${name ?? ""} -> ${differing.join("; ")}`];
+  });
+}
+
+for (const vuetify of [true, false]) {
+  test(`hostile element rules in app-base leave the library's parts alone, ${vuetify ? "with" : "without"} Vuetify`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`/app-styles.html?vuetify=${vuetify ? "1" : "0"}`);
+    await expect(page.locator("[data-parts] table")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const picture = () => page.screenshot({ fullPage: true, animations: "disabled" });
+    const [before, drawn] = [await looks(page), await picture()];
+
+    await addFirst(page, `${LAYERS}\n@layer app-base { ${HOSTILE} }`);
+    expect(changes(before, await looks(page))).toEqual([]);
+    expect((await picture()).equals(drawn)).toBe(true);
+
+    // The same rules outside the layer do repaint, so the check above is not empty.
+    await page.addStyleTag({ content: HOSTILE });
+    expect(changes(before, await looks(page))).not.toEqual([]);
+  });
+}
