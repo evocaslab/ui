@@ -31,7 +31,7 @@ for (const slug of slugs) {
   }
 }
 
-test("two panes show only when both fit, and a dragged size survives a reload", async ({ page }) => {
+test("UiSplit: two panes show only when both fit, and a dragged size survives a reload", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 844 });
   await page.goto("/#/full/split");
   const split = page.getByTestId("page-split");

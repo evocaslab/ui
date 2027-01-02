@@ -59,22 +59,6 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
-    slug: "split",
-    group: "Layout",
-    title: "UiSplit, useRoom",
-    summary: "Two panes side by side only when both fit their own box, with a size people drag and keep; from @evocaslab/ui/layouts.",
-    exports: ["UiSplit", "useRoom"],
-    examples: ["SplitExample.vue"],
-    keyboard: [
-      "The separator is one Tab stop, present only when both panes show.",
-      "Left and Right move it (Shift: bigger steps), Home and End go to the limits, Delete goes back to the default size.",
-    ],
-    a11y: [
-      "The separator is a focusable separator with its value in percent of the main pane, and names that pane (aria-controls).",
-      "A pane that is not shown is hidden from everyone but stays mounted; focus that was in it moves to the shown pane's heading.",
-    ],
-  },
-  {
     slug: "accordion",
     group: "Layout",
     title: "UiAccordion",
@@ -106,6 +90,22 @@ const entries: readonly DemoPage[] = [
     a11y: [
       "triggerAttrs gives id, aria-expanded and aria-controls; regionId and triggerId are unique per call.",
       "persistKey remembers only a user toggle, never reveal().",
+    ],
+  },
+  {
+    slug: "split",
+    group: "Layout",
+    title: "UiSplit, useRoom",
+    summary: "Two panes side by side only when both fit their own box, with a size people drag and keep; from @evocaslab/ui/layouts.",
+    exports: ["UiSplit", "useRoom"],
+    examples: ["SplitExample.vue"],
+    keyboard: [
+      "The separator is one Tab stop, present only when both panes show.",
+      "Left and Right move it (Shift: bigger steps), Home and End go to the limits, Delete goes back to the default size.",
+    ],
+    a11y: [
+      "The separator is a focusable separator with its value in percent of the main pane, and names that pane (aria-controls).",
+      "A pane that is not shown is hidden from everyone but stays mounted; focus that was in it moves to the shown pane's heading.",
     ],
   },
   {
