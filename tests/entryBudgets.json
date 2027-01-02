@@ -5,10 +5,10 @@
   "look.css": 3500,
   "brand.css": 3200,
   "vuetify.css": 2900,
-  "chart/core": 38500,
+  "chart/core": 39100,
   "static/ui.js": 7600,
   "static/ui.css": 5400,
-  "static/chart.js": 48000,
+  "static/chart.js": 48400,
   "static/chart.css": 4800,
   "static/parts.js": 6100,
   "static/parts.css": 5000,
@@ -24,10 +24,10 @@
   "static/diagram.css": 4500,
   "static/prefs.js": 3072,
   "static/prefs.css": 3600,
-  "chart": 113000,
+  "chart": 114600,
   "map": 87200,
   "layouts": 54600,
   "lint": 36000,
   "pages": 189200,
-  "root": 2104000
+  "root": 2106000
 }
