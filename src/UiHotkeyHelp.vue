@@ -1,25 +1,27 @@
 <script setup lang="ts">
 import "./hotkeyHelp.css";
 import { nextTick, ref, watch } from "vue";
+import { usePartsText } from "./partsText";
 
 /**
  * A panel that lists the keys of a screen: a key (or keys) and what it does, with a close button. `v-model:open`
  * shows it; Esc inside it and the close button hide it, and focus moves to the close button on opening and back to
  * where it was on closing. The panel is positioned over its nearest positioned parent (give that parent
  * `position: relative`), so a deck or a page area can host it; it is hidden on paper. The page opens it with its own key
- * (conventionally ?). `UiSlideDeck` uses it for its key help. The texts default to English.
+ * (conventionally ?). `UiSlideDeck` uses it for its key help. Texts: `keysTitle`, `keysClose` of `provideUiText({ parts })`.
  */
 const props = withDefaults(
   defineProps<{
     /** Heading and accessible name of the panel. */
-    title?: string;
+    title?: string | undefined;
     /** The rows: a key and what it does. */
     rows: readonly { keys: string; text: string }[];
     /** Name of the button that closes the panel. */
-    closeLabel?: string;
+    closeLabel?: string | undefined;
   }>(),
-  { title: "Keyboard shortcuts", closeLabel: "Close" },
+  { title: undefined, closeLabel: undefined },
 );
+const text = usePartsText();
 const open = defineModel<boolean>("open", { default: false });
 
 const closeButton = ref<HTMLButtonElement | null>(null);
@@ -45,8 +47,8 @@ function onKey(event: KeyboardEvent): void {
 </script>
 
 <template>
-  <div v-if="open" class="ui-hotkey-help" role="group" :aria-label="props.title" @keydown="onKey">
-    <h2 class="ui-hotkey-help__title">{{ props.title }}</h2>
+  <div v-if="open" class="ui-hotkey-help" role="group" :aria-label="props.title ?? text.keysTitle" @keydown="onKey">
+    <h2 class="ui-hotkey-help__title">{{ props.title ?? text.keysTitle }}</h2>
     <dl class="ui-hotkey-help__list">
       <template v-for="row in props.rows" :key="row.keys">
         <dt>{{ row.keys }}</dt>
@@ -54,7 +56,7 @@ function onKey(event: KeyboardEvent): void {
       </template>
     </dl>
     <button ref="closeButton" type="button" class="ui-hotkey-help__close" @click="open = false">
-      {{ props.closeLabel }}
+      {{ props.closeLabel ?? text.keysClose }}
     </button>
   </div>
 </template>

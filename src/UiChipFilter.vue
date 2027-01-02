@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import "./chipFilter.css";
 import { computed, ref, useId } from "vue";
+import { usePartsText } from "./partsText";
 
 export interface ChipFilterItem {
   id: string;
@@ -16,7 +17,7 @@ export interface ChipFilterItem {
  * and one per group (WAI-ARIA tabs: Left, Right, Home and End move and select); the chips of the tab in view are toggle
  * buttons (`aria-pressed`): pressing one shows its `detail` in a polite live line, pressing it again clears the line.
  * `v-model` is the id of the selected chip (or `null`); changing the tab drops a selection that is no longer shown. Use
- * it for skills, tags or topics where the list is short and each entry has a sentence to say. Texts default to English.
+ * it for skills, tags or topics where the list is short and each entry has a sentence to say. Texts: `chipsAll`, `chipsTabs` of `provideUiText({ parts })`.
  */
 const props = withDefaults(
   defineProps<{
@@ -24,18 +25,19 @@ const props = withDefaults(
     label: string;
     groups: readonly { id: string; label: string }[];
     items: readonly ChipFilterItem[];
-    allLabel?: string;
+    allLabel?: string | undefined;
     /** The name of the tabs. */
-    tabsLabel?: string;
+    tabsLabel?: string | undefined;
   }>(),
-  { allLabel: "All", tabsLabel: "Filter" },
+  { allLabel: undefined, tabsLabel: undefined },
 );
+const text = usePartsText();
 const selected = defineModel<string | null>({ default: null });
 
 const uid = useId();
 const ALL = "";
 const tab = ref(ALL);
-const tabs = computed(() => [{ id: ALL, label: props.allLabel }, ...props.groups]);
+const tabs = computed(() => [{ id: ALL, label: props.allLabel ?? text.chipsAll }, ...props.groups]);
 const shown = computed(() => (tab.value === ALL ? props.items : props.items.filter((item) => item.group === tab.value)));
 const detail = computed(() => shown.value.find((item) => item.id === selected.value)?.detail ?? "");
 const tabId = (id: string): string => `${uid}-tab-${id || "all"}`;
@@ -69,7 +71,7 @@ function press(item: ChipFilterItem): void {
 
 <template>
   <div class="ui-chip-filter" role="group" :aria-label="label">
-    <div class="ui-chip-filter__tabs" role="tablist" :aria-label="tabsLabel">
+    <div class="ui-chip-filter__tabs" role="tablist" :aria-label="tabsLabel ?? text.chipsTabs">
       <button
         v-for="(entry, position) in tabs"
         :id="tabId(entry.id)"

@@ -1889,6 +1889,17 @@ const entries: readonly DemoPage[] = [
     ],
   },
   {
+    slug: "ui-text",
+    group: "App shell",
+    title: "provideUiText, UI_TEXT_UK",
+    summary: "Every text of the kit through one call at the app's root, in the language of the moment; the whole Ukrainian set ships with it.",
+    exports: ["provideUiText", "UI_TEXT_UK", "DEFAULT_PARTS_TEXT", "uiPartsConfigKey"],
+    advanced: ["DEFAULT_PARTS_TEXT", "uiPartsConfigKey"],
+    examples: ["UiTextExample.vue"],
+    keyboard: ["No interaction of its own."],
+    a11y: ["The texts include the names only a screen reader says. Set `lang` on the page to the same language."],
+  },
+  {
     slug: "shell-text",
     group: "App shell",
     title: "uiShellConfigKey, useShellText",

@@ -18,6 +18,10 @@ export interface LocaleConfig {
 /** `app.provide(uiLocaleConfigKey, { text: { label: "Мова" } })` translates the language switch. */
 export const uiLocaleConfigKey: InjectionKey<LocaleConfig> = Symbol("uiLocaleConfig");
 
+/** Each text is read when used, so a reactive config changes the language of mounted components. */
 export function useLocaleText(): LocaleText {
-  return { ...DEFAULT_LOCALE_TEXT, ...inject(uiLocaleConfigKey, {}).text };
+  const config = inject(uiLocaleConfigKey, {});
+  return new Proxy(DEFAULT_LOCALE_TEXT, {
+    get: (defaults, key: keyof LocaleText) => config.text?.[key] ?? defaults[key],
+  });
 }

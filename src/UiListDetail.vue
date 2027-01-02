@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
 
+import { usePartsText } from "./partsText";
 import UiSplit from "./UiSplit.vue";
 
 /**
@@ -25,7 +26,7 @@ const props = withDefaults(
     /** Optional storage backend for the split share. */
     storage?: (Pick<Storage, "getItem" | "setItem"> & Partial<Pick<Storage, "removeItem">>) | undefined;
     /** Accessible name of the detail region landmark. */
-    detailLabel?: string;
+    detailLabel?: string | undefined;
   }>(),
   {
     itemId: undefined,
@@ -33,9 +34,10 @@ const props = withDefaults(
     sideMin: 400,
     persistKey: undefined,
     storage: undefined,
-    detailLabel: "Details",
+    detailLabel: undefined,
   },
 );
+const text = usePartsText();
 
 const emit = defineEmits<{
   /** The user opened an item from the list; `replace` is true when another item was already open. */
@@ -135,7 +137,7 @@ defineExpose({ open, close });
       <slot name="list" :split="split" :item-id="currentId" :open="open" :close="close" />
     </template>
     <template #side="{ split }">
-      <section ref="sideEl" class="ui-list-detail__side" :aria-label="detailLabel" @keydown="onSideKeydown">
+      <section ref="sideEl" class="ui-list-detail__side" :aria-label="detailLabel ?? text.detail" @keydown="onSideKeydown">
         <slot v-if="currentId !== undefined" name="detail" :split="split" :item-id="currentId" :heading-level="detailHeadingLevel(split)" :close="close" />
         <slot v-else name="empty" :split="split" />
       </section>

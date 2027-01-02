@@ -580,8 +580,12 @@ export interface ListConfig {
 /** `app.provide(uiListConfigKey, { text: { search: "Пошук" } })` translates every list component. */
 export const uiListConfigKey: InjectionKey<ListConfig> = Symbol("uiListConfig");
 
+/** Each text is read when used, so a reactive config changes the language of mounted components. */
 export function useListText(): ListText {
-  return { ...DEFAULT_LIST_TEXT, ...inject(uiListConfigKey, {}).text };
+  const config = inject(uiListConfigKey, {});
+  return new Proxy(DEFAULT_LIST_TEXT, {
+    get: (defaults, key: keyof ListText) => config.text?.[key] ?? defaults[key],
+  });
 }
 
 /** Fill `{name}` placeholders. */

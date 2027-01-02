@@ -21,6 +21,10 @@ export interface ThemeConfig {
 /** `app.provide(uiThemeConfigKey, { text: { dark: "Темна" } })` translates the theme switch. */
 export const uiThemeConfigKey: InjectionKey<ThemeConfig> = Symbol("uiThemeConfig");
 
+/** Each text is read when used, so a reactive config changes the language of mounted components. */
 export function useThemeText(): ThemeText {
-  return { ...DEFAULT_THEME_TEXT, ...inject(uiThemeConfigKey, {}).text };
+  const config = inject(uiThemeConfigKey, {});
+  return new Proxy(DEFAULT_THEME_TEXT, {
+    get: (defaults, key: keyof ThemeText) => config.text?.[key] ?? defaults[key],
+  });
 }

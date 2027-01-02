@@ -209,16 +209,20 @@ t("filesTaken", { count: 3 }); // "{count} files taken"
 
 ## Ukrainian texts and sign-in without Vuetify
 
-English is the default. Ukrainian sets ship for the shell and password texts, the page header texts and the list texts;
-provide them once at the root and set `<html lang="uk">`, which picks the plural forms:
+English is the default. One call at the root translates every text of the kit; `UI_TEXT_UK` is the whole Ukrainian set.
+Set `<html lang="uk">` too, which picks the plural forms:
 
 ```ts
-import { LIST_TEXT_UK, PAGE_TEXT_UK, SHELL_TEXT_UK, uiListConfigKey, uiPageConfigKey, uiShellConfigKey } from "@evocaslab/ui";
+import { provideUiText, UI_TEXT_UK } from "@evocaslab/ui";
 
-app.provide(uiShellConfigKey, { text: SHELL_TEXT_UK });
-app.provide(uiPageConfigKey, { text: PAGE_TEXT_UK }); // also the save states of UiChangePasswordForm
-app.provide(uiListConfigKey, { text: LIST_TEXT_UK });
+provideUiText(UI_TEXT_UK, app);
+// Your own wording over it, or a language that changes while the app runs (a ref or a getter):
+provideUiText(() => (locale.value === "uk" ? { ...UI_TEXT_UK, page: { ...UI_TEXT_UK.page, retry: "Ще раз" } } : {}), app);
 ```
+
+The groups are `shell`, `list`, `page`, `dialog`, `locale`, `theme`, `themePanel` and `parts` (the small parts: loader,
+status bar, chip filter, slide deck, run steps, activity log). The older keys (`uiShellConfigKey`, `uiListConfigKey`, ...)
+keep working, and `provideUiText` wins over them. A component's own text prop wins over both.
 
 `UiAuthCard`, `UiSignInFlow` and its steps **need Vuetify** and will not work without it. `UiSignInFlow` also expects
 the second step to take a pending token; an API that wants the same login sent again with the code does not fit it.

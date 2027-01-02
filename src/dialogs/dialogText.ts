@@ -75,7 +75,8 @@ export const uiDialogConfigKey: InjectionKey<DialogConfig> = Symbol("uiDialogCon
 export function useDialogConfig(): { text: DialogText; icons: DialogIcons; storagePrefix: string } {
   const config = inject(uiDialogConfigKey, {});
   return {
-    text: { ...DEFAULT_TEXT, ...config.text },
+    // Read when used, so a reactive config changes the language of an open dialog.
+    text: new Proxy(DEFAULT_TEXT, { get: (defaults, key: keyof DialogText) => config.text?.[key] ?? defaults[key] }),
     icons: { ...DEFAULT_ICONS, ...config.icons },
     storagePrefix: config.storagePrefix ?? DEFAULT_STORAGE_PREFIX,
   };
