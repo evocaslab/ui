@@ -1,6 +1,6 @@
 // Long menu labels: at most two lines inside the row's highlight, then "…" with the full text in a tooltip. jsdom has no
 // layout, so the boxes are measured here.
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { openStyled } from "./styled";
 
@@ -35,6 +35,14 @@ function measure(row: Locator, text: string): Promise<Measured> {
   }, text);
 }
 
+/** The demo page gives the menu its whole width; an app's rail is about this wide. */
+async function openMenu(page: Page): Promise<void> {
+  await openStyled(page, "/#/nav");
+  await page.locator(".ui-nav").evaluate((nav) => {
+    nav.style.width = "16rem";
+  });
+}
+
 const ROWS = [
   { name: "entry", selector: ".ui-nav__link" },
   { name: "group title", selector: ".ui-collapsible__trigger" },
@@ -42,7 +50,7 @@ const ROWS = [
 
 for (const { name, selector } of ROWS) {
   test(`a long ${name} label wraps to two lines, a longer one is cut with a tooltip`, async ({ page }) => {
-    await openStyled(page, "/#/nav");
+    await openMenu(page);
     const row = page.locator(`.ui-nav ${selector}`).first();
     const tip = page.locator(".ui-nav__tip");
 
@@ -88,7 +96,7 @@ test("a cut label in the phone drawer shows its tooltip inside the window", asyn
 
 // TEMPORARY: takes a picture from CI (no baseline); removed in the next commit.
 test("probe picture of wrapped labels", async ({ page }) => {
-  await openStyled(page, "/#/nav");
+  await openMenu(page);
   await measure(page.locator(".ui-nav .ui-nav__link").nth(0), TWO_LINES);
   await measure(page.locator(".ui-nav .ui-collapsible__trigger").nth(0), TOO_LONG);
   const row = page.locator(".ui-nav .ui-nav__link").nth(1);

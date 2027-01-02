@@ -1,4 +1,4 @@
-import { nextTick, onBeforeUnmount, ref, shallowRef } from "vue";
+import { nextTick, onBeforeUnmount, ref, type ShallowRef } from "vue";
 
 import { placeBubble } from "../shell/placeBubble";
 
@@ -56,9 +56,8 @@ function watchWindow(onDismiss: () => void, onMove: () => void): () => void {
  * pointer may move onto it (WCAG 1.4.13). The bubble repeats the row's own text, which assistive technology already
  * reads in full, so it is hidden from it. `rows` selects the elements holding a `label`; `enabled` turns it off.
  */
-export function useCutLabelTip(rows: string, label: string, enabled: () => boolean) {
+export function useCutLabelTip(bubble: Readonly<ShallowRef<HTMLElement | null>>, { rows, label }: { rows: string; label: string }, enabled: () => boolean) {
   const text = ref<string | null>(null);
-  const bubble = shallowRef<HTMLElement | null>(null);
   let row: HTMLElement | null = null;
   // The row's own `title` (its description) is set aside while the bubble is open, so two tooltips never overlap.
   let close: (() => void)[] = [];
@@ -100,5 +99,5 @@ export function useCutLabelTip(rows: string, label: string, enabled: () => boole
   }
 
   onBeforeUnmount(hide);
-  return { text, bubble, show, leave };
+  return { text, show, leave };
 }

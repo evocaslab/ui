@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, onUpdated, reactive, ref, useId, useSlots, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, onUpdated, reactive, ref, useId, useSlots, useTemplateRef, watch } from "vue";
 
 import "./nav/nav.css";
 import "./tooltip.css";
@@ -136,7 +136,8 @@ function onClick(event: MouseEvent, item: NavChild): void {
 
 const ITEM = ".ui-nav__link, .ui-collapsible__trigger";
 // The rail shows no labels, so nothing is cut there; its entries have their own `title`.
-const { text: tipText, bubble: tipBubble, show: showTip, leave: leaveTip } = useCutLabelTip(ITEM, ".ui-nav__label", () => !props.collapsed);
+const tipBubble = useTemplateRef<HTMLElement>("tip");
+const { text: tipText, show: showTip, leave: leaveTip } = useCutLabelTip(tipBubble, { rows: ITEM, label: ".ui-nav__label" }, () => !props.collapsed);
 /** The arrow-key stops: links and group buttons on screen (a closed group or child list is `inert` or `hidden`). */
 function items(): HTMLElement[] {
   if (root.value === null) return [];
@@ -293,6 +294,6 @@ function onKey(event: KeyboardEvent): void {
         </ul>
       </component>
     </section>
-    <span v-if="tipText !== null" ref="tipBubble" class="ui-tooltip__bubble ui-nav__tip" popover="manual" aria-hidden="true">{{ tipText }}</span>
+    <span v-if="tipText !== null" ref="tip" class="ui-tooltip__bubble ui-nav__tip" popover="manual" aria-hidden="true">{{ tipText }}</span>
   </nav>
 </template>
