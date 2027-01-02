@@ -91,7 +91,7 @@
     "ListTableOptions": "{ sticky?: boolean; resize?: boolean; rowHeights?: boolean; actionsMenu?: boolean; virtualAbove?: number; }",
     "ListUrlView": "{ key: string; default?: (width: number) => ViewMode; }",
     "ListViewOption": "{ id: string; label: string; icon?: string; pane?: boolean; }",
-    "ListWidget": "{ top: ComputedRef<number>; rows: ComputedRef<ListWidgetRow[]>; total: ComputedRef<number | undefined>; status: ComputedRef<ListStatus>; active: ComputedRef<ActiveFilter[]>; error: ComputedRef<unknown>; stale: ComputedRef<boolean>; refreshing: ComputedRef<boolean>; updatedAt: ComputedRef<Date | null>; url: ComputedRef<Record<string, string>>; refresh: () => Promise<void>; }",
+    "ListWidget": "{ top: ComputedRef<number>; rows: ComputedRef<ListWidgetRow[]>; total: ComputedRef<number | undefined>; status: ComputedRef<ListStatus>; active: ComputedRef<ActiveFilter[]>; error: ComputedRef<unknown>; stale: ComputedRef<boolean>; refreshing: ComputedRef<boolean>; updatedAt: ComputedRef<Date | null>; url: ComputedRef<Record<string, string>>; pageQuery: (query: LocationQuery) => LocationQuery; refresh: () => Promise<void>; }",
     "ListWidgetRow": "{ id: string; name: string; href: string | undefined; fields: { key: string; label: string; text: string }[]; }",
     "LocaleOption": "{ code: string; label: string; short?: string; flag?: string; dir?: \"ltr\" | \"rtl\"; }",
     "MapMarker": "{ id: string; lat: number; lng: number; name: string; }",
