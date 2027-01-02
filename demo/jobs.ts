@@ -149,6 +149,7 @@ export const JOBS: Record<string, string> = {
   UiQuadrantBoard: "sort tasks into quadrants, an Eisenhower matrix",
   UiCopyButton: "copy a value to the clipboard",
   UiRelativeTime: "show how long ago something happened",
+  UiRecordFacts: "labelled facts of one record, editable",
   UiHotkeyHelp: "panel with the keys of one screen",
   UiLinkChip: "link as a chip with its address visible",
   UiChipFilter: "filter by chips, grouped in tabs",
