@@ -12,8 +12,9 @@ const nav = defineNav([
   {
     id: "work",
     label: "Work",
+    color: "blue",
     items: [
-      { id: "tasks", label: "Tasks", to: "/tasks" },
+      { id: "tasks", label: "Tasks", to: "/tasks", icon: "M4 4h16v16H4z" },
       { id: "secret", label: "Secret", to: "/secret", permission: "secret" },
     ],
   },
@@ -119,6 +120,14 @@ describe("pinned pages in the shell", () => {
       expect(list.activeView.value).toBe(name);
       expect(list.query.filters).toEqual({ status: [name.toLowerCase()] });
     }
+  });
+
+  it("gives a palette command the menu entry's icon and group colour, for a view pin its list page's", async () => {
+    await mount(["tasks", viewPinLocation("test.tasks", "Open")]);
+    expect(pinned.commands.value.map((command) => [command.icon, command.color])).toEqual([
+      ["M4 4h16v16H4z", "blue"],
+      ["M4 4h16v16H4z", "blue"],
+    ]);
   });
 
   it("pins the page from its heading", async () => {

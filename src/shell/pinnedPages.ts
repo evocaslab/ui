@@ -9,7 +9,7 @@ import { useRoute, useRouter, type Router } from "vue-router";
 
 import { useListText } from "../lists/listText";
 import { OPEN_VIEW_KEY } from "../lists/listViews";
-import { visibleNav, type NavChild, type NavGroup } from "../nav/navDefinition";
+import { isIconPath, visibleNav, type NavChild, type NavColor, type NavGroup } from "../nav/navDefinition";
 import type { PinAccess } from "../UiPinnedLinks.vue";
 import { decodeLocation, encodeLocation } from "./location";
 import type { Pin, Pins } from "./pins";
@@ -64,14 +64,42 @@ function flatten(groups: readonly NavGroup[]): NavChild[] {
 
 const idOf = (location: string): string => location.split("?")[0] ?? location;
 
+/** The pin of `UiPinToggle`, for a pinned page whose menu entry has no SVG path. */
+const PIN_ICON = "M9 3h6l-1 6 4 4v2h-5v6l-1 1-1-1v-6H6v-2l4-4z";
+
+interface PinMark {
+  icon: string;
+  color: NavColor | undefined;
+}
+
+/** The menu entry's icon and its group's colour, as the menu draws them. */
+function markFor(nav: readonly NavGroup[], item: NavChild | undefined): PinMark {
+  const group = nav.find((own) => flatten([own]).some((entry) => entry.id === item?.id));
+  return { icon: isIconPath(item?.icon) ? item.icon : PIN_ICON, color: group?.color };
+}
+
+/** Where a page pin leads: the entry's own route with the query the pin kept. */
+function storedTarget(own: { path: string; query: Record<string, unknown> }, kept: Record<string, string>): Target {
+  const ownQuery = Object.fromEntries(Object.entries(own.query).filter((pair): pair is [string, string] => typeof pair[1] === "string"));
+  return { path: own.path, query: { ...ownQuery, ...kept } };
+}
+
+const viewKeyOf = (list: PinnedList): string => (list.urlPrefix ?? "") + OPEN_VIEW_KEY;
+
 /** What the stored locations mean against the menu and the lists: where each leads, its name, who may open it. */
 function pinPlaces(options: PinnedPagesOptions, router: Router) {
   const entries = computed(() => flatten(toValue(options.nav)));
   const listOf = (id: string): PinnedList | undefined => options.lists?.find((list) => list.id === id);
-  const viewKeyOf = (list: PinnedList): string => (list.urlPrefix ?? "") + OPEN_VIEW_KEY;
   const pageAt = (path: string): NavChild | undefined => entries.value.find((item) => router.resolve(item.to).path === path);
   const keysOf = (location: string): readonly string[] => options.pinnableKeys?.(idOf(location)) ?? [];
   const entryOf = (location: string): NavChild | undefined => entries.value.find((entry) => entry.id === idOf(location));
+  /** The menu entry a pin belongs to: a view pin belongs to its list's page. */
+  function itemOf(location: string): NavChild | undefined {
+    const view = parseViewPin(location);
+    if (view === null) return entryOf(location);
+    const list = listOf(view.list);
+    return list === undefined ? undefined : pageAt(list.to);
+  }
 
   function target(location: string): Target | null {
     const view = parseViewPin(location);
@@ -82,16 +110,14 @@ function pinPlaces(options: PinnedPagesOptions, router: Router) {
     const stored = decodeLocation(location, keysOf(location));
     const item = entryOf(location);
     if (stored === null || item === undefined) return null;
-    const own = router.resolve(item.to);
-    const ownQuery = Object.fromEntries(Object.entries(own.query).filter((pair): pair is [string, string] => typeof pair[1] === "string"));
-    return { path: own.path, query: { ...ownQuery, ...stored.query } };
+    return storedTarget(router.resolve(item.to), stored.query);
   }
 
   /** What the menu and its permissions say (the page exists, `can` allows it), then the app's own check. */
   function access(location: string, allowed: ReadonlySet<string>): PinAccess | PromiseLike<PinAccess> {
     const to = target(location);
     if (to === null) return "gone";
-    const item = parseViewPin(location) === null ? entryOf(location) : pageAt(to.path);
+    const item = itemOf(location);
     if (item !== undefined && !allowed.has(item.id)) return "forbidden";
     return options.isAccessible?.(location) ?? "ok";
   }
@@ -102,16 +128,37 @@ function pinPlaces(options: PinnedPagesOptions, router: Router) {
   });
 
   return {
+    itemOf,
     target,
     check,
     keysOf,
-    viewKeyOf,
     labelOf: (location: string): string => parseViewPin(location)?.name ?? entryOf(location)?.label ?? location,
-    /** The page a view pin's list is on, for a view pin. */
-    pageOf: (location: string): string | undefined => {
-      const view = parseViewPin(location);
-      const list = view === null ? undefined : listOf(view.list);
-      return list === undefined ? undefined : pageAt(list.to)?.label;
+  };
+}
+
+interface CommandContext {
+  places: ReturnType<typeof pinPlaces>;
+  nav: readonly NavGroup[];
+  group: string;
+  navigate: (location: string) => void;
+}
+
+/** The "go to" command of one pin. */
+function pinCommand(pin: Pin, { places, nav, group, navigate }: CommandContext): Command {
+  return {
+    id: `pin:${pin.location}`,
+    label: pin.label ?? places.labelOf(pin.location),
+    group,
+    // A view pin says which page its list is on.
+    kind: parseViewPin(pin.location) === null ? undefined : places.itemOf(pin.location)?.label,
+    ...markFor(nav, places.itemOf(pin.location)),
+    // An async check cannot hold a command back: the page it opens refuses by itself.
+    when: () => {
+      const result = places.check.value(pin.location);
+      return typeof result !== "string" || result === "ok";
+    },
+    run: () => {
+      navigate(pin.location);
     },
   };
 }
@@ -134,7 +181,7 @@ export function usePinnedPages(options: PinnedPagesOptions): PinnedPages {
     const to = places.target(location);
     if (to === null || to.path !== route.path || !Object.entries(to.query).every(([key, value]) => route.query[key] === value)) return false;
     if (parseViewPin(location) !== null) return true;
-    const onView = (options.lists ?? []).some((list) => list.to === route.path && route.query[places.viewKeyOf(list)] !== undefined);
+    const onView = (options.lists ?? []).some((list) => list.to === route.path && route.query[viewKeyOf(list)] !== undefined);
     return !onView && encodeLocation(idOf(location), route.query, places.keysOf(location)) === location;
   }
 
@@ -147,22 +194,5 @@ export function usePinnedPages(options: PinnedPagesOptions): PinnedPages {
     navigate,
   }));
 
-  function command(pin: Pin): Command {
-    return {
-      id: `pin:${pin.location}`,
-      label: pin.label ?? places.labelOf(pin.location),
-      group: text.pinsBar,
-      kind: places.pageOf(pin.location),
-      // An async check cannot hold a command back: the page it opens refuses by itself.
-      when: () => {
-        const result = places.check.value(pin.location);
-        return typeof result !== "string" || result === "ok";
-      },
-      run: () => {
-        navigate(pin.location);
-      },
-    };
-  }
-
-  return { links, commands: computed(() => options.pins.pins.value.map(command)) };
+  return { links, commands: computed(() => options.pins.pins.value.map((pin) => pinCommand(pin, { places, nav: toValue(options.nav), group: text.pinsBar, navigate }))) };
 }
