@@ -196,7 +196,7 @@ watch(
 );
 defineExpose({ saved: clean, focusInvalid });
 // A disabled fieldset drops the focus to the page: it waits on the form.
-const fieldsBox = useTemplateRef<HTMLFieldSetElement>("fields");
+const fieldsBox = useTemplateRef<HTMLFieldSetElement>("fieldsBox");
 useFocusParkedWhileBusy(() => fieldsBox.value, () => form.value, () => props.busy === true);
 </script>
 
@@ -204,7 +204,7 @@ useFocusParkedWhileBusy(() => fieldsBox.value, () => form.value, () => props.bus
   <PageFrame v-bind="frame" :skeleton="{ view: 'table', rows: 5, columns: 1 }" @navigate="emit('navigate', $event)" @retry="emit('retry')" @action="emit('action')">
     <template v-for="slot in passed()" :key="slot" #[slot]="scope"><slot :name="slot" v-bind="scope ?? {}" /></template>
     <form ref="form" class="ui-page__form" :aria-busy="busy ? 'true' : undefined" :aria-label="formLabel" :novalidate="novalidate" @submit.prevent="submit" @invalid.capture="refuse" @keydown="onFormKeydown">
-      <fieldset ref="fields" class="ui-page__fields" :disabled="busy">
+      <fieldset ref="fieldsBox" class="ui-page__fields" :disabled="busy">
         <slot />
       </fieldset>
       <p v-if="saveError" class="ui-page__save-error" role="alert">{{ saveError }}</p>
