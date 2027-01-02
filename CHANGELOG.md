@@ -6,6 +6,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `UiMap` (`@evocaslab/ui/map`): `points`, `selected`, `cell-size`, and `max-markers` props with `select` and
+  `select-group` events, grouping points in Web Mercator grid cells so 5,000 points draw at most 400 markers.
+- Demo site: whole-page list-and-map example at `#/full/listmap` with 5,000 points kept in step with the list.
+
 ## [0.89.0] - 2027-01-02
 
 ### Added

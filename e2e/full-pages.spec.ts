@@ -116,3 +116,44 @@ test("the dashboard page is one column on a phone and uses full width with a two
   const heights = await page.locator(".ui-stat").evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().height));
   expect(Math.max(...heights)).toBeLessThan(200);
 });
+
+test("the list-and-map page draws at most 400 markers at three zooms and keeps row and point in step", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#/full/listmap");
+  const markers = page.locator(".ui-map__point, .ui-map__group");
+  await expect(markers.first()).toBeVisible();
+
+  const zoomIn = page.locator(".leaflet-control-zoom-in");
+  const zoomOut = page.locator(".leaflet-control-zoom-out");
+  for (const action of ["initial", "in", "out"] as const) {
+    if (action === "in") await zoomIn.click();
+    if (action === "out") {
+      await zoomOut.click();
+      await zoomOut.click();
+    }
+    await expect(markers.first()).toBeVisible();
+    const count = await markers.count();
+    expect(count, `marker count (${action})`).toBeGreaterThan(0);
+    expect(count, `marker count (${action})`).toBeLessThanOrEqual(400);
+  }
+
+  // Choosing a row marks its point (or the group that holds it).
+  const firstRow = page.locator(".ui-listmap__row").first();
+  await firstRow.click();
+  await expect(firstRow).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".ui-map__point--selected, .ui-map__group--selected")).toHaveCount(1);
+  await expect(page.getByTestId("listmap-status")).toContainText("Selected:");
+
+  // Zoom in until a single point marker is visible, then click it and confirm its matching row is marked.
+  for (let step = 0; step < 6; step += 1) {
+    if ((await page.locator(".ui-map__point").count()) > 0) break;
+    await zoomIn.click();
+    await page.waitForTimeout(300);
+  }
+  const singlePoint = page.locator(".ui-map__point").first();
+  await expect(singlePoint).toBeVisible();
+  const pointId = await singlePoint.getAttribute("data-point-id");
+  await singlePoint.click();
+  expect(pointId).not.toBeNull();
+  await expect(page.locator(`[data-point-row="${pointId ?? ""}"]`)).toHaveAttribute("aria-pressed", "true");
+});
