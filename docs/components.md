@@ -6076,7 +6076,7 @@ Accessibility:
 
 ## UiListWidget, useListWidget
 
-The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not.
+The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not. A UiStatCard takes the same list (top: 0 asks only for the count): its figure is the total, and with to the card links to the page.
 
 ### UiListWidget
 
@@ -6089,8 +6089,8 @@ Usage: `<UiListWidget>` (demo page: [UiListWidget, useListWidget](examples.md#ui
 A number on a dashboard must never be read without the filters behind it, and it has to fail and load the way the list does. Short lists on a dashboard were drawn by hand beside the full list, so their filter, count and link could differ from the page; here one definition gives all of them.
 
 Use it for one titled figure or chart, or the top rows of a list, on a UiListDashboard. Do not use it for a number that
-does not come from the list's query; UiStatCard is a plain figure. It has no toolbar, paging, selection, export or inline
-edit: those are on the full page, one link away.
+does not come from the list's query. For the count alone, without a box or rows, give the same list to UiStatCard. It has
+no toolbar, paging, selection, export or inline edit: those are on the full page, one link away.
 
 Requirements (each proved by a test):
 
@@ -6671,7 +6671,7 @@ A figure with its label, counts that also filter, and a cover for a region that 
 
 ### UiStatCard
 
-One figure on a dashboard: a label, a big value and an optional note under it (a period, a change). By default it is a plain labelled group, so a screen reader hears "Open orders, 12, since Monday" in order. `attention` marks a figure that needs a look (a thicker, bold border; the state is also text for assistive technology), `loading` shows a placeholder for the value, `error` replaces it with the message. Slots: `icon` (beside the label), `caption` (replaces `note`; chips, `UiSparkline`) and `default` (below the caption; chips) and `actions` (a footer row). `valueTestid` sets a `data-testid` on the value. Customize with `--ui-stat-radius`. `variant="header"`: the `icon` slot is a tonal avatar and the label a title row above the value. The accent comes from `--ui-stat-accent` (default: the text colour); `attention` switches it to `--ui-stat-attention-accent` (default `--ui-error`), and an `error` message uses `--ui-stat-error-accent`. In forced colours the avatar gets a border. Interactive: `href` makes the whole card a link (`<a>`); a `click` listener or `pressed` makes it a button (`<button type="button">`), and `pressed` adds `aria-pressed` for a card that filters a list (the active card gets an inset border and a tint, not only a colour). The name is read from the content: label, value, note. In these modes the `actions` slot is not rendered (a link or button inside another is invalid: put actions beside the card) and `caption` and `default` must hold plain text only, no links or buttons. There is no `to`: for a router link, pass the resolved URL as `href` and handle the click.
+One figure on a dashboard: a label, a big value and an optional note under it (a period, a change). By default it is a plain labelled group, so a screen reader hears "Open orders, 12, since Monday" in order. `attention` marks a figure that needs a look (a thicker, bold border; the state is also text for assistive technology), `loading` shows a placeholder for the value, `error` replaces it with the message. Slots: `icon` (beside the label), `caption` (replaces `note`; chips, `UiSparkline`) and `default` (below the caption; chips) and `actions` (a footer row). `valueTestid` sets a `data-testid` on the value. Customize with `--ui-stat-radius`. `variant="header"`: the `icon` slot is a tonal avatar and the label a title row above the value. The accent comes from `--ui-stat-accent` (default: the text colour); `attention` switches it to `--ui-stat-attention-accent` (default `--ui-error`), and an `error` message uses `--ui-stat-error-accent`. In forced colours the avatar gets a border. Interactive: `href` makes the whole card a link (`<a>`); a `click` listener or `pressed` makes it a button (`<button type="button">`), and `pressed` adds `aria-pressed` for a card that filters a list (the active card gets an inset border and a tint, not only a colour). The name is read from the content: label, value, note. In these modes the `actions` slot is not rendered (a link or button inside another is invalid: put actions beside the card) and `caption` and `default` must hold plain text only, no links or buttons. Without `list` there is no `to`: for a router link, pass the resolved URL as `href` and handle the click. A count of a list: give it the view a `UiListWidget` takes (`:list` from `useListWidget`, `top: 0` asks only for the count) and the figure is the total of that query, with the active filters named under it, so `value`, `loading` and `error` are not used. With `:to` (the full page's route) the whole card is a router link that opens the page with the same filter and sort. When a load or a refresh failed the card is a group instead, with the message or the time of the figure, Retry (the list's `refresh`) and the link beside it.
 
 Usage: `<UiStatCard>` (demo page: [UiStatCard, UiSummaryChips, UiBusyOverlay](examples.md#uistatcard-uisummarychips-uibusyoverlay)).
 
@@ -6690,12 +6690,15 @@ Requirements (each proved by a test):
 - R4: With pressed it is a button with aria-pressed; with only a click listener it is a plain button. (`tests/dashboardParts.test.ts`)
 - R5: An interactive card is at least 44 px, has a focus ring and a pressed style that is not only a colour. (`tests/dashboardParts.test.ts`)
 - R6: The header variant puts the icon and label above the value and stays visible in forced colours. (`tests/dashboardParts.test.ts`)
+- R7: With a list the figure is the total of its query, and the card links to the page that has the same total. (`tests/statCardList.test.ts`)
+- R8: A failed load or refresh of the list is said in text, with Retry and the link beside it, and keeps the focus. (`tests/statCardList.test.ts`)
 
 Accessibility: Labelled group, link or toggle button, chosen by the props; keyboard: An interactive card takes focus; Enter follows a link, Enter or Space presses a button.
 
 Rejected alternatives:
 
-- a `to` prop for router links: pass the resolved URL as href and handle the click, so no router is needed
+- a `to` prop for any router link: pass the resolved URL as href and handle the click; `to` is only for a list, whose query it must carry
+- a count prop with an href beside it: the number and the link could come from different filters
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
@@ -6710,6 +6713,8 @@ Rejected alternatives:
 | `href` | `string \| undefined` |  |  |
 | `pressed` | `boolean \| undefined` |  |  |
 | `on-click` | `((event: MouseEvent) => void) \| undefined` |  |  |
+| `list` | `ListWidget \| undefined` |  |  |
+| `to` | `RouteLocationRaw \| undefined` |  |  |
 
 Slots: `icon`, `caption`, `default`, `actions`
 

@@ -97,7 +97,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [List performance: 10 000 rows](#list-performance-10-000-rows) | A sticky table over 10 000 rows from a local in-memory source, with a search, a status filter and two quick filters: only the rows in view render (virtual rows), so it scrolls smoothly and a filter change re-renders fast. The page shows a pattern, not an export: just q-perf measures it (e2e/list-perf.perf.ts). |  |
 | [Groups, inline edit and bulk results](#groups-inline-edit-and-bulk-results) | definition.groupBy offers "Group by" in the View menu (kept in the URL as group=): the table gets a header row per group, the cards a heading, each with the row count and groupSummary, and folds. A column with edit (text, enum or boolean) gets an edit button per cell; the page saves through edit.save. A bulk action may return a BulkResult: done, failed rows with their reasons, and Undo when it has undo. |  |
 | [UiListDashboard, UiListState](#uilistdashboard-uiliststate) | UiListDashboard is deprecated: use UiDashboard, it stays until the next major version. It is a grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message. | `UiListDashboard`, `UiListState` |
-| [UiListWidget, useListWidget](#uilistwidget-uselistwidget) | The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not. | `UiListWidget`, `useListWidget` |
+| [UiListWidget, useListWidget](#uilistwidget-uselistwidget) | The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not. A UiStatCard takes the same list (top: 0 asks only for the count): its figure is the total, and with to the card links to the page. | `UiListWidget`, `useListWidget` |
 | [defineRecord, serverList, UiRecordFacts](#definerecord-serverlist-uirecordfacts) | Describe a thing once with defineRecord: each field has its label, kind (date, count, tags), options, tone, sort, filter and edit. The result is a list definition, so useList, useClientList and useListWidget take it, and UiRecordFacts draws the same fields on the detail page, edited in place as in the list. serverList is the list over a server: your fetch gets the search, filters, date ranges as days, sort and limit with an offset (answer rows and total) or, with paging "cursor", a cursor (answer rows and next). An unknown field, filter or sort key does not compile. Lists made with defineList stay as they are. | `defineRecord`, `serverList`, `UiRecordFacts` |
 | [uiListConfigKey, useListText](#uilistconfigkey-uselisttext) | Every string of the list components, translatable once with a provided config over English defaults; Ukrainian and Russian sets ship opt-in. | `uiListConfigKey`, `useListText`, `DEFAULT_LIST_TEXT`, `LIST_TEXT_UK`, `LIST_TEXT_RU`, `fmt` |
 | [UiSelectionBar, UiAvatar](#uiselectionbar-uiavatar) | The header of a list with bulk selection (page checkbox, count, select all matching, bulk actions) and a round avatar of an image or initials. | `UiSelectionBar`, `UiAvatar` |
@@ -7582,7 +7582,7 @@ const counts: Record<string, number> = { "": 12, a: 7, b: 5 };
 
 ## UiListWidget, useListWidget
 
-The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not.
+The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not. A UiStatCard takes the same list (top: 0 asks only for the count): its figure is the total, and with to the card links to the page.
 
 Exports: `UiListWidget`, `useListWidget`
 
@@ -7698,6 +7698,44 @@ function refreshAll(fails: boolean): void {
       <UiListWidget data-demo-state="widget-loading" title="Still loading" :list="waiting" to="/full/list" />
       <UiListWidget data-demo-state="widget-failed" title="Broken source" :list="broken" to="/full/list" />
     </UiListDashboard>
+  </div>
+</template>
+```
+
+`demo/examples/ListCountExample.vue`
+
+```vue
+<script setup lang="ts">
+import { computed } from "vue";
+
+import { applyListQuery, UiStatCard, useListWidget, type ListWidgetQuery } from "@evocaslab/ui";
+
+// The definition of the whole page at `#/full/list`: a count card is a view of that list, like a widget.
+import { orderList, orders } from "../data/orders";
+
+// `top: 0` asks only for the count. With a server, give `source` a function and fetch the total for its query.
+function orderCount(query: ListWidgetQuery) {
+  return useListWidget(orderList, {
+    query,
+    top: 0,
+    source: (request) => {
+      const found = computed(() => applyListQuery(orders, orderList, request.value));
+      return { rows: computed(() => found.value.rows), total: computed(() => found.value.total) };
+    },
+  });
+}
+
+const fresh = orderCount({ filters: { status: ["new"] } });
+const chairs = orderCount({ q: "chairs" });
+const every = orderCount({});
+</script>
+
+<template>
+  <!-- Each card shows the total of its query and opens the list with the same filter -->
+  <div data-count-cards style="display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem">
+    <UiStatCard label="New orders" :list="fresh" to="/full/list" />
+    <UiStatCard label="Chair orders" :list="chairs" to="/full/list" />
+    <UiStatCard label="Every order" :list="every" to="/full/list" />
   </div>
 </template>
 ```
