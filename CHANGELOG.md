@@ -9,7 +9,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Added
 
 - `@evocaslab/ui/layers.css`: the order of the cascade layers, with `app-base` for an app's own element rules, so they
-  no longer repaint the library's buttons and fields. How to write global CSS: `docs/global-css.md`. To turn it on:
+  no longer repaint the library's buttons and fields. A property outside the usual paint that a part does not declare
+  (`margin`, `width`, `outline`) is still the element rule's. How to write global CSS: `docs/global-css.md`. To turn it
+  on:
   1. Import `@evocaslab/ui/layers.css` first, before Vuetify's styles and every other stylesheet.
   2. Run the look lint with `--fix` (`docs/look-lint.md`): it moves element rules into `@layer app-base`.
   3. Run the page walk: `repainted` names any rule still painting over a part, with its selector.
@@ -29,9 +31,6 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   step. The passkey button stays as before, and autofill is offered again after a refused or cancelled attempt. The
   app's `passkey.options` is now called each time the password step shows (one server challenge per view; a server
   error there stays quiet).
-
-### Changed
-
 - Shared account forms (`UiSignInFlow`, `UiChangePasswordForm`, `UiNewPasswordField`, `UiTotpSetup`, `UiStepUpDialog`)
   now use fixed `id` and `name` attributes alongside their `autocomplete` tokens instead of generated `ui-field-*` ids.
   A `UiNewPasswordField` or `UiTotpSetup` used on its own keeps a unique id (pass `id` or the new `code-id` to fix it).
