@@ -21,6 +21,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `@layer app-base`. `no-kit-override` reports every rule on a `.ui-*` class that sets more than variables, not only
   `!important`. __Migration__: import `@evocaslab/ui/layers.css` first, run the lint with `--fix` and look at the pages;
   replace rules on `.ui-*` by variables or props, or record the old findings with `--suppress-all`.
+## [0.92.1] - 2027-01-02
+
 ### Changed
 
 - The filters, columns, "View", user menu and command palette panels look finished like the saved views menu, with no
