@@ -6455,8 +6455,6 @@ Requirements (each proved by a test):
 
 Accessibility: A labelled list of widgets; the note is a status region; keyboard: The widgets' own controls in the order shown.
 
-Static twin: `undefined`.
-
 Rejected alternatives:
 
 - CSS grid with grid-auto-flow: dense: it shows widgets out of their Tab order
