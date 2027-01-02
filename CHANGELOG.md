@@ -8,6 +8,15 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Every field takes the same props with the same meaning, from one exported type `UiFieldProps<T>`: `label`, `hint`,
+  `error`, `errors`, `invalid`, `rules` and `validateOn`; every field exposes `validate()` and `resetValidation()`. New
+  on `UiColorField`, `UiIconField` and `UiTagsField` (`errors`, `invalid`, `rules`, `validateOn`; `hint` on the first
+  two), on `UiNewPasswordField`, and on `UiAddressSearch`, which also takes `disabled`, `readonly` and `required`.
+  Fixed on the way: `UiTimeField`, `UiDateTimeField` and `UiQuantityField` ignored `invalid`; both parts of a split
+  `UiDateTimeField` are marked wrong; `UiNewPasswordField` keeps the caller's `aria-describedby`.
+  __Migration__: attributes on `UiAddressSearch` other than `class` and `style` now go to its `<input>`, not to the root
+  element. Inside a `<v-form>`, an `error` on `UiColorField`, `UiIconField` or `UiTagsField` now fails the form as on
+  every other field, and `form.reset()` empties them.
 - `@evocaslab/ui/lint`: `no-own-control` also reports native `<table>` and `<dialog>` and names the kit parts to use
   instead (`UiDataTable` / `UiListView`, `UiFormDialog` / `UiConfirmDialog` / `UiNativeConfirmDialog`).
 - `@evocaslab/ui/lint`: new rule `no-local-twin` reports a local `.vue` component or function (in `.vue`, `.ts`, `.js`)

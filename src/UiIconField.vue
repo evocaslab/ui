@@ -4,7 +4,8 @@ import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
 import "./forms/entity.css";
 import { EMOJI_CHOICES, EMOJI_PREFIX, emojiOf, fileIdOf, isOneEmoji } from "./forms/entity";
 import type { IconOption } from "./forms/entity";
-import { useFieldState } from "./forms/useFieldRules";
+import { givenMessages, type UiFieldProps } from "./forms/fieldProps";
+import { useFieldRules, useFieldState } from "./forms/useFieldRules";
 import { useSubmitBlock } from "./forms/useSubmitBlock";
 import { fmt } from "./lists/listText";
 import { useShellText } from "./shell/shellText";
@@ -22,12 +23,13 @@ import UiTextField from "./UiTextField.vue";
  * the model to `file:<id>`, drawn through `fileUrl(id)`. Text in the
  * box that is not one emoji shows an error, blocks the form's submit and emits `update:invalid`. The app passes `icons`
  * with names in its language; the other texts come from `uiShellConfigKey`; `label` replaces the legend.
+ * `hint`, `error`, `errors`, `invalid`, `rules` (they get the model) and `validateOn` work as on `UiTextField`; `validate()`
+ * and `resetValidation()` are exposed.
  */
 const props = withDefaults(
-  defineProps<{
+  defineProps<Omit<UiFieldProps<string>, "label"> & {
     icons: readonly IconOption[];
     label?: string | undefined;
-    error?: string | undefined;
     disabled?: boolean | undefined;
     readonly?: boolean | undefined;
     ownPicture?: boolean;
@@ -35,7 +37,7 @@ const props = withDefaults(
     pictureMaxSize?: number | undefined;
     pictureBusy?: boolean;
   }>(),
-  { label: undefined, error: undefined, disabled: undefined, readonly: undefined, fileUrl: undefined, pictureMaxSize: undefined },
+  { label: undefined, hint: undefined, error: undefined, errors: undefined, rules: undefined, validateOn: undefined, disabled: undefined, readonly: undefined, fileUrl: undefined, pictureMaxSize: undefined },
 );
 const model = defineModel<string>({ default: "" });
 const emit = defineEmits<{ "update:invalid": [invalid: boolean]; pick: [file: File] }>();
@@ -89,6 +91,23 @@ const emojiId = `ui-emoji-${useId()}`;
 const root = useTemplateRef<HTMLFieldSetElement>("root");
 useSubmitBlock({ model, inputId: emojiId, root, message: () => (typedBad.value ? text.emojiInvalid : undefined), invalid: (bad) => emit("update:invalid", bad) });
 
+// Registered under the radios' name: a form that looks for the field in error finds the first of them.
+const checked = useFieldRules<string>(model, () => props.rules, {
+  id,
+  external: () => givenMessages(props),
+  reset: () => {
+    typed.value = "";
+    model.value = "";
+  },
+  validateOn: () => props.validateOn,
+});
+defineExpose({
+  validate: (): Promise<string[]> => (typedBad.value ? Promise.resolve([text.emojiInvalid]) : checked.validate()),
+  resetValidation: checked.resetValidation,
+});
+const isInvalid = computed(() => props.invalid || checked.invalid.value);
+const describedBy = computed(() => [props.hint ? `${id}-hint` : "", checked.messages.value.length > 0 ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined);
+
 function onEmoji(value: string): void {
   if (state.readonly.value) return;
   typed.value = value;
@@ -117,14 +136,14 @@ function hold(event: Event): void {
 </script>
 
 <template>
-  <fieldset ref="root" class="ui-iconfield" :disabled="state.disabled.value" :aria-describedby="error ? `${id}-error` : undefined">
+  <fieldset ref="root" class="ui-iconfield" :disabled="state.disabled.value" :aria-describedby="describedBy" @focusout="checked.onFocusout">
     <legend class="ui-iconfield__legend">{{ label ?? text.iconLabel }}</legend>
     <UiTabs v-model="tab" :tabs="tabs" :label="label ?? text.iconLabel">
       <template #preset>
         <!-- Enter in the search box must not submit the surrounding form. -->
         <UiTextField v-model="query" kind="search" :label="text.iconSearch" :readonly="false" clearable autocomplete="off" @keydown.enter.prevent />
         <p class="ui-iconfield__status" role="status">{{ status }}</p>
-        <div class="ui-iconfield__grid">
+        <div class="ui-iconfield__grid" role="radiogroup" :aria-label="label ?? text.iconLabel" :aria-invalid="isInvalid ? 'true' : undefined">
           <label v-for="option in options" :key="option.value" class="ui-iconfield__tile">
             <input type="radio" class="ui-iconfield__radio" :name="id" :value="option.value" :checked="model === option.value" @click="hold" @change="model = option.value" />
             <UiIcon :path="option.path" size="1.5rem" />
@@ -133,7 +152,7 @@ function hold(event: Event): void {
         </div>
       </template>
       <template #emoji>
-        <div class="ui-iconfield__grid">
+        <div class="ui-iconfield__grid" role="radiogroup" :aria-label="label ?? text.iconLabel" :aria-invalid="isInvalid ? 'true' : undefined">
           <label class="ui-iconfield__tile">
             <input type="radio" class="ui-iconfield__radio" :name="id" value="" :checked="model === ''" @click="hold" @change="model = ''" />
             <span>{{ text.iconNone }}</span>
@@ -173,6 +192,9 @@ function hold(event: Event): void {
         </div>
       </template>
     </UiTabs>
-    <p v-if="error" :id="`${id}-error`" class="ui-iconfield__error">{{ error }}</p>
+    <p v-if="hint" :id="`${id}-hint`" class="ui-field__hint">{{ hint }}</p>
+    <div v-if="checked.messages.value.length > 0" :id="`${id}-error`">
+      <p v-for="message in checked.messages.value" :key="message" class="ui-iconfield__error">{{ message }}</p>
+    </div>
   </fieldset>
 </template>

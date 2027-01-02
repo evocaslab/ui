@@ -4,7 +4,7 @@ import { computed, nextTick, onMounted, useAttrs, useId, useTemplateRef, watch }
 import "./forms/fields.css";
 import "./forms/checkbox.css";
 import { useFieldRules, useFieldState } from "./forms/useFieldRules";
-import type { UiFieldRule } from "./forms/useFieldRules";
+import type { UiFieldProps } from "./forms/fieldProps";
 import UiHelpHint from "./UiHelpHint.vue";
 
 defineOptions({ inheritAttrs: false });
@@ -23,21 +23,13 @@ defineOptions({ inheritAttrs: false });
  * `--ui-field-error`.
  */
 const props = withDefaults(
-  defineProps<{
-    label: string;
+  defineProps<UiFieldProps<boolean | readonly (string | number)[]> & {
     variant?: "checkbox" | "switch";
     /** With a list model: the entry this box adds and removes. */
     value?: string | number | undefined;
     indeterminate?: boolean;
-    hint?: string | undefined;
     /** A longer description behind an info button (`UiHelpHint`). */
     help?: string | undefined;
-    error?: string | undefined;
-    errors?: string[] | undefined;
-    /** Mark the field wrong without a message. */
-    invalid?: boolean;
-    rules?: readonly UiFieldRule<boolean | readonly (string | number)[]>[] | undefined;
-    validateOn?: string | undefined;
     hideLabel?: boolean;
   }>(),
   { variant: "checkbox", value: undefined, rules: undefined, validateOn: undefined },

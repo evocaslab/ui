@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, useAttrs, useTemplateRef } from "vue";
+import { computed, ref, useAttrs, useId, useTemplateRef } from "vue";
 
 import "./forms/entity.css";
+import { givenMessages, type UiFieldProps } from "./forms/fieldProps";
 import type { UiSelectOption } from "./forms/select";
-import { useFieldState } from "./forms/useFieldRules";
+import { useFieldRules, useFieldState } from "./forms/useFieldRules";
 import { fmt } from "./lists/listText";
 import { useFocusAfterRemoval } from "./shell/keepFocus";
 import { useShellText } from "./shell/shellText";
@@ -15,16 +16,28 @@ defineOptions({ inheritAttrs: false });
  * The tags of one thing: a chip per tag with its remove button, and a `UiComboboxField` over the `suggestions` not yet
  * chosen. With `create`, typed text that is no tag yet is offered as a new one (the app learns it from the model). Enter
  * takes the marked choice; tags that differ only in case are one. Other attributes (`disabled`, `readonly`,
- * `maxlength`, …) go to the combobox; `label` replaces "Tags".
+ * `maxlength`, …) go to the combobox; `label` replaces "Tags". `error`, `errors`, `invalid`, `rules` (they get the
+ * list of tags) and `validateOn` work as on `UiTextField`; `validate()` and `resetValidation()` are exposed.
  */
 const props = withDefaults(
-  defineProps<{ suggestions?: readonly string[]; create?: boolean; label?: string | undefined; hint?: string | undefined; error?: string | undefined }>(),
-  { suggestions: () => [], label: undefined, hint: undefined, error: undefined },
+  defineProps<Omit<UiFieldProps<string[]>, "label"> & { suggestions?: readonly string[]; create?: boolean; label?: string | undefined }>(),
+  { suggestions: () => [], label: undefined, hint: undefined, error: undefined, errors: undefined, rules: undefined, validateOn: undefined },
 );
 const model = defineModel<string[]>({ default: () => [] });
 const attrs = useAttrs();
 const text = useShellText();
 const state = useFieldState(attrs);
+const generated = `ui-tags-${useId()}`;
+const id = typeof attrs.id === "string" ? attrs.id : generated;
+const checked = useFieldRules<string[]>(model, () => props.rules, {
+  id,
+  external: () => givenMessages(props),
+  reset: () => {
+    model.value = [];
+  },
+  validateOn: () => props.validateOn,
+});
+defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
 const locked = computed(() => state.disabled.value || state.readonly.value);
 
 /** Marks the "Create" option; no tag holds this character. */
@@ -63,7 +76,7 @@ useFocusAfterRemoval(
 </script>
 
 <template>
-  <div ref="root" class="ui-tags">
+  <div ref="root" class="ui-tags" @focusout="checked.onFocusout">
     <ul v-if="model.length > 0" ref="list" class="ui-tags__list" :aria-label="label ?? text.tagsLabel">
       <li v-for="tag in model" :key="tag" class="ui-tags__chip">
         <span>{{ tag }}</span>
@@ -72,7 +85,7 @@ useFocusAfterRemoval(
         </button>
       </li>
     </ul>
-    <UiComboboxField v-bind="attrs" model-value="" :label="label ?? text.tagsLabel" :search="search" :search-delay="0" :hint="hint" :error="error" icon="none" @update:model-value="add" />
+    <UiComboboxField v-bind="attrs" :id="id" model-value="" :label="label ?? text.tagsLabel" :search="search" :search-delay="0" :hint="hint" :errors="checked.messages.value" :invalid="invalid || checked.invalid.value" icon="none" @update:model-value="add" />
     <span class="ui-field__sr" role="status">{{ status }}</span>
   </div>
 </template>
