@@ -17,8 +17,8 @@ import UiChartFrame from "./UiChartFrame.vue";
  * and `-` zoom, Shift + Left and Right pan; the frame's `f` and `0` keys still work. The point under focus is read out
  * in a polite live region, and the same data is a table under "Data table". Above `POINT_BUDGET` marks the core warns
  * (event `warnings`): aggregate, or use a canvas library. A blank value is a gap, never 0; `spec.x.every: "day"` also
- * treats a day without a row as one, and `spec.unfinished` marks today. `labels` overrides the texts of its own
- * (`plot`, `table`, `none`, `noData`, `unfinished`); the buttons use `uiShellConfigKey` texts (`chartFit`, `chartResetZoom`, `zoomIn`, `zoomOut`).
+ * treats a day without a row as one, and `spec.unfinished` marks today. Its words are `uiShellConfigKey` texts
+ * (`chartPlot`, `chartTable`, `chartNone`, ...); `labels` (`plot`, `table`, `none`, `noData`, `unfinished`) wins over them.
  */
 const props = withDefaults(
   defineProps<{
@@ -42,9 +42,9 @@ const hovered = ref(false);
 const drag = ref<{ from: number; to: number } | null>(null);
 const area = ref<HTMLElement | null>(null);
 
-const plotLabel = computed(() => props.labels.plot ?? `${props.spec.title}. Arrow keys move between points.`);
-const tableLabel = computed(() => props.labels.table ?? "Data table");
-const noneLabel = computed(() => props.labels.none ?? "No data to show.");
+const plotLabel = computed(() => props.labels.plot ?? text.chartPlot.replace("{title}", () => props.spec.title));
+const tableLabel = computed(() => props.labels.table ?? text.chartTable);
+const noneLabel = computed(() => props.labels.none ?? text.chartNone);
 
 const result = computed(() =>
   size.value.width > 0
@@ -55,10 +55,7 @@ const result = computed(() =>
         legend: "none",
         interactive: true,
         idPrefix: uid,
-        words: {
-          ...(props.labels.noData === undefined ? {} : { noData: props.labels.noData }),
-          ...(props.labels.unfinished === undefined ? {} : { unfinished: props.labels.unfinished }),
-        },
+        words: { noData: props.labels.noData ?? text.chartNoData, unfinished: props.labels.unfinished ?? text.chartUnfinished },
         ...(xRange.value === null ? {} : { xRange: xRange.value }),
       })
     : null,

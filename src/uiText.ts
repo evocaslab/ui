@@ -6,6 +6,7 @@ import { type LocaleText, uiLocaleConfigKey } from "./locale/localeText";
 import { type PageText, uiPageConfigKey } from "./pages/pageText";
 import { type PartsText, uiPartsConfigKey } from "./partsText";
 import { type ShellText, uiShellConfigKey } from "./shell/shellText";
+import type { AppearanceText } from "./theme/appearanceText";
 import type { ThemePanelText } from "./theme/themePanelText";
 import { type ThemeText, uiThemeConfigKey } from "./theme/themeText";
 
@@ -18,6 +19,7 @@ export interface UiText {
   locale?: Partial<LocaleText>;
   theme?: Partial<ThemeText>;
   themePanel?: Partial<ThemePanelText>;
+  appearance?: Partial<AppearanceText>;
   parts?: Partial<PartsText>;
 }
 
@@ -28,7 +30,7 @@ const DOORS: readonly { key: InjectionKey<object>; fields: Readonly<Record<strin
   { key: uiPageConfigKey, fields: { text: "page" } },
   { key: uiDialogConfigKey, fields: { text: "dialog" } },
   { key: uiLocaleConfigKey, fields: { text: "locale" } },
-  { key: uiThemeConfigKey, fields: { text: "theme", panelText: "themePanel" } },
+  { key: uiThemeConfigKey, fields: { text: "theme", panelText: "themePanel", appearanceText: "appearance" } },
   { key: uiPartsConfigKey, fields: { text: "parts" } },
 ];
 

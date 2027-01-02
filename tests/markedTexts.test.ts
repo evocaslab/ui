@@ -8,6 +8,8 @@ import { createMemoryHistory, createRouter } from "vue-router";
 
 import { pages } from "../demo/registry";
 import {
+  APPEARANCE_TEXT,
+  brandIcons,
   DEFAULT_ACTIVITY_LABELS,
   DEFAULT_LIST_TEXT,
   DEFAULT_PAGE_TEXT,
@@ -23,6 +25,7 @@ import {
   UiRunSteps,
   UiStatusBar,
   useListText,
+  useToasts,
 } from "../src";
 import { DEFAULT_TEXT, useDialogConfig } from "../src/dialogs/dialogText";
 import { DEFAULT_LOCALE_TEXT } from "../src/locale/localeText";
@@ -30,7 +33,12 @@ import { THEME_PANEL_TEXT } from "../src/theme/themePanelText";
 import { DEFAULT_THEME_TEXT } from "../src/theme/themeText";
 import { cleanup, mountAttached, vuetify } from "./helpers";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  // The toast queue is shared: one example's error is not another's text.
+  useToasts().clear();
+  useToasts().clearHistory();
+});
 
 /** Every string of `value` in marks; the forms of a plural (`one | many`) are marked one by one. */
 function marked<T>(value: T): T {
@@ -48,11 +56,18 @@ const ENGLISH: Required<UiText> = {
   locale: DEFAULT_LOCALE_TEXT,
   theme: DEFAULT_THEME_TEXT,
   themePanel: THEME_PANEL_TEXT.en,
-  parts: { ...DEFAULT_PARTS_TEXT, runSteps: DEFAULT_RUN_STEPS_LABELS, activity: DEFAULT_ACTIVITY_LABELS },
+  appearance: APPEARANCE_TEXT.en,
+  parts: { ...DEFAULT_PARTS_TEXT, runSteps: DEFAULT_RUN_STEPS_LABELS, activity: DEFAULT_ACTIVITY_LABELS, diagram: UI_TEXT_UK.parts.diagram ?? {} },
 };
 const MARKED = marked(ENGLISH);
 
-/** What a person reads or hears: the text nodes and the naming attributes, without what is in marks. */
+/** `text` without its marked parts; a filled-in text may hold another one, so the inner ones go first. */
+function withoutMarks(text: string): string {
+  const next = text.replace(/⟦[^⟦⟧]*⟧/gu, " ");
+  return next === text ? text.trim() : withoutMarks(next);
+}
+
+/** What a person reads or hears in Latin letters: the text nodes and the naming attributes, without what is in marks. */
 function unmarked(root: Element): string[] {
   const found: string[] = [];
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
@@ -63,10 +78,10 @@ function unmarked(root: Element): string[] {
       found.push(node.textContent ?? "");
     }
   }
-  return found.map((text) => text.replace(/⟦[^⟧]*⟧/gu, " ").trim()).filter((text) => /\p{L}{3}/u.test(text));
+  return found.map(withoutMarks).filter((text) => wordsOf(text).length > 0);
 }
 
-const wordsOf = (text: string): string[] => text.toLowerCase().match(/\p{L}{3,}/gu) ?? [];
+const wordsOf = (text: string): string[] => text.toLowerCase().match(/\p{Script=Latin}{3,}/gu) ?? [];
 
 const examples = import.meta.glob<{ default: Component }>("../demo/examples/*.vue", { eager: true });
 const sources = import.meta.glob<string>("../demo/**/*.{vue,ts}", { eager: true, query: "?raw", import: "default" });
@@ -78,16 +93,28 @@ function ownWords(file: string): Set<string> {
   for (const [, path] of source.matchAll(/from "(\.[^"]+)"/gu)) {
     const target = new URL(path ?? "", `file:///${file.slice(3)}`).pathname.slice(1);
     for (const end of ["", ".ts", ".vue"]) for (const word of wordsOf(sources[`../${target}${end}`] ?? "")) words.add(word);
+    if (path === "../data") for (const [name, data] of Object.entries(sources)) if (name.startsWith("../demo/data/")) for (const word of wordsOf(data)) words.add(word);
   }
   return words;
 }
 
-// Names of months and days come from `Intl` in the page's language, not from the kit.
-const CALENDAR = new Set(
-  Array.from({ length: 12 }, (_, at) => new Date(2026, at, 1 + at)).flatMap((date) =>
+// Dates, ages and durations come from `Intl` in the page's language, and a brand's name is its own: not words of the kit.
+const INTL = [
+  ...Array.from({ length: 12 }, (_, at) => new Date(2026, at, 1 + at)).flatMap((date) =>
     (["long", "short"] as const).flatMap((form) => wordsOf(date.toLocaleDateString("en-US", { month: form, weekday: form }))),
   ),
-);
+  ...(["second", "minute", "hour", "day", "week", "month", "year"] as const).flatMap((unit) => [
+    ...[-1, -5].flatMap((age) => wordsOf(new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(age, unit))),
+    ...(["long", "short"] as const).flatMap((unitDisplay) => [1, 5].flatMap((count) => wordsOf(new Intl.NumberFormat("en", { style: "unit", unit, unitDisplay }).format(count)))),
+  ]),
+];
+// Values an example shows that its source does not spell: the stored theme choice, short language codes.
+const VALUES: Readonly<Record<string, readonly string[]>> = {
+  "ThemeExample.vue": ["system"],
+  "LocaleExample.vue": ["eng", "deu"],
+  "UserMenuExample.vue": ["eng", "deu"],
+};
+const SHARED = new Set([...INTL, ...Object.values(brandIcons).flatMap((icon) => wordsOf(icon.title))]);
 
 describe("every text of the kit goes through provideUiText", () => {
   it.each(pages.flatMap((page) => page.examples.filter((file) => file !== "UiTextExample.vue").map((file) => ({ slug: page.slug, file }))))("$slug / $file", async ({ file }) => {
@@ -104,8 +131,8 @@ describe("every text of the kit goes through provideUiText", () => {
     });
     mountAttached(Marked, { global: { plugins: [vuetify(), router] } });
     await flushPromises();
-    const own = ownWords(path);
-    expect(unmarked(document.body).filter((text) => wordsOf(text).some((word) => !own.has(word) && !CALENDAR.has(word)))).toEqual([]);
+    const own = new Set([...ownWords(path), ...SHARED, ...(VALUES[file] ?? [])]);
+    expect(unmarked(document.body).filter((text) => wordsOf(text).some((word) => !own.has(word)))).toEqual([]);
   });
 });
 

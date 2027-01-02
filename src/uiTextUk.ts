@@ -2,10 +2,11 @@ import type { DialogText } from "./dialogs/dialogText";
 import { LIST_TEXT_UK } from "./lists/listTextUk";
 import type { LocaleText } from "./locale/localeText";
 import { PAGE_TEXT_UK } from "./pages/pageTextUk";
-import type { PartsText } from "./partsText";
+import type { DiagramText, PartsText } from "./partsText";
 import type { ActivityLogLabels } from "./activity/activityLabels";
 import type { RunStepsLabels } from "./runSteps";
 import { SHELL_TEXT_UK } from "./shell/shellTextUk";
+import { APPEARANCE_TEXT } from "./theme/appearanceText";
 import { THEME_PANEL_TEXT } from "./theme/themePanelText";
 import type { ThemeText } from "./theme/themeText";
 import type { UiText } from "./uiText";
@@ -67,6 +68,20 @@ const ACTIVITY: ActivityLogLabels = {
   empty: "Ще нічого не відбулося.",
   noMatch: "Жоден запис не відповідає фільтру.",
 };
+const DIAGRAM: DiagramText = {
+  bar: "Керування діаграмою",
+  back: "Попередній крок",
+  next: "Наступний крок",
+  play: "Показати кроки",
+  pause: "Пауза",
+  zoomIn: "Збільшити",
+  zoomOut: "Зменшити",
+  reset: "Скинути масштаб",
+  fit: "Вмістити в екран",
+  hint: "Наведіть або виберіть блок, щоб простежити шлях. Esc скидає.",
+  node: "{n}: {b} до нього, {a} після нього. Esc скидає.",
+  step: "Крок {k} з {m}: {t}",
+};
 const PARTS: PartsText = {
   loading: "Завантаження",
   status: "Стан",
@@ -84,6 +99,8 @@ const PARTS: PartsText = {
   deckAnnouncement: "Слайд {n} із {total}: {title}",
   deckDot: "Перейти до слайда {n}: {title}",
   deckSlide: "{n} із {total}: {title}",
+  deckRole: "карусель",
+  deckSlideRole: "слайд",
   deckKeys: [
     { keys: "Ліворуч, Праворуч, Page Up, Page Down, Пробіл", text: "Попередній або наступний слайд" },
     { keys: "Home, End", text: "Перший або останній слайд" },
@@ -96,6 +113,7 @@ const PARTS: PartsText = {
   ],
   runSteps: RUN_STEPS,
   activity: ACTIVITY,
+  diagram: DIAGRAM,
 };
 
 /** Every text of the kit in Ukrainian: `provideUiText(UI_TEXT_UK, app)`. */
@@ -107,5 +125,6 @@ export const UI_TEXT_UK: Required<UiText> = {
   locale: LOCALE,
   theme: THEME,
   themePanel: THEME_PANEL_TEXT.uk,
+  appearance: APPEARANCE_TEXT.uk,
   parts: PARTS,
 };

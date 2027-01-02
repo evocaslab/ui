@@ -9,11 +9,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Added
 
 - `provideUiText(text, app?)`: every text of the kit through one call, by group (`shell`, `list`, `page`, `dialog`,
-  `locale`, `theme`, `themePanel`, `parts`); a ref or a getter changes the language of mounted components.
+  `locale`, `theme`, `themePanel`, `appearance`, `parts`); a ref or a getter changes the language of mounted components.
   `UI_TEXT_UK` is the whole Ukrainian set, dialogs, theme and language switch included. The fixed English words of
   `UiLogoLoader`, `UiStatusBar`, `UiListDetail`, `UiChipFilter`, `UiHotkeyHelp`, `UiSetAsStartPage`,
-  `UiStartPageSetting` and `UiSlideDeck`, and the labels of `UiRunSteps` and `UiActivityLog`, now come from it; their
-  props still win.
+  `UiStartPageSetting` and `UiSlideDeck`, the labels of `UiRunSteps` and `UiActivityLog`, `UiChart`, `UiDiagram` and
+  `UiAppearancePanel`, and the column width field of the view menu now come from it; their props still win.
   __Migration__: none needed, the single keys keep working; `provideUiText(UI_TEXT_UK, app)` replaces them all.
 - Every field takes the same props with the same meaning, from one exported type `UiFieldProps<T>`: `label`, `hint`,
   `error`, `errors`, `invalid`, `rules` and `validateOn`; every field exposes `validate()` and `resetValidation()`. New

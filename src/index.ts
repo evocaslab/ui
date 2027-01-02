@@ -162,7 +162,7 @@ export { DEFAULT_SHELL_TEXT, missingShellText, uiShellConfigKey, useShellText } 
 export type { ShellConfig, ShellText } from "./shell/shellText";
 export { SHELL_TEXT_UK } from "./shell/shellTextUk";
 export { DEFAULT_PARTS_TEXT, uiPartsConfigKey } from "./partsText";
-export type { PartsConfig, PartsText } from "./partsText";
+export type { DiagramText, PartsConfig, PartsText } from "./partsText";
 export { provideUiText } from "./uiText";
 export type { UiText } from "./uiText";
 export { UI_TEXT_UK } from "./uiTextUk";

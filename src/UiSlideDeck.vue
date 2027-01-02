@@ -158,7 +158,7 @@ const announced = computed(() => fill(props.announcement ?? text.deckAnnouncemen
     ref="root"
     class="ui-slide-deck"
     :class="{ 'ui-slide-deck--dragging': swipe.dragging.value, 'ui-slide-deck--still': swipe.reducedMotion.value }"
-    aria-roledescription="carousel"
+    :aria-roledescription="text.deckRole"
     :aria-label="label"
     tabindex="0"
     @keydown="onKey"
@@ -171,7 +171,7 @@ const announced = computed(() => fill(props.announcement ?? text.deckAnnouncemen
           class="ui-slide-deck__slide"
           :class="{ 'ui-slide-deck__slide--active': i === current }"
           role="group"
-          aria-roledescription="slide"
+          :aria-roledescription="text.deckSlideRole"
           :aria-label="fill(text.deckSlide, i + 1, title)"
           :inert="i !== current ? true : undefined"
         >

@@ -32,10 +32,31 @@ export interface PartsText {
   deckDot: string;
   /** The accessible name of one slide. */
   deckSlide: string;
+  /** What a screen reader calls the deck and one slide (`aria-roledescription`). */
+  deckRole: string;
+  deckSlideRole: string;
   deckKeys: readonly { keys: string; text: string }[];
   /** `UiRunSteps` and `UiActivityLog`; their `labels` prop wins. */
   runSteps: Partial<RunStepsLabels>;
   activity: Partial<ActivityLogLabels>;
+  /** `UiDiagram`; what is left out follows the page's language (English or Ukrainian). */
+  diagram: Partial<DiagramText>;
+}
+
+/** The controls of `UiDiagram`. `{n}`: a box, `{b}` and `{a}`: how many before and after it, `{k}`, `{m}`, `{t}`: a step. */
+export interface DiagramText {
+  bar: string;
+  back: string;
+  next: string;
+  play: string;
+  pause: string;
+  zoomIn: string;
+  zoomOut: string;
+  reset: string;
+  fit: string;
+  hint: string;
+  node: string;
+  step: string;
 }
 
 export const DEFAULT_PARTS_TEXT: PartsText = {
@@ -55,6 +76,8 @@ export const DEFAULT_PARTS_TEXT: PartsText = {
   deckAnnouncement: "Slide {n} of {total}: {title}",
   deckDot: "Go to slide {n}: {title}",
   deckSlide: "{n} of {total}: {title}",
+  deckRole: "carousel",
+  deckSlideRole: "slide",
   deckKeys: [
     { keys: "Left, Right, Page Up, Page Down, Space", text: "Previous or next slide" },
     { keys: "Home, End", text: "First or last slide" },
@@ -67,6 +90,7 @@ export const DEFAULT_PARTS_TEXT: PartsText = {
   ],
   runSteps: {},
   activity: {},
+  diagram: {},
 };
 
 export interface PartsConfig {

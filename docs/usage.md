@@ -220,7 +220,7 @@ provideUiText(UI_TEXT_UK, app);
 provideUiText(() => (locale.value === "uk" ? { ...UI_TEXT_UK, page: { ...UI_TEXT_UK.page, retry: "Ще раз" } } : {}), app);
 ```
 
-The groups are `shell`, `list`, `page`, `dialog`, `locale`, `theme`, `themePanel` and `parts` (the small parts: loader,
+The groups are `shell`, `list`, `page`, `dialog`, `locale`, `theme`, `themePanel`, `appearance` and `parts` (the small parts: loader,
 status bar, chip filter, slide deck, run steps, activity log). The older keys (`uiShellConfigKey`, `uiListConfigKey`, ...)
 keep working, and `provideUiText` wins over them. A component's own text prop wins over both.
 

@@ -144,6 +144,8 @@ export interface ListText {
   moveColumnUp: string;
   moveColumnDown: string;
   columnWidth: string;
+  /** What an empty width field shows. */
+  columnWidthAuto: string;
   dismiss: string;
   exportCsv: string;
   exporting: string;
@@ -420,6 +422,7 @@ export const DEFAULT_LIST_TEXT: ListText = {
   moveColumnUp: "Move {n} up",
   moveColumnDown: "Move {n} down",
   columnWidth: "Width of {n} in pixels (empty: automatic)",
+  columnWidthAuto: "auto",
   dismiss: "Dismiss",
   exportCsv: "Export CSV",
   exporting: "Exporting…",
