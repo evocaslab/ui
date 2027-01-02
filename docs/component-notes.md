@@ -10,6 +10,9 @@ Binding rules for agents, part of [AGENTS.md](../AGENTS.md) "Component notes".
   checks are refused): cast to a `Settable` type as `tests/dashboardParts.test.ts` does.
 - A new shell text or component part grows the `map` and `root` entries past `tests/entryBudgets.json`: expect to raise
   the budget, in a commit with a `Gate-change:` line that gives the measured size.
+- A new component's demo page goes after the existing pages of its group in `demo/registry.ts` (`tests/demoRoutes.test.ts`
+  reads the neighbours of `accordion`), and an e2e spec named as a proof in its `.why.md` must mention the component by
+  name (`tests/whyRecords.test.ts`).
 - After a change to `demo/src/DemoPage.vue`, run `e2e/shell-matrix.spec.ts` and `e2e/pins-phone.spec.ts` (through
   `scripts/quality/pw-image.sh`): their element shots sit on the demo page. They pin the font (`e2e/visual.css`) and
   snap the element to a whole pixel (`snapToWholePixel`), so extra content above it should not move them.
