@@ -1,6 +1,7 @@
 import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent, h, ref, type Component } from "vue";
+import { createMemoryHistory, createRouter } from "vue-router";
 
 import { UiPageDashboard, UiPageDetail, UiPageForm, UiPageList, UiPageReading, UiPageSettings, UiZoomBox, defineList, useList } from "../src";
 import { cleanup, mountAttached } from "./helpers";
@@ -51,11 +52,15 @@ describe("a slot that appears after the first render", () => {
     // Widened: `h` cannot infer the row type of the generic component.
     const PageList: Component = UiPageList;
     const loaded = ref(false);
+    // `useList` keeps its query in the route.
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: "/", component: { render: () => null } }] });
+    await router.push("/");
     const page = mountAttached(
       defineComponent(() => {
         const list = useList(definition, { rows: ref([{ id: "a", name: "North" }]), total: ref(1), loading: ref(false), error: ref(null) });
         return () => h(PageList, { title: "Reports", list }, loaded.value ? { expand: () => "Details" } : {});
       }),
+      { global: { plugins: [router] } },
     );
     await flushPromises();
     const columns = (): number => page.findAll("thead th").length;
