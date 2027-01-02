@@ -6,7 +6,7 @@
 git-cleanup *args:
     scripts/git/cleanup-branches.sh "$@"
 
-# After merging origin/main into a branch: regenerate docs/components.md and docs/examples.md, commit if they moved
+# After merging origin/main into a branch: regenerate the generated docs (components, examples), commit if moved
 [group('git')]
 git-regen:
     scripts/git/regen-generated.sh

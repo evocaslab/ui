@@ -241,14 +241,20 @@
       return b;
     }
 
-    // Steps: breadth-first from the start boxes (those no line points to); a step lights the boxes it reaches.
+    // Steps: breadth-first from the start boxes (the marked ones; without a mark, those no line points to); a step
+    // lights the boxes it reaches.
     var steps = (function () {
       var starts = nodes.filter(function (n) {
-        var i = nodeId(n);
-        return n.classList.contains("atlas-initial") || !edges.some(function (e) {
-          return edgeTargets(e).indexOf(i) >= 0;
-        });
+        return n.classList.contains("atlas-initial");
       });
+      if (!starts.length) {
+        starts = nodes.filter(function (n) {
+          var i = nodeId(n);
+          return !edges.some(function (e) {
+            return edgeTargets(e).indexOf(i) >= 0;
+          });
+        });
+      }
       if (!starts.length && nodes.length) starts = [nodes[0]];
       var seen = {};
       var out = [{ n: starts, e: [] }];
