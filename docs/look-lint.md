@@ -55,6 +55,7 @@ the recorded ones pass and a new one fails.
 | `no-autofocus` | `autofocus`, except on the only field of a dialog | no |
 | `no-own-control` | an own `<select>`, `<table>`, `<dialog>` or a `<button>` that only says a fixed word, naming the kit part to use instead | no |
 | `no-local-twin` | a local `.vue` component or function (in `.vue`, `.ts`, `.js`) named like a `@evocaslab/ui` export, unless the file imports `@evocaslab/ui` or has `look-ok: why` | no |
+| `no-unchecked-previous-data` | `.previousData` read in `.vue`, `.ts` or `.js` in a file that names none of `isPrevious`, `isPlaceholderData`, `UiLoadSection`, `inert` or `aria-busy` | no |
 | `no-kit-override` | any rule on a `.ui-` class that sets more than variables | no: it offers to remove the rule (an editor suggestion, never `--fix`) |
 | `no-dropped-text-class` | `text-h1` to `h6`, `text-subtitle-*`, `text-body-1`/`2`, `text-caption`, `text-button`, `text-overline` in `.vue`, `.ts` and `.js`, which Vuetify 4 no longer has | no: which size is meant is a choice |
 

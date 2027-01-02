@@ -6129,11 +6129,11 @@ Accessibility:
 
 ## UiLoadSection, UiListPager
 
-A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.
+A page section that loads on its own (placeholder, previous-data guard, error with retry, content), the useSectionLoad / usePageLoad helpers, and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.
 
 ### UiLoadSection
 
-One section of a page that loads on its own: a placeholder of about the content's size while the first answer is pending (a labelled spinner joins it after 200 ms, so a fast load never flashes it), an error with a retry button when there is none, else the default slot. After a retry by keyboard the focus follows: to the placeholder, then to the content. Data already on screen stays while it renews: pass `pending` only for a section without data. `error` is a message or an `Error`; the `error` slot (scope `{ message }`) replaces its text and the `hint` slot adds help under it; the `icon` slot puts an icon before the error text. `testid` sets `data-testid` to `<testid>-skeleton` on the placeholder and `<testid>-error` on the error box (it wins over a `data-testid` attribute). The wrapper is `aria-busy` and announces `label` as a polite status. Replace the placeholder with the `skeleton` slot. Attributes (a `data-testid`, a class) go on the placeholder and on the error box, not on the content.
+One section of a page that loads on its own: a placeholder of about the content's size while the first answer is pending (a labelled spinner joins it after 200 ms, so a fast load never flashes it), an error with a retry button when there is none, else the default slot. Pass `load` from `useSectionLoad` to drive all five states (`fresh`, `seed`, `previous`, `pending`, `failed`) automatically: `previous` marks old content `inert` and `aria-busy="true"`, and a failed refresh keeps the current data on screen with one quiet line and Retry. After a retry by keyboard the focus follows: to the placeholder, then to the content. Data already on screen stays while it renews: pass `pending` only for a section without data. `error` is a message or an `Error`; the `error` slot (scope `{ message }`) replaces its text and the `hint` slot adds help under it; the `icon` slot puts an icon before the error text. `testid` sets `data-testid` to `<testid>-skeleton` on the placeholder, `<testid>-error` on the error box, `<testid>-previous` on previous content, and `<testid>-refresh-error` on the quiet failed-refresh line (it wins over a `data-testid` attribute). The wrapper is `aria-busy` and announces `label` as a polite status. Replace the placeholder with the `skeleton` slot. Attributes (a `data-testid`, a class) go on the placeholder, previous, and error boxes, not on the content.
 
 Usage: `<UiLoadSection>` (demo page: [UiLoadSection, UiListPager](examples.md#uiloadsection-uilistpager)).
 
@@ -6149,16 +6149,18 @@ Requirements (each proved by a test):
 - R1: Shows a busy, announced placeholder while pending. (`tests/loadPager.test.ts`)
 - R2: Shows an error with Retry, which wins over pending. (`tests/loadPager.test.ts`)
 - R3: Shows the content when loaded, with 44 px targets and reduced motion handled in the CSS. (`tests/loadPager.test.ts`)
+- R4: When given load from useSectionLoad, marks previous data inert and busy and keeps fresh data with one quiet Retry line on a failed refresh. (`tests/loadState.test.ts`)
 
-Accessibility: aria-busy region with a polite status; an alert with a Retry button on error; keyboard: Tab to Retry; Enter or Space activates it.
+Accessibility: aria-busy region with a polite status; inert busy wrapper for previous data; alert with Retry on error; quiet status line on failed refresh; keyboard: Tab to Retry; Enter or Space activates it.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
-| `pending` | `boolean` | `false` | yes |
+| `pending` | `boolean` | `false` |  |
 | `error` | `Error \| string \| null` | `""` |  |
 | `label` | `string` |  | yes |
 | `height` | `number` | `120` |  |
 | `testid` | `string \| undefined` |  |  |
+| `load` | `SectionLoad<unknown> \| undefined` |  |  |
 
 Events: `retry`
 
@@ -6216,6 +6218,7 @@ Keyboard:
 Accessibility:
 
 - A pending section is aria-busy and announces its label as a status; the spinner appears after 200 ms and stops with reduced motion.
+- With load from useSectionLoad, previous data stays inert and aria-busy while new data loads, and a failed refresh keeps current data with one quiet status line and Retry.
 - An error is a role=alert with a 44 px Retry button. The pager is a labelled nav; the page number is a polite live region.
 - In load more mode the count of rows shown is a polite live region. The button stays focusable while loading (aria-disabled); when it goes away with the last rows, focus moves to the count.
 
