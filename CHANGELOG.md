@@ -8,6 +8,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- `UiPageForm`, `UiPageDetail`, `UiPageReading`, `UiPageSettings`, `UiPageDashboard`, `UiPageList`, `UiListView` and
+  `UiZoomBox`: a slot that appears after the first render (`<template v-if="loaded" #actions>`) is now shown.
 - `UiNav`: the focus ring on the current menu entry (`aria-current="page"`) no longer falls back to `currentColor`
   (`on-primary`) when `tokens.css` and `brand.css` are not loaded. It falls back to `--color-focus`, then `--ui-focus`,
   then `--ui-primary`, then `CanvasText`, and `focus.css` now defaults `--focus-ring` to

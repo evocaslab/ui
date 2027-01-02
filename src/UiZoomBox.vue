@@ -37,14 +37,17 @@ const { scale, dragging, zoomed, canZoomIn, canZoomOut, zoomIn, zoomOut, reset, 
   max: props.max,
   step: props.step,
 });
-const hasTitle = computed(() => props.title !== undefined || slots.title !== undefined);
+/** A function, not a `computed`: slots are not reactive, and one may appear after the first render. */
+function hasTitle(): boolean {
+  return props.title !== undefined || slots.title !== undefined;
+}
 const level = computed(() => fmt(text.zoomLevel, { n: Math.round(scale.value * 100) }));
 </script>
 
 <template>
   <div class="ui-zoom" :data-zoomed="zoomed" :data-dragging="dragging" @keydown="handlers.onKeydown">
     <div class="ui-zoom__head">
-      <span v-if="hasTitle" :id="titleId" class="ui-zoom__title"><slot name="title">{{ title }}</slot></span>
+      <span v-if="hasTitle()" :id="titleId" class="ui-zoom__title"><slot name="title">{{ title }}</slot></span>
       <div class="ui-zoom__tools">
         <slot name="toolbar" />
         <button
@@ -81,8 +84,8 @@ const level = computed(() => fmt(text.zoomLevel, { n: Math.round(scale.value * 1
       class="ui-zoom__box"
       role="group"
       tabindex="0"
-      :aria-labelledby="hasTitle ? titleId : undefined"
-      :aria-label="hasTitle ? undefined : text.zoomLabel"
+      :aria-labelledby="hasTitle() ? titleId : undefined"
+      :aria-label="hasTitle() ? undefined : text.zoomLabel"
       :style="{ '--ui-zoom-scale': String(scale) }"
       :data-zoom="scale.toFixed(2)"
       data-testid="zoom-box"

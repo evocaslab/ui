@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useSlots } from "vue";
+import { useSlots } from "vue";
 
 import type { PageCrumb, PageDetailStatus, PageHeaderProps } from "./pages/pageHeader";
 import PageFrame from "./pages/PageFrame.vue";
@@ -14,12 +14,15 @@ import PageFrame from "./pages/PageFrame.vue";
 const props = defineProps<PageHeaderProps & { status: Exclude<PageDetailStatus, "gone">; error?: string | undefined; name?: string | undefined; hero?: boolean | undefined }>();
 const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: []; action: [] }>();
 const slots = useSlots();
-const passed = computed(() => Object.keys(slots).filter((slot) => slot !== "default"));
+/** A function, not a `computed`: slots are not reactive, and one may appear after the first render. */
+function passed(): string[] {
+  return Object.keys(slots).filter((slot) => slot !== "default");
+}
 </script>
 
 <template>
   <PageFrame v-bind="props" :skeleton="{ view: 'cards', rows: 6 }" @navigate="emit('navigate', $event)" @retry="emit('retry')" @action="emit('action')">
-    <template v-for="slot in passed" :key="slot" #[slot]="scope"><slot :name="slot" v-bind="scope ?? {}" /></template>
+    <template v-for="slot in passed()" :key="slot" #[slot]="scope"><slot :name="slot" v-bind="scope ?? {}" /></template>
     <div class="ui-page__grid"><slot /></div>
   </PageFrame>
 </template>
