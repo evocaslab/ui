@@ -1,34 +1,9 @@
 // What a template uses of the fields an app has, found without rendering: also in a branch that is not taken.
 import { parse } from "./parse";
 import type { ParseOptions } from "./parse";
-import type { Expr, Node, Place, Template, TemplateMistake } from "./types";
+import type { Expr, Node, Template, TemplateCheck, TemplateFieldInfo, TemplateMistake, UnknownField } from "./types";
 
-/** A field an app offers. The name of a field of a list's item is `items[].name`. */
-export interface TemplateFieldInfo {
-  name: string;
-  /** What people read. */
-  title: string;
-  /** The value now, for the list and for `empty`. */
-  value?: unknown;
-}
-
-export interface UnknownField extends Place {
-  /** With a loop's variable resolved: `items[].cuont`. */
-  name: string;
-  /** As written: `item.cuont`. */
-  written: string;
-  /** The nearest name there is, as it would be written at the same place. */
-  meant?: string;
-}
-
-export interface TemplateCheck {
-  /** Names of fields the template uses. */
-  used: string[];
-  unknown: UnknownField[];
-  /** Used fields without a value now. */
-  empty: string[];
-  mistakes: TemplateMistake[];
-}
+export type { TemplateCheck, TemplateFieldInfo, UnknownField } from "./types";
 
 interface Walk {
   fields: readonly TemplateFieldInfo[];

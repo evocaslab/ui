@@ -69,6 +69,33 @@ export interface Template {
   mistakes: TemplateMistake[];
 }
 
+/** A field an app offers. The name of a field of a list's item is `items[].name`. */
+export interface TemplateFieldInfo {
+  name: string;
+  /** What people read. */
+  title: string;
+  /** The value now, for the list and for `empty`. */
+  value?: unknown;
+}
+
+export interface UnknownField extends Place {
+  /** With a loop's variable resolved: `items[].cuont`. */
+  name: string;
+  /** As written: `item.cuont`. */
+  written: string;
+  /** The nearest name there is, as it would be written at the same place. */
+  meant?: string;
+}
+
+export interface TemplateCheck {
+  /** Names of fields the template uses. */
+  used: string[];
+  unknown: UnknownField[];
+  /** Used fields without a value now. */
+  empty: string[];
+  mistakes: TemplateMistake[];
+}
+
 /** Thrown inside the library only, to stop at the first thing that cannot go on. */
 export class Stop extends Error {
   readonly key: MistakeKey;

@@ -12,7 +12,7 @@ interface Loop {
 
 const resolve = (parts: readonly string[], open: readonly Loop[]): string => {
   const [first = "", ...rest] = parts;
-  const loop = open.findLast((known) => known.variable === first);
+  const loop = [...open].reverse().find((known) => known.variable === first);
   return [loop === undefined ? first : `${loop.list}[]`, ...rest].join(".");
 };
 
@@ -58,7 +58,7 @@ export function insertionFor(template: string, at: number, name: string): string
   let variable = "";
   for (const part of parts) {
     list = list === "" ? part : `${list}[]${part}`;
-    const around = open.findLast((loop) => loop.list === list);
+    const around = [...open].reverse().find((loop) => loop.list === list);
     const over = `${variable === "" ? "" : variable}${part}`;
     variable = around?.variable ?? singular(list);
     if (around === undefined) added.push(`{% for ${variable} in ${over} %}`);

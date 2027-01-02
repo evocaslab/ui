@@ -8,6 +8,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiTemplateField`: a text area for such a template with the app's placeholders (put at the cursor by click or
+  keyboard, with a search), a live preview that keeps the last good result while there is a mistake, and mistakes and
+  unknown placeholders in words (English and `TEMPLATE_FIELD_TEXT_UK`).
 - `@evocaslab/ui/template`: one template language for apps, a small part of Jinja (`{{ field }}`, `for`, `if`, the
   filters `decimals` and `percent`, comments), with no dependency and no code made from text. `render` works within
   limits of steps and length, `check` says which of the app's fields a template uses, misses or has mistakes with, and
