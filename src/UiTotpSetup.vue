@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import "./shell/shell.css";
-import { computed } from "vue";
+import { computed, nextTick, useId, useTemplateRef } from "vue";
 
 import { useShellText } from "./shell/shellText";
+import { SUBMIT_MARKER, readFields, useNativeSubmit } from "./signIn/autoSubmit";
 import UiCopyButton from "./UiCopyButton.vue";
 import UiTextField from "./UiTextField.vue";
 
@@ -21,14 +22,24 @@ const emit = defineEmits<{ submit: [] }>();
 const text = useShellText();
 const qrSrc = computed(() => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(props.qrSvg)}`);
 const valid = computed(() => /^\d{6}$/u.test(code.value.trim()));
+const root = useTemplateRef<HTMLElement>("root");
+const id = useId();
+// As on `UiAuthCard`: read what the field shows, then check it.
+async function send(): Promise<void> {
+  readFields(root.value);
+  await nextTick();
+  if (valid.value && props.busy !== true) emit("submit");
+}
+const { method } = useNativeSubmit(id, () => void send());
 const onFormSubmit = (event: Event) => {
   event.preventDefault();
-  if (valid.value && props.busy !== true) emit("submit");
+  void send();
 };
 </script>
 
 <template>
-  <component :is="bare === true ? 'div' : 'form'" class="ui-totp" :aria-busy="busy === true" v-bind="bare === true ? {} : { onSubmit: onFormSubmit }">
+  <component :is="bare === true ? 'div' : 'form'" ref="root" class="ui-totp" :aria-busy="busy === true" v-bind="bare === true ? {} : { method, onSubmit: onFormSubmit }">
+    <input v-if="bare !== true" type="hidden" :name="SUBMIT_MARKER" :value="id" />
     <p>{{ text.totpIntro }}</p>
     <img class="ui-totp__qr" :src="qrSrc" :alt="text.totpQrAlt" width="200" height="200" />
     <div class="ui-totp__secret">

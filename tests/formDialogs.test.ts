@@ -357,8 +357,13 @@ describe("UiAuthCard", () => {
     expect(busy.emitted("submit")).toBeUndefined();
     const invalid = card({ valid: false });
     await invalid.get("form").trigger("submit");
+    await invalid.get("[data-testid=auth-submit]").trigger("click");
+    await flushPromises();
     expect(invalid.emitted("submit")).toBeUndefined();
-    expect(invalid.get("[data-testid=auth-submit]").attributes("disabled")).toBeDefined();
+    // Not natively disabled (a password manager clicks before the next render), but said and shown as off.
+    expect(invalid.get("[data-testid=auth-submit]").attributes("aria-disabled")).toBe("true");
+    expect(invalid.get("[data-testid=auth-submit]").classes()).toContain("v-btn--disabled");
+    expect(w.get("[data-testid=auth-submit]").attributes("aria-disabled")).toBeUndefined();
   });
 
   it("a submit with errors focuses the first field in error and emits no submit", async () => {
