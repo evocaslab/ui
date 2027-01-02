@@ -5905,7 +5905,7 @@ Accessibility:
 - The actions menu is named with the row; a destructive action is last, after a separator, and asks for confirmation naming the row.
 - Virtual rows keep aria-rowcount and aria-rowindex; Load more announces the new row count in a polite live region.
 
-## UiListDashboard, UiListWidget, UiListState
+## UiListDashboard, UiListState
 
 A grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message.
 
@@ -5913,7 +5913,7 @@ A grid of widgets over the same filters; each says which filters it reflects. Ui
 
 A responsive grid of `UiListWidget`s; every widget reads the same list query, so the filters apply to all of them.
 
-Usage: `<UiListDashboard>` (demo page: [UiListDashboard, UiListWidget, UiListState](examples.md#uilistdashboard-uilistwidget-uiliststate)).
+Usage: `<UiListDashboard>` (demo page: [UiListDashboard, UiListState](examples.md#uilistdashboard-uiliststate)).
 
 **Why**
 
@@ -5934,41 +5934,11 @@ Accessibility: A section named by the label prop; keyboard: None of its own; Tab
 
 Slots: `default`
 
-### UiListWidget
-
-One dashboard widget: a titled box that shows the list's active filters, so a number is never read without them, and the same loading and error states as the list. The widget body is the default slot.
-
-Usage: `<UiListWidget>` (demo page: [UiListDashboard, UiListWidget, UiListState](examples.md#uilistdashboard-uilistwidget-uiliststate)).
-
-**Why**
-
-A number on a dashboard must never be read without the filters behind it, and it has to fail and load the way the list does.
-
-Use it for one titled figure or chart on a UiListDashboard. Do not use it for a number that does not come from the list's
-query; UiStatCard is a plain figure.
-
-Requirements (each proved by a test):
-
-- R1: It names the active filters above its content (`tests/listViews.test.ts`)
-- R2: In the error state it shows the list's alert instead of the content (`tests/listViews.test.ts`)
-
-Accessibility: A section named by its title, with a heading; keyboard: None of its own; Tab reaches the content and the retry button.
-
-| Prop | Type | Default | Required |
-| --- | --- | --- | --- |
-| `title` | `string` |  | yes |
-| `status` | `ListStatus` |  |  |
-| `active` | `readonly ActiveFilter[]` |  |  |
-
-Events: `retry`
-
-Slots: `default`
-
 ### UiListState
 
 What a list shows instead of rows, each naming the cause and offering the next action: loading (a skeleton of the `view` with `columns` columns), empty (`emptyText` says it in the app's own words; with `addLabel`, a button that emits `add`), no results (names the active filters and offers to clear them) and error (offers a retry). The error state names a cause only when the app chose one for the user: a string, or an error with a `userMessage` (`UserFacingError`); any other error shows the generic text and goes to `console.error`, so a raw "Failed to fetch" never reaches the screen. Replace any of them with the slots of the same name. The default slot is the content of a `ready` list; `reloading` covers it (inert, with the "Refreshing" text) while the app fetches it again. A button of a state goes away with it: the focus moves to what takes its place (the skeleton, then the rows), so a keyboard user stays in the list. A screen reader hears the text of each state (your slot's too) from one live region that is in the page before it; an error is a `role="alert"`.
 
-Usage: `<UiListState>` (demo page: [UiListDashboard, UiListWidget, UiListState](examples.md#uilistdashboard-uilistwidget-uiliststate)).
+Usage: `<UiListState>` (demo page: [UiListDashboard, UiListState](examples.md#uilistdashboard-uiliststate)).
 
 **Why**
 
@@ -6014,6 +5984,67 @@ Accessibility:
 
 - Each widget is a labelled section; its filter note is text, not colour.
 - Error uses role=alert; loading uses role=status with aria-busy; no-results names the filters.
+
+## UiListWidget, useListWidget
+
+The top rows of a list on a dashboard, from the same defineList as its full page: useListWidget(definition, { query, top, source, refresh }) gives UiListWidget its list. It shows the filters in words, the total for them, 5 rows (10 at most; 0 is only the count) and, with to, one link that opens the page with the same filter and sort. The widget never reads or writes the address. Give source a function and ask your server for the query it gets, so the request, the named filter and the link cannot differ; definition.widget.columns picks up to 3 fields. Refresh all widgets from one control with each widget's refresh. After a failed refresh the old rows stay with their time; rows of a filter that is no longer chosen do not.
+
+### UiListWidget
+
+One dashboard widget: a titled box that shows the list's active filters, so a number is never read without them, and the same loading and error states as the list. Give it a list (`:list` from `useListWidget`) and it shows the top rows, the total for the filter and, with `:to` (the full page's route), one link that opens the page with the same filter and sort. A row is a link when the definition has `rowHref`; the browser follows it, or `navigate` takes a plain click (a router push). Loading keeps the height of the rows; a failed load shows the error with Retry (the widget's `refresh`, and `retry` is emitted) inside this widget only; after a failed refresh the old rows stay, with the time they are from. The default slot replaces the rows (a chart, a figure). Without `list` the slot is the whole body, and `status` and `active` say what the widget shows.
+
+Usage: `<UiListWidget>` (demo page: [UiListWidget, useListWidget](examples.md#uilistwidget-uselistwidget)).
+
+**Why**
+
+A number on a dashboard must never be read without the filters behind it, and it has to fail and load the way the list does. Short lists on a dashboard were drawn by hand beside the full list, so their filter, count and link could differ from the page; here one definition gives all of them.
+
+Use it for one titled figure or chart, or the top rows of a list, on a UiListDashboard. Do not use it for a number that
+does not come from the list's query; UiStatCard is a plain figure. It has no toolbar, paging, selection, export or inline
+edit: those are on the full page, one link away.
+
+Requirements (each proved by a test):
+
+- R1: It names the active filters above its content (`tests/listViews.test.ts`)
+- R2: In the error state it shows the list's alert instead of the content (`tests/listViews.test.ts`)
+- R3: With a list it shows the top rows and the total, and its link opens the page with the same filter, sort and total (`tests/listWidget.test.ts`)
+- R4: It never reads or writes the address (`tests/listWidget.test.ts`)
+- R5: Loading keeps the place of the rows, empty is one sentence, and an error stays in the widget with Retry (`tests/listWidget.test.ts`)
+- R6: After a failed refresh the old rows stay with their time, but never the rows of another filter (`tests/listWidget.test.ts`)
+- R7: It loads neither UiListView nor useList (`tests/entryPoints.test.ts`)
+- R8: It fits a phone and a wide screen in both themes, and its height does not change when the rows arrive (`e2e/list-widget.spec.ts`)
+
+Accessibility: A section named by its title, with a heading; the link to the page carries the title too; keyboard: Tab reaches each row with an address, the link to the page and the retry button.
+
+Rejected alternatives:
+
+- a small mode of UiListView: a dashboard would load the toolbar, paging, selection and export code for five rows
+- a timer in each widget: updates need one control to pause them, so the dashboard refreshes all widgets
+- keeping old rows when the filter changes: they would stand under the name of a filter they do not match
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `title` | `string` |  | yes |
+| `status` | `ListStatus` |  |  |
+| `active` | `readonly ActiveFilter[]` |  |  |
+| `list` | `ListWidget` |  |  |
+| `to` | `RouteLocationRaw` |  |  |
+| `empty-text` | `string` |  |  |
+| `navigate` | `(href: string) => void` |  |  |
+
+Events: `retry`
+
+Slots: `default`
+
+Keyboard:
+
+- Each row with an address, the link to the full page and Try again are one Tab stop each, in reading order; there are no list shortcuts in a widget.
+- After Try again the focus moves to the widget's title when the notice goes away.
+
+Accessibility:
+
+- Each widget is a section named by its title; the count is read as "Total: 8" and the link as "View all 8, <title>", so several widgets on one page have different links.
+- A row's extra fields carry their column name for screen readers; a failed refresh is a role=status text, a failed load a role=alert.
 
 ## UiSelectionBar, UiAvatar
 

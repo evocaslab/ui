@@ -301,6 +301,11 @@ export interface ListDefinition<R> {
   /** On a phone (under 600 px) `UiListView` shows the `table` layout as cards; `false` keeps the table there. */
   phoneCards?: boolean;
   rowActions?: readonly RowAction<R>[];
+  /**
+   * What a row shows in a dashboard widget (`useListWidget`): the keys of at most 3 columns, the row's name first.
+   * Absent: the row's name (the pinned column, else the first) and the next column.
+   */
+  widget?: { columns: readonly string[] };
   bulkActions?: readonly BulkAction[];
   /**
    * Shows the row checkboxes (and the selection bar with its count) without `bulkActions`, for an app that acts on the
