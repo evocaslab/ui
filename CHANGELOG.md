@@ -37,6 +37,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- The inline cell editor of a list: Enter on the focused Cancel button saved the edit; now it cancels. Enter saves only
+  from the field, and on Save as its click.
 - `UiListWidget` names a yes/no filter without a stray colon after it.
 - `@evocaslab/ui/layers.css`: the order of the cascade layers, with `app-base` for an app's own element rules, so they
   no longer repaint the library's buttons and fields. A property outside the usual paint that a part does not declare

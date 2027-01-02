@@ -8,8 +8,9 @@ import type { List } from "./useList";
 
 /**
  * One editable table cell (a column with `edit`): the cell's content (default slot) and an edit button; the button or a
- * double-click opens the editor (text box, select or checkbox). Enter saves through `list.saveCell`, Escape cancels;
- * either returns focus to the edit button. While it is open `list.editing` is true (auto-refresh waits); while it saves
+ * double-click opens the editor (text box, select or checkbox). Enter in the field saves through `list.saveCell`,
+ * Escape cancels, and the Save and Cancel buttons do what they say with Enter and Space; all return focus to the edit
+ * button. While it is open `list.editing` is true (auto-refresh waits); while it saves
  * the editor is busy; a failed save keeps it open with the reason as an alert tied to the field.
  */
 const props = defineProps<{ list: List<R>; row: R; column: ListColumn<R>; name: string }>();
@@ -60,10 +61,11 @@ async function save(): Promise<void> {
   }
 }
 
-/** Keys in the editor stay here: Enter saves, Escape cancels, and no list shortcut runs behind it. */
+/** Keys in the editor stay here: Enter in the field saves, Escape cancels, and no list shortcut runs behind it. */
 function onKey(event: KeyboardEvent): void {
   event.stopPropagation();
-  if (event.key === "Enter") {
+  // A button keeps its own Enter: on Cancel it cancels, on Save the click saves.
+  if (event.key === "Enter" && !(event.target instanceof HTMLButtonElement)) {
     event.preventDefault();
     void save();
   } else if (event.key === "Escape") {
