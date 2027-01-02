@@ -197,6 +197,11 @@ export interface ShellText {
   dashboardName: string;
   dashboardSubmit: string;
   dashboardReadOnly: string;
+  /** The period bar; `{days}` is a date or a range, `{name}` the dashboard the address asks for. */
+  dashboardPeriod: string;
+  dashboardCompare: string;
+  dashboardComparedWith: string;
+  dashboardNoSuchName: string;
   pagerPageN: string;
   loadingLabel: string;
   pagerNav: string;
@@ -681,6 +686,10 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   dashboardName: "Dashboard name",
   dashboardSubmit: "Save dashboard",
   dashboardReadOnly: "{n} is shared by {owner} and read-only. Save under another name.",
+  dashboardPeriod: "Period",
+  dashboardCompare: "Compare with the previous period",
+  dashboardComparedWith: "compared with {days}",
+  dashboardNoSuchName: "No saved dashboard is named {name}. The default one is shown.",
   pagerPageN: "Page {n}",
   loadingLabel: "Loading: {label}",
   pagerNav: "Pages",

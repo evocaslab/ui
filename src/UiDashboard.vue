@@ -3,8 +3,11 @@ import { computed, nextTick, ref, useId } from "vue";
 
 import "./dashboard/dashboard.css";
 import DashboardMenu from "./dashboard/DashboardMenu.vue";
+import DashboardPeriodBar from "./dashboard/DashboardPeriodBar.vue";
 import { gridFor, packRows, resolveLayout, type DashboardDefinition, type DashboardLayout, type DashboardWidget, type WidgetSize } from "./dashboard/layout";
+import type { DashboardPeriod } from "./dashboard/period";
 import type { Dashboard } from "./dashboard/useDashboard";
+import { useDashboardPeriod } from "./dashboard/useDashboardPeriod";
 import { useRoom } from "./layouts/useRoom";
 import { fmt } from "./lists/listText";
 import { useShellText } from "./shell/shellText";
@@ -18,11 +21,16 @@ import UiActionButton from "./UiActionButton.vue";
  * "Edit dashboard" shows Earlier, Later, size and Hide on each widget, the hidden widgets, Reset, Cancel and Save, all
  * by button or radio, so no drag is needed; widget bodies are inert meanwhile. `layout` is then not used. Beside it,
  * "Saved dashboards" is the saved views' menu: open one or the app's own (always first), set the default, remove, and
- * "Save as" a new name.
+ * "Save as" a new name. With `definition.controls` a bar sets one period and comparison with the days just before it;
+ * every slot gets them as `period` (`token`, `from`, `to`, `compare`). With vue-router they are in the address
+ * (`?d=<name>&d.period=…&d.cmp=prev|none`, only what differs from the open dashboard; other keys stay), and a saved
+ * dashboard keeps them. A name in `d` that no dashboard has shows a note and the default one.
  */
 const props = defineProps<{ definition: DashboardDefinition; label: string; layout?: DashboardLayout | undefined; dashboard?: Dashboard | undefined }>();
-defineSlots<Record<string, (props: { size: WidgetSize }) => unknown>>();
+defineSlots<Record<string, (props: { size: WidgetSize; period: DashboardPeriod | undefined }) => unknown>>();
 const text = useShellText();
+// Opt-in, once: without `controls` the dashboard touches neither the router nor the address.
+const bar = props.definition.controls === undefined ? undefined : useDashboardPeriod(props.definition.controls, props.dashboard);
 const root = ref<HTMLElement | null>(null);
 const room = useRoom(root);
 const uid = useId();
@@ -106,6 +114,8 @@ function show(widget: DashboardWidget): void {
         <UiActionButton data-act="edit" icon="edit" :disabled="!dashboard.editable.value" @click="start">{{ text.dashboardEdit }}</UiActionButton>
       </template>
     </div>
+    <DashboardPeriodBar v-if="bar?.period.value !== undefined" :period="bar.period.value" :presets="bar.presets" @period="bar.setPeriod" @compare="bar.setCompare" />
+    <p v-if="typeof bar?.unknown.value === 'string'" class="ui-dashboard__note" role="status">{{ fmt(text.dashboardNoSuchName, { name: bar.unknown.value }) }}</p>
     <p v-if="dashboard?.newer.value === true" class="ui-dashboard__note" role="status">{{ text.dashboardNewer }}</p>
     <p v-if="dashboard !== undefined && dashboard.error.value !== null" class="ui-dashboard__note" role="alert">{{ text.dashboardNotSaved }}</p>
     <p v-if="resolved.unknown.length > 0" class="ui-dashboard__note" role="status">{{ text.dashboardUnknown }}</p>
@@ -150,7 +160,7 @@ function show(widget: DashboardWidget): void {
           </fieldset>
         </div>
         <div class="ui-dashboard__body" :inert="editing || undefined">
-          <slot :name="item.widget.id" :size="item.size" />
+          <slot :name="item.widget.id" :size="item.size" :period="bar?.period.value" />
         </div>
       </li>
     </ul>

@@ -107,7 +107,8 @@ flowchart TB
   the defaults remove their key; an app may pass its own per-user `viewsStore` and `prefsStore` instead) and `useListRefresh` (optional auto-refresh timer, stale and refreshing markers); the
   data source and its refetch stay the app's (it passes refs and a `refresh` function in). `src/dashboard/`
   (`useDashboard`) keeps saved dashboards through the same entry rules (`lists/savedEntries.ts`), in `localStorage` keys
-  `ui.dashboard.*` or the app's `store`. The keyboard state is in
+  `ui.dashboard.*` or the app's `store`. A dashboard with `controls` also keeps its state in the URL query (`d`,
+  `d.period`, `d.cmp`) when the app has vue-router. The keyboard state is in
   memory only: the focused row (`focusIndex`) and whether the shortcut list is open (`helpOpen`).
   Export (`listExport.ts`, `exportJobs.ts`, `UiListExport`): up to the inline limit (or a selection) the frozen query is
   paged through the app's `fetchPage`/`fetchAll` and built into a CSV here; a larger one is a server job through the
