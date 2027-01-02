@@ -11,6 +11,9 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiStatCard` counts a list: `:list` takes the view a `UiListWidget` takes (`useListWidget`, `top: 0` for the count
   alone), so the figure is the total of its query with the filters named under it, and `:to` makes the card a router
   link to the page with the same filter and sort. A failed load or refresh shows Retry and the link beside it.
+- `useDashboard` with `<UiDashboard :dashboard>`: a person edits a dashboard on the page (Earlier, Later, size, Hide,
+  Add, Reset, Cancel, Save, all without dragging) and it is saved in the browser or in the app's store
+  (`browserDashboardStore`, the shape of a saved-views store).
 - `UiListWidget` takes a list: `:list` from the new `useListWidget(definition, { query, top, source, refresh })` shows the
   top rows of a list on a dashboard from the same `defineList` as its full page (5 rows, 10 at most, 0 for only the
   count), the total for the filter, and with `:to` one link that opens the page with the same filter and sort. Loading

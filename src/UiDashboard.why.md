@@ -15,11 +15,15 @@ requirements:
   - id: R3
     text: Has no accessibility violations.
     test: tests/dashboard.test.ts
+  - id: R4
+    text: With useDashboard a person edits, saves, reopens and resets without dragging, and unknown saved data is kept.
+    test: tests/dashboardEdit.test.ts
 a11y:
-  pattern: A labelled list of widgets; the note is a status region
-  keyboard: The widgets' own controls in the order shown
+  pattern: A labelled list of widgets; notes are status regions; while editing, buttons and radio groups, widget bodies inert
+  keyboard: Tab through the buttons and the widgets' controls in the order shown; arrows in a size radio group
 consumers:
   - demo/examples/DashboardExample.vue
+  - demo/examples/DashboardEditExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: "CSS grid with grid-auto-flow: dense", reason: "it shows widgets out of their Tab order" }
