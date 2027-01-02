@@ -6,6 +6,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+## [0.92.0] - 2027-01-02
+
 ### Added
 
 - `UiSparkline`: a small trend line for a `UiStatCard` caption, with gaps for missing values and a hidden data table.
