@@ -99,6 +99,7 @@ export const COVERED: Readonly<Record<string, Cover>> = {
   "diagram:1": { vitest: "tests/diagramBehaviour.test.ts" },
   "diagram:2": { vitest: "tests/diagramBehaviour.test.ts" },
   "list-table:2": { vitest: "tests/listTable.test.ts" },
+  "list-table:3": { vitest: "tests/listTable.test.ts" },
   "list-views:6": { vitest: "tests/listPhoneKeyboard.test.ts" },
   "list-toolbar-parts:0": { e2e: "list-toolbar-parts:0 does what its note says" },
   "list-toolbar-parts:1": { e2e: "list-toolbar-parts:1 does what its note says" },
