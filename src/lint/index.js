@@ -121,7 +121,7 @@ function excuses(line, task) {
   const excuse = EXCUSE.exec(line);
   if (excuse === null) return false;
   if (!task) return true;
-  const why = line.slice(excuse.index + "look-ok:".length).replace(/(?:\*\/|-->).*$/u, "");
+  const why = line.slice(excuse.index + "look-ok:".length).split(/\*\/|--!?>/u, 1)[0];
   return TASK.test(why) && /\p{L}/u.test(why.replace(new RegExp(TASK, "gu"), ""));
 }
 
