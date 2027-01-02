@@ -4,7 +4,7 @@ import { computed, ref, useAttrs, useId, watch } from "vue";
 import { formatTime, parseTime, type HourCycle } from "./forms/timeFormat";
 import { useFieldRules } from "./forms/useFieldRules";
 import { useShellText } from "./shell/shellText";
-import type { UiFieldRule } from "./forms/useFieldRules";
+import type { UiFieldProps } from "./forms/fieldProps";
 import UiTextField from "./UiTextField.vue";
 
 /**
@@ -20,16 +20,10 @@ import UiTextField from "./UiTextField.vue";
  * `<v-form disabled>` and `readonly` apply to the input.
  */
 const props = withDefaults(
-  defineProps<{
-    label: string;
-    hint?: string | undefined;
-    error?: string | undefined;
-    errors?: string[] | undefined;
+  defineProps<UiFieldProps<string> & {
     hourCycle?: HourCycle | "native";
     /** Shown when the typed text is not a time; default: the shell text `timeInvalid`. */
     invalidText?: string | undefined;
-    rules?: readonly UiFieldRule<string>[] | undefined;
-    validateOn?: string | undefined;
   }>(),
   { hourCycle: "h23", invalidText: undefined, rules: undefined, validateOn: undefined },
 );
@@ -90,7 +84,7 @@ const fieldAttrs = computed(() => ({ ...attrs, id }));
     :label="label"
     :hint="hint"
     :errors="checked.messages.value"
-    :invalid="checked.invalid.value"
+    :invalid="invalid || checked.invalid.value"
     :icon="ICON"
     @focusout="checked.onFocusout"
   />
@@ -105,7 +99,7 @@ const fieldAttrs = computed(() => ({ ...attrs, id }));
     :label="label"
     :hint="hint"
     :errors="checked.messages.value"
-    :invalid="checked.invalid.value"
+    :invalid="invalid || checked.invalid.value"
     :icon="ICON"
     @change="commit"
     @keydown.enter="commit"

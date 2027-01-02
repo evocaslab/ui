@@ -413,7 +413,7 @@ const entries: readonly DemoPage[] = [
     group: "Lists and data",
     title: "UiListDashboard, UiListState",
     summary:
-      "A grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message.",
+      "UiListDashboard is deprecated: use UiDashboard, it stays until the next major version. It is a grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message.",
     exports: ["UiListDashboard", "UiListState", "UserFacingError", "userCause"],
     advanced: ["UserFacingError", "userCause"],
     examples: ["ListDashboardExample.vue"],
@@ -440,6 +440,23 @@ const entries: readonly DemoPage[] = [
     a11y: [
       "Each widget is a section named by its title; the count is read as \"Total: 8\" and the link as \"View all 8, <title>\", so several widgets on one page have different links.",
       "A row's extra fields carry their column name for screen readers; a failed refresh is a role=status text, a failed load a role=alert.",
+    ],
+  },
+  {
+    slug: "record",
+    group: "Lists and data",
+    title: "defineRecord, serverList, UiRecordFacts",
+    summary:
+      "Describe a thing once with defineRecord: each field has its label, kind (date, count, tags), options, tone, sort, filter and edit. The result is a list definition, so useList, useClientList and useListWidget take it, and UiRecordFacts draws the same fields on the detail page, edited in place as in the list. serverList is the list over a server: your fetch gets the search, filters, date ranges as days, sort and limit with an offset (answer rows and total) or, with paging \"cursor\", a cursor (answer rows and next). An unknown field, filter or sort key does not compile. Lists made with defineList stay as they are.",
+    exports: ["defineRecord", "serverList", "UiRecordFacts"],
+    examples: ["RecordExample.vue"],
+    keyboard: [
+      "Each fact that can be edited has one button in the tab order; Enter saves, Escape cancels, and focus goes back to the button.",
+      "After Undo focus stays in the result line (its Dismiss button).",
+    ],
+    a11y: [
+      "The facts are a description list; an empty value is the word \"none\", not a blank.",
+      "A tone is an icon beside the text, never colour alone; the result of a save is a polite role=status line, a failed save a role=alert tied to its field.",
     ],
   },
   {
@@ -1877,13 +1894,14 @@ const entries: readonly DemoPage[] = [
     slug: "load-pager",
     group: "Lists and data",
     title: "UiLoadSection, UiListPager",
-    summary: "A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.",
-    exports: ["UiLoadSection", "UiListPager"],
-    examples: ["LoadPagerExample.vue", "LoadStatesExample.vue", "LoadMoreBusyExample.vue"],
-    states: ["section-error", "pager-disabled", "pager-loading-more"],
+    summary: "A page section that loads on its own (placeholder, previous-data guard, error with retry, content), the useSectionLoad / usePageLoad helpers, and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.",
+    exports: ["UiLoadSection", "UiListPager", "useSectionLoad", "usePageLoad"],
+    examples: ["LoadPagerExample.vue", "LoadStatesExample.vue", "LoadMoreBusyExample.vue", "SectionLoadExample.vue"],
+    states: ["section-error", "section-previous", "pager-disabled", "pager-loading-more"],
     keyboard: ["Tab: Retry, then the previous / next buttons and the rows-per-page select, then Load more."],
     a11y: [
       "A pending section is aria-busy and announces its label as a status; the spinner appears after 200 ms and stops with reduced motion.",
+      "With load from useSectionLoad, previous data stays inert and aria-busy while new data loads, and a failed refresh keeps current data with one quiet status line and Retry.",
       "An error is a role=alert with a 44 px Retry button. The pager is a labelled nav; the page number is a polite live region.",
       "In load more mode the count of rows shown is a polite live region. The button stays focusable while loading (aria-disabled); when it goes away with the last rows, focus moves to the count.",
     ],

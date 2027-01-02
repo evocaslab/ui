@@ -120,6 +120,8 @@ flowchart TB
   `useListWidget` gives `UiListWidget` the top rows of a list from the same definition; it shares the definition and
   query functions with `useList` but not `useList` itself, the address or any stored preference. `UiStatCard` takes
   the same view to show its total and link to the page.
+  `defineRecord` (`record.ts`) compiles the fields of a thing to a list definition and keeps them for `UiRecordFacts`;
+  `serverList` runs the app's `fetch` for a `useList` (one request at a time, nothing stored). The engine knows neither.
   `UiListSkeleton` is the loading shape inside `UiListState`; `UiLogoLoader` is standalone (logo via slot).
 - `tests/`: Vitest (jsdom) tests per area plus `demo.test.ts`; Python tests only for the repo's own scripts.
 - `e2e/`: Playwright specs (`phone-width.spec.ts`, `list-phone.spec.ts`, the visual and axe specs) and their warm-up;

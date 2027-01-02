@@ -46,6 +46,9 @@ describe("@evocaslab/ui/activity", () => {
     expect(files.map((file) => relative(process.cwd(), file))).toEqual(expect.arrayContaining([
       "src/UiActivityLog.vue", "src/UiStatusBar.vue", "src/UiToastHost.vue", "src/UiCopyButton.vue",
       "src/UiTabs.vue", "src/UiAboutPanel.vue", "src/UiLoadSection.vue", "src/UiErrorSnack.vue",
+      "src/UiActionButton.vue", "src/UiIconButton.vue",
+      "src/UiTextField.vue", "src/UiPasswordField.vue", "src/UiSelectField.vue",
+      "src/UiCheckboxField.vue", "src/UiNumberField.vue", "src/UiDateField.vue", "src/UiTimeField.vue",
     ]));
     expect(offenders).toEqual([]);
   });

@@ -11,6 +11,35 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiStatCard` counts a list: `:list` takes the view a `UiListWidget` takes (`useListWidget`, `top: 0` for the count
   alone), so the figure is the total of its query with the filters named under it, and `:to` makes the card a router
   link to the page with the same filter and sort. A failed load or refresh shows Retry and the link beside it.
+- Every field takes the same props with the same meaning, from one exported type `UiFieldProps<T>`: `label`, `hint`,
+  `error`, `errors`, `invalid`, `rules` and `validateOn`; every field exposes `validate()` and `resetValidation()`. New
+  on `UiColorField`, `UiIconField` and `UiTagsField` (`errors`, `invalid`, `rules`, `validateOn`; `hint` on the first
+  two), on `UiNewPasswordField`, and on `UiAddressSearch`, which also takes `disabled`, `readonly` and `required`.
+  Fixed on the way: `UiTimeField`, `UiDateTimeField` and `UiQuantityField` ignored `invalid`; both parts of a split
+  `UiDateTimeField` are marked wrong; `UiNewPasswordField` keeps the caller's `aria-describedby`.
+  __Migration__: attributes on `UiAddressSearch` other than `class` and `style` now go to its `<input>`, not to the root
+  element.
+- A brand kit sets corners and density too: `--kit-radius-control`, `--kit-radius-card`, `--kit-radius-chip`,
+  `--kit-control-height` (never under 44 px) and `--kit-row-height` on `:root`, all optional; a kit without them looks
+  as before. What a kit may and may not set: `docs/usage.md`. The "Use your brand" page shows one list screen in three
+  kits. The list's toolbar controls and framed groups now follow `--ui-button-radius` and `--ui-card-radius`.
+- `brandContrastProblems` also checks a kit's success and warning colours (3:1) and the dark colours of a kit that
+  switches by `prefers-color-scheme` alone. __Migration__: a kit test can now fail on those; change the colour.
+- `@evocaslab/ui/lint`: `no-own-control` also reports native `<table>` and `<dialog>` and names the kit parts to use
+  instead (`UiDataTable` / `UiListView`, `UiFormDialog` / `UiConfirmDialog` / `UiNativeConfirmDialog`).
+- `@evocaslab/ui/lint`: new rule `no-local-twin` reports a local `.vue` component or function (in `.vue`, `.ts`, `.js`)
+  with the same name as a `@evocaslab/ui` export unless the file imports the kit or gives a `look-ok: why` reason.
+  Exported helper `kitExports()` reads the runtime export names from `src/index.ts`.
+- `@evocaslab/ui/activity` also exports the Vuetify-free buttons and fields (`UiActionButton`, `UiIconButton`,
+  `UiTextField`, `UiPasswordField`, `UiSelectField`, `UiCheckboxField`, `UiNumberField`, `UiDateField`,
+  `UiTimeField`, `UiFieldRule`, `UiSelectOption`), documented in `docs/usage.md`.
+- `useSectionLoad(query, key, { seed?, keyOf? })` and `usePageLoad(sections)` (`src/shell/loadState.ts`): derive honest section loading states (`fresh`, `seed`, `previous`, `pending`, `failed`), keep `data` undefined while `previous` (old rows are read via `previousData`), emit one announcement per switch, and gate write controls with `canWrite`. Typed by shape with no query library dependency.
+- `UiLoadSection` accepts `load` from `useSectionLoad`: marks `previous` data `inert` and `aria-busy="true"`, and keeps fresh data on screen with one quiet status line and Retry when a refresh fails.
+- `UiListState` delays the `reloading` busy overlay by 300 ms so fast refreshes never flash.
+- `queryStatus` also takes `{ empty, hasData }` as its third argument, to keep good data on screen (`"ready"`) when a refresh fails or runs.
+- `@evocaslab/ui/testing` adds `gateRequests()`, `expectNoStale()`, and `staleTextFindings()` for testing out-of-order responses and unmarked stale text.
+- `@evocaslab/ui/lint` adds `no-unchecked-previous-data` to flag `.previousData` reads that lack `isPrevious`, `isPlaceholderData`, `UiLoadSection`, `inert`, or `aria-busy`.
+
 - `definition.controls` gives `<UiDashboard>` one period and comparison for all widgets: the date filter's presets or
   chosen dates, and "compare with the previous period" (the same number of days just before). Every slot gets `period`
   (`token`, `from`, `to`, `compare`). With vue-router they are in the address (`?d=<name>&d.period=…&d.cmp=prev|none`,
@@ -37,6 +66,18 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `defineList`: `widget: { columns }` picks the fields of a widget's row (3 at most).
 - List text keys `widgetEmpty`, `widgetTotal`, `widgetViewAll`, `widgetViewList`, `widgetUpdated` and `widgetNotUpdated`
   (en, uk, ru). __Migration__: an app with its own full `ListText` adds them.
+- `defineRecord`: describe a thing once. Each field has its label, `kind` (`date`, `count`, `tags`), `options`, `tone`,
+  `sort`, `filter` and `edit`, and the result is a list definition that `useList`, `useClientList` and `useListWidget`
+  take. An unknown field, filter or sort key does not compile. Lists made with `defineList` stay as they are.
+- `<UiRecordFacts :record :row :fields?>` shows the same fields on a detail page and edits them in place, with Undo;
+  `saved` tells the page to load the record again.
+- `serverList(record, { fetch })`: a list over a server. `fetch` gets the search, filters, date ranges as days, sort and
+  limit with an `offset` (answer `rows` and `total`) or, with `paging: "cursor"`, a `cursor` (answer `rows` and `next`).
+  It aborts the request before, keeps the rows while the next ones load, and loads again after an edit in place.
+
+### Deprecated
+
+- `UiListDashboard`: use `UiDashboard`. It works as before until the next major version.
 
 ### Fixed
 

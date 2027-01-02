@@ -5,7 +5,7 @@ import "./forms/fields.css";
 import { FIELD_KINDS } from "./forms/fieldKinds";
 import type { FieldKind } from "./forms/fieldKinds";
 import { useFieldRules, useFieldState } from "./forms/useFieldRules";
-import type { UiFieldRule } from "./forms/useFieldRules";
+import type { UiFieldProps } from "./forms/fieldProps";
 import { fmt } from "./lists/listText";
 import { useShellText } from "./shell/shellText";
 import { ICON_CHECK } from "./theme/icons";
@@ -54,17 +54,11 @@ defineOptions({ inheritAttrs: false });
  * sight only, for a cell whose column header names it. A hint or error takes room only while there is one.
  */
 const props = withDefaults(
-  defineProps<{
-    label: string;
+  defineProps<UiFieldProps<string> & {
     kind?: FieldKind;
     icon?: string | undefined;
-    hint?: string | undefined;
     /** A longer description behind an info button (`UiHelpHint`) at the end of the box; `hint` stays always visible. */
     help?: string | undefined;
-    error?: string | undefined;
-    errors?: string[] | undefined;
-    /** Mark the field wrong without a message. */
-    invalid?: boolean;
     /**
      * Show a check mark for an explicit server answer; clears when the value changes. The parent sets `checked` to
      * `false` when the value changes and to `true` when the answer for the current value arrives.
@@ -74,8 +68,6 @@ const props = withDefaults(
     checkRules?: boolean;
     /** Screen-reader text for the check mark (default: shell text `fieldChecked`, "Checked"). */
     checkedText?: string | undefined;
-    rules?: readonly UiFieldRule<string>[] | undefined;
-    validateOn?: string | undefined;
     density?: "default" | "compact";
     hideLabel?: boolean;
     variant?: "outlined" | "filled";

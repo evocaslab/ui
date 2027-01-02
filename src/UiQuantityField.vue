@@ -4,7 +4,7 @@ import { computed, ref, useAttrs, useId, watch } from "vue";
 
 import { fromMilli, parseQuantity, quantityStep } from "./forms/quantity";
 import { useFieldRules, useFieldState } from "./forms/useFieldRules";
-import type { UiFieldRule } from "./forms/useFieldRules";
+import type { UiFieldProps } from "./forms/fieldProps";
 import { useShellText } from "./shell/shellText";
 import UiTextField from "./UiTextField.vue";
 
@@ -24,14 +24,8 @@ import UiTextField from "./UiTextField.vue";
  * `validate()` and `resetValidation()` are exposed.
  */
 const props = withDefaults(
-  defineProps<{
-    label: string;
+  defineProps<UiFieldProps<number | null> & {
     unit?: string;
-    hint?: string | undefined;
-    error?: string | undefined;
-    errors?: string[] | undefined;
-    rules?: readonly UiFieldRule<number | null>[] | undefined;
-    validateOn?: string | undefined;
     separator?: "." | ",";
     variant?: "outlined" | "filled";
   }>(),
@@ -59,12 +53,12 @@ const checked = useFieldRules<number | null>(model, () => props.rules, {
 });
 defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
 const state = useFieldState(attrs);
-const invalid = defineModel<boolean>("invalid", { default: false });
+const emit = defineEmits<{ "update:invalid": [invalid: boolean] }>();
 
 watch(
   () => parsed.value.kind === "invalid",
-  (value) => {
-    invalid.value = value;
+  (value, before) => {
+    if (before !== undefined || value !== props.invalid) emit("update:invalid", value);
   },
   { immediate: true },
 );
@@ -116,7 +110,7 @@ function onKey(event: KeyboardEvent): void {
     :hint="hint"
     :id="id"
     :errors="checked.messages.value"
-    :invalid="checked.invalid.value"
+    :invalid="invalid || checked.invalid.value"
     @focusout="checked.onFocusout"
     :variant="variant"
     icon="none"

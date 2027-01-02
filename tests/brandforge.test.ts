@@ -54,6 +54,27 @@ describe("brandContrastProblems", () => {
     expect(problems[1]).toContain("on surface");
   });
 
+  it("fails a kit with text under 4.5:1", () => {
+    const problems = brandContrastProblems(kit({ ...light, secondary: "#8A929C" }), bridge);
+    expect(problems.length).toBeGreaterThan(0);
+    expect(problems.every((problem) => /^light: muted .*, needs 4\.5:1$/.test(problem))).toBe(true);
+  });
+
+  it("fails a kit with a control part under 3:1: border, focus ring, success and warning", () => {
+    for (const [role, part] of [["border-strong", "border-strong"], ["focus", "focus"], ["success", "banner-success"], ["warning", "banner-warning"]] as const) {
+      const problems = brandContrastProblems(kit({ ...light, [role]: "#C9CED6" }), bridge);
+      expect(problems, role).toHaveLength(2);
+      for (const problem of problems) expect(problem, role).toMatch(new RegExp(`^light: ${part} #c9ced6 on .*, needs 3:1$`));
+    }
+  });
+
+  it("checks a hand-written kit that turns dark by the system's setting alone", () => {
+    const media = `${block(":root", light)}@media (prefers-color-scheme: dark) {\n${block(':root:not([data-theme="light"])', { ...dark, secondary: "#3A4048" })}}\n`;
+    const problems = brandContrastProblems(media, bridge);
+    expect(problems.length).toBeGreaterThan(0);
+    expect(problems.every((problem) => problem.startsWith("dark: muted"))).toBe(true);
+  });
+
   it("checks the dark theme on its own", () => {
     const problems = brandContrastProblems(kit(light, { ...dark, secondary: "#3A4048" }), bridge);
     expect(problems.length).toBeGreaterThan(0);
