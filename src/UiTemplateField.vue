@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, useId, useTemplateRef, watch } from "vue";
+import { computed, ref, useAttrs, useId, useTemplateRef, watch } from "vue";
 
 import "./forms/fields.css";
 import "./forms/templateField.css";
+import { givenMessages, type UiFieldProps } from "./forms/fieldProps";
 import { TEMPLATE_FIELD_TEXT } from "./forms/templateFieldText";
 import type { TemplateFieldText } from "./forms/templateFieldText";
+import { useFieldRules, useFieldState } from "./forms/useFieldRules";
 import { fmt } from "./lists/listText";
 import type { TemplateCheck, TemplateFieldInfo } from "./template/types";
+
+defineOptions({ inheritAttrs: false });
 
 /**
  * A text area for a template a person writes: a list of the app's placeholders that puts one at the cursor (by click or
@@ -16,24 +20,28 @@ import type { TemplateCheck, TemplateFieldInfo } from "./template/types";
  * A placeholder goes in as `{{ name }}`; pass `insertion` (`insertionFor` of the same entry) so that the field of a
  * list's item (`items[].name`) brings its loop with it. Undo keeps working after an insert. Words are English;
  * `text` overrides them (`TEMPLATE_FIELD_TEXT_UK` is ready). The `actions` slot is for ready templates and layout
- * buttons; `after` goes under the preview.
+ * buttons; `after` goes under the preview. Other attributes (`name`, `required`, `disabled`, `readonly`, …) go to the
+ * text area; a disabled or read-only field inserts nothing. `error`, `errors`, `invalid`, `rules` and `validateOn` work
+ * as on `UiTextField`; a template with a mistake also holds back a `UiPageForm`. `validate()` and `resetValidation()`
+ * are exposed.
  */
 const props = withDefaults(
-  defineProps<{
-    label: string;
+  defineProps<UiFieldProps<string> & {
     fields: readonly TemplateFieldInfo[];
     result?: TemplateCheck | undefined;
     preview?: string | undefined;
-    hint?: string | undefined;
     insertion?: ((template: string, at: number, name: string) => string) | undefined;
     text?: Partial<TemplateFieldText> | undefined;
     rows?: number;
   }>(),
-  { result: undefined, preview: undefined, hint: undefined, insertion: undefined, text: undefined, rows: 8 },
+  { result: undefined, preview: undefined, insertion: undefined, text: undefined, rows: 8, rules: undefined, validateOn: undefined },
 );
 const model = defineModel<string>({ default: "" });
 
-const id = `ui-template-${useId()}`;
+const attrs = useAttrs();
+const state = useFieldState(attrs);
+const generated = `ui-template-${useId()}`;
+const id = typeof attrs.id === "string" ? attrs.id : generated;
 const words = computed<TemplateFieldText>(() => ({ ...TEMPLATE_FIELD_TEXT, ...props.text }));
 const area = useTemplateRef<HTMLTextAreaElement>("area");
 
@@ -53,6 +61,30 @@ const problems = computed<Problem[]>(() => {
   return [...wrong, ...missing].sort((a, b) => a.index - b.index);
 });
 const broken = computed(() => (props.result?.mistakes.length ?? 0) > 0);
+
+const checked = useFieldRules(model, () => props.rules, {
+  id,
+  external: () => givenMessages(props),
+  blocking: () => (broken.value ? problems.value.map((problem) => problem.text) : []),
+  reset: () => {
+    model.value = "";
+  },
+  validateOn: () => props.validateOn,
+  register: props.rules !== undefined,
+});
+defineExpose({ validate: checked.validate, resetValidation: checked.resetValidation });
+const messages = checked.messages;
+const isInvalid = computed(() => props.invalid || checked.invalid.value || problems.value.length > 0);
+const locked = computed(() => state.disabled.value || state.readonly.value);
+const describedBy = computed(() => {
+  const own = typeof attrs["aria-describedby"] === "string" ? attrs["aria-describedby"] : "";
+  const ids = [props.hint ? `${id}-hint` : "", messages.value.length > 0 ? `${id}-error` : "", problems.value.length > 0 ? `${id}-problems` : "", own].filter(Boolean);
+  return ids.length > 0 ? ids.join(" ") : undefined;
+});
+const areaAttrs = computed(() => {
+  const { class: _class, style: _style, ...own } = attrs;
+  return state.apply(own);
+});
 
 const lastGood = ref<string>();
 watch(
@@ -89,7 +121,7 @@ function write(box: HTMLTextAreaElement, added: string): void {
 
 function insert(name: string): void {
   const box = area.value;
-  if (box === null) return;
+  if (box === null || locked.value) return;
   const { selectionStart: start, selectionEnd: end, value } = box;
   const rest = value.slice(0, start) + value.slice(end);
   write(box, props.insertion?.(rest, start, name) ?? `{{ ${name} }}`);
@@ -110,9 +142,9 @@ function goTo(index: number): void {
 </script>
 
 <template>
-  <div class="ui-template">
-    <div class="ui-field" :class="{ 'ui-field--invalid': problems.length > 0 }">
-      <label :for="id" class="ui-field__label">{{ label }}</label>
+  <div class="ui-template" :class="attrs.class" :style="attrs.style as never" @focusout="checked.onFocusout">
+    <div class="ui-field" :class="{ 'ui-field--invalid': isInvalid }">
+      <label :for="id" class="ui-field__label" :data-required="state.mark.value">{{ label }}</label>
       <div class="ui-field__box">
         <textarea
           :id="id"
@@ -121,11 +153,15 @@ function goTo(index: number): void {
           class="ui-field__input ui-field__input--multiline ui-template__area"
           :rows="rows"
           spellcheck="false"
-          :aria-invalid="problems.length > 0 ? 'true' : undefined"
-          :aria-describedby="[hint ? `${id}-hint` : '', problems.length > 0 ? `${id}-problems` : ''].join(' ').trim() || undefined"
+          v-bind="areaAttrs"
+          :aria-invalid="isInvalid ? 'true' : undefined"
+          :aria-describedby="describedBy"
         ></textarea>
       </div>
       <p v-if="hint" :id="`${id}-hint`" class="ui-field__hint">{{ hint }}</p>
+      <div v-if="messages.length > 0" :id="`${id}-error`" class="ui-field__errors">
+        <p v-for="message in messages" :key="message" class="ui-field__error">{{ message }}</p>
+      </div>
     </div>
 
     <p class="ui-field__sr" role="status">{{ problems.length > 0 ? fmt(words.problems, { n: problems.length }) : "" }}</p>
@@ -151,7 +187,7 @@ function goTo(index: number): void {
       />
       <ul v-if="shown.length > 0" class="ui-template__list">
         <li v-for="field in shown" :key="field.name">
-          <button type="button" class="ui-template__item" :data-field="field.name" @click="insert(field.name)">
+          <button type="button" class="ui-template__item" :data-field="field.name" :disabled="locked" @click="insert(field.name)">
             <span class="ui-template__title">{{ field.title }}</span>
             <code class="ui-template__name">{{ field.name }}</code>
             <span v-if="field.now" class="ui-template__value">{{ field.now }}</span>

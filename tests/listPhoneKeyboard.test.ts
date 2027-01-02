@@ -1,4 +1,4 @@
-// Step 4 of the list engine: the phone layout (cards, folded toolbar, filters bottom sheet) and the keyboard
+// Step 4 of the list engine: the phone layout (rows, folded toolbar, filters bottom sheet) and the keyboard
 // shortcuts of UiListView (`/`, j/k with roving focus, Enter, x, Shift+click, Ctrl/Cmd+A, Escape layers, `?`).
 // CSS is read from disk: Vitest's CSS handling returns empty for `?raw` (see AGENTS.md, component notes).
 import { flushPromises, type VueWrapper } from "@vue/test-utils";
@@ -88,11 +88,21 @@ afterEach(() => {
 });
 
 describe("phone layout", () => {
-  it("shows a table list as cards under 600 px by default", async () => {
+  it("shows a table list as rows under 600 px by default", async () => {
     const { wrapper } = await setup({ phone: true });
-    expect(root(wrapper).dataset.layout).toBe("cards");
+    expect(root(wrapper).dataset.layout).toBe("rows");
     expect(wrapper.find("table").exists()).toBe(false);
-    expect(wrapper.findAll("li.ui-list__card")).toHaveLength(rows.length);
+    expect(wrapper.findAll("li.ui-list__line")).toHaveLength(rows.length);
+  });
+
+  it("puts several row actions into one menu in a narrow box, and keeps a single one as a button", async () => {
+    const edit = { key: "edit", label: "Edit", run: () => undefined };
+    const several = await setup({ phone: true, definition: definitionOf("several", { table: {}, rowActions: [edit, { ...edit, key: "copy", label: "Copy" }] }) });
+    expect(several.wrapper.findAll(".ui-list__line-actions .ui-rowactions")).toHaveLength(rows.length);
+    expect(several.wrapper.find(".ui-list__line-actions > .ui-list__btn--quiet").exists()).toBe(false);
+    cleanup();
+    const single = await setup({ phone: true, definition: definitionOf("single", { table: {} }) });
+    expect(single.wrapper.findAll(".ui-list__line-actions > .ui-list__btn--quiet")).toHaveLength(rows.length);
   });
 
   it("keeps the table on a wide screen, and on a phone with phoneCards: false", async () => {
@@ -163,7 +173,9 @@ describe("phone layout", () => {
         { key: "delete", label: "Delete", destructive: true, run: () => undefined },
       ],
     });
-    const { wrapper } = await setup({ phone: true, definition });
+    const { wrapper, list } = await setup({ phone: true, definition });
+    list.prefs.view = "cards";
+    await flushPromises();
     const card = wrapper.get("li.ui-list__card");
     expect(card.find("details").exists()).toBe(false);
     const buttons = card.findAll("button.ui-list__btn");
@@ -171,7 +183,7 @@ describe("phone layout", () => {
     expect(buttons.find((b) => b.text() === "Edit")?.classes()).not.toContain("ui-list__btn--danger");
   });
 
-  it("passes axe as cards with the toolbar folded and with the sheet open", async () => {
+  it("passes axe as rows with the toolbar folded and with the sheet open", async () => {
     const { wrapper } = await setup({ phone: true });
     expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
     wrapper.get<HTMLDetailsElement>("[data-testid=filters-pop]").element.open = true;

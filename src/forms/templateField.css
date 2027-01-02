@@ -10,7 +10,7 @@
   text-align: start; cursor: pointer; overflow-wrap: anywhere;
 }
 .ui-template__problem { width: 100%; padding: 0.25rem 0.75rem; border-inline-start: 4px solid var(--ui-field-error, var(--ui-danger, currentColor)); }
-.ui-template__problem:hover, .ui-template__item:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ui-template__problem:hover, .ui-template__item:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
 .ui-template__problem:focus-visible, .ui-template__item:focus-visible, .ui-template__search:focus-visible, .ui-template__result:focus-visible {
   outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px);
 }
@@ -23,6 +23,7 @@
 .ui-template__list { display: flex; flex-wrap: wrap; gap: 0.5rem; max-height: 14rem; overflow-y: auto; padding: 0.25rem; }
 .ui-template__list > li { max-width: 100%; }
 .ui-template__item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; max-width: 100%; padding: 0.25rem 0.75rem; }
+.ui-template__item:disabled { opacity: 0.5; cursor: default; }
 .ui-template__title { font-weight: 600; }
 .ui-template__name, .ui-template__value, .ui-template__state { font-size: 0.875rem; }
 .ui-template__state--empty { font-weight: 600; }
