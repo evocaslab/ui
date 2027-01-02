@@ -3366,6 +3366,10 @@ const api: SignInApi<string> = {
   second: { totp: (_pending, code) => (code === "000000" ? Promise.reject(new Error("Wrong code.")) : done()), recovery: () => done() },
   enrol: { totp: { start: () => Promise.resolve({ secret: "JBSWY3DPEHPK3PXP", qrSvg: qr }), confirm: () => done(codes) } },
 };
+// `?passkey` in the address also offers passkeys (the name field's suggestions and a button), with a made-up challenge.
+if (new URLSearchParams(window.location.search).has("passkey")) {
+  api.passkey = { options: () => Promise.resolve({ challenge: "ZGVtbw", rpId: window.location.hostname }), signIn: () => done() };
+}
 const errorText = (error: unknown): string => (error instanceof Error ? error.message : "Something went wrong.");
 const options = () => Promise.reject(new Error("This demo has no server."));
 const secret = () => Promise.resolve({ secret: "JBSWY3DPEHPK3PXP", qrSvg: qr });

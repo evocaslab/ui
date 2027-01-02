@@ -62,6 +62,6 @@ function submit(): void {
     @update:model-value="onUpdate"
     @submit="submit"
   >
-    <UiTotpSetup v-model:code="code" bare :qr-svg="qrSvg" :secret="secret" :busy="busy" />
+    <UiTotpSetup v-model:code="code" bare code-id="totp-code" :qr-svg="qrSvg" :secret="secret" :busy="busy" />
   </UiFormDialog>
 </template>

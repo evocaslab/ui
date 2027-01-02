@@ -47,7 +47,7 @@ onMounted(begin);
 
 <template>
   <div>
-    <UiTotpSetup v-if="secret" v-model:code="code" :qr-svg="secret.qrSvg" :secret="secret.secret" :busy="busy" :error="error" @submit="submit" />
+    <UiTotpSetup v-if="secret" code-id="totp-code" v-model:code="code" :qr-svg="secret.qrSvg" :secret="secret.secret" :busy="busy" :error="error" @submit="submit" />
     <template v-else>
       <p v-if="error" class="ui-signin__error" role="alert">{{ error }}</p>
       <p v-if="busy" role="status">{{ text.busy }}</p>
