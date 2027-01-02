@@ -6,6 +6,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `@evocaslab/ui/look.css`: one set of text sizes and gaps for every app (heading sizes by level, no heading or
+  paragraph margins, `ui-text-*`, `ui-titled`, `ui-fields`, `ui-sections`).
+- Look lint: `no-dropped-text-class` fails on the text classes Vuetify 4 dropped (`text-h6`, `text-body-2`, ...), also
+  in `.ts` and `.js`. __Migration:__ replace them with the `ui-text-*` classes, or suppress the old count as
+  docs/look-lint.md shows; an app on Vuetify 3 passes `vuetify: 3`.
+
 ## [0.88.0] - 2027-01-01
 
 ### Added

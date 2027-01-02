@@ -137,3 +137,27 @@ describe("the app's tokens", () => {
     expect(stepsFrom(`<style>${css}</style>`)).toEqual(steps);
   });
 });
+
+describe("text classes Vuetify 4 dropped", () => {
+  // The known-bad example: what a Vuetify 3 page looks like after the upgrade.
+  const bad = `<template><h1 class="text-h5">x</h1><v-list-item title-class="text-subtitle-1" :class="{ 'text-md-body-2': small }" /></template>`;
+
+  it("fails on each, in a template, a bound class and a script file", async () => {
+    expect((await lint(bad)).rules).toEqual(["no-dropped-text-class", "no-dropped-text-class", "no-dropped-text-class"]);
+    expect((await lint(bad)).messages[0]).toContain("`text-h5`");
+    expect((await lint(`export const title = "text-h6 mb-2";`, { file: "src/columns.ts" })).rules).toEqual(["no-dropped-text-class"]);
+  });
+
+  it("is quiet on the classes that exist, on a selector, on longer words and with a reason", async () => {
+    const good = `<template><p class="ui-text-title text-headline-small text-body-large text-center text-buttons">x</p></template>`;
+    expect((await lint(good)).rules).toEqual([]);
+    expect((await lint(scoped(".a :deep(.text-h5) { color: inherit; }"))).rules).toEqual([]);
+    expect((await lint(`<template>\n<!-- look-ok: the name of a test id -->\n<p data-testid="text-button">x</p>\n</template>`)).rules).toEqual([]);
+  });
+
+  it("is off for an app on Vuetify 3", async () => {
+    const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: lookConfig({ vueParser: vueParser as Linter.Parser, vuetify: 3 }) });
+    const [result] = await eslint.lintText(bad, { filePath: "src/a.vue" });
+    expect(result?.messages).toEqual([]);
+  });
+});
