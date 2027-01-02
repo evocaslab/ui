@@ -224,6 +224,64 @@ Accessibility:
 - The separator is a focusable separator with its value in percent of the main pane, and names that pane (aria-controls).
 - A pane that is not shown is hidden from everyone but stays mounted; focus that was in it moves to the shown pane's heading.
 
+## UiListDetail
+
+List and detail that share one address per item: two pages on a phone, two panes when both fit, with one Back to the list; from @evocaslab/ui/layouts.
+
+### UiListDetail
+
+List and detail that share one address per item: two panes side by side when both fit (`UiSplit`), two views when they do not. The address says what is open (`itemId`) and the width says how; resizing never navigates. Opening from the list emits `open` with `replace: false` when nothing is open and `replace: true` when switching items, so one Back always returns to the list. Closing (button or Escape inside the detail pane) emits `close` with `back: true` when the item was opened from the list in this visit, or `back: false` after a direct link. Focus moves to the detail heading when an item opens and returns to the opener when it closes. The detail pane is a labelled region; its slot receives `headingLevel` (`2` side by side, `1` alone) so the visible page keeps one `h1`.
+
+Usage: `<UiListDetail>` (demo page: [UiListDetail](examples.md#uilistdetail)).
+
+**Why**
+
+A list and its detail view need one address per item that behaves as two pages on a phone and two panes on a wide screen, with one Back returning to the list and one h1 on screen.
+
+Use it when each item in a list has its own route (such as `/jobs/:id`) and should show in a side pane when there is
+room, or as its own view on a phone.
+
+The component never imports a router: it emits `open(id, { replace })` and `close({ back })`, and the page connects
+those events to its router while keeping the list mounted and its query string in the address.
+
+Requirements (each proved by a test):
+
+- R1: Opening items from the list pushes the first and replaces the next, so one Back returns to the list (`tests/listDetail.test.ts`)
+- R2: Closing emits back true when opened from the list and false after a direct link, and Escape closes the pane (`tests/listDetail.test.ts`)
+- R3: A direct link and a resize keep the item open, and the page keeps one h1 when side by side (`e2e/full-pages.spec.ts`)
+- R4: Opening moves focus to the detail heading and closing returns focus to the opener (`tests/listDetail.test.ts`)
+
+Accessibility: Labelled region landmark for the detail pane inside UiSplit, with heading level 2 when side by side and 1 when alone; keyboard: Escape inside the detail pane closes it and returns focus to the opener; the split separator stays keyboard-operable.
+
+Rejected alternatives:
+
+- Pushing every item click: five items opened in a row would take five Back presses to reach the list
+- Navigating on resize: turning a phone or resizing a window must never change the open item or history
+- Always rendering h1 in the detail pane: two visible h1 headings violate heading structure when side by side
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `item-id` | `string \| undefined` |  |  |
+| `main-min` | `number` | `360` |  |
+| `side-min` | `number` | `400` |  |
+| `persist-key` | `string \| undefined` |  |  |
+| `storage` | `(Pick<Storage, "getItem" \| "setItem"> & Partial<Pick<Storage, "removeItem">>) \| undefined` |  |  |
+| `detail-label` | `string` | `"Details"` |  |
+
+Events: `open`, `close`, `split`
+
+Slots: `list`, `detail`, `empty`
+
+Keyboard:
+
+- Escape inside the detail pane closes it and returns focus to the element that opened it.
+- The separator between the panes is the same keyboard-operable separator as UiSplit.
+
+Accessibility:
+
+- The detail pane is a labelled region (detailLabel) and receives headingLevel 2 when side by side, 1 when alone, so the visible page keeps one h1.
+- Opening moves focus to the detail heading; closing restores focus to the opener.
+
 ## UiSlideDeck
 
 Slides one at a time with dots, keys and swipe gestures (drag, flick, tap zones, long press, sideways wheel), as an accessible carousel.
@@ -562,7 +620,7 @@ The top of a page: breadcrumbs, the h1, a subtitle, actions and per-route help t
 
 ### UiPageHeader
 
-The top of a page: breadcrumbs, the `h1` title, a subtitle, an `actions` slot and per-route help. `crumbs` render as an ordered list in a labelled `<nav>`; the last one is the current page (`aria-current="page"`, never a link). Router-agnostic: a plain link emits `navigate` for a normal click, or the `link` slot (scoped `crumb`, `href`) swaps in the router's own link. `help` adds a button (`aria-expanded`, `aria-controls`) that toggles a panel with a summary and an optional docs link; with `helpKey` a closed panel stays closed on the next visit. The title is the page's only `h1`; set the tab title with `usePageTitle`. The `icon` slot puts a decorative icon (hidden from assistive tech) before the title and the `meta` slot a quiet line under the subtitle (a state badge, a date). `action` is the page's one main action, drawn as the primary button before the `actions` slot: with `to` a link that emits `navigate`, else a button that emits `action`.
+The top of a page: breadcrumbs, the `h1` title, a subtitle, an `actions` slot and per-route help. `crumbs` render as an ordered list in a labelled `<nav>`; the last one is the current page (`aria-current="page"`, never a link). Router-agnostic: a plain link emits `navigate` for a normal click, or the `link` slot (scoped `crumb`, `href`) swaps in the router's own link. `help` adds a button (`aria-expanded`, `aria-controls`) that toggles a panel with a summary and an optional docs link; with `helpKey` a closed panel stays closed on the next visit. The title is the page's only `h1` (or `h2` with `headingLevel: 2`, for a detail pane shown beside a list); set the tab title with `usePageTitle`. The `icon` slot puts a decorative icon (hidden from assistive tech) before the title and the `meta` slot a quiet line under the subtitle (a state badge, a date). `action` is the page's one main action, drawn as the primary button before the `actions` slot: with `to` a link that emits `navigate`, else a button that emits `action`.
 
 Usage: `<UiPageHeader>` (demo page: [UiPageHeader, usePageTitle](examples.md#uipageheader-usepagetitle)).
 
@@ -596,6 +654,7 @@ Rejected alternatives:
 | `action` | `PageAction \| undefined` |  |  |
 | `help` | `PageHelp \| undefined` |  |  |
 | `help-key` | `string \| undefined` |  |  |
+| `heading-level` | `1 \| 2 \| undefined` |  |  |
 
 Events: `navigate`, `action`
 
@@ -660,6 +719,7 @@ Rejected alternatives:
 | `action` | `PageAction \| undefined` |  |  |
 | `help` | `PageHelp \| undefined` |  |  |
 | `help-key` | `string \| undefined` |  |  |
+| `heading-level` | `1 \| 2 \| undefined` |  |  |
 | `list` | `List<R> \| undefined` |  |  |
 | `status` | `Exclude<PageDetailStatus, "gone"> \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
@@ -678,7 +738,7 @@ Slots: `header`, `before-toolbar`, `meta`, `actions`, `footer`, `link`, `loading
 
 ### UiPageDetail
 
-A detail page: `UiPageHeader`, the record in the default slot and an optional `aside` slot beside it (below on a phone; build both from `UiPageBlock`, facts as a `<dl class="ui-page__facts">`). Besides loading, empty and error it has `gone`: the record does not exist or was deleted ("This {name} was not found."); replace it with the `gone` slot, e.g. a link back to the list. Layout and states only. Slots: `actions`, `meta`, `footer`, `link`, `aside`, `loading`, `empty`, `error`, `gone`.
+A detail page: `UiPageHeader`, the record in the default slot and an optional `aside` slot beside it (below on a phone; build both from `UiPageBlock`, facts as a `<dl class="ui-page__facts">`). Besides loading, empty and error it has `gone`: the record does not exist or was deleted ("This {name} was not found."); replace it with the `gone` slot, e.g. a link back to the list. Pass `headingLevel: 2` when shown beside a list so the page keeps one `h1`. Layout and states only. Slots: `actions`, `meta`, `footer`, `link`, `aside`, `loading`, `empty`, `error`, `gone`.
 
 Usage: `<UiPageDetail>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard-uitextrow)).
 
@@ -710,6 +770,7 @@ Rejected alternatives:
 | `action` | `PageAction \| undefined` |  |  |
 | `help` | `PageHelp \| undefined` |  |  |
 | `help-key` | `string \| undefined` |  |  |
+| `heading-level` | `1 \| 2 \| undefined` |  |  |
 | `status` | `PageDetailStatus` |  | yes |
 | `error` | `string \| undefined` |  |  |
 | `name` | `string \| undefined` |  |  |
@@ -758,6 +819,7 @@ Rejected alternatives:
 | `action` | `PageAction \| undefined` |  |  |
 | `help` | `PageHelp \| undefined` |  |  |
 | `help-key` | `string \| undefined` |  |  |
+| `heading-level` | `1 \| 2 \| undefined` |  |  |
 | `status` | `PageDetailStatus` |  | yes |
 | `busy` | `boolean \| undefined` | `false` |  |
 | `error` | `string \| undefined` |  |  |
@@ -810,6 +872,7 @@ Rejected alternatives:
 | `action` | `PageAction \| undefined` |  |  |
 | `help` | `PageHelp \| undefined` |  |  |
 | `help-key` | `string \| undefined` |  |  |
+| `heading-level` | `1 \| 2 \| undefined` |  |  |
 | `status` | `Exclude<PageDetailStatus, "gone">` |  | yes |
 | `error` | `string \| undefined` |  |  |
 | `name` | `string \| undefined` |  |  |
@@ -858,6 +921,7 @@ Rejected alternatives:
 | `action` | `any` |  |  |
 | `help` | `any` |  |  |
 | `help-key` | `any` |  |  |
+| `heading-level` | `any` |  |  |
 | `status` | `PageDetailStatus` |  | yes |
 | `error` | `string \| undefined` |  |  |
 | `name` | `string \| undefined` |  |  |
@@ -950,6 +1014,7 @@ Rejected alternatives:
 | `action` | `PageAction \| undefined` |  |  |
 | `help` | `PageHelp \| undefined` |  |  |
 | `help-key` | `string \| undefined` |  |  |
+| `heading-level` | `1 \| 2 \| undefined` |  |  |
 | `status` | `Exclude<PageDetailStatus, "gone">` |  | yes |
 | `sections` | `readonly PageSection[]` |  | yes |
 | `error` | `string \| undefined` |  |  |

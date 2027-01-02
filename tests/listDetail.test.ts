@@ -170,6 +170,25 @@ describe("UiListDetail", () => {
     expect(document.activeElement).toBe(trigger.element);
   });
 
+  it("returns focus to the opener when one pane shows", async () => {
+    boxWidth = 390;
+    const { Host } = makeHost();
+    const wrapper = mountAttached(Host);
+    await flushPromises();
+
+    const trigger = wrapper.get<HTMLButtonElement>("[data-open='2']");
+    trigger.element.focus();
+    await trigger.trigger("click");
+    await flushPromises();
+    expect(document.activeElement?.textContent).toBe("Order 2");
+
+    const back = wrapper.get<HTMLButtonElement>("[data-close]");
+    back.element.focus();
+    await back.trigger("click");
+    await flushPromises();
+    expect(document.activeElement).toBe(trigger.element);
+  });
+
   it("closes on Escape inside the detail pane, but not inside an input", async () => {
     const closes: Array<{ back: boolean }> = [];
     const wrapper = mountAttached(

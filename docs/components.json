@@ -98,7 +98,7 @@
     "PageAction": "extends PageCrumb { icon?: string; }",
     "PageCrumb": "{ label: string; to?: string; }",
     "PageDetailStatus": "PageStatus | \"gone\"",
-    "PageHeaderProps": "{ title: string; subtitle?: string | undefined; crumbs?: readonly PageCrumb[] | undefined; action?: PageAction | undefined; help?: PageHelp | undefined; helpKey?: string | undefined; }",
+    "PageHeaderProps": "{ title: string; subtitle?: string | undefined; crumbs?: readonly PageCrumb[] | undefined; action?: PageAction | undefined; help?: PageHelp | undefined; helpKey?: string | undefined; headingLevel?: 1 | 2 | undefined; }",
     "PageHelp": "{ summary: string; href?: string; label?: string; }",
     "PageHelpDefinition": "{ title: string; intro?: string | undefined; sections?: readonly PageHelpSection[] | undefined; }",
     "PageHelpSection": "{ heading: string; items: readonly string[]; }",
@@ -330,6 +330,60 @@
       "slots": [
         "main",
         "side"
+      ]
+    },
+    {
+      "name": "UiListDetail",
+      "purpose": "List and detail that share one address per item: two panes side by side when both fit (`UiSplit`), two views when they do not. The address says what is open (`itemId`) and the width says how; resizing never navigates. Opening from the list emits `open` with `replace: false` when nothing is open and `replace: true` when switching items, so one Back always returns to the list. Closing (button or Escape inside the detail pane) emits `close` with `back: true` when the item was opened from the list in this visit, or `back: false` after a direct link. Focus moves to the detail heading when an item opens and returns to the opener when it closes. The detail pane is a labelled region; its slot receives `headingLevel` (`2` side by side, `1` alone) so the visible page keeps one `h1`.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "item-id",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "main-min",
+          "type": "number",
+          "default": "360",
+          "required": false
+        },
+        {
+          "name": "side-min",
+          "type": "number",
+          "default": "400",
+          "required": false
+        },
+        {
+          "name": "persist-key",
+          "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "storage",
+          "type": "(Pick<Storage, \"getItem\" | \"setItem\"> & Partial<Pick<Storage, \"removeItem\">>) | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "detail-label",
+          "type": "string",
+          "default": "\"Details\"",
+          "required": false
+        }
+      ],
+      "emits": [
+        "open",
+        "close",
+        "split"
+      ],
+      "slots": [
+        "list",
+        "detail",
+        "empty"
       ]
     },
     {
@@ -792,7 +846,7 @@
     },
     {
       "name": "UiPageHeader",
-      "purpose": "The top of a page: breadcrumbs, the `h1` title, a subtitle, an `actions` slot and per-route help. `crumbs` render as an ordered list in a labelled `<nav>`; the last one is the current page (`aria-current=\"page\"`, never a link). Router-agnostic: a plain link emits `navigate` for a normal click, or the `link` slot (scoped `crumb`, `href`) swaps in the router's own link. `help` adds a button (`aria-expanded`, `aria-controls`) that toggles a panel with a summary and an optional docs link; with `helpKey` a closed panel stays closed on the next visit. The title is the page's only `h1`; set the tab title with `usePageTitle`. The `icon` slot puts a decorative icon (hidden from assistive tech) before the title and the `meta` slot a quiet line under the subtitle (a state badge, a date). `action` is the page's one main action, drawn as the primary button before the `actions` slot: with `to` a link that emits `navigate`, else a button that emits `action`.",
+      "purpose": "The top of a page: breadcrumbs, the `h1` title, a subtitle, an `actions` slot and per-route help. `crumbs` render as an ordered list in a labelled `<nav>`; the last one is the current page (`aria-current=\"page\"`, never a link). Router-agnostic: a plain link emits `navigate` for a normal click, or the `link` slot (scoped `crumb`, `href`) swaps in the router's own link. `help` adds a button (`aria-expanded`, `aria-controls`) that toggles a panel with a summary and an optional docs link; with `helpKey` a closed panel stays closed on the next visit. The title is the page's only `h1` (or `h2` with `headingLevel: 2`, for a detail pane shown beside a list); set the tab title with `usePageTitle`. The `icon` slot puts a decorative icon (hidden from assistive tech) before the title and the `meta` slot a quiet line under the subtitle (a state badge, a date). `action` is the page's one main action, drawn as the primary button before the `actions` slot: with `to` a link that emits `navigate`, else a button that emits `action`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -829,6 +883,12 @@
         {
           "name": "help-key",
           "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "heading-level",
+          "type": "1 | 2 | undefined",
           "default": "",
           "required": false
         }
@@ -883,6 +943,12 @@
         {
           "name": "help-key",
           "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "heading-level",
+          "type": "1 | 2 | undefined",
           "default": "",
           "required": false
         },
@@ -988,7 +1054,7 @@
     },
     {
       "name": "UiPageDetail",
-      "purpose": "A detail page: `UiPageHeader`, the record in the default slot and an optional `aside` slot beside it (below on a phone; build both from `UiPageBlock`, facts as a `<dl class=\"ui-page__facts\">`). Besides loading, empty and error it has `gone`: the record does not exist or was deleted (\"This {name} was not found.\"); replace it with the `gone` slot, e.g. a link back to the list. Layout and states only. Slots: `actions`, `meta`, `footer`, `link`, `aside`, `loading`, `empty`, `error`, `gone`.",
+      "purpose": "A detail page: `UiPageHeader`, the record in the default slot and an optional `aside` slot beside it (below on a phone; build both from `UiPageBlock`, facts as a `<dl class=\"ui-page__facts\">`). Besides loading, empty and error it has `gone`: the record does not exist or was deleted (\"This {name} was not found.\"); replace it with the `gone` slot, e.g. a link back to the list. Pass `headingLevel: 2` when shown beside a list so the page keeps one `h1`. Layout and states only. Slots: `actions`, `meta`, `footer`, `link`, `aside`, `loading`, `empty`, `error`, `gone`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -1025,6 +1091,12 @@
         {
           "name": "help-key",
           "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "heading-level",
+          "type": "1 | 2 | undefined",
           "default": "",
           "required": false
         },
@@ -1096,6 +1168,12 @@
         {
           "name": "help-key",
           "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "heading-level",
+          "type": "1 | 2 | undefined",
           "default": "",
           "required": false
         },
@@ -1230,6 +1308,12 @@
           "required": false
         },
         {
+          "name": "heading-level",
+          "type": "1 | 2 | undefined",
+          "default": "",
+          "required": false
+        },
+        {
           "name": "status",
           "type": "Exclude<PageDetailStatus, \"gone\">",
           "default": "",
@@ -1305,6 +1389,12 @@
         },
         {
           "name": "help-key",
+          "type": "any",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "heading-level",
           "type": "any",
           "default": "",
           "required": false
@@ -1442,6 +1532,12 @@
         {
           "name": "help-key",
           "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "heading-level",
+          "type": "1 | 2 | undefined",
           "default": "",
           "required": false
         },
