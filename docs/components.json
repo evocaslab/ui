@@ -146,6 +146,8 @@
     "SavedView": "extends SavedEntry { kind?: SavedViewKind; layout?: SavedLayout; query: Omit<ListQuery, \"page\">; }",
     "SavedViewKind": "\"filters\" | \"view\"",
     "SavedViews": "{ views: Ref<SavedView[]>; save: (name: string, query: ListQuery, layout?: SavedLayout) => void; saveFilters: (name: string, query: ListQuery) => void; remove: (name: string) => RestoreView | null; rename: (name: string, next: string) => boolean; move: (name: string, direction: \"up\" | \"down\") => void; duplicate: (name: string, copyName: string) => string | null; setScope: (name: string, target: string | null) => void; readOnly: (name: string) => boolean; defaultName: Ref<string | null>; setDefault: (name: string | null) => void; defaultChange: Ref<DefaultChange | null>; dismissDefaultChange: () => void; defaultQuery: () => ListQuery | undefined; query: (name: string) => ListQuery | undefined; layout: (name: string) => SavedLayout | undefined; kind: (name: string) => SavedViewKind | undefined; ready: Ref<boolean>; error: Ref<unknown>; }",
+    "SectionLoad": "{ readonly state: Readonly<Ref<SectionLoadState>>; readonly data: Readonly<Ref<T | undefined>>; readonly previousData: Readonly<Ref<T | undefined>>; readonly isFresh: Readonly<Ref<boolean>>; readonly isSeed: Readonly<Ref<boolean>>; readonly isPrevious: Readonly<Ref<boolean>>; readonly isPending: Readonly<Ref<boolean>>; readonly isFailed: Readonly<Ref<boolean>>; readonly isRefreshing: Readonly<Ref<boolean>>; readonly refreshFailed: Readonly<Ref<boolean>>; readonly error: Readonly<Ref<unknown>>; readonly key: Readonly<Ref<unknown>>; }",
+    "SectionLoadState": "\"fresh\" | \"seed\" | \"previous\" | \"pending\" | \"failed\"",
     "SelectionTarget": "| { mode: \"ids\"; ids: string[] } | { mode: \"matching\"; query: ListQuery; excluded: string[] }",
     "ShellBands": "{ tablet?: number; desktop?: number; }",
     "ShellMode": "\"full\" | \"compact\" | \"hover\" | \"hidden\"",
@@ -7755,7 +7757,7 @@
     },
     {
       "name": "UiLoadSection",
-      "purpose": "One section of a page that loads on its own: a placeholder of about the content's size while the first answer is pending (a labelled spinner joins it after 200 ms, so a fast load never flashes it), an error with a retry button when there is none, else the default slot. After a retry by keyboard the focus follows: to the placeholder, then to the content. Data already on screen stays while it renews: pass `pending` only for a section without data. `error` is a message or an `Error`; the `error` slot (scope `{ message }`) replaces its text and the `hint` slot adds help under it; the `icon` slot puts an icon before the error text. `testid` sets `data-testid` to `<testid>-skeleton` on the placeholder and `<testid>-error` on the error box (it wins over a `data-testid` attribute). The wrapper is `aria-busy` and announces `label` as a polite status. Replace the placeholder with the `skeleton` slot. Attributes (a `data-testid`, a class) go on the placeholder and on the error box, not on the content.",
+      "purpose": "One section of a page that loads on its own: a placeholder of about the content's size while the first answer is pending (a labelled spinner joins it after 200 ms, so a fast load never flashes it), an error with a retry button when there is none, else the default slot. Pass `load` from `useSectionLoad` to drive all five states (`fresh`, `seed`, `previous`, `pending`, `failed`) automatically: `previous` marks old content `inert` and `aria-busy=\"true\"`, and a failed refresh keeps the current data on screen with one quiet line and Retry. After a retry by keyboard the focus follows: to the placeholder, then to the content. Data already on screen stays while it renews: pass `pending` only for a section without data. `error` is a message or an `Error`; the `error` slot (scope `{ message }`) replaces its text and the `hint` slot adds help under it; the `icon` slot puts an icon before the error text. `testid` sets `data-testid` to `<testid>-skeleton` on the placeholder, `<testid>-error` on the error box, `<testid>-previous` on previous content, and `<testid>-refresh-error` on the quiet failed-refresh line (it wins over a `data-testid` attribute). The wrapper is `aria-busy` and announces `label` as a polite status. Replace the placeholder with the `skeleton` slot. Attributes (a `data-testid`, a class) go on the placeholder, previous, and error boxes, not on the content.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -7763,7 +7765,7 @@
           "name": "pending",
           "type": "boolean",
           "default": "false",
-          "required": true
+          "required": false
         },
         {
           "name": "error",
@@ -7786,6 +7788,12 @@
         {
           "name": "testid",
           "type": "string | undefined",
+          "default": "",
+          "required": false
+        },
+        {
+          "name": "load",
+          "type": "SectionLoad<unknown> | undefined",
           "default": "",
           "required": false
         }

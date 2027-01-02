@@ -195,7 +195,13 @@ describe("UiListState content", () => {
     const wrapper = mountAttached(defineComponent({ setup: () => () => h(UiListState, { status: "ready", reloading: reloading.value }, slots) }));
     const row = wrapper.get("button").element;
     expect(wrapper.find(".ui-busy__cover").exists()).toBe(false);
+    // The cover comes only after 300 ms, so a fast refresh never flashes it.
+    vi.useFakeTimers();
     reloading.value = true;
+    await nextTick();
+    expect(wrapper.find(".ui-busy__cover").exists()).toBe(false);
+    vi.advanceTimersByTime(300);
+    vi.useRealTimers();
     await nextTick();
     expect(wrapper.get(".ui-busy__cover").text()).toBe("Refreshing…");
     expect(wrapper.get("button").element).toBe(row);
