@@ -12,6 +12,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   and column resizing in `UiListView` (narrow, auto, widen); Escape or a tap outside closes them and returns focus.
 - `UiRelativeTime`: optional `focusable` prop (default `true`) so rows can opt a timestamp out of the Tab order when
   needed; `UiDataTable` now also roves `time.ui-time` into one Tab stop per table.
+- Every field takes the same props with the same meaning, from one exported type `UiFieldProps<T>`: `label`, `hint`,
+  `error`, `errors`, `invalid`, `rules` and `validateOn`; every field exposes `validate()` and `resetValidation()`. New
+  on `UiColorField`, `UiIconField` and `UiTagsField` (`errors`, `invalid`, `rules`, `validateOn`; `hint` on the first
+  two), on `UiNewPasswordField`, and on `UiAddressSearch`, which also takes `disabled`, `readonly` and `required`.
+  Fixed on the way: `UiTimeField`, `UiDateTimeField` and `UiQuantityField` ignored `invalid`; both parts of a split
+  `UiDateTimeField` are marked wrong; `UiNewPasswordField` keeps the caller's `aria-describedby`.
+  __Migration__: attributes on `UiAddressSearch` other than `class` and `style` now go to its `<input>`, not to the root
+  element.
 - A brand kit sets corners and density too: `--kit-radius-control`, `--kit-radius-card`, `--kit-radius-chip`,
   `--kit-control-height` (never under 44 px) and `--kit-row-height` on `:root`, all optional; a kit without them looks
   as before. What a kit may and may not set: `docs/usage.md`. The "Use your brand" page shows one list screen in three
@@ -26,6 +34,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `@evocaslab/ui/activity` also exports the Vuetify-free buttons and fields (`UiActionButton`, `UiIconButton`,
   `UiTextField`, `UiPasswordField`, `UiSelectField`, `UiCheckboxField`, `UiNumberField`, `UiDateField`,
   `UiTimeField`, `UiFieldRule`, `UiSelectOption`), documented in `docs/usage.md`.
+- `useSectionLoad(query, key, { seed?, keyOf? })` and `usePageLoad(sections)` (`src/shell/loadState.ts`): derive honest section loading states (`fresh`, `seed`, `previous`, `pending`, `failed`), keep `data` undefined while `previous` (old rows are read via `previousData`), emit one announcement per switch, and gate write controls with `canWrite`. Typed by shape with no query library dependency.
+- `UiLoadSection` accepts `load` from `useSectionLoad`: marks `previous` data `inert` and `aria-busy="true"`, and keeps fresh data on screen with one quiet status line and Retry when a refresh fails.
+- `UiListState` delays the `reloading` busy overlay by 300 ms so fast refreshes never flash.
+- `queryStatus` also takes `{ empty, hasData }` as its third argument, to keep good data on screen (`"ready"`) when a refresh fails or runs.
+- `@evocaslab/ui/testing` adds `gateRequests()`, `expectNoStale()`, and `staleTextFindings()` for testing out-of-order responses and unmarked stale text.
+- `@evocaslab/ui/lint` adds `no-unchecked-previous-data` to flag `.previousData` reads that lack `isPrevious`, `isPlaceholderData`, `UiLoadSection`, `inert`, or `aria-busy`.
+
 - `definition.controls` gives `<UiDashboard>` one period and comparison for all widgets: the date filter's presets or
   chosen dates, and "compare with the previous period" (the same number of days just before). Every slot gets `period`
   (`token`, `from`, `to`, `compare`). With vue-router they are in the address (`?d=<name>&d.period=…&d.cmp=prev|none`,
@@ -52,6 +67,18 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `defineList`: `widget: { columns }` picks the fields of a widget's row (3 at most).
 - List text keys `widgetEmpty`, `widgetTotal`, `widgetViewAll`, `widgetViewList`, `widgetUpdated` and `widgetNotUpdated`
   (en, uk, ru). __Migration__: an app with its own full `ListText` adds them.
+- `defineRecord`: describe a thing once. Each field has its label, `kind` (`date`, `count`, `tags`), `options`, `tone`,
+  `sort`, `filter` and `edit`, and the result is a list definition that `useList`, `useClientList` and `useListWidget`
+  take. An unknown field, filter or sort key does not compile. Lists made with `defineList` stay as they are.
+- `<UiRecordFacts :record :row :fields?>` shows the same fields on a detail page and edits them in place, with Undo;
+  `saved` tells the page to load the record again.
+- `serverList(record, { fetch })`: a list over a server. `fetch` gets the search, filters, date ranges as days, sort and
+  limit with an `offset` (answer `rows` and `total`) or, with `paging: "cursor"`, a `cursor` (answer `rows` and `next`).
+  It aborts the request before, keeps the rows while the next ones load, and loads again after an edit in place.
+
+### Deprecated
+
+- `UiListDashboard`: use `UiDashboard`. It works as before until the next major version.
 
 ### Fixed
 
@@ -75,6 +102,17 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Changed
 
+- `UiListView`, `UiViewMenu`, `UiListSkeleton` and `lists.css`: added the `rows` layout (hairlines, no box per row,
+  44 px one-line and 56 px two-line rows, muted secondary line, quiet row actions, optional `row` slot, exported
+  `rowsLayout` helper; `defaultListLayouts` stays `[tableLayout, cardsLayout]`). On a phone or box narrower than
+  600 px, `table` now falls back to `rows` instead of `cards` (unless `phoneCards: false`); there several row actions
+  become one menu. An app that fills the `card` slot and not `row` keeps its cards. `UiPageList` passes `row` on.
+  __Migration__: tests or styles targeting `.ui-list__card` on a narrow `table` list should expect `.ui-list__rows`
+  / `.ui-list__line` (`data-layout="rows"`). To show your own content in the rows, fill the `row` slot.
+- `src/lists/lists.css`: consolidated borders into two roles (`--ui-list-border` and `--ui-list-border-strong`),
+  replaced literal `border-radius` lengths with `--ui-*-radius` tokens, replaced opacity on secondary text with
+  `var(--ui-muted, CanvasText)`, and set interactive row targets to 32 px minimum for fine pointers and 44 px for
+  coarse pointers (`@media (pointer: coarse)`).
 - `@evocaslab/ui/lint` is stricter. `no-app-wide-style` also reports element rules such as `button:not(.v-btn)`,
   `input[type="checkbox"]` or `nav a`, passes a rule inside any cascade layer, and `--fix` moves an element rule into
   `@layer app-base`. `no-kit-override` reports every rule on a `.ui-*` class that sets more than variables, not only

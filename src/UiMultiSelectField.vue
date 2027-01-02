@@ -6,7 +6,7 @@ import "./forms/multiSelect.css";
 import type { UiSelectOption } from "./forms/select";
 import { useFieldPopover } from "./forms/useFieldPopover";
 import { useFieldRules, useFieldState } from "./forms/useFieldRules";
-import type { UiFieldRule } from "./forms/useFieldRules";
+import type { UiFieldProps } from "./forms/fieldProps";
 import UiHelpHint from "./UiHelpHint.vue";
 
 defineOptions({ inheritAttrs: false });
@@ -24,18 +24,11 @@ defineOptions({ inheritAttrs: false });
  * Use instead of: a row of loose checkboxes or a `multiple` native select for several choices from a short list.
  */
 const props = withDefaults(
-  defineProps<{
-    label: string;
+  defineProps<UiFieldProps<V[]> & {
     options: readonly UiSelectOption<V>[];
     placeholder?: string | undefined;
     icon?: string | undefined;
-    hint?: string | undefined;
     help?: string | undefined;
-    error?: string | undefined;
-    errors?: string[] | undefined;
-    invalid?: boolean;
-    rules?: readonly UiFieldRule<V[]>[] | undefined;
-    validateOn?: string | undefined;
     density?: "default" | "compact";
     hideLabel?: boolean;
     variant?: "outlined" | "filled";

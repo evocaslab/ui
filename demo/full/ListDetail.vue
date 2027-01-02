@@ -2,11 +2,11 @@
 // A whole list-and-detail page: one address per item (`/full/listdetail/:id`), two views on a phone and two panes on a
 // wide screen, with one Back returning to the list. Rows are real links (Ctrl+click opens a new tab); Enter opens and
 // moves focus to the heading, Esc returns to the row, and j/k moves the row while the pane follows. Invented data.
-import { computed, onBeforeUnmount, useTemplateRef, watch } from "vue";
+import { computed, onBeforeUnmount, reactive, useTemplateRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
-  defineList,
   defineNav,
+  defineRecord,
   navTabs,
   UiAppShell,
   UiBrand,
@@ -15,6 +15,7 @@ import {
   UiPageBlock,
   UiPageDetail,
   UiPageHeader,
+  UiRecordFacts,
   UiTabBar,
   useClientList,
 } from "@evocaslab/ui";
@@ -32,14 +33,16 @@ interface Order {
 const goods = ["Garden chairs", "Desk lamps", "Tea crates", "Bike racks", "Wall shelves", "Rain barrels"];
 const customers = ["Alex Example", "Sam Sample", "Kim Placeholder", "Robin Test"];
 const statuses = ["new", "packing", "sent"];
-const orders: Order[] = Array.from({ length: 12 }, (_, at) => ({
-  id: String(1001 + at),
-  title: `${goods[at % goods.length] ?? ""}, order ${String(1001 + at)}`,
-  customer: customers[at % customers.length] ?? "",
-  status: statuses[at % statuses.length] ?? "",
-  total: `${String(45 + at * 15)}.00 EUR`,
-  note: "An invented order of a demo shop.",
-}));
+const orders = reactive<Order[]>(
+  Array.from({ length: 12 }, (_, at) => ({
+    id: String(1001 + at),
+    title: `${goods[at % goods.length] ?? ""}, order ${String(1001 + at)}`,
+    customer: customers[at % customers.length] ?? "",
+    status: statuses[at % statuses.length] ?? "",
+    total: `${String(45 + at * 15)}.00 EUR`,
+    note: "An invented order of a demo shop.",
+  })),
+);
 
 const route = useRoute();
 const router = useRouter();
@@ -52,20 +55,32 @@ const selectedId = computed(() => {
 
 const selectedOrder = computed(() => orders.find((order) => order.id === selectedId.value));
 
-const list = useClientList(
-  defineList<Order>({
-    id: "demo.full.listdetail",
-    rowId: (order) => order.id,
-    rowHref: (order) => router.resolve({ path: `/full/listdetail/${order.id}`, query: route.query }).href,
-    pageSize: 20,
-    columns: [
-      { key: "title", label: "Order", pinned: true },
-      { key: "customer", label: "Customer" },
-      { key: "status", label: "Status" },
-    ],
-  }),
-  orders,
-);
+// One description for the rows, the facts in the pane and the edit of the status in both.
+const record = defineRecord({
+  id: "demo.full.listdetail",
+  rowId: (order: Order) => order.id,
+  rowHref: (order) => router.resolve({ path: `/full/listdetail/${order.id}`, query: route.query }).href,
+  title: "title",
+  pageSize: 20,
+  fields: {
+    title: { label: "Order" },
+    customer: { label: "Customer" },
+    status: {
+      label: "Status",
+      options: statuses.map((status) => ({ value: status, label: status })),
+      edit: {
+        kind: "enum",
+        save: (order, status) => {
+          order.status = status;
+          return Promise.resolve();
+        },
+      },
+    },
+    id: { label: "Order ID", visible: false },
+    total: { label: "Total", align: "end", visible: false },
+  },
+});
+const list = useClientList(record, orders);
 
 const FOLLOW_DELAY_MS = 150;
 let followTimer: ReturnType<typeof setTimeout> | undefined;
@@ -176,24 +191,7 @@ const icons: Record<string, string> = { listdetail: "mdi-view-split-vertical", c
               <RouterLink :to="{ path: '/full/listdetail', query: route.query }" class="ui-action">Back to orders</RouterLink>
             </template>
             <UiPageBlock v-if="selectedOrder" title="Summary">
-              <dl class="ui-page__facts">
-                <div>
-                  <dt>Order ID</dt>
-                  <dd>{{ selectedOrder.id }}</dd>
-                </div>
-                <div>
-                  <dt>Customer</dt>
-                  <dd>{{ selectedOrder.customer }}</dd>
-                </div>
-                <div>
-                  <dt>Status</dt>
-                  <dd>{{ selectedOrder.status }}</dd>
-                </div>
-                <div>
-                  <dt>Total</dt>
-                  <dd>{{ selectedOrder.total }}</dd>
-                </div>
-              </dl>
+              <UiRecordFacts :record="record" :row="selectedOrder" :fields="['id', 'customer', 'status', 'total']" />
               <p>{{ selectedOrder.note }}</p>
             </UiPageBlock>
           </UiPageDetail>

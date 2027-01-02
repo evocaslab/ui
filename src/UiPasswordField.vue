@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, ref, useAttrs } from "vue";
 
 import { EYE_ICON, EYE_OFF_ICON } from "./forms/fieldKinds";
 import { useShellText } from "./shell/shellText";
-import type { UiFieldRule } from "./forms/useFieldRules";
+import type { UiFieldProps } from "./forms/fieldProps";
 import UiTextField from "./UiTextField.vue";
 
 defineOptions({ inheritAttrs: false });
@@ -17,14 +17,8 @@ defineOptions({ inheritAttrs: false });
  * `rules` and `validateOn` work as on `UiTextField`: inside a `<v-form>` the field registers with it, and `validate()` and
  * `resetValidation()` are exposed.
  */
-defineProps<{
-  label: string;
-  hint?: string | undefined;
-  error?: string | undefined;
-  errors?: string[] | undefined;
+defineProps<UiFieldProps<string> & {
   icon?: string | undefined;
-  rules?: readonly UiFieldRule<string>[] | undefined;
-  validateOn?: string | undefined;
 }>();
 const model = defineModel<string>({ default: "" });
 const attrs = useAttrs();
@@ -56,6 +50,7 @@ onBeforeUnmount(() => form?.removeEventListener("submit", hide));
     :hint="hint"
     :error="error"
     :errors="errors"
+    :invalid="invalid"
     :icon="icon"
     :rules="rules"
     :validate-on="validateOn"

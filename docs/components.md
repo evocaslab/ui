@@ -680,7 +680,7 @@ Ready pages for home, list, detail, form and reading: the header with one main a
 
 ### UiPageList
 
-A list page. Give it the `list` of `useList` and it renders the whole page: `UiPageHeader`, `UiListToolbar`, a `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `empty-text` is that state's sentence in the page's own words and `add-label` puts a button into it (`add`; the header's `action` then steps back, so there is one main action), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button stays); `compact` folds the toolbar's views and layout groups into one "View" menu, and `search-submit` switches the search box to Enter/button submit instead of debounced typing. A replacement slot that renders nothing shows the default again, so switch a part off with these props. Saved views are on by themselves (this browser, or `useList`'s `viewsStore`). `pins` (from `usePins`) lets the user pin a view, and with `pin` (the page's stored location, its menu entry id) the heading gets the page's pin button. Replace a part with its slot: `header`, `before-toolbar` (between header and toolbar), `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all the rows and states), `paging` ({ list }), `after-list` (under the list in every state); or one piece of the rows: `cell`, `cell-<key>`, `card`, `row-actions` ({ row }, replaces the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`, `forbidden`. `actions` holds the page's own buttons beside the title; `link` and `footer` work as on the other templates. Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it "Start by adding {name}."; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry. A `status` given together with `list` wins over the list's own states until it is `ready` (a page that first waits for something else).
+A list page. Give it the `list` of `useList` and it renders the whole page: `UiPageHeader`, `UiListToolbar`, a `UiRefreshButton` (when `useList` got `refresh`), the rows (`UiListView`: table, cards and the other views), the paging (`UiListPaging`) and every state (loading, empty, no results, error with a retry). `empty-text` is that state's sentence in the page's own words and `add-label` puts a button into it (`add`; the header's `action` then steps back, so there is one main action), `confirm` is passed to the rows, and `row-click`, `open` and `retry` come from them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button stays); `compact` folds the toolbar's views and layout groups into one "View" menu, and `search-submit` switches the search box to Enter/button submit instead of debounced typing. A replacement slot that renders nothing shows the default again, so switch a part off with these props. Saved views are on by themselves (this browser, or `useList`'s `viewsStore`). `pins` (from `usePins`) lets the user pin a view, and with `pin` (the page's stored location, its menu entry id) the heading gets the page's pin button. Replace a part with its slot: `header`, `before-toolbar` (between header and toolbar), `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all the rows and states), `paging` ({ list }), `after-list` (under the list in every state); or one piece of the rows: `cell`, `cell-<key>`, `row` (the `rows` layout, a phone's default), `card`, `row-actions` ({ row }, replaces the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`, `forbidden`. `actions` holds the page's own buttons beside the title; `link` and `footer` work as on the other templates. Without `list` it is the layout alone: the default slot shows only when `status` is `ready`, `loading` shows a skeleton, `empty` says nothing is there yet (`name` makes it "Start by adding {name}."; the toolbar stays so filters can be changed) and `error` shows `error` text with a retry. A `status` given together with `list` wins over the list's own states until it is `ready` (a page that first waits for something else).
 
 Usage: `<UiPageList>` (demo page: [UiPageDashboard, UiPageList, UiPageDetail, UiPageForm, UiPageReading, UiPageBlock, UiPageSettings, UiSettingsCard, UiTextRow](examples.md#uipagedashboard-uipagelist-uipagedetail-uipageform-uipagereading-uipageblock-uipagesettings-uisettingscard-uitextrow)).
 
@@ -739,7 +739,7 @@ Rejected alternatives:
 
 Events: `navigate`, `retry`, `action`, `add`, `rowClick`, `open`
 
-Slots: `header`, `before-toolbar`, `meta`, `actions`, `footer`, `link`, `loading`, `empty`, `error`, `forbidden`, `after-list`, `toolbar`, `refresh`, `default`, `cell`, `card`, `expand`, `map`, `calendar`, `no-results`, `row-actions`, `paging`
+Slots: `header`, `before-toolbar`, `meta`, `actions`, `footer`, `link`, `loading`, `empty`, `error`, `forbidden`, `after-list`, `toolbar`, `refresh`, `default`, `cell`, `row`, `card`, `expand`, `map`, `calendar`, `no-results`, `row-actions`, `paging`
 
 ### UiPageDetail
 
@@ -1925,18 +1925,18 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
-| `kind` | `FieldKind` | `"text"` |  |
-| `icon` | `string \| undefined` |  |  |
 | `hint` | `string \| undefined` |  |  |
-| `help` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
 | `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
+| `kind` | `FieldKind` | `"text"` |  |
+| `icon` | `string \| undefined` |  |  |
+| `help` | `string \| undefined` |  |  |
 | `checked` | `boolean` | `false` |  |
 | `check-rules` | `boolean` | `false` |  |
 | `checked-text` | `string \| undefined` |  |  |
-| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
-| `validate-on` | `string \| undefined` |  |  |
 | `density` | `"default" \| "compact"` | `"default"` |  |
 | `hide-label` | `boolean` | `false` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
@@ -1985,9 +1985,10 @@ Rejected alternatives:
 | `hint` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
-| `icon` | `string \| undefined` |  |  |
-| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
 | `validate-on` | `string \| undefined` |  |  |
+| `icon` | `string \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
 
 Events: `update:modelValue`
@@ -2044,16 +2045,16 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
-| `variant` | `"checkbox" \| "switch"` | `"checkbox"` |  |
-| `value` | `string \| number \| undefined` |  |  |
-| `indeterminate` | `boolean` | `false` |  |
 | `hint` | `string \| undefined` |  |  |
-| `help` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
 | `invalid` | `boolean` | `false` |  |
-| `rules` | `readonly UiFieldRule<boolean \| readonly (string \| number)[]>[] \| undefined` |  |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
 | `validate-on` | `string \| undefined` |  |  |
+| `variant` | `"checkbox" \| "switch"` | `"checkbox"` |  |
+| `value` | `string \| number \| undefined` |  |  |
+| `indeterminate` | `boolean` | `false` |  |
+| `help` | `string \| undefined` |  |  |
 | `hide-label` | `boolean` | `false` |  |
 | `model-value` | `any` |  | yes |
 
@@ -2105,18 +2106,18 @@ Accessibility: labelled text input with step buttons; keyboard: type the amount;
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
-| `unit` | `string` | `""` |  |
 | `hint` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
-| `rules` | `readonly UiFieldRule<number \| null>[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
 | `validate-on` | `string \| undefined` |  |  |
+| `unit` | `string` | `""` |  |
 | `separator` | `"." \| "` | `"."` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
 | `model-value` | `number \| any` | `null` |  |
-| `invalid` | `boolean` | `false` |  |
 
-Events: `update:modelValue`, `update:invalid`
+Events: `update:invalid`, `update:modelValue`
 
 Keyboard:
 
@@ -2164,25 +2165,25 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
+| `hint` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `min` | `number \| undefined` |  |  |
 | `max` | `number \| undefined` |  |  |
 | `step` | `number` | `1` |  |
 | `decimals` | `number \| undefined` |  |  |
 | `separator` | `"." \| "` | `"."` |  |
 | `steppers` | `boolean` | `true` |  |
-| `hint` | `string \| undefined` |  |  |
 | `help` | `string \| undefined` |  |  |
-| `error` | `string \| undefined` |  |  |
-| `errors` | `string[] \| undefined` |  |  |
-| `rules` | `readonly UiFieldRule<number \| null>[] \| undefined` |  |  |
-| `validate-on` | `string \| undefined` |  |  |
 | `density` | `"default" \| "compact"` | `"default"` |  |
 | `hide-label` | `boolean` | `false` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
 | `model-value` | `number \| any` | `null` |  |
-| `invalid` | `boolean` | `false` |  |
 
-Events: `update:modelValue`, `update:invalid`
+Events: `update:invalid`, `update:modelValue`
 
 Keyboard:
 
@@ -2233,16 +2234,16 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
-| `options` | `readonly UiSelectOption<V>[]` |  | yes |
-| `placeholder` | `string \| undefined` |  |  |
-| `icon` | `string \| undefined` |  |  |
 | `hint` | `string \| undefined` |  |  |
-| `help` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
 | `invalid` | `boolean` | `false` |  |
-| `rules` | `readonly UiFieldRule<V[]>[] \| undefined` |  |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
 | `validate-on` | `string \| undefined` |  |  |
+| `options` | `readonly UiSelectOption<V>[]` |  | yes |
+| `placeholder` | `string \| undefined` |  |  |
+| `icon` | `string \| undefined` |  |  |
+| `help` | `string \| undefined` |  |  |
 | `density` | `"default" \| "compact"` | `"default"` |  |
 | `hide-label` | `boolean` | `false` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
@@ -2294,17 +2295,17 @@ Accessibility: native select with a label; keyboard: the platform's select keys.
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
+| `hint` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `options` | `readonly UiSelectOption<V>[]` |  | yes |
 | `placeholder` | `string \| undefined` |  |  |
 | `missing-label` | `string \| undefined` |  |  |
 | `icon` | `string \| undefined` |  |  |
-| `hint` | `string \| undefined` |  |  |
 | `help` | `string \| undefined` |  |  |
-| `error` | `string \| undefined` |  |  |
-| `errors` | `string[] \| undefined` |  |  |
-| `invalid` | `boolean` | `false` |  |
-| `rules` | `readonly UiFieldRule<V \| "">[] \| undefined` |  |  |
-| `validate-on` | `string \| undefined` |  |  |
 | `density` | `"default" \| "compact"` | `"default"` |  |
 | `hide-label` | `boolean` | `false` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
@@ -2366,19 +2367,19 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
+| `hint` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `options` | `readonly UiSelectOption<V>[]` | (computed) |  |
 | `search` | `UiComboboxSearch<V> \| undefined` |  |  |
 | `search-delay` | `number` | `250` |  |
 | `clearable` | `boolean` | `false` |  |
 | `placeholder` | `string \| undefined` |  |  |
 | `icon` | `string \| undefined` |  |  |
-| `hint` | `string \| undefined` |  |  |
 | `help` | `string \| undefined` |  |  |
-| `error` | `string \| undefined` |  |  |
-| `errors` | `string[] \| undefined` |  |  |
-| `invalid` | `boolean` | `false` |  |
-| `rules` | `readonly UiFieldRule<V \| "">[] \| undefined` |  |  |
-| `validate-on` | `string \| undefined` |  |  |
 | `density` | `"default" \| "compact"` | `"default"` |  |
 | `hide-label` | `boolean` | `false` |  |
 | `variant` | `"outlined" \| "filled"` | `"outlined"` |  |
@@ -2407,7 +2408,7 @@ An address or place search field over the app's async search: a result list with
 
 ### UiAddressSearch
 
-An address (or place) search field over the app's async `search(query, signal)`: a combobox with a list of results. Typing waits `delay` ms (400) and needs `min-length` characters (3) before it calls; an older call is aborted. Arrow Up and Down move through the results, Enter takes one (`select`, with the app's whole result object), Escape closes the list, then clears the field. Loading, nothing found and a failed search (with a retry button; Enter retries too) are written in the list and announced. `v-model` is the typed text. The `credit` slot is under the results, for what the app's geocoder asks to show; the `result` slot draws one result. No map and no geocoder are built in.
+An address (or place) search field over the app's async `search(query, signal)`: a combobox with a list of results. Typing waits `delay` ms (400) and needs `min-length` characters (3) before it calls; an older call is aborted. Arrow Up and Down move through the results, Enter takes one (`select`, with the app's whole result object), Escape closes the list, then clears the field. Loading, nothing found and a failed search (with a retry button; Enter retries too) are written in the list and announced. `v-model` is the typed text. The `credit` slot is under the results, for what the app's geocoder asks to show; the `result` slot draws one result. No map and no geocoder are built in. `error`, `errors`, `invalid`, `rules` (they get the typed text) and `validateOn` work as on `UiTextField`; `validate()` and `resetValidation()` are exposed. `class` and `style` stay on the field, other attributes (`id`, `name`, `disabled`, `readonly`, `required`) go to the input.
 
 Usage: `<UiAddressSearch>` (demo page: [UiAddressSearch](examples.md#uiaddresssearch)).
 
@@ -2425,6 +2426,7 @@ Requirements (each proved by a test):
 - R2: A result is chosen by keyboard or click and the app gets its whole result object (`tests/addressSearch.test.ts`)
 - R3: Loading, nothing found and a failed search are written and announced, and a failure can be retried (`tests/addressSearch.test.ts`)
 - R4: The app's credit is shown under the results (`tests/addressSearch.test.ts`)
+- R5: It takes the props every field takes, and its attributes go to the input (`tests/fieldContract.test.ts`)
 
 Accessibility: The ARIA combobox with a listbox popup, focus kept in the input, and a status line; keyboard: Up and Down move, Enter takes or retries, Escape closes then clears.
 
@@ -2436,8 +2438,13 @@ Rejected alternatives:
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
+| `hint` | `any` |  |  |
+| `error` | `any` |  |  |
+| `errors` | `any` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `any` |  |  |
+| `validate-on` | `any` |  |  |
 | `search` | `UiAddressSearchFn<R>` |  | yes |
-| `hint` | `string \| undefined` |  |  |
 | `placeholder` | `string \| undefined` |  |  |
 | `min-length` | `number` | `3` |  |
 | `delay` | `number` | `400` |  |
@@ -2733,7 +2740,7 @@ Events: `update:invalid`, `pick`, `update:modelValue`
 
 ### UiIconField
 
-Pick one icon, or none (`""`), from up to three tabs: the app's preset list (a search box over a grid of native radio buttons, each with its icon and name) and emoji (a grid, and a box for any other one). The model is the stored text: a preset's `value` (`static:<name>`) or `emoji:<one emoji>`. Without `icons` there is no preset tab. With `ownPicture` a third tab takes a picture file: the field only emits `pick`; the app uploads it (`pictureBusy` meanwhile) and sets the model to `file:<id>`, drawn through `fileUrl(id)`. Text in the box that is not one emoji shows an error, blocks the form's submit and emits `update:invalid`. The app passes `icons` with names in its language; the other texts come from `uiShellConfigKey`; `label` replaces the legend.
+Pick one icon, or none (`""`), from up to three tabs: the app's preset list (a search box over a grid of native radio buttons, each with its icon and name) and emoji (a grid, and a box for any other one). The model is the stored text: a preset's `value` (`static:<name>`) or `emoji:<one emoji>`. Without `icons` there is no preset tab. With `ownPicture` a third tab takes a picture file: the field only emits `pick`; the app uploads it (`pictureBusy` meanwhile) and sets the model to `file:<id>`, drawn through `fileUrl(id)`. Text in the box that is not one emoji shows an error, blocks the form's submit and emits `update:invalid`. The app passes `icons` with names in its language; the other texts come from `uiShellConfigKey`; `label` replaces the legend. `hint`, `error`, `errors`, `invalid`, `rules` (they get the model) and `validateOn` work as on `UiTextField`; `validate()` and `resetValidation()` are exposed.
 
 Usage: `<UiIconField>` (demo page: [UiEntityFields, UiIconField, UiEntityMark, UiTagsField](examples.md#uientityfields-uiiconfield-uientitymark-uitagsfield)).
 
@@ -2758,9 +2765,14 @@ Rejected alternatives:
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
+| `hint` | `any` |  |  |
+| `error` | `any` |  |  |
+| `errors` | `any` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `any` |  |  |
+| `validate-on` | `any` |  |  |
 | `icons` | `readonly IconOption[]` |  | yes |
 | `label` | `string \| undefined` |  |  |
-| `error` | `string \| undefined` |  |  |
 | `disabled` | `boolean \| undefined` |  |  |
 | `readonly` | `boolean \| undefined` |  |  |
 | `own-picture` | `boolean` | `false` |  |
@@ -2802,7 +2814,7 @@ Accessibility: decorative span, or an image with a name; keyboard: none: it is n
 
 ### UiTagsField
 
-The tags of one thing: a chip per tag with its remove button, and a `UiComboboxField` over the `suggestions` not yet chosen. With `create`, typed text that is no tag yet is offered as a new one (the app learns it from the model). Enter takes the marked choice; tags that differ only in case are one. Other attributes (`disabled`, `readonly`, `maxlength`, …) go to the combobox; `label` replaces "Tags".
+The tags of one thing: a chip per tag with its remove button, and a `UiComboboxField` over the `suggestions` not yet chosen. With `create`, typed text that is no tag yet is offered as a new one (the app learns it from the model). Enter takes the marked choice; tags that differ only in case are one. Other attributes (`disabled`, `readonly`, `maxlength`, …) go to the combobox; `label` replaces "Tags". `error`, `errors`, `invalid`, `rules` (they get the list of tags) and `validateOn` work as on `UiTextField`; `validate()` and `resetValidation()` are exposed.
 
 Usage: `<UiTagsField>` (demo page: [UiEntityFields, UiIconField, UiEntityMark, UiTagsField](examples.md#uientityfields-uiiconfield-uientitymark-uitagsfield)).
 
@@ -2825,11 +2837,15 @@ Rejected alternatives:
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
+| `hint` | `any` |  |  |
+| `error` | `any` |  |  |
+| `errors` | `any` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `any` |  |  |
+| `validate-on` | `any` |  |  |
 | `suggestions` | `readonly string[]` | (computed) |  |
 | `create` | `boolean` | `false` |  |
 | `label` | `string \| undefined` |  |  |
-| `hint` | `string \| undefined` |  |  |
-| `error` | `string \| undefined` |  |  |
 | `model-value` | `array` | (computed) |  |
 
 Events: `update:modelValue`
@@ -3071,7 +3087,8 @@ Accessibility: native date input; the optional calendar follows the APG date pic
 | `hint` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
-| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
 | `validate-on` | `string \| undefined` |  |  |
 | `density` | `"default" \| "compact"` | `"default"` |  |
 | `hide-label` | `boolean` | `false` |  |
@@ -3116,17 +3133,18 @@ Rejected alternatives:
 | `hint` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `hour-cycle` | `HourCycle \| "native"` | `"h23"` |  |
 | `invalid-text` | `string \| undefined` |  |  |
-| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
-| `validate-on` | `string \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
 
 Events: `update:modelValue`
 
 ### UiDateTimeField
 
-A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `""` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle="native"` keeps one browser `<input type="datetime-local">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step` and `name` go to the native input only; `disabled` and `required` also reach both parts of the split field. `rules` (they get the combined value, `""` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.
+A wall-clock moment: date and time. The model is `YYYY-MM-DDTHH:MM`, `""` until both parts are set. `hourCycle` (default `h23`) is the user's setting: the field is a date input plus a `UiTimeField` that shows 21:05 or 9:05 PM and parses typed text. `hourCycle="native"` keeps one browser `<input type="datetime-local">`, whose 24h/AM-PM choice follows the browser locale. The label, hint, `error`/`errors` and theme variables are those of `UiTextField`; `min`, `max`, `step` and `name` go to the native input only; `disabled` and `required` also reach both parts of the split field. `rules` (they get the combined value, `""` until both parts are set) and `validateOn` work as on `UiTextField`; the messages show under the date part and both parts are marked wrong. The field always joins a surrounding `<v-form>`; `validate()` and `resetValidation()` are exposed, `reset()` empties both parts. `<v-form disabled>` and `readonly` reach both parts.
 
 Usage: `<UiDateTimeField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
 
@@ -3160,16 +3178,17 @@ Rejected alternatives:
 | `hint` | `string \| undefined` |  |  |
 | `error` | `string \| undefined` |  |  |
 | `errors` | `string[] \| undefined` |  |  |
-| `hour-cycle` | `HourCycle \| "native"` | `"h23"` |  |
-| `rules` | `readonly UiFieldRule<string>[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
 | `validate-on` | `string \| undefined` |  |  |
+| `hour-cycle` | `HourCycle \| "native"` | `"h23"` |  |
 | `model-value` | `string` | `""` |  |
 
 Events: `update:modelValue`
 
 ### UiColorField
 
-Pick a colour: palette swatches (real buttons named by `swatch.name`, `aria-pressed` on the chosen one), any colour (a native colour input plus a hex field) or none. The model is `#RRGGBB` uppercase, `""` for none. The chosen swatch carries a check mark and a ring, so the state is never only a colour. Pick swatch colours with 3:1 contrast against the page. Texts come from `uiShellConfigKey`; `label` replaces the legend.
+Pick a colour: palette swatches (real buttons named by `swatch.name`, `aria-pressed` on the chosen one), any colour (a native colour input plus a hex field) or none. The model is `#RRGGBB` uppercase, `""` for none. The chosen swatch carries a check mark and a ring, so the state is never only a colour. Pick swatch colours with 3:1 contrast against the page. Texts come from `uiShellConfigKey`; `label` replaces the legend. `hint`, `error`, `errors`, `invalid`, `rules` (they get the model) and `validateOn` work as on `UiTextField`; typed text that is not a colour wins over them. `validate()` and `resetValidation()` are exposed.
 
 Usage: `<UiColorField>` (demo page: [UiDateField, UiTimeField, UiDateTimeField, UiColorField](examples.md#uidatefield-uitimefield-uidatetimefield-uicolorfield)).
 
@@ -3196,9 +3215,14 @@ Accessibility: fieldset with legend, toggle buttons with aria-pressed; keyboard:
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
+| `hint` | `any` |  |  |
+| `error` | `any` |  |  |
+| `errors` | `any` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `any` |  |  |
+| `validate-on` | `any` |  |  |
 | `palette` | `readonly ColorSwatch[]` | (computed) |  |
 | `label` | `string \| undefined` |  |  |
-| `error` | `string \| undefined` |  |  |
 | `disabled` | `boolean \| undefined` |  |  |
 | `readonly` | `boolean \| undefined` |  |  |
 | `model-value` | `string` | `""` |  |
@@ -3762,7 +3786,7 @@ Choose a password: the field, its rules as a text checklist and a repeat field t
 
 ### UiNewPasswordField
 
-A "choose a password" pair: the new password, its rules as a checklist and a repeat field. Every rule says `met` or `not met` in text (never only a tick or a colour) and the checklist is linked to the field with `aria-describedby`. The mismatch message appears once the repeat field has a value. `valid` is emitted whenever the pair becomes valid or invalid; the server stays the judge of the password. `minLength` defaults to 12; `requireDigit` adds a digit rule; `confirm=false` drops the repeat field. `hint`, `name` and other attributes go to the first field. `username` (the account's name or e-mail) adds a visually hidden, read-only `autocomplete="username"` input before the password, so a password manager saves the new password for that account. `meter` adds a strength hint (a `progress` plus its level in text, never colour alone); it is a rough guide, not a rule. `generate` (opt in) adds a "Generate a password" button: it fills both fields with a random password (`generatePassword`: CSPRNG, at least `minLength`, never containing `username`), shows it in a labelled box with a "Copy" button until the user edits the field, and announces the result in a polite live region (the password itself is never announced). The rules, meter and `valid` event stay honest because the fields hold the value. `generateKind="passphrase"` makes the button fill a passphrase of EFF words instead (`generatePassword` kind `passphrase`, with a digit when `requireDigit` is set); the default `random` keeps the random characters. Both fields use `autocomplete="new-password"`. Texts come from `uiShellConfigKey`.
+A "choose a password" pair: the new password, its rules as a checklist and a repeat field. Every rule says `met` or `not met` in text (never only a tick or a colour) and the checklist is linked to the field with `aria-describedby`. The mismatch message appears once the repeat field has a value. `valid` is emitted whenever the pair becomes valid or invalid; the server stays the judge of the password. `minLength` defaults to 12; `requireDigit` adds a digit rule; `confirm=false` drops the repeat field. `hint`, `error`, `errors`, `invalid`, `rules`, `validateOn`, `name` and other attributes go to the first field; `validate()` and `resetValidation()` are exposed. `username` (the account's name or e-mail) adds a visually hidden, read-only `autocomplete="username"` input before the password, so a password manager saves the new password for that account. `meter` adds a strength hint (a `progress` plus its level in text, never colour alone); it is a rough guide, not a rule. `generate` (opt in) adds a "Generate a password" button: it fills both fields with a random password (`generatePassword`: CSPRNG, at least `minLength`, never containing `username`), shows it in a labelled box with a "Copy" button until the user edits the field, and announces the result in a polite live region (the password itself is never announced). The rules, meter and `valid` event stay honest because the fields hold the value. `generateKind="passphrase"` makes the button fill a passphrase of EFF words instead (`generatePassword` kind `passphrase`, with a digit when `requireDigit` is set); the default `random` keeps the random characters. Both fields use `autocomplete="new-password"`. Texts come from `uiShellConfigKey`.
 
 Usage: `<UiNewPasswordField>` (demo page: [UiNewPasswordField](examples.md#uinewpasswordfield)).
 
@@ -3794,6 +3818,12 @@ Accessibility: password inputs described by a checklist; keyboard: native input 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
 | `label` | `string` |  | yes |
+| `hint` | `string \| undefined` |  |  |
+| `error` | `string \| undefined` |  |  |
+| `errors` | `string[] \| undefined` |  |  |
+| `invalid` | `boolean` | `false` |  |
+| `rules` | `readonly UiFieldRule<T>[] \| undefined` |  |  |
+| `validate-on` | `string \| undefined` |  |  |
 | `min-length` | `number` | `12` |  |
 | `require-digit` | `boolean` | `false` |  |
 | `confirm` | `boolean` | `true` |  |
@@ -5683,7 +5713,7 @@ Slots: `order`
 
 ### UiListView
 
-The rows of a list as a table, cards or a board (lanes by `definition.boardBy`), chosen by `list.view`. The views `map` (compact list beside the map) and `table+map` (table beside the map) need `definition.map: true` and the `map` slot: the engine brings no map library; the consumer draws the map and its markers from the slot props `rows`, `activeId`, `hoveredId`, `select(id)` and `hover(id | null)`, and a row click or hover and a marker click or hover highlight each other. The rows and the map stand side by side (a `UiSplit`: a draggable separator, the size remembered per `definition.id`, the map in view while the rows scroll, under a bar `--ui-list-side-top` high) only when both fit the list's own box (784 px); in a narrower box they are two tabs. The views `calendar` (the calendar alone) and `list+calendar` (compact list beside it) need `definition.calendar: true` and fill the `calendar` slot the same way, with the same props: the consumer places the rows on its own calendar. An app view from `definition.views` (id `quadrants`, say) renders through the slot `view-quadrants` with the props `rows` (the visible rows: search, filters, sort and page applied) and `list`; a stored view the definition no longer offers falls back to the table. An app view marked `pane: true` is a side panel (list plus pane): the table renders as usual and the `view-<id>` slot sits beside it with the map pane's props as well (`activeId`, `hoveredId`, `select`, `hover`; a row click sets `activeId`), so the pane can show the clicked row; it stands beside the table like the map. The layout is `list.view` (the URL's with `definition.urlView`, else `list.prefs.view`). The list's one fixed colour (exclude chips, danger buttons, edit errors) is `--ui-list-danger` (then `--ui-danger`, then a red for a light or a dark page); a Vuetify app sets `--ui-list-danger: rgb(var(--v-theme-error))` so it follows the dark theme. The table takes three theme hooks, each unset by default (plain look): `--ui-list-font` (the table's `font`), `--ui-list-row-height` (minimum row height) and `--ui-list-row-hover` (hovered row background). Inside a Vuetify app: `--ui-list-font: 400 0.875rem/1.425 Roboto, sans-serif; --ui-list-row-height: 52px; --ui-list-row-hover: rgba(var(--v-theme-on-surface), var(--v-hover-opacity))`. Loading, empty, no-results and error come from `UiListState`. Slots: `map`, `calendar`, `view-<id>` (above), `cell` ({ row, column }), `card` ({ row }), `actions` ({ row }), `expand` ({ row }) and the state slots. In a default table cell the text the search box matched sits in a `<mark>`. The container takes the list shortcuts (focus it with Tab): `/` focuses the toolbar's search, `j`/`k` move the focus from row to row, Enter opens, `x` selects, Ctrl/Cmd+A selects the page (with bulk actions or `selectable`), Escape closes an open menu and then clears the selection, `?` opens the shortcut list (a dialog; Escape or Close returns focus); never while typing in a field, and none with `definition.shortcuts: false`. In a box narrower than 600 px (a phone, or a narrow pane on a wide screen) the `table` layout shows as cards unless `definition.phoneCards` is false. A column with `fromWidth` is in the table only when the list's box is at least that wide. The error state names `list.error` and its "Try again" runs `list.refresh` (when `useList` got `refresh`) and emits `retry`; `emptyText` is the empty state's sentence, and with `addLabel` it offers that button, which emits `add`. `row-click` (row) is emitted when the user clicks a row or card (not one of its buttons, links or fields, and not at the end of a text selection) or presses Enter on the focused row: the event for a page that picks a row; both also set `activeId` for a side pane. Cards are not virtual: they draw 200 rows and a "Show 200 more" button adds the next 200 (it keeps focus; after the last batch the first new card takes it). With `definition.rowHref`,the primary cell renders as a real `<a>` so Ctrl/Cmd+click, middle-click and the browser menu open the row in a new tab, while a plain click emits `row-click` without reloading; Ctrl/Cmd+click elsewhere on the row opens the same address in a new tab. Table features from `definition.table` (all opt-in): `sticky` (own scroll box, sticky header and first column, pinned columns), `resize` (a drag handle per header that is also a focusable separator: arrow keys, Home, End, Delete), `rowHeights` (`prefs.rowHeight`), `actionsMenu` (one "⋮" menu per row, destructive actions confirmed through `useConfirm`, or the `confirm` prop's instance) and `virtualAbove` (only the rows in view are rendered). With the `expand` slot each row gets a details button that opens the slot in a row under it. A column with `help` gets an info button (`UiHelpHint`) after its header. Row controls inside table rows share one roving Tab stop so Tab leaves a long table in one press; Left/Right move between row controls and Home/End jump to the first and last. Groups: with `list.query.group` (a column offered by `definition.groupBy`) the table and the cards split the rows on screen by that column; each group has a header (a `<tbody>` with a `rowgroup` header row, or an `<h3>` over the cards) whose button folds it and shows the value, the row count and `definition.groupSummary`. Grouping turns virtual rows off. Inline edit: a column with `edit` gets an edit button per cell (or double-click the cell); Enter saves through the column's `edit.save`, Escape cancels, focus returns to the button, a failed save shows its reason as an alert in the cell. After a save or a bulk action (`list.runBulk`) a status line names the result (failed rows and why) with Undo. Selection: the rows get checkboxes (and the toolbar a selection bar) with `definition.bulkActions` or with `definition.selectable` alone; `selectedIds(list)` returns the picked ids.
+The rows of a list as a table, hairline rows (`rows`), cards or a board (lanes by `definition.boardBy`), chosen by `list.view`. The views `map` (compact list beside the map) and `table+map` (table beside the map) need `definition.map: true` and the `map` slot: the engine brings no map library; the consumer draws the map and its markers from the slot props `rows`, `activeId`, `hoveredId`, `select(id)` and `hover(id | null)`, and a row click or hover and a marker click or hover highlight each other. The rows and the map stand side by side (a `UiSplit`: a draggable separator, the size remembered per `definition.id`, the map in view while the rows scroll, under a bar `--ui-list-side-top` high) only when both fit the list's own box (784 px); in a narrower box they are two tabs. The views `calendar` (the calendar alone) and `list+calendar` (compact list beside it) need `definition.calendar: true` and fill the `calendar` slot the same way, with the same props: the consumer places the rows on its own calendar. An app view from `definition.views` (id `quadrants`, say) renders through the slot `view-quadrants` with the props `rows` (the visible rows: search, filters, sort and page applied) and `list`; a stored view the definition no longer offers falls back to the table. An app view marked `pane: true` is a side panel (list plus pane): the table renders as usual and the `view-<id>` slot sits beside it with the map pane's props as well (`activeId`, `hoveredId`, `select`, `hover`; a row click sets `activeId`), so the pane can show the clicked row; it stands beside the table like the map. The layout is `list.view` (the URL's with `definition.urlView`, else `list.prefs.view`). The list's one fixed colour (exclude chips, danger buttons, edit errors) is `--ui-list-danger` (then `--ui-danger`, then a red for a light or a dark page); a Vuetify app sets `--ui-list-danger: rgb(var(--v-theme-error))` so it follows the dark theme. The table takes three theme hooks, each unset by default (plain look): `--ui-list-font` (the table's `font`), `--ui-list-row-height` (minimum row height) and `--ui-list-row-hover` (hovered row background). Inside a Vuetify app: `--ui-list-font: 400 0.875rem/1.425 Roboto, sans-serif; --ui-list-row-height: 52px; --ui-list-row-hover: rgba(var(--v-theme-on-surface), var(--v-hover-opacity))`. Loading, empty, no-results and error come from `UiListState`. Slots: `map`, `calendar`, `view-<id>` (above), `cell` ({ row, column }), `row` ({ row }), `card` ({ row }), `actions` ({ row }), `expand` ({ row }) and the state slots. In a default table cell the text the search box matched sits in a `<mark>`. The container takes the list shortcuts (focus it with Tab): `/` focuses the toolbar's search, `j`/`k` move the focus from row to row, Enter opens, `x` selects, Ctrl/Cmd+A selects the page (with bulk actions or `selectable`), Escape closes an open menu and then clears the selection, `?` opens the shortcut list (a dialog; Escape or Close returns focus); never while typing in a field, and none with `definition.shortcuts: false`. In a box narrower than 600 px (a phone, or a narrow pane on a wide screen) the `table` layout shows as `rows`, or as cards when the app fills `card` and not `row`, unless `definition.phoneCards` is false. A column with `fromWidth` is in the table only when the list's box is at least that wide. The error state names `list.error` and its "Try again" runs `list.refresh` (when `useList` got `refresh`) and emits `retry`; `emptyText` is the empty state's sentence, and with `addLabel` it offers that button, which emits `add`. `row-click` (row) is emitted when the user clicks a row or card (not one of its buttons, links or fields, and not at the end of a text selection) or presses Enter on the focused row: the event for a page that picks a row; both also set `activeId` for a side pane. Cards are not virtual: they draw 200 rows and a "Show 200 more" button adds the next 200 (it keeps focus; after the last batch the first new card takes it). With `definition.rowHref`,the primary cell renders as a real `<a>` so Ctrl/Cmd+click, middle-click and the browser menu open the row in a new tab, while a plain click emits `row-click` without reloading; Ctrl/Cmd+click elsewhere on the row opens the same address in a new tab. Table features from `definition.table` (all opt-in): `sticky` (own scroll box, sticky header and first column, pinned columns), `resize` (a drag handle per header that is also a focusable separator: arrow keys, Home, End, Delete), `rowHeights` (`prefs.rowHeight`), `actionsMenu` (one "⋮" menu per row, destructive actions confirmed through `useConfirm`, or the `confirm` prop's instance) and `virtualAbove` (only the rows in view are rendered). With the `expand` slot each row gets a details button that opens the slot in a row under it. A column with `help` gets an info button (`UiHelpHint`) after its header. Row controls inside table rows share one roving Tab stop so Tab leaves a long table in one press; Left/Right move between row controls and Home/End jump to the first and last. Groups: with `list.query.group` (a column offered by `definition.groupBy`) the table and the cards split the rows on screen by that column; each group has a header (a `<tbody>` with a `rowgroup` header row, or an `<h3>` over the cards) whose button folds it and shows the value, the row count and `definition.groupSummary`. Grouping turns virtual rows off. Inline edit: a column with `edit` gets an edit button per cell (or double-click the cell); Enter saves through the column's `edit.save`, Escape cancels, focus returns to the button, a failed save shows its reason as an alert in the cell. After a save or a bulk action (`list.runBulk`) a status line names the result (failed rows and why) with Undo. Selection: the rows get checkboxes (and the toolbar a selection bar) with `definition.bulkActions` or with `definition.selectable` alone; `selectedIds(list)` returns the picked ids.
 
 Usage: `<UiListView>` (demo page: [UiListToolbar, UiListView](examples.md#uilisttoolbar-uilistview)).
 
@@ -5696,8 +5726,8 @@ set of rows that needs no list state; UiDataTable takes plain columns and rows.
 
 Requirements (each proved by a test):
 
-- R1: The same list renders as a table, cards or a board with lanes (`tests/listViews.test.ts`)
-- R2: In a narrow box (a phone, a narrow pane) a table list shows as cards unless phoneCards is false (`tests/listOwnWidth.test.ts`)
+- R1: The same list renders as a table, rows, cards or a board with lanes (`tests/listViews.test.ts`)
+- R2: In a narrow box (a phone, a narrow pane) a table list shows as hairline rows, or as the app's own cards, unless phoneCards is false (`tests/listOwnWidth.test.ts`)
 - R3: The list shortcuts search, move between rows, open, select and close in layers, and never fire while typing (`tests/listPhoneKeyboard.test.ts`)
 - R4: The empty and error states offer the add action and a retry (`tests/listShareResetStates.test.ts`)
 - R5: Sticky headers, resizable columns, row expand and virtual rows are opt-in from the definition (`tests/listTable.test.ts`)
@@ -5718,7 +5748,7 @@ Accessibility: A focusable named group around a native table with aria-sort, car
 
 Events: `open`, `rowClick`, `retry`, `add`
 
-Slots: ``view-${view}``, ``cell-${column.key}``, `cell`, `actions`, `expand`, `card`, ``cell-${primaryColumn.key}``, `map`, `calendar`
+Slots: ``view-${view}``, ``cell-${column.key}``, `cell`, `actions`, `expand`, `row`, ``cell-${primaryColumn.key}``, `card`, `map`, `calendar`
 
 ### UiSavedViewsMenu
 
@@ -5907,11 +5937,11 @@ Accessibility:
 
 ## UiListDashboard, UiListState
 
-A grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message.
+UiListDashboard is deprecated: use UiDashboard, it stays until the next major version. It is a grid of widgets over the same filters; each says which filters it reflects. UiListState is the shared loading, empty, no-results and error block; its error names a cause only from a string or a UserFacingError (userCause), never a raw Error.message.
 
 ### UiListDashboard
 
-A responsive grid of `UiListWidget`s; every widget reads the same list query, so the filters apply to all of them.
+A responsive grid of `UiListWidget`s; every widget reads the same list query, so the filters apply to all of them. Deprecated: use `UiDashboard`; this grid is removed in the next major version at the earliest. @deprecated Use `UiDashboard`.
 
 Usage: `<UiListDashboard>` (demo page: [UiListDashboard, UiListState](examples.md#uilistdashboard-uiliststate)).
 
@@ -5919,8 +5949,8 @@ Usage: `<UiListDashboard>` (demo page: [UiListDashboard, UiListState](examples.m
 
 Numbers drawn from one list belong together in one labelled, responsive grid, where the same query and filters apply to every widget.
 
-Use it to lay out UiListWidgets that read the same list query. Do not use it as a general page layout for unrelated
-cards; UiPageDashboard is the page template.
+Deprecated: lay out widgets with UiDashboard, which also keeps their order, size and period. This grid stays as it is
+until the next major version.
 
 Requirements (each proved by a test):
 
@@ -6046,6 +6076,60 @@ Accessibility:
 - Each widget is a section named by its title; the count is read as "Total: 8" and the link as "View all 8, <title>", so several widgets on one page have different links.
 - A row's extra fields carry their column name for screen readers; a failed refresh is a role=status text, a failed load a role=alert.
 
+## defineRecord, serverList, UiRecordFacts
+
+Describe a thing once with defineRecord: each field has its label, kind (date, count, tags), options, tone, sort, filter and edit. The result is a list definition, so useList, useClientList and useListWidget take it, and UiRecordFacts draws the same fields on the detail page, edited in place as in the list. serverList is the list over a server: your fetch gets the search, filters, date ranges as days, sort and limit with an offset (answer rows and total) or, with paging "cursor", a cursor (answer rows and next). An unknown field, filter or sort key does not compile. Lists made with defineList stay as they are.
+
+### UiRecordFacts
+
+The facts of one record on its detail page, from the same `defineRecord` as its list: a label over each value, in two columns when its own box is 600 px or wider. `fields` picks the facts and their order (default: every field but the title); an empty value reads "none", `tags` are chips and a field with a `tone` is a badge with the tone's icon. A field with `edit` is edited in place, as in the list's table: the pencil or a double-click opens the editor, Enter saves, Escape cancels, and a status line says what was saved, with Undo. `saved` comes after each save and each undo: load the record again there when your `save` does not change `row` itself. The `fact-<key>` slot (`row`, `text`) draws one value your way.
+
+Usage: `<UiRecordFacts>` (demo page: [defineRecord, serverList, UiRecordFacts](examples.md#definerecord-serverlist-uirecordfacts)).
+
+**Why**
+
+A detail page wrote its facts by hand beside the list of the same records, so a label, a date or a status could read one way in the list and another on the page. Here both come from one record definition, and so does the edit in place.
+
+Use it on a detail page or a side pane for a record that also has a list. Do not use it to edit many fields at once:
+that is a form. Facts that are no fields of the record stay in the page's own markup.
+
+Requirements (each proved by a test):
+
+- R1: It shows each field as the list shows it, and a word for an empty value (`tests/recordFacts.test.ts`)
+- R2: The fields and their order can be named, and one value can be drawn by the page (`tests/recordFacts.test.ts`)
+- R3: A field with edit is edited by keyboard alone; focus comes back to its button, and a status line offers Undo (`tests/recordFacts.test.ts`)
+- R4: A failed save keeps the editor open with the reason (`tests/recordFacts.test.ts`)
+- R5: An open editor and the notice never carry over to another record (`tests/recordFacts.test.ts`)
+
+Accessibility: A description list; the tone of a value is an icon beside its text, and the notice is a status region; keyboard: Tab reaches each edit button; Enter saves and Escape cancels, and both return focus to the button.
+
+Static twin: `ui-page__facts in static/pages.css`.
+
+Rejected alternatives:
+
+- a generated detail page: pages differ in order, blocks and actions; only the facts repeat
+- a form with every field open: most visits only read, and a form hides which values are empty
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `record` | `ListRecord<R, K>` |  | yes |
+| `row` | `R` |  | yes |
+| `fields` | `readonly NoInfer<K>[] \| undefined` |  |  |
+
+Events: `saved`
+
+Slots: ``fact-${key}``
+
+Keyboard:
+
+- Each fact that can be edited has one button in the tab order; Enter saves, Escape cancels, and focus goes back to the button.
+- After Undo focus stays in the result line (its Dismiss button).
+
+Accessibility:
+
+- The facts are a description list; an empty value is the word "none", not a blank.
+- A tone is an icon beside the text, never colour alone; the result of a save is a polite role=status line, a failed save a role=alert tied to its field.
+
 ## UiSelectionBar, UiAvatar
 
 The header of a list with bulk selection (page checkbox, count, select all matching, bulk actions) and a round avatar of an image or initials.
@@ -6129,11 +6213,11 @@ Accessibility:
 
 ## UiLoadSection, UiListPager
 
-A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.
+A page section that loads on its own (placeholder, previous-data guard, error with retry, content), the useSectionLoad / usePageLoad helpers, and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list.
 
 ### UiLoadSection
 
-One section of a page that loads on its own: a placeholder of about the content's size while the first answer is pending (a labelled spinner joins it after 200 ms, so a fast load never flashes it), an error with a retry button when there is none, else the default slot. After a retry by keyboard the focus follows: to the placeholder, then to the content. Data already on screen stays while it renews: pass `pending` only for a section without data. `error` is a message or an `Error`; the `error` slot (scope `{ message }`) replaces its text and the `hint` slot adds help under it; the `icon` slot puts an icon before the error text. `testid` sets `data-testid` to `<testid>-skeleton` on the placeholder and `<testid>-error` on the error box (it wins over a `data-testid` attribute). The wrapper is `aria-busy` and announces `label` as a polite status. Replace the placeholder with the `skeleton` slot. Attributes (a `data-testid`, a class) go on the placeholder and on the error box, not on the content.
+One section of a page that loads on its own: a placeholder of about the content's size while the first answer is pending (a labelled spinner joins it after 200 ms, so a fast load never flashes it), an error with a retry button when there is none, else the default slot. Pass `load` from `useSectionLoad` to drive all five states (`fresh`, `seed`, `previous`, `pending`, `failed`) automatically: `previous` marks old content `inert` and `aria-busy="true"`, and a failed refresh keeps the current data on screen with one quiet line and Retry. After a retry by keyboard the focus follows: to the placeholder, then to the content. Data already on screen stays while it renews: pass `pending` only for a section without data. `error` is a message or an `Error`; the `error` slot (scope `{ message }`) replaces its text and the `hint` slot adds help under it; the `icon` slot puts an icon before the error text. `testid` sets `data-testid` to `<testid>-skeleton` on the placeholder, `<testid>-error` on the error box, `<testid>-previous` on previous content, and `<testid>-refresh-error` on the quiet failed-refresh line (it wins over a `data-testid` attribute). The wrapper is `aria-busy` and announces `label` as a polite status. Replace the placeholder with the `skeleton` slot. Attributes (a `data-testid`, a class) go on the placeholder, previous, and error boxes, not on the content.
 
 Usage: `<UiLoadSection>` (demo page: [UiLoadSection, UiListPager](examples.md#uiloadsection-uilistpager)).
 
@@ -6149,16 +6233,18 @@ Requirements (each proved by a test):
 - R1: Shows a busy, announced placeholder while pending. (`tests/loadPager.test.ts`)
 - R2: Shows an error with Retry, which wins over pending. (`tests/loadPager.test.ts`)
 - R3: Shows the content when loaded, with 44 px targets and reduced motion handled in the CSS. (`tests/loadPager.test.ts`)
+- R4: When given load from useSectionLoad, marks previous data inert and busy and keeps fresh data with one quiet Retry line on a failed refresh. (`tests/loadState.test.ts`)
 
-Accessibility: aria-busy region with a polite status; an alert with a Retry button on error; keyboard: Tab to Retry; Enter or Space activates it.
+Accessibility: aria-busy region with a polite status; inert busy wrapper for previous data; alert with Retry on error; quiet status line on failed refresh; keyboard: Tab to Retry; Enter or Space activates it.
 
 | Prop | Type | Default | Required |
 | --- | --- | --- | --- |
-| `pending` | `boolean` | `false` | yes |
+| `pending` | `boolean` | `false` |  |
 | `error` | `Error \| string \| null` | `""` |  |
 | `label` | `string` |  | yes |
 | `height` | `number` | `120` |  |
 | `testid` | `string \| undefined` |  |  |
+| `load` | `SectionLoad<unknown> \| undefined` |  |  |
 
 Events: `retry`
 
@@ -6216,6 +6302,7 @@ Keyboard:
 Accessibility:
 
 - A pending section is aria-busy and announces its label as a status; the spinner appears after 200 ms and stops with reduced motion.
+- With load from useSectionLoad, previous data stays inert and aria-busy while new data loads, and a failed refresh keeps current data with one quiet status line and Retry.
 - An error is a role=alert with a 44 px Retry button. The pager is a labelled nav; the page number is a polite live region.
 - In load more mode the count of rows shown is a polite live region. The button stays focusable while loading (aria-disabled); when it goes away with the last rows, focus moves to the count.
 
