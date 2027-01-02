@@ -47,6 +47,7 @@ const page = computed(() => {
   return { path, hash, query: { ...query, ...props.list.url.value } };
 });
 const total = computed(() => props.list?.total.value);
+const viewAll = computed(() => (total.value === undefined ? text.widgetViewList : fmt(text.widgetViewAll, { n: total.value })));
 
 const times = inject(uiRelativeTimeDefaultsKey, {});
 const now = useNow();
@@ -127,9 +128,7 @@ function onRow(event: MouseEvent, href: string): void {
       </UiListState>
     </div>
     <div v-if="page !== undefined || updated !== ''" class="ui-list-widget__foot">
-      <RouterLink v-if="page !== undefined" :to="page" class="ui-list-widget__all">
-        {{ total === undefined ? text.widgetViewList : fmt(text.widgetViewAll, { n: total }) }}<span class="ui-list__sr">, {{ title }}</span>
-      </RouterLink>
+      <RouterLink v-if="page !== undefined" :to="page" class="ui-list-widget__all" :aria-label="`${viewAll}, ${title}`">{{ viewAll }}</RouterLink>
       <span v-if="updated !== ''" class="ui-list-widget__updated">{{ updated }}</span>
     </div>
   </section>
