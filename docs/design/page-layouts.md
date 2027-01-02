@@ -57,6 +57,8 @@ To measure: unused space at 1920 px; a large diagram at 390 px.
 
 More columns, a pane beside the list, several items read quickly, key hints on buttons. **Rule: nothing needed is only there.** An extra column is also on the card or detail page, a pane is also a page or tab, a key also has a button. Test: one task list passes at 390 and 1440 px.
 
+The general form of this rule is in the practices repo, page `web-ux`, section "Layout" (added 2027-01-02, `12851ca`).
+
 - **List:** today's keys stay (`j`/`k`, Enter, `x`, `/`, `?`).
 - **List and detail:** Enter opens and moves focus to the item's heading. Esc closes and returns focus to the row. With the pane open, `j`/`k` moves the row and the pane follows after 150 ms; focus stays in the list.
 - **List and map:** Enter on a row centres its point. Points are not Tab stops; the list is the keyboard way to the same items.
