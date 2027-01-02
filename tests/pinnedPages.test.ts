@@ -6,7 +6,7 @@ import { createMemoryHistory, createRouter, RouterView, type Router } from "vue-
 
 import { defineNav, type PinnedPages, type Pins, type PinsStore, UiAppShell, usePinnedPages, usePins, viewPinLocation } from "../src";
 import PinnedTasksFixture from "./fixtures/PinnedTasksFixture.vue";
-import { axeOptions, cleanup, mountAttached } from "./helpers";
+import { axeOptions, cleanup, mountAttached, vuetify } from "./helpers";
 
 const nav = defineNav([
   {
@@ -60,7 +60,8 @@ async function mount(locations: string[] = [], at = "/tasks") {
       return () => h(UiAppShell, { pinned, embedded: true, path: router.currentRoute.value.path }, { default: () => h(RouterView) });
     },
   });
-  const wrapper = mountAttached(Host, { global: { plugins: [router] } });
+  // Vuetify for the "Manage views" dialog (`MovableDialog` reads its display).
+  const wrapper = mountAttached(Host, { global: { plugins: [router, vuetify()] } });
   await flushPromises();
   return wrapper;
 }
