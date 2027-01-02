@@ -7,7 +7,7 @@ import PageFrame from "./pages/PageFrame.vue";
 /**
  * A detail page: `UiPageHeader`, the record in the default slot and an optional `aside` slot beside it (below on a
  * phone; build both from `UiPageBlock`, facts as a `<dl class="ui-page__facts">`). Besides loading, empty and error it has `gone`: the record does not exist or was deleted ("This {name} was
- * not found."); replace it with the `gone` slot, e.g. a link back to the list. Layout and states only. Slots: `actions`, `meta`, `footer`,
+ * not found."); replace it with the `gone` slot, e.g. a link back to the list. Pass `headingLevel: 2` when shown beside a list so the page keeps one `h1`. Layout and states only. Slots: `actions`, `meta`, `footer`,
  * `link`, `aside`, `loading`, `empty`, `error`, `gone`.
  */
 const props = defineProps<PageHeaderProps & { status: PageDetailStatus; error?: string | undefined; name?: string | undefined }>();

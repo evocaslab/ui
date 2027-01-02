@@ -11,6 +11,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `UiMap` (`@evocaslab/ui/map`): `points`, `selected`, `cell-size`, and `max-markers` props with `select` and
   `select-group` events, grouping points in Web Mercator grid cells so 5,000 points draw at most 400 markers.
 - Demo site: whole-page list-and-map example at `#/full/listmap` with 5,000 points kept in step with the list.
+- `@evocaslab/ui/layouts`: `UiListDetail`, list and detail that share one address per item (two views on a phone, two
+  panes side by side when both fit). Opening pushes the first item and replaces the next so one Back returns to the
+  list; closing emits `back` for list opens or returns to the list after a direct link; Escape closes the pane and
+  restores focus to the opener.
+- `UiPageHeader` and `UiPageDetail`: optional `headingLevel` (`1` or `2`) so a detail pane beside a list renders an
+  `h2` and the page keeps one `h1`.
+- Demo site: whole-page list-and-detail example at `#/full/listdetail`.
 - `ListColumn.fromWidth`: a table column that shows only when the list's own box is at least that wide (cards show it at
   any width).
 - `UiSplit` `single`: no side pane for now; the main pane takes the room and keeps its state.
