@@ -5,7 +5,7 @@ import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent, h, onMounted, ref } from "vue";
 
-import { UiListPager, uiShellConfigKey, UiLoadSection, UserFacingError } from "../src";
+import { UiListPager, uiShellConfigKey, UiLoadSection, UserFacingError, useSectionLoad } from "../src";
 import { axeOptions, cleanup, mountAttached, setProps, vuetify } from "./helpers";
 
 afterEach(cleanup);
@@ -46,6 +46,11 @@ describe("UiLoadSection", () => {
     await w.find("button").trigger("click");
     expect(w.emitted("retry")).toHaveLength(1);
     expect((await axe.run(w.element as HTMLElement, axeOptions)).violations).toEqual([]);
+  });
+
+  it("says something when the failure carries no message", () => {
+    const w = section({ load: useSectionLoad({ data: ref(undefined), isError: ref(true) }, ref("a")) });
+    expect(w.find("[role=alert] p").text()).toBe("The page could not be shown. Try again in a moment.");
   });
 
   it("shows the content when loaded, and keeps 44 px and reduced motion in the CSS", () => {

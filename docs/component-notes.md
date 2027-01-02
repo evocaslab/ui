@@ -77,8 +77,9 @@ Binding rules for agents, part of [AGENTS.md](../AGENTS.md) "Component notes".
   `--ui-shadow-raised`, `--ui-shadow-overlay` and `--ui-scrim`; a raw colour outside a `var()` fallback fails
   `tests/rawColours.test.ts`.
 - Components use `useId` for `aria-controls` ids: keep it inside `setup` (SSR-safe), never a module counter.
-- No Vuetify import yet: components are plain HTML + CSS so they work with or without Vuetify; `vuetify` stays a peer
-  for components that will wrap it.
+- A component is plain HTML + CSS unless it needs Vuetify's overlay or controls: `requires` in the catalog is read from
+  its imports and `<v-…>` tags (`demo/catalogFacts.ts`), and `tests/plainParts.test.ts` mounts the others without
+  Vuetify. A new component needs a job line in `demo/jobs.ts`.
 - `UiListView` shows cards when its own box is under 600 px, and a demo example's box is narrower than the window: a
   browser test that needs the table sets the box or the window wide enough, and widens the table itself when it needs an
   overflow. Before landing a change of layout width, run the full suite on the branch.
