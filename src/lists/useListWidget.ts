@@ -20,9 +20,10 @@ export type { ListWidgetSource } from "./widgetLoads";
 const DEFAULT_TOP = 5;
 const MAX_TOP = 10;
 const MAX_COLUMNS = 3;
+const QUERY_PARTS = ["q", "qIn", "sort", "then", "filters", "exclude"] as const;
 
 /** What narrows and orders a widget's rows; a part left out is "no search", "no filter" and the definition's sort. */
-export type ListWidgetQuery = Partial<Pick<ListQuery, "q" | "qIn" | "sort" | "then" | "filters" | "exclude">>;
+export type ListWidgetQuery = Partial<Pick<ListQuery, (typeof QUERY_PARTS)[number]>>;
 
 export interface UseListWidgetOptions<R> {
   /** The widget's filters, search and sort; a ref or getter when the dashboard changes them. */
@@ -72,9 +73,12 @@ function clampTop(value: number | undefined): number {
   return value === undefined || Number.isNaN(value) ? DEFAULT_TOP : Math.min(MAX_TOP, Math.max(0, Math.floor(value)));
 }
 
-/** The query as the page will read it from the link: what the page would drop or rename, the widget does too. */
+/**
+ * The query as the page will read it from the link: what the page would drop or rename, the widget does too. Only the
+ * widget's parts are taken, since a page's whole `ListQuery` fits the type too and would bring its page number.
+ */
 function pageQuery<R>(definition: ListDefinition<R>, query: ListWidgetQuery): ListQuery {
-  const given = Object.fromEntries(Object.entries(query).filter(([, part]) => part !== undefined));
+  const given = Object.fromEntries(QUERY_PARTS.flatMap((part) => (query[part] === undefined ? [] : [[part, query[part]]])));
   const asked = cleanQuery(definition, { ...emptyQuery(definition), ...given }).query;
   return queryFromUrl(definition, queryToUrl(definition, asked));
 }
@@ -151,14 +155,15 @@ export function useListWidget<R>(definition: ListDefinition<R>, options: UseList
   );
 
   const failed = computed(() => error.value !== null && error.value !== undefined);
-  const filled = computed(() => current.value && (rows.value.length > 0 || (source.total?.value ?? 0) > 0));
+  const counted = computed(() => (source.total?.value ?? 0) > 0);
+  const filled = computed(() => current.value && (rows.value.length > 0 || (top.value === 0 && counted.value)));
   const status = computed<ListStatus>(() => {
     if (filled.value) return "ready";
     if (busy.value) return "loading";
     if (failed.value) return "error";
     if (!current.value) return "loading";
-    // With no room for rows the count says it: 0.
-    return top.value === 0 ? "ready" : "empty";
+    // With no room for rows, or none given, the count says it.
+    return top.value === 0 || counted.value ? "ready" : "empty";
   });
   const stale = computed(() => filled.value && failed.value);
   watch(

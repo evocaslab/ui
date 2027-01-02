@@ -10,19 +10,25 @@ const serverFails = ref(false);
 
 // The app's own fetch. `query` is the widget's filter, sort and number of rows (`size`): with a query library it is the
 // request's key, so two widgets that ask for the same thing share one request.
-function orderSource(query: Ref<ListQuery>, asked: Ref<number>) {
+function orderSource(query: Ref<ListQuery>, asked: Ref<number>, fails: () => boolean) {
   const rows = shallowRef<readonly Order[]>([]);
   const total = ref(0);
   const loading = ref(false);
   const error = ref<unknown>(null);
+  // Whose rows these are: until the answer to a changed query is there, the widget shows its placeholder.
+  const answered = shallowRef<ListQuery>();
+  const isPrevious = computed(() => answered.value !== query.value);
   let timer: ReturnType<typeof setTimeout> | undefined;
   function load(): void {
     clearTimeout(timer);
     loading.value = true;
     timer = setTimeout(() => {
       // A string is a cause the user may read; any other error shows the generic text.
-      error.value = serverFails.value ? "The order service did not answer." : null;
-      if (!serverFails.value) ({ rows: rows.value, total: total.value } = applyListQuery(orders, orderList, query.value));
+      error.value = fails() ? "The order service did not answer." : null;
+      if (error.value === null) {
+        ({ rows: rows.value, total: total.value } = applyListQuery(orders, orderList, query.value));
+        answered.value = query.value;
+      }
       loading.value = false;
     }, 300);
   }
@@ -30,15 +36,15 @@ function orderSource(query: Ref<ListQuery>, asked: Ref<number>) {
   onBeforeUnmount(() => {
     clearTimeout(timer);
   });
-  return { rows, total, loading, error };
+  return { rows, total, loading, error, isPrevious };
 }
 
-function orderWidget(query: () => ListWidgetQuery, top?: number) {
+function orderWidget(query: () => ListWidgetQuery, top?: number, fails = (asked: number) => asked > 0 && serverFails.value) {
   const asked = ref(0);
   return useListWidget(orderList, {
     query,
     top,
-    source: (request) => orderSource(request, asked),
+    source: (request) => orderSource(request, asked, () => fails(asked.value)),
     refresh: () => {
       asked.value += 1;
     },
@@ -59,7 +65,8 @@ const pianos = useListWidget(orderList, {
   },
 });
 const waiting = useListWidget(orderList, { top: 3, source: { rows: ref([]), loading: ref(true) } });
-const broken = useListWidget(orderList, { source: { rows: ref([]), error: ref("The order service did not answer.") } });
+// Fails at first; its Retry works.
+const broken = orderWidget(() => ({}), 5, (asked) => asked === 0);
 
 // One refresh control for the whole dashboard.
 function refreshAll(fails: boolean): void {
