@@ -34,6 +34,6 @@ const list = useClientList(
 </script>
 
 <template>
-  <UiPageList title="Recipes" :heading-level="3" :list="list" compact @row-click="said = `Opened ${$event.title}`" />
+  <UiPageList title="Recipes" :heading-level="2" :list="list" compact @row-click="said = `Opened ${$event.title}`" />
   <p role="status">{{ said }}</p>
 </template>

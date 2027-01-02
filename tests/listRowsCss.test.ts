@@ -37,6 +37,10 @@ describe("lists.css rows layout and visual rules", () => {
   it("defines two border roles and avoids ad-hoc border alphas", () => {
     expect(css).toContain("--ui-list-border:");
     expect(css).toContain("--ui-list-border-strong:");
+    // A part outside a list (a bulk bar, a view menu) has them too: an undefined variable drops the whole border.
+    const roles = blockOf(':where([class^="ui-"], [class*=" ui-"])');
+    expect(roles).toContain("--ui-list-border:");
+    expect(roles).toContain("--ui-list-border-strong:");
     const borderMix = [...css.matchAll(/border(?:-[a-z-]+)?\s*:\s*[^;{}]*color-mix\(/gu)];
     expect(borderMix).toEqual([]);
   });

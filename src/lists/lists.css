@@ -4,7 +4,9 @@
    notices) reads `--ui-list-danger`, then `--ui-danger`, then #b3261e: a Vuetify app sets
    `--ui-list-danger: rgb(var(--v-theme-error))` for its dark theme. */
 @import "../motion.css";
-:where(.ui-list, .ui-toolbar, .ui-datatable, .ui-views, .ui-manage-views, .ui-rowactions) {
+/* On every kit element, not only the list's roots: a part used on its own (a bulk bar, a filters panel, a view menu)
+   would lose its whole border to an undefined variable. An app sets `--ui-border` and `--ui-border-strong`. */
+:where([class^="ui-"], [class*=" ui-"]) {
   --ui-list-border: var(--ui-border, color-mix(in srgb, currentColor 18%, transparent));
   --ui-list-border-strong: var(--ui-border-strong, color-mix(in srgb, currentColor 40%, transparent));
 }
