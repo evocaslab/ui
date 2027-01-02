@@ -22,6 +22,7 @@
 </g>
 <g class="ui-chart-titles" fill="currentColor" font-weight="600"><text x="338" y="312" text-anchor="middle">Day</text><text transform="translate(22 139) rotate(-90)" text-anchor="middle">Builds</text></g>
 <g class="ui-chart-marks" clip-path="url(#time-bars-clip)">
+<rect class="ui-chart-missing" x="345.15" y="12" width="128.7" height="254" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="3 3"><title>no data</title></rect>
 <rect data-series="Builds" x="66.3" y="164.4" width="113.4" height="101.6" style="fill:var(--ui-chart-1, #0072b2)"/>
 <rect data-series="Builds" x="209.3" y="37.4" width="113.4" height="228.6" style="fill:var(--ui-chart-1, #0072b2)"/>
 <rect data-series="Builds" x="495.3" y="88.2" width="113.4" height="177.8" style="fill:var(--ui-chart-1, #0072b2)"/>

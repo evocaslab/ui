@@ -4,8 +4,11 @@
 // same everywhere: `src/chart/fixtures/*` holds the contract another renderer is tested against (the spec's JSON
 // Schema is `chartSpec.schema.json`). Colours are `--ui-chart-N` tokens with a fallback; text and axes use currentColor.
 
-/** What a chart draws. `grouped-bar` and a `bar` with a `series` field both put one bar per series side by side. */
-export type ChartKind = "bar" | "grouped-bar" | "line" | "scatter";
+/**
+ * What a chart draws. `grouped-bar` and a `bar` with a `series` field both put one bar per series side by side;
+ * `stacked-bar` and `stacked-area` put the series on top of each other (values of 0 or more).
+ */
+export type ChartKind = "bar" | "grouped-bar" | "line" | "scatter" | "stacked-bar" | "stacked-area";
 export type ChartAxisType = "category" | "number" | "time";
 
 export interface ChartAxis {
@@ -18,6 +21,8 @@ export interface ChartAxis {
   unit?: string;
   min?: number;
   max?: number;
+  /** A `time` x axis with one value per day: a day without a row is "no data" (a gap and a table cell), not skipped. */
+  every?: "day";
 }
 
 export interface ChartSpec {
@@ -29,6 +34,8 @@ export interface ChartSpec {
   y: ChartAxis;
   /** A row field that groups rows into series (one colour, dash and marker each). */
   series?: string;
+  /** The x value whose figures are not final yet (today): shaded in the plot and said in the point and table texts. */
+  unfinished?: string | number;
   width?: number;
   height?: number;
 }
@@ -52,6 +59,8 @@ export interface ChartOptions {
    * with a strict CSP needs no `style-src-attr 'unsafe-inline'`.
    */
   colours?: "style" | "class";
+  /** The words for a missing value and an unfinished x; default "no data" and "not finished". */
+  words?: { noData?: string; unfinished?: string };
 }
 
 /** A mark the keyboard can focus: its pixel position in the SVG and the text a screen reader or tooltip shows. */
@@ -283,29 +292,59 @@ interface Collected {
   seriesNames: string[];
   categories: string[];
   data: Datum[];
+  /** Every x a row (or `x.every`) names, sorted, also those without a value. */
+  positions: number[];
+  /** `holeKey` of every series and x that is said to have no value: a row with a blank y, or a day `x.every` added. */
+  holes: Set<string>;
+}
+
+function holeKey(series: number, x: number): string {
+  return `${String(series)}|${String(x)}`;
+}
+
+function xValue(raw: string | number, xType: ChartAxisType, categories: string[]): number | null {
+  if (xType !== "category") return toNumber(raw, xType === "time");
+  const label = String(raw);
+  if (!categories.includes(label)) categories.push(label);
+  return categories.indexOf(label);
+}
+
+/** The days between the first and last position (or the axis limits) that no row names. */
+function missingDays(spec: ChartSpec, positions: readonly number[]): number[] {
+  if (spec.x.every !== "day" || spec.x.type !== "time" || positions.length === 0) return [];
+  const have = new Set(positions.map((x) => Math.floor(x / DAY)));
+  const first = Math.floor((spec.x.min ?? Math.min(...positions)) / DAY);
+  const last = Math.floor((spec.x.max ?? Math.max(...positions)) / DAY);
+  const out: number[] = [];
+  // Ten years of days: a wrong limit must not hang the page.
+  for (let day = first; day <= last && day - first < 3660; day += 1) if (!have.has(day)) out.push(day * DAY);
+  return out;
 }
 
 function collect(spec: ChartSpec, rows: readonly ChartRow[], xType: ChartAxisType): Collected {
   const seriesNames: string[] = spec.series === undefined ? [spec.y.label] : [];
   const categories: string[] = [];
   const data: Datum[] = [];
+  const positions = new Set<number>();
+  const holes = new Set<string>();
   rows.forEach((row, index) => {
     const name = spec.series === undefined ? spec.y.label : cell(row[spec.series] ?? null);
     if (!seriesNames.includes(name)) seriesNames.push(name);
     const rawX = row[spec.x.field] ?? null;
+    if (rawX === null) return;
+    const x = xValue(rawX, xType, categories);
+    if (x === null) return;
+    positions.add(x);
+    const series = seriesNames.indexOf(name);
     const y = toNumber(row[spec.y.field] ?? null, false);
-    if (y === null || rawX === null) return;
-    let x: number | null;
-    if (xType === "category") {
-      const label = String(rawX);
-      if (!categories.includes(label)) categories.push(label);
-      x = categories.indexOf(label);
-    } else {
-      x = toNumber(rawX, xType === "time");
-    }
-    if (x !== null) data.push({ row: index, series: seriesNames.indexOf(name), x, y });
+    if (y === null) holes.add(holeKey(series, x));
+    else data.push({ row: index, series, x, y });
   });
-  return { seriesNames, categories, data };
+  for (const x of missingDays(spec, [...positions])) {
+    positions.add(x);
+    seriesNames.forEach((_, series) => holes.add(holeKey(series, x)));
+  }
+  return { seriesNames, categories, data, positions: [...positions].sort((a, b) => a - b), holes };
 }
 
 /** Everything the drawing steps share. */
@@ -314,6 +353,10 @@ interface Model extends Collected {
   xType: ChartAxisType;
   categorical: boolean;
   isBar: boolean;
+  isStack: boolean;
+  /** The positions of a stack where a visible series has no value: the whole stack is left out there. */
+  broken: Set<number>;
+  words: { noData: string; unfinished: string };
   hidden: Set<string>;
   xDomain: [number, number] | undefined;
   xScale: NumericScale | undefined;
@@ -325,21 +368,46 @@ interface Model extends Collected {
 }
 
 /** The smallest step between two x values: the room one bar, or one group, has on a number or time axis. */
-function barStep(data: readonly Datum[], time: boolean): number {
-  const xs = [...new Set(data.map((d) => d.x))].sort((a, b) => a - b);
+function barStep(xs: readonly number[], time: boolean): number {
   const steps = xs.slice(1).map((x, i) => x - (xs[i] ?? x));
   const alone = time ? DAY : 1;
   return steps.length > 0 ? Math.min(...steps) : alone;
 }
 
+function isBarKind(kind: ChartKind): boolean {
+  return kind === "bar" || kind === "grouped-bar" || kind === "stacked-bar";
+}
+
+/** The x value `spec.unfinished` names, in the axis's numbers; undefined when it names none. */
+function unfinishedAt(m: Collected & { spec: ChartSpec; xType: ChartAxisType }): number | undefined {
+  const raw = m.spec.unfinished;
+  if (raw === undefined) return undefined;
+  const x = m.xType === "category" ? m.categories.indexOf(String(raw)) : toNumber(raw, m.xType === "time");
+  return x === null || !m.positions.includes(x) ? undefined : x;
+}
+
+function stackBreaks(c: Collected, hidden: ReadonlySet<string>): Set<number> {
+  const have = new Set(c.data.map((d) => holeKey(d.series, d.x)));
+  const shown = c.seriesNames.flatMap((name, i) => (hidden.has(name) ? [] : [i]));
+  return new Set(c.positions.filter((x) => shown.some((series) => !have.has(holeKey(series, x)))));
+}
+
+/** The values the y axis has to hold: the single values, or the totals of the stacks. */
+function yValues(visible: readonly Datum[], stack: boolean): number[] {
+  if (!stack) return visible.map((d) => d.y);
+  const totals = new Map<number, number>();
+  for (const d of visible) totals.set(d.x, (totals.get(d.x) ?? 0) + d.y);
+  return [...totals.values()];
+}
+
 function xScaleOf(model: Collected, spec: ChartSpec, options: ChartOptions): { domain?: [number, number]; scale?: NumericScale } {
   const xType = spec.x.type ?? (spec.kind === "scatter" ? "number" : "category");
   if (xType === "category" || model.data.length === 0) return {};
-  const xs = model.data.map((d) => d.x);
+  const xs = model.positions;
   const domain: [number, number] = [spec.x.min ?? Math.min(...xs), spec.x.max ?? Math.max(...xs)];
   const zoomed = options.xRange !== undefined;
   // Bars need half a step of room at each end, or the first and the last are cut off.
-  const pad = spec.kind === "bar" || spec.kind === "grouped-bar" ? barStep(model.data, xType === "time") / 2 : 0;
+  const pad = isBarKind(spec.kind) ? barStep(xs, xType === "time") / 2 : 0;
   const [from, to] = options.xRange ?? domain;
   const lo = from <= domain[0] ? from - pad : from;
   const hi = to >= domain[1] ? to + pad : to;
@@ -349,21 +417,25 @@ function xScaleOf(model: Collected, spec: ChartSpec, options: ChartOptions): { d
 
 function buildModel(spec: ChartSpec, rows: readonly ChartRow[], options: ChartOptions): Model {
   const xType: ChartAxisType = spec.x.type ?? (spec.kind === "scatter" ? "number" : "category");
-  const isBar = spec.kind === "bar" || spec.kind === "grouped-bar";
+  const isStack = spec.kind === "stacked-bar" || spec.kind === "stacked-area";
+  const isBar = isBarKind(spec.kind);
   const collected = collect(spec, rows, xType);
   const hidden = new Set(options.hidden ?? []);
   const { domain, scale } = xScaleOf(collected, spec, options);
+  const broken = isStack ? stackBreaks(collected, hidden) : new Set<number>();
   const visible = collected.data.filter(
-    (d) => !hidden.has(collected.seriesNames[d.series] ?? "") && (scale === undefined || (d.x >= scale.lo && d.x <= scale.hi)),
+    (d) => !hidden.has(collected.seriesNames[d.series] ?? "") && !broken.has(d.x) && (scale === undefined || (d.x >= scale.lo && d.x <= scale.hi)),
   );
-  // y domain: bars always reach zero unless the spec says otherwise.
-  const ys = visible.map((d) => d.y);
+  // y domain: bars and stacks always reach zero unless the spec says otherwise.
+  const ys = yValues(visible, isStack);
+  const fromZero = isBar || isStack;
   let yLo = spec.y.min ?? (ys.length > 0 ? Math.min(...ys) : 0);
   let yHi = spec.y.max ?? (ys.length > 0 ? Math.max(...ys) : 1);
-  if (isBar && spec.y.min === undefined) yLo = Math.min(yLo, 0);
-  if (isBar && spec.y.max === undefined) yHi = Math.max(yHi, 0);
+  if (fromZero && spec.y.min === undefined) yLo = Math.min(yLo, 0);
+  if (fromZero && spec.y.max === undefined) yHi = Math.max(yHi, 0);
   const yScale = niceScale(yLo, yHi, { lo: spec.y.min !== undefined, hi: spec.y.max !== undefined });
-  return { ...collected, spec, xType, categorical: xType === "category", isBar, hidden, xDomain: domain, xScale: scale, yScale, visible, classes: options.colours === "class" };
+  const words = { noData: options.words?.noData ?? "no data", unfinished: options.words?.unfinished ?? "not finished" };
+  return { ...collected, spec, xType, categorical: xType === "category", isBar, isStack, broken, words, hidden, xDomain: domain, xScale: scale, yScale, visible, classes: options.colours === "class" };
 }
 
 interface Layout {
@@ -449,7 +521,7 @@ function drawLegend(m: Model, l: Layout): string[] {
     const gx = l.left - 8 + item.x;
     const dash = DASHES[i % 4] ?? "";
     let swatch: string;
-    if (m.isBar) swatch = `<rect x="${r2(gx)}" y="${r2(cy - 5)}" width="14" height="10"${paint("fill", i, m.classes)}/>`;
+    if (m.isBar || m.isStack) swatch = `<rect x="${r2(gx)}" y="${r2(cy - 5)}" width="14" height="10"${paint("fill", i, m.classes)}/>`;
     else if (m.spec.kind === "line") {
       const dashAttr = dash === "" ? "" : ` stroke-dasharray="${dash}"`;
       swatch = `<line x1="${r2(gx)}" x2="${r2(gx + 16)}" y1="${r2(cy)}" y2="${r2(cy)}" stroke-width="2"${paint("stroke", i, m.classes)}${dashAttr}/>`;
@@ -507,31 +579,109 @@ function drawAxes(m: Model, l: Layout): string[] {
 
 function readout(m: Model, l: Layout, d: Datum): string {
   const xText = m.categorical ? (m.categories[d.x] ?? "") : l.xLabel(d.x);
-  const body = `${xText}: ${withUnit(formatNumber(d.y), m.spec.y.unit)}`;
+  const note = d.x === unfinishedAt(m) ? `, ${m.words.unfinished}` : "";
+  const body = `${xText}: ${withUnit(formatNumber(d.y), m.spec.y.unit)}${note}`;
   return m.seriesNames.length > 1 || m.spec.series !== undefined ? `${m.seriesNames[d.series] ?? ""}, ${body}` : body;
+}
+
+/** The width of one x position: a category's band, or the smallest step on a number or time axis. */
+function bandWidth(m: Model, l: Layout): number {
+  const scale = m.xScale;
+  if (scale === undefined) return l.plotW / Math.max(m.categories.length, 1);
+  return (barStep(m.positions, m.xType === "time") / (scale.hi - scale.lo)) * l.plotW;
 }
 
 function drawBars(m: Model, l: Layout): { out: string[]; points: ChartPoint[] } {
   const out: string[] = [];
   const points: ChartPoint[] = [];
   // A category axis has one band per name; a number or time axis places each bar at its value.
-  const scale = m.xScale;
-  const band =
-    scale === undefined ? l.plotW / Math.max(m.categories.length, 1) : (barStep(m.data, m.xType === "time") / (scale.hi - scale.lo)) * l.plotW;
-  const group = band * 0.8;
-  const each = group / m.seriesNames.length;
+  const group = bandWidth(m, l) * 0.8;
+  const each = m.isStack ? group : group / m.seriesNames.length;
   const zero = l.py(Math.min(Math.max(0, m.yScale.lo), m.yScale.hi));
-  for (const d of m.visible) {
+  const tops = new Map<number, number>();
+  for (const d of [...m.visible].sort((a, b) => (m.isStack ? a.series - b.series : 0))) {
     const name = m.seriesNames[d.series] ?? "";
-    const x0 = (scale === undefined ? l.left + d.x * band + (band - group) / 2 : l.px(d.x) - group / 2) + d.series * each;
-    const y1 = l.py(d.y);
-    const barY = Math.min(y1, zero);
+    const x0 = l.px(d.x) - group / 2 + (m.isStack ? 0 : d.series * each);
+    const below = m.isStack ? (tops.get(d.x) ?? 0) : 0;
+    if (m.isStack) tops.set(d.x, below + d.y);
+    const base = m.isStack ? l.py(below) : zero;
+    const y1 = l.py(below + d.y);
+    const barY = Math.min(y1, base);
     out.push(
-      `<rect data-series="${esc(name)}" x="${r2(x0)}" y="${r2(barY)}" width="${r2(Math.max(each - 1, 1))}" height="${r2(Math.abs(zero - y1))}"${paint("fill", d.series, m.classes)}/>`,
+      `<rect data-series="${esc(name)}" x="${r2(x0)}" y="${r2(barY)}" width="${r2(Math.max(each - 1, 1))}" height="${r2(Math.abs(base - y1))}"${paint("fill", d.series, m.classes)}/>`,
     );
     points.push({ series: name, row: d.row, px: x0 + each / 2, py: barY, label: readout(m, l, d) });
   }
   return { out, points };
+}
+
+/** The positions in view, split where a stack is broken: each run is drawn as one area. */
+function stackRuns(m: Model): number[][] {
+  const runs: number[][] = [];
+  let run: number[] = [];
+  for (const x of [...m.positions, undefined]) {
+    if (x !== undefined && !m.broken.has(x)) run.push(x);
+    else if (run.length > 0) {
+      runs.push(run);
+      run = [];
+    }
+  }
+  return runs;
+}
+
+function drawAreas(m: Model, l: Layout): { out: string[]; points: ChartPoint[] } {
+  const out: string[] = [];
+  const points: ChartPoint[] = [];
+  const values = new Map(m.visible.map((d) => [holeKey(d.series, d.x), d]));
+  const tops = new Map<number, number>();
+  const thin = Math.min(bandWidth(m, l) * 0.4, 12);
+  m.seriesNames.forEach((name, i) => {
+    if (m.hidden.has(name)) return;
+    for (const run of stackRuns(m)) {
+      const upper: string[] = [];
+      const lower: string[] = [];
+      for (const x of run) {
+        const d = values.get(holeKey(i, x));
+        if (d === undefined) continue;
+        const below = tops.get(x) ?? 0;
+        tops.set(x, below + d.y);
+        // One position between two gaps has no width: it is drawn as a thin bar.
+        const edges = run.length === 1 ? [l.px(x) - thin / 2, l.px(x) + thin / 2] : [l.px(x)];
+        for (const px of edges) {
+          upper.push(`${r2(px)},${r2(l.py(below + d.y))}`);
+          lower.unshift(`${r2(px)},${r2(l.py(below))}`);
+        }
+        points.push({ series: name, row: d.row, px: l.px(x), py: l.py(below + d.y), label: readout(m, l, d) });
+      }
+      if (upper.length > 0) out.push(`<polygon data-series="${esc(name)}" points="${[...upper, ...lower].join(" ")}"${paint("fill", i, m.classes)}/>`);
+    }
+  });
+  return { out, points };
+}
+
+/** A dashed column over one position, with its word above the plot when it fits. */
+function column(m: Model, l: Layout, { x, kind }: { x: number; kind: "missing" | "unfinished" }): string {
+  const width = Math.max(bandWidth(m, l) * 0.9, 4);
+  const word = kind === "missing" ? m.words.noData : m.words.unfinished;
+  const half = labelWidth(word) / 2;
+  const centre = Math.min(Math.max(l.px(x), half), l.width - half);
+  const fill = kind === "unfinished" ? ' fill="currentColor" fill-opacity="0.08"' : ' fill="none"';
+  const rect = `<rect class="ui-chart-${kind}" x="${r2(l.px(x) - width / 2)}" y="${r2(l.top)}" width="${r2(width)}" height="${r2(l.plotH)}"${fill} stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="3 3"><title>${esc(word)}</title></rect>`;
+  return kind === "unfinished" ? `${rect}<text x="${r2(centre)}" y="${r2(l.top - 2)}" text-anchor="middle" fill="currentColor">${esc(word)}</text>` : rect;
+}
+
+/** Bars and stacks mark their empty positions (a missing bar would read as 0); every kind marks the unfinished one. */
+function drawColumns(m: Model, l: Layout): string[] {
+  const out: string[] = [];
+  const inView = (x: number): boolean => m.xScale === undefined || (x >= m.xScale.lo && x <= m.xScale.hi);
+  if (m.isBar || m.isStack) {
+    const shown = new Set(m.visible.map((d) => d.x));
+    const anyShown = m.seriesNames.some((name) => !m.hidden.has(name));
+    for (const x of m.positions) if (anyShown && !shown.has(x) && inView(x)) out.push(column(m, l, { x, kind: "missing" }));
+  }
+  const today = unfinishedAt(m);
+  if (today !== undefined && inView(today)) out.push(column(m, l, { x: today, kind: "unfinished" }));
+  return out;
 }
 
 function drawPoints(m: Model, l: Layout): { out: string[]; points: ChartPoint[] } {
@@ -542,7 +692,11 @@ function drawPoints(m: Model, l: Layout): { out: string[]; points: ChartPoint[] 
     m.seriesNames.forEach((name, i) => {
       const mine = sorted.filter((d) => d.series === i);
       if (mine.length === 0) return;
-      const path = mine.map((d, k) => `${k === 0 ? "M" : "L"}${r2(l.px(d.x))} ${r2(l.py(d.y))}`).join("");
+      const gapBefore = (d: Datum, k: number): boolean => {
+        const prev = mine[k - 1];
+        return prev === undefined || m.positions.some((x) => x > prev.x && x < d.x && m.holes.has(holeKey(i, x)));
+      };
+      const path = mine.map((d, k) => `${gapBefore(d, k) ? "M" : "L"}${r2(l.px(d.x))} ${r2(l.py(d.y))}`).join("");
       const dash = DASHES[i % 4] ?? "";
       const dashAttr = dash === "" ? "" : ` stroke-dasharray="${dash}"`;
       out.push(`<path data-series="${esc(name)}" d="${path}" fill="none" stroke-width="2" stroke-linejoin="round"${dashAttr}${paint("stroke", i, m.classes)}/>`);
@@ -580,13 +734,35 @@ function drawLabels(m: Model, l: Layout, points: readonly ChartPoint[]): string[
   return texts.length === 0 ? [] : [`<g class="ui-chart-labels" fill="currentColor">`, ...texts, "</g>"];
 }
 
+/** The rows of the table; with `x.every`, the added days too, all in time order. */
+function tableRows(spec: ChartSpec, m: Collected, rows: readonly ChartRow[]): readonly ChartRow[] {
+  const days = missingDays(
+    spec,
+    rows.flatMap((row) => toNumber(row[spec.x.field] ?? null, true) ?? []),
+  );
+  if (days.length === 0) return rows;
+  const added = days.flatMap((day) =>
+    m.seriesNames.map((name): ChartRow => {
+      const row: Record<string, string | null> = { [spec.x.field]: formatTime(day, false), [spec.y.field]: null };
+      if (spec.series !== undefined) row[spec.series] = name;
+      return row;
+    }),
+  );
+  const at = (row: ChartRow): number => toNumber(row[spec.x.field] ?? null, true) ?? 0;
+  return [...rows, ...added].sort((a, b) => at(a) - at(b));
+}
+
 /** Every row, also those of hidden series and outside a zoom, so the text copy is the whole data. */
-function buildTable(spec: ChartSpec, rows: readonly ChartRow[]): string {
+function buildTable(m: Model, rows: readonly ChartRow[]): string {
+  const { spec } = m;
   const head = [spec.series === undefined ? "" : `<th scope="col">${esc(spec.series)}</th>`, `<th scope="col">${esc(axisTitle(spec.x))}</th>`, `<th scope="col">${esc(axisTitle(spec.y))}</th>`].join("");
-  const body = rows
+  const body = tableRows(spec, m, rows)
     .map((row) => {
       const s = spec.series === undefined ? "" : `<td>${esc(cell(row[spec.series] ?? null))}</td>`;
-      return `<tr>${s}<td>${esc(cell(row[spec.x.field] ?? null))}</td><td>${esc(cell(row[spec.y.field] ?? null))}</td></tr>`;
+      const x = cell(row[spec.x.field] ?? null);
+      const note = spec.unfinished !== undefined && x === String(spec.unfinished) ? ` (${m.words.unfinished})` : "";
+      const y = toNumber(row[spec.y.field] ?? null, false) === null ? m.words.noData : cell(row[spec.y.field] ?? null);
+      return `<tr>${s}<td>${esc(x + note)}</td><td>${esc(y)}</td></tr>`;
     })
     .join("\n");
   return `<table class="ui-chart-table">\n<caption>${esc(spec.title)}</caption>\n<thead><tr>${head}</tr></thead>\n<tbody>\n${body}\n</tbody>\n</table>`;
@@ -611,8 +787,10 @@ export function renderChart(spec: ChartSpec, rows: readonly ChartRow[], options:
   const out = svgOpen(spec, l);
   if (!m.categorical) out.push(`<clipPath id="${l.prefix}-clip"><rect x="${r2(l.left)}" y="${r2(l.top)}" width="${r2(l.plotW)}" height="${r2(l.plotH)}"/></clipPath>`);
   out.push(...drawLegend(m, l), ...drawAxes(m, l));
-  const marks = m.isBar ? drawBars(m, l) : drawPoints(m, l);
-  out.push(`<g class="ui-chart-marks"${m.categorical ? "" : ` clip-path="url(#${l.prefix}-clip)"`}>`, ...marks.out);
+  let draw = m.isBar ? drawBars : drawPoints;
+  if (spec.kind === "stacked-area") draw = drawAreas;
+  const marks = draw(m, l);
+  out.push(`<g class="ui-chart-marks"${m.categorical ? "" : ` clip-path="url(#${l.prefix}-clip)"`}>`, ...drawColumns(m, l), ...marks.out);
   const labels = drawLabels(m, l, marks.points);
   out.push(...(labels.length === 0 ? ["</g></svg>"] : ["</g>", ...labels, "</svg>"]));
 
@@ -620,9 +798,10 @@ export function renderChart(spec: ChartSpec, rows: readonly ChartRow[], options:
   if (m.data.length > POINT_BUDGET) {
     warnings.push(`${String(m.data.length)} marks is over the budget of ${String(POINT_BUDGET)}: aggregate the data, or use a canvas chart library (ECharts, uPlot) for a dense chart.`);
   }
+  if (m.isStack && m.data.some((d) => d.y < 0)) warnings.push("A stacked chart needs values of 0 or more: use a line or grouped bars.");
   const result: ChartResult = {
     svg: out.join("\n"),
-    table: buildTable(spec, rows),
+    table: buildTable(m, rows),
     points: marks.points,
     legend: m.seriesNames.map((name, i) => ({ series: name, token: tokenOf(i), colour: seriesColour(i), hidden: m.hidden.has(name) })),
     warnings,
