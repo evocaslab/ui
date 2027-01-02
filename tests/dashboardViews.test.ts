@@ -2,7 +2,7 @@
 import { flushPromises, type VueWrapper } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { computed, defineComponent, h, provide } from "vue";
+import { computed, defineComponent, h, provide, type Component } from "vue";
 
 import {
   applyListQuery,
@@ -65,7 +65,7 @@ const ListPage = defineComponent(() => {
   return () =>
     h("div", [
       h("button", { type: "button", onClick: () => { list.query.filters = { status: ["new"] }; list.views.save("New ones", list.query); list.applyView("New ones"); } }, "prepare"),
-      h(UiSavedViewsMenu, { list }),
+      h(UiSavedViewsMenu as Component, { list }), // reason: h() cannot type a generic component
     ]);
 });
 

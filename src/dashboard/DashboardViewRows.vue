@@ -15,8 +15,13 @@ const list = useListWidget(props.options.definition, {
   source: props.options.source,
   ...(props.options.refresh === undefined ? {} : { refresh: props.options.refresh }),
 });
+// Only what the app gave: the widget's optional props do not take `undefined`.
+const links = computed(() => ({
+  ...(props.options.to === undefined ? {} : { to: props.options.to }),
+  ...(props.options.navigate === undefined ? {} : { navigate: props.options.navigate }),
+}));
 </script>
 
 <template>
-  <UiListWidget :title="title" :list="list" :to="options.to" :navigate="options.navigate" />
+  <UiListWidget :title="title" :list="list" v-bind="links" />
 </template>
