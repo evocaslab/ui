@@ -1,5 +1,5 @@
 // What must not compile in a record definition. `vue-tsc` checks this file with the rest of `tests`: an error that stops
-// being one makes its `@ts-expect-error` unused, which fails the gate. Nothing here runs.
+// being one leaves its comment unused, which fails the gate. Nothing here runs.
 import { defineRecord, serverList, UiRecordFacts, type ListRecord } from "../src";
 
 interface Row {
@@ -41,34 +41,34 @@ export const accepted = () => defineRecord({ ...base, title: "name", fields });
 
 type FactsProps = Parameters<typeof UiRecordFacts<Row, "name" | "state" | "due" | "large">>[0];
 export const facts: FactsProps["fields"] = ["due", "name"];
-// @ts-expect-error: the facts name a field the record does not have
+// @ts-expect-error reason:the facts name a field the record does not have
 export const wrongFacts: FactsProps["fields"] = ["nope"];
 
 export const refused = [
-  // @ts-expect-error: the title is no field
+  // @ts-expect-error reason:the title is no field
   () => defineRecord({ ...base, title: "nope", fields }),
-  // @ts-expect-error: the row has no such key, and the field gives no value
+  // @ts-expect-error reason:the row has no such key, and the field gives no value
   () => defineRecord({ ...base, title: "name", fields: { name: { label: "Name" }, nope: { label: "Nope" } } }),
-  // @ts-expect-error: a misspelt option of a field
+  // @ts-expect-error reason:a misspelt option of a field
   () => defineRecord({ ...base, title: "name", fields: { name: { label: "Name", sortable: true } } }),
-  // @ts-expect-error: an unknown filter key
+  // @ts-expect-error reason:an unknown filter key
   () => defineRecord({ ...base, title: "name", fields, quickFilters: [{ key: "a", label: "A", filters: { nope: ["a"] } }] }),
-  // @ts-expect-error: a field without a filter
+  // @ts-expect-error reason:a field without a filter
   () => defineRecord({ ...base, title: "name", fields, defaultQuery: { filters: { name: ["a"] } } }),
-  // @ts-expect-error: a field without a sort
+  // @ts-expect-error reason:a field without a sort
   () => defineRecord({ ...base, title: "name", fields, defaultSort: { key: "name", direction: "asc" } }),
   // The same beside a function with an untyped parameter: TypeScript then works the fields out in two steps.
-  // @ts-expect-error: a field without a filter, and no other field has one
+  // @ts-expect-error reason:a field without a filter, and no other field has one
   () => defineRecord({ ...base, title: "name", fields: { name: { label: "Name", tone: (row) => (row.name === "" ? "error" : undefined) } }, defaultQuery: { filters: { name: ["a"] } } }),
-  // @ts-expect-error: the row has no such key
+  // @ts-expect-error reason:the row has no such key
   () => defineRecord({ ...base, title: "name", fields: { name: { label: "Name", text: (row) => row.name }, nope: { label: "Nope" } } }),
-  // @ts-expect-error: an unknown field to group by
+  // @ts-expect-error reason:an unknown field to group by
   () => defineRecord({ ...base, title: "name", fields, groupBy: ["nope"] }),
   () =>
     serverList(record, {
-      // @ts-expect-error: the request has no such filter
+      // @ts-expect-error reason:the request has no such filter
       fetch: ({ filters }) => Promise.resolve({ rows: [], total: filters.name?.length ?? 0 }),
     }),
-  // @ts-expect-error: a cursor source answers with `next`, not with a total
+  // @ts-expect-error reason:a cursor source answers with `next`, not with a total
   () => serverList(record, { paging: "cursor", fetch: () => Promise.resolve({ rows: [], total: 0 }) }),
 ];
