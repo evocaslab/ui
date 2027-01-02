@@ -38,6 +38,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   `@layer app-base`. `no-kit-override` reports every rule on a `.ui-*` class that sets more than variables, not only
   `!important`. __Migration__: import `@evocaslab/ui/layers.css` first, run the lint with `--fix` and look at the pages;
   replace rules on `.ui-*` by variables or props, or record the old findings with `--suppress-all`.
+- Look lint: a finding about painting over a part of the library names the allowed way (brand token, the part's
+  variable, prop or slot, library task), and keeping such a rule needs `look-ok` with a reason and that task's id
+  (`B-260101-slug` or `ui#12`). `eslint-disable` comments do nothing in `lookConfig`. __Migration__: add the task id to
+  such excuses, and turn `eslint-disable` comments for the look rules into `look-ok`.
 - `UiSignInFlow`: passkey autofill in the account name field (`autocomplete="username webauthn"` with WebAuthn
   conditional mediation), cancelled cleanly when the user submits a password, clicks the passkey button, or leaves the
   step. The passkey button stays as before, and autofill is offered again after a refused or cancelled attempt. The

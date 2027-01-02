@@ -8,6 +8,10 @@ import { maskCalls, scanCss } from "./scanCss.js";
 
 /** `/* look-ok: why *\/` (or `<!-- look-ok: why -->`) on the line or the line above; without a reason it does not count. */
 const EXCUSE = /look-ok:\s*(?!\*\/|-->)\S/u;
+/** A task of the library (`B-260101-slug` or `ui#12`), which an excuse for painting over a part must also name. */
+const TASK = /\b(?:B-\d{6}-[\w-]+|ui#\d+)/u;
+/** What to do instead of painting over a part. */
+const ALLOWED = "set a brand token or the part's variable, use a prop or slot, or file a library task for what is missing";
 const PX_PER_REM = 16;
 /** Narrowest phone the kit supports (320 px) less a 16 px margin on both sides. */
 const PHONE_PX = 288;
@@ -93,7 +97,7 @@ function cssRule({ description, messages, schema = [], check, namedToo = false, 
             for (const finding of check(declaration, context.options[0] ?? {}, all)) {
               const from = declaration.start + finding.index;
               const to = from + finding.length;
-              if (excused(sourceCode, from)) continue;
+              if (excused(sourceCode, from, finding.task)) continue;
               let fix = null;
               if (finding.fix !== undefined) fix = (fixer) => fixer.replaceTextRange([from, to], finding.fix);
               else if (finding.layer) fix = (fixer) => fixer.replaceTextRange(declaration.rule, inAppBase(sourceCode.text, declaration.rule));
@@ -112,11 +116,20 @@ function cssRule({ description, messages, schema = [], check, namedToo = false, 
   };
 }
 
-function excused(sourceCode, index) {
+/** With `task`, the excuse needs words of its own and a library task. */
+function excuses(line, task) {
+  const excuse = EXCUSE.exec(line);
+  if (excuse === null) return false;
+  if (!task) return true;
+  const why = line.slice(excuse.index + "look-ok:".length).replace(/(?:\*\/|-->).*$/u, "");
+  return TASK.test(why) && /\p{L}/u.test(why.replace(new RegExp(TASK, "gu"), ""));
+}
+
+function excused(sourceCode, index, task = false) {
   const { line } = sourceCode.getLocFromIndex(index);
-  if (EXCUSE.test(sourceCode.lines[line - 1])) return true;
+  if (excuses(sourceCode.lines[line - 1], task)) return true;
   const above = sourceCode.lines[line - 2] ?? "";
-  return /^\s*(?:\/\*|\*|<!--|\/\/)/u.test(above) && EXCUSE.test(above);
+  return /^\s*(?:\/\*|\*|<!--|\/\/)/u.test(above) && excuses(above, task);
 }
 
 // ---- colour ----------------------------------------------------------------------------------------------------------
@@ -354,7 +367,7 @@ function checkAppWide({ value, scoped, selectors, atRules, first, rule }) {
   const layer = rule !== undefined && selectors.length === 1 && parts.every((part) => elementOf(part) !== undefined);
   for (const selector of parts) {
     const finding = { index: 0, length: value.length, data: { selector } };
-    if (isElementRule(selector)) return [{ ...finding, messageId: "element", layer }];
+    if (isElementRule(selector)) return [{ ...finding, messageId: "element", layer, task: true }];
     if (/^\.[a-z]+(?::[\w-]+)*$/u.test(selector)) return [{ ...finding, messageId: "word" }];
     // The text field inside a kit or Vuetify field is a bare `input` too, drawn by the box around it.
     if (/(?:^|[\s,(>])(?:input|textarea)(?![\w-])(?!\.|\[)(?!:not\([^)]*field__input)/u.test(selector)) return [{ ...finding, messageId: "inner" }];
@@ -429,7 +442,7 @@ function checkOverride({ value, selectors, first, siblings, rule }) {
   const selector = listOf(selectors.join(" ")).find((part) => /\.ui-[a-z]/u.test(withoutGuards(part)));
   if (selector === undefined) return [];
   const forced = siblings.some((other) => /!important$/iu.test(other.value));
-  return [{ index: 0, length: value.length, messageId: forced ? "forced" : "override", data: { selector }, remove: rule !== undefined }];
+  return [{ index: 0, length: value.length, messageId: forced ? "forced" : "override", task: true, data: { selector }, remove: rule !== undefined }];
 }
 
 const text = (node) => node.type === "VText" && node.value.trim() !== "";
@@ -586,7 +599,7 @@ const rules = {
   "no-app-wide-style": cssRule({
     description: "an unscoped style names one part, not every button or every `.card`",
     messages: {
-      element: "`{{ selector }}` styles every such element, inside the kit's parts too: put it in `@layer app-base` (import `@evocaslab/ui/layers.css` first), where the kit wins.",
+      element: `\`{{ selector }}\` styles every such element, inside the kit's parts too: put it in \`@layer app-base\` (import \`@evocaslab/ui/layers.css\` first), where the kit wins. To change a part of the kit, ${ALLOWED}.`,
       word: "`{{ selector }}` is a word any component may use and gets this style too: use a scoped block or a name such as `.orders-card`.",
       inner: "This also hits the text field inside a kit or Vuetify field: put the rule in `@layer app-base` or add `:not(.v-field__input, .ui-field__input)`.",
     },
@@ -619,8 +632,8 @@ const rules = {
   "no-kit-override": cssRule({
     description: "a part of the kit is changed in the kit, not forced from outside",
     messages: {
-      override: "`{{ selector }}` restyles a part of the kit and breaks at its next update: set the part's variable or ask the kit for a prop.",
-      forced: "`!important` on `{{ selector }}` breaks at the next update: set the part's variable or ask the kit for a prop.",
+      override: `\`{{ selector }}\` restyles a part of the kit and breaks at its next update: ${ALLOWED}.`,
+      forced: `\`!important\` on \`{{ selector }}\` breaks at the next update: ${ALLOWED}.`,
       remove: "Remove this rule, so the kit's look returns.",
     },
     check: checkOverride,
@@ -661,7 +674,8 @@ export function lookConfig({ vueParser, tokens = "", spacingImported = false, ig
     "ui-look/focus-ring": "error",
     "ui-look/no-kit-override": "error",
   };
-  const shared = { plugins: { "ui-look": plugin }, linterOptions: { reportUnusedDisableDirectives: "off" } };
+  // An `eslint-disable` comment would excuse without a reason: `look-ok` is the only way.
+  const shared = { plugins: { "ui-look": plugin }, linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: "off" } };
   return [
     { ignores: ["**/dist/**", "**/generated/**", ...ignores] },
     { ...shared, files: ["**/*.vue"], languageOptions: { parser: vueParser, parserOptions: { parser: false } }, rules: { ...on, ...dropped, "ui-look/no-own-control": "error", "ui-look/no-autofocus": "error" } },
