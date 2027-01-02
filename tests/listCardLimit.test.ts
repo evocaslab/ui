@@ -55,11 +55,12 @@ describe("card limit", () => {
   });
 
   it("focuses the first new card when the last batch takes the button away", async () => {
-    const { wrapper } = await setup(250);
+    const { wrapper, list } = await setup(250);
     expect(wrapper.get("[data-show-more]").text()).toBe("Show 50 more");
     await wrapper.get("[data-show-more]").trigger("click");
     await flushPromises();
     expect(wrapper.find("[data-show-more]").exists()).toBe(false);
     expect(document.activeElement).toBe(wrapper.findAll(".ui-list__card")[200]?.element);
+    expect(list.focusIndex.value).toBe(200);
   });
 });

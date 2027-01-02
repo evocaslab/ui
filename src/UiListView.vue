@@ -472,8 +472,9 @@ const groupTitle = (group: RowGroup<R>): string => `${group.value === "" ? text.
 // Cards are not virtual, so a long list draws one batch and a button adds the next.
 const CARD_BATCH = 200;
 const cardLimit = ref(CARD_BATCH);
+// `page` is left out: with "Load more" it grows the rows, and the cards already drawn must stay.
 watch(
-  () => JSON.stringify(props.list.query),
+  () => JSON.stringify({ ...props.list.query, page: 0 }),
   () => {
     cardLimit.value = CARD_BATCH;
   },
@@ -493,9 +494,9 @@ const cardGroups = computed(() => {
     .filter((group) => !grouped.value || group.shown.length > 0 || isCollapsed(group.value));
 });
 // A row reached by j/k or picked on the map gets its card drawn.
-watch([() => props.list.focusedId.value, activeId], (wanted) => {
-  if (!asCards.value) return;
-  for (const rowId of wanted) {
+watch([() => props.list.focusedId.value, activeId, asCards], ([focused, active, cards]) => {
+  if (!cards) return;
+  for (const rowId of [focused, active]) {
     const at = openRows.value.findIndex((row) => id(row) === rowId);
     if (at >= cardLimit.value) cardLimit.value = Math.ceil((at + 1) / CARD_BATCH) * CARD_BATCH;
   }
@@ -505,8 +506,11 @@ async function showMore(): Promise<void> {
   const first = cardLimit.value;
   cardLimit.value += CARD_BATCH;
   if (cardsLeft.value > 0) return;
+  const next = openRows.value[first];
   await nextTick();
   rowsPane.value?.querySelectorAll<HTMLElement>(".ui-list__card")[first]?.focus();
+  // The list's own cursor follows, so Enter, `x` and `j` act on this card.
+  props.list.focusIndex.value = props.list.rows.value.findIndex((row) => row === next);
 }
 
 // The notice after a change (inline edit, bulk action): Undo, then focus stays in the notice (its Dismiss button).
