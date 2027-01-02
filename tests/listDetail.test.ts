@@ -170,6 +170,30 @@ describe("UiListDetail", () => {
     expect(document.activeElement).toBe(trigger.element);
   });
 
+  it("moves focus to the heading when the open item is opened again", async () => {
+    const { Host } = makeHost("2");
+    const wrapper = mountAttached(Host);
+    await flushPromises();
+
+    const trigger = wrapper.get<HTMLButtonElement>("[data-open='2']");
+    trigger.element.focus();
+    await trigger.trigger("click");
+    await flushPromises();
+    expect(document.activeElement?.textContent).toBe("Order 2");
+  });
+
+  it("moves focus to the heading when switching items after a direct link", async () => {
+    const { Host } = makeHost("3");
+    const wrapper = mountAttached(Host);
+    await flushPromises();
+
+    const trigger = wrapper.get<HTMLButtonElement>("[data-open='4']");
+    trigger.element.focus();
+    await trigger.trigger("click");
+    await flushPromises();
+    expect(document.activeElement?.textContent).toBe("Order 4");
+  });
+
   it("returns focus to the opener when one pane shows", async () => {
     boxWidth = 390;
     const { Host } = makeHost();

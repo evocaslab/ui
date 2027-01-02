@@ -6,6 +6,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Fixed
+
+- `UiListDetail`: opening the item that is already open (Enter on the row the pane follows) now moves focus to its
+  heading, and so does switching items after a direct link.
+- `UiDiagram`: a picture the app replaces after mounting is taken up again instead of throwing.
+
 ### Added
 
 - `UiShortcutsHelp` also lists the keys of each `UiListView` (under its label) and chart (under its title) on the page;
