@@ -1,4 +1,4 @@
-import type { NavGroup, NavItem } from "../nav/navDefinition";
+import type { NavColor, NavGroup, NavItem } from "../nav/navDefinition";
 import { fmt } from "../lists/listText";
 import type { ShellText } from "./shellText";
 import type { Command } from "./shortcuts";
@@ -19,18 +19,24 @@ export interface BuiltinCommandsOptions {
   reportProblem?: (() => void) | undefined;
 }
 
-function flatten(nav: readonly (NavGroup | NavItem)[]): NavItem[] {
-  const items: NavItem[] = [];
+interface Entry {
+  item: NavItem;
+  /** The colour of the entry's group, as the menu tints its icon. */
+  color: NavColor | undefined;
+}
+
+function flatten(nav: readonly (NavGroup | NavItem)[], color?: NavColor): Entry[] {
+  const entries: Entry[] = [];
   for (const entry of nav) {
     if ("items" in entry && "id" in entry && !("to" in entry)) {
-      items.push(...flatten(entry.items));
+      entries.push(...flatten(entry.items, entry.color));
     } else {
       const item = entry as NavItem;
-      items.push(item);
-      for (const child of item.items ?? []) items.push(child);
+      entries.push({ item, color });
+      for (const child of item.items ?? []) entries.push({ item: child, color });
     }
   }
-  return items;
+  return entries;
 }
 
 /**
@@ -43,8 +49,8 @@ export function builtinCommands(options: BuiltinCommandsOptions): Command[] {
   const commands: Command[] = [];
   const { go } = options;
   if (go !== undefined) {
-    for (const item of flatten(options.nav ?? [])) {
-      commands.push({ id: `go:${item.id}`, label: fmt(text.paletteGoTo, { page: item.label }), group: text.paletteGroupGoTo, keywords: [item.label], run: () => go(item.to, item) });
+    for (const { item, color } of flatten(options.nav ?? [])) {
+      commands.push({ id: `go:${item.id}`, label: fmt(text.paletteGoTo, { page: item.label }), group: text.paletteGroupGoTo, keywords: [item.label], icon: item.icon, color, run: () => go(item.to, item) });
     }
   }
   for (const language of options.languages?.options ?? []) {
