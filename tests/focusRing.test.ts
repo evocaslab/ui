@@ -17,8 +17,8 @@ function styleFiles(dir: string): string[] {
 }
 
 describe("focus.css", () => {
-  it("defines the two tokens with the brand focus colour", () => {
-    expect(css).toContain("--focus-ring: 2px solid var(--color-focus, currentColor);");
+  it("defines the two tokens with the brand focus colour, then the theme's", () => {
+    expect(css).toContain("--focus-ring: 2px solid var(--color-focus, var(--ui-focus, currentColor));");
     expect(css).toContain("--focus-offset: 2px;");
   });
 

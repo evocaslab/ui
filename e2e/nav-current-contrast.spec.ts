@@ -2,7 +2,9 @@
 // (`--ui-primary` fill with `--ui-on-primary` text). jsdom cannot compute colour contrast, so this runs in a real
 // browser and checks axe `color-contrast` on `.ui-nav__link[aria-current="page"]` (including its icon in a coloured
 // group and its badge) for every preset and for custom theme colours.
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { resolve } from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
 
@@ -75,3 +77,91 @@ test("current menu entry passes contrast with custom light and dark theme colour
   await current.hover();
   expect(await contrastViolations(page, CURRENT)).toEqual([]);
 });
+
+const navCss = readFileSync(resolve(process.cwd(), "src/nav/nav.css"), "utf8").replace(/^@import[^;]*;\s*/u, "");
+
+function parseRgb(value: string): [number, number, number] {
+  const match = /rgba?\((\d+),\s*(\d+),\s*(\d+)/u.exec(value);
+  if (match === null) throw new Error(`unexpected colour: ${value}`);
+  return [Number(match[1]), Number(match[2]), Number(match[3])];
+}
+
+function luminance([r, g, b]: [number, number, number]): number {
+  const channel = (value: number): number => {
+    const s = value / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+function contrastRatio(first: string, second: string): number {
+  const a = luminance(parseRgb(first));
+  const b = luminance(parseRgb(second));
+  const [light, dark] = a >= b ? [a, b] : [b, a];
+  return (light + 0.05) / (dark + 0.05);
+}
+
+async function mountCurrentNavLink(page: Page, css: "none" | "focus", theme: "light" | "dark"): Promise<void> {
+  await page.goto(`/vuetify-fields.html?css=${css}&theme=${theme}`);
+  await page.addStyleTag({ content: navCss });
+  await page.evaluate(() => {
+    const host = document.querySelector(".v-main") ?? document.body;
+    const before = document.createElement("button");
+    before.type = "button";
+    before.id = "nav-focus-before";
+    before.textContent = "Before";
+    const nav = document.createElement("nav");
+    nav.className = "ui-nav";
+    nav.innerHTML = '<ul class="ui-nav__list"><li><a class="ui-nav__link" aria-current="page" href="#home"><span class="ui-nav__label">Home</span></a></li></ul>';
+    host.prepend(nav);
+    host.prepend(before);
+  });
+  await page.locator("#nav-focus-before").focus();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(CURRENT)).toBeFocused();
+}
+
+for (const css of ["none", "focus"] as const) {
+  for (const theme of ["light", "dark"] as const) {
+    const setup = css === "none" ? "vuetify.css only" : "vuetify.css + focus.css";
+    test(`focused current menu entry outline has >= 3:1 contrast (${setup}, ${theme})`, async ({ page }) => {
+      await mountCurrentNavLink(page, css, theme);
+      const measured = await page.locator(CURRENT).evaluate((element) => {
+        const style = getComputedStyle(element);
+        let node: HTMLElement | null = element.parentElement;
+        let bg = getComputedStyle(document.body).backgroundColor;
+        while (node !== null) {
+          const color = getComputedStyle(node).backgroundColor;
+          if (color !== "transparent" && color !== "rgba(0, 0, 0, 0)") {
+            bg = color;
+            break;
+          }
+          node = node.parentElement;
+        }
+        return {
+          outlineColor: style.outlineColor,
+          outlineStyle: style.outlineStyle,
+          outlineWidth: Number.parseFloat(style.outlineWidth),
+          outlineOffset: Number.parseFloat(style.outlineOffset),
+          bg,
+        };
+      });
+      expect(measured.outlineStyle).not.toBe("none");
+      expect(measured.outlineWidth).toBeGreaterThanOrEqual(2);
+      expect(measured.outlineOffset).toBeGreaterThan(0);
+      expect(contrastRatio(measured.outlineColor, measured.bg)).toBeGreaterThanOrEqual(3);
+    });
+  }
+
+  const setup = css === "none" ? "vuetify.css only" : "vuetify.css + focus.css";
+  test(`app --color-focus and --focus-ring still apply to current menu entry (${setup})`, async ({ page }) => {
+    await mountCurrentNavLink(page, css, "light");
+    await page.addStyleTag({ content: ":root { --color-focus: rgb(180, 20, 120); }" });
+    await expect(page.locator(CURRENT)).toHaveCSS("outline-color", "rgb(180, 20, 120)");
+
+    await page.addStyleTag({ content: ":root { --focus-ring: 3px dashed rgb(20, 120, 40); }" });
+    await expect(page.locator(CURRENT)).toHaveCSS("outline-style", "dashed");
+    await expect(page.locator(CURRENT)).toHaveCSS("outline-width", "3px");
+    await expect(page.locator(CURRENT)).toHaveCSS("outline-color", "rgb(20, 120, 40)");
+  });
+}
