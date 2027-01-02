@@ -1,5 +1,6 @@
 // A dashboard as data: which widgets an app allows, what a person saved, and how the widgets fill the grid
 // (docs/design/dashboards.md). Pure functions, no DOM.
+import type { DashboardControlsDefinition } from "./period";
 
 /** A preferred width; the row packing may give a widget more, never less. */
 export type WidgetSize = "s" | "m" | "l" | "full";
@@ -19,6 +20,8 @@ export interface DashboardWidget {
 export interface DashboardDefinition {
   id: string;
   widgets: readonly DashboardWidget[];
+  /** Set it to give the dashboard one period and comparison for all widgets. */
+  controls?: DashboardControlsDefinition;
 }
 
 /** What a person arranged: ids and sizes only. */

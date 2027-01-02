@@ -70,7 +70,11 @@ test("a dashboard is saved under a new name, switched, reopened and removed from
   await menu.getByRole("button", { name: "Standard dashboard", exact: true }).click();
   expect(await order(page)).toEqual(DEFAULT);
 
-  // Morning is the default (the first one saved), so a reload opens it.
+  // The address names the open dashboard, so a reload keeps the standard one.
+  await page.reload();
+  await expect.poll(() => order(page)).toEqual(DEFAULT);
+  // Morning is the default (the first one saved), so the plain address opens it.
+  await page.goto("/#/dashboard");
   await page.reload();
   await expect.poll(() => order(page)).toEqual(["orders", "returns", "delivery"]);
   await menu.locator("summary").click();
@@ -78,6 +82,23 @@ test("a dashboard is saved under a new name, switched, reopened and removed from
   await menu.getByRole("button", { name: "Remove dashboard Morning" }).click();
   await menu.getByRole("button", { name: "Remove", exact: true }).click();
   await expect.poll(() => order(page)).toEqual(DEFAULT);
+});
+
+test("one period drives the widgets and stays in the address", async ({ page }) => {
+  await openStyled(page, "/#/dashboard");
+  const own = board(page);
+  const period = own.getByRole("combobox", { name: "Period" });
+  await period.selectOption("last-7d");
+  await own.getByRole("checkbox", { name: "Compare with the previous period" }).check();
+  await expect(page).toHaveURL(/d\.period=last-7d&d\.cmp=prev/u);
+  await expect(own.locator('li[data-widget="orders"]')).toContainText("against");
+
+  await page.reload();
+  await expect(period).toHaveValue("last-7d");
+  await expect(own.locator('li[data-widget="returns"]')).toContainText("against");
+
+  await page.goto("/#/dashboard?d=Gone");
+  await expect(own.getByText("No saved dashboard is named Gone.")).toBeVisible();
 });
 
 for (const scheme of ["light", "dark"] as const) {

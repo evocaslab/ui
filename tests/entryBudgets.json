@@ -25,11 +25,11 @@
   "static/diagram.css": 4500,
   "static/prefs.js": 3072,
   "static/prefs.css": 3600,
-  "chart": 117300,
-  "map": 90600,
-  "layouts": 57200,
+  "chart": 117900,
+  "map": 91200,
+  "layouts": 57700,
   "lint": 40500,
-  "list widget": 270000,
+  "list widget": 270500,
   "pages": 193500,
-  "root": 2182000
+  "root": 2197000
 }
