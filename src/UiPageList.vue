@@ -7,6 +7,9 @@ import type { List } from "./lists/useList";
 import type { PageCrumb, PageDetailStatus, PageHeaderProps } from "./pages/pageHeader";
 import PageFrame from "./pages/PageFrame.vue";
 import type { Confirm } from "./shell/confirm";
+import type { Pins } from "./shell/pins";
+import { fmt, useListText } from "./lists/listText";
+import UiPinToggle from "./UiPinToggle.vue";
 import UiListPaging from "./UiListPaging.vue";
 import UiListToolbar from "./UiListToolbar.vue";
 import UiListView from "./UiListView.vue";
@@ -20,6 +23,8 @@ import UiRefreshButton from "./UiRefreshButton.vue";
  * them. A short list drops the search and filters with `no-toolbar` and the pager with `no-paging` (the refresh button
  * stays); `compact` folds the toolbar's views and layout groups into one "View" menu, and `search-submit` switches the
  * search box to Enter/button submit instead of debounced typing. A replacement slot that renders nothing shows the default again, so switch a part off with these props.
+ * Saved views are on by themselves (this browser, or `useList`'s `viewsStore`). `pins` (from `usePins`) lets the user
+ * pin a view, and with `pin` (the page's stored location, its menu entry id) the heading gets the page's pin button.
  * Replace a part with its slot: `header`, `before-toolbar` (between header and toolbar), `toolbar` ({ list }), `refresh` ({ list }), the default slot ({ list }, all
  * the rows and states), `paging` ({ list }), `after-list` (under the list in every state); or one piece of the rows: `cell`, `cell-<key>`, `card`, `row-actions` ({ row }, replaces
  * the buttons of the definition's `rowActions` in the table), `expand`, `map`, `calendar`, `view-<id>`, `loading`, `empty`, `no-results`, `error`, `forbidden`. `actions`
@@ -42,8 +47,12 @@ const props = defineProps<
     noPaging?: boolean | undefined;
     compact?: boolean | undefined;
     searchSubmit?: boolean | undefined;
+    pins?: Pins | undefined;
+    pin?: string | undefined;
   }
 >();
+const text = useListText();
+const pagePinned = computed(() => props.pin !== undefined && props.pins?.isPinned(props.pin) === true);
 const emit = defineEmits<{ navigate: [crumb: PageCrumb]; retry: []; action: []; add: []; rowClick: [row: R]; open: [row: R] }>();
 defineSlots<
   {
@@ -109,7 +118,18 @@ const frame = computed(() => ({
     <template v-if="$slots.header" #header><slot name="header" /></template>
     <template v-if="$slots['before-toolbar']" #before-toolbar><slot name="before-toolbar" /></template>
     <template v-if="$slots.meta" #meta><slot name="meta" /></template>
-    <template v-if="$slots.actions" #actions><slot name="actions" /></template>
+    <template v-if="$slots.actions || (pins !== undefined && pin !== undefined)" #actions>
+      <slot name="actions" />
+      <UiPinToggle
+        v-if="pins !== undefined && pin !== undefined"
+        :label="fmt(pagePinned ? text.unpinPage : text.pinPage, { n: title })"
+        :pinned="pagePinned"
+        :full="!pins.canPinMore.value"
+        :full-text="pins.max === undefined ? '' : fmt(text.pinsFull, { n: pins.max })"
+        :busy="pins.busy.value"
+        @toggle="pins.toggle(pin)"
+      />
+    </template>
     <template v-if="$slots.footer" #footer><slot name="footer" /></template>
     <template v-if="$slots.link" #link="{ crumb, href }"><slot name="link" :crumb="crumb" :href="href" /></template>
     <template v-if="list === undefined && $slots.loading" #loading><slot name="loading" /></template>
@@ -120,7 +140,7 @@ const frame = computed(() => ({
     <template v-if="list !== undefined || $slots.toolbar" #toolbar>
       <slot v-if="list === undefined" name="toolbar" :list="list" />
       <div v-else class="ui-page__listbar">
-        <slot name="toolbar" :list="list"><UiListToolbar v-if="noToolbar !== true" :list="list" :compact="compact" :search-submit="searchSubmit" /></slot>
+        <slot name="toolbar" :list="list"><UiListToolbar v-if="noToolbar !== true" :list="list" :pins="pins" :compact="compact" :search-submit="searchSubmit" /></slot>
         <slot name="refresh" :list="list">
           <UiRefreshButton
             v-if="list.refresh !== undefined"

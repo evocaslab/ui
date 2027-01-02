@@ -12,7 +12,9 @@ import { browserShellPrefsStore, useShellPrefs, type ShellPrefsStore, type Shell
 import { ariaKeyshortcuts, useShortcuts } from "./shell/shortcuts";
 import { resolveEdges, useBand, type ShellBands } from "./shell/useBand";
 import type { VersionDetail } from "./shell/version";
+import type { PinnedPages } from "./shell/pinnedPages";
 import UiNavFooter from "./UiNavFooter.vue";
+import UiPinnedLinks from "./UiPinnedLinks.vue";
 import UiTabBar, { type TabBarItem } from "./UiTabBar.vue";
 
 /**
@@ -66,6 +68,8 @@ import UiTabBar, { type TabBarItem } from "./UiTabBar.vue";
  * `menuBadge` marks the menu button in the bar for things waiting inside the menu: a number above 0 is a count (capped `99+`),
  * `true` a dot, `0`, `false` or nothing no mark; `menuBadgeLabel` ("3 unread") is added to the button's accessible name, the mark itself is
  * `aria-hidden` (without a label a count is read as the number, a dot is silent).
+ * `pinned` (from `usePinnedPages`) puts the "Pinned pages" group at the top of the menu; it is not drawn while there
+ * are no pins, and not in the icon rail (the palette still offers them).
  * Slots: `brand` (scoped `variant`: `auto`, `mark`, `full`), `title`, `actions`, `status`, `tools`, `user`, `nav`
  * (scoped `collapsed`), `rail` (above the foot, scoped `collapsed`), `notice` (a banner under the bar), default
  * (the page), `footer` (under the page), `tabbar` (a `UiTabBar`, shown fixed to the bottom only below `breakpoint`,
@@ -98,6 +102,7 @@ const props = withDefaults(
     userPlacement?: "bar" | "menu";
     menuBadge?: number | boolean | undefined;
     menuBadgeLabel?: string | undefined;
+    pinned?: PinnedPages | undefined;
   }>(),
   {
     title: undefined,
@@ -125,6 +130,7 @@ const props = withDefaults(
     userPlacement: "bar",
     menuBadge: undefined,
     menuBadgeLabel: undefined,
+    pinned: undefined,
   },
 );
 const emit = defineEmits<{ "update:collapsed": [value: boolean]; "update:menu": [value: MenuMode]; about: []; search: []; navigate: [item: TabBarItem] }>();
@@ -335,6 +341,12 @@ watch(
   },
 );
 
+/** A pin may point at the page already shown (another view of it), which `path` alone would not close the drawer for. */
+function openPin(location: string): void {
+  props.pinned?.links.value.navigate(location);
+  closeDrawer(false);
+}
+
 function focusMain(): void {
   main.value?.focus({ preventScroll: true });
 }
@@ -411,7 +423,10 @@ defineExpose({ focusMain, focusMenu, closeDrawer, setMenu });
             <ShellIcon name="pin" />
           </button>
         </div>
-        <div class="ui-shell__rail-body"><slot name="nav" :collapsed="railCollapsed" /></div>
+        <div class="ui-shell__rail-body">
+          <UiPinnedLinks v-if="pinned !== undefined && !railCollapsed" v-bind="pinned.links.value" group :navigate="openPin" />
+          <slot name="nav" :collapsed="railCollapsed" />
+        </div>
         <div class="ui-shell__rail-foot">
           <slot name="rail" :collapsed="railCollapsed" />
           <slot v-if="userInMenu" name="user" placement="menu" :collapsed="railCollapsed" />

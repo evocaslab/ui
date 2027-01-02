@@ -6,8 +6,24 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- Pinned pages wired in one call: `usePinnedPages({ pins, nav, lists, can })` gives `UiAppShell` its new `pinned` prop
+  (a "Pinned pages" group at the top of the menu, with rename, reorder and unpin; absent without pins) and one "go to"
+  command per pin for `UiCommandPalette`, with the menu entry's icon and group colour. A view pin opens its list on that saved view (URL key `ov`).
+- `UiPageList`: `pins` lets the user pin a saved view, and `pin` (the page's menu entry id) puts a pin button in the
+  page heading.
+- `UiPinnedLinks`: `group` (the menu's vertical list under a heading) and `navigate` (a plain click goes to the router).
+- List text keys `pinPage` and `unpinPage` (en, uk, ru). __Migration__: an app with its own full `ListText` adds them.
+- Guide: [add pins and saved views to your app](docs/guides/pins-and-views.md).
+
 ### Changed
 
+- Removing a saved view (in the views menu or in "Manage views") removes its pin too; Undo brings both back, the pin
+  with its own name and place.
+- The saved views menu has one row per view (the name, then the star, pin and remove buttons at one height), no list
+  bullets, an even gap in the save form and one left edge.
+- `UiPinnedLinks` checks its pins again when it gets a new `isAccessible` function.
 - `UiListView`: a table's row controls (checkboxes, details buttons, row links, edit buttons and actions menus) now
   share one roving Tab stop per table instead of one or two stops per row. Left and Right move between row controls,
   Home and End jump to the first and last of the rows drawn, Tab leaves the table directly for the paging controls, and

@@ -4,6 +4,7 @@ import "./pinnedLinks.css";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from "vue";
 
 import { fmt, useListText } from "./lists/listText";
+import { isPlainClick } from "./pages/pageHeader";
 import type { Pin, Pins } from "./shell/pins";
 
 /** Whether a pin can still open: the page exists and the user may open it (`gone`: no longer exists). */
@@ -14,7 +15,10 @@ export type PinAccess = "ok" | "gone" | "forbidden";
  * move earlier or later, and unpin. `resolve` turns a stored location into the link's `href`, `labelOf` gives the
  * page's own name when the user has not renamed the pin. With `isAccessible`, a `forbidden` pin is hidden (a role can
  * come back) and a `gone` pin is greyed with a notice that offers to remove them; nothing is removed until the user
- * says so. A pin shows once its check is in. Texts come from the list texts (`pinsBar`, `pinMenu`, ...).
+ * says so. A pin shows once its check is in; a new `isAccessible` function asks again. `group` draws them as the
+ * menu's "Pinned pages" group (a vertical list under a heading), which `UiAppShell` does for its `pinned` prop.
+ * `navigate` takes a plain click on a chip (a router push) instead of the browser following `href`. Texts come from
+ * the list texts (`pinsBar`, `pinMenu`, ...).
  */
 // `"auto"` keeps "absent" apart from `false` (Vue turns an absent boolean prop into `false`).
 const props = withDefaults(defineProps<{
@@ -29,7 +33,10 @@ const props = withDefaults(defineProps<{
    * collapses by itself on a viewport under 40rem wide (a phone), so the bar never takes a second row there.
    */
   compact?: boolean | "auto";
-}>(), { compact: "auto" });
+  /** The menu's group: a vertical list under the heading "Pinned pages"; never collapsed. */
+  group?: boolean;
+  navigate?: (location: string) => void;
+}>(), { compact: "auto", group: false });
 const narrow = ref(false);
 let query: MediaQueryList | undefined;
 const onQuery = (event: MediaQueryListEvent): void => {
@@ -42,7 +49,12 @@ onMounted(() => {
   query.addEventListener("change", onQuery);
 });
 onBeforeUnmount(() => query?.removeEventListener("change", onQuery));
-const collapsed = computed(() => props.compact === "auto" ? narrow.value : props.compact);
+const collapsed = computed(() => !props.group && (props.compact === "auto" ? narrow.value : props.compact));
+function follow(event: MouseEvent, location: string): void {
+  if (props.navigate === undefined || !isPlainClick(event)) return;
+  event.preventDefault();
+  props.navigate(location);
+}
 const text = useListText();
 const root = useTemplateRef<HTMLElement>("root");
 const access = shallowRef(new Map<string, PinAccess>());
@@ -53,8 +65,9 @@ function learn(location: string, result: PinAccess): void {
   access.value = new Map(access.value).set(location, result);
 }
 watch(
-  () => props.pins.pins.value,
-  (list) => {
+  [() => props.pins.pins.value, () => props.isAccessible],
+  ([list, check], [, before]) => {
+    if (before !== undefined && check !== before) access.value = new Map();
     for (const { location } of list) {
       if (access.value.has(location)) continue;
       const result = props.isAccessible?.(location) ?? "ok";
@@ -159,7 +172,8 @@ function removeGone(): void {
 </script>
 
 <template>
-  <nav v-if="shown.length > 0" ref="root" class="ui-pins" :aria-label="text.pinsBar">
+  <nav v-if="shown.length > 0" ref="root" class="ui-pins" :class="{ 'ui-pins--group': group }" :aria-label="text.pinsBar">
+    <p v-if="group" class="ui-pins__heading" aria-hidden="true">{{ text.pinsBar }}</p>
     <component :is="collapsed ? 'details' : 'div'" :class="collapsed ? 'ui-list__pop ui-pins__collapse' : 'ui-pins__wrap'" @keydown.esc="collapsed && collapseEscape($event)">
       <summary v-if="collapsed" class="ui-list__btn ui-pins__collapse-btn" :title="text.pinsBar">
         <span class="ui-pins__collapse-name">{{ summaryText }}</span>
@@ -181,6 +195,7 @@ function removeGone(): void {
           class="ui-pins__link"
           :href="resolve(pin.location)"
           :aria-current="current === pin.location ? 'page' : undefined"
+          @click="follow($event, pin.location)"
           >{{ name(pin) }}</a
         >
         <span v-else class="ui-pins__link ui-pins__link--gone"

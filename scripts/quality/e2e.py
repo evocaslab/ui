@@ -88,6 +88,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
             "list-toolbar-zones",
             "list-view-button",
             "pager-gap",
+            "pinned-list",
             "saved-view-auto-refresh",
             "a11y-keys-data",
         ),
@@ -120,6 +121,8 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     (r"^src/(UiAuditLog|auditLog)", ("audit-log-phone",)),
     (r"^src/(signIn/|UiAuthCard|UiSignInFlow|UiTotpSetup|UiTextField|UiPasswordField)", ("sign-in-auto-submit",)),
     (r"^src/(UiPin|pin)", ("pins-phone",)),
+    # Pins wired into the menu, the palette and a list page.
+    (r"^src/(UiPin|pin|shell/pinnedPages|UiAppShell)|^demo/examples/PinnedListExample", ("pinned-list",)),
     (r"^src/UiZoomBox", ("zoom-box",)),
     (r"^src/(UiSplit|UiListDetail|layouts/)", ("full-pages", "full-pages-keys")),
     (r"^src/(UiBrand|shell/shell\.css$)|^demo/examples/BrandExample", ("brand",)),

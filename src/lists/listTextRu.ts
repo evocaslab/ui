@@ -232,6 +232,8 @@ export const LIST_TEXT_RU: ListText = {
   pinsRemoveGone: "Удалить их",
   pinView: "Закрепить вид {n}",
   unpinView: "Открепить вид {n}",
+  pinPage: "Закрепить страницу {n}",
+  unpinPage: "Открепить страницу {n}",
   saveViewAndPin: "Сохранить вид и закрепить",
   pinsFull: "Можно иметь не больше {n} закреплений",
 };

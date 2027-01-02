@@ -93,7 +93,8 @@ function onKey(event: KeyboardEvent, viewName: string): void {
 }
 
 function confirmRemove(viewName: string): void {
-  props.list.views.remove(viewName);
+  // The user confirmed removing the view, so its pin goes with it.
+  if (props.list.views.remove(viewName) !== null) props.pins?.remove(pinOf(viewName));
   pending.value = null;
   const change = props.list.views.defaultChange.value;
   if (change !== null) {

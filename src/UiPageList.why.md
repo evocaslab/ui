@@ -27,6 +27,9 @@ requirements:
   - id: R7
     text: Every part can be replaced by a slot.
     test: tests/pageList.test.ts
+  - id: R8
+    text: With pins, a saved view can be pinned, and with pin the heading has the page's pin button.
+    test: tests/pinnedPages.test.ts
 a11y:
   pattern: Page heading with a status region while loading and an alert on error
   keyboard: Native controls in reading order; Enter or Space presses Try again

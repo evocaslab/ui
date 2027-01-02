@@ -1,11 +1,12 @@
 import { computed, isRef, ref, watch, watchPostEffect, type ComputedRef, type Ref } from "vue";
+import { useRoute } from "vue-router";
 
 import type { ColumnPin, ListDefinition, ListFilter, ListQuery, QuickFilter, RowAction } from "./listDefinition";
 import { loadFilterOptions } from "./filterOptions";
 import { activeFilters, isListUrlKey, isNamedSort, listUrlKey, queryFromUrl, queryToUrl, emptyQuery, type ActiveFilter } from "./listQuery";
 import { listKeyAction, type ListKeyAction } from "./listKeys";
 import { shownFilterKeys, useListPrefs, viewAllowed, type ListPrefs, type ListPrefsStore, type ViewMode } from "./listPrefs";
-import { SHARED_VIEW_KEY, useListViews, type DroppedNotice, type ViewChange } from "./listViews";
+import { OPEN_VIEW_KEY, SHARED_VIEW_KEY, useListViews, type DroppedNotice, type ViewChange } from "./listViews";
 import type { SavedViews, SavedViewsStore } from "./savedViews";
 import { createSelection, hasSelection, type ListSelection } from "./selection";
 import { pageCount } from "./paging";
@@ -583,17 +584,31 @@ function intervalRef(option: number | Ref<number> | undefined): Ref<number> {
   return isRef(option) ? option : ref(option ?? 0);
 }
 
-/** The state of one list page from its definition. Pass the server data in `source`. */
-export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>, options: UseListOptions<R> = {}): List<R> {
+/** The list's query, held in the URL; `follow` is called once the views exist. */
+function urlQuery<R>(definition: ListDefinition<R>) {
+  const route = useRoute();
+  // Set once the views exist: `ov` (the view a pin opened) stays in the URL only while that view is on screen.
+  let showsOpenedView: (name: unknown) => boolean = () => true;
+  const openKey = listUrlKey(definition, OPEN_VIEW_KEY);
   const query = useUrlState<ListQuery>(
     (url) => queryFromUrl(definition, url),
     (state) => queryToUrl(definition, state),
     {
       resetKeys: ["q", "qIn", "filters", "exclude", "sort", "then"],
       // The page's own keys (`view`, `tab`) stay; a shared view's name goes on the first change, as before.
-      owns: (key) => key === listUrlKey(definition, SHARED_VIEW_KEY) || isListUrlKey(definition, key),
+      owns: (key) =>
+        key === listUrlKey(definition, SHARED_VIEW_KEY) || isListUrlKey(definition, key) || (key === openKey && !showsOpenedView(route.query[openKey])),
     },
   );
+  const follow = (shows: (name: unknown) => boolean): void => {
+    showsOpenedView = shows;
+  };
+  return { query, follow };
+}
+
+/** The state of one list page from its definition. Pass the server data in `source`. */
+export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>, options: UseListOptions<R> = {}): List<R> {
+  const { query, follow } = urlQuery(definition);
   const selection = createSelection();
   const autoRefresh = intervalRef(options.autoRefresh);
   const keys = keysApi({ definition, rows: source.rows, selection, options });
@@ -605,6 +620,7 @@ export function useList<R>(definition: ListDefinition<R>, source: ListSource<R>,
   const active = activeChips(definition, query as ListQuery, layout.filterApplies);
   const status = computed<ListStatus>(() => statusOf(source, active.value));
   const listViews = useListViews(definition, { query: query as ListQuery, prefs, autoRefresh }, options.viewsStore);
+  follow(listViews.showsOpenedView);
   const { pinOf, visibleColumns } = columnsApi(definition, prefs);
   const paging = pagingApi(definition, source, { query: query as ListQuery, prefs });
   return {

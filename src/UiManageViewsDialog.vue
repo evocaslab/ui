@@ -102,9 +102,26 @@ function duplicate(name: string): void {
   focusRow(copy, "[data-rename]");
 }
 
+/** Pin again with the user's own label, then step it back to the place it had (`toggle` adds at the end). */
+function restorePin(pin: string, label: string | undefined, at: number): void {
+  const pins = props.pins;
+  if (pins === undefined || pins.isPinned(pin) || !pins.toggle(pin, label)) return;
+  for (let place = pins.pins.value.length - 1; place > at; place -= 1) pins.move(pin, "earlier");
+}
+
 function remove(name: string): void {
-  const restore = props.list.views.remove(name);
-  if (restore === null) return;
+  const restoreView = props.list.views.remove(name);
+  if (restoreView === null) return;
+  // The view's pin goes with it and comes back with Undo.
+  const pin = viewPinLocation(props.list.definition.id, name);
+  const at = props.pins?.pins.value.findIndex((other) => other.location === pin) ?? -1;
+  const label = props.pins?.pins.value[at]?.label;
+  props.pins?.remove(pin);
+  const restore = (): boolean => {
+    const restored = restoreView();
+    if (restored && at >= 0) restorePin(pin, label, at);
+    return restored;
+  };
   const parts = [fmt(text.viewRemoved, { n: name })];
   const change = props.list.views.defaultChange.value;
   if (change !== null) {
