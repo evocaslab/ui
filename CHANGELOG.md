@@ -6,6 +6,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `brand/generated/DESIGN.md` in the package: the brand's colour and type tokens, voice and do's and don'ts for coding
+  agents, generated from `brand/brand.yaml`; `DESIGN.md` links to it.
+
 ### Fixed
 
 - `UiNav`: the focus ring on the current menu entry (`aria-current="page"`) no longer falls back to `currentColor`

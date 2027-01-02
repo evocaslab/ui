@@ -23,6 +23,9 @@ needs:
   - {kind: tool, name: gh, contexts: [develop, release], level: required,
      why: "pull requests, issues and the tag release", check: command,
      fix: "install GitHub CLI, then: gh auth login && gh auth setup-git"}
+  - {kind: tool, name: curl, contexts: [develop, test, release], level: required,
+     why: "the brand-current hook downloads the pinned brandforge release once (scripts/quality/brandforge.sh)",
+     check: command, fix: install curl}
   - {kind: data, name: chromium, fetched_by: "pnpm exec playwright install chromium", path: ~/.cache/ms-playwright,
      contexts: [develop, test], part: phone-width, level: required,
      why: "the Playwright checks (q-check smoke, q-e2e-full, e2e/) run the built demo in Chromium", check: file}

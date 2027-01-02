@@ -80,6 +80,16 @@ q-type-hatches:
 q-architecture:
     uv run --script scripts/docs/check_architecture.py
 
+# Check that brand/generated/ is what brand.yaml gives, with the pinned brandforge (also a prek hook in the gate)
+[group('quality')]
+q-brand:
+    scripts/quality/brandforge.sh check
+
+# Rewrite brand/generated/ from brand.yaml with the pinned brandforge
+[group('quality')]
+q-brand-build:
+    scripts/quality/brandforge.sh build
+
 # Check that every released CHANGELOG.md section equals the same section at its tag (also a prek hook in the gate)
 [group('quality')]
 q-changelog-tags:
