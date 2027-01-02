@@ -24,8 +24,18 @@ const newRouter = async (): Promise<Router> => {
   return router;
 };
 
-// The props of the first rendering of each plain component in the demo examples (those run with Vuetify).
-const given = new Map<string, Record<string, unknown>>();
+// The props of the first rendering of each plain component in the demo examples (those run with Vuetify). A part no
+// example renders at once and that calls its props as soon as it appears gets them here.
+const given = new Map<string, Record<string, unknown>>([
+  [
+    "UiTotpEnrol",
+    {
+      start: () => Promise.resolve({ qrSvg: "<svg></svg>", secret: "ABCD" }),
+      confirm: () => Promise.resolve(),
+      errorText: String,
+    },
+  ],
+]);
 
 beforeAll(async () => {
   for (const file of pages.flatMap((page) => page.examples)) {
