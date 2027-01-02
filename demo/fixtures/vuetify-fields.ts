@@ -7,7 +7,9 @@ import { VApp, VAutocomplete, VCombobox, VContainer, VMain, VSelect, VTextarea, 
 import "vuetify/styles";
 
 const params = new URLSearchParams(location.search);
-await (params.get("css") === "base" ? import("../../src/base.css") : import("../../src/focus.css"));
+const css = params.get("css");
+if (css === "base") await import("../../src/base.css");
+else if (css !== "none") await import("../../src/focus.css");
 await import("../../src/vuetify.css");
 
 // Typed as plain components: h() has no overload for the union of five Vuetify field types.

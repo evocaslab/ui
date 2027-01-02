@@ -39,7 +39,7 @@
 .ui-nav__link:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); }
 .ui-nav__link[aria-current="page"] { background: var(--ui-primary, CanvasText); color: var(--ui-on-primary, Canvas); font-weight: 600; }
 .ui-nav__link[aria-current="page"]:hover { background: var(--ui-primary, CanvasText); }
-.ui-nav__link[aria-current="page"]:focus-visible { outline-offset: var(--focus-offset, 2px); }
+.ui-nav__link[aria-current="page"]:focus-visible { outline: var(--focus-ring, 2px solid var(--color-focus, var(--ui-focus, var(--ui-primary, CanvasText)))); outline-offset: var(--focus-offset, 2px); }
 .ui-nav__link[aria-current="page"] .ui-nav__badge > [aria-hidden] { color: var(--ui-primary, CanvasText); }
 /* Forced colours (Windows contrast themes) drop the tint: the current link takes the system selection colours, and its
    focus ring moves outside so it never sits on the same colour. */
