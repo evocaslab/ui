@@ -3,6 +3,7 @@ import { onMounted, ref, shallowRef } from "vue";
 
 import "./shell/shell.css";
 import "./signIn/signIn.css";
+import { vSaid } from "./shell/announce";
 import { useShellText } from "./shell/shellText";
 import type { TotpStart } from "./signIn/types";
 import { useAsyncAction } from "./signIn/useAsyncAction";
@@ -50,7 +51,7 @@ onMounted(begin);
     <UiTotpSetup v-if="secret" code-id="totp-code" v-model:code="code" :qr-svg="secret.qrSvg" :secret="secret.secret" :busy="busy" :error="error" @submit="submit" />
     <template v-else>
       <p v-if="error" class="ui-signin__error" role="alert">{{ error }}</p>
-      <p v-if="busy" role="status">{{ text.busy }}</p>
+      <p v-if="busy" v-said role="status" aria-live="off">{{ text.busy }}</p>
       <button v-else type="button" class="ui-btn" data-testid="totp-retry" @click="begin">{{ text.retry }}</button>
     </template>
   </div>

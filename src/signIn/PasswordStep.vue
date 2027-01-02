@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="S">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 
+import { vSaid } from "../shell/announce";
 import { passkeyProblem, type PasskeyEnvironment } from "../credentials/credentials";
 import { conditionalPasskeyAvailable, getPasskey, type PasskeyCredentialJSON } from "../credentials/webauthn";
 import { useUiIcons, vuetifyIcon } from "../icons";
@@ -115,7 +116,7 @@ function passkey(): void {
 
 <template>
   <UiAuthCard :title="text.signInTitle" :submit-label="text.signInSubmit" :busy="busy" :valid="valid" :error="error" @submit="submit">
-    <v-alert v-if="notice" type="info" :icon="vuetifyIcon(resolve('info'))" variant="tonal" class="mb-4" role="status" data-testid="sign-in-notice">{{ notice }}</v-alert>
+    <v-alert v-if="notice" type="info" :icon="vuetifyIcon(resolve('info'))" variant="tonal" class="mb-4" v-said role="status" aria-live="off" data-testid="sign-in-notice">{{ notice }}</v-alert>
     <UiTextField
       v-for="field in fields"
       :key="field.name"

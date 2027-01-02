@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 
 import "../credentials/credentials.css";
+import { vSaid } from "../shell/announce";
 import { passkeyProblem, passkeyProblemText, type PasskeyEnvironment, type SignInFactor } from "../credentials/credentials";
 import { getPasskey } from "../credentials/webauthn";
 import { useShellText } from "../shell/shellText";
@@ -64,8 +65,8 @@ function submit(): void {
     <UiTextField v-if="method === 'totp'" id="sign-in-otp" key="totp" v-model="code" kind="code" name="otp" maxlength="6" :label="text.secondCode" />
     <UiTextField v-else-if="method === 'recovery'" id="sign-in-recovery-code" key="recovery" v-model="code" name="recovery-code" autocomplete="off" autocapitalize="none" spellcheck="false" :label="text.secondRecoveryCode" />
     <template v-else-if="method === 'passkey'">
-      <p v-if="problem !== null" class="ui-passkey__reason" role="status" data-testid="passkey-unsupported">{{ reason }}</p>
-      <p v-else-if="busy || cancelled" class="ui-passkey__reason" role="status" :data-testid="busy ? 'passkey-waiting' : 'passkey-cancelled'">{{ busy ? text.credWaiting : text.credCancelled }}</p>
+      <p v-if="problem !== null" class="ui-passkey__reason" v-said role="status" aria-live="off" data-testid="passkey-unsupported">{{ reason }}</p>
+      <p v-else-if="busy || cancelled" class="ui-passkey__reason" v-said role="status" aria-live="off" :data-testid="busy ? 'passkey-waiting' : 'passkey-cancelled'">{{ busy ? text.credWaiting : text.credCancelled }}</p>
       <p v-else class="ui-creds__note">{{ text.credStepPasskeyHint }}</p>
     </template>
     <UiSignInMethodSwitch v-model="method" class="ui-signin__more" :methods="offered" :disabled="busy" />

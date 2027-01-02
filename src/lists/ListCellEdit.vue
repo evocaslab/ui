@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="R">
 import { nextTick, onBeforeUnmount, ref, useId, useTemplateRef } from "vue";
 
+import { vSaid } from "../shell/announce";
 import { columnLabel, type ListColumn } from "./listDefinition";
 import { editError, editValue } from "./listChanges";
 import { fmt, useListText } from "./listText";
@@ -137,7 +138,7 @@ onBeforeUnmount(() => {
       />
       <button type="button" class="ui-list__btn" data-cell-save :disabled="busy" @click="save">{{ text.save }}</button>
       <button type="button" class="ui-list__btn" data-cell-cancel :disabled="busy" @click="close">{{ text.cancel }}</button>
-      <span v-if="busy" class="ui-list__sr" role="status">{{ text.working }}</span>
+      <span v-if="busy" class="ui-list__sr" v-said role="status" aria-live="off">{{ text.working }}</span>
       <span v-if="error !== ''" :id="errorId" class="ui-list__editerror" role="alert" data-cell-error>{{ error }}</span>
     </span>
   </div>

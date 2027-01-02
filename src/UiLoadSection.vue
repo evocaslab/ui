@@ -3,10 +3,12 @@ export default { inheritAttrs: false };
 </script>
 
 <script setup lang="ts">
-import { computed, useTemplateRef } from "vue";
+import { computed, useTemplateRef, watch } from "vue";
 
 import "./shell/shell.css";
 import { fmt } from "./lists/listText";
+import { logTechnical, userCause } from "./lists/userError";
+import { vSaid } from "./shell/announce";
 import { useFocusAfterSwap } from "./shell/keepFocus";
 import type { SectionLoad } from "./shell/loadState";
 import { useShellText } from "./shell/shellText";
@@ -18,7 +20,8 @@ import { useShellText } from "./shell/shellText";
  * `previous`, `pending`, `failed`) automatically: `previous` marks old content `inert` and `aria-busy="true"`, and a
  * failed refresh keeps the current data on screen with one quiet line and Retry. After a retry by keyboard the focus
  * follows: to the placeholder, then to the content. Data already on screen stays while it renews: pass `pending` only
- * for a section without data. `error` is a message or an `Error`; the `error` slot (scope `{ message }`) replaces its
+ * for a section without data. `error` is a message, or an `Error`: its text is shown when it is a `UserFacingError`, any
+ * other one shows the kit's general words (`errorText`) and goes to the console. The `error` slot (scope `{ message }`) replaces its
  * text and the `hint` slot adds help under it; the `icon` slot puts an icon before the error text. `testid` sets
  * `data-testid` to `<testid>-skeleton` on the placeholder, `<testid>-error` on the error box, `<testid>-previous` on
  * previous content, and `<testid>-refresh-error` on the quiet failed-refresh line (it wins over a `data-testid`
@@ -45,10 +48,10 @@ const rawError = computed(() => {
   return props.load?.error.value;
 });
 const message = computed(() => {
-  if (rawError.value instanceof Error) return rawError.value.message;
-  if (typeof rawError.value === "string") return rawError.value;
-  return "";
+  if (rawError.value === undefined || rawError.value === null || rawError.value === "") return "";
+  return userCause(rawError.value) || text.errorText;
 });
+watch(rawError, (error) => { logTechnical(error, `UiLoadSection "${props.label}"`); }, { immediate: true });
 const isPrevious = computed(() => props.load?.state.value === "previous");
 const refreshFailed = computed(() => props.load?.refreshFailed.value === true);
 const isPending = computed(() => (props.load !== undefined ? props.load.state.value === "pending" : props.pending));
@@ -66,7 +69,7 @@ useFocusAfterSwap(
 
 <template>
   <div v-if="isPending && !failed" ref="box" v-bind="$attrs" :data-testid="testid === undefined ? $attrs['data-testid'] : `${testid}-skeleton`" class="ui-load" aria-busy="true" :style="{ minHeight: `${height}px` }">
-    <span class="ui-load__sr" role="status">{{ fmt(text.loadingLabel, { label }) }}</span>
+    <span v-said class="ui-load__sr" role="status" aria-live="off">{{ fmt(text.loadingLabel, { label }) }}</span>
     <div class="ui-load__hint" aria-hidden="true"><span class="ui-load__spin" /><span>{{ label }}</span></div>
     <slot name="skeleton"><div class="ui-load__block" :style="{ height: `${height}px` }" /></slot>
   </div>
@@ -75,13 +78,13 @@ useFocusAfterSwap(
     <button type="button" class="ui-load__retry" @click="emit('retry')">{{ text.retry }}</button>
   </div>
   <div v-else-if="isPrevious" ref="box" v-bind="$attrs" :data-testid="testid === undefined ? $attrs['data-testid'] : `${testid}-previous`" class="ui-load ui-load__previous" aria-busy="true" inert data-load-state="previous">
-    <span class="ui-load__sr" role="status">{{ fmt(text.loadingLabel, { label }) }}</span>
+    <span v-said class="ui-load__sr" role="status" aria-live="off">{{ fmt(text.loadingLabel, { label }) }}</span>
     <div class="ui-load__hint" aria-hidden="true"><span class="ui-load__spin" /><span>{{ label }}</span></div>
     <slot />
   </div>
   <div v-else-if="refreshFailed" class="ui-load__ready" data-load-state="fresh">
     <slot />
-    <div :data-testid="testid === undefined ? undefined : `${testid}-refresh-error`" class="ui-load__refresh-error" role="status">
+    <div :data-testid="testid === undefined ? undefined : `${testid}-refresh-error`" v-said class="ui-load__refresh-error" role="status" aria-live="off">
       <slot name="error" :message="refreshMessage"><span>{{ refreshMessage }}</span></slot>
       <button type="button" class="ui-load__retry" @click="emit('retry')">{{ text.retry }}</button>
     </div>

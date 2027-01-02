@@ -2,6 +2,7 @@
 import "./lists/lists.css";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 
+import { vSaid } from "./shell/announce";
 import type { List } from "./lists/useList";
 import type { ViewShareTarget } from "./lists/savedViews";
 import type { Pins } from "./shell/pins";
@@ -258,13 +259,13 @@ function closeMenu(event: KeyboardEvent): void {
 
     <div class="ui-toolbar__extra"><UiListExport :list="list" /></div>
 
-    <p v-if="list.activeView.value !== null && list.modified.value" class="ui-list__dropped" role="status" data-modified>
+    <p v-if="list.activeView.value !== null && list.modified.value" class="ui-list__dropped" v-said role="status" aria-live="off" data-modified>
       <span data-modified-changes :title="changeText">{{ text.viewModified }}: {{ list.activeView.value }} ({{ changeText }})</span>
       <button v-if="!list.views.readOnly(list.activeView.value)" type="button" class="ui-list__btn" data-modified-update @click="list.updateActiveView()">{{ text.updateView }}</button>
       <button type="button" class="ui-list__btn" data-modified-revert @click="list.revertActiveView()">{{ text.revertView }}</button>
     </p>
 
-    <p v-if="list.dropped.value" class="ui-list__dropped" role="status" data-dropped>
+    <p v-if="list.dropped.value" class="ui-list__dropped" v-said role="status" aria-live="off" data-dropped>
       {{ fmt(text.droppedFilters, { n: list.dropped.value.view, count: String(list.dropped.value.count) }) }}
       <button v-if="!list.views.readOnly(list.dropped.value.view)" type="button" class="ui-list__btn" data-dropped-update @click="list.updateDroppedView()">{{ text.updateView }}</button>
       <button type="button" class="ui-list__btn" data-dropped-dismiss @click="list.dismissDropped()">{{ text.dismiss }}</button>

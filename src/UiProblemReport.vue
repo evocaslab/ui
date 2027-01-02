@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, watch } from "vue";
 
+import { vSaid } from "./shell/announce";
 import DialogTitle from "./DialogTitle.vue";
 import MovableDialog from "./MovableDialog.vue";
 import "./dialogActions.css";
@@ -126,7 +127,7 @@ async function send(): Promise<void> {
       <DialogTitle icon="report" icon-color="primary">{{ title ?? text.problemTitle }}</DialogTitle>
       <form :aria-busy="busy" novalidate @submit.prevent="send">
         <v-card-text>
-          <div v-if="done" class="ui-problem__done" role="status" data-testid="problem-sent">
+          <div v-if="done" class="ui-problem__done" v-said role="status" aria-live="off" data-testid="problem-sent">
             <p>{{ text.problemSent }}</p>
             <p v-if="sent?.id !== undefined">
               {{ fmt(text.problemReference, { n: sent.id }) }}

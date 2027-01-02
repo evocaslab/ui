@@ -6,6 +6,7 @@ import SavedEntriesMenu from "./lists/SavedEntriesMenu.vue";
 import type { MenuEntry, MenuText } from "./lists/savedEntriesMenu";
 import type { SavedView, ViewShareTarget } from "./lists/savedViews";
 import type { List } from "./lists/useList";
+import { logTechnical, userCause } from "./lists/userError";
 import type { Pins } from "./shell/pins";
 import { useToasts } from "./shell/toasts";
 import { viewPinLocation } from "./shell/viewPins";
@@ -91,7 +92,8 @@ function save(typed: string): string | null {
     if (pinsNew.value && props.pins?.isPinned(pinOf(saved)) === false) props.pins.toggle(pinOf(saved));
     return null;
   } catch (error) {
-    return error instanceof Error ? error.message : String(error);
+    logTechnical(error, "UiSavedViewsMenu");
+    return userCause(error) || text.changeFailed;
   }
 }
 

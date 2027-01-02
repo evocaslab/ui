@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId } from "vue";
 
 import "./theme.css";
+import { vSaid } from "../shell/announce";
 import LocaleFlag from "../locale/LocaleFlag.vue";
 import { ICON_CHECK, ICON_CHEVRON_DOWN } from "./icons";
 
@@ -231,7 +232,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointer));
           <svg class="ui-choice__check" :class="{ 'ui-choice__check--off': option.value !== model }" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path :d="ICON_CHECK" /></svg>
         </button>
       </div>
-      <p v-if="searchable && shown.length === 0" class="ui-choice__empty" role="status">{{ noMatchText ?? "No match" }}</p>
+      <p v-if="searchable && shown.length === 0" class="ui-choice__empty" v-said role="status" aria-live="off">{{ noMatchText ?? "No match" }}</p>
     </div>
   </div>
   <fieldset v-else class="ui-choice ui-choice--segmented" :class="{ 'ui-choice--flags': flags }" :data-testid="testId">

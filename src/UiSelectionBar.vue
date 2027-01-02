@@ -2,6 +2,7 @@
 import { computed, useTemplateRef } from "vue";
 
 import "./shell/shell.css";
+import { vSaid } from "./shell/announce";
 import { fmt } from "./lists/listText";
 import { useFocusAfterChange } from "./shell/keepFocus";
 import { useShellText } from "./shell/shellText";
@@ -63,6 +64,6 @@ function toggle(): void {
     <button v-if="offerAll" type="button" class="ui-selbar__btn" @click="emit('selectMatching')">{{ fmt(text.selectionSelectMatching, { n: total }) }}</button>
     <button v-if="count > 0" type="button" class="ui-selbar__btn" @click="emit('clear')">{{ text.selectionClear }}</button>
     <span v-if="count > 0" class="ui-selbar__actions"><slot /></span>
-    <p v-if="matching && stale === true" class="ui-selbar__stale" role="status">{{ text.selectionStale }}</p>
+    <p v-if="matching && stale === true" class="ui-selbar__stale" v-said role="status" aria-live="off">{{ text.selectionStale }}</p>
   </div>
 </template>
