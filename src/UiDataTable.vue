@@ -1,8 +1,9 @@
 <script setup lang="ts" generic="T">
-import { computed, ref, watchEffect } from "vue";
+import { computed, ref, useTemplateRef, watchEffect } from "vue";
 
 import "./lists/lists.css";
 import { fmt, useListText } from "./lists/listText";
+import { useRovingRowControls } from "./lists/useRovingGroup";
 
 /**
  * A generic data table: a real `<table>` with `columns`, `rows` and a stable `rowKey`. `#cell-<key>` replaces a cell,
@@ -39,6 +40,9 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ rowClick: [row: T]; sort: [key: string]; "update:selected": [keys: string[]] }>();
 const text = useListText();
+const root = useTemplateRef<HTMLElement>("root");
+// A relative time in every row shares one roving Tab stop instead of stopping on every row.
+useRovingRowControls(root, { rowSelector: "table tbody tr", containerSelector: ".ui-datatable", itemSelector: "time.ui-time" });
 
 function cell(column: DataTableColumn<T>, row: T): string {
   if (column.value !== undefined) return column.value(row);
@@ -88,7 +92,7 @@ function open(event: Event, row: T): void {
 </script>
 
 <template>
-  <div class="ui-datatable">
+  <div ref="root" class="ui-datatable">
     <table>
       <caption v-if="caption" class="ui-datatable__caption">{{ caption }}</caption>
       <thead>

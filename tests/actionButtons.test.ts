@@ -179,6 +179,29 @@ describe("UiDragHandle", () => {
     await button.trigger("keydown", { key: "ArrowDown" });
     expect(document.activeElement).toBe(button.element);
   });
+
+  it("opens tap move buttons on click, emits move on tap, and Escape returns focus", async () => {
+    const wrapper = mountAttached(UiDragHandle, { props: { label: "Move row 2" } });
+    const button = wrapper.get<HTMLButtonElement>("button");
+    expect(button.attributes("aria-expanded")).toBe("false");
+    await button.trigger("click");
+    expect(button.attributes("aria-expanded")).toBe("true");
+    await wrapper.get('[data-drag-move="up"]').trigger("click");
+    await wrapper.get('[data-drag-move="down"]').trigger("click");
+    await wrapper.get('[data-drag-move="first"]').trigger("click");
+    await wrapper.get('[data-drag-move="last"]').trigger("click");
+    expect(wrapper.emitted("move")).toEqual([["up"], ["down"], ["first"], ["last"]]);
+    expect((await axe.run(wrapper.element, axeOptions)).violations).toEqual([]);
+    await wrapper.get('[data-drag-move="up"]').trigger("keydown", { key: "Escape" });
+    expect(button.attributes("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(button.element);
+  });
+
+  it("does not open tap move buttons when disabled", async () => {
+    const wrapper = mountAttached(UiDragHandle, { props: { label: "Move", disabled: true } });
+    await wrapper.get("button").trigger("click");
+    expect(wrapper.find("[data-drag-move]").exists()).toBe(false);
+  });
 });
 
 describe("moveItem, moveTarget and useReorder", () => {

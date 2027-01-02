@@ -381,6 +381,9 @@
 .ui-stat.ui-stat--interactive:hover { background: color-mix(in srgb, currentColor 6%, var(--ui-card-bg, transparent)); }
 .ui-stat.ui-stat--interactive:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: var(--focus-offset, 2px); }
 .ui-stat.ui-stat--pressed { box-shadow: inset 0 0 0 2px currentColor; background: color-mix(in srgb, currentColor 12%, var(--ui-card-bg, transparent)); }
+@media (forced-colors: active) {
+  .ui-stat.ui-stat--pressed { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+}
 /* Header variant: a title row (tonal avatar + label) above the figure; the accent is --ui-stat-accent. */
 .ui-stat--header { --ui-stat-tone: var(--ui-stat-accent, currentColor); gap: 0.5rem; }
 .ui-stat--header.ui-stat--attention { --ui-stat-tone: var(--ui-stat-attention-accent, var(--ui-error, var(--ui-danger, light-dark(#b3261e, #ffb4ab)))); border-color: var(--ui-stat-tone); }

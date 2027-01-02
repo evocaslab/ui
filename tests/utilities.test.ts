@@ -363,6 +363,11 @@ describe("relativeTime and UiRelativeTime", () => {
     });
   });
 
+  it("omits tabindex when focusable is false", () => {
+    const wrapper = mount(UiRelativeTime, { value: "2026-11-02T23:30:00Z", locale: "en-GB", focusable: false });
+    expect(wrapper.get("time").attributes("tabindex")).toBeUndefined();
+  });
+
   it("renders nothing for a value that is not a date", () => {
     expect(mount(UiRelativeTime, { value: "not a date" }).find("time").exists()).toBe(false);
   });

@@ -155,6 +155,27 @@ describe("UiSplit", () => {
     expect(document.activeElement?.textContent).toBe("Order 1");
   });
 
+  it("opens tap resize buttons on separator click and Escape returns focus", async () => {
+    boxWidth = 1024;
+    const wrapper = await split({ persistKey: "orders" });
+    const handle = separator(wrapper);
+    expect(wrapper.find("[data-split-controls]").exists()).toBe(false);
+    await handle.trigger("click");
+    expect(wrapper.find("[data-split-controls]").exists()).toBe(true);
+    await wrapper.get("[data-split-widen]").trigger("click");
+    expect(now(wrapper)).toBe(56);
+    await wrapper.get("[data-split-narrow]").trigger("click");
+    expect(now(wrapper)).toBe(50);
+    await wrapper.get("[data-split-widen]").trigger("click");
+    expect(now(wrapper)).toBe(56);
+    await wrapper.get("[data-split-reset]").trigger("click");
+    expect(now(wrapper)).toBe(50);
+    expect((await axe.run(wrapper.element as Element, axeOptions)).violations).toEqual([]); // reason: the mounted root
+    await wrapper.get("[data-split-widen]").trigger("keydown", { key: "Escape" });
+    expect(wrapper.find("[data-split-controls]").exists()).toBe(false);
+    expect(document.activeElement).toBe(handle.element);
+  });
+
   it("has no accessibility violations", async () => {
     const wrapper = await split();
     const results = await axe.run(wrapper.element as Element, axeOptions); // reason: the mounted root

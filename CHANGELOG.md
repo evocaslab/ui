@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- Tap twins (WCAG 2.5.7) for `UiDragHandle` (move buttons: first, up, down, last), `UiSplit` (narrow, reset, widen)
+  and column resizing in `UiListView` (narrow, auto, widen); Escape or a tap outside closes them and returns focus.
+- `UiRelativeTime`: optional `focusable` prop (default `true`) so rows can opt a timestamp out of the Tab order when
+  needed; `UiDataTable` now also roves `time.ui-time` into one Tab stop per table.
 - `@evocaslab/ui/lint`: `no-own-control` also reports native `<table>` and `<dialog>` and names the kit parts to use
   instead (`UiDataTable` / `UiListView`, `UiFormDialog` / `UiConfirmDialog` / `UiNativeConfirmDialog`).
 - `@evocaslab/ui/lint`: new rule `no-local-twin` reports a local `.vue` component or function (in `.vue`, `.ts`, `.js`)
@@ -45,6 +49,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
+- Touch screens (`pointer: coarse`): list controls, chips, inline edit buttons, filter rows, `--ui-list-control-h`
+  and the column resize handle are now at least 44 px.
+- Forced colours (`forced-colors: active`): selected and active list rows draw outlines, search matches paint
+  `Mark` / `MarkText`, included facet options and pressed toolbar/default-star/stat buttons paint `SelectedItem` /
+  `SelectedItemText`.
+- `UiListView`: Enter on a focused row now emits `open` as well as `rowClick`.
 - `UiListWidget` names a yes/no filter without a stray colon after it.
 - `@evocaslab/ui/layers.css`: the order of the cascade layers, with `app-base` for an app's own element rules, so they
   no longer repaint the library's buttons and fields. A property outside the usual paint that a part does not declare
