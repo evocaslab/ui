@@ -35,6 +35,7 @@ One package, separate `exports` entries; each is imported alone and pulls nothin
 | `@evocaslab/ui/motion.css`, `/spacing.css`, `/actions.css`, `/scrollbar.css` | motion tokens, the spacing scale, the action and icon buttons and drag handle, and the shared scrollbar | nothing (`actions.css` imports `motion.css`) |
 | `@evocaslab/ui/tokens.css`, `/tokens.json` | generated `--ui-*` design tokens (OKLCH colour scales and the roles over them, light and dark, fonts, radii, shadows, focus) and the same as W3C DTCG JSON; one source, `just release-tokens` regenerates both and `static/tokens.css` | nothing |
 | `@evocaslab/ui/brand.css` | the app's Brandforge kit on the `--ui-*` tokens: colours and fonts, light and dark ([Your brand](usage.md#your-brand-a-brandforge-kit)) | the app's `brand/generated/tokens.css` |
+| `@evocaslab/ui/layers.css` | the order of the cascade layers, with `app-base` for the app's element rules; imported first ([global CSS](global-css.md)) | nothing |
 | `@evocaslab/ui/vuetify.css` | the Vuetify theme on the `--ui-*` variables, light and dark ([Under Vuetify](usage.md#under-vuetify-one-import)) | a Vuetify app |
 | `@evocaslab/ui/base.css` | reset, typography, focus ring, forced colours and print rules; imports the tokens itself | tokens |
 | `@evocaslab/ui/look.css` | the text sizes and gaps of every app: heading sizes by level, no heading or paragraph margins, `ui-text-*`, `ui-titled`, `ui-fields`, `ui-sections` ([demo](https://docs.evocaslab.com/ui/#/text-rules)) | nothing |

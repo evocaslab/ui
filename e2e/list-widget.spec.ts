@@ -47,6 +47,14 @@ test("the widget keeps its height when the rows arrive", async ({ page }) => {
   expect(Math.abs((during?.height ?? 0) - (before?.height ?? 0))).toBeLessThanOrEqual(1);
 });
 
+test("Retry of the broken widget asks again and shows the rows", async ({ page }) => {
+  await openStyled(page, "/#/list-widget");
+  const box = widget(page, "Broken source");
+  await box.getByRole("alert").getByRole("button").click();
+  await expect(box.locator("li")).toHaveCount(5);
+  await expect(box.getByRole("alert")).toHaveCount(0);
+});
+
 test("the link opens the full page with the same filter, sort and total", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await openStyled(page, "/#/list-widget");

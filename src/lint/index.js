@@ -1,8 +1,9 @@
 // "@evocaslab/ui/lint": ESLint rules that keep an app's own files on the shared look. Plain JavaScript without a
 // dependency, because the consumer's ESLint loads it from node_modules; types in index.d.ts, use in docs/look-lint.md.
 //
-// Two promises every repair keeps: it is made only where one answer is right, and it carries the old value as the
-// `var()` fallback, so a page looks the same when a token file is not imported.
+// Two promises every repair of a value keeps: it is made only where one answer is right, and it carries the old value as
+// the `var()` fallback, so a page looks the same when a token file is not imported. One repair changes the look on
+// purpose: `no-app-wide-style` moves an element rule into `@layer app-base`, where the kit's parts win over it.
 import { maskCalls, scanCss } from "./scanCss.js";
 
 /** `/* look-ok: why *\/` (or `<!-- look-ok: why -->`) on the line or the line above; without a reason it does not count. */
@@ -57,6 +58,8 @@ function declarationsOf(sourceCode, filename) {
         inline: part.inline,
         scoped: part.inline || part.scoped,
         selectors: part.inline ? [part.selector] : d.selectors,
+        // The whole rule, for a repair that moves or removes it.
+        rule: part.inline || d.block.end === undefined ? undefined : [d.block.start + part.offset, d.block.end + part.offset],
       })),
     );
     scans.set(sourceCode, list);
@@ -64,10 +67,20 @@ function declarationsOf(sourceCode, filename) {
   return list;
 }
 
-/** A rule over declarations. `check` returns `{ index, length, messageId, data, fix?, hint? }` for each finding. */
-function cssRule({ description, messages, schema = [], check, namedToo = false }) {
+/** The rule at `[from, to]` inside `@layer app-base`, indented one step. */
+function inAppBase(text, [from, to]) {
+  const indent = /(?:^|\n)([ \t]*)$/u.exec(text.slice(0, from))?.[1] ?? "";
+  const body = text.slice(from, to).replace(/\n(?=[^\r\n])/gu, "\n  ");
+  return `@layer app-base {\n${indent}  ${body}\n${indent}}`;
+}
+
+/**
+ * A rule over declarations. `check` returns `{ index, length, messageId, data, fix?, layer?, remove? }` for each finding:
+ * `fix` replaces the found text, `layer` moves the whole rule into `app-base`, `remove` offers to delete the rule.
+ */
+function cssRule({ description, messages, schema = [], check, namedToo = false, suggests = false }) {
   return {
-    meta: { type: "suggestion", docs: { description }, fixable: "code", schema, messages },
+    meta: { type: "suggestion", docs: { description }, fixable: "code", hasSuggestions: suggests, schema, messages },
     create(context) {
       const { sourceCode } = context;
       return {
@@ -81,11 +94,15 @@ function cssRule({ description, messages, schema = [], check, namedToo = false }
               const from = declaration.start + finding.index;
               const to = from + finding.length;
               if (excused(sourceCode, from)) continue;
+              let fix = null;
+              if (finding.fix !== undefined) fix = (fixer) => fixer.replaceTextRange([from, to], finding.fix);
+              else if (finding.layer) fix = (fixer) => fixer.replaceTextRange(declaration.rule, inAppBase(sourceCode.text, declaration.rule));
               context.report({
                 loc: { start: sourceCode.getLocFromIndex(from), end: sourceCode.getLocFromIndex(to) },
                 messageId: finding.messageId,
                 data: finding.data ?? {},
-                fix: finding.fix === undefined ? null : (fixer) => fixer.replaceTextRange([from, to], finding.fix),
+                fix,
+                suggest: finding.remove ? [{ messageId: "remove", fix: (fixer) => fixer.removeRange(declaration.rule) }] : [],
               });
             }
           }
@@ -311,15 +328,36 @@ function listOf(selector) {
 
 const declaredIn = (atRules, name) => atRules.some((rule) => rule.includes(name));
 
-function checkAppWide({ value, scoped, selectors, atRules, first }) {
-  // Once per block, at its first property.
-  if (scoped || !first || declaredIn(atRules, "keyframes")) return [];
-  for (const selector of listOf(selectors.join(" "))) {
-    const finding = [{ index: 0, length: value.length, data: { selector } }];
-    if (/^[a-z]\w*(?::[\w-]+)*$/u.test(selector) && !PAGE_TAGS.test(selector.replace(/:.*$/u, ""))) return [{ ...finding[0], messageId: "element" }];
-    if (/^\.[a-z]+(?::[\w-]+)*$/u.test(selector)) return [{ ...finding[0], messageId: "word" }];
+/** What a selector says outside `[...]` and `:not(...)`: a class named there only narrows what it leaves out. */
+const withoutGuards = (selector) => selector.replace(/\[[^\]]*\]/gu, "").replace(/:not\((?:[^()]|\([^()]*\))*\)/giu, "");
+
+/** The type name of what the selector styles (`button` in `nav > button:hover`), when no class or id narrows it. */
+function elementOf(selector) {
+  // The app already steps round the kit's field here, which was the advice before the layers.
+  if (/:not\([^)]*field__input/u.test(selector)) return undefined;
+  const open = withoutGuards(selector);
+  if (/[.#&%$]/u.test(open) || open.startsWith(":where(")) return undefined;
+  const subject = open.replace(/\((?:[^()]|\([^()]*\))*\)/gu, "").trim().split(/[\s>+~]+/u).at(-1);
+  return /^[a-z][a-z0-9]*(?![\w-])/iu.exec(subject)?.[0];
+}
+
+const isElementRule = (selector) => {
+  const name = elementOf(selector);
+  return name !== undefined && !PAGE_TAGS.test(name);
+};
+
+function checkAppWide({ value, scoped, selectors, atRules, first, rule }) {
+  // Once per block, at its first property. A rule in any cascade layer loses to the kit's unlayered CSS.
+  if (scoped || !first || declaredIn(atRules, "keyframes") || atRules.some((at) => /^@layer\b/iu.test(at))) return [];
+  const parts = listOf(selectors.join(" "));
+  // Moved only when the whole list is about elements, and never out of a rule it is nested in.
+  const layer = rule !== undefined && selectors.length === 1 && parts.every((part) => elementOf(part) !== undefined);
+  for (const selector of parts) {
+    const finding = { index: 0, length: value.length, data: { selector } };
+    if (isElementRule(selector)) return [{ ...finding, messageId: "element", layer }];
+    if (/^\.[a-z]+(?::[\w-]+)*$/u.test(selector)) return [{ ...finding, messageId: "word" }];
     // The text field inside a kit or Vuetify field is a bare `input` too, drawn by the box around it.
-    if (/(?:^|[\s,(>])(?:input|textarea)(?![\w-])(?!\.|\[)(?!:not\([^)]*field__input)/u.test(selector)) return [{ ...finding[0], messageId: "inner" }];
+    if (/(?:^|[\s,(>])(?:input|textarea)(?![\w-])(?!\.|\[)(?!:not\([^)]*field__input)/u.test(selector)) return [{ ...finding, messageId: "inner" }];
   }
   return [];
 }
@@ -385,9 +423,13 @@ function checkFocus({ prop, value, selectors, inline }, _options, all) {
 
 // ---- the kit's own parts ---------------------------------------------------------------------------------------------
 
-function checkOverride({ value, selectors }) {
-  if (!/!important$/iu.test(value) || !/\.ui-[a-z]/u.test(selectors.join(" "))) return [];
-  return [{ index: 0, length: value.length, messageId: "override" }];
+function checkOverride({ value, selectors, first, siblings, rule }) {
+  // Once per block, at its first property: a block that only sets the part's variables is the way to change it.
+  if (!first) return [];
+  const selector = listOf(selectors.join(" ")).find((part) => /\.ui-[a-z]/u.test(withoutGuards(part)));
+  if (selector === undefined) return [];
+  const forced = siblings.some((other) => /!important$/iu.test(other.value));
+  return [{ index: 0, length: value.length, messageId: forced ? "forced" : "override", data: { selector }, remove: rule !== undefined }];
 }
 
 const text = (node) => node.type === "VText" && node.value.trim() !== "";
@@ -544,9 +586,9 @@ const rules = {
   "no-app-wide-style": cssRule({
     description: "an unscoped style names one part, not every button or every `.card`",
     messages: {
-      element: "`{{ selector }}` styles every such element, inside the kit's parts too: put the style in a scoped block or on a named class.",
+      element: "`{{ selector }}` styles every such element, inside the kit's parts too: put it in `@layer app-base` (import `@evocaslab/ui/layers.css` first), where the kit wins.",
       word: "`{{ selector }}` is a word any component may use and gets this style too: use a scoped block or a name such as `.orders-card`.",
-      inner: "This also hits the text field inside a kit or Vuetify field: add `:not(.v-field__input, .ui-field__input)`.",
+      inner: "This also hits the text field inside a kit or Vuetify field: put the rule in `@layer app-base` or add `:not(.v-field__input, .ui-field__input)`.",
     },
     check: checkAppWide,
   }),
@@ -576,8 +618,13 @@ const rules = {
   }),
   "no-kit-override": cssRule({
     description: "a part of the kit is changed in the kit, not forced from outside",
-    messages: { override: "`!important` on a `.ui-` class breaks at the next update: set its variable or ask the kit for a prop." },
+    messages: {
+      override: "`{{ selector }}` restyles a part of the kit and breaks at its next update: set the part's variable or ask the kit for a prop.",
+      forced: "`!important` on `{{ selector }}` breaks at the next update: set the part's variable or ask the kit for a prop.",
+      remove: "Remove this rule, so the kit's look returns.",
+    },
     check: checkOverride,
+    suggests: true,
   }),
   "no-dropped-text-class": noDroppedTextClass,
   "no-own-control": ownControl,

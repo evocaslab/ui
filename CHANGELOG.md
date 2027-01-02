@@ -20,14 +20,29 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 ### Fixed
 
 - `UiListWidget` names a yes/no filter without a stray colon after it.
+- `@evocaslab/ui/layers.css`: the order of the cascade layers, with `app-base` for an app's own element rules, so they
+  no longer repaint the library's buttons and fields. A property outside the usual paint that a part does not declare
+  (`margin`, `width`, `outline`) is still the element rule's. How to write global CSS: `docs/global-css.md`. To turn it
+  on:
+  1. Import `@evocaslab/ui/layers.css` first, before Vuetify's styles and every other stylesheet.
+  2. Run the look lint with `--fix` (`docs/look-lint.md`): it moves element rules into `@layer app-base`.
+  3. Run the page walk: `repainted` names any rule still painting over a part, with its selector.
+- The page walk (`@evocaslab/ui/testing/page-walk`) reports `repainted`: a library control whose colours an element rule
+  outside every layer has changed. __Migration__: an app with such a rule now fails its walk: import `layers.css` first
+  and put the rule in `@layer app-base`.
+
+### Changed
+
+- `@evocaslab/ui/lint` is stricter. `no-app-wide-style` also reports element rules such as `button:not(.v-btn)`,
+  `input[type="checkbox"]` or `nav a`, passes a rule inside any cascade layer, and `--fix` moves an element rule into
+  `@layer app-base`. `no-kit-override` reports every rule on a `.ui-*` class that sets more than variables, not only
+  `!important`. __Migration__: import `@evocaslab/ui/layers.css` first, run the lint with `--fix` and look at the pages;
+  replace rules on `.ui-*` by variables or props, or record the old findings with `--suppress-all`.
 - `UiSignInFlow`: passkey autofill in the account name field (`autocomplete="username webauthn"` with WebAuthn
   conditional mediation), cancelled cleanly when the user submits a password, clicks the passkey button, or leaves the
   step. The passkey button stays as before, and autofill is offered again after a refused or cancelled attempt. The
   app's `passkey.options` is now called each time the password step shows (one server challenge per view; a server
   error there stays quiet).
-
-### Changed
-
 - Shared account forms (`UiSignInFlow`, `UiChangePasswordForm`, `UiNewPasswordField`, `UiTotpSetup`, `UiStepUpDialog`)
   now use fixed `id` and `name` attributes alongside their `autocomplete` tokens instead of generated `ui-field-*` ids.
   A `UiNewPasswordField` or `UiTotpSetup` used on its own keeps a unique id (pass `id` or the new `code-id` to fix it).

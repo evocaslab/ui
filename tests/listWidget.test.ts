@@ -2,7 +2,7 @@
 // and the states of one widget. Its weight is a line of tests/entryBudgets.json (tests/entryPoints.test.ts).
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, ref, shallowRef, type Component } from "vue";
+import { defineComponent, h, ref, shallowRef, type Component, type Ref } from "vue";
 import { createMemoryHistory, createRouter, type Router } from "vue-router";
 
 import { applyListQuery, defineList, UiListWidget, useClientList, useListWidget, type List, type ListDefinition, type ListWidget, type ListWidgetQuery, type UseListWidgetOptions } from "../src";
@@ -163,6 +163,19 @@ describe("one definition for the page and the widget", () => {
     expect(navigate).toHaveBeenCalledWith("/items/0");
   });
 
+  it("asks for and links to the top rows when it is given the query of a later page", () => {
+    const later = { q: "item", page: 3, size: 50, filters: {}, sort: { key: "title", direction: "asc" as const } };
+    let page = 0;
+    const source: typeof local = (query) => {
+      page = query.value.page;
+      return typeof local === "function" ? local(query) : local;
+    };
+    const { wrapper } = show({ query: later, source });
+    expect(page).toBe(1);
+    expect(wrapper.findAll("li")).toHaveLength(5);
+    expect(wrapper.get(".ui-list-widget__all").attributes("href")).toBe("/items?q=item");
+  });
+
   it("names a date range in words", () => {
     expect(show({ query: { filters: { made: ["last-7d"] } } }).wrapper.text()).toContain("Made: Last 7 days");
   });
@@ -204,6 +217,24 @@ describe("states of one widget", () => {
     expect(wrapper.find("[aria-busy=true]").exists()).toBe(true);
     await api.answer(items.slice(0, 2));
     expect(wrapper.findAll("li")).toHaveLength(2);
+  });
+
+  it("a known total without its rows is no blank body: it loads, or it failed", async () => {
+    const api = server();
+    api.source.total.value = 12;
+    const { wrapper } = show({ source: api.source });
+    expect(wrapper.find("[aria-busy=true] .ui-list-widget__row").exists()).toBe(true);
+    await api.fail();
+    expect(wrapper.find("[role=alert]").exists()).toBe(true);
+  });
+
+  it("top 0 keeps its count after a failed refresh", async () => {
+    const api = server();
+    const { wrapper } = show({ source: api.source, top: 0 });
+    await api.answer([], 12);
+    await api.fail();
+    expect(wrapper.get("[data-widget-total]").text()).toContain("12");
+    expect(wrapper.get(".ui-list-widget__notice [role=status]").text()).not.toBe("");
   });
 
   it("a refresh that rejects is an error too, and never throws", async () => {
@@ -272,10 +303,10 @@ describe("states of one widget", () => {
 
 describe("whose rows they are after a change of the query", () => {
   /** A widget with the rows of "open" on screen, and a way to choose another status. */
-  async function opened(options: Options = {}) {
+  async function opened(options: Options = {}, signal: { isPrevious?: Ref<boolean> } = {}) {
     const api = server();
     const status = ref("open");
-    const shown = show({ source: api.source, query: () => ({ filters: { status: [status.value] } }), ...options });
+    const shown = show({ source: { ...api.source, ...signal }, query: () => ({ filters: { status: [status.value] } }), ...options });
     await api.answer(items.slice(0, 5), 10);
     const choose = async (next: string): Promise<void> => {
       status.value = next;
@@ -299,27 +330,43 @@ describe("whose rows they are after a change of the query", () => {
     expect(wrapper.get("[data-widget-total]").text()).toContain("20");
   });
 
-  it("does not take the end of the older request for an answer", async () => {
-    const { api, choose, count } = await opened();
+  it("does not take the end of the older request for an answer from a source that says whose rows it holds", async () => {
+    const isPrevious = ref(false);
+    const { api, choose, count } = await opened({}, { isPrevious });
     api.ask();
     await flushPromises();
+    isPrevious.value = true;
     await choose("done");
     api.source.loading.value = false; // cancelled; the new request is still to come
     await flushPromises();
     expect(count()).toBe(0);
     api.ask();
     await flushPromises();
+    isPrevious.value = false;
     await api.answer(items.slice(5, 7));
     expect(count()).toBe(2);
   });
 
-  it("does not wait for ever when a cache answers with the very same rows", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    const { choose, count } = await opened();
+  it("takes the very same rows from a cache at once when the source says so, without the older time", async () => {
+    const isPrevious = ref(false);
+    const { wrapper, choose, count } = await opened({}, { isPrevious });
+    expect(wrapper.find(".ui-list-widget__updated").exists()).toBe(true);
     await choose("done");
-    vi.advanceTimersByTime(1000);
-    await flushPromises();
     expect(count()).toBe(5);
+    expect(wrapper.find(".ui-list-widget__updated").exists()).toBe(false);
+  });
+
+  it("shows the failure, not the older rows, when the new query fails", async () => {
+    const isPrevious = ref(false);
+    const { wrapper, api, choose, count } = await opened({}, { isPrevious });
+    isPrevious.value = true;
+    await choose("done");
+    expect(wrapper.find("[role=alert]").exists()).toBe(false);
+    api.ask();
+    await flushPromises();
+    await api.fail();
+    expect(count()).toBe(0);
+    expect(wrapper.find("[role=alert]").exists()).toBe(true);
   });
 
   it("shows the rows again at once when the query goes back before anything was asked", async () => {

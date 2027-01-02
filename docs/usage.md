@@ -335,6 +335,7 @@ test("every page looks right", async ({ context }) => {
 | `small-target` | a control is too small for a finger (below 1024 px, where the walk switches touch on) |
 | `jump` | the page moves while it loads |
 | `hidden-focus` | a control looks the same with the keyboard focus on it |
+| `repainted` | an element rule outside every cascade layer changes the colours of a library control ([global CSS](global-css.md)) |
 | `not-switched` | the page did not take the asked theme |
 
 Fill `rows: "many"` with the longest real texts (Ukrainian ones too): short sample rows hide most cuts. What is meant to
