@@ -121,6 +121,21 @@ test.describe("way 2: an automatic click on the code step", () => {
     await expectNoLeak(page, addresses);
   });
 
+  test("signs in with a click on the first button of the form", async ({ page }) => {
+    const addresses = await open(page);
+    await toCodeStep(page);
+    await asExtension(page, `${fill("otp", "123456")} ${form("otp")}.querySelector('button').click();`);
+    await expect(signedIn(page)).toBeVisible();
+    await expectNoLeak(page, addresses);
+  });
+
+  test("loses nothing with a click on the first button of the password step, the reveal button", async ({ page }) => {
+    const addresses = await open(page);
+    await asExtension(page, `${credentials()} ${form("password")}.querySelector('button').click();`);
+    await expect(page.locator('input[name="password"]')).toHaveValue(PHRASE);
+    await expectNoLeak(page, addresses);
+  });
+
   test("has no other button of the step inside the form", async ({ page }) => {
     await open(page);
     await toCodeStep(page);
