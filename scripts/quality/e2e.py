@@ -52,6 +52,7 @@ SLOW: Final[frozenset[str]] = frozenset(
         "a11y-keys-shell",
         "a11y-keys-status",
         "axe",
+        "focus-kept",
         "forced-colors",
         "phone-width",
         "reduced-motion",

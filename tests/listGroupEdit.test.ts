@@ -214,6 +214,25 @@ describe("inline edit", () => {
     expect(document.activeElement).toBe(wrapper.get("tbody tr.ui-list__row td:nth-child(2) [data-cell-edit]").element);
   });
 
+  for (const key of ["Enter", " "]) {
+    it(`keeps the old value when ${key === " " ? "Space" : key} presses Cancel`, async () => {
+      const { wrapper, saves } = await setup();
+      await cellOf(wrapper, 0, 1)?.get("[data-cell-edit]").trigger("click");
+      await flushPromises();
+      await wrapper.get("[data-cell-editor] input").setValue("Zed");
+      const cancel = wrapper.get<HTMLButtonElement>("[data-cell-cancel]");
+      cancel.element.focus();
+      const event = await press(cancel.element, key);
+      // jsdom does not turn a key into a click; the browser does, unless the keydown was prevented.
+      expect(event.defaultPrevented).toBe(false);
+      await cancel.trigger("click");
+      await flushPromises();
+      expect(saves.calls).toEqual([]);
+      expect(wrapper.find("[data-cell-editor]").exists()).toBe(false);
+      expect(document.activeElement).toBe(wrapper.get("tbody tr.ui-list__row td:nth-child(2) [data-cell-edit]").element);
+    });
+  }
+
   it("opens on a double-click on the cell without opening the row; edits an enum with a select", async () => {
     const { wrapper, saves, opened } = await setup();
     await cellOf(wrapper, 0, 3)?.get(".ui-list__editcell").trigger("dblclick");
