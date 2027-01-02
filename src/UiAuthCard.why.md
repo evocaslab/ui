@@ -15,6 +15,9 @@ requirements:
   - id: R3
     text: A submit with field errors focuses the first field in error and emits nothing.
     test: tests/formDialogs.test.ts
+  - id: R4
+    text: A password manager's fill and submit, native `form.submit()` included, signs in or does nothing, and never reloads the page or puts a value in the address.
+    test: tests/autoSubmit.test.ts
 a11y:
   pattern: Form in a group named by a level 1 heading, with an alert for the error
   keyboard: Enter in a field or Ctrl/Cmd+Enter submits; Tab moves over fields and actions

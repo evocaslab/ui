@@ -6423,7 +6423,7 @@
     },
     {
       "name": "UiAuthCard",
-      "purpose": "The card of a public page (sign-in, invitation, reset): a heading `h1` with an icon, an inline error, the fields (default slot) and one primary action. Enter in a field and Ctrl/Cmd+Enter submit; a submit is dropped while `busy` or not `valid`, and fields with `rules` show their messages first (a submit with errors focuses the first field in error); the first field has the focus when the card appears (give each step its own `key`). Slots: `brand` (centred above the card: a logo), `actions` (before the primary button: a secondary link). The page title and the `v-main` around it stay with the app.",
+      "purpose": "The card of a public page (sign-in, invitation, reset): a heading `h1` with an icon, an inline error, the fields (default slot) and one primary action. Enter in a field and Ctrl/Cmd+Enter submit; a submit is dropped while `busy` or not `valid`, and fields with `rules` show their messages first (a submit with errors focuses the first field in error); the first field has the focus when the card appears (give each step its own `key`). Slots: `brand` (centred above the card: a logo), `actions` (before the primary button: a secondary link), `after` (under the form, outside it: other buttons, such as another way to sign in or \"Start again\"). The page title and the `v-main` around it stay with the app. Password managers: a submit reads what the fields really show, also when they were filled with no `input` event and submitted at once, so the primary button is only `aria-disabled` while not `valid` (a click on it still does nothing then). A native `form.submit()` never loads the page again or puts a value in the address; where the browser has the Navigation API it submits the card. Keep other buttons out of the form (slot `after`), where an automatic click cannot pick them.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -6476,7 +6476,8 @@
       "slots": [
         "brand",
         "default",
-        "actions"
+        "actions",
+        "after"
       ]
     },
     {
