@@ -6,6 +6,16 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Added
+
+- `@evocaslab/ui/layouts`: `UiListDetail`, list and detail that share one address per item (two views on a phone, two
+  panes side by side when both fit). Opening pushes the first item and replaces the next so one Back returns to the
+  list; closing emits `back` for list opens or returns to the list after a direct link; Escape closes the pane and
+  restores focus to the opener.
+- `UiPageHeader` and `UiPageDetail`: optional `headingLevel` (`1` or `2`) so a detail pane beside a list renders an
+  `h2` and the page keeps one `h1`.
+- Demo site: whole-page list-and-detail example at `#/full/listdetail`.
+
 ## [0.89.0] - 2027-01-02
 
 ### Added

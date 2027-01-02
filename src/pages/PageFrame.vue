@@ -24,7 +24,7 @@ function headerAction(): PageHeaderProps["action"] {
   <div class="ui-page" :aria-busy="status === 'loading' ? 'true' : undefined">
     <div :class="{ 'ui-page__hero': hero, 'ui-page__hero--split': hero && $slots.highlight && status === 'ready' }">
       <slot name="header">
-        <UiPageHeader :title="title" :subtitle="subtitle" :crumbs="crumbs" :action="headerAction()" :help="help" :help-key="helpKey" @navigate="emit('navigate', $event)" @action="emit('action')">
+        <UiPageHeader :title="title" :subtitle="subtitle" :crumbs="crumbs" :action="headerAction()" :help="help" :help-key="helpKey" :heading-level="headingLevel" @navigate="emit('navigate', $event)" @action="emit('action')">
           <template #actions><slot name="actions" /></template>
           <template v-if="$slots.meta" #meta><slot name="meta" /></template>
           <template v-if="$slots.link" #link="scope"><slot name="link" v-bind="scope" /></template>

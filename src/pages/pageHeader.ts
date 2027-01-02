@@ -35,6 +35,8 @@ export interface PageHeaderProps {
   help?: PageHelp | undefined;
   /** Remembers that the user closed this page's help (versioned `localStorage` key `ui.pagehelp.v1.<helpKey>`). */
   helpKey?: string | undefined;
+  /** Heading level for the title: `1` (default) for a full page, `2` for a detail pane shown beside a list. */
+  headingLevel?: 1 | 2 | undefined;
 }
 
 /** What a template shows instead of its content. `gone` is for a detail page whose record does not exist; `forbidden` means access is denied. */

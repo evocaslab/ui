@@ -116,3 +116,46 @@ test("the dashboard page is one column on a phone and uses full width with a two
   const heights = await page.locator(".ui-stat").evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().height));
   expect(Math.max(...heights)).toBeLessThan(200);
 });
+
+test("UiListDetail: five items in a row take one Back, direct link and resize keep the item open, and one h1 shows", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#/full/listdetail");
+  const list = page.getByTestId("order-list");
+  for (const id of ["1001", "1002", "1003", "1004", "1005"]) {
+    await list.getByRole("button", { name: new RegExp(`order ${id}`) }).click();
+    await expect(page).toHaveURL(new RegExp(`#/full/listdetail/${id}$`));
+  }
+  expect(await page.locator("h1").count()).toBe(1);
+  await expect(page.getByRole("region", { name: "Order details" }).locator("h2")).toContainText("1005");
+
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/full\/listdetail$/);
+
+  // Phone width: open, return, open again; one Back returns to the list.
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const id of ["1001", "1002", "1003", "1004", "1005"]) {
+    await list.getByRole("button", { name: new RegExp(`order ${id}`) }).click();
+    await expect(page).toHaveURL(new RegExp(`#/full/listdetail/${id}$`));
+    await expect(page.locator("h1:visible")).toHaveCount(1);
+    if (id !== "1005") {
+      await page.getByRole("button", { name: "Back to orders" }).click();
+      await expect(page).toHaveURL(/#\/full\/listdetail$/);
+    }
+  }
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/full\/listdetail$/);
+
+  // Direct link keeps the item open through resize and renders one visible h1 at both widths.
+  await page.goto("/#/full/listdetail/1001");
+  await expect(page.getByRole("region", { name: "Order details" })).toContainText("1001");
+  await expect(page.locator("h1:visible")).toHaveCount(1);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page).toHaveURL(/#\/full\/listdetail\/1001$/);
+  await expect(page.getByRole("region", { name: "Order details" })).toContainText("1001");
+  expect(await page.locator("h1").count()).toBe(1);
+
+  // Missing item shows "not found" in the pane.
+  await page.goto("/#/full/listdetail/9999");
+  await expect(page.getByRole("region", { name: "Order details" })).toContainText("not found");
+});
