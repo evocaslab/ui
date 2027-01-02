@@ -208,8 +208,21 @@ function handleKey(k: string, shift: boolean): boolean {
   return true;
 }
 
+useKeyHints(() => {
+  const group = props.spec.title;
+  const hint = (id: string, label: string, keys: string[]) => ({ id: `chart:${group}:${id}`, group, label, keys });
+  return [
+    hint("move", text.chartMovePoints, ["←", "→", "↑", "↓"]),
+    hint("ends", text.chartEndPoints, ["Home", "End"]),
+    hint("hide", text.chartHidePoint, ["Esc"]),
+    ...(timeAxis.value ? [hint("in", text.zoomIn, ["+"]), hint("out", text.zoomOut, ["-"]), { ...hint("pan", text.chartPan, ["shift+←", "shift+→"]), when: () => zoomed.value }] : []),
+  ];
+});
+
 function onKey(event: KeyboardEvent): void {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
+  // "+" and "-" type a character, so the help's "single keys" switch turns them off.
+  if (event.key.length === 1 && !sharedShortcuts.singleKeys.value) return;
   if (handleKey(event.key, event.shiftKey)) event.preventDefault();
 }
 

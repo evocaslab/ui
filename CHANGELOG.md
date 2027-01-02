@@ -8,6 +8,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiShortcutsHelp` also lists the keys of each `UiListView` (under its label) and chart (under its title) on the page;
+  `ShortcutRegistry` gained `hints` and `hint()` for keys a component handles itself, and chart shell texts
+  `chartMovePoints`, `chartEndPoints`, `chartHidePoint` and `chartPan`. Its "single keys" switch now also stops the
+  list's `/`, `j`, `k`, `x` and `?` and the chart's `f`, `0`, `+` and `-`; Enter, Escape, arrows and Ctrl/Cmd+A stay.
 - `ListDefinition.rowHref`: `UiListView` renders a row's primary cell as a real `<a :href="...">` in table, card and
   board layouts so Ctrl/Cmd+click, middle-click and the browser menu open the item in a new tab (a plain click emits
   `row-click` without reloading; Ctrl/Cmd+click elsewhere on the row opens the same address in a new tab).

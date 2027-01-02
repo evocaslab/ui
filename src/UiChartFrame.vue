@@ -4,6 +4,7 @@ import { onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
 import "./chart/chartFrame.css";
 import { CHART_DEFAULT_HEIGHT, chartPlotHeight } from "./chart/fit";
 import { useShellText } from "./shell/shellText";
+import { sharedShortcuts, useKeyHints } from "./shell/shortcuts";
 
 /**
  * The frame around a chart, for any chart library: a title row with "Fit to screen" and "Reset zoom" buttons, and the
@@ -13,7 +14,8 @@ import { useShellText } from "./shell/shellText";
  * 200 px and never taller than 0.75 of the width (`chartPlotHeight`). `zoomed` shows "Reset zoom", which emits `reset`:
  * the app resets its chart. Slots: `title` (replaces `title`), `toolbar` (extra buttons before the frame's own).
  * Keys, while focus is inside the frame and not in a text field, select or contenteditable: `f` toggles fit, `0` resets
- * the zoom (only while `zoomed`). Texts: `chartLabel`, `chartFit`, `chartResetZoom` from `uiShellConfigKey`
+ * the zoom (only while `zoomed`). The shortcut help lists
+ * them, and its "single keys" switch turns them off. Texts: `chartLabel`, `chartFit`, `chartResetZoom` from `uiShellConfigKey`
  * (Ukrainian: "Графік", "Вмістити в екран", "Скинути масштаб").
  */
 const props = withDefaults(defineProps<{ title?: string | undefined; fit?: boolean; zoomed?: boolean; height?: number }>(), {
@@ -53,6 +55,15 @@ function reset(): void {
   emit("reset");
 }
 
+const chartName = (): string => props.title ?? text.chartLabel;
+useKeyHints(() => {
+  const group = chartName();
+  return [
+    { id: `chart:${group}:f`, group, label: text.chartFit, keys: ["f"] },
+    { id: `chart:${group}:0`, group, label: text.chartResetZoom, keys: ["0"], when: () => props.zoomed },
+  ];
+});
+
 function typing(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target.isContentEditable) return true;
@@ -61,7 +72,7 @@ function typing(target: EventTarget | null): boolean {
 
 /** The keys are a shortcut for the buttons, which stay the way to do it; the group itself takes no focus. */
 function onKey(event: KeyboardEvent): void {
-  if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || typing(event.target)) return;
+  if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || typing(event.target) || !sharedShortcuts.singleKeys.value) return;
   if (event.key === "f") {
     event.preventDefault();
     toggleFit();

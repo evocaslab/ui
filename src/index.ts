@@ -183,7 +183,7 @@ export { default as UiShortcutsHelp } from "./UiShortcutsHelp.vue";
 export { default as UiPageHelp } from "./UiPageHelp.vue";
 export type { PageHelpDefinition, PageHelpSection } from "./shell/pageHelp";
 export { ariaKeyshortcuts, createShortcuts, filterCommands, formatKeys, isSingleKey, sharedShortcuts, useShortcuts } from "./shell/shortcuts";
-export type { Command, Shortcut, ShortcutRegistry } from "./shell/shortcuts";
+export type { Command, KeyHint, Shortcut, ShortcutRegistry } from "./shell/shortcuts";
 export { builtinCommands } from "./shell/builtinCommands";
 export type { BuiltinCommandsOptions } from "./shell/builtinCommands";
 export { createCommands, createRecents, sharedCommands, useCommandPaletteKeys, useCommands } from "./shell/commands";
