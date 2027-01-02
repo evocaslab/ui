@@ -23,3 +23,5 @@ export const cssParser: Linter.Parser;
 export function coloursFrom(css: string): Record<string, string>;
 /** The spacing steps a token stylesheet names, in px: `[["--space-2", 8]]`; empty with fewer than three. */
 export function stepsFrom(css: string): [name: string, px: number][];
+/** Runtime export names of `@evocaslab/ui`, read from `src/index.ts`. */
+export function kitExports(): string[];
