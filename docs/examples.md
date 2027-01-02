@@ -8024,7 +8024,7 @@ Exports: `UiDashboard`, `useDashboard`, `browserDashboardStore`
 Keyboard:
 
 - The dashboard adds no keys: Tab goes through the buttons and the widgets' controls in the order shown.
-- While editing, every change is a button or a radio group (arrows): Earlier, Later, the size, Hide, Add, Reset, Cancel, Save.
+- While editing, every change is a button or a radio group: Earlier, Later, the size, Hide, Add, Reset, Cancel, Save.
 
 Accessibility:
 
@@ -8077,7 +8077,7 @@ const mine = ref(false);
 
 ```vue
 <script setup lang="ts">
-import { UiDashboard, UiPageBlock, UiStatCard, useDashboard, type DashboardDefinition } from "@evocaslab/ui";
+import { browserDashboardStore, UiDashboard, UiPageBlock, UiStatCard, useDashboard, type DashboardDefinition } from "@evocaslab/ui";
 
 const definition: DashboardDefinition = {
   id: "demo-editable",
@@ -8089,8 +8089,8 @@ const definition: DashboardDefinition = {
     { id: "ideas", title: "Ideas", kind: "block", sizes: ["m", "full"], size: "m", hidden: true },
   ],
 };
-// Saved dashboards stay in this browser; an app passes `store` to keep them on its server.
-const dashboard = useDashboard(definition);
+// The default store, named here: saved dashboards stay in this browser; an app passes its own to keep them on a server.
+const dashboard = useDashboard(definition, { store: browserDashboardStore() });
 </script>
 
 <template>
