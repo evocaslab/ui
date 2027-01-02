@@ -1,6 +1,7 @@
 ---
 component: UiListDashboard
-status: stable
+status: deprecated
+replacement: UiDashboard
 since: "0.56.0"
 why: >-
   Numbers drawn from one list belong together in one labelled, responsive grid, where the same query and filters apply
@@ -19,5 +20,5 @@ alternatives_rejected: []
 sources: []
 ---
 
-Use it to lay out UiListWidgets that read the same list query. Do not use it as a general page layout for unrelated
-cards; UiPageDashboard is the page template.
+Deprecated: lay out widgets with UiDashboard, which also keeps their order, size and period. This grid stays as it is
+until the next major version.

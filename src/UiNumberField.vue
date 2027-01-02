@@ -4,7 +4,7 @@ import { computed, onMounted, ref, useAttrs, useId, useTemplateRef, watch } from
 import { formatNumber, parseNumber, stepNumber } from "./forms/number";
 import "./forms/number.css";
 import { useFieldRules, useFieldState } from "./forms/useFieldRules";
-import type { UiFieldRule } from "./forms/useFieldRules";
+import type { UiFieldProps } from "./forms/fieldProps";
 import { fmt } from "./lists/listText";
 import { useShellText } from "./shell/shellText";
 import UiTextField from "./UiTextField.vue";
@@ -26,20 +26,14 @@ defineOptions({ inheritAttrs: false });
  * Use instead of: `UiTextField` with `type="number"` for a count, weight or rate.
  */
 const props = withDefaults(
-  defineProps<{
-    label: string;
+  defineProps<UiFieldProps<number | null> & {
     min?: number | undefined;
     max?: number | undefined;
     step?: number;
     decimals?: number | undefined;
     separator?: "." | ",";
     steppers?: boolean;
-    hint?: string | undefined;
     help?: string | undefined;
-    error?: string | undefined;
-    errors?: string[] | undefined;
-    rules?: readonly UiFieldRule<number | null>[] | undefined;
-    validateOn?: string | undefined;
     density?: "default" | "compact";
     hideLabel?: boolean;
     variant?: "outlined" | "filled";
@@ -62,7 +56,7 @@ const props = withDefaults(
   },
 );
 const model = defineModel<number | null>({ default: null });
-const invalid = defineModel<boolean>("invalid", { default: false });
+const emit = defineEmits<{ "update:invalid": [invalid: boolean] }>();
 const text = useShellText();
 const attrs = useAttrs();
 const generated = `ui-number-${useId()}`;
@@ -89,8 +83,8 @@ const current = computed<number | null>(() => {
 
 watch(
   () => problem.value !== undefined,
-  (value) => {
-    invalid.value = value;
+  (value, before) => {
+    if (before !== undefined || value !== props.invalid) emit("update:invalid", value);
   },
   { immediate: true },
 );
@@ -173,7 +167,7 @@ const inputmode = computed(() => {
     :hint="hint"
     :help="help"
     :errors="checked.messages.value"
-    :invalid="checked.invalid.value"
+    :invalid="invalid || checked.invalid.value"
     :density="density"
     :hide-label="hideLabel"
     :variant="variant"
