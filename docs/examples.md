@@ -3010,7 +3010,7 @@ const chosen = ref<Place | null>(null);
 
 From @evocaslab/ui/map (needs the leaflet peer): a themed map base over the app's tiles with its credit, and a picker that sets one point by click or keyboard.
 
-Exports: `UiPointPicker`, `UiMap`
+Exports: `UiPointPicker`, `UiMap`, `groupPoints`, `projectPoint`, `DEFAULT_CELL_SIZE`, `DEFAULT_MAX_MARKERS`
 
 Keyboard:
 

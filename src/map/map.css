@@ -26,3 +26,27 @@
   background: linear-gradient(CanvasText, CanvasText) center / 2px 100% no-repeat, linear-gradient(CanvasText, CanvasText) center / 100% 2px no-repeat;
 }
 .ui-map__view:focus-visible ~ .ui-map__cross { display: block; }
+/* Grouped points and single points: neutral groups, accent on the chosen point or group. */
+.ui-map__point, .ui-map__group { display: grid; place-items: center; }
+.ui-map__dot {
+  box-sizing: border-box; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--ui-surface, Canvas); border: 2px solid var(--ui-ink, CanvasText);
+}
+.ui-map__point--selected .ui-map__dot {
+  width: 18px; height: 18px;
+  background: var(--ui-primary, Highlight); border: 3px solid var(--ui-surface, Canvas);
+  box-shadow: 0 0 0 2px var(--ui-primary, Highlight);
+}
+.ui-map__group-count {
+  display: grid; place-items: center; box-sizing: border-box; min-width: 32px; height: 32px; padding: 0 0.375rem;
+  border-radius: 999px; font-size: 0.75rem; font-weight: 700; line-height: 1;
+  background: var(--ui-surface, Canvas); color: var(--ui-ink, CanvasText); border: 2px solid var(--ui-ink, CanvasText);
+}
+.ui-map__group--selected .ui-map__group-count {
+  background: var(--ui-primary, Highlight); color: var(--ui-on-primary, HighlightText);
+  border: 2px solid var(--ui-surface, Canvas); box-shadow: 0 0 0 2px var(--ui-primary, Highlight);
+}
+@media (forced-colors: active) {
+  .ui-map__point--selected .ui-map__dot { background: SelectedItem; border-color: Canvas; }
+  .ui-map__group--selected .ui-map__group-count { background: SelectedItem; color: SelectedItemText; border-color: SelectedItemText; }
+}

@@ -3,8 +3,10 @@ import type { Map as LeafletMap } from "leaflet";
 import { computed, useAttrs, useId, useTemplateRef } from "vue";
 
 import "./map/map.css";
+import { DEFAULT_CELL_SIZE, DEFAULT_MAX_MARKERS, type MapMarker } from "./map/groupPoints";
 import { useDarkPage } from "./map/useDarkPage";
 import { useLeafletMap, type MapPoint } from "./map/useLeafletMap";
+import { useMapPoints } from "./map/useMapPoints";
 import { useShellText } from "./shell/shellText";
 
 defineOptions({ inheritAttrs: false });
@@ -14,8 +16,10 @@ defineOptions({ inheritAttrs: false });
  * (`{z}`, `{x}`, `{y}`) with the app's `credit` shown on the map (the `credit` slot when it needs links); no provider is
  * built in. The keyboard works on the focused map (arrows move it, `+` and `-` zoom), and `hint` says so under it. In a
  * dark page (`data-theme`, or the `dark` prop) it takes `dark-tile-url`, or darkens the given tiles. It measures itself
- * again when its size changes; the height is `--ui-map-height`. `ready` gives the Leaflet map for the app's own layers;
- * the `overlay` slot lies over the map. Other attributes go to the focusable map element.
+ * again when its size changes; the height is `--ui-map-height`. Pass `points` to draw grouped markers (at most
+ * `max-markers` in `cell-size` px grid cells); `selected` marks one point (or the group that holds it), `select` emits
+ * a clicked point id and `select-group` emits the ids of a group that cannot open further. `ready` gives the Leaflet
+ * map for the app's own layers; the `overlay` slot lies over the map. Other attributes go to the focusable map element.
  */
 const props = withDefaults(
   defineProps<{
@@ -28,10 +32,25 @@ const props = withDefaults(
     maxZoom?: number;
     dark?: boolean | undefined;
     hint?: string | undefined;
+    points?: readonly MapMarker[] | undefined;
+    selected?: string | null | undefined;
+    cellSize?: number;
+    maxMarkers?: number;
   }>(),
-  { darkTileUrl: undefined, center: undefined, zoom: 2, maxZoom: 19, dark: undefined, hint: undefined },
+  {
+    darkTileUrl: undefined,
+    center: undefined,
+    zoom: 2,
+    maxZoom: 19,
+    dark: undefined,
+    hint: undefined,
+    points: undefined,
+    selected: null,
+    cellSize: DEFAULT_CELL_SIZE,
+    maxMarkers: DEFAULT_MAX_MARKERS,
+  },
 );
-const emit = defineEmits<{ ready: [map: LeafletMap] }>();
+const emit = defineEmits<{ ready: [map: LeafletMap]; select: [id: string]; selectGroup: [ids: string[]] }>();
 
 const text = useShellText();
 const attrs = useAttrs();
@@ -40,14 +59,24 @@ const element = useTemplateRef<HTMLElement>("element");
 const pageDark = useDarkPage(element);
 const dark = computed(() => props.dark ?? pageDark.value);
 
-useLeafletMap({
+const map = useLeafletMap({
   element,
   center: () => props.center ?? { lat: 0, lng: 0 },
   zoom: () => props.zoom,
   maxZoom: () => props.maxZoom,
   tileUrl: () => (dark.value && props.darkTileUrl !== undefined ? props.darkTileUrl : props.tileUrl),
   zoomTitles: { zoomInTitle: text.mapZoomIn, zoomOutTitle: text.mapZoomOut },
-  onReady: (map) => emit("ready", map),
+  onReady: (ready) => emit("ready", ready),
+});
+
+useMapPoints({
+  map,
+  points: () => props.points,
+  selected: () => props.selected,
+  cellSize: () => props.cellSize,
+  maxMarkers: () => props.maxMarkers,
+  onSelect: (pointId) => emit("select", pointId),
+  onSelectGroup: (ids) => emit("selectGroup", ids),
 });
 
 const viewAttrs = computed<Record<string, unknown>>(() => {
