@@ -8,6 +8,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- A brand kit sets corners and density too: `--kit-radius-control`, `--kit-radius-card`, `--kit-radius-chip`,
+  `--kit-control-height` (never under 44 px) and `--kit-row-height` on `:root`, all optional; a kit without them looks
+  as before. What a kit may and may not set: `docs/usage.md`. The "Use your brand" page shows one list screen in three
+  kits. The list's toolbar controls and framed groups now follow `--ui-button-radius` and `--ui-card-radius`.
+- `brandContrastProblems` also checks a kit's success and warning colours (3:1) and the dark colours of a kit that
+  switches by `prefers-color-scheme` alone. __Migration__: a kit test can now fail on those; change the colour.
 - `@evocaslab/ui/layers.css`: the order of the cascade layers, with `app-base` for an app's own element rules, so they
   no longer repaint the library's buttons and fields. A property outside the usual paint that a part does not declare
   (`margin`, `width`, `outline`) is still the element rule's. How to write global CSS: `docs/global-css.md`. To turn it
