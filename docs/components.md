@@ -6474,7 +6474,7 @@ A dashboard drawn from data: the app lists the widgets it allows and fills one s
 
 ### UiDashboard
 
-A dashboard drawn from data: the app gives the widgets it allows (`definition`) and one slot per widget id (slot prop `size`); `layout` is what a person saved, ids and sizes only, and without it the app's order is used. Rows are packed to the dashboard's own width, so no row has a hole and the order on screen is the Tab order. A saved widget the app does not know is left out with a note, never an error. With `dashboard` (`useDashboard`) a person can change it: "Edit dashboard" shows Earlier, Later, size and Hide on each widget, the hidden widgets, Reset, Cancel and Save, all by button or radio, so no drag is needed; widget bodies are inert meanwhile. `layout` is then not used.
+A dashboard drawn from data: the app gives the widgets it allows (`definition`) and one slot per widget id (slot prop `size`); `layout` is what a person saved, ids and sizes only, and without it the app's order is used. Rows are packed to the dashboard's own width, so no row has a hole and the order on screen is the Tab order. A saved widget the app does not know is left out with a note, never an error. With `dashboard` (`useDashboard`) a person can change it: "Edit dashboard" shows Earlier, Later, size and Hide on each widget, the hidden widgets, Reset, Cancel and Save, all by button or radio, so no drag is needed; widget bodies are inert meanwhile. `layout` is then not used. Beside it, "Saved dashboards" is the saved views' menu: open one or the app's own (always first), set the default, remove, and "Save as" a new name.
 
 Usage: `<UiDashboard>` (demo page: [UiDashboard](examples.md#uidashboard)).
 
@@ -6491,6 +6491,7 @@ Requirements (each proved by a test):
 - R2: Draws a saved layout of ids and sizes, and leaves out an unknown widget with a note. (`tests/dashboard.test.ts`)
 - R3: Has no accessibility violations. (`tests/dashboard.test.ts`)
 - R4: With useDashboard a person edits, saves, reopens and resets without dragging, and unknown saved data is kept. (`tests/dashboardEdit.test.ts`)
+- R5: Saved dashboards use the saved views' store and menu, and an unknown saved widget does not break the page. (`tests/dashboardEdit.test.ts`)
 
 Accessibility: A labelled list of widgets; notes are status regions; while editing, buttons and radio groups, widget bodies inert; keyboard: Tab through the buttons and the widgets' controls in the order shown; arrows in a size radio group.
 
@@ -6510,6 +6511,7 @@ Keyboard:
 
 - The dashboard adds no keys: Tab goes through the buttons and the widgets' controls in the order shown.
 - While editing, every change is a button or a radio group: Earlier, Later, the size, Hide, Add, Reset, Cancel, Save.
+- Saved dashboards are in the same menu as a list's saved views and are worked the same way; it is not shown while editing.
 
 Accessibility:
 
