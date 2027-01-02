@@ -2,7 +2,7 @@
 // nothing out, so the box width is stubbed.
 import { flushPromises } from "@vue/test-utils";
 import axe from "axe-core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
 import { defineComponent, h } from "vue";
 
