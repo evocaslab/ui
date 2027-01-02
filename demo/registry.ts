@@ -2105,7 +2105,7 @@ const entries: readonly DemoPage[] = [
     examples: ["AuditLogExample.vue", "AuditLogForbiddenExample.vue"],
     states: ["audit-forbidden"],
     keyboard: [
-      "Tab reaches the search box, the Filters button, each facet option (Enter or Space cycles is, is not, off), the time range, then each row's details button and item link.",
+      "Tab reaches the search box, the Filters button, each facet option (Enter or Space cycles is, is not, off), the time range, then the table's row controls (one stop: Left and Right move between details buttons and item links).",
       "A details button opens the row under it (aria-expanded); Load older entries keeps focus on itself while the next page loads.",
       "While focus is in the table: j / k move from row to row (the list shortcuts).",
     ],

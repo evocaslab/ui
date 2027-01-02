@@ -6,6 +6,13 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Changed
+
+- `UiListView`: a table's row controls (checkboxes, details buttons, row links, edit buttons and actions menus) now
+  share one roving Tab stop per table instead of one or two stops per row. Left and Right move between row controls,
+  Home and End jump to the first and last of the rows drawn, Tab leaves the table directly for the paging controls, and
+  `j`/`k`/`x`/`Enter` work as before.
+
 ## [0.91.0] - 2027-01-02
 
 ### Added
@@ -33,12 +40,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   then `--ui-primary`, then `CanvasText`, and `focus.css` now defaults `--focus-ring` to
   `var(--color-focus, var(--ui-focus, currentColor))` so an app's `--color-focus` and `--focus-ring` still apply.
 
+### Added
+
+- `UiAuthCard` slot `after`: other buttons under the form, outside it.
+
 ### Changed
 
-- `UiListView`: a table's row controls (checkboxes, details buttons, row links, edit buttons and actions menus) now
-  share one roving Tab stop per table instead of one or two stops per row. Left and Right move between row controls,
-  Home and End jump to the first and last of the rows drawn, Tab leaves the table directly for the paging controls, and
-  `j`/`k`/`x`/`Enter` work as before.
 - `UiAuthCard`: while not `valid` the primary button is `aria-disabled` and looks off, but is not natively `disabled`
   (a click still submits nothing once checked). A test that expected the `disabled` attribute reads `aria-disabled`.
 - `UiSignInFlow`: "Sign in with a passkey" and "Start again" now stand below the primary button.
