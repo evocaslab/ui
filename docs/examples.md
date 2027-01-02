@@ -101,6 +101,7 @@ Each snippet is the file the visual demo renders (`just demo`). Imports are as a
 | [UiLoadSection, UiListPager](#uiloadsection-uilistpager) | A page section that loads on its own (placeholder, error with retry, content) and the row count with page buttons and a rows-per-page select, or a Load more button for cursor APIs, under a list. | `UiLoadSection`, `UiListPager` |
 | [UiDataTable, UiColumnsMenu, UiLayoutToggle, UiSortChips, UiRowActions, UiLazySection](#uidatatable-uicolumnsmenu-uilayouttoggle-uisortchips-uirowactions-uilazysection) | Parts for a table the page manages itself: a generic data table with clickable rows, the column chooser, the cards/table switch, multi-level sort chips, row actions (inline or a menu) and a section that renders when it nears the viewport. | `UiDataTable`, `UiColumnsMenu`, `UiLayoutToggle`, `UiSortChips`, `UiRowActions`, `UiLazySection` |
 | [UiAuditLog, useAuditLog](#uiauditlog-useauditlog) | The activity log every app shares, fed by a small cursor-based adapter: time in a given zone, who, action and item (a link when the app has a page for it), details on demand, facet filters with counts and a time range, and Load older entries. | `UiAuditLog`, `useAuditLog` |
+| [UiDashboard](#uidashboard) | A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note. | `UiDashboard` |
 | [UiStatCard, UiSummaryChips, UiBusyOverlay](#uistatcard-uisummarychips-uibusyoverlay) | A figure with its label, counts that also filter, and a cover for a region that is working. | `UiStatCard`, `UiSummaryChips`, `UiBusyOverlay` |
 | [UiChart, renderChart](#uichart-renderchart) | Small accessible charts (bar, grouped bar, stacked bar, stacked area, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom. | `UiChart` |
 | [UiChartFrame](#uichartframe) | The frame around any chart: a title row with Fit to screen and Reset zoom, and a plot box whose width and height go to the slot; fit to screen sizes the plot to the window. | `UiChartFrame` |
@@ -8006,6 +8007,61 @@ const log = useAuditLog(adapter, { urlPrefix: "p.", classifyError: () => "forbid
   <!-- No right to read: a message and "Try again" replace the table (the `blocked` slot replaces both) -->
   <div data-demo-state="audit-forbidden">
     <UiAuditLog :log="log" label="Activity log of the payroll" />
+  </div>
+</template>
+```
+
+## UiDashboard
+
+A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note.
+
+Exports: `UiDashboard`
+
+Keyboard:
+
+- The dashboard adds no keys: Tab goes through the widgets' controls in the order shown.
+
+Accessibility:
+
+- The widgets are a list with the dashboard's label; the note about unknown widgets is a status region.
+
+`demo/examples/DashboardExample.vue`
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+
+import { UiDashboard, UiPageBlock, UiStatCard, type DashboardDefinition, type DashboardLayout } from "@evocaslab/ui";
+
+const definition: DashboardDefinition = {
+  id: "demo",
+  widgets: [
+    { id: "open", title: "Open orders", kind: "figure", sizes: ["s", "m"], size: "s" },
+    { id: "late", title: "Late deliveries", kind: "figure", sizes: ["s", "m"], size: "s" },
+    { id: "notes", title: "Notes", kind: "block", sizes: ["m", "l", "full"], size: "full" },
+  ],
+};
+// What a person saved: another order, and a widget this version of the app no longer has.
+const saved: DashboardLayout = {
+  v: 1,
+  items: [
+    { id: "notes", size: "full" },
+    { id: "late", size: "m" },
+    { id: "open", size: "m" },
+    { id: "removed-widget", size: "s" },
+  ],
+};
+const mine = ref(false);
+</script>
+
+<template>
+  <div style="display: grid; gap: 1rem">
+    <button type="button" class="ui-btn" style="justify-self: start" :aria-pressed="mine" @click="mine = !mine">Saved layout</button>
+    <UiDashboard :definition="definition" :layout="mine ? saved : undefined" label="Shop overview">
+      <template #open><UiStatCard label="Open orders" :value="18" note="3 waiting to pack" /></template>
+      <template #late><UiStatCard label="Late deliveries" :value="2" note="over 48 hours" /></template>
+      <template #notes><UiPageBlock title="Notes">The delivery van is back on Monday.</UiPageBlock></template>
+    </UiDashboard>
   </div>
 </template>
 ```

@@ -6436,6 +6436,50 @@ Accessibility:
 - Loading, empty, no results and error come from UiListState (status and alert roles, Try again on an error); the count line under the rows is a polite status.
 - Texts (auditLabel, auditTime, auditActor, auditAction, auditEntity, auditEntityType, auditDetails, auditNoDetails, auditEmpty, auditLoadMore, auditLoadingMore, auditShown, auditEnd) come from uiShellConfigKey; Ukrainian: Журнал дій, Час, Хто, Дія, Об'єкт, Тип об'єкта, Подробиці, Подробиць немає., Ще нічого не записано., Завантажити старіші записи, Завантаження старіших записів, Показано записів: {n}, Показано записів: {n}, старіших немає.
 
+## UiDashboard
+
+A dashboard drawn from data: the app lists the widgets it allows and fills one slot per widget; a saved layout of ids and sizes sets order and width. Rows are packed to the dashboard's own width, so a wide screen has no holes. An unknown saved widget is left out with a note.
+
+### UiDashboard
+
+A dashboard drawn from data: the app gives the widgets it allows (`definition`) and one slot per widget id (slot prop `size`); `layout` is what a person saved, ids and sizes only, and without it the app's order is used. Rows are packed to the dashboard's own width, so no row has a hole and the order on screen is the Tab order. A saved widget the app does not know is left out with a note, never an error. It only draws: editing and saving are not part of it yet.
+
+Usage: `<UiDashboard>` (demo page: [UiDashboard](examples.md#uidashboard)).
+
+**Why**
+
+A dashboard people can arrange has to be drawn from data, not from markup, and must fill a wide screen without holes whatever order and sizes they choose. Apps would otherwise write that grid each time.
+
+Use it inside `UiPageDashboard` when the set of widgets is data. For a fixed handful of cards, put them in
+`UiPageDashboard` directly.
+
+Requirements (each proved by a test):
+
+- R1: Packs the widgets into rows that fill the grid at every width, in markup order, keeping figures and blocks apart. (`tests/dashboard.test.ts`)
+- R2: Draws a saved layout of ids and sizes, and leaves out an unknown widget with a note. (`tests/dashboard.test.ts`)
+- R3: Has no accessibility violations. (`tests/dashboard.test.ts`)
+
+Accessibility: A labelled list of widgets; the note is a status region; keyboard: The widgets' own controls in the order shown.
+
+Rejected alternatives:
+
+- CSS grid with grid-auto-flow: dense: it shows widgets out of their Tab order
+- free placement with x and y: it leaves holes and needs a drag to be usable
+
+| Prop | Type | Default | Required |
+| --- | --- | --- | --- |
+| `definition` | `DashboardDefinition` |  | yes |
+| `label` | `string` |  | yes |
+| `layout` | `DashboardLayout \| undefined` |  |  |
+
+Keyboard:
+
+- The dashboard adds no keys: Tab goes through the widgets' controls in the order shown.
+
+Accessibility:
+
+- The widgets are a list with the dashboard's label; the note about unknown widgets is a status region.
+
 ## UiStatCard, UiSummaryChips, UiBusyOverlay
 
 A figure with its label, counts that also filter, and a cover for a region that is working.

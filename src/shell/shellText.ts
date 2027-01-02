@@ -154,6 +154,8 @@ export interface ShellText {
   autoRefreshOff: string;
   working: string;
   statAttention: string;
+  /** The note of `UiDashboard` when a saved layout names a widget the app does not have. */
+  dashboardUnknown: string;
   pagerPageN: string;
   loadingLabel: string;
   pagerNav: string;
@@ -597,6 +599,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   autoRefreshOff: "Off",
   working: DEFAULT_WORKING,
   statAttention: "Needs attention",
+  dashboardUnknown: "Some saved widgets are not available.",
   pagerPageN: "Page {n}",
   loadingLabel: "Loading: {label}",
   pagerNav: "Pages",

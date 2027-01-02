@@ -40,6 +40,9 @@
     "ConfirmRequest": "{ title?: string; message?: string; target?: string; confirmLabel?: string; cancelLabel?: string; destructive?: boolean; warning?: boolean; subtitle?: string; icon?: string; iconColor?: string; confirmIcon?: string; }",
     "ConfirmState": "{ open: boolean; request: ConfirmRequest; }",
     "ContextPoint": "{ x: number; y: number; }",
+    "DashboardDefinition": "{ id: string; widgets: readonly DashboardWidget[]; }",
+    "DashboardLayout": "{ v: 1; items: readonly { id: string; size: WidgetSize; hidden?: boolean }[]; }",
+    "DashboardWidget": "{ id: string; title: string; kind: \"figure\" | \"block\"; sizes: readonly WidgetSize[]; size: WidgetSize; hidden?: boolean; }",
     "DataTableColumn": "{ key: string; label: string; value?: (row: Row) => string; align?: \"start\" | \"end\"; sortable?: boolean; }",
     "DefaultChange": "{ from: string; to: string; }",
     "Density": "\"comfortable\" | \"compact\"",
@@ -193,7 +196,8 @@
     "VersionDetail": "{ version: string; build?: string | undefined; date?: string | undefined; }",
     "ViewChange": "\"search\" | \"sort\" | \"filters\" | \"layout\" | \"refresh\"",
     "ViewMode": "BuiltinViewMode | (string & {})",
-    "ViewShareTarget": "{ value: string; label: string; }"
+    "ViewShareTarget": "{ value: string; label: string; }",
+    "WidgetSize": "\"s\" | \"m\" | \"l\" | \"full\""
   },
   "components": [
     {
@@ -8100,6 +8104,34 @@
       "slots": [
         "blocked"
       ]
+    },
+    {
+      "name": "UiDashboard",
+      "purpose": "A dashboard drawn from data: the app gives the widgets it allows (`definition`) and one slot per widget id (slot prop `size`); `layout` is what a person saved, ids and sizes only, and without it the app's order is used. Rows are packed to the dashboard's own width, so no row has a hole and the order on screen is the Tab order. A saved widget the app does not know is left out with a note, never an error. It only draws: editing and saving are not part of it yet.",
+      "useInsteadOf": [],
+      "neverCombineWith": [],
+      "props": [
+        {
+          "name": "definition",
+          "type": "DashboardDefinition",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "default": "",
+          "required": true
+        },
+        {
+          "name": "layout",
+          "type": "DashboardLayout | undefined",
+          "default": "",
+          "required": false
+        }
+      ],
+      "emits": [],
+      "slots": []
     },
     {
       "name": "UiStatCard",
