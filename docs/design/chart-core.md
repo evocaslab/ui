@@ -1,6 +1,6 @@
 # Chart core
 
-`src/chart/core.ts` draws small charts (bar, grouped bar, line, scatter, time series) as a pure function: a spec
+`src/chart/core.ts` draws small charts (bar, grouped bar, stacked bar, stacked area, line, scatter, time series) as a pure function: a spec
 (JSON Schema: `src/chart/chartSpec.schema.json`) and rows in, an SVG string and a data table out. No DOM, no
 dependencies, label widths from a fixed 7 px per character, colours from the `--ui-chart-1` ... `--ui-chart-8` tokens
 (each with a fallback), text and axes in `currentColor`. `UiChart` (Vue) redraws with it on size, legend and zoom

@@ -24,11 +24,11 @@
     "ChangelogEntry": "{ version: string; date?: string | undefined; items: readonly ChangelogItem[]; }",
     "ChangelogItem": "string | { text: string; kind?: string | undefined }",
     "ChangelogVersion": "{ version: string; date?: string | undefined; unreleased: boolean; sections: { title: string; items: string[] }[]; }",
-    "ChartAxis": "{ field: string; label: string; type?: ChartAxisType; unit?: string; min?: number; max?: number; }",
+    "ChartAxis": "{ field: string; label: string; type?: ChartAxisType; unit?: string; min?: number; max?: number; every?: \"day\"; }",
     "ChartAxisType": "\"category\" | \"number\" | \"time\"",
-    "ChartKind": "\"bar\" | \"grouped-bar\" | \"line\" | \"scatter\"",
+    "ChartKind": "\"bar\" | \"grouped-bar\" | \"line\" | \"scatter\" | \"stacked-bar\" | \"stacked-area\"",
     "ChartRow": "Readonly<Record<string, string | number | null>>",
-    "ChartSpec": "{ kind: ChartKind; title: string; summary?: string; x: ChartAxis; y: ChartAxis; series?: string; width?: number; height?: number; }",
+    "ChartSpec": "{ kind: ChartKind; title: string; summary?: string; x: ChartAxis; y: ChartAxis; series?: string; unfinished?: string | number; width?: number; height?: number; }",
     "ChipFilterItem": "{ id: string; label: string; group: string; detail?: string; }",
     "ColorSwatch": "{ color: string; name: string; }",
     "ColumnPin": "\"start\" | \"end\" | \"none\"",
@@ -8245,7 +8245,7 @@
     },
     {
       "name": "UiChart",
-      "purpose": "A small accessible chart (bar, grouped bar, line, scatter, time series) drawn by the chart core (`renderChart`) inside `UiChartFrame`: `spec` and `rows` in, an SVG plus a data table out. Colours are the `--ui-chart-1` ... `--ui-chart-8` tokens. With several series the legend buttons in the title row show and hide a series (aria-pressed). Pointer: hover shows a tooltip; on a time axis drag across the plot to zoom to that range. Keyboard, while the plot has focus: Left and Right move along a series, Up and Down switch series, Home and End jump to the ends, Escape clears; on a time axis `+` and `-` zoom, Shift + Left and Right pan; the frame's `f` and `0` keys still work. The point under focus is read out in a polite live region, and the same data is a table under \"Data table\". Above `POINT_BUDGET` marks the core warns (event `warnings`): aggregate, or use a canvas library. `labels` overrides the three texts of its own (`plot`, `table`, `none`); the buttons use `uiShellConfigKey` texts (`chartFit`, `chartResetZoom`, `zoomIn`, `zoomOut`).",
+      "purpose": "A small accessible chart (bar, grouped bar, stacked bar, stacked area, line, scatter, time series) drawn by the chart core (`renderChart`) inside `UiChartFrame`: `spec` and `rows` in, an SVG plus a data table out. Colours are the `--ui-chart-1` ... `--ui-chart-8` tokens. With several series the legend buttons in the title row show and hide a series (aria-pressed). Pointer: hover shows a tooltip; on a time axis drag across the plot to zoom to that range. Keyboard, while the plot has focus: Left and Right move along a series, Up and Down switch series, Home and End jump to the ends, Escape clears; on a time axis `+` and `-` zoom, Shift + Left and Right pan; the frame's `f` and `0` keys still work. The point under focus is read out in a polite live region, and the same data is a table under \"Data table\". Above `POINT_BUDGET` marks the core warns (event `warnings`): aggregate, or use a canvas library. A blank value is a gap, never 0; `spec.x.every: \"day\"` also treats a day without a row as one, and `spec.unfinished` marks today. `labels` overrides the texts of its own (`plot`, `table`, `none`, `noData`, `unfinished`); the buttons use `uiShellConfigKey` texts (`chartFit`, `chartResetZoom`, `zoomIn`, `zoomOut`).",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -8269,7 +8269,7 @@
         },
         {
           "name": "labels",
-          "type": "Partial<{ plot: string; table: string; none: string }>",
+          "type": "Partial<{ plot: string; table: string; none: string; noData: string; unfinished: string }>",
           "default": "(computed)",
           "required": false
         }
