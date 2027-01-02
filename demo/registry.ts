@@ -546,7 +546,7 @@ const entries: readonly DemoPage[] = [
     examples: ["DashboardExample.vue", "DashboardEditExample.vue"],
     keyboard: [
       "The dashboard adds no keys: Tab goes through the buttons and the widgets' controls in the order shown.",
-      "While editing, every change is a button or a radio group (arrows): Earlier, Later, the size, Hide, Add, Reset, Cancel, Save.",
+      "While editing, every change is a button or a radio group: Earlier, Later, the size, Hide, Add, Reset, Cancel, Save.",
     ],
     a11y: [
       "The widgets are a list with the dashboard's label; the note about unknown widgets is a status region.",

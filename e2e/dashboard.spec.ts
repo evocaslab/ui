@@ -73,6 +73,8 @@ for (const scheme of ["light", "dark"] as const) {
         expect(gap).toBeLessThanOrEqual(1);
         expect(await settledViolations(page)).toEqual([]);
       }
+      // The next width opens the same address, which does not reload the page: leave edit mode.
+      await own.getByRole("button", { name: "Cancel" }).click();
     }
   });
 }
