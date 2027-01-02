@@ -235,9 +235,10 @@
 /* The layout switch and the layout options in that menu are rows too, their text in the column of the saved views'
    names: the switch stays side by side (one choice of several), each option takes a row. */
 .ui-toolbar .ui-toolbar__menubody > .ui-list__btn:not(select), .ui-toolbar .ui-toolbar__menubody > .ui-views > summary.ui-list__btn { padding-inline-start: 2.25rem; }
-.ui-toolbar__menubody .ui-viewmenu .ui-toolbar__group { gap: 0.25rem; margin: 0; padding: 0.25rem 0 0.25rem 2.25rem; border: 0; border-radius: 0;
+/* The menu's own class is named too: pages.css strips a compact toolbar's group boxes with four classes. */
+.ui-toolbar .ui-toolbar__menu .ui-toolbar__menubody .ui-viewmenu .ui-toolbar__group { gap: 0.25rem; margin: 0; padding: 0.25rem 0 0.25rem 2.25rem; border: 0; border-radius: 0;
   border-block-start: 1px solid color-mix(in srgb, currentColor 15%, transparent); }
-.ui-toolbar__menubody .ui-viewmenu [data-group="options"] { flex-direction: column; align-items: stretch; gap: 0.125rem; padding-inline-start: 0; }
+.ui-toolbar .ui-toolbar__menu .ui-toolbar__menubody .ui-viewmenu [data-group="options"] { flex-direction: column; align-items: stretch; gap: 0.125rem; padding-inline-start: 0; }
 .ui-toolbar .ui-toolbar__menubody [data-group="options"] > .ui-list__btn:not(select),
 .ui-toolbar .ui-toolbar__menubody [data-group="options"] > details > summary.ui-list__btn { display: flex; width: 100%; justify-content: flex-start; text-align: start; padding-inline-start: 2.25rem; }
 .ui-toolbar .ui-toolbar__menubody [data-group="options"] > .ui-list__btn:not(select, :hover),

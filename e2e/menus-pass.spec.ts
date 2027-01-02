@@ -86,8 +86,11 @@ for (const width of WIDTHS) {
       await unfold(page);
       const filters = page.getByTestId("filters-pop").first();
       await byKeyboard(page, filters.locator("summary").first(), filters.locator(".ui-filters__panel"));
-      const columns = page.locator('.ui-toolbar [data-group="options"] details').first();
-      await byKeyboard(page, columns.locator("summary"), columns.locator(":scope > div"));
+      // On a phone the column chooser is inside the View menu (the next test).
+      if (width > 360) {
+        const columns = page.locator('.ui-toolbar [data-group="options"] details').first();
+        await byKeyboard(page, columns.locator("summary"), columns.locator(":scope > div"));
+      }
       expect(await settledViolations(page)).toEqual([]);
     });
 
@@ -143,11 +146,13 @@ for (const width of WIDTHS) {
 
 for (const scheme of ["light", "dark"] as const) {
   for (const width of WIDTHS) {
-    test.describe(`menus,${scheme}, ${String(width)} px`, () => {
+    test.describe(`menus, ${scheme}, ${String(width)} px`, () => {
       // Tall enough that no panel reaches past the window: a shot beyond it paints page content over the panel.
       test.use({ viewport: { width, height: 1800 }, colorScheme: scheme, locale: "en", timezoneId: "UTC" });
 
       for (const [name, open] of Object.entries(PANELS)) {
+        // On a phone the column chooser is inside the View menu, whose picture shows it.
+        if (name === "columns" && width === 360) continue;
         test(`the ${name} panel passes axe and matches its picture`, async ({ page }) => {
           // The full list screen follows the system's scheme; a docs page is switched by its header.
           if (scheme === "dark" && name !== "view") {
@@ -156,6 +161,8 @@ for (const scheme of ["light", "dark"] as const) {
           }
           const panel = await open(page);
           await expect(panel).toBeVisible();
+          // The docs page's example card is its own stacking context: the code after it would paint over the panel.
+          await page.addStyleTag({ content: ".example-frame { z-index: 2 !important; }" });
           await page.mouse.move(0, 0);
           await snapToWholePixel(panel);
           await expect.soft(panel).toHaveScreenshot(`${name}-${scheme}-${String(width)}.png`, { animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.01, stylePath: fontPin });
