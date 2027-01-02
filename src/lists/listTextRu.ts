@@ -193,6 +193,7 @@ export const LIST_TEXT_RU: ListText = {
   paging: "Страницы",
   pagingPages: "Страницы",
   loadMore: "Загрузить ещё",
+  showMore: "Показать ещё {n}",
   rowsShown: "Показано {n} из {total} строк",
   rowsShownNoTotal: "Показано строк: {n}",
   moreControls: "Ещё",

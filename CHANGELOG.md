@@ -12,6 +12,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
   board layouts so Ctrl/Cmd+click, middle-click and the browser menu open the item in a new tab (a plain click emits
   `row-click` without reloading; Ctrl/Cmd+click elsewhere on the row opens the same address in a new tab).
 - `UiListView`: Enter on a focused row now also sets `activeId` for a side pane.
+- `UiListView`: cards (a phone, a narrow pane, the list beside a map or calendar) draw 200 rows, and a "Show 200 more"
+  button adds the next 200, so a long list stays fast; a new text key `showMore`.
 - `UiListDetail`: `open(id, { focus: false })` updates the open item without moving focus out of the list (and exposes
   `open` and `close`), used by `#/full/listdetail` so `j`/`k` moves the row and the detail pane follows after 150 ms.
 - `UiMap` (`@evocaslab/ui/map`): `points`, `selected`, `cell-size`, and `max-markers` props with `select` and
