@@ -1583,7 +1583,7 @@ const entries: readonly DemoPage[] = [
     group: "Dashboards",
     title: "UiChart, renderChart",
     summary:
-      "Small accessible charts (bar, grouped bar, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom.",
+      "Small accessible charts (bar, grouped bar, stacked bar, stacked area, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom.",
     exports: ["UiChart", "renderChart", "POINT_BUDGET"],
     advanced: ["renderChart", "POINT_BUDGET"],
     examples: ["ChartExample.vue", "ChartEmptyExample.vue"],

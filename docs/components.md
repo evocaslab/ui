@@ -6554,11 +6554,11 @@ Accessibility:
 
 ## UiChart, renderChart
 
-Small accessible charts (bar, grouped bar, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom.
+Small accessible charts (bar, grouped bar, stacked bar, stacked area, line, scatter, time series) drawn by one pure core: an SVG and a data table from a spec and rows, with keyboard focus over points, a tooltip, legend toggles and time zoom.
 
 ### UiChart
 
-A small accessible chart (bar, grouped bar, line, scatter, time series) drawn by the chart core (`renderChart`) inside `UiChartFrame`: `spec` and `rows` in, an SVG plus a data table out. Colours are the `--ui-chart-1` ... `--ui-chart-8` tokens. With several series the legend buttons in the title row show and hide a series (aria-pressed). Pointer: hover shows a tooltip; on a time axis drag across the plot to zoom to that range. Keyboard, while the plot has focus: Left and Right move along a series, Up and Down switch series, Home and End jump to the ends, Escape clears; on a time axis `+` and `-` zoom, Shift + Left and Right pan; the frame's `f` and `0` keys still work. The point under focus is read out in a polite live region, and the same data is a table under "Data table". Above `POINT_BUDGET` marks the core warns (event `warnings`): aggregate, or use a canvas library. `labels` overrides the three texts of its own (`plot`, `table`, `none`); the buttons use `uiShellConfigKey` texts (`chartFit`, `chartResetZoom`, `zoomIn`, `zoomOut`).
+A small accessible chart (bar, grouped bar, stacked bar, stacked area, line, scatter, time series) drawn by the chart core (`renderChart`) inside `UiChartFrame`: `spec` and `rows` in, an SVG plus a data table out. Colours are the `--ui-chart-1` ... `--ui-chart-8` tokens. With several series the legend buttons in the title row show and hide a series (aria-pressed). Pointer: hover shows a tooltip; on a time axis drag across the plot to zoom to that range. Keyboard, while the plot has focus: Left and Right move along a series, Up and Down switch series, Home and End jump to the ends, Escape clears; on a time axis `+` and `-` zoom, Shift + Left and Right pan; the frame's `f` and `0` keys still work. The point under focus is read out in a polite live region, and the same data is a table under "Data table". Above `POINT_BUDGET` marks the core warns (event `warnings`): aggregate, or use a canvas library. A blank value is a gap, never 0; `spec.x.every: "day"` also treats a day without a row as one, and `spec.unfinished` marks today. `labels` overrides the texts of its own (`plot`, `table`, `none`, `noData`, `unfinished`); the buttons use `uiShellConfigKey` texts (`chartFit`, `chartResetZoom`, `zoomIn`, `zoomOut`).
 
 Usage: `<UiChart>` (demo page: [UiChart, renderChart](examples.md#uichart-renderchart)).
 
@@ -6583,7 +6583,7 @@ Accessibility: Focusable plot with a live readout and a data table; keyboard: Le
 | `spec` | `ChartSpec` |  | yes |
 | `rows` | `readonly ChartRow[]` |  | yes |
 | `height` | `number` | `320` |  |
-| `labels` | `Partial<{ plot: string; table: string; none: string }>` | (computed) |  |
+| `labels` | `Partial<{ plot: string; table: string; none: string; noData: string; unfinished: string }>` | (computed) |  |
 
 Events: `warnings`
 

@@ -2,17 +2,18 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/evocaslab/ui/src/chart/chartSpec.schema.json",
   "title": "Chart spec",
-  "description": "What src/chart/core.ts draws: one small chart (bar, grouped bar, line, scatter, time series). Rows are flat objects of strings, numbers and nulls. Other renderers read this contract and test against src/chart/fixtures.",
+  "description": "What src/chart/core.ts draws: one small chart (bar, grouped bar, stacked bar, stacked area, line, scatter, time series). Rows are flat objects of strings, numbers and nulls. Other renderers read this contract and test against src/chart/fixtures.",
   "type": "object",
   "required": ["kind", "title", "x", "y"],
   "additionalProperties": false,
   "properties": {
-    "kind": { "enum": ["bar", "grouped-bar", "line", "scatter"] },
+    "kind": { "enum": ["bar", "grouped-bar", "line", "scatter", "stacked-bar", "stacked-area"] },
     "title": { "type": "string", "minLength": 1 },
     "summary": { "type": "string", "description": "One sentence for people who do not see the chart." },
     "x": { "$ref": "#/$defs/axis" },
     "y": { "$ref": "#/$defs/axis" },
     "series": { "type": "string", "description": "Row field that groups rows into series." },
+    "unfinished": { "type": ["string", "number"], "description": "The x value whose figures are not final (today)." },
     "width": { "type": "integer", "minimum": 120 },
     "height": { "type": "integer", "minimum": 120 }
   },
@@ -27,7 +28,8 @@
         "type": { "enum": ["category", "number", "time"], "description": "Default: category, or number for scatter. time takes ISO 8601 strings or epoch ms." },
         "unit": { "type": "string" },
         "min": { "type": "number" },
-        "max": { "type": "number" }
+        "max": { "type": "number" },
+        "every": { "enum": ["day"], "description": "time x axis: a day without a row is no data." }
       }
     }
   }
