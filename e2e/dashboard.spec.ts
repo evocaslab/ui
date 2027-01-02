@@ -125,3 +125,23 @@ for (const scheme of ["light", "dark"] as const) {
     }
   });
 }
+
+test("a saved view is added to a dashboard from the views menu, by keyboard alone", async ({ page }) => {
+  await openStyled(page, "/#/dashboard");
+  const listPage = page.getByTestId("views-list");
+  await listPage.getByRole("searchbox", { name: "Search orders" }).fill("lamps");
+  const menu = listPage.locator("details");
+  await menu.locator("summary").press("Enter");
+  await menu.locator("[data-save-open]").press("Enter");
+  await menu.locator("[data-view-name]").fill("Lamps");
+  await page.keyboard.press("Enter");
+  await menu.locator('[data-view-entry="Lamps"] [data-view-apply]').press("Enter");
+  await menu.locator('[data-dashboard-add="rows"]').press("Enter");
+  await page.getByRole("button", { name: "Order desk", exact: true }).press("Enter");
+  const desk = page.getByRole("list", { name: "Order desk" });
+  await expect(desk.getByRole("region", { name: "Orders: Lamps" })).toContainText("Desk lamps");
+  for (const scheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme: scheme });
+    expect(await settledViolations(page)).toEqual([]);
+  }
+});

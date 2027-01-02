@@ -24,12 +24,16 @@ requirements:
   - id: R6
     text: With definition.controls one period and comparison drives all widgets, is in the address and is saved.
     test: tests/dashboardPeriod.test.ts
+  - id: R7
+    text: A saved view is a tile (total or top rows) added from the views menu; a removed view leaves a note.
+    test: tests/dashboardViews.test.ts
 a11y:
   pattern: A labelled list of widgets; notes are status regions; while editing, buttons and radio groups, widget bodies inert
   keyboard: Tab through the buttons and the widgets' controls in the order shown; arrows in a size radio group
 consumers:
   - demo/examples/DashboardExample.vue
   - demo/examples/DashboardEditExample.vue
+  - demo/examples/DashboardViewsExample.vue
 static_twin: none
 alternatives_rejected:
   - { option: "CSS grid with grid-auto-flow: dense", reason: "it shows widgets out of their Tab order" }

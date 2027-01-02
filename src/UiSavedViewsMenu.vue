@@ -1,12 +1,15 @@
 <script setup lang="ts" generic="R">
-import { computed, ref } from "vue";
+import { computed, inject, ref } from "vue";
 
+import { uiDashboardTargetKey, type ViewTileShow } from "./dashboard/viewTiles";
 import { describeDateRange, fmt, useListText } from "./lists/listText";
 import SavedEntriesMenu from "./lists/SavedEntriesMenu.vue";
 import type { MenuEntry, MenuText } from "./lists/savedEntriesMenu";
 import type { SavedView, ViewShareTarget } from "./lists/savedViews";
 import type { List } from "./lists/useList";
+import { logTechnical } from "./lists/userError";
 import type { Pins } from "./shell/pins";
+import { useShellText } from "./shell/shellText";
 import { useToasts } from "./shell/toasts";
 import { viewPinLocation } from "./shell/viewPins";
 import UiManageViewsDialog from "./UiManageViewsDialog.vue";
@@ -23,7 +26,8 @@ import UiPinToggle from "./UiPinToggle.vue";
  * Enter applies, Delete asks to remove, Escape closes the name field first, then the menu.
  * "Manage views" opens `UiManageViewsDialog` (rename, reorder, duplicate, share with `shareTargets`, remove with Undo).
  * `UiListToolbar` includes it; it also stands alone for a custom toolbar, where it is as tall as the fields beside it
- * (`--ui-list-control-h`).
+ * (`--ui-list-control-h`). In an app that provides `uiDashboardTargetKey` (`dashboardTarget`) for this list, the
+ * applied view can be added to the dashboard: as its total, or with its top rows.
  */
 const props = defineProps<{ list: List<R>; pins?: Pins | undefined; shareTargets?: readonly ViewShareTarget[] | undefined }>();
 const text = useListText();
@@ -36,6 +40,20 @@ const managed = ref(false);
 function manage(): void {
   managed.value = true;
   managing.value = true;
+}
+
+const dashboardTiles = inject(uiDashboardTargetKey, null);
+const shellText = useShellText();
+const tileName = computed(() => (dashboardTiles?.listIds.includes(props.list.definition.id) === true ? props.list.activeView.value : null));
+
+async function addTile(name: string, show: ViewTileShow): Promise<void> {
+  try {
+    await dashboardTiles?.add(props.list.definition.id, name, { show, newName: shellText.dashboardMine });
+    useToasts().push({ kind: "success", message: fmt(text.viewAdded, { n: name }) });
+  } catch (error) {
+    logTechnical(error, "view could not be added to the dashboard");
+    useToasts().push({ kind: "error", message: fmt(text.viewNotAdded, { n: name }) });
+  }
 }
 
 const pinOf = (viewName: string): string => viewPinLocation(props.list.definition.id, viewName);
@@ -147,6 +165,10 @@ function remove(viewName: string): void {
       <button v-if="entries.length > 0" type="button" class="ui-list__btn ui-views__item" data-manage-views aria-haspopup="dialog" @click="manage">
         {{ text.manageViews }}
       </button>
+      <template v-if="tileName !== null">
+        <button type="button" class="ui-list__btn ui-views__item" data-dashboard-add="count" @click="addTile(tileName, 'count')">{{ text.viewAddCount }}</button>
+        <button type="button" class="ui-list__btn ui-views__item" data-dashboard-add="rows" @click="addTile(tileName, 'rows')">{{ text.viewAddRows }}</button>
+      </template>
     </template>
     <template #after>
       <UiManageViewsDialog v-if="managed" v-model="managing" :list="list" :pins="pins" :share-targets="shareTargets" />

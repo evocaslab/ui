@@ -112,6 +112,11 @@ export interface ListText {
   defaultMoved: string;
   /** The "Manage views" dialog; `{n}` is a view's name. */
   manageViews: string;
+  viewAddCount: string;
+  viewAddRows: string;
+  viewAdded: string;
+  viewNotAdded: string;
+  widgetViewGone: string;
   rename: string;
   duplicate: string;
   renameView: string;
@@ -395,6 +400,11 @@ export const DEFAULT_LIST_TEXT: ListText = {
   defaultView: "Default view",
   defaultMoved: "{from} was the default view; {to} is now the default",
   manageViews: "Manage views",
+  viewAddCount: "Add count to dashboard",
+  viewAddRows: "Add top rows to dashboard",
+  viewAdded: "“{n}” is on the dashboard.",
+  viewNotAdded: "“{n}” could not be added to the dashboard.",
+  widgetViewGone: "The view “{n}” was removed.",
   rename: "Rename",
   duplicate: "Duplicate",
   renameView: "Rename view {n}",

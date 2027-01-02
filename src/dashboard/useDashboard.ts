@@ -20,6 +20,7 @@ import {
   type WidgetSize,
 } from "./layout";
 import type { DashboardControls } from "./period";
+import { viewTile, viewTileId, withViewTiles, type DashboardViewList, type ViewTile, type ViewTileShow } from "./viewTiles";
 
 const KEYS = { entries: "ui.dashboard.v1.", default: "ui.dashboard.default.v1." };
 
@@ -42,6 +43,16 @@ export function browserDashboardStore(storage?: KeyValueStorage): SyncSavedEntri
 
 export interface Dashboard {
   definition: DashboardDefinition;
+  /** The definition with the tiles of saved views that are on the page: what `UiDashboard` draws. */
+  current: ComputedRef<DashboardDefinition>;
+  /** The saved view a widget id stands for, or undefined. */
+  tile: (id: string) => ViewTile | undefined;
+  /**
+   * Put a saved view on the open dashboard (on a new one of `newName` when none of this user's is open) and store it,
+   * without edit mode. A view has one tile: adding it the other way replaces it. Does nothing before the store has read;
+   * throws for a dashboard saved by a newer version and for a list that is not in `views`.
+   */
+  addView: (view: { listId: string; name: string; show: ViewTileShow; newName: string }) => void;
   /** What to draw: the draft while editing, else the open saved layout; undefined is the app's own. */
   layout: ComputedRef<DashboardLayout | undefined>;
   editing: ComputedRef<boolean>;
@@ -87,8 +98,12 @@ export interface Dashboard {
   error: Ref<unknown>;
 }
 
-/** The dashboards of one page (`definition.id`), remembered in this browser or in the given store. */
-export function useDashboard(definition: DashboardDefinition, options: { store?: DashboardStore } = {}): Dashboard {
+/**
+ * The dashboards of one page (`definition.id`), remembered in this browser or in the given store. With `views`
+ * (`dashboardViews`) a saved view of those lists can be a tile.
+ */
+export function useDashboard(definition: DashboardDefinition, options: { store?: DashboardStore; views?: readonly DashboardViewList[] } = {}): Dashboard {
+  const views = options.views ?? [];
   const entries = useSavedEntries(definition.id, options.store ?? browserDashboardStore(), {
     accepts: isEntry,
     canBeDefault: () => true,
@@ -102,9 +117,14 @@ export function useDashboard(definition: DashboardDefinition, options: { store?:
   const stored = computed(() => (entry.value !== undefined && isLayout(entry.value.layout) ? entry.value.layout : undefined));
   const draft = shallowRef<DashboardLayout>();
   const controls = shallowRef<DashboardControls>();
+  const withTiles = (layout: DashboardLayout | undefined): DashboardDefinition => withViewTiles(definition, layout, views);
+  const current = computed(() => withTiles(draft.value ?? stored.value));
 
   return {
     definition,
+    current,
+    tile: (id) => viewTile(id, views),
+    addView: adding(entries, { chosen, active, draft, stored, newer, controls }, { views, withTiles }),
     layout: computed(() => draft.value ?? stored.value),
     editing: computed(() => draft.value !== undefined),
     ready: entries.ready,
@@ -112,7 +132,7 @@ export function useDashboard(definition: DashboardDefinition, options: { store?:
     storedControls: computed(() => entry.value?.controls),
     editable: computed(() => entries.ready.value && !newer.value),
     newer,
-    hidden: computed(() => hiddenWidgets(definition, draft.value, stored.value)),
+    hidden: computed(() => hiddenWidgets(current.value, draft.value, stored.value)),
     saved: entries.entries,
     active,
     error: entries.error,
@@ -121,13 +141,13 @@ export function useDashboard(definition: DashboardDefinition, options: { store?:
       chosen.value = name;
     },
     edit() {
-      if (entries.ready.value && !newer.value) draft.value = draftLayout(definition, stored.value === undefined ? undefined : plain(stored.value));
+      if (entries.ready.value && !newer.value) draft.value = draftLayout(withTiles(stored.value), stored.value === undefined ? undefined : plain(stored.value));
     },
     cancel() {
       draft.value = undefined;
     },
-    ...storing(definition, entries, { chosen, active, draft, stored, newer, controls }),
-    ...draftChanges(definition, draft),
+    ...storing(withTiles, entries, { chosen, active, draft, stored, newer, controls }),
+    ...draftChanges(withTiles, draft),
     ...savedChanges(entries, { chosen, active }),
   };
 }
@@ -143,19 +163,9 @@ interface OpenState {
 }
 
 /** The two saves: both store a layout under a name, open it and leave edit mode. */
-function storing(definition: DashboardDefinition, entries: SavedEntries<SavedDashboard>, state: OpenState): Pick<Dashboard, "save" | "saveAs"> {
-  const { chosen, active, draft, stored, newer } = state;
-  /** Throws over another user's entry (`put` does) or one of a newer version. */
-  const keep = (name: string, layout: DashboardLayout): void => {
-    const old = entries.find(name);
-    if (old !== undefined && !entries.readOnly(name) && !isLayout(old.layout)) throw new Error(`"${name}" was saved by a newer version`);
-    // Fields this version does not know are kept with the entry, and inside `controls`.
-    const before = old === undefined ? undefined : plain(old);
-    const now = state.controls.value;
-    entries.put({ ...before, name, layout, ...(now === undefined ? {} : { controls: { ...before?.controls, ...now } }) });
-    chosen.value = name;
-    draft.value = undefined;
-  };
+function storing(withTiles: (layout: DashboardLayout | undefined) => DashboardDefinition, entries: SavedEntries<SavedDashboard>, state: OpenState): Pick<Dashboard, "save" | "saveAs"> {
+  const { active, draft, stored, newer } = state;
+  const keep = keeping(entries, state);
   return {
     save(newName) {
       if (draft.value !== undefined) keep(targetName(entries, active.value, newName), draft.value);
@@ -164,8 +174,49 @@ function storing(definition: DashboardDefinition, entries: SavedEntries<SavedDas
       const trimmed = name.trim();
       if (trimmed === "" || !entries.ready.value || newer.value) return;
       // What is shown: the draft, else the open layout, else the app's own.
-      keep(trimmed, draft.value ?? draftLayout(definition, stored.value === undefined ? undefined : plain(stored.value)));
+      keep(trimmed, draft.value ?? draftLayout(withTiles(stored.value), stored.value === undefined ? undefined : plain(stored.value)));
     },
+  };
+}
+
+/** Store a layout under a name, open it and leave edit mode. */
+function keeping(entries: SavedEntries<SavedDashboard>, state: OpenState): (name: string, layout: DashboardLayout) => void {
+  /** Throws over another user's entry (`put` does) or one of a newer version. */
+  return (name, layout) => {
+    const old = entries.find(name);
+    if (old !== undefined && !entries.readOnly(name) && !isLayout(old.layout)) throw new Error(`"${name}" was saved by a newer version`);
+    // Fields this version does not know are kept with the entry, and inside `controls`.
+    const before = old === undefined ? undefined : plain(old);
+    const now = state.controls.value;
+    entries.put({ ...before, name, layout, ...(now === undefined ? {} : { controls: { ...before?.controls, ...now } }) });
+    state.chosen.value = name;
+    state.draft.value = undefined;
+  };
+}
+
+/** `addView`: the tile goes to the end of the open layout (or stays where it is), and the dashboard opens by default. */
+function adding(
+  entries: SavedEntries<SavedDashboard>,
+  state: OpenState,
+  tiles: { views: readonly DashboardViewList[]; withTiles: (layout: DashboardLayout | undefined) => DashboardDefinition },
+): Dashboard["addView"] {
+  const keep = keeping(entries, state);
+  return ({ listId, name, show, newName }) => {
+    if (!entries.ready.value) return;
+    if (!tiles.views.some((list) => list.id === listId)) throw new Error(`the dashboard takes no views of "${listId}"`);
+    if (state.newer.value) throw new Error("the dashboard was saved by a newer version");
+    const stored = state.stored.value;
+    const draft = draftLayout(tiles.withTiles(stored), stored === undefined ? undefined : plain(stored));
+    const id = viewTileId(show, listId, name);
+    const other = viewTileId(show === "count" ? "rows" : "count", listId, name);
+    const items = draft.items.filter((item) => item.id !== other);
+    const found = items.find((item) => item.id === id);
+    // A hidden tile comes back after the others; one that is shown keeps its place.
+    let next: DashboardLayout = { v: 1, items: found === undefined ? [...items, { id, size: show === "count" ? "s" : "m" }] : items };
+    if (found?.hidden === true) next = showWidget(next, id);
+    const target = targetName(entries, state.active.value, newName);
+    keep(target, next);
+    entries.setDefault(target);
   };
 }
 
@@ -193,16 +244,16 @@ function savedChanges(
 }
 
 /** The changes of the draft; without one (not editing) they do nothing. */
-function draftChanges(definition: DashboardDefinition, draft: Ref<DashboardLayout | undefined>): Pick<Dashboard, "hide" | "move" | "reset" | "resize" | "show"> {
+function draftChanges(withTiles: (layout: DashboardLayout | undefined) => DashboardDefinition, draft: Ref<DashboardLayout | undefined>): Pick<Dashboard, "hide" | "move" | "reset" | "resize" | "show"> {
   const change = (next: (current: DashboardLayout) => DashboardLayout): void => {
     if (draft.value !== undefined) draft.value = next(draft.value);
   };
   return {
     reset: () => {
-      change((current) => defaultLayout(definition, current));
+      change((current) => defaultLayout(withTiles(current), current));
     },
     move: (id, step) => {
-      change((current) => moveWidget(definition, current, { id, step }));
+      change((current) => moveWidget(withTiles(current), current, { id, step }));
     },
     resize: (id, size) => {
       change((current) => resizeWidget(current, id, size));
