@@ -396,8 +396,8 @@
         },
         {
           "name": "detail-label",
-          "type": "string",
-          "default": "\"Details\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         }
       ],
@@ -432,50 +432,50 @@
         },
         {
           "name": "previous-label",
-          "type": "string",
-          "default": "\"Previous slide\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "next-label",
-          "type": "string",
-          "default": "\"Next slide\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "dots-label",
-          "type": "string",
-          "default": "\"Slides\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "announcement",
-          "type": "string",
-          "default": "\"Slide {n} of {total}: {title}\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "dot-label",
-          "type": "string",
-          "default": "\"Go to slide {n}: {title}\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "help-title",
-          "type": "string",
-          "default": "\"Keyboard shortcuts\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "help-rows",
-          "type": "readonly { keys: string; text: string }[]",
-          "default": "(computed)",
+          "type": "readonly { keys: string; text: string }[] | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "help-close-label",
-          "type": "string",
-          "default": "\"Close\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
@@ -2098,8 +2098,8 @@
         },
         {
           "name": "error-text",
-          "type": "string",
-          "default": "\"Could not save the start page.\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
@@ -2128,7 +2128,7 @@
     },
     {
       "name": "UiSetAsStartPage",
-      "purpose": "\"Make this my start page\", for the header or overflow area of any page. `page` is the choice id of this page (the same ids as `UiStartPageSetting`), `query` the page's current query and `queryKeys` the keys that count as part of the page (its filters): only those are stored, as one string `page?key=value` (see `encodeStartPage`), never a URL, so nothing can redirect off-site. `saved` is the stored value (the same one the settings card edits). When it is this page with the same filters the button reads `activeLabel` and is pressed (`aria-pressed`), and the action becomes an undo: `save(null)` clears it. `save(value)` stores per user on the server; while it runs the button is busy, when it throws `errorText` shows as an alert and `error` is emitted, after a save `saved` is emitted and `savedText` / `clearedText` is announced in a polite live region. Texts come from the app's own i18n.",
+      "purpose": "\"Make this my start page\", for the header or overflow area of any page. `page` is the choice id of this page (the same ids as `UiStartPageSetting`), `query` the page's current query and `queryKeys` the keys that count as part of the page (its filters): only those are stored, as one string `page?key=value` (see `encodeStartPage`), never a URL, so nothing can redirect off-site. `saved` is the stored value (the same one the settings card edits). When it is this page with the same filters the button reads `activeLabel` and is pressed (`aria-pressed`), and the action becomes an undo: `save(null)` clears it. `save(value)` stores per user on the server; while it runs the button is busy, when it throws `errorText` shows as an alert and `error` is emitted, after a save `saved` is emitted and `savedText` / `clearedText` is announced in a polite live region. `label` and `activeLabel` come from the app; the rest defaults to `provideUiText({ parts })`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
@@ -2176,20 +2176,20 @@
         },
         {
           "name": "saved-text",
-          "type": "string",
-          "default": "\"Saved as your start page.\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "cleared-text",
-          "type": "string",
-          "default": "\"Start page cleared.\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "error-text",
-          "type": "string",
-          "default": "\"Could not save the start page.\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         }
       ],
@@ -6766,8 +6766,8 @@
       "props": [
         {
           "name": "label",
-          "type": "string",
-          "default": "\"Loading\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
@@ -6847,7 +6847,7 @@
         {
           "name": "label",
           "type": "string | undefined",
-          "default": "\"Status\"",
+          "default": "",
           "required": false
         }
       ],
@@ -8793,14 +8793,14 @@
     },
     {
       "name": "UiHotkeyHelp",
-      "purpose": "A panel that lists the keys of a screen: a key (or keys) and what it does, with a close button. `v-model:open` shows it; Esc inside it and the close button hide it, and focus moves to the close button on opening and back to where it was on closing. The panel is positioned over its nearest positioned parent (give that parent `position: relative`), so a deck or a page area can host it; it is hidden on paper. The page opens it with its own key (conventionally ?). `UiSlideDeck` uses it for its key help. The texts default to English.",
+      "purpose": "A panel that lists the keys of a screen: a key (or keys) and what it does, with a close button. `v-model:open` shows it; Esc inside it and the close button hide it, and focus moves to the close button on opening and back to where it was on closing. The panel is positioned over its nearest positioned parent (give that parent `position: relative`), so a deck or a page area can host it; it is hidden on paper. The page opens it with its own key (conventionally ?). `UiSlideDeck` uses it for its key help. Texts: `keysTitle`, `keysClose` of `provideUiText({ parts })`.",
       "useInsteadOf": [],
       "neverCombineWith": [],
       "props": [
         {
           "name": "title",
-          "type": "string",
-          "default": "\"Keyboard shortcuts\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
@@ -8811,8 +8811,8 @@
         },
         {
           "name": "close-label",
-          "type": "string",
-          "default": "\"Close\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
@@ -8883,14 +8883,14 @@
         },
         {
           "name": "all-label",
-          "type": "string",
-          "default": "\"All\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
           "name": "tabs-label",
-          "type": "string",
-          "default": "\"Filter\"",
+          "type": "string | undefined",
+          "default": "",
           "required": false
         },
         {
