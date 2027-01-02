@@ -2,7 +2,7 @@
 import axe from "axe-core";
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, ref } from "vue";
+import { defineComponent, h, ref, type Component } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 
 import { defineList, listKeyAction, sharedShortcuts, UiChart, UiChartFrame, UiListView, UiShortcutsHelp, useList, type ChartSpec, type List } from "../src";
@@ -21,7 +21,9 @@ interface Row {
 
 const definition = defineList<Row>({ id: "hints", rowId: (row) => row.id, columns: [{ key: "name", label: "Name" }] });
 
-const chartSpec: ChartSpec = { type: "line", title: "Orders", x: { field: "day", title: "Day", type: "time" }, y: { field: "n", title: "Orders" } };
+const View: Component = UiListView;
+
+const chartSpec: ChartSpec = { kind: "line", title: "Orders", x: { field: "day", label: "Day", type: "time" }, y: { field: "n", label: "Orders" } };
 
 /** The help's rows as "label: caps", under each group heading. */
 function helpRows(): Record<string, string[]> {
@@ -44,7 +46,7 @@ async function page(): Promise<{ list: List<Row>; show: () => Promise<void> }> {
       setup() {
         const api = useList(definition, { rows: ref<readonly Row[]>([{ id: "1", name: "One" }]), total: ref(1) });
         list = api;
-        return () => [shown.value ? h(UiListView, { list: api, label: "Orders list" }) : null, h(UiShortcutsHelp, { modelValue: true })];
+        return () => [shown.value ? h(View, { list: api, label: "Orders list" }) : null, h(UiShortcutsHelp, { modelValue: true })];
       },
     }),
     { global: { plugins: [router, vuetify()] } },

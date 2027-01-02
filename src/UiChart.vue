@@ -5,6 +5,7 @@ import "./chart/chart.css";
 import ChartSizeSink from "./chart/ChartSizeSink";
 import { renderChart, type ChartPoint, type ChartRow, type ChartSpec } from "./chart/core";
 import { useShellText } from "./shell/shellText";
+import { sharedShortcuts, useKeyHints } from "./shell/shortcuts";
 import UiChartFrame from "./UiChartFrame.vue";
 
 /**
