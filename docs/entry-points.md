@@ -36,6 +36,7 @@ One package, separate `exports` entries; each is imported alone and pulls nothin
 | `@evocaslab/ui/brand.css` | the app's Brandforge kit on the `--ui-*` tokens: colours and fonts, light and dark ([Your brand](usage.md#your-brand-a-brandforge-kit)) | the app's `brand/generated/tokens.css` |
 | `@evocaslab/ui/vuetify.css` | the Vuetify theme on the `--ui-*` variables, light and dark ([Under Vuetify](usage.md#under-vuetify-one-import)) | a Vuetify app |
 | `@evocaslab/ui/base.css` | reset, typography, focus ring, forced colours and print rules; imports the tokens itself | tokens |
+| `@evocaslab/ui/look.css` | the text sizes and gaps of every app: heading sizes by level, no heading or paragraph margins, `ui-text-*`, `ui-titled`, `ui-fields`, `ui-sections` ([demo](https://docs.evocaslab.com/ui/#/text-rules)) | nothing |
 | `@evocaslab/ui/package.json` | the package manifest, for a tool that reads the version | nothing |
 
 ## Where it runs

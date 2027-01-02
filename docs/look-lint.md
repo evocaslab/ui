@@ -22,6 +22,13 @@ eslint -c eslint.look.config.js --fix src
 
 `--fix` makes the repairs. Look at the pages after it: a value one pixel off the scale moves to its step.
 
+## Text classes
+
+Vuetify 4 dropped these classes and nothing fails when one is used: the text takes the browser's size and margins. Use the
+classes of [`@evocaslab/ui/look.css`](entry-points.md) (`ui-text-title`, `ui-text-section`, `ui-text-group`, `ui-text`,
+`ui-text-small`) instead. The rule is on unless the config says `vuetify: 3`. `eslint src` also reads the app's `.ts` and
+`.js` files for it.
+
 ## Old findings only go down
 
 ```bash
@@ -47,6 +54,7 @@ This writes the count per file and rule to `look-debt.json`; commit it. From the
 | `no-autofocus` | `autofocus`, except on the only field of a dialog | no |
 | `no-own-control` | an own `<select>`, `<dialog>` or a `<button>` that only says a fixed word | no |
 | `no-kit-override` | `!important` on a `.ui-` class | no |
+| `no-dropped-text-class` | `text-h1` to `h6`, `text-subtitle-*`, `text-body-1`/`2`, `text-caption`, `text-button`, `text-overline` in `.vue`, `.ts` and `.js`, which Vuetify 4 no longer has | no: which size is meant is a choice |
 
 A repair keeps the old value as the `var()` fallback unless the app names its own token, so a page still looks right
 where a token file is not imported. A custom property is where a value gets its name, so its definition is not reported.

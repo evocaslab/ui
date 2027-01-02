@@ -66,6 +66,7 @@ const ENTRIES: Entry[] = [
   // The Brandforge bridge is one file over the app's own tokens.
   { name: "brand.css", file: "src/brand.css", packages: [], forbidden: ["src/Ui", "src/static/", "src/index.ts", "src/chart/"] },
   { name: "vuetify.css", file: "src/vuetify.css", packages: [], forbidden: ["src/Ui", "src/static/", "src/index.ts", "src/chart/"] },
+  { name: "look.css", file: "src/look.css", packages: [], forbidden: ["src/Ui", "src/static/", "src/index.ts", "src/chart/"] },
   // base.css depends on tokens and on nothing else.
   { name: "base.css", file: "src/base.css", packages: [], forbidden: ["src/static/", "src/Ui", "src/index.ts", "src/chart/", "src/focus.css"] },
   { name: "chart/core", file: "src/chart/core.ts", packages: [], forbidden: ["src/static/", "src/Ui"] },
@@ -143,7 +144,7 @@ describe("entry points imported alone", () => {
     expect(manifest.peerDependencies.leaflet).toBeDefined();
     expect(manifest.peerDependenciesMeta.leaflet?.optional).toBe(true);
     expect(manifest.dependencies?.leaflet).toBeUndefined();
-    for (const key of ["./tokens.css", "./tokens.json", "./base.css", "./map", "./chart/core", "./chart","./static/ui.js", "./static/ui.css", "./static/chart.js", "./static/chart.css", "./static/parts.js", "./static/parts.css", "./static/pages.css", "./static/site.css", "./static/tokens.css", "./static/layout.css", "./static/code.css", "./static/prefs.js", "./static/prefs.css", "./static/manifest.json"]) {
+    for (const key of ["./tokens.css", "./tokens.json", "./base.css", "./look.css", "./map", "./chart/core", "./chart","./static/ui.js", "./static/ui.css", "./static/chart.js", "./static/chart.css", "./static/parts.js", "./static/parts.css", "./static/pages.css", "./static/site.css", "./static/tokens.css", "./static/layout.css", "./static/code.css", "./static/prefs.js", "./static/prefs.css", "./static/manifest.json"]) {
       expect(Object.keys(exported), key).toContain(key);
     }
   });
