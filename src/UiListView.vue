@@ -11,6 +11,7 @@ import { listKeyAction } from "./lists/listKeys";
 import { appViews, isBuiltinView, isPaneView, MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH } from "./lists/listPrefs";
 import { fmt, useListText } from "./lists/listText";
 import { hasSelection } from "./lists/selection";
+import { useRovingRowControls } from "./lists/useRovingGroup";
 import ListCellEdit from "./lists/ListCellEdit.vue";
 import { useConfirm, type Confirm } from "./shell/confirm";
 import { formatKeys, useKeyHints } from "./shell/shortcuts";
@@ -61,7 +62,8 @@ import UiSplit from "./UiSplit.vue";
  * `rowHeights` (`prefs.rowHeight`), `actionsMenu` (one "⋮" menu per row, destructive actions confirmed through
  * `useConfirm`, or the `confirm` prop's instance) and `virtualAbove` (only the rows in view are rendered). With the
  * `expand` slot each row gets a details button that opens the slot in a row under it. A column with `help` gets an info
- * button (`UiHelpHint`) after its header.
+ * button (`UiHelpHint`) after its header. Row controls inside table rows share one roving Tab stop so Tab leaves a
+ * long table in one press; Left/Right move between row controls and Home/End jump to the first and last.
  * Groups: with `list.query.group` (a column offered by `definition.groupBy`) the table and the cards split the rows on
  * screen by that column; each group has a header (a `<tbody>` with a `rowgroup` header row, or an `<h3>` over the
  * cards) whose button folds it and shows the value, the row count and `definition.groupSummary`. Grouping turns
@@ -227,6 +229,7 @@ function scrollToRow(index: number): void {
 // Roving focus: while focus is in the list, j/k move the real focus to the row (rows are tabindex -1, so Tab still
 // goes through the controls), and a screen reader reads the row.
 const root = useTemplateRef<HTMLDivElement>("root");
+useRovingRowControls(root);
 watch(
   () => props.list.focusIndex.value,
   async (index) => {

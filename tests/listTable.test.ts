@@ -285,6 +285,55 @@ describe("row actions menu", () => {
     await flushPromises();
     expect(edit).toHaveBeenCalledTimes(1);
   });
+
+  it("row controls share one roving Tab stop with Left/Right/Home/End and keep j/k/x/Enter", async () => {
+    localStorage.clear();
+    const { wrapper, list } = await setup(tableList("test.table.roving", { bulkActions: [{ key: "archive", label: "Archive", run: () => undefined }] }), make(3), { expand: true });
+    const controls = () => wrapper.findAll<HTMLElement>("tbody tr.ui-list__row input[type=checkbox], tbody tr.ui-list__row [data-expand], tbody tr.ui-list__row summary");
+    expect(controls()).toHaveLength(9);
+    expect(controls().filter((node) => node.element.tabIndex === 0)).toHaveLength(1);
+    expect(controls()[0]?.element.tabIndex).toBe(0);
+
+    controls()[0]?.element.focus();
+    await controls()[0]?.trigger("keydown", { key: "ArrowRight" });
+    expect(document.activeElement).toBe(controls()[1]?.element);
+    expect(controls().filter((node) => node.element.tabIndex === 0)).toHaveLength(1);
+    expect(controls()[1]?.element.tabIndex).toBe(0);
+
+    await controls()[1]?.trigger("keydown", { key: "End" });
+    expect(document.activeElement).toBe(controls()[8]?.element);
+    expect(controls()[8]?.element.tabIndex).toBe(0);
+
+    await controls()[8]?.trigger("keydown", { key: "ArrowLeft" });
+    expect(document.activeElement).toBe(controls()[7]?.element);
+
+    await controls()[7]?.trigger("keydown", { key: "Home" });
+    expect(document.activeElement).toBe(controls()[0]?.element);
+
+    // An open row actions menu keeps its own items untouched by roving tabindex.
+    const menu = wrapper.get<HTMLDetailsElement>("details.ui-rowactions").element;
+    menu.open = true;
+    await flushPromises();
+    const menuButtons = [...menu.querySelectorAll<HTMLElement>("button")];
+    expect(menuButtons.every((button) => button.tabIndex >= 0)).toBe(true);
+    menu.open = false;
+
+    // j/k/x still move between and select rows.
+    const rootEl = wrapper.get<HTMLElement>(".ui-list");
+    rootEl.element.focus();
+    await rootEl.trigger("keydown", { key: "j" });
+    expect(list.focusIndex.value).toBe(0);
+    await rootEl.trigger("keydown", { key: "j" });
+    expect(list.focusIndex.value).toBe(1);
+    // The focused row's first control is the Tab stop, so Tab goes into this row.
+    await flushPromises();
+    expect(controls()[3]?.element.tabIndex).toBe(0);
+    expect(controls().filter((node) => node.element.tabIndex === 0)).toHaveLength(1);
+    await rootEl.trigger("keydown", { key: "x" });
+    expect(list.selection.isSelected("2")).toBe(true);
+    await rootEl.trigger("keydown", { key: "k" });
+    expect(list.focusIndex.value).toBe(0);
+  });
 });
 
 describe("virtual rows", () => {

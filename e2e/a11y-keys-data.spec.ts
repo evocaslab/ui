@@ -171,7 +171,9 @@ test(`keys: ${idOf("audit-log:0")}`, async ({ page }) => {
   await expect(filters).toBeFocused();
   const row = main.locator("tbody .ui-list__row").first();
   await tabTo(page, row.getByRole("button", { name: /details/i }));
-  await tabTo(page, row.getByRole("link"));
+  // The row controls share one Tab stop: Right moves from the details button to the item link.
+  await page.keyboard.press("ArrowRight");
+  await expect(row.getByRole("link")).toBeFocused();
 });
 
 test(`keys: ${idOf("audit-log:2")}`, async ({ page }) => {

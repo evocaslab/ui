@@ -154,3 +154,91 @@ function keepsArrows(element: HTMLElement): boolean {
   if (takesArrows(element)) return true;
   return element.tagName === "SUMMARY" && element.parentElement instanceof HTMLDetailsElement && element.parentElement.open;
 }
+
+/**
+ * Roving tabindex over the controls inside a table's body rows (`table tbody tr.ui-list__row`): one control stays in
+ * the Tab order (the last one focused, at first the first one), so Tab leaves a long table in one press instead of
+ * stopping on every row. Left/Right (mirrored in a right-to-left table), Home and End move between row controls, while
+ * Up/Down, j/k, x and Enter are left to the list's row shortcuts. Controls inside an open disclosure (`<details>` menu)
+ * or inline editor (`[data-cell-editor]`) keep their natural Tab order and keys.
+ */
+export function useRovingRowControls(root: Ref<HTMLElement | null>): void {
+  let stop: (() => void) | undefined;
+  onMounted(() => {
+    if (root.value !== null) stop = listenRows(root.value);
+  });
+  onBeforeUnmount(() => stop?.());
+}
+
+function listenRows(root: HTMLElement): () => void {
+  let last: HTMLElement | undefined;
+  const applyRows = (): void => {
+    const items = rowControlItems(root);
+    const movable = items.filter((item) => !takesArrows(item));
+    const active = last !== undefined && movable.includes(last) ? last : movable[0];
+    for (const item of items) {
+      managed.add(item);
+      const nextTabIndex = item === active || takesArrows(item) ? 0 : -1;
+      if (item.tabIndex !== nextTabIndex) item.tabIndex = nextTabIndex;
+    }
+  };
+  const onFocusIn = (event: FocusEvent): void => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    const row = rowOf(root, target);
+    if (row === undefined) return;
+    const items = rowControlItems(root);
+    // Focus on the row itself (j/k, Up/Down): its first control becomes the stop, so Tab goes into this row.
+    last = items.find((item) => (target === row ? row.contains(item) : item === target) && !takesArrows(item)) ?? last;
+    applyRows();
+  };
+  const onKeydown = (event: KeyboardEvent): void => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const target = event.target;
+    if (!(target instanceof HTMLElement) || keepsArrows(target)) return;
+    const row = rowOf(root, target);
+    if (row === undefined) return;
+    const items = rowControlItems(root);
+    const to = targetIndex(event.key, items.indexOf(target), { count: items.length, rtl: getComputedStyle(row).direction === "rtl" });
+    const next = to === undefined ? undefined : items[to];
+    if (next === undefined) return;
+    event.preventDefault();
+    if (!takesArrows(next)) last = next;
+    applyRows();
+    next.focus();
+  };
+  root.addEventListener("focusin", onFocusIn);
+  root.addEventListener("keydown", onKeydown);
+  const observer = new MutationObserver(applyRows);
+  observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: WATCHED });
+  globalThis.addEventListener("resize", applyRows);
+  applyRows();
+  return () => {
+    observer.disconnect();
+    root.removeEventListener("focusin", onFocusIn);
+    root.removeEventListener("keydown", onKeydown);
+    globalThis.removeEventListener("resize", applyRows);
+  };
+}
+
+function rowOf(root: HTMLElement, element: HTMLElement): HTMLElement | undefined {
+  const row = element.closest<HTMLElement>("table tbody tr.ui-list__row");
+  if (row === null || !root.contains(row)) return undefined;
+  return row.closest("table")?.closest(".ui-list") === root ? row : undefined;
+}
+
+function rowControlItems(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>("table tbody tr.ui-list__row")].flatMap((row) => {
+    if (row.closest("table")?.closest(".ui-list") !== root) return [];
+    return [...row.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+      (element) =>
+        (element.tabIndex >= 0 || managed.has(element)) &&
+        !element.matches(":disabled, [type=hidden]") &&
+        element.closest("[inert]") === null &&
+        element.closest("[data-cell-editor]") === null &&
+        !insidePanel(element, row) &&
+        element.closest("dialog, [role=dialog]") === null &&
+        visible(element),
+    );
+  });
+}

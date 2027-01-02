@@ -24,6 +24,10 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - The saved views menu has one row per view (the name, then the star, pin and remove buttons at one height), no list
   bullets, an even gap in the save form and one left edge.
 - `UiPinnedLinks` checks its pins again when it gets a new `isAccessible` function.
+- `UiListView`: a table's row controls (checkboxes, details buttons, row links, edit buttons and actions menus) now
+  share one roving Tab stop per table instead of one or two stops per row. Left and Right move between row controls,
+  Home and End jump to the first and last of the rows drawn, Tab leaves the table directly for the paging controls, and
+  `j`/`k`/`x`/`Enter` work as before.
 
 ## [0.91.0] - 2027-01-02
 
