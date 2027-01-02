@@ -3,7 +3,7 @@ import { computed, ref, useId, watch } from "vue";
 
 import "./chart/chart.css";
 import ChartSizeSink from "./chart/ChartSizeSink";
-import { renderChart, type ChartPoint, type ChartRow, type ChartSpec } from "./chart/core";
+import { placeTip, renderChart, type ChartPoint, type ChartRow, type ChartSpec } from "./chart/core";
 import { useShellText } from "./shell/shellText";
 import { sharedShortcuts, useKeyHints } from "./shell/shortcuts";
 import UiChartFrame from "./UiChartFrame.vue";
@@ -53,6 +53,7 @@ const result = computed(() =>
         height: size.value.height,
         hidden: hidden.value,
         legend: "none",
+        interactive: true,
         idPrefix: uid,
         words: {
           ...(props.labels.noData === undefined ? {} : { noData: props.labels.noData }),
@@ -90,7 +91,10 @@ const activePoint = computed(() => {
 const timeAxis = computed(() => props.spec.x.type === "time");
 const zoomed = computed(() => xRange.value !== null);
 
+// The word of a shaded band under the pointer, shown in the same box as a point.
+const band = ref<Pick<ChartPoint, "px" | "py" | "label"> | null>(null);
 watch(result, (r) => {
+  band.value = null;
   if (r !== null) emit("warnings", r.warnings);
 });
 watch(
@@ -227,6 +231,7 @@ useKeyHints(() => {
 
 function onKey(event: KeyboardEvent): void {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
+  band.value = null;
   // "+" and "-" type a character, so the help's "single keys" switch turns them off.
   if (event.key.length === 1 && !sharedShortcuts.singleKeys.value) return;
   if (handleKey(event.key, event.shiftKey)) event.preventDefault();
@@ -262,10 +267,13 @@ function onMove(event: PointerEvent): void {
     return;
   }
   active.value = nearest(localX(event), localY(event));
+  const word = active.value === null && event.target instanceof Element ? event.target.getAttribute("data-word") : null;
+  band.value = word === null ? null : { px: localX(event), py: localY(event), label: word };
 }
 
 function onLeave(): void {
   hovered.value = false;
+  band.value = null;
   if (drag.value === null && document.activeElement !== area.value) active.value = null;
 }
 
@@ -283,12 +291,22 @@ function onUp(): void {
 }
 
 const readout = computed(() => activePoint.value?.label ?? "");
-const tipStyle = computed(() => {
-  const p = activePoint.value;
-  if (p === undefined) return {};
-  const right = p.px > size.value.width / 2;
-  return { left: `${String(p.px)}px`, top: `${String(Math.max(p.py - 8, 0))}px`, transform: `translate(${right ? "calc(-100% - 12px)" : "12px"}, -100%)` };
-});
+const tipped = computed(() => activePoint.value ?? band.value);
+const tipBox = ref<HTMLElement | null>(null);
+const tipStyle = ref<{ left?: string; top?: string }>({});
+// The box is placed by its own size, so after it is in the page with its text and before the next paint.
+watch(
+  [tipped, tipBox],
+  () => {
+    const p = tipped.value;
+    const box = tipBox.value;
+    const plot = area.value;
+    if (p === null || box === null || plot === null) return;
+    const at = placeTip(p, { width: box.offsetWidth, height: box.offsetHeight }, { width: plot.clientWidth, height: plot.clientHeight });
+    tipStyle.value = { left: `${String(at.left)}px`, top: `${String(at.top)}px` };
+  },
+  { flush: "post" },
+);
 const selection = computed(() => (drag.value === null ? null : { x: Math.min(drag.value.from, drag.value.to), w: Math.abs(drag.value.to - drag.value.from) }));
 </script>
 
@@ -348,7 +366,7 @@ const selection = computed(() => (drag.value === null ? null : { x: Math.min(dra
               stroke-dasharray="4 2"
             />
           </svg>
-          <div v-if="activePoint !== undefined" class="ui-chart-tip" :style="tipStyle" aria-hidden="true" data-testid="chart-tip">{{ activePoint.label }}</div>
+          <div v-if="tipped !== null" ref="tipBox" class="ui-chart-tip" :style="tipStyle" aria-hidden="true" data-testid="chart-tip">{{ tipped.label }}</div>
         </div>
         <p v-else-if="rows.length === 0" class="ui-chart-readout">{{ noneLabel }}</p>
       </template>
