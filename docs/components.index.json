@@ -114,6 +114,7 @@
 "UiTimeField":"pick a time of day",
 "UiDateTimeField":"pick a date and time",
 "UiColorField":"pick a colour from swatches",
+"UiTemplateField":"",
 "UiNewPasswordField":"choose a new password with rules and repeat"
 },
 "dialog":{
@@ -183,7 +184,7 @@
 "UiDragHandle":"grip to drag a row into another order"
 }
 },
-"requires":{"vuetify":["UiPageList","UiPageForm","UiSignInFlow","UiRecoveryCodesStep","UiStepUpHost","DiscardDialog","UiStepUpDialog","UiTotpReplaceDialog","UiCommandPalette","UiShortcutsHelp","UiConfirmDialog","UiConfirmHost","UiImportDialog","UiPageHelp","MovableDialog","DialogTitle","UiFormDialog","UiDetailsDialog","UiAboutDialog","UiAuthCard","UiProblemReport","UiListToolbar","UiSavedViewsMenu","UiManageViewsDialog","UiAuditLog"],"vue-router":["UiPageList","UiPageForm","UiViewMenu","UiListToolbar","UiListWidget","UiAuditLog","UiDashboard"],"leaflet":["UiPointPicker","UiMap"]},
-"experimental":["UiCollapsibleGroup","UiSplit","UiListDetail","UiAppearancePanel","UiAddressSearch","UiPointPicker","UiMap","UiChangePasswordForm","UiEntityFields","UiIconField","UiEntityMark","UiTagsField","UiSignInFlow","UiTotpEnrol","UiPasskeyEnrol","UiRecoveryCodesStep","UiStepUpHost","UiColorField","UiShownOnceLink","UiNativeConfirmDialog","UiRunSteps","UiRecordFacts","UiDashboard","UiSparkline","UiChart","UiDiagram","UiIcon"],
+"requires":{"vuetify":["UiPageList","UiPageForm","UiSignInFlow","UiRecoveryCodesStep","UiStepUpHost","DiscardDialog","UiStepUpDialog","UiTotpReplaceDialog","UiCommandPalette","UiShortcutsHelp","UiConfirmDialog","UiConfirmHost","UiImportDialog","UiPageHelp","MovableDialog","DialogTitle","UiFormDialog","UiDetailsDialog","UiAboutDialog","UiAuthCard","UiProblemReport","UiListToolbar","UiSavedViewsMenu","UiManageViewsDialog","UiAuditLog"],"vue-router":["UiPageList","UiPageForm","UiViewMenu","UiListToolbar","UiListWidget","UiAuditLog","UiDashboard","UiStatCard"],"leaflet":["UiPointPicker","UiMap"]},
+"experimental":["UiCollapsibleGroup","UiSplit","UiListDetail","UiAppearancePanel","UiAddressSearch","UiPointPicker","UiMap","UiChangePasswordForm","UiEntityFields","UiIconField","UiEntityMark","UiTagsField","UiSignInFlow","UiTotpEnrol","UiPasskeyEnrol","UiRecoveryCodesStep","UiStepUpHost","UiColorField","UiTemplateField","UiShownOnceLink","UiNativeConfirmDialog","UiRunSteps","UiRecordFacts","UiDashboard","UiSparkline","UiChart","UiDiagram","UiIcon"],
 "deprecated":["UiListDashboard"]
 }
