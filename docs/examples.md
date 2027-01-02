@@ -7046,9 +7046,9 @@ Exports: `UiListPaging`
 Keyboard:
 
 - The scroll box is a labelled region in the tab order: Left and Right arrows scroll it sideways; Up and Down, like j and k, move the row focus and keep the focused row in view.
-- The table body's row controls (selection checkboxes, details buttons, row links, edit buttons and actions menus) share one roving Tab stop: Tab enters the table on the active row control and the next Tab leaves the table for the paging controls. Left and Right arrows move between row controls; Home and End go to the first and last of the rows drawn (with virtual rows, those in view). j/k (or Up/Down), x and Enter move between, select and open rows when a row or the list has focus, not a selection checkbox (Space toggles it); after moving to a row, Tab goes into that row's controls.
 - A resize handle is a focusable separator: Left and Right change the width by 10 px (Shift: 50), Home and End go to the limits, Delete back to automatic.
 - The details button and the actions menu are native buttons and a disclosure; Escape closes the menu and returns focus to its button.
+- The table body's row controls (selection checkboxes, details buttons, row links, edit buttons and actions menus) share one roving Tab stop: Tab enters the table on the active row control and the next Tab leaves the table for the paging controls. Left and Right arrows move between row controls; Home and End go to the first and last of the rows drawn (with virtual rows, those in view). j/k (or Up/Down), x and Enter move between, select and open rows when a row or the list has focus, not a selection checkbox (Space toggles it); after moving to a row, Tab goes into that row's controls.
 
 Accessibility:
 
