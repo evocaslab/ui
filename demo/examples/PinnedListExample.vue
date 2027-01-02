@@ -59,7 +59,7 @@ const commands = computed(() => pinned.commands.value);
       <template #nav="{ collapsed }">
         <UiNav :groups="nav" :url="path" label="Demo pages" :collapsed="collapsed" />
       </template>
-      <UiPageList title="Jobs" :list="list" :pins="pins" pin="jobs" />
+      <UiPageList title="Jobs" :list="list" :pins="pins" pin="jobs" compact />
     </UiAppShell>
   </div>
   <UiCommandPalette v-model="palette" :commands="commands" title="Go to" />

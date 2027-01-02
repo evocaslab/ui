@@ -19,10 +19,12 @@ async function pinDoneView(demo: Locator): Promise<void> {
   await demo.page().goto("/#/pins?job.f.status=done");
   const more = demo.locator("[data-toolbar-more]");
   if (await more.isVisible()) await more.click();
+  // The compact toolbar keeps saved views inside its one "View" menu.
+  await demo.locator('[data-group="views"] > details > summary').click();
   await demo.locator(".ui-views > summary").click();
   await demo.getByRole("textbox", { name: "View name" }).fill("Done");
   await demo.getByRole("button", { name: "Save view and pin" }).click();
-  await demo.locator(".ui-views > summary").click();
+  await expect(demo.getByRole("navigation", { name: "Pinned pages", includeHidden: true })).toHaveCount(1);
 }
 
 const sideways = (page: Page): Promise<number> => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -57,6 +59,9 @@ test("1920 px: a pinned view opens from the menu and from the palette", async ({
 test("390 px: the pinned view is in the drawer, and nothing scrolls sideways", async ({ page }) => {
   const demo = await open(page, 390);
   await pinDoneView(demo);
+  // A fresh load of the filtered list: menus closed, the toolbar folded to search, Filters and More.
+  await page.reload();
+  await expect(demo.locator("[data-toolbar-more]")).toHaveAttribute("aria-expanded", "false");
   const frame = demo.locator(".shell-frame");
   expect(await sideways(page)).toBeLessThanOrEqual(0);
   expect(await frame.evaluate((box) => box.scrollWidth - box.clientWidth)).toBeLessThanOrEqual(0);

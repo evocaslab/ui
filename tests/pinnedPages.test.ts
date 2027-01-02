@@ -1,41 +1,13 @@
 import { flushPromises } from "@vue/test-utils";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { defineComponent, h, ref } from "vue";
+import { defineComponent, h } from "vue";
 import { createMemoryHistory, createRouter, RouterView, type Router } from "vue-router";
 
-import {
-  defineList,
-  defineNav,
-  type PinnedPages,
-  type Pins,
-  type PinsStore,
-  UiAppShell,
-  UiPageList,
-  usePinnedPages,
-  usePins,
-  useClientList,
-  viewPinLocation,
-  type List,
-} from "../src";
+import { defineNav, type PinnedPages, type Pins, type PinsStore, UiAppShell, usePinnedPages, usePins, viewPinLocation } from "../src";
+import PinnedTasksFixture from "./fixtures/PinnedTasksFixture.vue";
 import { axeOptions, cleanup, mountAttached } from "./helpers";
 
-interface Task {
-  id: string;
-  title: string;
-  status: string;
-}
-
-const definition = defineList<Task>({
-  id: "test.tasks",
-  rowId: (task) => task.id,
-  columns: [{ key: "title", label: "Title", pinned: true }],
-  filters: [{ key: "status", label: "Status", kind: "select", options: [{ value: "open", label: "Open" }, { value: "done", label: "Done" }] }],
-});
-const tasks: Task[] = [
-  { id: "1", title: "Paint the fence", status: "open" },
-  { id: "2", title: "Order paint", status: "done" },
-];
 const nav = defineNav([
   {
     id: "work",
@@ -57,15 +29,16 @@ function memoryStore(locations: string[] = []): PinsStore {
   };
 }
 
+type TaskList = Parameters<InstanceType<typeof PinnedTasksFixture>["$props"]["ready"]>[0];
+
 let router: Router;
-let list: List<Task>;
+let list: TaskList;
 let pins: Pins;
 let pinned: PinnedPages;
 
 const Tasks = defineComponent({
   setup() {
-    list = useClientList(definition, ref(tasks));
-    return () => h(UiPageList, { title: "Tasks", list, pins, pin: "tasks" });
+    return () => h(PinnedTasksFixture, { pins, ready: (own: TaskList) => (list = own) });
   },
 });
 

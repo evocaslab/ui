@@ -37,7 +37,9 @@ const pins = inject<Pins>("pins");
 <UiPageList title="Jobs" :list="list" :pins="pins" pin="jobs" />
 ```
 
-`pins` adds the pin button to each saved view; `pin` adds the page's pin button to the heading.
+`pins` adds the pin button to each saved view; `pin` adds the page's pin button to the heading. Add `compact` to keep
+the saved views and the layout behind one "View" button, so the controls stay on one row; on a phone the toolbar already
+folds to search, Filters and More.
 
 ## 3. A server store (pins and views follow the user to every device)
 
