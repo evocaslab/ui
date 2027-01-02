@@ -8,6 +8,14 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `@evocaslab/ui/lint`: `no-own-control` also reports native `<table>` and `<dialog>` and names the kit parts to use
+  instead (`UiDataTable` / `UiListView`, `UiFormDialog` / `UiConfirmDialog` / `UiNativeConfirmDialog`).
+- `@evocaslab/ui/lint`: new rule `no-local-twin` reports a local `.vue` component or function (in `.vue`, `.ts`, `.js`)
+  with the same name as a `@evocaslab/ui` export unless the file imports the kit or gives a `look-ok: why` reason.
+  Exported helper `kitExports()` reads the runtime export names from `src/index.ts`.
+- `@evocaslab/ui/activity` also exports the Vuetify-free buttons and fields (`UiActionButton`, `UiIconButton`,
+  `UiTextField`, `UiPasswordField`, `UiSelectField`, `UiCheckboxField`, `UiNumberField`, `UiDateField`,
+  `UiTimeField`, `UiFieldRule`, `UiSelectOption`), documented in `docs/usage.md`.
 - `definition.controls` gives `<UiDashboard>` one period and comparison for all widgets: the date filter's presets or
   chosen dates, and "compare with the previous period" (the same number of days just before). Every slot gets `period`
   (`token`, `from`, `to`, `compare`). With vue-router they are in the address (`?d=<name>&d.period=…&d.cmp=prev|none`,
