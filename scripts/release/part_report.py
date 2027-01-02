@@ -39,7 +39,7 @@ class Part:
 
 
 def release_dates(changelog: str) -> dict[str, date]:
-    return {version: date.fromisoformat(day) for version, day in _RELEASE_RE.findall(changelog)}
+    return {found.group(1): date.fromisoformat(found.group(2)) for found in _RELEASE_RE.finditer(changelog)}
 
 
 def end_date(part: Part, record: str, dates: Mapping[str, date]) -> date | None:
@@ -88,7 +88,7 @@ def report(root: Path, today: date) -> str:
 
 def main() -> None:
     root = Path(__file__).resolve().parents[2]
-    sys.stdout.write(report(root, datetime.now(UTC).date()))
+    _ = sys.stdout.write(report(root, datetime.now(UTC).date()))
 
 
 if __name__ == "__main__":
