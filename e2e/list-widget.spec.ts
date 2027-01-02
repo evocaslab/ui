@@ -41,7 +41,7 @@ test("the widget keeps its height when the rows arrive", async ({ page }) => {
   await expect(box.locator("li")).toHaveCount(5);
   const before = await box.boundingBox();
   await page.clock.pauseAt(new Date(Date.now() + 60_000));
-  await page.getByLabel("Status").selectOption("sent");
+  await page.getByRole("combobox", { name: "Status", exact: true }).selectOption("sent");
   await expect(box.locator("[aria-busy=true]").first()).toBeVisible();
   const during = await box.boundingBox();
   expect(Math.abs((during?.height ?? 0) - (before?.height ?? 0))).toBeLessThanOrEqual(1);
@@ -51,7 +51,7 @@ test("the link opens the full page with the same filter, sort and total", async 
   await page.setViewportSize({ width: 1280, height: 900 });
   await openStyled(page, "/#/list-widget");
   const box = widget(page, "Orders to look at");
-  await page.getByLabel("Status").selectOption("packing");
+  await page.getByRole("combobox", { name: "Status", exact: true }).selectOption("packing");
   await expect(box.getByText("Filtered by Status: packing")).toBeVisible();
   await expect(box.locator("li")).toHaveCount(5);
   const first = await box.locator("li .ui-list-widget__name").first().textContent();

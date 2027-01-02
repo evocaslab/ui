@@ -274,9 +274,9 @@ describe("accessibility and the box without a list", () => {
   it("has no axe violations in any state, and no toolbar, paging or checkbox", async () => {
     const failed = server();
     show({ query: { filters: { status: ["open"] } } });
-    show({ source: server().source });
-    show({ query: { q: "nobody" } });
-    show({ source: failed.source });
+    show({ source: server().source }, { title: "Loading" });
+    show({ query: { q: "nobody" } }, { title: "Nobody" });
+    show({ source: failed.source }, { title: "Broken" });
     await failed.fail();
     expect((await runAxe(document.body)).violations).toEqual([]);
     expect(document.querySelector("input, select, [class*=toolbar], [class*=pager]")).toBeNull();

@@ -16,6 +16,11 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 - `defineList`: `widget: { columns }` picks the fields of a widget's row (3 at most).
 - List text keys `widgetEmpty`, `widgetTotal`, `widgetViewAll`, `widgetViewList`, `widgetUpdated` and `widgetNotUpdated`
   (en, uk, ru). __Migration__: an app with its own full `ListText` adds them.
+
+### Fixed
+
+- `UiListWidget` names a yes/no filter without a stray colon after it.
+
 ## [0.92.1] - 2027-01-02
 
 ### Changed
@@ -28,7 +33,6 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Fixed
 
-- `UiListWidget` names a yes/no filter without a stray colon after it.
 - `UiChart` and `<ui-chart>`: the hover box is whole on every point. It keeps its natural width near the right edge and
   stays inside the plot under a tall bar, and the browser's own tooltip no longer covers it (the chart keeps its name
   in `aria-label`; a shaded band's word shows in the same box). `renderChart` takes `interactive: true` for a chart that
