@@ -37,10 +37,11 @@
 }
 
 .ui-version { margin: 0; }
-.ui-version__row { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; padding: 0.25rem 0; }
-.ui-version dt { min-width: 6rem; font-weight: 600; }
+/* Two columns on every row, so the values line up under each other; a long value wraps inside its own column. */
+.ui-version__row { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 0.25rem 0.75rem; padding: 0.25rem 0; }
+.ui-version dt { font-weight: 600; }
 .ui-version dd { margin: 0; }
-.ui-version__flag { display: inline-block; margin-left: 0.5rem; padding: 0 0.4rem; border: 1px solid currentColor; border-radius: 4px; font-size: 0.75rem; font-weight: 700; }
+.ui-version__flag { display: inline-block; margin-inline-start: 0; padding: 0 0.4rem; border: 1px solid currentColor; border-radius: 4px; font-size: 0.75rem; font-weight: 700; }
 
 .ui-update { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.5rem 1rem; border: 1px solid currentColor; border-radius: 6px; }
 .ui-update__text { flex: 1; min-width: 12rem; }
@@ -156,8 +157,9 @@
 .ui-palette__icon[data-color="violet"] { color: var(--ui-nav-color-violet); }
 .ui-palette__icon[data-color="teal"] { color: var(--ui-nav-color-teal); }
 .ui-palette__icon[data-color="pink"] { color: var(--ui-nav-color-pink); }
-/* After the label rule: in the column layout its 8rem basis would be the label's height. */
-@media (max-width: 480px) { .ui-palette__option { flex-direction: column; align-items: flex-start; gap: 0.125rem; } .ui-palette__label { flex-basis: auto; } }
+/* After the label rule: in the column layout its 8rem basis would be the label's height, and its growth would
+   leave the words at the top of a row that has no second line. */
+@media (max-width: 480px) { .ui-palette__option { flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: flex-start; gap: 0.125rem; } .ui-palette__label { flex: none; } }
 @media (prefers-reduced-motion: reduce) { .ui-palette__list { scroll-behavior: auto; } .ui-palette__option { transition: none; } }
 .ui-palette__kind {
   padding: 0 0.375rem; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: var(--ui-chip-radius, 4px);
@@ -192,6 +194,9 @@
 .ui-usermenu__link { text-decoration: none; }
 .ui-usermenu__prefs { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; }
 .ui-usermenu__signout { width: 100%; }
+/* In the panel a border means a field: the buttons are quiet, a soft fill (forced colours still draw their border). */
+.ui-usermenu__panel .ui-btn { border-color: transparent; background: color-mix(in srgb, currentColor 8%, transparent); }
+.ui-usermenu__panel .ui-btn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
 .ui-usermenu__chips { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0 0 0.25rem; padding: 0; list-style: none; }
 .ui-usermenu__chip { padding: 0.125rem 0.625rem; border: 1px solid currentColor; border-radius: 999px; font-size: 0.8125rem; }
 .ui-usermenu__row {
