@@ -19,12 +19,14 @@ import {
   type DashboardWidget,
   type WidgetSize,
 } from "./layout";
+import type { DashboardControls } from "./period";
 
 const KEYS = { entries: "ui.dashboard.v1.", default: "ui.dashboard.default.v1." };
 
-/** A dashboard a person saved: a name, and ids and sizes only. */
+/** A dashboard a person saved: a name, ids and sizes, and the period and comparison when the dashboard has them. */
 export interface SavedDashboard extends SavedEntry {
   layout: DashboardLayout;
+  controls?: Partial<DashboardControls>;
 }
 
 /** Where saved dashboards live: `browserDashboardStore`, or the app's server (as a `SavedViewsStore`). */
@@ -43,6 +45,12 @@ export interface Dashboard {
   /** What to draw: the draft while editing, else the open saved layout; undefined is the app's own. */
   layout: ComputedRef<DashboardLayout | undefined>;
   editing: ComputedRef<boolean>;
+  /** False until an async store has read. */
+  ready: Ref<boolean>;
+  /** The period and comparison on screen, which the next save keeps; set by `UiDashboard`. */
+  controls: Ref<DashboardControls | undefined>;
+  /** What the open saved dashboard keeps of them, as read from the store. */
+  storedControls: ComputedRef<unknown>;
   /** False until an async store has read, and for a dashboard saved by a newer version. */
   editable: ComputedRef<boolean>;
   newer: ComputedRef<boolean>;
@@ -93,11 +101,15 @@ export function useDashboard(definition: DashboardDefinition, options: { store?:
   const newer = computed(() => entry.value !== undefined && !isLayout(entry.value.layout));
   const stored = computed(() => (entry.value !== undefined && isLayout(entry.value.layout) ? entry.value.layout : undefined));
   const draft = shallowRef<DashboardLayout>();
+  const controls = shallowRef<DashboardControls>();
 
   return {
     definition,
     layout: computed(() => draft.value ?? stored.value),
     editing: computed(() => draft.value !== undefined),
+    ready: entries.ready,
+    controls,
+    storedControls: computed(() => entry.value?.controls),
     editable: computed(() => entries.ready.value && !newer.value),
     newer,
     hidden: computed(() => hiddenWidgets(definition, draft.value, stored.value)),
@@ -114,7 +126,7 @@ export function useDashboard(definition: DashboardDefinition, options: { store?:
     cancel() {
       draft.value = undefined;
     },
-    ...storing(definition, entries, { chosen, active, draft, stored, newer }),
+    ...storing(definition, entries, { chosen, active, draft, stored, newer, controls }),
     ...draftChanges(definition, draft),
     ...savedChanges(entries, { chosen, active }),
   };
@@ -127,6 +139,7 @@ interface OpenState {
   draft: Ref<DashboardLayout | undefined>;
   stored: ComputedRef<DashboardLayout | undefined>;
   newer: ComputedRef<boolean>;
+  controls: Ref<DashboardControls | undefined>;
 }
 
 /** The two saves: both store a layout under a name, open it and leave edit mode. */
@@ -136,8 +149,10 @@ function storing(definition: DashboardDefinition, entries: SavedEntries<SavedDas
   const keep = (name: string, layout: DashboardLayout): void => {
     const old = entries.find(name);
     if (old !== undefined && !entries.readOnly(name) && !isLayout(old.layout)) throw new Error(`"${name}" was saved by a newer version`);
-    // Fields this version does not know are kept with the entry.
-    entries.put({ ...(old === undefined ? {} : plain(old)), name, layout });
+    // Fields this version does not know are kept with the entry, and inside `controls`.
+    const before = old === undefined ? undefined : plain(old);
+    const now = state.controls.value;
+    entries.put({ ...before, name, layout, ...(now === undefined ? {} : { controls: { ...before?.controls, ...now } }) });
     chosen.value = name;
     draft.value = undefined;
   };

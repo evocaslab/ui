@@ -231,7 +231,8 @@ from the text above, this section wins.
   component in the doc comment at the top of its `<script setup>`: the catalog prints it.
   Where the command guard refuses Vitest, so `just demo-docs` cannot run: open the pull request anyway. The `autofix`
   job regenerates these files (`docs/components.json` too) and pushes a `ci: fixer changes` commit; the first `check`
-  run fails as stale, so fetch that commit and ship again.
+  run fails as stale. Fetch that commit, put a commit of your own on top and ship again: checks do not run on the
+  bot's commit, so a ship with it as the head cannot pass.
 - UI direction and do/don't rules are in [DESIGN.md](DESIGN.md): read it before UI edits. Stranger agents use the
   public skill `skills/ui/SKILL.md` (no scripts, no fetch; name = folder); `package.json` `files` ships `docs/components.md`,
   `docs/examples.md`, `docs/ux-checklist.md` (DESIGN.md links it), `skills` and `DESIGN.md` ([HQ use-with-ai](https://hq.evocaslab.com/id/P-cd8cz/use-with-ai-for-public-tools)).
