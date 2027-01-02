@@ -325,6 +325,10 @@ describe("row actions menu", () => {
     expect(list.focusIndex.value).toBe(0);
     await rootEl.trigger("keydown", { key: "j" });
     expect(list.focusIndex.value).toBe(1);
+    // The focused row's first control is the Tab stop, so Tab goes into this row.
+    await flushPromises();
+    expect(controls()[3]?.element.tabIndex).toBe(0);
+    expect(controls().filter((node) => node.element.tabIndex === 0)).toHaveLength(1);
     await rootEl.trigger("keydown", { key: "x" });
     expect(list.selection.isSelected("2")).toBe(true);
     await rootEl.trigger("keydown", { key: "k" });

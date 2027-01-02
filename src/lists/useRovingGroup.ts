@@ -185,8 +185,11 @@ function listenRows(root: HTMLElement): () => void {
   const onFocusIn = (event: FocusEvent): void => {
     const target = event.target;
     if (!(target instanceof HTMLElement)) return;
-    if (rowOf(root, target) === undefined) return;
-    if (rowControlItems(root).includes(target) && !takesArrows(target)) last = target;
+    const row = rowOf(root, target);
+    if (row === undefined) return;
+    const items = rowControlItems(root);
+    // Focus on the row itself (j/k, Up/Down): its first control becomes the stop, so Tab goes into this row.
+    last = items.find((item) => (target === row ? row.contains(item) : item === target) && !takesArrows(item)) ?? last;
     applyRows();
   };
   const onKeydown = (event: KeyboardEvent): void => {
