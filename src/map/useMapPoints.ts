@@ -61,6 +61,17 @@ function buildMarker(map: LeafletMap, group: PointGroup, options: Pick<UseMapPoi
   return marker;
 }
 
+/** Moves the map to the selected point when it is out of view. */
+function panToSelected(options: Pick<UseMapPointsOptions, "map" | "points" | "selected">): void {
+  const map = options.map.value;
+  const id = options.selected();
+  const points = options.points();
+  if (map === null || id === undefined || id === null || points === undefined) return;
+  const target = points.find((point) => point.id === id);
+  if (target === undefined || map.getBounds().contains([target.lat, target.lng])) return;
+  map.panTo([target.lat, target.lng]);
+}
+
 /** Draw grouped points on the Leaflet map, kept in step with zoom, pan, filters and the selected id. */
 export function useMapPoints(options: UseMapPointsOptions): void {
   let layer: LayerGroup | undefined;
@@ -80,16 +91,6 @@ export function useMapPoints(options: UseMapPointsOptions): void {
       maxMarkers: options.maxMarkers(),
     });
     for (const group of groups) buildMarker(map, group, options).addTo(layer);
-  };
-
-  const panToSelected = (): void => {
-    const map = options.map.value;
-    const id = options.selected();
-    const points = options.points();
-    if (map === null || id === undefined || id === null || points === undefined) return;
-    const target = points.find((point) => point.id === id);
-    if (target === undefined || map.getBounds().contains([target.lat, target.lng])) return;
-    map.panTo([target.lat, target.lng]);
   };
 
   const detach = (): void => {
@@ -112,7 +113,7 @@ export function useMapPoints(options: UseMapPointsOptions): void {
 
   watch([options.points, options.cellSize, options.maxMarkers], draw);
   watch(options.selected, () => {
-    panToSelected();
+    panToSelected(options);
     draw();
   });
   onBeforeUnmount(detach);
