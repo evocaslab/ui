@@ -1,0 +1,16 @@
+/* UiSplit: two panes with a separator between them, or one pane alone. The separator's 24 px column is the gap and the
+   pointer target; its line is a border, so it stays in forced colours. Nothing animates: dragging follows the pointer. */
+.ui-split { display: flex; align-items: stretch; width: 100%; min-width: 0; }
+.ui-split .ui-split__pane { flex: 1 1 0; min-width: 0; }
+.ui-split .ui-split__separator {
+  flex: 0 0 24px; display: flex; justify-content: center; cursor: col-resize; touch-action: none; border-radius: var(--ui-control-radius, 0.5rem);
+}
+.ui-split .ui-split__separator::before { content: ""; border-inline-start: 2px solid var(--ui-border-strong, GrayText); }
+.ui-split .ui-split__separator:hover::before,
+.ui-split[data-dragging="true"] .ui-split__separator::before { border-inline-start-width: 4px; }
+.ui-split .ui-split__separator:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: -2px; }
+.ui-split[data-dragging="true"] { user-select: none; cursor: col-resize; }
+
+@media print {
+  .ui-split .ui-split__separator { display: none; }
+}

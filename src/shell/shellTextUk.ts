@@ -389,6 +389,8 @@ export const SHELL_TEXT_UK: ShellText = {
   zoomOut: "Зменшити",
   zoomReset: "Скинути масштаб",
   zoomLevel: "{n} %",
+  splitResize: "Змінити ширину панелей",
+  splitResizeHint: "Перетягніть або натискайте стрілки; Delete повертає звичний розмір",
   chartLabel: "Графік",
   chartFit: "За розміром екрана",
   chartResetZoom: "Скинути масштаб",

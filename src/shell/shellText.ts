@@ -430,6 +430,9 @@ export interface ShellText {
   zoomOut: string;
   zoomReset: string;
   zoomLevel: string;
+  /** `UiSplit`: the separator's name, and its title that names the keys. */
+  splitResize: string;
+  splitResizeHint: string;
   /** `UiChartFrame`: the frame's name when it has no title, and its two buttons. */
   chartLabel: string;
   chartFit: string;
@@ -843,6 +846,8 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   zoomOut: "Zoom out",
   zoomReset: "Reset zoom",
   zoomLevel: "{n} %",
+  splitResize: "Resize the panes",
+  splitResizeHint: "Drag, or use the arrow keys; Delete goes back to the default size",
   chartLabel: "Chart",
   chartFit: "Fit to screen",
   chartResetZoom: "Reset zoom",
