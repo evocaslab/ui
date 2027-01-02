@@ -79,3 +79,6 @@ Binding rules for agents, part of [AGENTS.md](../AGENTS.md) "Component notes".
 - Components use `useId` for `aria-controls` ids: keep it inside `setup` (SSR-safe), never a module counter.
 - No Vuetify import yet: components are plain HTML + CSS so they work with or without Vuetify; `vuetify` stays a peer
   for components that will wrap it.
+- `UiListView` shows cards when its own box is under 600 px, and a demo example's box is narrower than the window: a
+  browser test that needs the table sets the box or the window wide enough, and widens the table itself when it needs an
+  overflow. Before landing a change of layout width, run the full suite on the branch.

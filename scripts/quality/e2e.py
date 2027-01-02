@@ -79,6 +79,7 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
         (
             "list-bulk-bar",
             "manage-views",
+            "list-own-width",
             "list-phone",
             "list-toolbar",
             "list-toolbar-compact",
