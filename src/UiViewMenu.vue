@@ -73,7 +73,9 @@ const sortFields = computed(() => props.list.definition.columns.filter((column) 
 const CARD_VIEWS = new Set(["cards", "map", "list+calendar"]);
 // Named orders (`definition.sorts`) have no header, so with them the control shows in every layout.
 const namedSorts = computed(() => props.list.definition.sorts ?? []);
-const showSort = computed(() => namedSorts.value.length > 0 || (allows("sort", CARD_VIEWS.has(props.list.view.value)) && sortFields.value.length > 0));
+// A table shown as cards (a narrow box, `list.narrow`) has no headers to click either.
+const shownAsCards = computed(() => props.list.view.value === "table" && props.list.narrow.value && props.list.definition.phoneCards !== false);
+const showSort = computed(() => namedSorts.value.length > 0 || ((shownAsCards.value || allows("sort", CARD_VIEWS.has(props.list.view.value))) && sortFields.value.length > 0));
 const sortIsNamed = computed(() => isNamedSort(props.list.definition, props.list.query.sort?.key));
 /** The chosen order's description (a named sort's or a column's `help`): an info button after the sort control. */
 const sortHelp = computed(() => {

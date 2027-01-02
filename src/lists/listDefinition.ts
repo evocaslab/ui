@@ -41,6 +41,11 @@ export interface ListColumn<R> {
    * this kind; Enter saves, Escape cancels. The page saves: the engine only calls `save` and shows busy and errors.
    */
   edit?: CellEdit<R>;
+  /**
+   * An extra column: the table shows it only when the list's own box is at least this many CSS pixels wide. Cards show
+   * it at any width, so nothing is reachable only on a wide screen.
+   */
+  fromWidth?: number;
 }
 
 /** A plain-text editor; `value` reads the row's current text (default `String(row[key])`). */

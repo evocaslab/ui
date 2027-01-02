@@ -57,14 +57,12 @@
 .ui-list__row:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); box-shadow: none; }
 .ui-list__row[data-hovered="true"] { background: var(--ui-list-row-hover, color-mix(in srgb, currentColor 6%, transparent)); }
 .ui-list__row[data-active="true"] { box-shadow: inset 3px 0 0 currentColor; }
-.ui-list--split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.75rem; align-items: start; }
-.ui-list--split > .ui-list__panetabs { display: none; grid-column: 1 / -1; gap: 0.5rem; }
+/* Rows and the side pane sit in a UiSplit: side by side only when both fit the list's own box, else two tabs. */
+.ui-list__panetabs { display: flex; gap: 0.5rem; margin-block-end: 0.5rem; }
 .ui-list__side { min-height: 20rem; }
-@media (max-width: 819px) {
-  .ui-list--split { grid-template-columns: minmax(0, 1fr); }
-  .ui-list--split > .ui-list__panetabs { display: flex; }
-  .ui-list--split[data-pane="list"] > .ui-list__side, .ui-list--split:not([data-pane="list"]) > .ui-list__pane { display: none; }
-}
+/* Beside the rows the side stays in view while they scroll; an app with a sticky bar sets `--ui-list-side-top`. */
+.ui-list--split > .ui-split[data-split="true"] > [data-pane="side"] { position: sticky; top: var(--ui-list-side-top, 0px);
+  align-self: flex-start; max-height: calc(100vh - var(--ui-list-side-top, 0px)); overflow: auto; }
 .ui-list__row[data-selected="true"] { background: color-mix(in srgb, currentColor 10%, transparent); }
 .ui-list__cards, .ui-list__lane-rows { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .ui-list__cards { grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
