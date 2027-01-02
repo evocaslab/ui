@@ -8,6 +8,8 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ### Added
 
+- `UiSparkline`: a small trend line for a `UiStatCard` caption, with gaps for missing values and a hidden data table.
+  __Migration__: an app with its own full `ShellText` adds `sparklineNoData`.
 - `UiChart` and the chart core: `stacked-bar` and `stacked-area` kinds, `spec.unfinished` (today, shaded and named) and
   `spec.x.every: "day"` (a day without a row is "no data"); `labels.noData` and `labels.unfinished`.
 - Pinned pages wired in one call: `usePinnedPages({ pins, nav, lists, can })` gives `UiAppShell` its new `pinned` prop

@@ -154,6 +154,7 @@ export interface ShellText {
   autoRefreshOff: string;
   working: string;
   statAttention: string;
+  sparklineNoData: string;
   pagerPageN: string;
   loadingLabel: string;
   pagerNav: string;
@@ -597,6 +598,7 @@ export const DEFAULT_SHELL_TEXT: ShellText = {
   autoRefreshOff: "Off",
   working: DEFAULT_WORKING,
   statAttention: "Needs attention",
+  sparklineNoData: "no data",
   pagerPageN: "Page {n}",
   loadingLabel: "Loading: {label}",
   pagerNav: "Pages",

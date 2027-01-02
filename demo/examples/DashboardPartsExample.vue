@@ -1,12 +1,20 @@
 <script setup lang="ts">
 import { ref } from "vue";
 
-import { UiBusyOverlay, UiStatCard, UiSummaryChips } from "@evocaslab/ui";
+import { UiBusyOverlay, UiSparkline, UiStatCard, UiSummaryChips } from "@evocaslab/ui";
 
 import { demoData } from "../data";
 
 const filter = ref<string | undefined>("failed");
 const busy = ref(false);
+// Orders per day; Wednesday has no data, which is a gap and not a zero.
+const trend = [
+  { label: "Monday", value: 8 },
+  { label: "Tuesday", value: 11 },
+  { label: "Wednesday", value: null },
+  { label: "Thursday", value: 9 },
+  { label: "Friday", value: 14 },
+];
 // Failed 3, Waiting 7, Done 120 from the demo's data.
 const items = demoData.stats;
 function save(): void {
@@ -22,6 +30,9 @@ function save(): void {
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem">
       <UiStatCard label="Open orders" :value="12" note="since Monday" />
       <UiStatCard label="Revenue" value="4 210 €" />
+      <UiStatCard label="Orders this week" :value="42">
+        <template #caption><UiSparkline label="Orders per day, this week" :points="trend" /></template>
+      </UiStatCard>
     </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem">
       <UiStatCard variant="header" label="Open orders" :value="12" note="since Monday">

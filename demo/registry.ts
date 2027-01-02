@@ -1553,7 +1553,7 @@ const entries: readonly DemoPage[] = [
     group: "Dashboards",
     title: "UiStatCard, UiSummaryChips, UiBusyOverlay",
     summary: "A figure with its label, counts that also filter, and a cover for a region that is working.",
-    exports: ["UiStatCard", "UiSummaryChips", "UiBusyOverlay"],
+    exports: ["UiStatCard", "UiSummaryChips", "UiBusyOverlay", "UiSparkline"],
     examples: ["DashboardPartsExample.vue", "StatStatesExample.vue"],
     states: ["stat-loading", "stat-error"],
     keyboard: [

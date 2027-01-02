@@ -135,6 +135,7 @@ export const SHELL_TEXT_UK: ShellText = {
   autoRefreshOff: "Вимкнено",
   working: "Виконується…",
   statAttention: "Потребує уваги",
+  sparklineNoData: "немає даних",
   pagerPageN: "Сторінка {n}",
   loadingLabel: "Завантаження: {label}",
   pagerNav: "Сторінки",
