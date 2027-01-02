@@ -29,6 +29,7 @@ export const COVERED: Readonly<Record<string, Cover>> = {
   "chart:1": { vitest: "tests/uiChart.test.ts" },
   "split:1": { vitest: "tests/split.test.ts" },
   "list-detail:0": { vitest: "tests/listDetail.test.ts" },
+  "record:0": { vitest: "tests/recordFacts.test.ts" },
   "entity-fields:0": { vitest: "tests/entityFields.test.ts" },
   "entity-fields:1": { vitest: "tests/entityFields.test.ts" },
   "change-password:0": { vitest: "tests/changePasswordForm.test.ts" },
