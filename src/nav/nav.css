@@ -22,6 +22,9 @@
 .ui-nav__group[data-color] :is(.ui-nav__link, .ui-nav__group-title, .ui-nav__group-mark) > :not(.ui-nav__label, .ui-nav__badge, .ui-nav__sr) {
   color: var(--ui-nav-icon-color);
 }
+.ui-nav__group[data-color] .ui-nav__link[aria-current="page"] > :not(.ui-nav__label, .ui-nav__badge, .ui-nav__sr) {
+  color: inherit;
+}
 @media (forced-colors: active) {
   .ui-nav__group[data-color] :is(.ui-nav__link, .ui-nav__group-title, .ui-nav__group-mark) > :not(.ui-nav__label, .ui-nav__badge, .ui-nav__sr) {
     color: inherit;
@@ -34,11 +37,15 @@
 }
 .ui-nav__link:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
 .ui-nav__link:focus-visible { outline: var(--focus-ring, 2px solid currentColor); outline-offset: calc(var(--focus-offset, 2px) * -1); }
-.ui-nav__link[aria-current="page"] { background: color-mix(in srgb, currentColor 14%, transparent); font-weight: 600; }
+.ui-nav__link[aria-current="page"] { background: var(--ui-primary, CanvasText); color: var(--ui-on-primary, Canvas); font-weight: 600; }
+.ui-nav__link[aria-current="page"]:hover { background: var(--ui-primary, CanvasText); }
+.ui-nav__link[aria-current="page"]:focus-visible { outline-offset: var(--focus-offset, 2px); }
+.ui-nav__link[aria-current="page"] .ui-nav__badge > [aria-hidden] { color: var(--ui-primary, CanvasText); }
 /* Forced colours (Windows contrast themes) drop the tint: the current link takes the system selection colours, and its
    focus ring moves outside so it never sits on the same colour. */
 @media (forced-colors: active) {
-  .ui-nav__link[aria-current="page"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+  .ui-nav__link[aria-current="page"],
+  .ui-nav__link[aria-current="page"]:hover { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
   .ui-nav__link[aria-current="page"]:focus-visible { outline-offset: var(--focus-offset, 2px); }
   .ui-nav__link[aria-current="page"] .ui-nav__badge { background: SelectedItemText; }
   .ui-nav__link[aria-current="page"] .ui-nav__badge > [aria-hidden] { color: SelectedItem; }

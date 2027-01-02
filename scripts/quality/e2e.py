@@ -96,6 +96,8 @@ PATH_MAP: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
         r"^src/(app/|nav/|shell/appShell\.css$|UiAppShell|UiNav|UiUserMenu)",
         ("app-shell", "shell-footer-inside", "shell-matrix", "user-panel"),
     ),
+    # The current menu entry's colours: the menu's CSS and what the theme presets feed into it.
+    (r"^src/(nav/|theme/|UiNav)", ("nav-current-contrast",)),
     (r"^src/(dialogs/|dialog|\w*Dialog)", ("dialog-action-row", "dialog-fit", "form-dialog-actions", "native-dialog")),
     (r"^src/(shell/clipboard|UiCopyButton)", ("copy-fallback-modal",)),
     (r"^src/UiDate", ("date-calendar",)),

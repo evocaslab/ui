@@ -6,6 +6,12 @@ Every major version carries a __Migration__ line: what a consumer changes to upg
 
 ## [Unreleased]
 
+### Changed
+
+- `UiNav`: the current menu entry (`aria-current="page"`) is now coloured with the theme's `primary` and `on-primary`
+  roles instead of a grey tint, keeps its fill on hover, moves its focus ring outside, and matches its icon and badge
+  text to the primary pair so it stays readable in every preset and custom theme.
+
 ## [0.90.0] - 2027-01-02
 
 ### Fixed
