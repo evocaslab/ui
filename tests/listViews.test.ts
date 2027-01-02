@@ -181,6 +181,7 @@ describe("list views", () => {
 
   it("saves, applies and removes a view, and hides a column", async () => {
     const { wrapper, list } = await setup("/?f.status=open");
+    await wrapper.find("[data-save-open]").trigger("click");
     await wrapper.find("form input").setValue("Open only");
     await wrapper.find("form").trigger("submit");
     expect(list.views.views.value.map((view) => view.name)).toEqual(["Open only"]);
@@ -189,7 +190,7 @@ describe("list views", () => {
     expect(list.prefs.hidden).toContain("status");
     await flushPromises();
     expect(wrapper.findAll("th").map((th) => th.text())).not.toContain("Status");
-    await wrapper.find(".ui-list__btn--danger[aria-label]").trigger("click");
+    await wrapper.find("[aria-label='Remove view Open only']").trigger("click");
     expect(list.views.views.value).toHaveLength(1); // asks first: nothing is removed yet
     await wrapper.find("[data-confirm-remove]").trigger("click");
     expect(list.views.views.value).toEqual([]);

@@ -165,7 +165,7 @@
 @media (forced-colors: active) {
   .ui-toolbar .ui-list__btn[aria-pressed="true"]:not(select, .ui-list__btn--primary) { background: SelectedItem; }
 }
-.ui-toolbar summary.ui-list__btn::after, .ui-views > summary.ui-list__btn::after { content: ""; flex: none; width: 0.375rem; height: 0.375rem; margin: -0.25rem 0.125rem 0 0.25rem;
+.ui-toolbar summary.ui-list__btn::after, .ui-views > summary.ui-list__btn::after { content: ""; flex: none; width: 0.375rem; height: 0.375rem; margin: -0.25rem 0 0 -0.125rem;
   border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .ui-toolbar details[open] > summary.ui-list__btn::after, .ui-views[open] > summary.ui-list__btn::after { margin-block: 0.25rem 0; transform: rotate(-135deg); }
 .ui-list__btn--primary { border-color: var(--ui-primary, ButtonBorder); background: var(--ui-primary, ButtonFace); color: var(--ui-on-primary, ButtonText); }
